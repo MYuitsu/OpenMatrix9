@@ -1,4 +1,4 @@
-# OM9-CURVE-005: portable recipes and live native Circle source dependencies.
+# LAMYNUS-CURVE-005: portable recipes and live native Circle source dependencies.
 import json, math, os, sys, traceback
 from pathlib import Path
 import FreeCAD as App, FreeCADGui as Gui, Part

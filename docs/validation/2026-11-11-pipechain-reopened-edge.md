@@ -19,7 +19,7 @@ chain and existing Redo. Source capture and output admission remain in their
 existing path. This performs an additional synchronous source read; its native
 allocation peak and latency for detailed or complex sources were not measured.
 
-With `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`, the focused three PipeChain
+With `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`, the focused three PipeChain
 controller tests passed, the encompassing Solid input group passed 100 tests,
 and five simulated viewport PipeChain tests passed. The debug executable built
 and the public source audit reported no errors. This establishes the tested

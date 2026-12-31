@@ -188,7 +188,7 @@ fn bench_builtin_vs_addon() {
         let mut a = controller(n, Some(&shared));
         for (name, steps, asteps, code) in [
             ("Line 10 mm", vec![lamynus_app::session::LINE, "0,0,0", "10,0,0"], vec!["", "0,0,0", "10,0,0"], lamynus_curves::LINE),
-            ("Circle r5", vec!["OM9-CURVE-005", "@0,0,0", "radius=5"], vec!["", "@0,0,0", "5"], lamynus_curves::CIRCLE),
+            ("Circle r5", vec!["LAMYNUS-CURVE-005", "@0,0,0", "radius=5"], vec!["", "@0,0,0", "5"], lamynus_curves::CIRCLE),
         ] {
             let (mut tb, mut ta) = (Vec::new(), Vec::new());
             for _ in 0..samples {

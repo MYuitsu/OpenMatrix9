@@ -4,12 +4,12 @@
 
 ## A0 — Hai lệnh cần phân biệt (ảnh chụp lịch sử 2026-11-10)
 
-Bảng A0 bên dưới giữ nguyên phạm vi tại thời điểm chốt ban đầu, không phải tình trạng hiện nay. Các mở rộng đã kiểm và giới hạn còn lại được cập nhật tại [plan hiện hành](PLAN_CORE_CURVE_SOLID.md) và [hợp đồng ExtractWireframe](../../../../docs/features/OM9-CURVE-054.md).
+Bảng A0 bên dưới giữ nguyên phạm vi tại thời điểm chốt ban đầu, không phải tình trạng hiện nay. Các mở rộng đã kiểm và giới hạn còn lại được cập nhật tại [plan hiện hành](PLAN_CORE_CURVE_SOLID.md) và [hợp đồng ExtractWireframe](../../../../docs/features/LAMYNUS-CURVE-054.md).
 
 | ID / menu / alias | Chọn và input | Output, placement, layer | Lỗi và transaction |
 |---|---|---|---|
-| OM9-CURVE-040, Duplicate Edge, `DupEdge` | Cạnh chọn trước hoặc chọn sau khi gọi lệnh, của một OCCT B-rep có proof, placement rigid | Mỗi cạnh một NURBS nguồn có trim và hướng; áp placement, layer hiện hành; cạnh kín được kiểm, seam chưa nghiệm thu riêng | Thiếu proof hoặc input ngoài phạm vi bị từ chối; tất cả output trong một transaction. Chọn nhiều cạnh viewport được mô phỏng; desktop chưa nghiệm thu |
-| OM9-CURVE-054, Extract Wireframe, `ExtractWireframe` / `ExtractWire` | Một BRep OCCT được chọn, có proof và placement rigid | Mỗi cạnh topology một NURBS nguồn; áp placement và layer hiện hành. Kiểm seam của một shell; isocurve và seam tổng quát chưa nghiệm thu | Commit một transaction; cạnh suy biến hoặc input ngoài phạm vi bị từ chối. [Evidence](../../../../docs/validation/2026-11-10-extractwire-source-first-slice.md) |
+| LAMYNUS-CURVE-040, Duplicate Edge, `DupEdge` | Cạnh chọn trước hoặc chọn sau khi gọi lệnh, của một OCCT B-rep có proof, placement rigid | Mỗi cạnh một NURBS nguồn có trim và hướng; áp placement, layer hiện hành; cạnh kín được kiểm, seam chưa nghiệm thu riêng | Thiếu proof hoặc input ngoài phạm vi bị từ chối; tất cả output trong một transaction. Chọn nhiều cạnh viewport được mô phỏng; desktop chưa nghiệm thu |
+| LAMYNUS-CURVE-054, Extract Wireframe, `ExtractWireframe` / `ExtractWire` | Một BRep OCCT được chọn, có proof và placement rigid | Mỗi cạnh topology một NURBS nguồn; áp placement và layer hiện hành. Kiểm seam của một shell; isocurve và seam tổng quát chưa nghiệm thu | Commit một transaction; cạnh suy biến hoặc input ngoài phạm vi bị từ chối. [Evidence](../../../../docs/validation/2026-11-10-extractwire-source-first-slice.md) |
 
 ## Quy tắc đếm
 
@@ -24,28 +24,28 @@ Nguồn danh sách: `FEATURES` trong [solid.rs](../../../../crates/lamynus-app/s
 
 | ID | Lệnh | Phạm vi bằng chứng P1 |
 |---|---|---|
-| OM9-SOLID-001 | Boolean Difference | Fixture hộp/cầu, hai deflection; còn kiểm điều kiện khác |
-| OM9-SOLID-002 | Boolean Intersection | Fixture hộp/cầu, hai deflection; còn kiểm điều kiện khác |
-| OM9-SOLID-003 | Boolean Union | Fixture hộp/cầu, hai deflection; còn kiểm điều kiện khác |
-| OM9-SOLID-004 | Boolean Two Objects | Đã sửa lỗi tịnh tiến trong fixture cầu/hộp; năm preview và Undo/Redo đạt. Scale không đều tái hiện lỗi và placement không cứng nay bị từ chối tạm. [Evidence và giới hạn](../../../../docs/validation/2026-11-12-boolean-two-placed-source.md); affine đã bake vào source, topology và desktop còn mở |
-| OM9-SOLID-005 | Cap Planar | Một shell trụ lưu/mở với hai profile display qua menu dispatcher/CMD cho thể tích nguồn và Undo/Redo đúng; [evidence](../../../../docs/validation/2026-11-12-cap-planar-source-profiles.md). Input tổng quát, desktop và native peak còn mở |
-| OM9-SOLID-006 | Extract Surface | Đã kiểm fixture mặt phẳng/trụ và v4 hoán vị, một/nhiều mặt, Copy và Undo/Redo; [evidence](../../../../docs/validation/2026-11-11-extractsurface-reopened-face.md). Trim/import và native peak còn mở |
-| OM9-SOLID-007 | Fillet Edge | Đã kiểm v4 hoán vị một/hai cạnh và contour trong phạm vi fixture; [evidence](../../../../docs/validation/2026-11-11-fillet-reopened-edge-regression.md). Cạnh trim/import và native peak còn mở |
-| OM9-SOLID-008 | Text | Chưa kiểm representation và các mode cho P1 |
-| OM9-SOLID-009 | Extrude Curve Straight | Đã sửa placement curve sau lưu/mở; fixture chữ nhật và đường tròn phản chiếu/CPlane YZ đạt bounds, Undo/Redo; [evidence](../../../../docs/validation/2026-11-12-extrude-curve-placement.md). Curve/cplane tổng quát và desktop còn mở |
-| OM9-SOLID-010 | Solid Extrude All | Hai curve tịnh tiến được đùn đúng vị trí trong một Undo/Redo; lỗi input cuối giữ Redo trong fixture hiện có. [Evidence](../../../../docs/validation/2026-11-12-extrude-curve-placement.md) |
-| OM9-SOLID-011 | Pipe | PipeChain chọn cạnh B-rep v4 hoán vị đã kiểm cạnh thẳng, volume và Undo/Redo; [evidence](../../../../docs/validation/2026-11-11-pipechain-reopened-edge.md). Các mode Pipe khác không được chứng nhận bởi fixture này |
-| OM9-SOLID-012 | Box | Có đường tạo B-rep; cache/Undo/v5 chưa đạt |
-| OM9-SOLID-013 | Ellipsoid | Chưa kiểm riêng cho P1 |
-| OM9-SOLID-014 | Sphere | FitPoints lấy đỉnh source; AroundCurve v4 hoán vị đã kiểm cạnh thẳng/tròn, từ chối sai và Undo/Redo: [evidence](../../../../docs/validation/2026-11-11-sphere-aroundcurve-reopened-regression.md). Các mode còn lại, cache/Undo/v5 không suy từ fixture này |
-| OM9-SOLID-015 | Torus | Chưa kiểm riêng cho P1 |
-| OM9-SOLID-016 | Cylinder | Chưa kiểm riêng cho P1 |
-| OM9-SOLID-017 | Tube | Chưa kiểm riêng cho P1 |
-| OM9-SOLID-018 | Pyramid | Chưa kiểm riêng cho P1 |
-| OM9-SOLID-019 | Cone | Chưa kiểm riêng cho P1 |
-| OM9-SOLID-020 | Truncated Cone | Chưa kiểm riêng cho P1 |
-| OM9-SOLID-021 | Boss | Chưa kiểm riêng cho P1 |
-| OM9-SOLID-029 | Shell | Đã kiểm v4 hoán vị một/hai mặt, đường số và chọn mặt, từ chối sai và Undo/Redo; [evidence](../../../../docs/validation/2026-11-11-shell-reopened-face.md). Trim/import, desktop và native peak còn mở |
+| LAMYNUS-SOLID-001 | Boolean Difference | Fixture hộp/cầu, hai deflection; còn kiểm điều kiện khác |
+| LAMYNUS-SOLID-002 | Boolean Intersection | Fixture hộp/cầu, hai deflection; còn kiểm điều kiện khác |
+| LAMYNUS-SOLID-003 | Boolean Union | Fixture hộp/cầu, hai deflection; còn kiểm điều kiện khác |
+| LAMYNUS-SOLID-004 | Boolean Two Objects | Đã sửa lỗi tịnh tiến trong fixture cầu/hộp; năm preview và Undo/Redo đạt. Scale không đều tái hiện lỗi và placement không cứng nay bị từ chối tạm. [Evidence và giới hạn](../../../../docs/validation/2026-11-12-boolean-two-placed-source.md); affine đã bake vào source, topology và desktop còn mở |
+| LAMYNUS-SOLID-005 | Cap Planar | Một shell trụ lưu/mở với hai profile display qua menu dispatcher/CMD cho thể tích nguồn và Undo/Redo đúng; [evidence](../../../../docs/validation/2026-11-12-cap-planar-source-profiles.md). Input tổng quát, desktop và native peak còn mở |
+| LAMYNUS-SOLID-006 | Extract Surface | Đã kiểm fixture mặt phẳng/trụ và v4 hoán vị, một/nhiều mặt, Copy và Undo/Redo; [evidence](../../../../docs/validation/2026-11-11-extractsurface-reopened-face.md). Trim/import và native peak còn mở |
+| LAMYNUS-SOLID-007 | Fillet Edge | Đã kiểm v4 hoán vị một/hai cạnh và contour trong phạm vi fixture; [evidence](../../../../docs/validation/2026-11-11-fillet-reopened-edge-regression.md). Cạnh trim/import và native peak còn mở |
+| LAMYNUS-SOLID-008 | Text | Chưa kiểm representation và các mode cho P1 |
+| LAMYNUS-SOLID-009 | Extrude Curve Straight | Đã sửa placement curve sau lưu/mở; fixture chữ nhật và đường tròn phản chiếu/CPlane YZ đạt bounds, Undo/Redo; [evidence](../../../../docs/validation/2026-11-12-extrude-curve-placement.md). Curve/cplane tổng quát và desktop còn mở |
+| LAMYNUS-SOLID-010 | Solid Extrude All | Hai curve tịnh tiến được đùn đúng vị trí trong một Undo/Redo; lỗi input cuối giữ Redo trong fixture hiện có. [Evidence](../../../../docs/validation/2026-11-12-extrude-curve-placement.md) |
+| LAMYNUS-SOLID-011 | Pipe | PipeChain chọn cạnh B-rep v4 hoán vị đã kiểm cạnh thẳng, volume và Undo/Redo; [evidence](../../../../docs/validation/2026-11-11-pipechain-reopened-edge.md). Các mode Pipe khác không được chứng nhận bởi fixture này |
+| LAMYNUS-SOLID-012 | Box | Có đường tạo B-rep; cache/Undo/v5 chưa đạt |
+| LAMYNUS-SOLID-013 | Ellipsoid | Chưa kiểm riêng cho P1 |
+| LAMYNUS-SOLID-014 | Sphere | FitPoints lấy đỉnh source; AroundCurve v4 hoán vị đã kiểm cạnh thẳng/tròn, từ chối sai và Undo/Redo: [evidence](../../../../docs/validation/2026-11-11-sphere-aroundcurve-reopened-regression.md). Các mode còn lại, cache/Undo/v5 không suy từ fixture này |
+| LAMYNUS-SOLID-015 | Torus | Chưa kiểm riêng cho P1 |
+| LAMYNUS-SOLID-016 | Cylinder | Chưa kiểm riêng cho P1 |
+| LAMYNUS-SOLID-017 | Tube | Chưa kiểm riêng cho P1 |
+| LAMYNUS-SOLID-018 | Pyramid | Chưa kiểm riêng cho P1 |
+| LAMYNUS-SOLID-019 | Cone | Chưa kiểm riêng cho P1 |
+| LAMYNUS-SOLID-020 | Truncated Cone | Chưa kiểm riêng cho P1 |
+| LAMYNUS-SOLID-021 | Boss | Chưa kiểm riêng cho P1 |
+| LAMYNUS-SOLID-029 | Shell | Đã kiểm v4 hoán vị một/hai mặt, đường số và chọn mặt, từ chối sai và Undo/Redo; [evidence](../../../../docs/validation/2026-11-11-shell-reopened-face.md). Trim/import, desktop và native peak còn mở |
 
 Ngoài 22 mã trên, `handles()` còn ghi `SolidBooleanSplit`, `SolidCreateSolid`, `SolidExtractSurfaceCopy`, `SolidPipeChain`, `SolidGVDMultiPipe`. Chúng cần phân loại với aliases/mode trước khi đếm là lệnh độc lập.
 

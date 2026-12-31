@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L3-03-20-005 at the UI seam: a Measure read-out appears in the Command Line
+//! LAMYNUS-L3-03-20-005 at the UI seam: a Measure read-out appears in the Command Line
 //! and never touches the document.
 use eframe::egui::{self, Event, Modifiers, Pos2, Rect, Vec2};
 use lamynus_app::ui::MatrixApp;

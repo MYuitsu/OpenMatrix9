@@ -2,7 +2,7 @@
 
 Batch `rhino5-local-jewelry-20261225` tests six additional user-supplied files. This exercises larger meshes, complex BReps, history references and linked instances absent from the previous SDK-only sweep. Files remain private. No project, filenames, images or model bytes are included in this record.
 
-The read-only inventory uses the pinned openNURBS 9.x library. C++ is limited to accessing ONX_Model, native validity checks and geometry counts. The OM9 measurement uses Rust Controller::import_3dm with the standard desktop limits, the Windows debug profile, the isolated exchange adapter, default OCCT features and a fresh document containing one point per case. Failure checks compare the transaction snapshot and undo stack length. Success checks keep the point, count the new roots and exercise Undo and Redo. This is a headless check. The standalone command line uses retained BReps and has separate timing.
+The read-only inventory uses the pinned openNURBS 9.x library. C++ is limited to accessing ONX_Model, native validity checks and geometry counts. The LAMYNUS measurement uses Rust Controller::import_3dm with the standard desktop limits, the Windows debug profile, the isolated exchange adapter, default OCCT features and a fresh document containing one point per case. Failure checks compare the transaction snapshot and undo stack length. Success checks keep the point, count the new roots and exercise Undo and Redo. This is a headless check. The standalone command line uses retained BReps and has separate timing.
 
 | Case by increasing file size | Source objects including definition members | Result |
 |---|---:|---|
@@ -13,7 +13,7 @@ The read-only inventory uses the pinned openNURBS 9.x library. C++ is limited to
 | E | 175 | Refused. Eight BReps fail SDK validity. Edge 4 has the same start and end vertex but the edge curve is not closed. |
 | F | 328 | Refused at the 64 MiB source byte limit. Independent inventory also found a mesh with 650,672 vertices and 661,242 faces. |
 
-The SDK opened all six archives and identified millimetres in every model. This does not establish geometry validity. OM9 imported one and refused five. These are real-file regressions and do not change the 45/45 result on the separate SDK corpus.
+The SDK opened all six archives and identified millimetres in every model. This does not establish geometry validity. LAMYNUS imported one and refused five. These are real-file regressions and do not change the 45/45 result on the separate SDK corpus.
 
 The initial command-line conversion on B timed out after 180 seconds. The retry completed in 466.5 seconds with 74 opaque, displayable native BReps and 102 roots. The resulting schema 7 file was rejected by the separate `--inspect` path. The application Open path used by `--render-4` loaded it and rendered the geometry in all four views. The editable import and retained conversion are distinct paths. Neither the retry nor the render adds a fixture. Visual equivalence with Rhino and interactive desktop operation remain unverified.
 

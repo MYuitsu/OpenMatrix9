@@ -1,17 +1,17 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-09-006",
+  "id": "LAMYNUS-L3-03-09-006",
   "milestone": "M02",
-  "parent_l2_id": "OM9-L2-03-09",
+  "parent_l2_id": "LAMYNUS-L2-03-09",
   "title": "F6 Builder Input Prefill",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-03-09-006",
+    "l3_id": "LAMYNUS-L3-03-09-006",
     "capability_id": "cap.03-09.f6-builder-input-prefill",
-    "stable_owner_key": "OM9-L2-03-09/f6-builder-input-prefill",
+    "stable_owner_key": "LAMYNUS-L2-03-09/f6-builder-input-prefill",
     "title": "F6 Builder Input Prefill",
     "slug": "f6-builder-input-prefill",
-    "module_id": "OM9-L2-03-09",
+    "module_id": "LAMYNUS-L2-03-09",
     "tag": "febe",
     "implementation_role": "ui_command_adapter",
     "milestone_id": "M02",
@@ -23,13 +23,13 @@
     "parent_scope": "F6 menu theo selection type, auto-prefill builder",
     "parent_exclusions": "Không xây selection backend mới.",
     "depends_on_module_ids": [
-      "OM9-L2-01-02",
-      "OM9-L2-03-07",
-      "OM9-L2-01-07"
+      "LAMYNUS-L2-01-02",
+      "LAMYNUS-L2-03-07",
+      "LAMYNUS-L2-01-07"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-01-02",
-      "OM9-L2-01-07"
+      "LAMYNUS-L2-01-02",
+      "LAMYNUS-L2-01-07"
     ],
     "downstream_consumers": [
       "command-f6-adapter"
@@ -81,9 +81,9 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-03-09-006",
+    "l3_id": "LAMYNUS-L3-03-09-006",
     "title": "F6 Builder Input Prefill",
-    "owner_module_id": "OM9-L2-03-09",
+    "owner_module_id": "LAMYNUS-L2-03-09",
     "tag": "febe",
     "risk": "HIGH",
     "mini_gate_id": "G02-E",
@@ -130,7 +130,7 @@
       }
     ],
     "depends_on_l3_ids": [
-      "OM9-L3-03-09-003"
+      "LAMYNUS-L3-03-09-003"
     ],
     "deferred_integration": {
       "stage": "M04",
@@ -139,47 +139,47 @@
       "mandatory_for_m02_mvp": false
     },
     "l4_task_ids": [
-      "OM9-L4-03-09-006-01",
-      "OM9-L4-03-09-006-02",
-      "OM9-L4-03-09-006-03",
-      "OM9-L4-03-09-006-04",
-      "OM9-L4-03-09-006-06"
+      "LAMYNUS-L4-03-09-006-01",
+      "LAMYNUS-L4-03-09-006-02",
+      "LAMYNUS-L4-03-09-006-03",
+      "LAMYNUS-L4-03-09-006-04",
+      "LAMYNUS-L4-03-09-006-06"
     ],
     "l4_count": 5,
     "qymcad_symbol_candidate_hints_not_proven_feature_equivalence": "qymcad/src/command_catalog.rs: Launch, Command, by_code; qymcad-ui-state/src/selection.rs: Sel"
   },
   "task_ids": [
-    "OM9-L4-03-09-006-01",
-    "OM9-L4-03-09-006-02",
-    "OM9-L4-03-09-006-03",
-    "OM9-L4-03-09-006-04",
-    "OM9-L4-03-09-006-06"
+    "LAMYNUS-L4-03-09-006-01",
+    "LAMYNUS-L4-03-09-006-02",
+    "LAMYNUS-L4-03-09-006-03",
+    "LAMYNUS-L4-03-09-006-04",
+    "LAMYNUS-L4-03-09-006-06"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-03-09-006-01",
+      "id": "LAMYNUS-L4-03-09-006-01",
       "file": "M02 - Viewport, Gumball/L2-03-09 - Febe Matrix F6 Context Actions/L3-006 - F6 Builder Input Prefill/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-03-09-006-02",
+      "id": "LAMYNUS-L4-03-09-006-02",
       "file": "M02 - Viewport, Gumball/L2-03-09 - Febe Matrix F6 Context Actions/L3-006 - F6 Builder Input Prefill/L4-02 - API Contract and Test Design/l4.json"
     },
     {
-      "id": "OM9-L4-03-09-006-03",
+      "id": "LAMYNUS-L4-03-09-006-03",
       "file": "M02 - Viewport, Gumball/L2-03-09 - Febe Matrix F6 Context Actions/L3-006 - F6 Builder Input Prefill/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-03-09-006-04",
+      "id": "LAMYNUS-L4-03-09-006-04",
       "file": "M02 - Viewport, Gumball/L2-03-09 - Febe Matrix F6 Context Actions/L3-006 - F6 Builder Input Prefill/L4-04 - Integration/l4.json"
     },
     {
-      "id": "OM9-L4-03-09-006-06",
+      "id": "LAMYNUS-L4-03-09-006-06",
       "file": "M02 - Viewport, Gumball/L2-03-09 - Febe Matrix F6 Context Actions/L3-006 - F6 Builder Input Prefill/L4-06 - Acceptance Test/l4.json"
     }
   ],
   "proposed_fixture": {
     "fixture_id": "G02-E-03-09-006",
-    "l3_id": "OM9-L3-03-09-006",
+    "l3_id": "LAMYNUS-L3-03-09-006",
     "fixture_status": "REFERENCE_BLUEPRINT_NOT_RUNTIME",
     "positive": {
       "setup": "F6 Builder selection đóng gói typed IDs + origin hint đúng theo schema M04",
@@ -208,10 +208,10 @@
     "target": "standalone Rust Lamynus",
     "scope": "builder_prefill emits versioned selection IDs, origin hint and plane revision only when the M04 provider flag is present; otherwise it returns Unsupported.",
     "evidence": [
-      "implementation/design/M02/OM9-L3-03-09-006/api.md",
-      "implementation/evidence/M02/OM9-L3-03-09-006/OM9-L4-03-09-006-03-implementation.json",
-      "implementation/evidence/M02/OM9-L3-03-09-006/OM9-L4-03-09-006-04-integration.json",
-      "implementation/evidence/M02/OM9-L3-03-09-006/OM9-L4-03-09-006-06-acceptance.md"
+      "implementation/design/M02/LAMYNUS-L3-03-09-006/api.md",
+      "implementation/evidence/M02/LAMYNUS-L3-03-09-006/LAMYNUS-L4-03-09-006-03-implementation.json",
+      "implementation/evidence/M02/LAMYNUS-L3-03-09-006/LAMYNUS-L4-03-09-006-04-integration.json",
+      "implementation/evidence/M02/LAMYNUS-L3-03-09-006/LAMYNUS-L4-03-09-006-06-acceptance.md"
     ],
     "tests": [
       "lamynus-app f6 unit: 7 passed"
@@ -224,15 +224,15 @@
       "date": "2026-10-22",
       "status": "AUTOMATED_TARGET_VALIDATED",
       "manual_gate": "M02-UI",
-      "design": "implementation/design/M02/OM9-L3-03-09-006/api.md",
+      "design": "implementation/design/M02/LAMYNUS-L3-03-09-006/api.md",
       "fixtures": [
-        "implementation/fixtures/M02/OM9-L3-03-09-006/positive.json",
-        "implementation/fixtures/M02/OM9-L3-03-09-006/negative.json"
+        "implementation/fixtures/M02/LAMYNUS-L3-03-09-006/positive.json",
+        "implementation/fixtures/M02/LAMYNUS-L3-03-09-006/negative.json"
       ],
       "evidence": [
-        "implementation/evidence/M02/OM9-L3-03-09-006/OM9-L4-03-09-006-03-implementation.json",
-        "implementation/evidence/M02/OM9-L3-03-09-006/OM9-L4-03-09-006-04-integration.json",
-        "implementation/evidence/M02/OM9-L3-03-09-006/OM9-L4-03-09-006-06-acceptance.md"
+        "implementation/evidence/M02/LAMYNUS-L3-03-09-006/LAMYNUS-L4-03-09-006-03-implementation.json",
+        "implementation/evidence/M02/LAMYNUS-L3-03-09-006/LAMYNUS-L4-03-09-006-04-integration.json",
+        "implementation/evidence/M02/LAMYNUS-L3-03-09-006/LAMYNUS-L4-03-09-006-06-acceptance.md"
       ],
       "acceptance": "With M04, the prefill carries typed IDs and origin; without M04 the action is disabled with a tooltip."
     }

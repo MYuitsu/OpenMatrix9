@@ -1,0 +1,12 @@
+{
+  "l4": "LAMYNUS-L4-02-02-006-04",
+  "role": "INTEGRATE",
+  "l3": "LAMYNUS-L3-02-02-006",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "integration": "Viewport hover/click apply constrain_point; collapsed Snaps and the expanded Ortho/Planar icons toggle the controller flags.",
+  "tests": [
+    "lamynus-app cplane_coordinate_input: 10 passed",
+    "lamynus-app chrome_actions: 13 passed"
+  ]
+}

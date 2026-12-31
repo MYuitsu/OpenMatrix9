@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Gems on curves and surfaces (`OM9-L2-04-10`).
+//! Gems on curves and surfaces (`LAMYNUS-L2-04-10`).
 //!
 //! This module is the Matrix command surface of the placement family: `Gem on Curve`
 //! (`gvGemOnCrv`), its advanced/taper and count/list/multi variants, `Gem on Surface`,
@@ -33,31 +33,31 @@ use lamynus_core::{
 
 use super::Controller;
 
-/// `Builder Gem on Curve` palette icon / `gvGemOnCrv` (`OM9-L3-04-10-001`).
+/// `Builder Gem on Curve` palette icon / `gvGemOnCrv` (`LAMYNUS-L3-04-10-001`).
 pub const ON_CURVE: &str = "BuilderGemOnCrv";
-/// `Builder Gem on Curve Advanced` (`OM9-L3-04-10-002`).
+/// `Builder Gem on Curve Advanced` (`LAMYNUS-L3-04-10-002`).
 pub const ON_CURVE_ADVANCED: &str = "BuilderGemOnCrvAdvanced";
-/// `Builder Gem Count on Curve` (`OM9-L3-04-10-003`).
+/// `Builder Gem Count on Curve` (`LAMYNUS-L3-04-10-003`).
 pub const COUNT_ON_CURVE: &str = "BuilderGemCountOnCrv";
-/// `Builder Gem List on Curve` (`OM9-L3-04-10-004`).
+/// `Builder Gem List on Curve` (`LAMYNUS-L3-04-10-004`).
 pub const LIST_ON_CURVE: &str = "BuilderGemListOnCrv";
-/// `Builder Gem on Curve Multi` (`OM9-L3-04-10-005`).
+/// `Builder Gem on Curve Multi` (`LAMYNUS-L3-04-10-005`).
 pub const ON_CURVE_MULTI: &str = "BuilderGemOnCrvMulti";
-/// `Builder Gem on Surface` (`OM9-L3-04-10-007`).
+/// `Builder Gem on Surface` (`LAMYNUS-L3-04-10-007`).
 pub const ON_SURFACE: &str = "BuilderGemOnSurface";
-/// `Builder Gem Profile` (`OM9-L3-04-10-006`).
+/// `Builder Gem Profile` (`LAMYNUS-L3-04-10-006`).
 pub const PROFILE: &str = "BuilderGemProfile";
-/// `Builder Gem Guides` (`OM9-L3-04-10-006`).
+/// `Builder Gem Guides` (`LAMYNUS-L3-04-10-006`).
 pub const GUIDES: &str = "BuilderGemGuides";
-/// `Builder Gem Follow` (`OM9-L3-04-10-008`).
+/// `Builder Gem Follow` (`LAMYNUS-L3-04-10-008`).
 pub const FOLLOW: &str = "BuilderGemFollow";
 /// Lamynus operation retained for rows that need to refresh their source link.
 pub const REFRESH_LINKS: &str = "RefreshGemPlacementLinks";
-/// `Builder GVD Gem Flow` (`OM9-L3-04-10-009`).
+/// `Builder GVD Gem Flow` (`LAMYNUS-L3-04-10-009`).
 pub const FLOW: &str = "BuilderGVDGemFlow";
-/// `Builder GVD Gem Splop` (`OM9-L3-04-10-010`).
+/// `Builder GVD Gem Splop` (`LAMYNUS-L3-04-10-010`).
 pub const SPLOP: &str = "BuilderGVDGemSplop";
-/// Command-line report of the placement links (`OM9-L3-04-10-011`).
+/// Command-line report of the placement links (`LAMYNUS-L3-04-10-011`).
 pub const LINKS: &str = "GemPlacementLinks";
 
 pub const EDIT_CURVE_ROW: &str = "EditGemOnCurve";
@@ -307,7 +307,7 @@ pub fn handles(feature: &str) -> bool {
 /// The typed command names that reach the same services.
 pub fn command_name(text: &str) -> Option<&'static str> {
     match text.trim().to_ascii_lowercase().as_str() {
-        "gvgemoncrv" | "gemoncrv" | "gem on curve" | "gemoncurve" | "buildergemoncrv" | "om9-gem-002" => Some(ON_CURVE),
+        "gvgemoncrv" | "gemoncrv" | "gem on curve" | "gemoncurve" | "buildergemoncrv" | "lamynus-gem-002" => Some(ON_CURVE),
         "gvgemoncrvadvanced" | "gemoncrvadvanced" | "gem on curve advanced" => {
             Some(ON_CURVE_ADVANCED)
         }
@@ -315,7 +315,7 @@ pub fn command_name(text: &str) -> Option<&'static str> {
         "gvgemlistoncrv" | "gemlistoncrv" | "gem list on curve" => Some(LIST_ON_CURVE),
         "gvgemoncrvmulti" | "gemoncrvmulti" | "gem on curve multi" => Some(ON_CURVE_MULTI),
         "gvorientgems" | "gvgemonsurface" | "gvgemonsrf" | "gemonsurface" | "gem on surface"
-        | "buildergemonsurface" | "om9-gem-011" => Some(ON_SURFACE),
+        | "buildergemonsurface" | "lamynus-gem-011" => Some(ON_SURFACE),
         "gvgemprofile" | "gemprofile" | "gem profile" => Some(PROFILE),
         "gvgemguides" | "gvgemgemguides" | "gemguides" | "gem guides" => Some(GUIDES),
         "gvgemfollow" | "gemfollow" | "gem follow" | "buildergemfollow" => Some(FOLLOW),
@@ -728,7 +728,7 @@ pub struct GemPlacementSession {
     pub conflicts: Vec<String>,
     /// Surface UV grid used by the surface tool.
     pub grid: usize,
-    /// Exact station count requested with `Count=` (`OM9-L3-04-10-001`).
+    /// Exact station count requested with `Count=` (`LAMYNUS-L3-04-10-001`).
     pub count: Option<usize>,
     /// Start station for Gem Count on Curve, as a percentage of source arc length.
     pub count_position: f64,
@@ -3686,7 +3686,7 @@ impl GemPlacementSession {
     }
 
     /// Derive the spacing of an exact `Count=` request over the requested range
-    /// (`OM9-L3-04-10-001`). The end is recomputed from the spacing so the last station lands
+    /// (`LAMYNUS-L3-04-10-001`). The end is recomputed from the spacing so the last station lands
     /// exactly on it instead of drifting past the curve.
     fn params_with_count(
         &self,
@@ -4505,7 +4505,7 @@ impl Controller {
         }
         let tool = if let Some(feature) = exact_feature { Some(feature) } else { match command.to_ascii_lowercase().as_str() {
             "gem" | "gvloader" | "gemloader" | "loadgem" | "gvbuildergemloader"
-            | "buildergemloader" | "om9-gem-001" => None,
+            | "buildergemloader" | "lamynus-gem-001" => None,
             _ => Some(command_name(command)?),
         }};
         let tokens: Vec<_> = if exact_feature.is_some() { Vec::new() } else { tokens.collect() };
@@ -6333,7 +6333,7 @@ impl Controller {
     }
 
     /// Human-readable report of the placement links on the selected gems
-    /// (`OM9-L3-04-10-011`). A gem without a link is reported as unlinked, never invented.
+    /// (`LAMYNUS-L3-04-10-011`). A gem without a link is reported as unlinked, never invented.
     pub fn gem_placement_links_report(&self) -> Result<String> {
         let selection = self.selected_ordered();
         let ids = if selection.is_empty() {

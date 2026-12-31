@@ -2,7 +2,7 @@
 
 Scope: the Command Line shows every command's clickable options inside the prompt line, like
 Polyline, instead of a floating chip row over the transcript. The Curve menu module
-(`OM9-L2-03-16`, 58 rows) was re-verified in the same pass after the parallel sessions closed.
+(`LAMYNUS-L2-03-16`, 58 rows) was re-verified in the same pass after the parallel sessions closed.
 
 ## Change
 
@@ -13,7 +13,7 @@ Polyline, instead of a floating chip row over the transcript. The Curve menu mod
 | `crates/lamynus-app/src/ui/files.rs` | The two file-dialog prompt refreshes use `prompt_with_options()`. |
 | `crates/lamynus-app/tests/command_inline_options.rs` | 4 tests: 8 started providers compose the signature in order; Polyline is unchanged; the idle prompt stays `Command: `; the egui bar registers clickable `Degree`/`Cancel` rects inside the prompt. |
 
-## Verification (all commands run with `CARGO_TARGET_DIR=L:\om9-target`, `-j 2`)
+## Verification (all commands run with `CARGO_TARGET_DIR=L:\lamynus-target`, `-j 2`)
 
 - Evidence logs, current sources: **320 passed / 0 failed** in
   `implementation/evidence/AFTER/m03-l2-03-16-curve-menu-2026-10-26/`.
@@ -28,7 +28,7 @@ Polyline, instead of a floating chip row over the transcript. The Curve menu mod
 
 ## Full-suite state: 12 failures in 6 targets, none from this change
 
-`cargo test -p om9-app --no-fail-fast` → log kept as
+`cargo test -p lamynus-app --no-fail-fast` → log kept as
 `full-suite-2026-10-26.log` next to this record's evidence.
 
 | Target | Failing tests | Owner of the red |

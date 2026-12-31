@@ -8,7 +8,7 @@
 
 **Tech Stack:** Rust, existing Json encoder and capability policy, FreeCAD/OCCT/Qt bridge, standalone plugin with one shared SDK.
 
-**Spec:** `OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`, especially enabled consumers, owned input/output, immutable source identity and one atomic publication.
+**Spec:** `Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`, especially enabled consumers, owned input/output, immutable source identity and one atomic publication.
 
 ## Global Constraints
 
@@ -16,7 +16,7 @@
 - Preserve 16MiB/1million nodes/depth64; native owner pointers never enter Rust results.
 - Shape, metadata, units, layer, links/History and cache changes require one checked GUI transaction; reject stale/live-lock changes before commit.
 - Preserve all source geometry, analytic/NURBS basis, attributes, frame and ordered selections. A sampled outline does not certify CAD geometry or conversion/maps.
-- Build standalone OpenMatrix9Gui only with the existing cache/SDK. No root build or runtime clone.
+- Build standalone LamynusGui only with the existing cache/SDK. No root build or runtime clone.
 
 ## Review Focus
 
@@ -30,12 +30,12 @@
 
 **Files:** `rust/src/curve.rs`, new `rust/src/curve_evidence.rs`, `rust/src/curve_ffi.rs`, `Gui/CurveGeometry.h/.cpp`, `Gui/CurveController.cpp`, `Gui/CurveEllipse.cpp`, `Gui/RustBridge.h`.
 
-**Interfaces:** `CurveSession::construction_evidence(generation:u64)->Result<String,u32>`; synchronous `om9_curve_construction_json(generation:u64,output:*mut u8,capacity:usize)->ConstructionSummary`; generation0 probes current generation, matching nonzero generation required to copy. C++ `curveConstructionEvidence()->std::string` obtains bounded bytes before document mutation. Session generation lives in the existing locked FFI State, increases only on accepted starts, and is never reset by Cancel.
+**Interfaces:** `CurveSession::construction_evidence(generation:u64)->Result<String,u32>`; synchronous `lamynus_curve_construction_json(generation:u64,output:*mut u8,capacity:usize)->ConstructionSummary`; generation0 probes current generation, matching nonzero generation required to copy. C++ `curveConstructionEvidence()->std::string` obtains bounded bytes before document mutation. Session generation lives in the existing locked FFI State, increases only on accepted starts, and is never reset by Cancel.
 
 - [x] Add native fixture for six real commands, independent geometry expectations, construction operation/feature/generation, distinct normalized/display roles, one Undo/Redo and FCStd bytes.
 - [x] Run the fixture on Runtime42 and confirm actual missing-construction RED with host exit0 and no fixture exception.
 - [x] Add Rust tests for unavailable/waiting/cancelled construction, all six options/plans/spline basis, full-u64 generation and FFI query/copy/stale/short-buffer guards; observe RED.
-- [x] Implement bounded Rust evidence from current session state and persist OM9CurveConstruction with each direct command's Shape before commit, including Ellipse.
+- [x] Implement bounded Rust evidence from current session state and persist LamynusCurveConstruction with each direct command's Shape before commit, including Ellipse.
 - [x] Run focused/full Rust, build a separate plugin runtime and run unchanged native fixture plus relevant regressions. Record scoped evidence and synchronize progress.
 
 ### Task 2: Complete accepted input and native source snapshots
@@ -69,7 +69,7 @@ Task2 Rust owned native admission foundation — 2026-10-11T21:50:25+07:00: fres
 
 Task2 native bridge checkpoint — 2026-10-11T22:26:14+07:00: named Circle/Ellipse paths/tangents and Circle History sources capture full independent parent values/attributes/units/frame/stamps/ranges with original raw text. Circle checkpoint retains/releases native evidence branch. Empty legacy mm context RED16/17→GREEN17/17. Two fresh review findings fixed: Rust source-index consumer RED0/1→GREEN18/18; native actual command/source budget and indexing Runtime49 RED8/12→Runtime50 GREEN12/12. Full Rust874/0/0 at frozen/postrun-matching Rust checkpoint;standalone build0;Runtime50 matching517/517 checks/15 actual exits0;4 cold hosts/18 FCStd;Curve inputs match,full current-source matching false due later concurrent Gumball C++/Rust/test changes;SDK unchanged. Task2/3 checkboxes remain open due generic native snapping/subsets/full budgets,common Curve GeometryResult and callback-safe checked publication plus every original requirement.
 
-Task3 actual result witness — 2026-10-11T22:31:24+07:00: Runtime50 RED12/54,actual host exit0,no fixture exception. Six independent native geometry checks and six one-Undo checks pass;all six OM9GeometryResult values absent. Inputs before normalization,full output CAD master/topology,truthful conversion gaps,units/source absence,result Undo/Redo and FCStd bytes remain required. Six archives saved;fixture copied exactly. No production implementation change in this step;prior bridge517/517 preserved separately. Next:Implement Rust ConstructCurve admission/result using existing native_curve_capability and original accepted-input events, with numeric input at0 and native source refs1..N; reuse prepared CAD output capture and existing solvers. Pair OM9GeometryResult/Shape/construction, then implement checked GUI publication and auxiliary foci/History/Rebuild paths. Replay unchanged native RED54 expectations, cold witnesses and matching regressions; preserve every original RCORE-01 requirement.
+Task3 actual result witness — 2026-10-11T22:31:24+07:00: Runtime50 RED12/54,actual host exit0,no fixture exception. Six independent native geometry checks and six one-Undo checks pass;all six LamynusGeometryResult values absent. Inputs before normalization,full output CAD master/topology,truthful conversion gaps,units/source absence,result Undo/Redo and FCStd bytes remain required. Six archives saved;fixture copied exactly. No production implementation change in this step;prior bridge517/517 preserved separately. Next:Implement Rust ConstructCurve admission/result using existing native_curve_capability and original accepted-input events, with numeric input at0 and native source refs1..N; reuse prepared CAD output capture and existing solvers. Pair LamynusGeometryResult/Shape/construction, then implement checked GUI publication and auxiliary foci/History/Rebuild paths. Replay unchanged native RED54 expectations, cold witnesses and matching regressions; preserve every original RCORE-01 requirement.
 
 Task3 main Curve result scoped evidence — 2026-10-11T23:02:30+07:00: existing six solvers reused; canonical whole-construction replay;numeric input0/native refs1..N;full independent output CAD master/topology/units;main Shape/construction/result paired. Runtime50 RED12/54→Runtime52 GREEN54/54;native33/cold58;matching662/662,18 actual exits0;5 cold hosts/27 FCStd;full Rust880/0/0;build0;1407 selected inputs match postbuild/postnative. Fresh read-only review no concrete introduced finding;all declined judgments retained in docs/reviews/2026-10-11-curve-result-review.md. Task2/3 checkboxes remain open for full original requirements,callback publication,foci/History/Rebuild,sharing/budgets and conversion/maps. Next:Implement checked Curve publication using existing host transaction/Redo preservation utilities; first reproduce callback source/output/metadata/context mutations in real native witnesses. Pair Ellipse foci and Circle History/Rebuild results, finish generic input/sharing/budgets and every original mapping/lifecycle requirement.
 

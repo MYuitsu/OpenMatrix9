@@ -50,11 +50,11 @@ Verified shared proxies keep their canonical target and receive separate member 
 
 Full openNURBS remains in progress. Explicit origin mapping covers the tested supported legacy layouts and physical references. It does not infer which duplicate definition an affine serialized target UUID should mean; explicit affine target mapping is next. Ordinary recursive copies that duplicate archive owners, historical FCStd representations, missing proxy membership provenance, legacy object upgrades and arbitrary retained/plugin payload migration need further fixtures and implementation.
 
-Linked/external resources, full appearance/annotation/settings/history/reference semantics, arrays/subelements and large graph performance remain incomplete. Standard/menu/CMD preservation routing, different-source document policy, final whole-package review, public integration and actual Rhino5 application testing remain pending. This package stays in `build/om9-dev` with isolated runtime `build/3dm-preservation-sdk`; public checkout has concurrent unrelated work and has not received this package. Native copy quotas are per namespace, not global RSS bounds. Derived display fingerprints still use12 significant digits.
+Linked/external resources, full appearance/annotation/settings/history/reference semantics, arrays/subelements and large graph performance remain incomplete. Standard/menu/CMD preservation routing, different-source document policy, final whole-package review, public integration and actual Rhino5 application testing remain pending. This package stays in `build/lamynus-dev` with isolated runtime `build/3dm-preservation-sdk`; public checkout has concurrent unrelated work and has not received this package. Native copy quotas are per namespace, not global RSS bounds. Derived display fingerprints still use12 significant digits.
 
 ## Synchronized status
 
-Technical progress is synchronized into OM9-FILE-012's Spec v1 implementation notes, development API docs, feature/support docs, README and ledger. The Spec v1 catalog has no OM9-FILE-012 record or IMPLEMENTATION_STATUS.md; source-derived catalog metadata is unchanged. Its MANIFEST entry for the extension spec is refreshed.
+Technical progress is synchronized into LAMYNUS-FILE-012's Spec v1 implementation notes, development API docs, feature/support docs, README and ledger. The Spec v1 catalog has no LAMYNUS-FILE-012 record or IMPLEMENTATION_STATUS.md; source-derived catalog metadata is unchanged. Its MANIFEST entry for the extension spec is refreshed.
 
 ## Fingerprints
 
@@ -63,9 +63,9 @@ Technical progress is synchronized into OM9-FILE-012's Spec v1 implementation no
 - `ThreeDmMigration.py` SHA256 `c522576921c3fbdbb6dd288fbd9c632fb84aec9a25c38624ec98693036df71b6`
 - `tests/three_dm_copy_origin_migration_smoke.FCMacro` SHA256 `ed200670f5a9375c69c6901ddd4cc8528af720be4a87bd1b01bc3c81651d1bc4`
 - `docs/development/3dm-structural-blocks.md` SHA256 `cf21812397e88d7c0f84a05ff05fb01db27ad182d9c7cefd12547ee69d5bd42f`
-- `docs/features/OM9-FILE-012.md` SHA256 `a2d1de60d141c9030f7b33a121cd1f8d409d18dc680236d2a2059a16c7a4f94d`
+- `docs/features/LAMYNUS-FILE-012.md` SHA256 `a2d1de60d141c9030f7b33a121cd1f8d409d18dc680236d2a2059a16c7a4f94d`
 - `docs/features/3dm-support-matrix.md` SHA256 `9f3ef1b8a611c9241d9dd6bbada88aa55697995806438a5c071a068517a3783b`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-file-012-rhino5-3dm-exchange.md` SHA256 `daef837efebb222a6d5d4de51394533df32723a5b62583b8a036f026e3cf1a8c`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/MANIFEST.json` SHA256 `867716fa11ba63ccde1f43b9ebabe1fac865184bc564a568368508dad0a8ca51`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/specs/01-core/lamynus-file-012-rhino5-3dm-exchange.md` SHA256 `daef837efebb222a6d5d4de51394533df32723a5b62583b8a036f026e3cf1a8c`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/MANIFEST.json` SHA256 `867716fa11ba63ccde1f43b9ebabe1fac865184bc564a568368508dad0a8ca51`
 - `README.md` SHA256 `cc0660f6e5e0c8ff649ac495e2504dd55af48322bb574807b2dfdd4708657382`
-- Isolated `OpenMatrix9Gui.pyd` SHA256 `0c4d8869afeea9e182df0e56bcb96d37b66b5150b3bd87fc8a6d1cfc19c50464`
+- Isolated `LamynusGui.pyd` SHA256 `0c4d8869afeea9e182df0e56bcb96d37b66b5150b3bd87fc8a6d1cfc19c50464`

@@ -1,8 +1,8 @@
 # Layers skill — 2026-10-11
 
-Người dùng đồng ý “có lưu trong skill mới”. Đã tạo **openmatrix9-layers-contract**:
-[SKILL.md](../../skills/openmatrix9-layers-contract/SKILL.md), kèm metadata UI.
-Bản cài đặt: `C:/Users/nguye/.codex/skills/openmatrix9-layers-contract`.
+Người dùng đồng ý “có lưu trong skill mới”. Đã tạo **lamynus-layers-contract**:
+[SKILL.md](../../skills/lamynus-layers-contract/SKILL.md), kèm metadata UI.
+Bản cài đặt: `C:/Users/nguye/.codex/skills/lamynus-layers-contract`.
 
 Skill giữ current/Assign riêng, chuột phải swatch, Advanced Shift+right và mặc định thu,
 Hidden/visibility/Selectable độc lập, Lights33, bỏ footer, output ownership và modal session/generation.

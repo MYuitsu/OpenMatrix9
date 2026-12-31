@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-09-14-003",
+  "id": "LAMYNUS-L3-09-14-003",
   "milestone": "AFTER",
-  "parent_l2_id": "OM9-L2-09-14",
+  "parent_l2_id": "LAMYNUS-L2-09-14",
   "title": "Clayemboss Brush Sculpt",
   "runtime_implementation": {
     "sculpt_library_and_grid_evidence": "docs/validation/2026-12-24-sculpt-library-and-grid.md",
@@ -39,12 +39,12 @@
   "source_original_path": "specs/90-after/04-organic-clayoo-tsplines-after/14-febe-clayemboss-brush-stamp-sculpt/003-febe-clayemboss-brush-sculpt/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-09-14-003",
+    "l3_id": "LAMYNUS-L3-09-14-003",
     "capability_id": "cap.09-14.clayemboss-brush-sculpt",
-    "stable_owner_key": "OM9-L2-09-14/clayemboss-brush-sculpt",
+    "stable_owner_key": "LAMYNUS-L2-09-14/clayemboss-brush-sculpt",
     "title": "Clayemboss Brush Sculpt",
     "slug": "clayemboss-brush-sculpt",
-    "module_id": "OM9-L2-09-14",
+    "module_id": "LAMYNUS-L2-09-14",
     "module_path": "specs/90-after/04-organic-clayoo-tsplines-after/14-febe-clayemboss-brush-stamp-sculpt/",
     "l3_path": "specs/90-after/04-organic-clayoo-tsplines-after/14-febe-clayemboss-brush-stamp-sculpt/003-febe-clayemboss-brush-sculpt/",
     "tag": "febe",

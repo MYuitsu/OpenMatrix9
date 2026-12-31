@@ -61,7 +61,7 @@
       "passed": true
     }
   ],
-  "module": "H:\\FreeCAD-src\\build\\om9-startup-ui-runtime-20261011\\bin\\OpenMatrix9Gui.pyd",
+  "module": "H:\\FreeCAD-src\\build\\lamynus-startup-ui-runtime-20261011\\bin\\LamynusGui.pyd",
   "toolbars": [
     {
       "name": "File",

@@ -1,10 +1,10 @@
-//! Sketch (`Sketch`, OM9-CURVE-045): planar polyline through selected points.
+//! Sketch (`Sketch`, LAMYNUS-CURVE-045): planar polyline through selected points.
 
 use lamynus_core::geometry::Geometry;
 
 use super::{Controller, Error};
 
-pub const SKETCH: &str = "OM9-CURVE-045";
+pub const SKETCH: &str = "LAMYNUS-CURVE-045";
 
 impl Controller {
     pub fn dispatch_sketch(&mut self) -> Result<(), Error> {

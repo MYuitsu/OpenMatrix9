@@ -1,6 +1,6 @@
-   Compiling om9-core v0.1.0 (H:\OpenMatrix9\crates\om9-core)
+   Compiling lamynus-core v0.1.0 (H:\Lamynus\crates\lamynus-core)
     Finished `release` profile [optimized] target(s) in 52.91s
-     Running tests\mesh_csg.rs (L:/om9-target\release\deps\mesh_csg-46c2699bbc657f33.exe)
+     Running tests\mesh_csg.rs (L:/lamynus-target\release\deps\mesh_csg-46c2699bbc657f33.exe)
 
 running 1 test
 SCALING input=24 output=56 work=8677 elapsed_ms=0.568 result=PASS

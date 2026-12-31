@@ -1,4 +1,4 @@
-"""OM9-SURFACE-001/003/009: option geometry and native lifecycle evidence."""
+"""LAMYNUS-SURFACE-001/003/009: option geometry and native lifecycle evidence."""
 import json
 import math
 import os
@@ -189,7 +189,7 @@ def run():
         check('UI History recomputes from changed profile',abs(obj.Shape.Area-24)<1e-5)
         # Production commit, Undo/Redo, and restore keep native links alive.
         persistence(doc,obj,'HistoryCheckbox')
-        for alias,feature_id in [('gvSweepHistory','OM9-SURFACE-002'),('gvSweep2History','OM9-SURFACE-004')]:
+        for alias,feature_id in [('gvSweepHistory','LAMYNUS-SURFACE-002'),('gvSweep2History','LAMYNUS-SURFACE-004')]:
             doc=App.newDocument('HistoryAlias');doc.UndoMode=1
             a=feature(doc,'RailA',Part.makeLine(App.Vector(0,0,0),App.Vector(0,0,10)))
             profile=feature(doc,'Profile',Part.makeLine(App.Vector(0,0,0),App.Vector(5,0,0)))

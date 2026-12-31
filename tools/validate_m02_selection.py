@@ -110,7 +110,7 @@ def main() -> None:
               and len(receipt.get('gpu_scene_views', [])) == 4
               and visual_pass
               and sources() == before and sha(binary) == binary_sha)
-    report = dict(schema=1, module='OM9-L2-01-07', target='standalone Rust native winit/wgpu',
+    report = dict(schema=1, module='LAMYNUS-L2-01-07', target='standalone Rust native winit/wgpu',
                   utc=dt.datetime.now(dt.timezone.utc).isoformat(), command=command,
                   zoom=args.zoom, gpu_requested=True, scenario='brep-occurrences' if args.brep else ('occurrences' if args.occurrences else 'selection'), elapsed_seconds=round(time.monotonic()-started, 3),
                   exit_code=process.returncode, binary_sha256=binary_sha, source_sha256=before,

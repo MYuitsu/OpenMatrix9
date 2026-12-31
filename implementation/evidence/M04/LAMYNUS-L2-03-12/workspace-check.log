@@ -1,0 +1,7 @@
+$ cargo check --workspace --all-targets -j 2
+# exit code: 0
+# captured: 2026-10-27T02:48:26Z
+# target dir: L:\lamynus-target
+
+    Checking lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.70s

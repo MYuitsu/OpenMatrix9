@@ -11,7 +11,7 @@ Ngày: 2026-10-18.
 | Point | egui painter | `OverlayBatch` (3 gạch chữ thập theo world) |
 | Lưới + trục | egui painter | `OverlayBatch`, cùng depth buffer với mesh |
 
-`crates/om9-render/src/overlay.rs` (mới): pipeline LineList, `depth_compare: LessEqual`,
+`crates/lamynus-render/src/overlay.rs` (mới): pipeline LineList, `depth_compare: LessEqual`,
 `depth_write_enabled: false`, nền `LoadOp::Load` để dùng chung depth với `SceneBatch`. `LineBatch` là phần
 hình học thuần (không GPU) nên test được: **2 test** (một point = 3 gạch đúng tâm; clear xoá hết).
 
@@ -32,17 +32,17 @@ chấp thứ tự vẽ.
     tăng `selection_revision` một lần.
   - Band bắt đầu từ `pointer.press_origin()` (egui chỉ báo drag sau ngưỡng, nếu lấy vị trí hiện tại thì mất
     ~30 px đầu — đúng lỗi đã gặp ở gumball).
-  - Test `crates/om9-app/tests/rubber_band.rs`: **2 pass** (band qua 2 điểm chọn cả 2; band quanh 1 điểm chỉ
+  - Test `crates/lamynus-app/tests/rubber_band.rs`: **2 pass** (band qua 2 điểm chọn cả 2; band quanh 1 điểm chỉ
     chọn 1).
 
 ## 3. Mesh stress để đo GPU
 
-`OM9_MESH_STRESS=N` (cần feature `gpu-sphere`): thêm N mesh sphere vào document lúc khởi động, mỗi quả một
+`LAMYNUS_MESH_STRESS=N` (cần feature `gpu-sphere`): thêm N mesh sphere vào document lúc khởi động, mỗi quả một
 entity nên **chọn/click được như object thật**. Dùng để đo và kiểm tra đường GPU.
 
 ## 4. Số đo và giới hạn
 
-- Overlay `OM9_GPU_FPS=1` hiện `fps / ms` ở góc mỗi viewport (vẽ **sau** ảnh GPU để không bị ảnh che).
+- Overlay `LAMYNUS_GPU_FPS=1` hiện `fps / ms` ở góc mỗi viewport (vẽ **sau** ảnh GPU để không bị ảnh che).
 - Ở chế độ audit, cảnh **rỗng** và cảnh **1 000 mesh** đều cho **32 fps / 31,4 ms** → con số đó là nhịp
   khung khi rảnh của app (vsync/repaint), **không phải** chi phí vẽ. Muốn đo chi phí thật phải xoay camera
   liên tục hoặc đo headless.
@@ -54,13 +54,13 @@ entity nên **chọn/click được như object thật**. Dùng để đo và ki
 
 Gõ trong CMD: `MeshStress` (mặc định **1 000**) hoặc `MeshStress 2000`.
 
-- `crates/om9-app/src/session/stress.rs`: `insert_stress_meshes(count)` chèn N entity mesh (khối lập phương
+- `crates/lamynus-app/src/session/stress.rs`: `insert_stress_meshes(count)` chèn N entity mesh (khối lập phương
   12 tam giác) theo lưới, **một transaction** → **một Undo** xoá cả cụm.
 - Chặn: count = 0, > 20 000, hoặc không phải số → lỗi, document không đổi.
 - Menu/search đi qua `dispatch("MeshStress")` cho cùng kết quả (đã thêm vào `features.json`,
   module "Mesh Tools", và vào danh sách `availability`).
 
-**4 test** `crates/om9-app/tests/mesh_stress_command.rs`:
+**4 test** `crates/lamynus-app/tests/mesh_stress_command.rs`:
 
 | Test | Chứng minh |
 | --- | --- |
@@ -70,7 +70,7 @@ Gõ trong CMD: `MeshStress` (mặc định **1 000**) hoặc `MeshStress 2000`.
 | dispatch từ menu cho cùng kết quả | hai đường vào một hành vi |
 
 **Chạy thật**: gõ `MeshStress 2000` trong app → `Objects: 2000`, 4 viewport vẽ 2 000 mesh bằng GPU
-(ảnh `L:\om9-target\meshstress-2000.png`).
+(ảnh `L:\lamynus-target\meshstress-2000.png`).
 
 ## 6. Tổng kết mục tiêu
 

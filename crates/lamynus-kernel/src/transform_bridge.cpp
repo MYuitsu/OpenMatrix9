@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-// M03 OM9-L2-01-11 B-Rep affine transform adapter.
+// M03 LAMYNUS-L2-01-11 B-Rep affine transform adapter.
 //
 // One complete operation: canonical source in, one owned transformed snapshot out. The matrix is
 // already admitted in Rust (finite, non-singular). A negative determinant mirrors the body, so the

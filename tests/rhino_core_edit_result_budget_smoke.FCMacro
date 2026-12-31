@@ -20,7 +20,7 @@ def run():
   d.openTransaction('Redo witness');a.Label='Redo witness';d.commitTransaction();d.undo();d.recompute()
   baseline=(tuple(o.Name for o in d.Objects),d.UndoCount,d.RedoCount,a.Shape.exportBrepToString())
   Gui.Selection.clearSelection();Gui.Selection.addSelection(a);enter('Explode');enter();enter()
-  outputs=[o for o in d.Objects if getattr(o,'LamynusFeatureId','')=='OM9-TOP11-005'];report['produced_result_bytes']=sum(len(getattr(o,'LamynusGeometryResult','').encode('utf-8')) for o in outputs);report['produced_outputs']=len(outputs)
+  outputs=[o for o in d.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOP11-005'];report['produced_result_bytes']=sum(len(getattr(o,'LamynusGeometryResult','').encode('utf-8')) for o in outputs);report['produced_outputs']=len(outputs)
   check('aggregate result budget rejects the entire output batch',not outputs and 'budget' in console.toPlainText().lower())
   current=None
   if d.getObject('Faces'):current=(tuple(o.Name for o in d.Objects),d.UndoCount,d.RedoCount,d.getObject('Faces').Shape.exportBrepToString())

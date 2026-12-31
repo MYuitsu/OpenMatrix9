@@ -1,13 +1,13 @@
 {
   "level": "L2",
-  "id": "OM9-L2-03-20",
+  "id": "LAMYNUS-L2-03-20",
   "milestone": "M03",
   "title": "12-febe-matrix-measure-and-model-statistics",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "Distance/Angle/Length/Radius, kích thước và thống kê mẫu",
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/12-febe-matrix-measure-and-model-statistics/module.json",
   "definition": {
-    "module_id": "OM9-L2-03-20",
+    "module_id": "LAMYNUS-L2-03-20",
     "milestone_id": "M03",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/12-febe-matrix-measure-and-model-statistics/",
     "tag": "febe",
@@ -31,8 +31,8 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-01-09",
-      "OM9-L2-03-07"
+      "LAMYNUS-L2-01-09",
+      "LAMYNUS-L2-03-07"
     ],
     "downstream_contracts": [],
     "early_slices": [],
@@ -49,27 +49,27 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-03-20-001",
+      "id": "LAMYNUS-L3-03-20-001",
       "file": "M03 - Geometry 3DM/L2-03-20 - 12-febe-matrix/L3-001 - Distance And Length Measurement/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-03-20-002",
+      "id": "LAMYNUS-L3-03-20-002",
       "file": "M03 - Geometry 3DM/L2-03-20 - 12-febe-matrix/L3-002 - Angle And Radius Measurement/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-03-20-003",
+      "id": "LAMYNUS-L3-03-20-003",
       "file": "M03 - Geometry 3DM/L2-03-20 - 12-febe-matrix/L3-003 - Bounding Size And Center Measurement/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-03-20-004",
+      "id": "LAMYNUS-L3-03-20-004",
       "file": "M03 - Geometry 3DM/L2-03-20 - 12-febe-matrix/L3-004 - Jewelry Object Count And Type Summary/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-03-20-005",
+      "id": "LAMYNUS-L3-03-20-005",
       "file": "M03 - Geometry 3DM/L2-03-20 - 12-febe-matrix/L3-005 - Measurement Label And Command Feedback/l3.json",
       "target_implementation_milestone": "M03"
     }
@@ -81,7 +81,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-03-20",
+    "delivery_owner": "LAMYNUS-L2-03-20",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M03",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -102,18 +102,18 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-03-20-001",
-      "OM9-L3-03-20-002",
-      "OM9-L3-03-20-003",
-      "OM9-L3-03-20-004",
-      "OM9-L3-03-20-005"
+      "LAMYNUS-L3-03-20-001",
+      "LAMYNUS-L3-03-20-002",
+      "LAMYNUS-L3-03-20-003",
+      "LAMYNUS-L3-03-20-004",
+      "LAMYNUS-L3-03-20-005"
     ]
   },
   "sdk_implementation_progress": [
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-03-20",
+      "owner": "LAMYNUS-L2-03-20",
       "milestone": "M03",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Distance and angle measurement: measure_distance calls measure::distance_mm (canonical millimetres, 1e9 coordinate bound) and measure_angle calls measure::angle_degrees (undirected [0,180] degrees, zero-length direction refused). Both return typed DTOs and stage no mutation; object-to-object measurement, length/radius/area/volume and labels remain open.",
@@ -122,8 +122,8 @@
         "Host::measure_angle"
       ],
       "l3_covered": [
-        "OM9-L3-03-20-001",
-        "OM9-L3-03-20-002"
+        "LAMYNUS-L3-03-20-001",
+        "LAMYNUS-L3-03-20-002"
       ],
       "l3_open": [
         "curve length, radius, area and volume",
@@ -145,7 +145,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-03-20",
+      "owner": "LAMYNUS-L2-03-20",
       "milestone": "M03",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Object bounds: object-local box/size/center from point position, 33-sampled curve points or mesh vertices; unsupported kinds refused; read-only.",
@@ -153,7 +153,7 @@
         "Host::object_bounds"
       ],
       "l3_covered": [
-        "OM9-L3-03-20-003"
+        "LAMYNUS-L3-03-20-003"
       ],
       "l3_open": [
         "exact analytic curve bounds",
@@ -174,7 +174,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-03-20",
+      "owner": "LAMYNUS-L2-03-20",
       "milestone": "M03",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Curve length: sampled 33-point chord length in object-local mm; non-curve unsupported.",
@@ -182,7 +182,7 @@
         "Host::measure_curve_length"
       ],
       "l3_covered": [
-        "OM9-L3-03-20-001"
+        "LAMYNUS-L3-03-20-001"
       ],
       "l3_open": [
         "exact/adaptive length",
@@ -203,7 +203,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-03-20",
+      "owner": "LAMYNUS-L2-03-20",
       "milestone": "M03",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Circle radius: native circle/arc record radius in object-local mm; other curve kinds refused.",
@@ -211,7 +211,7 @@
         "Host::measure_curve_radius"
       ],
       "l3_covered": [
-        "OM9-L3-03-20-002"
+        "LAMYNUS-L3-03-20-002"
       ],
       "l3_open": [
         "ellipse radius",
@@ -232,7 +232,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-03-20",
+      "owner": "LAMYNUS-L2-03-20",
       "milestone": "M03",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Object count/type summary by geometry kind, staged-consistent.",
@@ -240,7 +240,7 @@
         "Host::object_summary"
       ],
       "l3_covered": [
-        "OM9-L3-03-20-004"
+        "LAMYNUS-L3-03-20-004"
       ],
       "l3_open": [
         "jewelry semantic classes/weight summary",
@@ -260,7 +260,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-03-20",
+      "owner": "LAMYNUS-L2-03-20",
       "milestone": "M03",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Measurement label: one bounded Progress line through the plugin message pipeline.",
@@ -268,7 +268,7 @@
         "Host::report_measurement"
       ],
       "l3_covered": [
-        "OM9-L3-03-20-005"
+        "LAMYNUS-L3-03-20-005"
       ],
       "l3_open": [
         "structured measurement record",
@@ -288,7 +288,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-03-20",
+      "owner": "LAMYNUS-L2-03-20",
       "milestone": "M03",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Mesh area: fan-triangulated planar face area sum in object-local mm².",
@@ -296,7 +296,7 @@
         "Host::measure_mesh_area"
       ],
       "l3_covered": [
-        "OM9-L3-03-20-001"
+        "LAMYNUS-L3-03-20-001"
       ],
       "l3_open": [
         "surface/solid volume",
@@ -340,7 +340,7 @@
         "Angle",
         "Length",
         "Radius",
-        "BoundingBox (OM9-UTIL-010)",
+        "BoundingBox (LAMYNUS-UTIL-010)",
         "ObjectSummary"
       ],
       "read_only_proof": "Each golden test compares the document revision, the entity count and coordinator().undo_len() before and after the read-out.",

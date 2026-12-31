@@ -1,0 +1,10 @@
+$ cargo clippy -p lamynus-core -p lamynus-sdk -p lamynus-plugin-host -p lamynus-hello-plugin --all-targets -j 2 -- -D warnings
+# exit code: 0
+# captured: 2026-10-26T19:21:17Z
+# target dir: L:\lamynus-target
+
+    Checking lamynus-sdk v0.1.0 (H:\Lamynus\crates\lamynus-sdk)
+    Checking lamynus-core v0.1.0 (H:\Lamynus\crates\lamynus-core)
+    Checking lamynus-hello-plugin v0.1.0 (H:\Lamynus\sdk\examples\hello-plugin)
+    Checking lamynus-plugin-host v0.1.0 (H:\Lamynus\crates\lamynus-plugin-host)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.32s

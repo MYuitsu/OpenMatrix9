@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Rhino 5 clipboard binding (`OM9-FILE-012`), ported from the Phase2 Rust owner
+//! Rhino 5 clipboard binding (`LAMYNUS-FILE-012`), ported from the Phase2 Rust owner
 //! `rust/src/layer_clipboard.rs`.
 //!
 //! Geometry stays borrowed for one call; Rust owns the layer metadata, identity binding and size

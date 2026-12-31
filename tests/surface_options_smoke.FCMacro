@@ -1,4 +1,4 @@
-"""OM9-SURFACE-001/003/009: option geometry and native lifecycle evidence."""
+"""LAMYNUS-SURFACE-001/003/009: option geometry and native lifecycle evidence."""
 import json
 import math
 import os
@@ -134,7 +134,7 @@ def run():
             crown = App.Vector(4.5, 2 if maintain else 3.6, 10)
             distance = Part.Vertex(crown).distToShape(obj.Shape)[0]
             result.setdefault('crown_measurements',[]).append({'maintain':maintain,'distance':distance,'options':obj.SurfaceOptions})
-            check('OM9-SURFACE-003: crown height independent of width=' + str(maintain), distance < 1e-4)
+            check('LAMYNUS-SURFACE-003: crown height independent of width=' + str(maintain), distance < 1e-4)
             for rail in (a,b):
                 check('both original rails retained geometrically', max(Part.Vertex(p).distToShape(obj.Shape)[0]
                       for p in rail.Shape.discretize(17)) < 1e-4)

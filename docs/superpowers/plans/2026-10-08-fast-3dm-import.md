@@ -1,10 +1,10 @@
-# Faster preservation import — OM9-FILE-012
+# Faster preservation import — LAMYNUS-FILE-012
 
 Preserve all import policies, data, validation, transactional errors and CAD
 Wireframe behavior. Work in the development source and a separate runtime;
 keep the user's open app/document and the original archive intact.
 
-- [x] Profile supplied oval ring in native Part and OM9, separating preparation,
+- [x] Profile supplied oval ring in native Part and LAMYNUS, separating preparation,
   binding and first display. Baseline is25–32 seconds plus first display.
 - [x] Identify native substages, then eliminate measured repeated work. If
   parallel conversion is warranted, use bounded process-isolated jobs with private archive/model

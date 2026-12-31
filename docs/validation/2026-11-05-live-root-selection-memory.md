@@ -1,6 +1,6 @@
 # RAM sống của root selection trong lúc STL giữ capture — 2026-11-05
 
-R1a, phần root selection: quản lý bộ nhớ set/order đang sống trên account chung để tác vụ STL thấy thay đổi sau capture. Không đổi geometry, profile/tolerance STL, thuật toán picking, hành vi Gumball hoặc native adapter; không thao tác phiên OM9 người dùng.
+R1a, phần root selection: quản lý bộ nhớ set/order đang sống trên account chung để tác vụ STL thấy thay đổi sau capture. Không đổi geometry, profile/tolerance STL, thuật toán picking, hành vi Gumball hoặc native adapter; không thao tác phiên LAMYNUS người dùng.
 
 ## Tái hiện và sửa
 
@@ -18,7 +18,7 @@ Bốn regression mới: hai fixture 8 point cho order/revisions/Shift/Ctrl/remov
 
 Đợt đầu dùng nhầm class Document vốn không cho external reservation, regression báo Invalid; đã chuyển sang class CPU hợp lệ. Một oracle hover cũ chờ tổng CpuCache về baseline trước khi tạo selection nên thất bại khi selection có owner thật. Sửa oracle bằng đúng BTree allowance + one-ID Vec của fixture; giữ equality, timeout và stale-hit assertion. Không nới timeout, bỏ assertions hoặc gán completion của worker chỉ từ trạng thái command.
 
-Windows x64, default features, OCCT 8.0.1 SDK/TBB/jemalloc; `E:\om9-surface-snap-validation`, `-j 2`, dev debug=0/incremental=0. Script `build/run-selection-owner-20261105.ps1` chạy theo nhóm, dừng khi fail/zero tests. Production cuối không đổi giữa các run dưới; sau run đầu chỉ tăng kiểm chứng STL thành hai luồng và sửa oracle hover.
+Windows x64, default features, OCCT 8.0.1 SDK/TBB/jemalloc; `E:\lamynus-surface-snap-validation`, `-j 2`, dev debug=0/incremental=0. Script `build/run-selection-owner-20261105.ps1` chạy theo nhóm, dừng khi fail/zero tests. Production cuối không đổi giữa các run dưới; sau run đầu chỉ tăng kiểm chứng STL thành hai luồng và sửa oracle hover.
 
 | Nhóm | Passed / ignored |
 |---|---:|
@@ -50,14 +50,14 @@ Plan/alias, README, live ledger và runtime owner records được cập nhật 
 
 Fingerprint SHA-256 nối repo path UTF-8, NUL, bytes file theo thứ tự dưới: `f8970f25fdfe8dcb75e90357a3ab39745c5b12c4b07373b2944bda582e344eca`. Không phải Git commit hay hash toàn checkout.
 
-- `crates/om9-app/src/session.rs`
-- `crates/om9-app/src/session/selection_memory.rs`
-- `crates/om9-app/src/session/layers.rs`
-- `crates/om9-app/src/session/plugins.rs`
-- `crates/om9-app/src/session/contract.rs`
-- `crates/om9-app/src/session/subobjects.rs`
-- `crates/om9-app/src/session/files.rs`
-- `crates/om9-app/src/session/stl.rs`
-- `crates/om9-app/tests/selection_overlay.rs`
+- `crates/lamynus-app/src/session.rs`
+- `crates/lamynus-app/src/session/selection_memory.rs`
+- `crates/lamynus-app/src/session/layers.rs`
+- `crates/lamynus-app/src/session/plugins.rs`
+- `crates/lamynus-app/src/session/contract.rs`
+- `crates/lamynus-app/src/session/subobjects.rs`
+- `crates/lamynus-app/src/session/files.rs`
+- `crates/lamynus-app/src/session/stl.rs`
+- `crates/lamynus-app/tests/selection_overlay.rs`
 
 Public-source audit exit 0: 15.191 source files, 594 icon bindings, 593 SVG, errors rỗng. Fingerprint, terminal summaries, JSON ledger và 5 owner files, 40 local Markdown links đã kiểm tra; `git diff --check` trong scope đạt. Prune qua tool dự án sau kiểm tra resolved targets trong checkout đã bỏ 1 run không còn được dẫn, giữ 10 mới nhất mỗi root cùng các run được hồ sơ dẫn; không xóa target ngoài checkout. Log `build/standalone-validation/selection-owner-prune-20261105.log`. Không chạy lại Rust sau thay đổi chỉ ở hồ sơ. [Plan](../../implementation/design/M01/viewport-export-separation-20261102/PLAN.md).

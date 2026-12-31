@@ -1,6 +1,6 @@
 # Proposed UI skill update: pinned Command and suggestions
 
-Status: accepted 2026-10-06. User: "push code lên giúp tôi nha và lưu vào skill mới". Saved in the new workspace-group skill `skills/openmatrix9-workspace-contract/`; the historical proposal below records the pre-approval state.
+Status: accepted 2026-10-06. User: "push code lên giúp tôi nha và lưu vào skill mới". Saved in the new workspace-group skill `skills/lamynus-workspace-contract/`; the historical proposal below records the pre-approval state.
 
 User evidence: `C:/Users/Admin/AppData/Local/Temp/codex-clipboard-4aba9356-5f10-4d9e-a244-1edd68e04a6f.png`, supplied 2026-10-05. Local specs remain authoritative; no PDF reread.
 
@@ -10,9 +10,9 @@ Before: Command/history scrolled together, allowing the live input to disappear 
 
 After: one protected, selectable text document with independently scrolling history, a horizontal separator above the pinned live row, and named-command suggestions while idle. The input remains visible even at the minimum dock height.
 
-## Exact proposed additions to openmatrix9-ui
+## Exact proposed additions to lamynus-ui
 
-Target: `skills/openmatrix9-workspace-contract/references/command-and-curve.md`, with a pointer in `skills/openmatrix9-ui/SKILL.md`. The screenshot is packaged in the new skill; source and installed copies are synchronized.
+Target: `skills/lamynus-workspace-contract/references/command-and-curve.md`, with a pointer in `skills/lamynus-ui/SKILL.md`. The screenshot is packaged in the new skill; source and installed copies are synchronized.
 
 - Command defaults to two history rows above one live input row. Drag the lower dock separator to change history height. Keep the current prompt/input visible at the bottom at every supported dock height and when history is scrolled. Draw a horizontal separator immediately above that live row.
 - History, current prompt and input remain one selectable/copyable plain-text transcript. Protect history and prompt from editing; keep draft input on one unwrapped line, including pasted/IME text. Scrolling history must not discard or move the draft.

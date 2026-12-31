@@ -1,0 +1,12 @@
+{
+  "l4": "LAMYNUS-L4-03-10-004-03",
+  "l3": "LAMYNUS-L3-03-10-004",
+  "date": "2026-10-22",
+  "status": "IMPLEMENTED_AND_TESTED",
+  "source_paths": [
+    "crates/lamynus-app/src/option_parser.rs",
+    "crates/lamynus-app/src/session.rs"
+  ],
+  "tests": "command_options_and_repeat 6 passed; command_feedback_adapter 5 passed",
+  "oracle": "12.5 mm and 90 degrees enter typed values"
+}

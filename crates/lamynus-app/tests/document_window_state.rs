@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Contract tests for OM9-L3-01-01-006 (Active Document Window State), driven by
-//! the fixtures in `implementation/fixtures/M01/OM9-L3-01-01-006/`.
+//! Contract tests for LAMYNUS-L3-01-01-006 (Active Document Window State), driven by
+//! the fixtures in `implementation/fixtures/M01/LAMYNUS-L3-01-01-006/`.
 use eframe::egui::{self, Event, Pos2, Rect, Vec2};
 use lamynus_app::file_lifecycle::{FileKind, FileOutcome, FilePhase, UnsavedDecision};
 use lamynus_app::session::{InvocationOrigin, LINE};
@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 
 fn fixture(name: &str) -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../implementation/fixtures/M01/OM9-L3-01-01-006")
+        .join("../../implementation/fixtures/M01/LAMYNUS-L3-01-01-006")
         .join(name);
     serde_json::from_slice(&std::fs::read(&path).expect("fixture readable")).expect("fixture JSON")
 }
@@ -445,7 +445,7 @@ fn fixture_design_pair_is_present() {
         let _ = fixture(name);
     }
     let api = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../implementation/design/M01/OM9-L3-01-01-006/api.md");
+        .join("../../implementation/design/M01/LAMYNUS-L3-01-01-006/api.md");
     assert!(api.exists(), "{}", api.display());
     let _ = InvocationOrigin::Cmd;
 }

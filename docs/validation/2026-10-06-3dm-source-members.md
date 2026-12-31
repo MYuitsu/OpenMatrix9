@@ -4,7 +4,7 @@ The development module now creates new definitions from verified source-backed g
 
 ## Behavior and protocol
 
-`ThreeDm.create_definition` verifies archive ownership, included snapshot/hash, exact native record and source baseline before its single Undo transaction. It retains original source UUID/record provenance and allocates a separate persistent creation identity for the promoted native member. Actual parent placement is retained when moving a member from an existing definition. Retained geometry without FreeCAD Placement gains an explicit editable OM9BlockMemberPlacement rather than an invented source Placement. The verified TextDot fixture retains text and native attributes; broader retained-class/display coverage still needs evidence.
+`ThreeDm.create_definition` verifies archive ownership, included snapshot/hash, exact native record and source baseline before its single Undo transaction. It retains original source UUID/record provenance and allocates a separate persistent creation identity for the promoted native member. Actual parent placement is retained when moving a member from an existing definition. Retained geometry without FreeCAD Placement gains an explicit editable LamynusBlockMemberPlacement rather than an invented source Placement. The verified TextDot fixture retains text and native attributes; broader retained-class/display coverage still needs evidence.
 
 Unchanged source payloads use an additive strictly boolean member-copy policy `follow_canonical=false`. This clones the original normalized native geometry/attributes rather than following a selected canonical source's later geometry replacement. Promoted members can therefore coexist with original source selections without applying world placement twice. The default `true` continues to follow canonical overlays for existing proxy/dependent-copy routes. False plus independent_overlay rejects as ambiguous, and malformed policy types reject atomically. Both top-level source geometry and original definition-member geometry can be copied into fresh definition-member records.
 
@@ -19,7 +19,7 @@ Usage: [structural block API](../development/3dm-structural-blocks.md).
 - The original source-member creation macro rejected source inputs. Native tests then exposed unsupported promotion of top-level source records. The host creation/binding/copy request and native role/canonical-follow policy now pass native and GUI reread checks.
 - A failing host fixture demonstrated that a transformed retained member selected alone exported its original source coordinates. The new explicit guard rejects that request and leaves an existing destination byte-identical.
 - Native test oracles compare semantic TextDot text through ON_wString, and actual reread native points/instance matrices. Geometry-only read intentionally rejects retained TextDot; it was not weakened to make a mixed fixture pass. Point CRC alone is not a payload oracle: explicit reread world coordinates verify the promoted and selected representations.
-- During GUI testing, concurrent Surface work overwrote the shared SDK binary/scripts. A separate module runtime now isolates OpenMatrix9 outputs while reusing the matching FreeCAD SDK. Final source/install bytes match and the binary hash remained unchanged throughout the GUI regression. Other tasks and their SDK build were not interrupted.
+- During GUI testing, concurrent Surface work overwrote the shared SDK binary/scripts. A separate module runtime now isolates Lamynus outputs while reusing the matching FreeCAD SDK. Final source/install bytes match and the binary hash remained unchanged throughout the GUI regression. Other tasks and their SDK build were not interrupted.
 
 ## Validation
 
@@ -70,4 +70,4 @@ Appearance, annotations, resources/settings/history, safe arbitrary plugin refer
 - `tests/three_dm_source_members_smoke.FCMacro` SHA256 `cc83d0149e8d77cd5c99d2c36a065c0b440975858af6e065d6985627562914a8`
 - `tests/three_dm_source_member_geometry_smoke.FCMacro` SHA256 `a10963ebe73958dc5121756d2857052de14e1bcebcde4ab55d6182733990a1b9`
 - `docs/development/3dm-structural-blocks.md` SHA256 `a2c605d4be27b4caf93c8291dc7130e549390cb1837f0f0a51a45484e8059750`
-- Isolated `bin/OpenMatrix9Gui.pyd` SHA256 `3f177dc09dc7d4ab065a404979306fe6b8009ac23dcdab48b5c5ed655b61b221`
+- Isolated `bin/LamynusGui.pyd` SHA256 `3f177dc09dc7d4ab065a404979306fe6b8009ac23dcdab48b5c5ed655b61b221`

@@ -1,10 +1,10 @@
-//! Offset curve command (`Offset`, OM9-CURVE-018).
+//! Offset curve command (`Offset`, LAMYNUS-CURVE-018).
 
 use lamynus_core::geometry::{Curve, Geometry};
 
 use super::{Controller, Error};
 
-pub const OFFSET: &str = "OM9-CURVE-018";
+pub const OFFSET: &str = "LAMYNUS-CURVE-018";
 
 #[derive(Debug, Clone)]
 pub struct OffsetPending {

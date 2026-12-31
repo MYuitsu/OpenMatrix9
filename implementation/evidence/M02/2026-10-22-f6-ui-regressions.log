@@ -1,6 +1,6 @@
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 18.33s
-     Running tests\command_sessions.rs (L:/om9-target\debug\deps\command_sessions-dd394d6424c7efc3.exe)
+     Running tests\command_sessions.rs (L:/lamynus-target\debug\deps\command_sessions-dd394d6424c7efc3.exe)
 
 running 6 tests
 test unavailable_command_and_unknown_options_cannot_publish_or_replace_active_session ... ok
@@ -12,7 +12,7 @@ test scene_is_derived_from_published_document_and_recent_icons_hold_nine_complet
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
-     Running tests\f6_context.rs (L:/om9-target\debug\deps\f6_context-695cc07518363b1b.exe)
+     Running tests\f6_context.rs (L:/lamynus-target\debug\deps\f6_context-695cc07518363b1b.exe)
 
 running 2 tests
 test f6_uses_the_selected_class_and_empty_general_context ... ok
@@ -20,7 +20,7 @@ test a_custom_menu_persists_in_the_project_with_stable_order_and_stale_disable .
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests\ui_events.rs (L:/om9-target\debug\deps\ui_events-d1bf627c039fb97a.exe)
+     Running tests\ui_events.rs (L:/lamynus-target\debug\deps\ui_events-d1bf627c039fb97a.exe)
 
 running 6 tests
 test reference_workspace_places_sidebar_left_and_through_finger_below_looking_down ... ok
@@ -34,7 +34,7 @@ failures:
 
 ---- construction_grid_colors_only_positive_axes_like_the_reference stdout ----
 
-thread 'construction_grid_colors_only_positive_axes_like_the_reference' (38148) panicked at crates\om9-app\tests\ui_events.rs:158:10:
+thread 'construction_grid_colors_only_positive_axes_like_the_reference' (38148) panicked at crates\lamynus-app\tests\ui_events.rs:158:10:
 called `Option::unwrap()` on a `None` value
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
@@ -44,4 +44,4 @@ failures:
 
 test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
 
-error: test failed, to rerun pass `-p om9-app --test ui_events`
+error: test failed, to rerun pass `-p lamynus-app --test ui_events`

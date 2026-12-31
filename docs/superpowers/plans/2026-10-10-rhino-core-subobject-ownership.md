@@ -8,8 +8,8 @@ subobject lifecycle evidence, continuing all P0 from `422098b`.
 **Architecture:** Reuse native Part shape/deep copy, copied Curve/Surface Python
 wrappers, App::Link shared definition and existing Rust-backed object snapshots.
 Add a host fixture first; change product code only if an actual contract fails.
-**Tech Stack:** FreeCAD/OCCT, OM9 object guards, Python native host fixture.
-**Spec:** `OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`,
+**Tech Stack:** FreeCAD/OCCT, LAMYNUS object guards, Python native host fixture.
+**Spec:** `Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`,
 T11; native reuse audit `H:/FreeCAD-src/build/p0-next-kernel-reuse.md`.
 
 ## Global constraints and review focus

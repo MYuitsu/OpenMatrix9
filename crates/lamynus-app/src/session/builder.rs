@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Builder panel and recompute journal for the M04 ring chain (`OM9-L2-03-11`,
-//! `OM9-L2-04-02`).
+//! Builder panel and recompute journal for the M04 ring chain (`LAMYNUS-L2-03-11`,
+//! `LAMYNUS-L2-04-02`).
 //!
 //! The panel owns no geometry of its own: [`BuilderSession`] keeps the typed fields and the
 //! preview, the producer registry computes it, and Apply inserts the entity, its typed
@@ -35,7 +35,7 @@ pub const BUILDER_FIELDS: &[(&str, &str)] = &[
     ("Offset", "offset_mm"),
     ("Target", "target_diameter_mm"),
     ("Thickness", "thickness_mm"),
-    // The jewelry ring family (`OM9-L2-04-03`) fields, so the command line can address the
+    // The jewelry ring family (`LAMYNUS-L2-04-03`) fields, so the command line can address the
     // same parameters the panel paints.
     ("Wall", "thickness_mm"),
     ("Stones", "stone_count"),
@@ -439,7 +439,7 @@ impl Controller {
 
     /// Drag a viewport handle or move a slider by `delta` millimetres. A locked input is
     /// refused before the field moves: the document would reject the edit, so the builder
-    /// must not pretend it happened (`OM9-L3-03-11-005`).
+    /// must not pretend it happened (`LAMYNUS-L3-03-11-005`).
     pub fn builder_adjust_field(&mut self, name: &str, delta: f64) -> Result<()> {
         if self.builder.is_none() && self.gem_pave.is_some() {
             return self.gem_pave_adjust_handle(name, delta);
@@ -458,7 +458,7 @@ impl Controller {
     }
 
     /// Set a slider position (`0.0..=1.0`); the field's own range and step decide the
-    /// value, so the display, the model and the preview agree (`OM9-L3-03-11-003`).
+    /// value, so the display, the model and the preview agree (`LAMYNUS-L3-03-11-003`).
     pub fn builder_set_slider(&mut self, name: &str, ratio: f64) -> Result<()> {
         self.builder_require_editable()?;
         let changed = {
@@ -480,7 +480,7 @@ impl Controller {
     }
 
     /// Apply a panel edit that was captured at `revision`. A queued event older than the
-    /// latest handle drag is refused instead of overwriting it (`OM9-L3-03-11-006`).
+    /// latest handle drag is refused instead of overwriting it (`LAMYNUS-L3-03-11-006`).
     pub fn builder_set_field_at(&mut self, name: &str, value: Value, revision: u64) -> Result<()> {
         self.builder_require_editable()?;
         let changed = {
@@ -1310,7 +1310,7 @@ impl Controller {
             .collect()
     }
 
-    /// One row of the builder style browser (`OM9-L3-03-12-002`).
+    /// One row of the builder style browser (`LAMYNUS-L3-03-12-002`).
     ///
     /// The core library lends the rows; the adapter copies what the panel needs so the UI can
     /// borrow `self` mutably while painting.
@@ -1375,7 +1375,7 @@ impl Controller {
         self.style_error.as_deref()
     }
 
-    /// Load a style into the open session as a preview (`OM9-L3-03-12-003`).
+    /// Load a style into the open session as a preview (`LAMYNUS-L3-03-12-003`).
     ///
     /// Nothing is committed: the parameters land in the session, the preview is recomputed,
     /// and the document is untouched until the builder's own Apply.
@@ -1396,7 +1396,7 @@ impl Controller {
         Ok(report.summary())
     }
 
-    /// Snapshot the open session as a user style (`OM9-L3-03-12-004`).
+    /// Snapshot the open session as a user style (`LAMYNUS-L3-03-12-004`).
     ///
     /// Defaults in the library are never rewritten: the new style goes to the user list, and
     /// the file is written only when `LAMYNUS_STYLE_LIBRARY` names one.
@@ -1415,7 +1415,7 @@ impl Controller {
     }
 
     /// Copy the declared attributes of the selected entity into the open session
-    /// (`OM9-L3-03-12-006`).
+    /// (`LAMYNUS-L3-03-12-006`).
     ///
     /// Only the attributes the style vocabulary declares are copied, and no entity is
     /// rewritten: the source keeps its identity and the builder keeps its own output id.

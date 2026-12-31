@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Boolean Builder (`BuilderBooleanBuilder`, manual book 2 pp. 290–292 + `OM9-L3-04-18-006`).
+//! Boolean Builder (`BuilderBooleanBuilder`, manual book 2 pp. 290–292 + `LAMYNUS-L3-04-18-006`).
 //!
 //! Performs Boolean Difference, Union, and Intersection with watertight solid validation,
 //! `Keep Cutter`, `One by One` (leaving failed cutters behind for inspection), `Force Boolean`

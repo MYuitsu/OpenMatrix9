@@ -4,7 +4,7 @@ The isolated development runtime adds an explicit `upgrades` policy to `ThreeDm.
 
 Each instance policy must name its placement interpretation. `delta` composes a physical root's current rigid delta with the verified native Placement exactly once, while affine preview hosts retain their separate delta over immutable native A. `instance` retains a complete current physical Placement; an affine complete Placement is accepted only when its difference from native A is representable as a proper rigid Placement. No scale/shear is silently discarded. An optional physical `target` names a verified original/copied/new definition; it cannot silently alter an already upgraded physical host on a repeated migration. Existing affine target mappings remain separate.
 
-Physical replacement uses one existing migration transaction: remove/recreate the host with its exact internal Name, restore supported dynamic values/property groups/documentation/editor/status flags and current display metadata, and rewire ordered groups, whole links and supported custom Link/LinkList dependencies. An App::Link uses OM9Color for archive metadata and explicit ShapeAppearance/OverrideMaterial for current display color. Default Python view provider integer 1 restored by FreeCAD is distinguished from an actual custom Python implementation. Replacement/remapping helpers run with the preview observer held busy and restore its previous state even after failure.
+Physical replacement uses one existing migration transaction: remove/recreate the host with its exact internal Name, restore supported dynamic values/property groups/documentation/editor/status flags and current display metadata, and rewire ordered groups, whole links and supported custom Link/LinkList dependencies. An App::Link uses LamynusColor for archive metadata and explicit ShapeAppearance/OverrideMaterial for current display color. Default Python view provider integer 1 restored by FreeCAD is distinguished from an actual custom Python implementation. Replacement/remapping helpers run with the preview observer held busy and restore its previous state even after failure.
 
 Instance replacement requires `rebuild_previews=True`; its former CAD display is derived cache, not source geometry. Mixed CAD/mesh preview rebuilding uses the current canonical definition graph. A geometry holder lacking current payload refuses instead of restoring the source snapshot over a possible user edit. CAD-to-mesh tessellation is not implicit. Unsupported scripted/custom payloads, expression dependencies, arrays/subelements and cross-document rewiring require dedicated adapters and refuse. App::Part-to-other-host replacement and arbitrary historic/plugin layouts remain outside this verified slice.
 
@@ -16,7 +16,7 @@ Instance replacement requires `rebuild_previews=True`; its former CAD display is
 - Invalid host/type/mode/policy/target, missing current CAD payload, unknown Python payload, subelement/expression dependency and unrepresentable affine complete Placement refuse without host replacement. A late failure restores original type, graph, placement, object count, observer, document set and transaction state.
 - Fresh native8/8, final exit0,28.52s; includes both immutable user ring fixtures. Fresh isolated FreeCAD632/632 across34 suites, each final process0. The runner verifies source/runtime byte equality and stable Python/binary fingerprints before every suite and after the full run. Rust is unchanged; prior74/18/fmt evidence remains applicable only to its unchanged hashes.
 
-Legacy fixtures are deliberately synthesized from verified native imports, including a saved/reopened older holder. No actual historical user FCStd was supplied. Actual Rhino5 application acceptance, full class/component/resource/reference/version coverage, linked resources, arbitrary retained/plugin graphs and final public integration remain pending. Aggregate counts do not establish any untested coverage-matrix cell. Development source is build/om9-dev and runtime build/3dm-preservation-sdk; concurrent public Mod/OpenMatrix9 is unchanged by this package.
+Legacy fixtures are deliberately synthesized from verified native imports, including a saved/reopened older holder. No actual historical user FCStd was supplied. Actual Rhino5 application acceptance, full class/component/resource/reference/version coverage, linked resources, arbitrary retained/plugin graphs and final public integration remain pending. Aggregate counts do not establish any untested coverage-matrix cell. Development source is build/lamynus-dev and runtime build/3dm-preservation-sdk; concurrent public Mod/Lamynus is unchanged by this package.
 
 ## Reproduction
 
@@ -77,11 +77,11 @@ Finish native fixture generation before starting the GUI regressions. One owned 
 - `tests/three_dm_host_upgrade_smoke.FCMacro` SHA256 `637a046d9d87f555e28d54a4a6527f6575bc28270cfbbcc8fbc6660997f72693`
 - `tests/three_dm_upgrade_host_probe.FCMacro` SHA256 `c5e5dffa9b497aa2a174902b78e23b32ac2657d68c7acbe3635f6f30b9645f83`
 - `docs/development/3dm-structural-blocks.md` SHA256 `006543737b99370172449b17eb27a26100ca723ef2ec5857051e60472cc8f554`
-- `docs/features/OM9-FILE-012.md` SHA256 `db0cf1401a013c6bfe6cdc70bb7421b7bbdf2aa02051798fa355fe7eb7b9d90d`
+- `docs/features/LAMYNUS-FILE-012.md` SHA256 `db0cf1401a013c6bfe6cdc70bb7421b7bbdf2aa02051798fa355fe7eb7b9d90d`
 - `docs/features/3dm-support-matrix.md` SHA256 `d43ba6df4ce3452205d1bead725d26a94396c279d0c0855ebfc1dd94c6feae7f`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-file-012-rhino5-3dm-exchange.md` SHA256 `e0573709167e59fa65d650d71528e5b30009fa919dd16585ab9de0b0e25d2b28`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/MANIFEST.json` SHA256 `222b9ccad64685f7f58b460ea06c12782e3928f0b2396474a185d38ef2fa84b9`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/specs/01-core/lamynus-file-012-rhino5-3dm-exchange.md` SHA256 `e0573709167e59fa65d650d71528e5b30009fa919dd16585ab9de0b0e25d2b28`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/MANIFEST.json` SHA256 `222b9ccad64685f7f58b460ea06c12782e3928f0b2396474a185d38ef2fa84b9`
 - `docs/superpowers/specs/2026-10-06-full-opennurbs-design.md` SHA256 `d383765048f7dcabf3092936552aac61bc428537661cd54268d79a668964ca9a`
 - `docs/superpowers/plans/2026-10-06-3dm-merge-blocks.md` SHA256 `e6280fee0262e11012d27f3ecb73633d55f9dd915bf2065f0067c9568bd88ea4`
 - `README.md` SHA256 `e8d0f30017d104fc608996ceac0bdf0e19753818faa98c19990bfcde2e893731`
-- Isolated `OpenMatrix9Gui.pyd` SHA256 `6e65c6499c8fc6db6da8422d30c61a00486488f55b548d6258377152ab9ca2de`
+- Isolated `LamynusGui.pyd` SHA256 `6e65c6499c8fc6db6da8422d30c61a00486488f55b548d6258377152ab9ca2de`

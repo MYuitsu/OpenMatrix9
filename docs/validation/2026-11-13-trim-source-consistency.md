@@ -1,6 +1,6 @@
 # Trim metadata and surface source consistency
 
-An entity can carry a surface and `om9.trim.surface` metadata containing another
+An entity can carry a surface and `lamynus.trim.surface` metadata containing another
 copy of its underlying surface. Previously `Document::validate` validated the
 trim payload in isolation, so changing the geometry alone could leave the
 document valid while its trim referred to different geometry. A focused test

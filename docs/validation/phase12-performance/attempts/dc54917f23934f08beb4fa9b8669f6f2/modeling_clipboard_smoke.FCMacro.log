@@ -138,8 +138,8 @@
     }
   ],
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-perf-sdk\\bin\\OpenMatrix9Gui.pyd",
+  "module": "H:\\FreeCAD-src\\build\\lamynus-perf-sdk\\bin\\LamynusGui.pyd",
   "payload_bytes": 8185,
   "payload_sha256": "4270017b5f7ac5c123db081ba444ec3ad98f8cab61f7af18e4a0b68656f711fd"
 }
-Artifacts: H:\FreeCAD-src\build\om9-perf-dev\build\modeling_clipboard_smoke-1\6e9aa765aa4b4772bbeaa4333a2f9d4f
+Artifacts: H:\FreeCAD-src\build\lamynus-perf-dev\build\modeling_clipboard_smoke-1\6e9aa765aa4b4772bbeaa4333a2f9d4f

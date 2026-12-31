@@ -1,11 +1,11 @@
-//! Duplicate Edge / Extract Wire Frame (`DupEdge`, `ExtractWire`, OM9-CURVE-040/054).
+//! Duplicate Edge / Extract Wire Frame (`DupEdge`, `ExtractWire`, LAMYNUS-CURVE-040/054).
 
 use lamynus_core::geometry::{Curve, Geometry};
 
 use super::{Controller, Error};
 
-pub const DUP_EDGE: &str = "OM9-CURVE-040";
-pub const EXTRACT_WIRE: &str = "OM9-CURVE-054";
+pub const DUP_EDGE: &str = "LAMYNUS-CURVE-040";
+pub const EXTRACT_WIRE: &str = "LAMYNUS-CURVE-054";
 
 #[cfg(feature = "occt-brep")]
 pub(super) fn edge_extraction_error(error:lamynus_kernel::editing::EditingError,label:&str)->Error {

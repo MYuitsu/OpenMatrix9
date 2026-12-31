@@ -1,6 +1,6 @@
 {
   "level": "L1",
-  "id": "OM9-M05",
+  "id": "LAMYNUS-M05",
   "milestone": "M05",
   "title": "Gems và Layout",
   "planning_state": "L1_L4_SPECIFIED_NOT_IMPLEMENTED",
@@ -10,23 +10,23 @@
   "l4_count": 126,
   "modules": [
     {
-      "id": "OM9-L2-04-09",
+      "id": "LAMYNUS-L2-04-09",
       "file": "M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L2.json"
     },
     {
-      "id": "OM9-L2-04-10",
+      "id": "LAMYNUS-L2-04-10",
       "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L2.json"
     },
     {
-      "id": "OM9-L2-04-11",
+      "id": "LAMYNUS-L2-04-11",
       "file": "M05 - Gems and Layout/L2-04-11 - 03-febe-gem-halo-cluster/L2.json"
     },
     {
-      "id": "OM9-L2-04-12",
+      "id": "LAMYNUS-L2-04-12",
       "file": "M05 - Gems and Layout/L2-04-12 - 04-febe-gem-pave-layout-and-azure/L2.json"
     },
     {
-      "id": "OM9-L2-04-13",
+      "id": "LAMYNUS-L2-04-13",
       "file": "M05 - Gems and Layout/L2-04-13 - 05-febe-gem-instance-edits-and-reports/L2.json"
     }
   ],
@@ -52,11 +52,11 @@
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_MILESTONE_AND_OWNERS",
     "responsibility": "Gem assets, instances, placement/layout và báo cáo có typed public service khi triển khai từng L3. Audit standalone trước, giữ các bằng chứng FreeCAD ở phạm vi lịch sử.",
     "owner_ids": [
-      "OM9-L2-04-09",
-      "OM9-L2-04-10",
-      "OM9-L2-04-11",
-      "OM9-L2-04-12",
-      "OM9-L2-04-13"
+      "LAMYNUS-L2-04-09",
+      "LAMYNUS-L2-04-10",
+      "LAMYNUS-L2-04-11",
+      "LAMYNUS-L2-04-12",
+      "LAMYNUS-L2-04-13"
     ],
     "already_implemented_rule": "Add the missing public SDK contract/adapter/proof to the existing owner backlog; preserve validated core evidence and reuse its implementation.",
     "not_yet_implemented_rule": "Deliver shared Rust service and SDK adapter/proof together inside the same canonical L3/L2 milestone owner; do not defer SDK to a separate delivery track.",

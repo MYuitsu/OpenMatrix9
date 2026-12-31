@@ -13,12 +13,12 @@ outer topological restriction/location/orientation remain separate observations.
 No approximation, native conversion or solver is added.
 
 **Tech stack:** dependency-free Rust, bounded existing JSON writer, OCCT/Qt bridge.
-**Spec:** OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md,
+**Spec:** Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md,
 adapter requirements 1/2/5/7 and C03; original chapter scope remains unchanged.
 
 ## Constraints and review focus
 
-- Reuse H:/FreeCAD-src/build/relWithDebInfo, standalone OpenMatrix9Gui target.
+- Reuse H:/FreeCAD-src/build/relWithDebInfo, standalone LamynusGui target.
 - At most 16 wrapper nodes; existing degree25/poles8192/2MiB basis/8MiB JSON limits.
 - Validate node category/dimension/finite parameters before cloning leaf buffers.
 - Preserve signed offset, native unit direction and revolution origin; no normalization.
@@ -32,7 +32,7 @@ adapter requirements 1/2/5/7 and C03; original chapter scope remains unchanged.
 Files: new rust/src/derived_support.rs, derived_support_ffi.rs,
 rust/tests/derived_support.rs; modify support_snapshot_ffi.rs and lib.rs.
 Interfaces: DerivedNode reprC104; NativeSupportTree reprC424; Tree::capture;
-om9_support_tree_json query/copy; om9_support_tree_depth pre-extraction gate.
+lamynus_support_tree_json query/copy; lamynus_support_tree_depth pre-extraction gate.
 Nodes 1 offset_curve,2 offset_surface,3 linear_extrusion,4 revolution,
 5 trimmed_curve,6 trimmed_surface. Leaf1 analytic,2/3 NURBS,4/5 Bezier.
 

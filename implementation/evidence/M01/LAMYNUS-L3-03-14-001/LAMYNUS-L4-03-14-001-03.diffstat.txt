@@ -1,0 +1,158 @@
+== git status (crates + implementation) ==
+ M crates/lamynus-3dm/build.rs
+ M crates/lamynus-3dm/src/lib.rs
+ M crates/lamynus-3dm/tests/import_roundtrip.rs
+ M crates/lamynus-3dm/tests/jewelry_scene.rs
+ M crates/lamynus-app/src/gpu_viewport.rs
+ M crates/lamynus-app/src/session.rs
+ M crates/lamynus-app/src/session/gumball_numeric.rs
+ M crates/lamynus-app/src/session/layers.rs
+ M crates/lamynus-app/src/session/stress.rs
+ M crates/lamynus-app/src/session/subobjects.rs
+ M crates/lamynus-app/src/startup.rs
+ M crates/lamynus-app/src/transcript.rs
+ M crates/lamynus-app/src/ui.rs
+ M crates/lamynus-app/src/ui/chrome.rs
+ M crates/lamynus-app/src/ui/command.rs
+ M crates/lamynus-app/src/ui/files.rs
+ M crates/lamynus-app/src/ui/layers.rs
+ M crates/lamynus-app/tests/acceptance_selection_set.rs
+ M crates/lamynus-app/tests/acceptance_viewport_selection.rs
+ M crates/lamynus-app/tests/brep_selection.rs
+ M crates/lamynus-app/tests/clip_behaviours.rs
+ M crates/lamynus-app/tests/file_lifecycle.rs
+ M crates/lamynus-app/tests/gumball_cold.rs
+ M crates/lamynus-app/tests/gumball_interaction.rs
+ M crates/lamynus-app/tests/gumball_placement.rs
+ M crates/lamynus-app/tests/gumball_viewport.rs
+ M crates/lamynus-app/tests/left_stack_layers.rs
+ M crates/lamynus-app/tests/mesh_fill.rs
+ M crates/lamynus-app/tests/mesh_stress_command.rs
+ M crates/lamynus-app/tests/pick_disambiguation.rs
+ M crates/lamynus-app/tests/preview_drag.rs
+ M crates/lamynus-app/tests/rubber_band.rs
+ M crates/lamynus-app/tests/selection_overlay.rs
+ M crates/lamynus-app/tests/startup_contract.rs
+ M crates/lamynus-app/tests/subobject_selection.rs
+ M crates/lamynus-archive/tests/project_codec_acceptance.rs
+ M crates/lamynus-archive/tests/restore_modules.rs
+ M crates/lamynus-core/src/layers.rs
+ M crates/lamynus-core/src/lib.rs
+ M crates/lamynus-core/src/offset_curve.rs
+ M crates/lamynus-core/tests/offset_curve.rs
+ M crates/lamynus-exchange/src/lib.rs
+ M crates/lamynus-exchange/src/stl.rs
+ M crates/lamynus-exchange/tests/stl_export_policy.rs
+ M crates/lamynus-kernel/build.rs
+ M crates/lamynus-kernel/src/lib.rs
+ M crates/lamynus-kernel/tests/kernel.rs
+ M crates/lamynus-kernel/tests/l2_01_05.rs
+ M crates/lamynus-kernel/tests/lifetime.rs
+ M crates/lamynus-kernel/tests/numeric.rs
+ M crates/lamynus-render/src/cluster.rs
+ M crates/lamynus-render/src/lib.rs
+ M crates/lamynus-render/src/lod.rs
+ M crates/lamynus-render/src/meshlet.rs
+ M crates/lamynus-render/src/occlusion.rs
+ M crates/lamynus-render/src/overlay.rs
+ M crates/lamynus-render/src/pyramid.rs
+ M crates/lamynus-render/src/qem.rs
+ M crates/lamynus-render/src/scene.rs
+ M crates/lamynus-render/src/shapes.rs
+ M crates/lamynus-render/src/streaming.rs
+ M crates/lamynus-render/src/tests_support.rs
+ M crates/lamynus-render/tests/antialiasing.rs
+ M crates/lamynus-render/tests/render_loop.rs
+ M crates/lamynus-render/tests/scene_bench.rs
+ M crates/lamynus-scene/src/camera.rs
+ M crates/lamynus-scene/src/gumball_view.rs
+ M crates/lamynus-scene/src/lib.rs
+ M crates/lamynus-scene/src/picking.rs
+ M crates/lamynus-scene/tests/acceptance_l2_01_07.rs
+ M crates/lamynus-scene/tests/camera_orbit.rs
+ M crates/lamynus-scene/tests/subobject_pick.rs
+?? crates/lamynus-app/tests/command_feedback_adapter.rs
+?? crates/lamynus-app/tests/command_shortcuts.rs
+?? crates/lamynus-app/tests/command_tokens.rs
+?? crates/lamynus-app/tests/layer_category_palette.rs
+?? crates/lamynus-core/src/layers/category.rs
+?? implementation/design/M01/LAMYNUS-L3-03-14-001/
+?? implementation/evidence/M01/LAMYNUS-L2-03-10-AUDIT.md
+?? implementation/evidence/M01/LAMYNUS-L3-03-14-001/
+?? implementation/fixtures/M01/LAMYNUS-L3-03-14-001/
+
+== git diff --stat (crates) ==
+ crates/lamynus-3dm/build.rs                            |    5 +-
+ crates/lamynus-3dm/src/lib.rs                          |   21 +-
+ crates/lamynus-3dm/tests/import_roundtrip.rs           |  131 ++-
+ crates/lamynus-3dm/tests/jewelry_scene.rs              |  257 ++++-
+ crates/lamynus-app/src/gpu_viewport.rs                 |  403 +++++---
+ crates/lamynus-app/src/session.rs                      |  108 +-
+ crates/lamynus-app/src/session/gumball_numeric.rs      |   43 +-
+ crates/lamynus-app/src/session/layers.rs               |   39 +-
+ crates/lamynus-app/src/session/stress.rs               |   18 +-
+ crates/lamynus-app/src/session/subobjects.rs           |   24 +-
+ crates/lamynus-app/src/startup.rs                      |   36 +-
+ crates/lamynus-app/src/transcript.rs                   |   55 +
+ crates/lamynus-app/src/ui.rs                           |   60 +-
+ crates/lamynus-app/src/ui/chrome.rs                    |   75 +-
+ crates/lamynus-app/src/ui/command.rs                   |   50 +
+ crates/lamynus-app/src/ui/files.rs                     |   14 +-
+ crates/lamynus-app/src/ui/layers.rs                    |   10 +
+ crates/lamynus-app/tests/acceptance_selection_set.rs   |   59 +-
+ .../lamynus-app/tests/acceptance_viewport_selection.rs |   98 +-
+ crates/lamynus-app/tests/brep_selection.rs             |    5 +-
+ crates/lamynus-app/tests/clip_behaviours.rs            |  119 ++-
+ crates/lamynus-app/tests/file_lifecycle.rs             |   47 +-
+ crates/lamynus-app/tests/gumball_cold.rs               |   75 +-
+ crates/lamynus-app/tests/gumball_interaction.rs        |   57 +-
+ crates/lamynus-app/tests/gumball_placement.rs          |   35 +-
+ crates/lamynus-app/tests/gumball_viewport.rs           |  239 ++++-
+ crates/lamynus-app/tests/left_stack_layers.rs          |   17 +-
+ crates/lamynus-app/tests/mesh_fill.rs                  |   13 +-
+ crates/lamynus-app/tests/mesh_stress_command.rs        |    7 +-
+ crates/lamynus-app/tests/pick_disambiguation.rs        |  108 +-
+ crates/lamynus-app/tests/preview_drag.rs               |   48 +-
+ crates/lamynus-app/tests/rubber_band.rs                |   39 +-
+ crates/lamynus-app/tests/selection_overlay.rs          |   71 +-
+ crates/lamynus-app/tests/startup_contract.rs           |   13 +-
+ crates/lamynus-app/tests/subobject_selection.rs        |  112 +-
+ .../lamynus-archive/tests/project_codec_acceptance.rs  |    4 +-
+ crates/lamynus-archive/tests/restore_modules.rs        |   68 +-
+ crates/lamynus-core/src/layers.rs                      |    2 +
+ crates/lamynus-core/src/lib.rs                         |    4 +-
+ crates/lamynus-core/src/offset_curve.rs                |   39 +-
+ crates/lamynus-core/tests/offset_curve.rs              |   33 +-
+ crates/lamynus-exchange/src/lib.rs                     |    6 +-
+ crates/lamynus-exchange/src/stl.rs                     |  159 ++-
+ crates/lamynus-exchange/tests/stl_export_policy.rs     |    2 +-
+ crates/lamynus-kernel/build.rs                         |   28 +-
+ crates/lamynus-kernel/src/lib.rs                       |   53 +-
+ crates/lamynus-kernel/tests/kernel.rs                  |    5 +-
+ crates/lamynus-kernel/tests/l2_01_05.rs                |   48 +-
+ crates/lamynus-kernel/tests/lifetime.rs                |   18 +-
+ crates/lamynus-kernel/tests/numeric.rs                 |   39 +-
+ crates/lamynus-render/src/cluster.rs                   |  254 ++++-
+ crates/lamynus-render/src/lib.rs                       |  298 ++++--
+ crates/lamynus-render/src/lod.rs                       |   28 +-
+ crates/lamynus-render/src/meshlet.rs                   |  176 +++-
+ crates/lamynus-render/src/occlusion.rs                 |    6 +-
+ crates/lamynus-render/src/overlay.rs                   |   76 +-
+ crates/lamynus-render/src/pyramid.rs                   |   86 +-
+ crates/lamynus-render/src/qem.rs                       |  141 ++-
+ crates/lamynus-render/src/scene.rs                     |  411 +++++---
+ crates/lamynus-render/src/shapes.rs                    |    5 +-
+ crates/lamynus-render/src/streaming.rs                 |   49 +-
+ crates/lamynus-render/src/tests_support.rs             |    5 +-
+ crates/lamynus-render/tests/antialiasing.rs            |   76 +-
+ crates/lamynus-render/tests/render_loop.rs             |  198 +++-
+ crates/lamynus-render/tests/scene_bench.rs             | 1065 ++++++++++++++------
+ crates/lamynus-scene/src/camera.rs                     |   39 +-
+ crates/lamynus-scene/src/gumball_view.rs               |  255 ++++-
+ crates/lamynus-scene/src/lib.rs                        |    2 +-
+ crates/lamynus-scene/src/picking.rs                    |  174 +++-
+ crates/lamynus-scene/tests/acceptance_l2_01_07.rs      |  151 ++-
+ crates/lamynus-scene/tests/camera_orbit.rs             |   47 +-
+ crates/lamynus-scene/tests/subobject_pick.rs           |   59 +-
+ 72 files changed, 5100 insertions(+), 1520 deletions(-)
+

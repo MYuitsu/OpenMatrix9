@@ -1,17 +1,17 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-05-005",
+  "id": "LAMYNUS-L3-03-05-005",
   "milestone": "M02",
-  "parent_l2_id": "OM9-L2-03-05",
+  "parent_l2_id": "LAMYNUS-L2-03-05",
   "title": "Selection Highlight Overrides",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-03-05-005",
+    "l3_id": "LAMYNUS-L3-03-05-005",
     "capability_id": "cap.03-05.selection-highlight-overrides",
-    "stable_owner_key": "OM9-L2-03-05/selection-highlight-overrides",
+    "stable_owner_key": "LAMYNUS-L2-03-05/selection-highlight-overrides",
     "title": "Selection Highlight Overrides",
     "slug": "selection-highlight-overrides",
-    "module_id": "OM9-L2-03-05",
+    "module_id": "LAMYNUS-L2-03-05",
     "tag": "febe",
     "implementation_role": "interactive_feature",
     "milestone_id": "M02",
@@ -23,8 +23,8 @@
     "parent_scope": "Wireframe/Shaded/Gem View, display presets khi modeling",
     "parent_exclusions": "Không phải render V-Ray.",
     "depends_on_module_ids": [
-      "OM9-L2-01-06",
-      "OM9-L2-03-01"
+      "LAMYNUS-L2-01-06",
+      "LAMYNUS-L2-03-01"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -75,9 +75,9 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-03-05-005",
+    "l3_id": "LAMYNUS-L3-03-05-005",
     "title": "Selection Highlight Overrides",
-    "owner_module_id": "OM9-L2-03-05",
+    "owner_module_id": "LAMYNUS-L2-03-05",
     "tag": "febe",
     "risk": "HIGH",
     "mini_gate_id": "G02-D",
@@ -124,52 +124,52 @@
       }
     ],
     "depends_on_l3_ids": [
-      "OM9-L3-03-05-001",
-      "OM9-L3-01-07-006"
+      "LAMYNUS-L3-03-05-001",
+      "LAMYNUS-L3-01-07-006"
     ],
     "deferred_integration": null,
     "l4_task_ids": [
-      "OM9-L4-03-05-005-01",
-      "OM9-L4-03-05-005-02",
-      "OM9-L4-03-05-005-03",
-      "OM9-L4-03-05-005-04",
-      "OM9-L4-03-05-005-06"
+      "LAMYNUS-L4-03-05-005-01",
+      "LAMYNUS-L4-03-05-005-02",
+      "LAMYNUS-L4-03-05-005-03",
+      "LAMYNUS-L4-03-05-005-04",
+      "LAMYNUS-L4-03-05-005-06"
     ],
     "l4_count": 5,
     "qymcad_symbol_candidate_hints_not_proven_feature_equivalence": "qymcad-render/src/lib.rs: renderer overlays; qymcad/src/viewport_gpu.rs: GPU path"
   },
   "task_ids": [
-    "OM9-L4-03-05-005-01",
-    "OM9-L4-03-05-005-02",
-    "OM9-L4-03-05-005-03",
-    "OM9-L4-03-05-005-04",
-    "OM9-L4-03-05-005-06"
+    "LAMYNUS-L4-03-05-005-01",
+    "LAMYNUS-L4-03-05-005-02",
+    "LAMYNUS-L4-03-05-005-03",
+    "LAMYNUS-L4-03-05-005-04",
+    "LAMYNUS-L4-03-05-005-06"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-03-05-005-01",
+      "id": "LAMYNUS-L4-03-05-005-01",
       "file": "M02 - Viewport, Gumball/L2-03-05 - Febe Viewport Display Shading And Gems/L3-005 - Selection Highlight Overrides/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-03-05-005-02",
+      "id": "LAMYNUS-L4-03-05-005-02",
       "file": "M02 - Viewport, Gumball/L2-03-05 - Febe Viewport Display Shading And Gems/L3-005 - Selection Highlight Overrides/L4-02 - API Contract and Test Design/l4.json"
     },
     {
-      "id": "OM9-L4-03-05-005-03",
+      "id": "LAMYNUS-L4-03-05-005-03",
       "file": "M02 - Viewport, Gumball/L2-03-05 - Febe Viewport Display Shading And Gems/L3-005 - Selection Highlight Overrides/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-03-05-005-04",
+      "id": "LAMYNUS-L4-03-05-005-04",
       "file": "M02 - Viewport, Gumball/L2-03-05 - Febe Viewport Display Shading And Gems/L3-005 - Selection Highlight Overrides/L4-04 - Integration/l4.json"
     },
     {
-      "id": "OM9-L4-03-05-005-06",
+      "id": "LAMYNUS-L4-03-05-005-06",
       "file": "M02 - Viewport, Gumball/L2-03-05 - Febe Viewport Display Shading And Gems/L3-005 - Selection Highlight Overrides/L4-06 - Acceptance Test/l4.json"
     }
   ],
   "proposed_fixture": {
     "fixture_id": "G02-D-03-05-005",
-    "l3_id": "OM9-L3-03-05-005",
+    "l3_id": "LAMYNUS-L3-03-05-005",
     "fixture_status": "REFERENCE_BLUEPRINT_NOT_RUNTIME",
     "positive": {
       "setup": "Selected/hover outline vẫn nhìn rõ trong shaded/wireframe",
@@ -189,10 +189,10 @@
     "target": "standalone Rust Lamynus",
     "scope": "Selection frame and gumball overlay are painted after the base viewport pass; display mode changes only ViewState.mode.",
     "evidence": [
-      "implementation/design/M02/OM9-L3-03-05-005/api.md",
-      "implementation/evidence/M02/OM9-L3-03-05-005/OM9-L4-03-05-005-03-implementation.json",
-      "implementation/evidence/M02/OM9-L3-03-05-005/OM9-L4-03-05-005-04-integration.json",
-      "implementation/evidence/M02/OM9-L3-03-05-005/OM9-L4-03-05-005-06-acceptance.md"
+      "implementation/design/M02/LAMYNUS-L3-03-05-005/api.md",
+      "implementation/evidence/M02/LAMYNUS-L3-03-05-005/LAMYNUS-L4-03-05-005-03-implementation.json",
+      "implementation/evidence/M02/LAMYNUS-L3-03-05-005/LAMYNUS-L4-03-05-005-04-integration.json",
+      "implementation/evidence/M02/LAMYNUS-L3-03-05-005/LAMYNUS-L4-03-05-005-06-acceptance.md"
     ],
     "tests": [
       "lamynus-app selection_overlay: 8 passed",
@@ -206,15 +206,15 @@
       "date": "2026-10-22",
       "status": "AUTOMATED_TARGET_VALIDATED",
       "manual_gate": "M02-UI",
-      "design": "implementation/design/M02/OM9-L3-03-05-005/api.md",
+      "design": "implementation/design/M02/LAMYNUS-L3-03-05-005/api.md",
       "fixtures": [
-        "implementation/fixtures/M02/OM9-L3-03-05-005/positive.json",
-        "implementation/fixtures/M02/OM9-L3-03-05-005/negative.json"
+        "implementation/fixtures/M02/LAMYNUS-L3-03-05-005/positive.json",
+        "implementation/fixtures/M02/LAMYNUS-L3-03-05-005/negative.json"
       ],
       "evidence": [
-        "implementation/evidence/M02/OM9-L3-03-05-005/OM9-L4-03-05-005-03-implementation.json",
-        "implementation/evidence/M02/OM9-L3-03-05-005/OM9-L4-03-05-005-04-integration.json",
-        "implementation/evidence/M02/OM9-L3-03-05-005/OM9-L4-03-05-005-06-acceptance.md"
+        "implementation/evidence/M02/LAMYNUS-L3-03-05-005/LAMYNUS-L4-03-05-005-03-implementation.json",
+        "implementation/evidence/M02/LAMYNUS-L3-03-05-005/LAMYNUS-L4-03-05-005-04-integration.json",
+        "implementation/evidence/M02/LAMYNUS-L3-03-05-005/LAMYNUS-L4-03-05-005-06-acceptance.md"
       ],
       "acceptance": "A selected set keeps its outline in both modes and mode switching never drops selected IDs."
     }

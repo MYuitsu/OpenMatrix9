@@ -8,10 +8,10 @@
      ThreeDmArchiveState.py
      ThreeDmStorage.py
      ThreeDmTextDot.py
---- baseline/Gui/AppOpenMatrix9Gui.cpp
-+++ candidate/Gui/AppOpenMatrix9Gui.cpp
+--- baseline/Gui/AppLamynusGui.cpp
++++ candidate/Gui/AppLamynusGui.cpp
 @@ -11,6 +11,9 @@
- void CreateOpenMatrix9Commands();
+ void CreateLamynusCommands();
  void AddThreeDmMethods(PyObject*);
  void AddThreeDmRegistryMethods(PyObject*);
 +void AddModelingSnapMethods(PyObject*);
@@ -19,9 +19,9 @@
 +void AddModelingCurveMethods(PyObject*);
  
  
- namespace OpenMatrix9Gui
+ namespace LamynusGui
 @@ -61,6 +64,9 @@
-         OpenMatrix9Gui::initModule();
+         LamynusGui::initModule();
      AddThreeDmMethods(module);
      AddThreeDmRegistryMethods(module);
 +    AddModelingSnapMethods(module);
@@ -29,7 +29,7 @@
 +    AddModelingCurveMethods(module);
  
      Base::Console().message(
-         "Loading OpenMatrix9 GUI...\n"
+         "Loading Lamynus GUI...\n"
 --- baseline/Gui/CMakeLists.txt
 +++ candidate/Gui/CMakeLists.txt
 @@ -137,6 +137,12 @@
@@ -94,7 +94,7 @@
 +#include <set>
 +#include <cmath>
 +#include <algorithm>
-+namespace OpenMatrix9Gui {
++namespace LamynusGui {
 +struct CoreRebuild::State {
 +    struct Input {
 +        std::string name;
@@ -122,7 +122,7 @@
 +    state->documentDeleted=App::GetApplication().signalDeleteDocument.connect([this](const App::Document& doc){if(state->document==&doc)cancel();});
 +    auto* timer=new QTimer(this);timer->setInterval(100);connect(timer,&QTimer::timeout,this,[this]{if(active()&&!valid())cancel();});timer->start();
 +}
-+bool CoreRebuild::handles(std::size_t index){auto* id=om9_command_id(index);return id&&std::string(id)=="Rebuild";}
++bool CoreRebuild::handles(std::size_t index){auto* id=lamynus_command_id(index);return id&&std::string(id)=="Rebuild";}
 +bool CoreRebuild::active()const{return state->selecting||state->dialog;}
 +bool CoreRebuild::valid()const {
 +    auto* gui=Gui::Application::Instance->activeDocument();
@@ -196,17 +196,17 @@
 +        }
 +        if(state->inputs.empty()){CurveController::instance().setPrompt("Rebuild: Select at least one curve, then press Enter.");return;}
 +        state->selecting=false;
-+        auto* dialog=new QDialog(Gui::getMainWindow());state->dialog=dialog;dialog->setObjectName("OM9RebuildDialog");dialog->setWindowTitle("Rebuild Curve");dialog->setAttribute(Qt::WA_DeleteOnClose);
++        auto* dialog=new QDialog(Gui::getMainWindow());state->dialog=dialog;dialog->setObjectName("LamynusRebuildDialog");dialog->setWindowTitle("Rebuild Curve");dialog->setAttribute(Qt::WA_DeleteOnClose);
 +        auto* layout=new QFormLayout(dialog);
 +        QStringList current;for(const auto& i:state->inputs)current<<QString("%1: PointCount (%2), Degree (%3)").arg(QString::fromStdString(i->name)).arg(i->count?QString::number(i->count):"analytic").arg(i->degree?QString::number(i->degree):"analytic");
 +        layout->addRow(new QLabel(current.join('\n'),dialog));
-+        state->count=new QSpinBox(dialog);state->count->setObjectName("OM9RebuildPointCount");state->count->setRange(2,256);state->count->setValue(std::clamp(state->inputs[0]->count,4,256));layout->addRow("PointCount",state->count);
-+        state->degree=new QSpinBox(dialog);state->degree->setObjectName("OM9RebuildDegree");state->degree->setRange(1,11);state->degree->setValue(std::clamp(state->inputs[0]->degree,1,3));layout->addRow("Degree",state->degree);
-+        state->remove=new QCheckBox("DeleteInput",dialog);state->remove->setObjectName("OM9RebuildDeleteInput");state->remove->setChecked(true);layout->addRow(state->remove);
++        state->count=new QSpinBox(dialog);state->count->setObjectName("LamynusRebuildPointCount");state->count->setRange(2,256);state->count->setValue(std::clamp(state->inputs[0]->count,4,256));layout->addRow("PointCount",state->count);
++        state->degree=new QSpinBox(dialog);state->degree->setObjectName("LamynusRebuildDegree");state->degree->setRange(1,11);state->degree->setValue(std::clamp(state->inputs[0]->degree,1,3));layout->addRow("Degree",state->degree);
++        state->remove=new QCheckBox("DeleteInput",dialog);state->remove->setObjectName("LamynusRebuildDeleteInput");state->remove->setChecked(true);layout->addRow(state->remove);
 +        auto* layer=new QCheckBox("Create new object on current layer",dialog);layer->setEnabled(false);layer->setToolTip("Active layers are not available in this workbench. Output is created at the document root.");layout->addRow(layer);
-+        state->deviation=new QLabel("Maximum deviation: click Preview",dialog);state->deviation->setObjectName("OM9RebuildDeviation");layout->addRow(state->deviation);
-+        state->error=new QLabel(dialog);state->error->setWordWrap(true);state->error->setObjectName("OM9RebuildError");layout->addRow(state->error);
-+        auto* buttons=new QDialogButtonBox(dialog);auto* ok=buttons->addButton(QDialogButtonBox::Ok);ok->setObjectName("OM9RebuildOK");auto* no=buttons->addButton(QDialogButtonBox::Cancel);no->setObjectName("OM9RebuildCancel");auto* preview=buttons->addButton("Preview",QDialogButtonBox::ActionRole);preview->setObjectName("OM9RebuildPreview");layout->addRow(buttons);
++        state->deviation=new QLabel("Maximum deviation: click Preview",dialog);state->deviation->setObjectName("LamynusRebuildDeviation");layout->addRow(state->deviation);
++        state->error=new QLabel(dialog);state->error->setWordWrap(true);state->error->setObjectName("LamynusRebuildError");layout->addRow(state->error);
++        auto* buttons=new QDialogButtonBox(dialog);auto* ok=buttons->addButton(QDialogButtonBox::Ok);ok->setObjectName("LamynusRebuildOK");auto* no=buttons->addButton(QDialogButtonBox::Cancel);no->setObjectName("LamynusRebuildCancel");auto* preview=buttons->addButton("Preview",QDialogButtonBox::ActionRole);preview->setObjectName("LamynusRebuildPreview");layout->addRow(buttons);
 +        connect(preview,&QPushButton::clicked,this,[this]{calculate(false);});connect(ok,&QPushButton::clicked,this,[this]{calculate(true);});connect(no,&QPushButton::clicked,this,[this]{cancel();CurveController::instance().setPrompt("Command: ");});
 +        connect(dialog,&QDialog::rejected,this,[this]{cancel();CurveController::instance().setPrompt("Command: ");});
 +        auto stale=[this]{clearPreview();if(state->dialog){state->deviation->setText("Maximum deviation: click Preview");state->error->clear();}};
@@ -219,7 +219,7 @@
 +    Base::PyGILStateLocker lock;clearPreview();
 +    try {
 +        const auto poles=std::size_t(state->count->value()),degree=std::size_t(state->degree->value());
-+        if(!om9_spline_options(poles,degree))throw std::runtime_error("PointCount must exceed Degree (1 to 11)");
++        if(!lamynus_spline_options(poles,degree))throw std::runtime_error("PointCount must exceed Degree (1 to 11)");
 +        CurvePyRef doc(state->document->getPyObject()),part(PyImport_ImportModule("Part")),app(PyImport_ImportModule("FreeCAD"));
 +        CurvePyRef vertex(PyObject_GetAttrString(part.value,"Vertex")),vector(PyObject_GetAttrString(app.value,"Vector"));
 +        std::vector<CurvePyRef> outputs;double maximum=0;
@@ -233,7 +233,7 @@
 +            const auto n=std::max<std::size_t>(513,poles*4+1);auto samples=sampleCurve(input->edge.value,n);
 +            if(input->closed)samples.back()=samples.front();
 +            std::vector<double> xyz;xyz.reserve(n*3);for(const auto& p:samples)xyz.insert(xyz.end(),p.begin(),p.end());
-+            if(!om9_spline_rebuild(xyz.data(),n,poles,degree,input->closed)){char message[1024]={};om9_spline_message(message,sizeof(message));throw std::runtime_error(message);}
++            if(!lamynus_spline_rebuild(xyz.data(),n,poles,degree,input->closed)){char message[1024]={};lamynus_spline_message(message,sizeof(message));throw std::runtime_error(message);}
 +            outputs.push_back(publishedSplineShape());
 +            if(!commit){
 +                // Bidirectional sampled geometric distance, explicitly an estimate.
@@ -257,13 +257,13 @@
 +                if(state->remove->isChecked())for(const auto& input:state->inputs)state->document->removeObject(input->name.c_str());
 +                state->document->recompute();state->document->commitTransaction();
 +            }catch(...){state->document->abortTransaction();throw;}
-+            const auto command=state->command;cancel();om9_sidebar_record_execution(command,true);CurveController::instance().setPrompt("Command: ");CurveController::instance().logMessage("Rebuild completed");return;
++            const auto command=state->command;cancel();lamynus_sidebar_record_execution(command,true);CurveController::instance().setPrompt("Command: ");CurveController::instance().logMessage("Rebuild completed");return;
 +        }
 +        for(const auto& output:outputs){
 +            const auto sampled=sampleCurve(output.value,257);std::vector<SbVec3f> points;for(auto p:sampled)points.emplace_back(float(p[0]),float(p[1]),float(p[2]));
 +            for(auto* base:Gui::Application::Instance->activeDocument()->getMDIViews())if(auto* view=dynamic_cast<Gui::View3DInventor*>(base)){
 +                auto* root=dynamic_cast<SoSeparator*>(view->getViewer()->getSceneGraph());if(!root)continue;root->ref();auto* node=new SoSeparator;root->addChild(node);state->previews.emplace_back(root,node);
-+                node->setName("OM9RebuildPreview");auto* pick=new SoPickStyle;pick->style=SoPickStyle::UNPICKABLE;node->addChild(pick);auto* color=new SoBaseColor;color->rgb.setValue(0.2f,1,0.65f);node->addChild(color);
++                node->setName("LamynusRebuildPreview");auto* pick=new SoPickStyle;pick->style=SoPickStyle::UNPICKABLE;node->addChild(pick);auto* color=new SoBaseColor;color->rgb.setValue(0.2f,1,0.65f);node->addChild(color);
 +                auto* coords=new SoCoordinate3;coords->point.setValues(0,int(points.size()),points.data());node->addChild(coords);auto* line=new SoLineSet;line->numVertices.set1Value(0,int(points.size()));node->addChild(line);view->getViewer()->redraw();
 +            }
 +        }
@@ -279,8 +279,8 @@
 +#include <memory>
 +#include <cstddef>
 +#include <QString>
-+namespace OpenMatrix9Gui {
-+// OM9-CURVE-009: native selection/dialog/transaction host for the Rust fitter.
++namespace LamynusGui {
++// LAMYNUS-CURVE-009: native selection/dialog/transaction host for the Rust fitter.
 +class CoreRebuild final:public QObject {
 +public:
 +    static CoreRebuild& instance();
@@ -320,18 +320,18 @@
 +#include <BRepClass_FaceClassifier.hxx>
 +#include <GCPnts_AbscissaPoint.hxx>
  #include <cmath>
--extern "C" unsigned om9_modeling_capabilities(unsigned kind);
+-extern "C" unsigned lamynus_modeling_capabilities(unsigned kind);
 -namespace {
 -using PyRef=std::unique_ptr<PyObject,decltype(&Py_DecRef)>;
 -PyRef attr(PyObject* object,const char* name){return PyRef(PyObject_GetAttrString(object,name),&Py_DecRef);}
 -}
-+extern "C" bool om9_modeling_snap_allowed(unsigned,bool,bool,unsigned);
- namespace OpenMatrix9Gui {
++extern "C" bool lamynus_modeling_snap_allowed(unsigned,bool,bool,unsigned);
+ namespace LamynusGui {
 -static std::vector<Base::Vector3d> candidates(const App::DocumentObject* object,unsigned int mode){
 -    const bool midpoint=mode==4;
 -    std::vector<Base::Vector3d> result;
 -    if(!object)return result;
--    if(auto* kind=object->getPropertyByName<App::PropertyInteger>("OM9GeometryKind"))if(!(om9_modeling_capabilities(kind->getValue())&2u))return result;
+-    if(auto* kind=object->getPropertyByName<App::PropertyInteger>("LamynusGeometryKind"))if(!(lamynus_modeling_capabilities(kind->getValue())&2u))return result;
 -    Base::PyGILStateLocker lock;
 -    PyObject* raw=nullptr;
 -    Base::Matrix4D transform;
@@ -377,7 +377,7 @@
 +SnapCandidates boundedSnapCandidates(const App::DocumentObject* object,unsigned mode,std::size_t budget) {
 +    SnapCandidates result;
 +    const auto info=classifySnapObject(object);
-+    if(!om9_modeling_snap_allowed(info.kind,info.native_cad,info.preview,mode))return result;
++    if(!lamynus_modeling_snap_allowed(info.kind,info.native_cad,info.preview,mode))return result;
 +    budget=std::min(budget,std::size_t(2048));
 +    if(!budget){result.complete=false;return result;}
 +    TopExp_Explorer edges(info.shape,TopAbs_EDGE);
@@ -464,7 +464,7 @@
 @@ -3,6 +3,12 @@
  #include <vector>
  namespace App {class DocumentObject;}
- namespace OpenMatrix9Gui {
+ namespace LamynusGui {
 +struct SnapCandidates {
 +    std::vector<Base::Vector3d> points;
 +    bool complete=true;
@@ -486,7 +486,7 @@
  #include <App/Document.h>
 @@ -63,32 +65,15 @@
  bool CoreSnaps::pick(Gui::View3DInventor* view,const QPoint& pixel,Base::Vector3d& output){
-     const auto state=om9_snap_state();
+     const auto state=lamynus_snap_state();
      if(!enabled||!(state&1U)||!(state&14U)||!view)return false;
 -    auto* viewer=view->getViewer();auto* camera=viewer->getSoRenderManager()->getCamera();if(!camera)return false;
 -    auto* gui=Gui::Application::Instance->activeDocument();auto* document=App::GetApplication().getActiveDocument();if(!gui||!document||gui->isAboutToClose())return false;
@@ -518,7 +518,7 @@
 -            points.push_back(point);packed.insert(packed.end(),{point.x,point.y,point.z,double(projected[0])*width,(1.-double(projected[1]))*height});
 -        }}catch(const Base::Exception&){continue;}
 -    }
--    const auto index=om9_snap_mode_pick(packed.data(),points.size(),pixel.x(),pixel.y(),8.,state&2U?2U:state&4U?4U:8U);
+-    const auto index=lamynus_snap_mode_pick(packed.data(),points.size(),pixel.x(),pixel.y(),8.,state&2U?2U:state&4U?4U:8U);
 -    if(index==std::numeric_limits<std::size_t>::max()||index>=points.size())return false;
 -    output=points[index];return true;
 +        if(!result.picked)return false;
@@ -545,8 +545,8 @@
 -    PyRef shape(PyObject_CallMethod(part.value,"makePolygon","O",points.value));
 +    PyRef shape([&]()->PyObject* {
 +        if(std::string(label)=="InterpCrv") {
-+            if(!om9_curve_spline_publish())throw std::runtime_error("No committed interpolated spline");
-+            auto spline=OpenMatrix9Gui::publishedSplineShape();return Py_NewRef(spline.value);
++            if(!lamynus_curve_spline_publish())throw std::runtime_error("No committed interpolated spline");
++            auto spline=LamynusGui::publishedSplineShape();return Py_NewRef(spline.value);
 +        }
 +        return PyObject_CallMethod(part.value,"makePolygon","O",points.value);
 +    }());
@@ -556,9 +556,9 @@
 @@ -91,7 +100,7 @@
  }
  }
- namespace OpenMatrix9Gui {
--bool isCurveCommand(std::size_t index) {const char* id=om9_command_id(index);return id && (std::string(id)=="Line" || std::string(id)=="Polyline");}
-+bool isCurveCommand(std::size_t index) {const char* id=om9_command_id(index);return id && (std::string(id)=="Line" || std::string(id)=="Polyline" || std::string(id)=="InterpCrv" || std::string(id)=="Rebuild" || std::string(id)=="PointsOn" || std::string(id)=="Join");}
+ namespace LamynusGui {
+-bool isCurveCommand(std::size_t index) {const char* id=lamynus_command_id(index);return id && (std::string(id)=="Line" || std::string(id)=="Polyline");}
++bool isCurveCommand(std::size_t index) {const char* id=lamynus_command_id(index);return id && (std::string(id)=="Line" || std::string(id)=="Polyline" || std::string(id)=="InterpCrv" || std::string(id)=="Rebuild" || std::string(id)=="PointsOn" || std::string(id)=="Join");}
  CurveController& CurveController::instance(){static auto* controller=new CurveController;return *controller;}
  CurveController::CurveController():QObject(qApp) {
      deleteConnection=App::GetApplication().signalDeleteDocument.connect([this](const App::Document& doc){if(document==doc.getName())cancel();});
@@ -566,71 +566,71 @@
          auto* title=new QWidget(dock);title->setFixedHeight(0);dock->setTitleBarWidget(title);
          auto* body=new QWidget(dock);auto* layout=new QVBoxLayout(body);layout->setContentsMargins(4,2,4,2);layout->setSpacing(0);
          console=new CommandConsole(body);layout->addWidget(console,1);
--        console->completionEnabled=[this]{return enabled&&!om9_curve_active()&&!CoreDistance::instance().active()&&!CorePictureFrame::instance().active()&&!CoreViewControls::instance().toolActive();};
-+        console->completionEnabled=[this]{return enabled&&!om9_curve_active()&&!CoreRebuild::instance().active()&&!CoreDistance::instance().active()&&!CorePictureFrame::instance().active()&&!CoreViewControls::instance().toolActive();};
-         console->completionAvailable=[](const QString& name){for(std::size_t i=0;i<om9_command_count();++i)if(name.compare(QString::fromUtf8(om9_command_id(i)),Qt::CaseInsensitive)==0)return om9NativeCommandAvailable(i);return false;};
+-        console->completionEnabled=[this]{return enabled&&!lamynus_curve_active()&&!CoreDistance::instance().active()&&!CorePictureFrame::instance().active()&&!CoreViewControls::instance().toolActive();};
++        console->completionEnabled=[this]{return enabled&&!lamynus_curve_active()&&!CoreRebuild::instance().active()&&!CoreDistance::instance().active()&&!CorePictureFrame::instance().active()&&!CoreViewControls::instance().toolActive();};
+         console->completionAvailable=[](const QString& name){for(std::size_t i=0;i<lamynus_command_count();++i)if(name.compare(QString::fromUtf8(lamynus_command_id(i)),Qt::CaseInsensitive)==0)return lamynusNativeCommandAvailable(i);return false;};
          console->accepted=[this]{acceptInput();};
          console->cancelled=[this]{console->setInputText({});historyPosition=-1;CoreDistance::instance().cancel();CorePictureFrame::instance().cancel();cancel();};
 @@ -124,15 +133,20 @@
  }
  void CurveController::deactivate(){enabled=false;cancel();if(dock)dock->hide();}
  bool CurveController::available(std::size_t index)const {
-+    if(QString::fromUtf8(om9_command_id(index))=="PointsOn")return enabled&&modelingCurveEditorAvailable();
-+    if(QString::fromUtf8(om9_command_id(index))=="Join")return enabled&&modelingCurveJoinAvailable();
++    if(QString::fromUtf8(lamynus_command_id(index))=="PointsOn")return enabled&&modelingCurveEditorAvailable();
++    if(QString::fromUtf8(lamynus_command_id(index))=="Join")return enabled&&modelingCurveJoinAvailable();
      auto* doc=App::GetApplication().getActiveDocument();auto* gui=Gui::Application::Instance->activeDocument();
      return enabled&&isCurveCommand(index)&&doc&&gui&&!gui->getInEdit()&&dynamic_cast<Gui::View3DInventor*>(gui->getActiveView())&&Gui::Control().isAllowedAlterDocument(doc);
  }
  bool CurveController::validDocument()const {auto* doc=App::GetApplication().getActiveDocument();return !document.empty()&&doc&&documentIdentity==doc&&document==doc->getName()&&available(command);}
  bool CurveController::start(std::size_t index) {
      if(!available(index))return false;CoreDistance::instance().cancel();CorePictureFrame::instance().cancel();CoreViewControls::instance().cancel();cancel();command=index;documentIdentity=App::GetApplication().getActiveDocument();document=App::GetApplication().getActiveDocument()->getName();
--    const bool ok=om9_curve_start(om9_command_id(index));refresh();qApp->installEventFilter(this);CoreMouse::instance().prioritize();return ok;
+-    const bool ok=lamynus_curve_start(lamynus_command_id(index));refresh();qApp->installEventFilter(this);CoreMouse::instance().prioritize();return ok;
 -}
--void CurveController::cancel(){clearPreview();om9_curve_cancel();document.clear();documentIdentity=nullptr;refresh();}
+-void CurveController::cancel(){clearPreview();lamynus_curve_cancel();document.clear();documentIdentity=nullptr;refresh();}
 +    if(CoreRebuild::handles(index))return CoreRebuild::instance().start(index);
-+    if(QString::fromUtf8(om9_command_id(index))=="PointsOn")return startModelingCurveEditor();
-+    if(QString::fromUtf8(om9_command_id(index))=="Join"){const bool ok=startModelingCurveJoin();om9_sidebar_record_execution(index,ok);refresh();return ok;}
-+    const bool ok=om9_curve_start(om9_command_id(index));if(ok)updateInputFrame();refresh();qApp->installEventFilter(this);CoreMouse::instance().prioritize();return ok;
++    if(QString::fromUtf8(lamynus_command_id(index))=="PointsOn")return startModelingCurveEditor();
++    if(QString::fromUtf8(lamynus_command_id(index))=="Join"){const bool ok=startModelingCurveJoin();lamynus_sidebar_record_execution(index,ok);refresh();return ok;}
++    const bool ok=lamynus_curve_start(lamynus_command_id(index));if(ok)updateInputFrame();refresh();qApp->installEventFilter(this);CoreMouse::instance().prioritize();return ok;
 +}
-+void CurveController::cancel(){CoreRebuild::instance().cancel();clearPreview();om9_curve_cancel();document.clear();documentIdentity=nullptr;refresh();}
++void CurveController::cancel(){CoreRebuild::instance().cancel();clearPreview();lamynus_curve_cancel();document.clear();documentIdentity=nullptr;refresh();}
  void CurveController::acceptInput(){submit(console?console->takeInput():QString());}
  bool CurveController::pendingInput()const{return console&&!console->inputText().trimmed().isEmpty();}
  void CurveController::logMessage(const QString& message){if(console)console->logMessage(message);}
 @@ -143,9 +157,16 @@
  }
  void CurveController::updatePreview(const double* hover){
-     clearPreview();const auto count=om9_curve_preview_count();
--    if(!count||!om9_curve_active()||QString::fromUtf8(om9_command_id(command))!="Polyline")return;
-+    const bool interpolated=QString::fromUtf8(om9_command_id(command))=="InterpCrv";
-+    if(!count||!om9_curve_active()||(!interpolated&&QString::fromUtf8(om9_command_id(command))!="Polyline"))return;
+     clearPreview();const auto count=lamynus_curve_preview_count();
+-    if(!count||!lamynus_curve_active()||QString::fromUtf8(lamynus_command_id(command))!="Polyline")return;
++    const bool interpolated=QString::fromUtf8(lamynus_command_id(command))=="InterpCrv";
++    if(!count||!lamynus_curve_active()||(!interpolated&&QString::fromUtf8(lamynus_command_id(command))!="Polyline"))return;
      auto* gui=Gui::Application::Instance->activeDocument();if(!gui)return;
-     std::vector<SbVec3f> picked;for(std::size_t i=0;i<count;++i)picked.emplace_back(float(om9_curve_preview_coordinate(i,0)),float(om9_curve_preview_coordinate(i,1)),float(om9_curve_preview_coordinate(i,2)));
+     std::vector<SbVec3f> picked;for(std::size_t i=0;i<count;++i)picked.emplace_back(float(lamynus_curve_preview_coordinate(i,0)),float(lamynus_curve_preview_coordinate(i,1)),float(lamynus_curve_preview_coordinate(i,2)));
 +    std::vector<SbVec3f> line=picked;
 +    if(hover)line.emplace_back(float(hover[0]),float(hover[1]),float(hover[2]));
 +    if(interpolated){
 +        line.clear();
-+        if(om9_curve_preview_spline_closed(hover,false))for(int i=0;i<=128;++i)line.emplace_back(float(om9_spline_value(i/128.,0)),float(om9_spline_value(i/128.,1)),float(om9_spline_value(i/128.,2)));
++        if(lamynus_curve_preview_spline_closed(hover,false))for(int i=0;i<=128;++i)line.emplace_back(float(lamynus_spline_value(i/128.,0)),float(lamynus_spline_value(i/128.,1)),float(lamynus_spline_value(i/128.,2)));
 +    }
      for(auto* base:gui->getMDIViews()){
          auto* view=dynamic_cast<Gui::View3DInventor*>(base);if(!view)continue;
          auto* root=dynamic_cast<SoSeparator*>(view->getViewer()->getSceneGraph());if(!root)continue;
 @@ -155,9 +176,9 @@
-         auto* content=new SoSeparator;content->setName("OM9CurvePreview");skip->addChild(content);
+         auto* content=new SoSeparator;content->setName("LamynusCurvePreview");skip->addChild(content);
          auto* pick=new SoPickStyle;pick->style=SoPickStyle::UNPICKABLE;content->addChild(pick);
          auto* color=new SoBaseColor;color->rgb.setValue(0,130.f/255.f,85.f/255.f);content->addChild(color);
--        auto* coords=new SoCoordinate3;coords->setName("OM9CurvePreviewLine");coords->point.setValues(0,int(count),picked.data());if(hover)coords->point.set1Value(int(count),float(hover[0]),float(hover[1]),float(hover[2]));content->addChild(coords);
-+        auto* coords=new SoCoordinate3;coords->setName("OM9CurvePreviewLine");if(!line.empty())coords->point.setValues(0,int(line.size()),line.data());content->addChild(coords);
+-        auto* coords=new SoCoordinate3;coords->setName("LamynusCurvePreviewLine");coords->point.setValues(0,int(count),picked.data());if(hover)coords->point.set1Value(int(count),float(hover[0]),float(hover[1]),float(hover[2]));content->addChild(coords);
++        auto* coords=new SoCoordinate3;coords->setName("LamynusCurvePreviewLine");if(!line.empty())coords->point.setValues(0,int(line.size()),line.data());content->addChild(coords);
          auto* style=new SoDrawStyle;style->lineWidth=1;content->addChild(style);
 -        auto* lines=new SoLineSet;lines->numVertices.set1Value(0,int(count)+(hover?1:0));content->addChild(lines);
 +        auto* lines=new SoLineSet;lines->numVertices.set1Value(0,int(line.size()));content->addChild(lines);
          auto* markers=new SoSeparator;content->addChild(markers);
-         auto* points=new SoCoordinate3;points->setName("OM9CurvePreviewPoints");points->point.setValues(0,int(count),picked.data());markers->addChild(points);
+         auto* points=new SoCoordinate3;points->setName("LamynusCurvePreviewPoints");points->point.setValues(0,int(count),picked.data());markers->addChild(points);
          auto* outer=new SoDrawStyle;outer->pointSize=7;markers->addChild(outer);markers->addChild(new SoPointSet);
 @@ -166,7 +187,7 @@
          view->getViewer()->redraw();
      }
  }
--void CurveController::refresh(){if(CoreDistance::instance().active()||CorePictureFrame::instance().active())return;char message[2048]={};om9_curve_message(message,sizeof(message));setPrompt(QString::fromUtf8(message));if(om9_curve_active())logMessage(QString::fromUtf8(message));}
-+void CurveController::refresh(){if(CoreRebuild::instance().active()||CoreDistance::instance().active()||CorePictureFrame::instance().active())return;char message[2048]={};om9_curve_message(message,sizeof(message));setPrompt(QString::fromUtf8(message));if(om9_curve_active())logMessage(QString::fromUtf8(message));}
+-void CurveController::refresh(){if(CoreDistance::instance().active()||CorePictureFrame::instance().active())return;char message[2048]={};lamynus_curve_message(message,sizeof(message));setPrompt(QString::fromUtf8(message));if(lamynus_curve_active())logMessage(QString::fromUtf8(message));}
++void CurveController::refresh(){if(CoreRebuild::instance().active()||CoreDistance::instance().active()||CorePictureFrame::instance().active())return;char message[2048]={};lamynus_curve_message(message,sizeof(message));setPrompt(QString::fromUtf8(message));if(lamynus_curve_active())logMessage(QString::fromUtf8(message));}
  void CurveController::submit(const QString& text) {
      if(!enabled)return;
      const auto input=text.trimmed();
@@ -639,15 +639,15 @@
      if(CoreKeyboard::instance().submit(input))return;
      if(CoreSnaps::submit(input))return;
 +    if(CoreRebuild::instance().active()){CoreRebuild::instance().submit(input);return;}
-     for(std::size_t i=0;i<om9_command_count();++i)if(om9_3dm_operation(i)&&input.compare(QString::fromUtf8(om9_command_id(i)),Qt::CaseInsensitive)==0){cancel();om9_sidebar_record_execution(i,om9ExecuteNativeCommand(i));refresh();return;}
-     if(input.compare("Distance",Qt::CaseInsensitive)==0||input.compare("Angle",Qt::CaseInsensitive)==0){for(std::size_t i=0;i<om9_command_count();++i)if(CoreDistance::handles(i)&&input.compare(QString::fromUtf8(om9_command_id(i)),Qt::CaseInsensitive)==0){CoreDistance::instance().start(i);return;}}
+     for(std::size_t i=0;i<lamynus_command_count();++i)if(lamynus_3dm_operation(i)&&input.compare(QString::fromUtf8(lamynus_command_id(i)),Qt::CaseInsensitive)==0){cancel();lamynus_sidebar_record_execution(i,lamynusExecuteNativeCommand(i));refresh();return;}
+     if(input.compare("Distance",Qt::CaseInsensitive)==0||input.compare("Angle",Qt::CaseInsensitive)==0){for(std::size_t i=0;i<lamynus_command_count();++i)if(CoreDistance::handles(i)&&input.compare(QString::fromUtf8(lamynus_command_id(i)),Qt::CaseInsensitive)==0){CoreDistance::instance().start(i);return;}}
      if(CoreDistance::instance().active()){
 @@ -203,7 +225,7 @@
-         if(om9_sidebar_history_count()){const auto previous=om9_sidebar_history_command(0);if(om9NativeCommandAvailable(previous)){logMessage("Command: "+QString::fromUtf8(om9_command_id(previous)));om9_sidebar_record_execution(previous,om9ExecuteNativeCommand(previous));return;}}
+         if(lamynus_sidebar_history_count()){const auto previous=lamynus_sidebar_history_command(0);if(lamynusNativeCommandAvailable(previous)){logMessage("Command: "+QString::fromUtf8(lamynus_command_id(previous)));lamynus_sidebar_record_execution(previous,lamynusExecuteNativeCommand(previous));return;}}
          refresh();return;
      }
--    setPrompt("Unknown or unsupported command. Available: Line, Polyline");logMessage(console->property("om9Prompt").toString());
-+    setPrompt("Unknown or unsupported command. Available: Line, Polyline, InterpCrv, Rebuild");logMessage(console->property("om9Prompt").toString());
+-    setPrompt("Unknown or unsupported command. Available: Line, Polyline");logMessage(console->property("lamynusPrompt").toString());
++    setPrompt("Unknown or unsupported command. Available: Line, Polyline, InterpCrv, Rebuild");logMessage(console->property("lamynusPrompt").toString());
  }
  void CurveController::result(unsigned int effect) {
      refresh();
@@ -658,26 +658,26 @@
 +#include "RustBridge.h"
 +#include <App/Document.h>
 +#include <cmath>
-+namespace OpenMatrix9Gui {
++namespace LamynusGui {
 +CurvePyRef publishedSplineShape() {
-+    // OM9-CURVE-003/009: Rust fits poles; OCCT constructs the native B-spline.
-+    const auto count=om9_spline_pole_count(), degree=om9_spline_degree(), knots=om9_spline_knot_count();
++    // LAMYNUS-CURVE-003/009: Rust fits poles; OCCT constructs the native B-spline.
++    const auto count=lamynus_spline_pole_count(), degree=lamynus_spline_degree(), knots=lamynus_spline_knot_count();
 +    if(count<=degree||count>256||!degree||knots<2)throw std::runtime_error("Invalid Rust spline output");
 +    CurvePyRef app(PyImport_ImportModule("FreeCAD")),part(PyImport_ImportModule("Part"));
 +    CurvePyRef vector(PyObject_GetAttrString(app.value,"Vector"));
 +    CurvePyRef poles(PyList_New(0)),mults(PyList_New(0)),values(PyList_New(0));
 +    for(std::size_t i=0;i<count;++i){
-+        const double x=om9_spline_pole(i,0),y=om9_spline_pole(i,1),z=om9_spline_pole(i,2);
++        const double x=lamynus_spline_pole(i,0),y=lamynus_spline_pole(i,1),z=lamynus_spline_pole(i,2);
 +        if(!std::isfinite(x)||!std::isfinite(y)||!std::isfinite(z))throw std::runtime_error("Nonfinite spline pole");
 +        CurvePyRef p(PyObject_CallFunction(vector.value,"ddd",x,y,z));
 +        if(PyList_Append(poles.value,p.value)<0)throw std::runtime_error("Cannot append spline pole");
 +    }
 +    for(std::size_t i=0;i<knots;++i){
-+        CurvePyRef u(PyFloat_FromDouble(om9_spline_knot(i))),m(PyLong_FromSize_t(om9_spline_multiplicity(i)));
++        CurvePyRef u(PyFloat_FromDouble(lamynus_spline_knot(i))),m(PyLong_FromSize_t(lamynus_spline_multiplicity(i)));
 +        if(PyList_Append(values.value,u.value)<0||PyList_Append(mults.value,m.value)<0)throw std::runtime_error("Cannot append spline knot");
 +    }
 +    CurvePyRef type(PyObject_GetAttrString(part.value,"BSplineCurve")),curve(PyObject_CallNoArgs(type.value));
-+    CurvePyRef built(PyObject_CallMethod(curve.value,"buildFromPolesMultsKnots","OOOOn",poles.value,mults.value,values.value,om9_spline_periodic()?Py_True:Py_False,Py_ssize_t(degree)));
++    CurvePyRef built(PyObject_CallMethod(curve.value,"buildFromPolesMultsKnots","OOOOn",poles.value,mults.value,values.value,lamynus_spline_periodic()?Py_True:Py_False,Py_ssize_t(degree)));
 +    CurvePyRef shape(PyObject_CallMethod(curve.value,"toShape",nullptr));
 +    CurvePyRef valid(PyObject_CallMethod(shape.value,"isValid",nullptr));
 +    if(PyObject_IsTrue(valid.value)!=1)throw std::runtime_error("Part produced invalid spline geometry");
@@ -714,7 +714,7 @@
 +#include <stdexcept>
 +#include <utility>
 +namespace App {class Document;}
-+namespace OpenMatrix9Gui {
++namespace LamynusGui {
 +// Owned references for the typed native Part adapter; command input is never evaluated.
 +class CurvePyRef {
 +public:
@@ -766,7 +766,7 @@
 +struct Basis {App::DocumentObject* object;Part::PropertyPartShape* property;Handle(Geom_BSplineCurve) curve;double first,last;TopoDS_Edge edge;};
 +Basis readBasis(App::Document& doc,const std::string& name) {
 +    auto* object=doc.getObject(name.c_str());if(!object||object->getLinkedObject(true)!=object)throw std::runtime_error("Select one owning editable native curve, not a Link");
-+    const auto info=OpenMatrix9Gui::classifySnapObject(object);if(!info.native_cad||info.preview)throw std::runtime_error("Selection is not independently editable CAD");
++    const auto info=LamynusGui::classifySnapObject(object);if(!info.native_cad||info.preview)throw std::runtime_error("Selection is not independently editable CAD");
 +    auto* property=object->getPropertyByName<Part::PropertyPartShape>("Shape");
 +    TopExp_Explorer faces(info.shape,TopAbs_FACE);if(faces.More())throw std::runtime_error("Surface/solid CV editing is outside this curve editor");
 +    TopExp_Explorer edges(info.shape,TopAbs_EDGE);if(!edges.More())throw std::runtime_error("Select a single native curve edge");
@@ -783,7 +783,7 @@
 +    for(int i=1;i<=basis.curve->NbPoles();++i) {const auto p=basis.curve->Pole(i);poles.append(QJsonArray{p.X(),p.Y(),p.Z()});weights.append(basis.curve->Weight(i));}
 +    for(int i=1;i<=basis.curve->NbKnots();++i) {knots.append(basis.curve->Knot(i));multiplicities.append(basis.curve->Multiplicity(i));}
 +    QJsonObject output{{"degree",basis.curve->Degree()},{"periodic",bool(basis.curve->IsPeriodic())},{"poles",poles},{"weights",weights},{"knots",knots},{"multiplicities",multiplicities},{"first",basis.first},{"last",basis.last}};
-+    const auto info=OpenMatrix9Gui::classifySnapObject(basis.object);
++    const auto info=LamynusGui::classifySnapObject(basis.object);
 +    QJsonArray placement;for(int i=0;i<4;++i)for(int j=0;j<4;++j)placement.append(info.global_transform[i][j]);
 +    QJsonObject signature=output;signature["placement"]=placement;signature["object_identity"]=QString::number(reinterpret_cast<quintptr>(basis.object));
 +    signature["document_identity"]=QString::number(reinterpret_cast<quintptr>(basis.object->getDocument()));
@@ -801,7 +801,7 @@
 +    std::set<std::string> unique;TopTools_ListOfShape edges;std::size_t count=0;
 +    for(const auto& name:names) {
 +        if(!unique.insert(name).second)throw std::runtime_error("Duplicate curve selection");
-+        const auto info=OpenMatrix9Gui::classifySnapObject(doc.getObject(name.c_str()));
++        const auto info=LamynusGui::classifySnapObject(doc.getObject(name.c_str()));
 +        if(!info.native_cad||info.preview||info.kind!=2)throw std::runtime_error("Join supports native curves only");
 +        if(BRep_Tool::IsClosed(info.shape))throw std::runtime_error("Join requires open curves with free endpoints; a closed curve has no endpoint to join");
 +        gp_GTrsf transform;for(int i=1;i<=3;++i)for(int j=1;j<=4;++j)transform.SetValue(i,j,info.global_transform[i-1][j-1]);
@@ -820,7 +820,7 @@
 +    catch(...){doc.abortTransaction();throw;}
 +}
 +}
-+namespace OpenMatrix9Gui {
++namespace LamynusGui {
 +CurveEditResult editModelingCurve(App::Document& doc,const std::string& name,const CurveEditRequest& request) {
 +    if(!ready(doc))throw std::runtime_error("The active project is not editable");
 +    const auto original=readBasis(doc,name);const auto current=values(original);const auto& input=request.basis;
@@ -878,7 +878,7 @@
 +    auto* doc=App::GetApplication().getDocument(docName);if(!doc){PyErr_SetString(PyExc_ValueError,"Missing curve document");return nullptr;}
 +    QJsonParseError error;const auto document=QJsonDocument::fromJson(json,&error);
 +    if(error.error!=QJsonParseError::NoError||!document.isObject()){PyErr_SetString(PyExc_ValueError,"Invalid typed curve request");return nullptr;}
-+    try {OpenMatrix9Gui::editModelingCurve(*doc,name,{document.object()});Py_RETURN_NONE;}
++    try {LamynusGui::editModelingCurve(*doc,name,{document.object()});Py_RETURN_NONE;}
 +    catch(const Standard_Failure& e){PyErr_SetString(PyExc_ValueError,e.GetMessageString());return nullptr;}
 +    catch(const std::exception& e){PyErr_SetString(PyExc_ValueError,e.what());return nullptr;}
 +}
@@ -902,7 +902,7 @@
 +#include <QJsonObject>
 +#include <string>
 +namespace App {class Document;}
-+namespace OpenMatrix9Gui {
++namespace LamynusGui {
 +struct CurveEditRequest {QJsonObject basis;};
 +struct CurveEditResult {bool changed=false;};
 +CurveEditResult editModelingCurve(App::Document&,const std::string&,const CurveEditRequest&);
@@ -918,22 +918,22 @@
  
  extern "C"
  {
-+bool om9_curve_spline_publish();
-+bool om9_curve_preview_spline_closed(const double* hover,bool close);
-+bool om9_spline_rebuild(const double* xyz,std::size_t count,std::size_t poles,std::size_t degree,bool closed);
-+bool om9_spline_options(std::size_t poles,std::size_t degree);
-+std::size_t om9_spline_degree();
-+bool om9_spline_periodic();
-+std::size_t om9_spline_pole_count();
-+double om9_spline_pole(std::size_t i,std::size_t axis);
-+std::size_t om9_spline_knot_count();
-+double om9_spline_knot(std::size_t i);
-+std::size_t om9_spline_multiplicity(std::size_t i);
-+double om9_spline_value(double u,std::size_t axis);
-+std::size_t om9_spline_message(char* buffer,std::size_t capacity);
- bool om9_3dm_overlay_allowed(unsigned int capability,unsigned int action,bool knownReferences,bool isInstance);
- std::ptrdiff_t om9_3dm_dependency_closure(std::size_t nodeCount,const std::size_t* offsets,const std::size_t* edges,std::size_t edgeCount,const std::size_t* selected,std::size_t selectedCount,std::size_t* output,std::size_t capacity);
- std::ptrdiff_t om9_3dm_copy_budget(std::size_t bytes,std::size_t copies,std::size_t total);
++bool lamynus_curve_spline_publish();
++bool lamynus_curve_preview_spline_closed(const double* hover,bool close);
++bool lamynus_spline_rebuild(const double* xyz,std::size_t count,std::size_t poles,std::size_t degree,bool closed);
++bool lamynus_spline_options(std::size_t poles,std::size_t degree);
++std::size_t lamynus_spline_degree();
++bool lamynus_spline_periodic();
++std::size_t lamynus_spline_pole_count();
++double lamynus_spline_pole(std::size_t i,std::size_t axis);
++std::size_t lamynus_spline_knot_count();
++double lamynus_spline_knot(std::size_t i);
++std::size_t lamynus_spline_multiplicity(std::size_t i);
++double lamynus_spline_value(double u,std::size_t axis);
++std::size_t lamynus_spline_message(char* buffer,std::size_t capacity);
+ bool lamynus_3dm_overlay_allowed(unsigned int capability,unsigned int action,bool knownReferences,bool isInstance);
+ std::ptrdiff_t lamynus_3dm_dependency_closure(std::size_t nodeCount,const std::size_t* offsets,const std::size_t* edges,std::size_t edgeCount,const std::size_t* selected,std::size_t selectedCount,std::size_t* output,std::size_t capacity);
+ std::ptrdiff_t lamynus_3dm_copy_budget(std::size_t bytes,std::size_t copies,std::size_t total);
 --- baseline/Gui/SnapObjectInfo.cpp
 +++ candidate/Gui/SnapObjectInfo.cpp
 @@ -0,0 +1,88 @@
@@ -953,19 +953,19 @@
 +#include <QJsonDocument>
 +#include <QJsonObject>
 +#include <QJsonArray>
-+extern "C" bool om9_modeling_snap_allowed(unsigned,bool,bool,unsigned);
-+namespace OpenMatrix9Gui {
++extern "C" bool lamynus_modeling_snap_allowed(unsigned,bool,bool,unsigned);
++namespace LamynusGui {
 +SnapObjectInfo classifySnapObject(const App::DocumentObject* object) {
 +    SnapObjectInfo info;
 +    if(!object)return info;
 +    auto* source=object->getLinkedObject(true);
 +    if(!source)return info;
 +    info.resolved_member=source;
-+    if(auto* cap=source->getPropertyByName<App::PropertyString>("OM9Capability")) {
++    if(auto* cap=source->getPropertyByName<App::PropertyString>("LamynusCapability")) {
 +        const std::string value=cap->getValue();
 +        info.preview=value=="retained"||value=="display-retained"||value=="incompatible";
 +    }
-+    if(source->getPropertyByName("OM9CloudPoints")) {info.kind=5;info.representation="native-cloud";return info;}
++    if(source->getPropertyByName("LamynusCloudPoints")) {info.kind=5;info.representation="native-cloud";return info;}
 +    if(source->getTypeId().isDerivedFrom(Base::Type::fromName("Mesh::Feature"))) {info.kind=4;info.representation="native-mesh";return info;}
 +    auto* property=source->getPropertyByName<Part::PropertyPartShape>("Shape");
 +    if(!property||property->getValue().IsNull())return info;
@@ -1000,8 +1000,8 @@
 +    const char *doc,*name;if(!PyArg_ParseTuple(args,"ss",&doc,&name))return nullptr;
 +    auto* object=findObject(doc,name);if(!object)return nullptr;
 +    try {
-+        const auto info=OpenMatrix9Gui::classifySnapObject(object);unsigned modes=0;
-+        for(unsigned mode:{2u,4u,8u})if(om9_modeling_snap_allowed(info.kind,info.native_cad,info.preview,mode))modes|=mode;
++        const auto info=LamynusGui::classifySnapObject(object);unsigned modes=0;
++        for(unsigned mode:{2u,4u,8u})if(lamynus_modeling_snap_allowed(info.kind,info.native_cad,info.preview,mode))modes|=mode;
 +        return encode({{"kind",int(info.kind)},{"native_cad",info.native_cad},{"preview",info.preview},
 +            {"representation",QString::fromStdString(info.representation)},{"display_mesh_state",QString::fromStdString(info.display_mesh_state)},
 +            {"eligible_modes",int(modes)}});
@@ -1013,7 +1013,7 @@
 +    if(!budget||budget>2048){PyErr_SetString(PyExc_ValueError,"Candidate budget must be 1..2048");return nullptr;}
 +    auto* object=findObject(doc,name);if(!object)return nullptr;
 +    try {
-+        const auto result=OpenMatrix9Gui::boundedSnapCandidates(object,mode,budget);
++        const auto result=LamynusGui::boundedSnapCandidates(object,mode,budget);
 +        QJsonArray points;for(const auto& p:result.points)points.append(QJsonArray{p.x,p.y,p.z});
 +        return encode({{"points",points},{"complete",result.complete},{"visited_topology",int(result.visited_topology)},
 +            {"read_mesh_vertices",0},{"read_cloud_points",0}});
@@ -1034,7 +1034,7 @@
 +#include <TopoDS_Shape.hxx>
 +#include <string>
 +namespace App { class DocumentObject; }
-+namespace OpenMatrix9Gui {
++namespace LamynusGui {
 +struct SnapObjectInfo {
 +    unsigned kind=9;
 +    bool native_cad=false,preview=false;
@@ -1073,7 +1073,7 @@
 +#include <algorithm>
 +#include <cmath>
 +namespace {
-+struct Row {const App::DocumentObject* object;double x0,y0,x1,y1;std::unordered_map<unsigned,OpenMatrix9Gui::SnapCandidates> geometry;};
++struct Row {const App::DocumentObject* object;double x0,y0,x1,y1;std::unordered_map<unsigned,LamynusGui::SnapCandidates> geometry;};
 +struct Index {
 +    const App::Document* document=nullptr;const Gui::View3DInventor* view=nullptr;
 +    bool dirty=true;int width=0,height=0;SbMatrix matrix;
@@ -1102,7 +1102,7 @@
 +    }return true;
 +}
 +}
-+namespace OpenMatrix9Gui {
++namespace LamynusGui {
 +SnapQueryResult querySnapCandidates(Gui::View3DInventor* view,const SnapQuery& query) {
 +    SnapQueryResult result;QElapsedTimer timer;timer.start();auto finish=[&]{result.elapsed_us=timer.nsecsElapsed()/1000;return result;};
 +    try {
@@ -1183,8 +1183,8 @@
 +    int x,y;unsigned modes=2,objects=64,per=2048,total=8192;if(!PyArg_ParseTuple(args,"ii|IIII",&x,&y,&modes,&objects,&per,&total))return nullptr;
 +    auto* gui=Gui::Application::Instance->activeDocument();auto* view=gui?dynamic_cast<Gui::View3DInventor*>(gui->getActiveView()):nullptr;
 +    try {
-+        OpenMatrix9Gui::SnapQuery request;request.cursor_px={x,y};request.modes=modes;request.max_objects=objects;request.max_candidates_per_object=per;request.max_candidates_total=total;
-+        const auto r=OpenMatrix9Gui::querySnapCandidates(view,request);QJsonArray candidates;for(const auto& p:r.candidates)candidates.append(QJsonArray{p.x,p.y,p.z});
++        LamynusGui::SnapQuery request;request.cursor_px={x,y};request.modes=modes;request.max_objects=objects;request.max_candidates_per_object=per;request.max_candidates_total=total;
++        const auto r=LamynusGui::querySnapCandidates(view,request);QJsonArray candidates;for(const auto& p:r.candidates)candidates.append(QJsonArray{p.x,p.y,p.z});
 +        QJsonObject data{{"candidates",candidates},{"complete",r.complete},{"picked",r.picked},{"point",QJsonArray{r.point.x,r.point.y,r.point.z}},
 +            {"visited_objects",int(r.visited_objects)},{"visited_topology",int(r.visited_topology)},{"max_per_object",int(r.max_per_object)},{"read_mesh_vertices",0},{"read_cloud_points",0},
 +            {"generated_candidates",int(r.generated_candidates)},
@@ -1203,7 +1203,7 @@
 +#include <QPoint>
 +#include <string>
 +namespace Gui {class View3DInventor;}
-+namespace OpenMatrix9Gui {
++namespace LamynusGui {
 +struct SnapQuery {
 +    QPoint cursor_px;
 +    double radius_px=8;
@@ -1229,7 +1229,7 @@
 @@ -13,17 +13,22 @@
  #include <TColStd_Array1OfInteger.hxx>
  #include <cmath>
- namespace OpenMatrix9Gui::ThreeDm {
+ namespace LamynusGui::ThreeDm {
 -static ON_NurbsCurve nurbs(const ON_Curve& c){ON_NurbsCurve n;if(!c.IsValid()||!c.GetNurbForm(n))throw ExchangeError("Invalid or unsupported curve");if(!n.ClampEnd(2))throw ExchangeError("Cannot clamp NURBS curve");return n;}
 +static ON_NurbsCurve nurbs(const ON_Curve& c,bool preservePeriodic=false){ON_NurbsCurve n;if(!c.IsValid()||!c.GetNurbForm(n))throw ExchangeError("Invalid or unsupported curve");if((!preservePeriodic||!n.IsPeriodic())&&!n.ClampEnd(2))throw ExchangeError("Cannot clamp NURBS curve");return n;}
  static void knots(const ON_NurbsCurve& n,std::vector<double>& k,std::vector<int>& m){
@@ -1299,7 +1299,7 @@
 +        if(std::string(title)=="Curve")*submenu << "PointsOn" << "Join";
  
          const std::size_t commandCount =
-             om9_menu_group_command_count(
+             lamynus_menu_group_command_count(
 --- baseline/ModelingCurveEditor.py
 +++ candidate/ModelingCurveEditor.py
 @@ -0,0 +1,61 @@
@@ -1308,7 +1308,7 @@
 +_dialog = None
 +
 +def show_editor():
-+    import FreeCAD as App, FreeCADGui as Gui, OpenMatrix9Gui as native
++    import FreeCAD as App, FreeCADGui as Gui, LamynusGui as native
 +    from PySide6 import QtWidgets, QtCore
 +    global _dialog
 +    if _dialog is not None:
@@ -1320,14 +1320,14 @@
 +    document, name = obj.Document.Name, obj.Name
 +    basis = json.loads(native.curveBasis3dm(document, name))
 +    dialog = QtWidgets.QDialog(Gui.getMainWindow())
-+    dialog.setObjectName('OM9CurveCVDialog')
++    dialog.setObjectName('LamynusCurveCVDialog')
 +    dialog.setWindowTitle('PointsOn — Curve CV editor')
 +    dialog.setAttribute(QtCore.Qt.WA_DeleteOnClose)
 +    layout = QtWidgets.QVBoxLayout(dialog)
 +    layout.addWidget(QtWidgets.QLabel('CV coordinates use the curve object’s local frame. Changes commit with OK.', dialog))
 +    form = QtWidgets.QFormLayout()
-+    degree = QtWidgets.QSpinBox(dialog);degree.setObjectName('OM9CurveCVDegree');degree.setRange(1,25);degree.setValue(basis['degree']);form.addRow('Degree',degree)
-+    periodic = QtWidgets.QCheckBox(dialog);periodic.setObjectName('OM9CurveCVPeriodic');periodic.setChecked(basis['periodic']);form.addRow('Periodic',periodic);layout.addLayout(form)
++    degree = QtWidgets.QSpinBox(dialog);degree.setObjectName('LamynusCurveCVDegree');degree.setRange(1,25);degree.setValue(basis['degree']);form.addRow('Degree',degree)
++    periodic = QtWidgets.QCheckBox(dialog);periodic.setObjectName('LamynusCurveCVPeriodic');periodic.setChecked(basis['periodic']);form.addRow('Periodic',periodic);layout.addLayout(form)
 +    def table(headers, rows, integer_columns=()):
 +        widget=QtWidgets.QTableWidget(len(rows),len(headers),dialog);widget.setHorizontalHeaderLabels(headers)
 +        for row,values in enumerate(rows):
@@ -1337,9 +1337,9 @@
 +                else:field.setDecimals(15);field.setRange(-1e9,1e9)
 +                field.setValue(value);widget.setCellWidget(row,column,field)
 +        layout.addWidget(widget);return widget
-+    poles=table(['X','Y','Z','Weight'],[p+[w] for p,w in zip(basis['poles'],basis['weights'])]);poles.setObjectName('OM9CurveCVPoles')
-+    knots=table(['Knot','Multiplicity'],list(zip(basis['knots'],basis['multiplicities'])),(1,));knots.setObjectName('OM9CurveCVKnots')
-+    error=QtWidgets.QLabel(dialog);error.setObjectName('OM9CurveCVError');error.setWordWrap(True);layout.addWidget(error)
++    poles=table(['X','Y','Z','Weight'],[p+[w] for p,w in zip(basis['poles'],basis['weights'])]);poles.setObjectName('LamynusCurveCVPoles')
++    knots=table(['Knot','Multiplicity'],list(zip(basis['knots'],basis['multiplicities'])),(1,));knots.setObjectName('LamynusCurveCVKnots')
++    error=QtWidgets.QLabel(dialog);error.setObjectName('LamynusCurveCVError');error.setWordWrap(True);layout.addWidget(error)
 +    buttons=QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Ok|QtWidgets.QDialogButtonBox.Cancel,dialog);layout.addWidget(buttons)
 +    def commit():
 +        request=dict(basis)
@@ -1360,15 +1360,15 @@
 +    timer=QtCore.QTimer(dialog)
 +    def guard():
 +        active=App.ActiveDocument
-+        if active is None or active.Name!=document or active.getObject(name) is not obj or Gui.activeWorkbench().name()!='OpenMatrix9Workbench':
++        if active is None or active.Name!=document or active.getObject(name) is not obj or Gui.activeWorkbench().name()!='LamynusWorkbench':
 +            dialog.reject()
 +    timer.timeout.connect(guard);timer.start(100)
 +    return dialog
 --- baseline/rust/src/curve.rs
 +++ candidate/rust/src/curve.rs
 @@ -1,5 +1,6 @@
--//! OM9-CURVE-001/002: shared mouse and command-frame session.
-+//! OM9-CURVE-001/002/003: shared mouse and command-frame session.
+-//! LAMYNUS-CURVE-001/002: shared mouse and command-frame session.
++//! LAMYNUS-CURVE-001/002/003: shared mouse and command-frame session.
  //! Host choices: millimetres, 1e-7 mm minimum segment, finite coordinates <1e9 mm.
 +use crate::spline::{self, Knots, Spline};
  #[derive(Debug, PartialEq, Eq, Clone, Copy)]
@@ -1542,20 +1542,20 @@
  }
 +
 +#[unsafe(no_mangle)]
-+pub extern "C" fn om9_curve_spline_publish() -> bool {
++pub extern "C" fn lamynus_curve_spline_publish() -> bool {
 +    let Ok(s)=state().lock() else {return false;};
 +    crate::spline_ffi::publish(s.session.spline().cloned().ok_or("No committed spline".into()))
 +}
 +/// # Safety
 +/// `hover` is null or points to three readable world coordinates.
 +#[unsafe(no_mangle)]
-+pub unsafe extern "C" fn om9_curve_preview_spline(hover: *const f64) -> bool {
-+    unsafe {om9_curve_preview_spline_closed(hover,false)}
++pub unsafe extern "C" fn lamynus_curve_preview_spline(hover: *const f64) -> bool {
++    unsafe {lamynus_curve_preview_spline_closed(hover,false)}
 +}
 +/// # Safety
 +/// `hover` is null or points to three readable world coordinates.
 +#[unsafe(no_mangle)]
-+pub unsafe extern "C" fn om9_curve_preview_spline_closed(hover: *const f64, close: bool) -> bool {
++pub unsafe extern "C" fn lamynus_curve_preview_spline_closed(hover: *const f64, close: bool) -> bool {
 +    let Ok(s)=state().lock() else {return false;};
 +    let point=if hover.is_null() {None} else {let p=unsafe{std::slice::from_raw_parts(hover,3)};Some([p[0],p[1],p[2]])};
 +    crate::spline_ffi::publish(s.session.preview_spline_closed(point,close))
@@ -1565,11 +1565,11 @@
 @@ -185,6 +185,9 @@
  }
  #[unsafe(no_mangle)]
- pub extern "C" fn om9_command_permissions(i: usize) -> u32 {
+ pub extern "C" fn lamynus_command_permissions(i: usize) -> u32 {
 +    if command(i).and_then(|c| c.icon.to_str().ok()).and_then(crate::curve::name).is_some() {
 +        return 1;
 +    }
-     match crate::core_3dm::om9_3dm_operation(i) {
+     match crate::core_3dm::lamynus_3dm_operation(i) {
          1 => return 1,
          2 => return 0,
 --- baseline/rust/src/lib.rs
@@ -1607,17 +1607,17 @@
 +}
 +
 +#[unsafe(no_mangle)]
-+pub extern "C" fn om9_modeling_snap_allowed(kind: u32, native_cad: bool, preview: bool, mode: u32) -> bool {
++pub extern "C" fn lamynus_modeling_snap_allowed(kind: u32, native_cad: bool, preview: bool, mode: u32) -> bool {
 +    snap_allowed(kind.into(), native_cad, preview, mode)
 +}
 +
  #[unsafe(no_mangle)]
- pub extern "C" fn om9_modeling_capabilities(kind: u32) -> u32 {
+ pub extern "C" fn lamynus_modeling_capabilities(kind: u32) -> u32 {
      let c = capabilities(kind.into());
 --- baseline/rust/src/spline.rs
 +++ candidate/rust/src/spline.rs
 @@ -0,0 +1,168 @@
-+//! OM9-CURVE-003/009: non-rational B-splines, interpolation and uniform rebuild.
++//! LAMYNUS-CURVE-003/009: non-rational B-splines, interpolation and uniform rebuild.
 +//! Millimetres; bounded dense solves, no FreeCAD/Rhino runtime dependency.
 +pub const MAX_POLES: usize = 256;
 +pub const MAX_SAMPLES: usize = 4096;
@@ -1800,34 +1800,34 @@
 +/// # Safety
 +/// `xyz` points to `count*3` readable doubles for the duration of this call.
 +#[unsafe(no_mangle)]
-+pub unsafe extern "C" fn om9_spline_rebuild(xyz:*const f64,count:usize,poles:usize,degree:usize,closed:bool)->bool {
++pub unsafe extern "C" fn lamynus_spline_rebuild(xyz:*const f64,count:usize,poles:usize,degree:usize,closed:bool)->bool {
 +    if xyz.is_null() || !(2..=spline::MAX_SAMPLES).contains(&count) {return publish(Err("Invalid rebuild samples".into()));}
 +    let input=unsafe {std::slice::from_raw_parts(xyz,count*3)};
 +    let points=input.chunks_exact(3).map(|p|[p[0],p[1],p[2]]).collect::<Vec<_>>();
 +    publish(spline::rebuild(&points,poles,degree,closed))
 +}
 +#[unsafe(no_mangle)]
-+pub extern "C" fn om9_spline_options(poles:usize,degree:usize)->bool {spline::rebuild_options(poles,degree).is_ok()}
++pub extern "C" fn lamynus_spline_options(poles:usize,degree:usize)->bool {spline::rebuild_options(poles,degree).is_ok()}
 +#[unsafe(no_mangle)]
-+pub extern "C" fn om9_spline_degree()->usize {state().lock().ok().and_then(|s|s.curve.as_ref().map(|c|c.degree)).unwrap_or(0)}
++pub extern "C" fn lamynus_spline_degree()->usize {state().lock().ok().and_then(|s|s.curve.as_ref().map(|c|c.degree)).unwrap_or(0)}
 +#[unsafe(no_mangle)]
-+pub extern "C" fn om9_spline_periodic()->bool {state().lock().ok().is_some_and(|s|s.curve.as_ref().is_some_and(|c|c.periodic))}
++pub extern "C" fn lamynus_spline_periodic()->bool {state().lock().ok().is_some_and(|s|s.curve.as_ref().is_some_and(|c|c.periodic))}
 +#[unsafe(no_mangle)]
-+pub extern "C" fn om9_spline_pole_count()->usize {state().lock().ok().and_then(|s|s.curve.as_ref().map(|c|c.poles.len())).unwrap_or(0)}
++pub extern "C" fn lamynus_spline_pole_count()->usize {state().lock().ok().and_then(|s|s.curve.as_ref().map(|c|c.poles.len())).unwrap_or(0)}
 +#[unsafe(no_mangle)]
-+pub extern "C" fn om9_spline_pole(i:usize,axis:usize)->f64 {state().lock().ok().and_then(|s|s.curve.as_ref().and_then(|c|c.poles.get(i).and_then(|p|p.get(axis)).copied())).unwrap_or(f64::NAN)}
++pub extern "C" fn lamynus_spline_pole(i:usize,axis:usize)->f64 {state().lock().ok().and_then(|s|s.curve.as_ref().and_then(|c|c.poles.get(i).and_then(|p|p.get(axis)).copied())).unwrap_or(f64::NAN)}
 +#[unsafe(no_mangle)]
-+pub extern "C" fn om9_spline_knot_count()->usize {state().lock().ok().and_then(|s|s.curve.as_ref().map(|c|c.host_knots().0.len())).unwrap_or(0)}
++pub extern "C" fn lamynus_spline_knot_count()->usize {state().lock().ok().and_then(|s|s.curve.as_ref().map(|c|c.host_knots().0.len())).unwrap_or(0)}
 +#[unsafe(no_mangle)]
-+pub extern "C" fn om9_spline_knot(i:usize)->f64 {state().lock().ok().and_then(|s|s.curve.as_ref().and_then(|c|c.host_knots().0.get(i).copied())).unwrap_or(f64::NAN)}
++pub extern "C" fn lamynus_spline_knot(i:usize)->f64 {state().lock().ok().and_then(|s|s.curve.as_ref().and_then(|c|c.host_knots().0.get(i).copied())).unwrap_or(f64::NAN)}
 +#[unsafe(no_mangle)]
-+pub extern "C" fn om9_spline_multiplicity(i:usize)->usize {state().lock().ok().and_then(|s|s.curve.as_ref().and_then(|c|c.host_knots().1.get(i).copied())).unwrap_or(0)}
++pub extern "C" fn lamynus_spline_multiplicity(i:usize)->usize {state().lock().ok().and_then(|s|s.curve.as_ref().and_then(|c|c.host_knots().1.get(i).copied())).unwrap_or(0)}
 +#[unsafe(no_mangle)]
-+pub extern "C" fn om9_spline_value(u:f64,axis:usize)->f64 {if !u.is_finite(){return f64::NAN;}state().lock().ok().and_then(|s|s.curve.as_ref().and_then(|c|c.value(u).get(axis).copied())).unwrap_or(f64::NAN)}
++pub extern "C" fn lamynus_spline_value(u:f64,axis:usize)->f64 {if !u.is_finite(){return f64::NAN;}state().lock().ok().and_then(|s|s.curve.as_ref().and_then(|c|c.value(u).get(axis).copied())).unwrap_or(f64::NAN)}
 +/// # Safety
 +/// `buffer` is writable for `capacity` bytes, or null when capacity is zero.
 +#[unsafe(no_mangle)]
-+pub unsafe extern "C" fn om9_spline_message(buffer:*mut c_char,capacity:usize)->usize {
++pub unsafe extern "C" fn lamynus_spline_message(buffer:*mut c_char,capacity:usize)->usize {
 +    let Ok(s)=state().lock() else {return 0;};let bytes=s.message.as_bytes();
 +    if !buffer.is_null() && capacity>0 {let n=bytes.len().min(capacity-1);unsafe{std::ptr::copy_nonoverlapping(bytes.as_ptr(),buffer.cast::<u8>(),n);*buffer.add(n)=0;}}
 +    bytes.len()
@@ -1839,14 +1839,14 @@
 +from PySide6 import QtCore
 +from pathlib import Path
 +import json,os,traceback
-+out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]}
++out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]}
 +def check(name,value):
 +    report['checks'].append({'name':name,'passed':bool(value)})
 +    if not value:raise AssertionError(name)
 +def run():
 +    try:
-+        import Part,OpenMatrix9Gui as native,ThreeDm
-+        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('CurveEditor');doc.UndoMode=1
++        import Part,LamynusGui as native,ThreeDm
++        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('CurveEditor');doc.UndoMode=1
 +        curve=Part.BSplineCurve();curve.buildFromPolesMultsKnots([App.Vector(0,0,0),App.Vector(3,4,0),App.Vector(7,2,0),App.Vector(10,0,0)],[4,4],[0.,1.],False,3,[1.,2.,0.7,1.])
 +        obj=doc.addObject('Part::Feature','Rational');obj.Shape=curve.toShape();doc.recompute()
 +        basis=json.loads(native.curveBasis3dm(doc.Name,obj.Name));before=obj.Shape.copy()
@@ -1895,7 +1895,7 @@
 +import json,os,traceback,sys
 +sys.path.insert(0,str(Path(__file__).parent))
 +from command_console_support import command_input
-+out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]}
++out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]}
 +def check(name,value):
 +    report['checks'].append({'name':name,'passed':bool(value)})
 +    if not value:raise AssertionError(name)
@@ -1904,25 +1904,25 @@
 +    QtCore.QCoreApplication.sendPostedEvents(None,QtCore.QEvent.DeferredDelete)
 +def run():
 +    try:
-+        import Part,OpenMatrix9Gui as native
-+        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('CVUI');doc.UndoMode=1
++        import Part,LamynusGui as native
++        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('CVUI');doc.UndoMode=1
 +        curve=Part.BSplineCurve();curve.buildFromPolesMultsKnots([App.Vector(0,0,0),App.Vector(3,4,0),App.Vector(7,2,0),App.Vector(10,0,0)],[4,4],[0.,1.],False,3,[1.,2.,0.7,1.])
 +        obj=doc.addObject('Part::Feature','Rational');obj.Shape=curve.toShape();doc.recompute();Gui.Selection.addSelection(obj);settle()
 +        window=Gui.getMainWindow();action=window.findChild(QtGui.QAction,'PointsOn');check('original PointsOn menu available for selected owning curve',action is not None and action.isEnabled())
-+        action.trigger();settle();dialog=window.findChild(QtWidgets.QDialog,'OM9CurveCVDialog');check('PointsOn opens typed CV editor only for selection',dialog is not None and dialog.isVisible())
-+        poles=dialog.findChild(QtWidgets.QTableWidget,'OM9CurveCVPoles');check('typed CV numeric fields',poles.rowCount()==4 and isinstance(poles.cellWidget(1,1),QtWidgets.QDoubleSpinBox))
++        action.trigger();settle();dialog=window.findChild(QtWidgets.QDialog,'LamynusCurveCVDialog');check('PointsOn opens typed CV editor only for selection',dialog is not None and dialog.isVisible())
++        poles=dialog.findChild(QtWidgets.QTableWidget,'LamynusCurveCVPoles');check('typed CV numeric fields',poles.rowCount()==4 and isinstance(poles.cellWidget(1,1),QtWidgets.QDoubleSpinBox))
 +        poles.cellWidget(1,1).setValue(6)
 +        buttons=dialog.findChild(QtWidgets.QDialogButtonBox);buttons.button(QtWidgets.QDialogButtonBox.Ok).click();settle()
 +        check('UI CV edit commits native shape',abs(obj.Shape.Edges[0].Curve.getPole(2).y-6)<1e-9 and len(doc.UndoNames)==1)
 +        field=command_input(window);field.setText('PointsOn');QtTest.QTest.keyClick(field,QtCore.Qt.Key_Return);settle()
-+        report['cmd_diagnostic']={'selected':[o.Name for o in Gui.Selection.getSelection()], 'dialogs':[(d.objectName(),d.isVisible()) for d in window.findChildren(QtWidgets.QDialog)],'prompt':field.property('om9Prompt')}
-+        dialog=window.findChild(QtWidgets.QDialog,'OM9CurveCVDialog');check('CMD PointsOn shares editor',dialog is not None and dialog.isVisible())
-+        poles=dialog.findChild(QtWidgets.QTableWidget,'OM9CurveCVPoles');poles.cellWidget(1,3).setValue(-1)
++        report['cmd_diagnostic']={'selected':[o.Name for o in Gui.Selection.getSelection()], 'dialogs':[(d.objectName(),d.isVisible()) for d in window.findChildren(QtWidgets.QDialog)],'prompt':field.property('lamynusPrompt')}
++        dialog=window.findChild(QtWidgets.QDialog,'LamynusCurveCVDialog');check('CMD PointsOn shares editor',dialog is not None and dialog.isVisible())
++        poles=dialog.findChild(QtWidgets.QTableWidget,'LamynusCurveCVPoles');poles.cellWidget(1,3).setValue(-1)
 +        old=obj.Shape.exportBrepToString();buttons=dialog.findChild(QtWidgets.QDialogButtonBox);buttons.button(QtWidgets.QDialogButtonBox.Ok).click();settle()
-+        check('UI invalid weight stays open without mutation',dialog.isVisible() and bool(dialog.findChild(QtWidgets.QLabel,'OM9CurveCVError').text()) and obj.Shape.exportBrepToString()==old and len(doc.UndoNames)==1)
++        check('UI invalid weight stays open without mutation',dialog.isVisible() and bool(dialog.findChild(QtWidgets.QLabel,'LamynusCurveCVError').text()) and obj.Shape.exportBrepToString()==old and len(doc.UndoNames)==1)
 +        buttons.button(QtWidgets.QDialogButtonBox.Cancel).click();settle();check('UI Cancel no transaction',len(doc.UndoNames)==1 and obj.Shape.exportBrepToString()==old)
 +        action.trigger();settle();Gui.activateWorkbench('PartWorkbench');settle()
-+        check('workbench change cancels CV dialog',not any(d.isVisible() for d in window.findChildren(QtWidgets.QDialog,'OM9CurveCVDialog')))
++        check('workbench change cancels CV dialog',not any(d.isVisible() for d in window.findChildren(QtWidgets.QDialog,'LamynusCurveCVDialog')))
 +        report.update(ok=True,module=native.__file__)
 +    except Exception:report.update(ok=False,error=traceback.format_exc())
 +    (out/'results.json').write_text(json.dumps(report,indent=2))
@@ -1936,14 +1936,14 @@
 +from PySide6 import QtCore
 +from pathlib import Path
 +import json,os,traceback
-+out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]}
++out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]}
 +def check(name,value):
 +    report['checks'].append({'name':name,'passed':bool(value)})
 +    if not value:raise AssertionError(name)
 +def run():
 +    try:
-+        import Part,ThreeDm,OpenMatrix9Gui as native
-+        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('CurveJoin');doc.UndoMode=1
++        import Part,ThreeDm,LamynusGui as native
++        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('CurveJoin');doc.UndoMode=1
 +        a=doc.addObject('Part::Feature','A');a.Shape=Part.makeLine(App.Vector(0,0,0),App.Vector(5,0,0))
 +        b=doc.addObject('Part::Feature','B');b.Shape=Part.makeLine(App.Vector(5,0,0),App.Vector(5,6,0));doc.recompute()
 +        name=native.joinModelingCurves3dm(doc.Name,[b.Name,a.Name]);joined=doc.getObject(name)
@@ -1977,7 +1977,7 @@
 +import json,os,traceback,sys
 +sys.path.insert(0,str(Path(__file__).parent))
 +from command_console_support import command_input
-+out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]}
++out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]}
 +def check(name,value):
 +    report['checks'].append({'name':name,'passed':bool(value)})
 +    if not value:raise AssertionError(name)
@@ -1988,8 +1988,8 @@
 +def run():
 +    global field
 +    try:
-+        import Part,OpenMatrix9Gui as native
-+        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('CurveWorkflow');doc.UndoMode=1;settle()
++        import Part,LamynusGui as native
++        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('CurveWorkflow');doc.UndoMode=1;settle()
 +        window=Gui.getMainWindow();field=command_input(window)
 +        action=window.findChild(QtGui.QAction,'InterpCrv')
 +        check('imported_curve_command_routes registered',action is not None and action.isEnabled())
@@ -2002,11 +2002,11 @@
 +        Gui.Selection.clearSelection();Gui.Selection.addSelection(created)
 +        rebuild=window.findChild(QtGui.QAction,'Rebuild')
 +        check('Rebuild original command registered',rebuild is not None and rebuild.isEnabled())
-+        rebuild.trigger();settle();dialog=window.findChild(QtWidgets.QDialog,'OM9RebuildDialog')
++        rebuild.trigger();settle();dialog=window.findChild(QtWidgets.QDialog,'LamynusRebuildDialog')
 +        check('Rebuild selected current native curve dialog',dialog is not None)
-+        count=dialog.findChild(QtWidgets.QSpinBox,'OM9RebuildPointCount');degree=dialog.findChild(QtWidgets.QSpinBox,'OM9RebuildDegree')
++        count=dialog.findChild(QtWidgets.QSpinBox,'LamynusRebuildPointCount');degree=dialog.findChild(QtWidgets.QSpinBox,'LamynusRebuildDegree')
 +        count.setValue(12);degree.setValue(3)
-+        dialog.findChild(QtWidgets.QCheckBox,'OM9RebuildDeleteInput').setChecked(False)
++        dialog.findChild(QtWidgets.QCheckBox,'LamynusRebuildDeleteInput').setChecked(False)
 +        buttons=dialog.findChild(QtWidgets.QDialogButtonBox);buttons.button(QtWidgets.QDialogButtonBox.Ok).click();settle()
 +        outputs=[o for o in doc.Objects if o is not created and hasattr(o,'Shape')]
 +        check('Rebuild native output exact requested structure',len(outputs)==1 and outputs[0].Shape.Edges[0].Curve.NbPoles==12 and outputs[0].Shape.Edges[0].Curve.Degree==3)
@@ -2014,7 +2014,7 @@
 +        doc.undo();check('Rebuild Undo atomic',len(doc.Objects)==before);doc.redo();check('Rebuild Redo restores output',len(doc.Objects)==before+1)
 +        cmd('Line');cmd('0,0,0');cmd('3,0,0');check('legacy Line still works',doc.getObject('Line') is not None)
 +        cmd('Polyline');cmd('0,0,0');cmd('1,1,0');cmd('2,1,0');cmd('');check('legacy Polyline still works',doc.getObject('Polyline') is not None)
-+        window.show();area=window.findChild(QtWidgets.QMdiArea);sub=next(s for s in area.subWindowList() if s.widget().property('om9ViewSlot')==0);area.setActiveSubWindow(sub);settle()
++        window.show();area=window.findChild(QtWidgets.QMdiArea);sub=next(s for s in area.subWindowList() if s.widget().property('lamynusViewSlot')==0);area.setActiveSubWindow(sub);settle()
 +        view=Gui.activeDocument().activeView();view.viewTop();Gui.updateGui();settle()
 +        viewer=next(w for w in sub.widget().findChildren(QtWidgets.QWidget) if w.metaObject().className()=='Gui::View3DInventorViewer' and w.isVisible());target=viewer.viewport();center=target.rect().center()
 +        action.trigger();settle();expected=[]
@@ -2042,7 +2042,7 @@
 +import os,json,traceback,sys,hashlib
 +sys.path.insert(0,str(Path(__file__).parent))
 +from command_console_support import command_input
-+out=Path(os.environ['OM9_SMOKE_OUTPUT']);config=json.loads(Path(os.environ['OM9_PHASE2_CASE']).read_text());report={'checks':[],'pid':os.getpid(),'macro_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
++out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);config=json.loads(Path(os.environ['LAMYNUS_PHASE2_CASE']).read_text());report={'checks':[],'pid':os.getpid(),'macro_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
 +def check(name,value):
 +    report['checks'].append({'name':name,'passed':bool(value)})
 +    if not value:raise AssertionError(name)
@@ -2070,8 +2070,8 @@
 +def run():
 +    global field
 +    try:
-+        import Part,ThreeDm,OpenMatrix9Gui as native
-+        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('Phase2Rhino');doc.UndoMode=1
++        import Part,ThreeDm,LamynusGui as native
++        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('Phase2Rhino');doc.UndoMode=1
 +        objects=ThreeDm.import_file(config['input'],doc,mode='modeling');check('Rhino Export Selected imported owning curve',len(objects)==1)
 +        obj=objects[0];obj.Label='EditedCurve';basis=json.loads(native.curveBasis3dm(doc.Name,obj.Name))
 +        check('import preserves source periodic basis',basis['periodic']==config['source_periodic'])
@@ -2089,8 +2089,8 @@
 +        # Rebuild imported current geometry through the same real command/dialog.
 +        existing={o.Name for o in doc.Objects}
 +        Gui.Selection.clearSelection();Gui.Selection.addSelection(obj);cmd('Rebuild')
-+        dialog=window.findChild(QtWidgets.QDialog,'OM9RebuildDialog');check('imported rational periodic placed curve Rebuild dialog',dialog is not None)
-+        dialog.findChild(QtWidgets.QSpinBox,'OM9RebuildPointCount').setValue(12);dialog.findChild(QtWidgets.QSpinBox,'OM9RebuildDegree').setValue(3);dialog.findChild(QtWidgets.QCheckBox,'OM9RebuildDeleteInput').setChecked(False)
++        dialog=window.findChild(QtWidgets.QDialog,'LamynusRebuildDialog');check('imported rational periodic placed curve Rebuild dialog',dialog is not None)
++        dialog.findChild(QtWidgets.QSpinBox,'LamynusRebuildPointCount').setValue(12);dialog.findChild(QtWidgets.QSpinBox,'LamynusRebuildDegree').setValue(3);dialog.findChild(QtWidgets.QCheckBox,'LamynusRebuildDeleteInput').setChecked(False)
 +        dialog.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).click();settle()
 +        rebuilt=next(o for o in doc.Objects if o.Name not in existing and hasattr(o,'Shape'));rebuilt.Label='RebuiltCurve'
 +        check('Rebuild native periodic flag and degree',rebuilt.Shape.Edges[0].Curve.Degree==3 and rebuilt.Shape.Edges[0].Curve.NbPoles==12)
@@ -2130,15 +2130,15 @@
 +from PySide6 import QtCore
 +from pathlib import Path
 +import json,os,traceback,hashlib
-+out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'cases':[]}
++out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'cases':[]}
 +def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 +def check(name,value):
 +    report['checks'].append({'name':name,'passed':bool(value)})
 +    if not value:raise AssertionError(name)
 +def run():
 +    try:
-+        import Part,ThreeDm,OpenMatrix9Gui as native
-+        Gui.activateWorkbench('OpenMatrix9Workbench');result_path=Path(os.environ['OM9_RHINO_PHASE2_RESULT']);rhino=json.loads(result_path.read_text())
++        import Part,ThreeDm,LamynusGui as native
++        Gui.activateWorkbench('LamynusWorkbench');result_path=Path(os.environ['LAMYNUS_RHINO_PHASE2_RESULT']);rhino=json.loads(result_path.read_text())
 +        check('actual Rhino5 three fixtures completed',rhino['ok'] and len(rhino['cases'])==3 and rhino['rhino_version'].startswith('5.'))
 +        for case in rhino['cases']:
 +            host_path=Path(case['host_report']);host=json.loads(host_path.read_text());check('host binary same as saved reread '+case['name'],host['module_sha256']==sha(native.__file__))
@@ -2179,14 +2179,14 @@
 +from PySide6 import QtCore
 +from pathlib import Path
 +import json,os,traceback
-+out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]}
++out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]}
 +def check(name,value):
 +    report['checks'].append({'name':name,'passed':bool(value)})
 +    if not value:raise AssertionError(name)
 +def run():
 +    try:
-+        import Part,OpenMatrix9Gui as native
-+        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('SnapCache');doc.UndoMode=1
++        import Part,LamynusGui as native
++        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('SnapCache');doc.UndoMode=1
 +        line=doc.addObject('Part::Feature','Line');line.Shape=Part.makeLine(App.Vector(0,0,0),App.Vector(10,0,0))
 +        parent=doc.addObject('App::Part','Parent');parent.addObject(line);doc.recompute()
 +        view=Gui.activeDocument().activeView();view.viewTop();view.fitAll();Gui.updateGui()
@@ -2235,24 +2235,24 @@
 +import sys
 +sys.path.insert(0,str(Path(__file__).parent))
 +from command_console_support import command_input,command_prompt
-+out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]}
++out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]}
 +def check(name,value):
 +    report['checks'].append({'name':name,'passed':bool(value)})
 +    if not value:raise AssertionError(name)
 +def run():
 +    try:
-+        import Part,Mesh,OpenMatrix9Gui as native
-+        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('MillionPointSnap')
++        import Part,Mesh,LamynusGui as native
++        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('MillionPointSnap')
 +        cad=doc.addObject('Part::Feature','CAD');cad.Shape=Part.makeLine(App.Vector(0,0,10),App.Vector(10,0,10))
-+        cloud=doc.addObject('App::FeaturePython','Cloud');cloud.addProperty('App::PropertyVectorList','OM9CloudPoints')
-+        cloud.OM9CloudPoints=[App.Vector(i+10000,10000,0) for i in range(1000000)]
++        cloud=doc.addObject('App::FeaturePython','Cloud');cloud.addProperty('App::PropertyVectorList','LamynusCloudPoints')
++        cloud.LamynusCloudPoints=[App.Vector(i+10000,10000,0) for i in range(1000000)]
 +        mesh=doc.addObject('Mesh::Feature','Mesh')
 +        mesh.Mesh=Mesh.Mesh([((i*3+10000,10000,0),(i*3+10001,10000,0),(i*3+10000,10001,0)) for i in range(333334)])
-+        report['fixtures']={'cloud_points':len(cloud.OM9CloudPoints),'mesh_points':mesh.Mesh.CountPoints,'mesh_facets':mesh.Mesh.CountFacets}
++        report['fixtures']={'cloud_points':len(cloud.LamynusCloudPoints),'mesh_points':mesh.Mesh.CountPoints,'mesh_facets':mesh.Mesh.CountFacets}
 +        check('million-point mesh and cloud fixtures',report['fixtures']['cloud_points']==1000000 and report['fixtures']['mesh_points']>=1000000)
 +        class Poison:
 +            def __getattr__(self,name):
-+                if name in ('Points','Vertexes','Edges','OM9CloudPoints'):raise AssertionError('Heavy array fetched by snap')
++                if name in ('Points','Vertexes','Edges','LamynusCloudPoints'):raise AssertionError('Heavy array fetched by snap')
 +                raise AttributeError(name)
 +        cloud.Proxy=Poison()
 +        doc.recompute();Gui.activeDocument().activeView().viewTop();Gui.updateGui()
@@ -2268,7 +2268,7 @@
 +        def settle():
 +            loop=QtCore.QEventLoop();QtCore.QTimer.singleShot(150,loop.quit);loop.exec()
 +        def cmd(text):field.setText(text);QtTest.QTest.keyClick(field,QtCore.Qt.Key_Return);settle()
-+        area=window.findChild(QtWidgets.QMdiArea);sub=next(s for s in area.subWindowList() if s.widget().property('om9ViewSlot')==0);area.setActiveSubWindow(sub);settle()
++        area=window.findChild(QtWidgets.QMdiArea);sub=next(s for s in area.subWindowList() if s.widget().property('lamynusViewSlot')==0);area.setActiveSubWindow(sub);settle()
 +        target=next(w for w in sub.widget().findChildren(QtWidgets.QWidget) if w.metaObject().className()=='Gui::View3DInventorViewer').viewport()
 +        cmd('Osnap E');cmd('Osnap On');cmd('Distance');cmd('0,0,0');QtTest.QTest.mouseClick(target,QtCore.Qt.LeftButton,pos=target.rect().center()+QtCore.QPoint(3,2));settle()
 +        check('real mouse End snap with million mesh and cloud',prompt.text()=='Distance: 10 mm')
@@ -2290,14 +2290,14 @@
 +from PySide6 import QtCore
 +from pathlib import Path
 +import os,json,traceback,time,statistics
-+out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]}
++out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]}
 +def check(name,value):
 +    report['checks'].append({'name':name,'passed':bool(value)})
 +    if not value:raise AssertionError(name)
 +def run():
 +    try:
-+        import Part,OpenMatrix9Gui as native
-+        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('BoundedSnap');doc.UndoMode=1
++        import Part,LamynusGui as native
++        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('BoundedSnap');doc.UndoMode=1
 +        near=doc.addObject('Part::Feature','Near');near.Shape=Part.makeLine(App.Vector(0,0,0),App.Vector(10,0,0))
 +        doc.recompute();Gui.activeDocument().activeView().viewTop();Gui.activeDocument().activeView().fitAll();Gui.updateGui()
 +        # Fail on a missing production query API before expensive fixture setup.
@@ -2337,22 +2337,22 @@
 +from PySide6 import QtCore
 +from pathlib import Path
 +import os, json, traceback
-+out=Path(os.environ['OM9_SMOKE_OUTPUT']); report={'checks':[]}
++out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']); report={'checks':[]}
 +def check(name,value):
 +    report['checks'].append({'name':name,'passed':bool(value)})
 +    if not value: raise AssertionError(name)
 +def run():
 +    try:
-+        import Part, Mesh, OpenMatrix9Gui as native
-+        Gui.activateWorkbench('OpenMatrix9Workbench')
++        import Part, Mesh, LamynusGui as native
++        Gui.activateWorkbench('LamynusWorkbench')
 +        doc=App.newDocument('SnapClassifier')
 +        cad=doc.addObject('Part::Feature','CAD'); cad.Shape=Part.makeBox(2,3,4)
-+        cad.addProperty('App::PropertyInteger','OM9GeometryKind');cad.OM9GeometryKind=4
++        cad.addProperty('App::PropertyInteger','LamynusGeometryKind');cad.LamynusGeometryKind=4
 +        cad.Shape.tessellate(0.1)
 +        info=json.loads(native.classifySnap3dm(doc.Name,cad.Name))
 +        check('cad_with_render_mesh_remains_cad',info['kind']==3 and info['native_cad'] and info['display_mesh_state']=='present' and info['eligible_modes']&2)
 +        mesh=doc.addObject('Mesh::Feature','Mesh');mesh.Mesh=Mesh.Mesh([((0,0,0),(1,0,0),(0,1,0))])
-+        cloud=doc.addObject('App::FeaturePython','Cloud');cloud.addProperty('App::PropertyVectorList','OM9CloudPoints');cloud.OM9CloudPoints=[App.Vector(1,2,3)]
++        cloud=doc.addObject('App::FeaturePython','Cloud');cloud.addProperty('App::PropertyVectorList','LamynusCloudPoints');cloud.LamynusCloudPoints=[App.Vector(1,2,3)]
 +        class Poison:
 +            def __getattr__(self,name):
 +                if name in ('Points','Vertexes','Edges'): raise AssertionError('Heavy accessor read: '+name)
@@ -2411,20 +2411,20 @@
 -            check(('nonzero' if replace else 'missing')+' worker rolls back before document mutation',failed and [o.Name for o in doc.Objects]==before and abs(sentinel.Shape.Volume-6)<1e-9 and time.perf_counter()-start<15)
 +            check('preservation '+('nonzero' if replace else 'missing')+' worker rolls back before document mutation',failed and [o.Name for o in doc.Objects]==before and abs(sentinel.Shape.Volume-6)<1e-9 and time.perf_counter()-start<15)
          failure_case();failure_case(True)
-         check('failed workers joined before return',not subprocess.run(['tasklist','/FI','IMAGENAME eq OM9ThreeDmImportWorker.exe','/FO','CSV'],capture_output=True,text=True).stdout.count('"OM9ThreeDmImportWorker.exe"'))
+         check('failed workers joined before return',not subprocess.run(['tasklist','/FI','IMAGENAME eq LamynusThreeDmImportWorker.exe','/FO','CSV'],capture_output=True,text=True).stdout.count('"LamynusThreeDmImportWorker.exe"'))
          report.update(ok=True,module=native.__file__,cases=cases)
 --- baseline/tests/native/CMakeLists.txt
 +++ candidate/tests/native/CMakeLists.txt
 @@ -1,6 +1,9 @@
  cmake_minimum_required(VERSION 3.24)
- project(OM9ThreeDmTests LANGUAGES C CXX)
+ project(LamynusThreeDmTests LANGUAGES C CXX)
  include(../../cmake/OpenNURBS.cmake)
 +add_executable(ThreeDmPhase2PeriodicTests three_dm_phase2_periodic.cpp)
-+target_link_libraries(ThreeDmPhase2PeriodicTests PRIVATE OM9ThreeDm)
-+add_test(NAME OM9-FILE-012.Phase2Periodic COMMAND ThreeDmPhase2PeriodicTests)
++target_link_libraries(ThreeDmPhase2PeriodicTests PRIVATE LamynusThreeDm)
++add_test(NAME LAMYNUS-FILE-012.Phase2Periodic COMMAND ThreeDmPhase2PeriodicTests)
  add_executable(ThreeDmThreadPoolTests three_dm_thread_pool.cpp)
- target_link_libraries(ThreeDmThreadPoolTests PRIVATE OM9ThreeDm)
- target_compile_definitions(ThreeDmThreadPoolTests PRIVATE OM9_POOL_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/../fixtures/3dm/Oval-twist-ring.3dm")
+ target_link_libraries(ThreeDmThreadPoolTests PRIVATE LamynusThreeDm)
+ target_compile_definitions(ThreeDmThreadPoolTests PRIVATE LAMYNUS_POOL_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/../fixtures/3dm/Oval-twist-ring.3dm")
 --- baseline/tests/native/three_dm_phase2_periodic.cpp
 +++ candidate/tests/native/three_dm_phase2_periodic.cpp
 @@ -0,0 +1,24 @@
@@ -2434,7 +2434,7 @@
 +#include <Geom_BSplineCurve.hxx>
 +#include <iostream>
 +#include <stdexcept>
-+using namespace OpenMatrix9Gui::ThreeDm;
++using namespace LamynusGui::ThreeDm;
 +static void check(bool value,const char* name){if(!value)throw std::runtime_error(name);}
 +int main(){try{
 +    ON::Begin();ON_3dPoint points[6];for(int i=0;i<6;++i)points[i]=ON_3dPoint(5*cos(i*ON_PI/3),5*sin(i*ON_PI/3),i%2);
@@ -2456,9 +2456,9 @@
 +++ candidate/tests/rhino5_phase2_bootstrap.py
 @@ -0,0 +1,7 @@
 +import os,traceback
-+out=os.environ['OM9_RHINO_PHASE2_OUTPUT']
++out=os.environ['LAMYNUS_RHINO_PHASE2_OUTPUT']
 +try:
-+    with open('H:/FreeCAD-src/build/om9-dev/tests/rhino5_phase2_manual.py','rb') as stream:code=stream.read().replace('\r\n','\n')+'\n'
++    with open('H:/FreeCAD-src/build/lamynus-dev/tests/rhino5_phase2_manual.py','rb') as stream:code=stream.read().replace('\r\n','\n')+'\n'
 +    exec(compile(code,'<phase2-matrix>','exec'),globals())
 +except:
 +    with open(os.path.join(out,'bootstrap-error.txt'),'w') as stream:stream.write(traceback.format_exc())
@@ -2467,7 +2467,7 @@
 @@ -0,0 +1,72 @@
 +# Actual owned Rhino 5 / IronPython 2.7 document gate.
 +import Rhino,scriptcontext as sc,System,os,json,ntpath,time,traceback,hashlib,math
-+out=os.environ['OM9_RHINO_PHASE2_OUTPUT'];root='H:/FreeCAD-src/build/om9-dev'
++out=os.environ['LAMYNUS_RHINO_PHASE2_OUTPUT'];root='H:/FreeCAD-src/build/lamynus-dev'
 +report={'checks':[],'cases':[],'ok':False,'rhino_version':str(Rhino.RhinoApp.Version),'pid':os.getpid()}
 +def check(name,value):
 +    report['checks'].append({'name':name,'passed':bool(value)})
@@ -2478,9 +2478,9 @@
 +    while not process.HasExited and time.time()-start<seconds:Rhino.RhinoApp.Wait();System.Threading.Thread.Sleep(50)
 +    return process.HasExited
 +def launch(case_dir,config):
-+    info=System.Diagnostics.ProcessStartInfo();info.FileName='H:/FreeCAD-src/build/om9-phase2-sdk/bin/FreeCAD.exe';info.UseShellExecute=False;info.CreateNoWindow=True;info.WindowStyle=System.Diagnostics.ProcessWindowStyle.Hidden
++    info=System.Diagnostics.ProcessStartInfo();info.FileName='H:/FreeCAD-src/build/lamynus-phase2-sdk/bin/FreeCAD.exe';info.UseShellExecute=False;info.CreateNoWindow=True;info.WindowStyle=System.Diagnostics.ProcessWindowStyle.Hidden
 +    info.Arguments='-u "'+ntpath.join(case_dir,'user.cfg')+'" -s "'+ntpath.join(case_dir,'system.cfg')+'" "'+ntpath.join(root,'tests/modeling_phase2_rhino_roundtrip.FCMacro')+'"'
-+    info.EnvironmentVariables['OM9_SMOKE_OUTPUT']=case_dir;info.EnvironmentVariables['OM9_PHASE2_CASE']=config;info.EnvironmentVariables['FREECAD_USER_HOME']=ntpath.join(case_dir,'profile');info.EnvironmentVariables['PATH']='H:/FreeCAD-src/.pixi/envs/default/Library/bin;H:/FreeCAD-src/.pixi/envs/default;'+os.environ['PATH']
++    info.EnvironmentVariables['LAMYNUS_SMOKE_OUTPUT']=case_dir;info.EnvironmentVariables['LAMYNUS_PHASE2_CASE']=config;info.EnvironmentVariables['FREECAD_USER_HOME']=ntpath.join(case_dir,'profile');info.EnvironmentVariables['PATH']='H:/FreeCAD-src/.pixi/envs/default/Library/bin;H:/FreeCAD-src/.pixi/envs/default;'+os.environ['PATH']
 +    process=System.Diagnostics.Process.Start(info);check('owned FreeCAD process finishes',wait(process,180));check('owned FreeCAD exit zero',process.ExitCode==0)
 +    with open(ntpath.join(case_dir,'results.json'),'r') as stream:data=json.load(stream)
 +    check('FreeCAD phase2 workflow '+case_dir,data.get('ok'));return data
@@ -2536,23 +2536,23 @@
 +except:report['error']=traceback.format_exc()
 +with open(ntpath.join(out,'rhino5-results.json'),'w') as stream:json.dump(report,stream,indent=2)
 +Rhino.RhinoApp.WriteLine('Phase2 Rhino gate: '+str(report['ok'])+'; '+ntpath.join(out,'rhino5-results.json'))
-+if os.environ.get('OM9_RHINO_PHASE2_OUTPUT'):System.Environment.Exit(0 if report['ok'] else 1)
++if os.environ.get('LAMYNUS_RHINO_PHASE2_OUTPUT'):System.Environment.Exit(0 if report['ok'] else 1)
 --- baseline/tests/run_menu_smoke.ps1
 +++ candidate/tests/run_menu_smoke.ps1
 @@ -14,6 +14,8 @@
  $oldVars=@{}
- foreach($key in @('PATH','FREECAD_USER_HOME','OM9_SMOKE_OUTPUT','OM9_SMOKE_KEEP_OPEN','QT_SCALE_FACTOR')) {$oldVars[$key]=[Environment]::GetEnvironmentVariable($key,'Process')}
+ foreach($key in @('PATH','FREECAD_USER_HOME','LAMYNUS_SMOKE_OUTPUT','LAMYNUS_SMOKE_KEEP_OPEN','QT_SCALE_FACTOR')) {$oldVars[$key]=[Environment]::GetEnvironmentVariable($key,'Process')}
  try {
 +    $phase2Evidence=Join-Path $moduleRoot 'tools/phase2_evidence.py'
-+    if($env:OM9_PHASE2_MANIFEST){& rtk proxy python $phase2Evidence verify $env:OM9_PHASE2_MANIFEST;if($LASTEXITCODE -ne 0){throw 'Phase2 source/runtime binding failed before launch'}}
++    if($env:LAMYNUS_PHASE2_MANIFEST){& rtk proxy python $phase2Evidence verify $env:LAMYNUS_PHASE2_MANIFEST;if($LASTEXITCODE -ne 0){throw 'Phase2 source/runtime binding failed before launch'}}
      $env:PATH="$DependencyPrefix/bin;$(Split-Path $DependencyPrefix -Parent);"+$env:PATH
      $env:FREECAD_USER_HOME=Join-Path $outputRoot 'profile'
-     $env:OM9_SMOKE_OUTPUT=$outputRoot
+     $env:LAMYNUS_SMOKE_OUTPUT=$outputRoot
 @@ -30,5 +32,6 @@
          Write-Output "Artifacts: $outputRoot"
          if(-not $result.ok){throw 'Runtime smoke failed'}
          if($process.ExitCode -ne 0){throw "Native process failed with exit code $($process.ExitCode); inspect startup and crash logs even if UI assertions passed."}
-+        if($env:OM9_PHASE2_MANIFEST){& rtk proxy python $phase2Evidence bind $env:OM9_PHASE2_MANIFEST --report $file --macro (Join-Path $PSScriptRoot $Macro) --exe $FreeCADExe --pid $process.Id --exit-code $process.ExitCode;if($LASTEXITCODE -ne 0){throw 'Phase2 evidence binding failed'}}
++        if($env:LAMYNUS_PHASE2_MANIFEST){& rtk proxy python $phase2Evidence bind $env:LAMYNUS_PHASE2_MANIFEST --report $file --macro (Join-Path $PSScriptRoot $Macro) --exe $FreeCADExe --pid $process.Id --exit-code $process.ExitCode;if($LASTEXITCODE -ne 0){throw 'Phase2 evidence binding failed'}}
      }
  } finally {foreach($key in $oldVars.Keys){[Environment]::SetEnvironmentVariable($key,$oldVars[$key],'Process')}}
 --- baseline/tests/run_modeling_phase.ps1
@@ -2578,8 +2578,8 @@
 @@ -17,9 +18,39 @@
   if((Get-FileHash -LiteralPath (Join-Path $runtime $entry.Name) -Algorithm SHA256).Hash.ToLowerInvariant() -ne $entry.Value){throw "Runtime hash mismatch: $($entry.Name)"}
  }
- $oldManifest=$env:OM9_MODELING_MANIFEST
-+$oldPhase2Manifest=$env:OM9_PHASE2_MANIFEST
+ $oldManifest=$env:LAMYNUS_MODELING_MANIFEST
++$oldPhase2Manifest=$env:LAMYNUS_PHASE2_MANIFEST
 +$resumeBatches=@()
 +if($ResumeSummary){
 + if($Phase -ne 2){throw 'Only Phase2 has manifest-bound resume reports'}
@@ -2591,10 +2591,10 @@
 + }
 +}
  try {
-  $env:OM9_MODELING_MANIFEST=$manifest
+  $env:LAMYNUS_MODELING_MANIFEST=$manifest
 - foreach($macro in @('modeling_baseline_smoke.FCMacro','modeling_exchange_smoke.FCMacro','modeling_workers_smoke.FCMacro','modeling_menu_smoke.FCMacro','three_dm_exchange_menu_smoke.FCMacro','three_dm_import_workers_smoke.FCMacro','modeling_primitives_smoke.FCMacro','modeling_ring_roundtrip_smoke.FCMacro')){
 -  & (Join-Path $PSScriptRoot 'run_menu_smoke.ps1') -FreeCADExe $FreeCADExe -DependencyPrefix $DependencyPrefix -Macro $macro -TimeoutSeconds 600
-+ if($Phase -eq 2){$env:OM9_PHASE2_MANIFEST=$manifest}
++ if($Phase -eq 2){$env:LAMYNUS_PHASE2_MANIFEST=$manifest}
 + $macros=if($Phase -eq 2){@('modeling_snap_smoke.FCMacro','modeling_snap_cache_smoke.FCMacro','modeling_snap_performance_smoke.FCMacro','modeling_snap_heavy_smoke.FCMacro','modeling_curve_workflow_smoke.FCMacro','modeling_curve_editor_smoke.FCMacro','modeling_curve_editor_ui_smoke.FCMacro','modeling_curve_join_smoke.FCMacro','core_end_snap_smoke.FCMacro','core_point_snap_smoke.FCMacro','curve_smoke.FCMacro','modeling_clipboard_smoke.FCMacro','modeling_clipboard_failure_smoke.FCMacro','modeling_workers_smoke.FCMacro','modeling_exchange_smoke.FCMacro','modeling_primitives_smoke.FCMacro','modeling_ring_roundtrip_smoke.FCMacro','three_dm_import_workers_smoke.FCMacro')}else{@('modeling_baseline_smoke.FCMacro','modeling_exchange_smoke.FCMacro','modeling_workers_smoke.FCMacro','modeling_menu_smoke.FCMacro','three_dm_exchange_menu_smoke.FCMacro','three_dm_import_workers_smoke.FCMacro','modeling_primitives_smoke.FCMacro','modeling_ring_roundtrip_smoke.FCMacro')}
 + foreach($macro in $macros){
 +  if(@($resumeBatches | ForEach-Object {$_.macro}) -contains $macro){continue}
@@ -2615,9 +2615,9 @@
 +   }
 +  }else{& (Join-Path $PSScriptRoot 'run_menu_smoke.ps1') -FreeCADExe $FreeCADExe -DependencyPrefix $DependencyPrefix -Macro $macro -TimeoutSeconds 600}
   }
--} finally {$env:OM9_MODELING_MANIFEST=$oldManifest}
+-} finally {$env:LAMYNUS_MODELING_MANIFEST=$oldManifest}
 + if($Phase -eq 2){@{status='passed';manifest=$manifest;batches=$batches} | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $attempt 'summary.json');Write-Output "Phase2 host gate summary: $attempt/summary.json"}
-+} finally {$env:OM9_MODELING_MANIFEST=$oldManifest;$env:OM9_PHASE2_MANIFEST=$oldPhase2Manifest}
++} finally {$env:LAMYNUS_MODELING_MANIFEST=$oldManifest;$env:LAMYNUS_PHASE2_MANIFEST=$oldPhase2Manifest}
 --- baseline/tools/phase2_evidence.py
 +++ candidate/tools/phase2_evidence.py
 @@ -0,0 +1,27 @@
@@ -2638,7 +2638,7 @@
 +    if r.get('macro_sha256') and r['macro_sha256']!=sha(macro):raise RuntimeError('Executed macro changed before evidence binding')
 +    if not pid:pid=r.get('pid')
 +    if r.get('module'):
-+        if Path(r['module']).resolve()!= (runtime/'bin/OpenMatrix9Gui.pyd').resolve():raise RuntimeError('Unexpected loaded native module')
++        if Path(r['module']).resolve()!= (runtime/'bin/LamynusGui.pyd').resolve():raise RuntimeError('Unexpected loaded native module')
 +        if r.get('module_sha256') and r['module_sha256']!=sha(r['module']):raise RuntimeError('Loaded module hash mismatch')
 +        r['module_sha256']=sha(r['module'])
 +    fixture_hashes={p.relative_to(report.parent).as_posix():sha(p) for p in report.parent.rglob('*') if p.is_file() and p.suffix.lower() in ('.3dm','.fcstd')}

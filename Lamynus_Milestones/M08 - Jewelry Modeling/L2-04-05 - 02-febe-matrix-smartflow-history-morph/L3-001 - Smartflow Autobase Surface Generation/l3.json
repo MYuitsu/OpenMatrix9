@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-04-05-001",
+  "id": "LAMYNUS-L3-04-05-001",
   "milestone": "M08",
-  "parent_l2_id": "OM9-L2-04-05",
+  "parent_l2_id": "LAMYNUS-L2-04-05",
   "title": "Smartflow Autobase Surface Generation",
   "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
   "target_implementation_milestone": "M08",
@@ -10,12 +10,12 @@
   "source_original_path": "specs/08-ms08-advanced-jewelry-modeling/02-febe-matrix-smartflow-history-morph/001-febe-smartflow-autobase-surface-generation/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-05-001",
+    "l3_id": "LAMYNUS-L3-04-05-001",
     "capability_id": "cap.04-05.smartflow-autobase-surface-generation",
-    "stable_owner_key": "OM9-L2-04-05/smartflow-autobase-surface-generation",
+    "stable_owner_key": "LAMYNUS-L2-04-05/smartflow-autobase-surface-generation",
     "title": "Smartflow Autobase Surface Generation",
     "slug": "smartflow-autobase-surface-generation",
-    "module_id": "OM9-L2-04-05",
+    "module_id": "LAMYNUS-L2-04-05",
     "module_path": "specs/08-ms08-advanced-jewelry-modeling/02-febe-matrix-smartflow-history-morph/",
     "l3_path": "specs/08-ms08-advanced-jewelry-modeling/02-febe-matrix-smartflow-history-morph/001-febe-smartflow-autobase-surface-generation/",
     "tag": "febe",
@@ -30,13 +30,13 @@
     "parent_scope": "Smart Flow auto-base/surface mapping, rigid objects, associative history",
     "parent_exclusions": "Không coi là thao tác cơ khí.",
     "depends_on_module_ids": [
-      "OM9-L2-02-05",
-      "OM9-L2-01-04",
-      "OM9-L2-04-07"
+      "LAMYNUS-L2-02-05",
+      "LAMYNUS-L2-01-04",
+      "LAMYNUS-L2-04-07"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-01-04",
-      "OM9-L2-01-05"
+      "LAMYNUS-L2-01-04",
+      "LAMYNUS-L2-01-05"
     ],
     "downstream_consumers": [],
     "origin_manual_refs": [
@@ -97,37 +97,37 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-04-05-001-01",
+      "id": "LAMYNUS-L4-04-05-001-01",
       "file": "M08 - Jewelry Modeling/L2-04-05 - 02-febe-matrix-smartflow-history-morph/L3-001 - Smartflow Autobase Surface Generation/L4-01 - Source And Interface Contract/l4.json",
       "title": "Source And Interface Contract — Smartflow Autobase Surface Generation",
       "role": "CONTRACT_FIXTURE",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-04-05-001-02",
+      "id": "LAMYNUS-L4-04-05-001-02",
       "file": "M08 - Jewelry Modeling/L2-04-05 - 02-febe-matrix-smartflow-history-morph/L3-001 - Smartflow Autobase Surface Generation/L4-02 - Owner Operation Or Dispatch/l4.json",
       "title": "Owner Operation Or Dispatch — Smartflow Autobase Surface Generation",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-04-05-001-01"
+        "LAMYNUS-L4-04-05-001-01"
       ]
     },
     {
-      "id": "OM9-L4-04-05-001-03",
+      "id": "LAMYNUS-L4-04-05-001-03",
       "file": "M08 - Jewelry Modeling/L2-04-05 - 02-febe-matrix-smartflow-history-morph/L3-001 - Smartflow Autobase Surface Generation/L4-03 - Transaction And UI Acceptance/l4.json",
       "title": "Transaction And UI Acceptance — Smartflow Autobase Surface Generation",
       "role": "ACCEPTANCE",
       "depends_on_l4_ids": [
-        "OM9-L4-04-05-001-02"
+        "LAMYNUS-L4-04-05-001-02"
       ]
     },
     {
-      "id": "OM9-L4-04-05-001-04",
+      "id": "LAMYNUS-L4-04-05-001-04",
       "file": "M08 - Jewelry Modeling/L2-04-05 - 02-febe-matrix-smartflow-history-morph/L3-001 - Smartflow Autobase Surface Generation/L4-04 - Adversarial History Regression/l4.json",
       "title": "Adversarial History Regression — Smartflow Autobase Surface Generation",
       "role": "ADVERSARIAL",
       "depends_on_l4_ids": [
-        "OM9-L4-04-05-001-03"
+        "LAMYNUS-L4-04-05-001-03"
       ]
     }
   ],

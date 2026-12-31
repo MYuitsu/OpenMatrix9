@@ -83,6 +83,6 @@ warning: using `chunks_exact` with a constant chunk size
    |
    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#chunks_exact_to_as_chunks
 
-warning: `openmatrix9_rust` (lib) generated 8 warnings (run `cargo clippy --fix --lib -p openmatrix9_rust -- ` to apply 5 suggestions)
-warning: `openmatrix9_rust` (lib test) generated 8 warnings (8 duplicates)
+warning: `lamynus_rust` (lib) generated 8 warnings (run `cargo clippy --fix --lib -p lamynus_rust -- ` to apply 5 suggestions)
+warning: `lamynus_rust` (lib test) generated 8 warnings (8 duplicates)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s

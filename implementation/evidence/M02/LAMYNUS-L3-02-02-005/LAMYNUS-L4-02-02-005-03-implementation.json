@@ -1,0 +1,17 @@
+{
+  "l4": "LAMYNUS-L4-02-02-005-03",
+  "role": "IMPLEMENT",
+  "l3": "LAMYNUS-L3-02-02-005",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "implementation": "Controller::submit_world_origin refuses outside a prompt and otherwise submits typed W0,0,0 through the ordinary point path.",
+  "source_paths": [
+    "crates/lamynus-app/src/session.rs",
+    "crates/lamynus-app/src/ui.rs"
+  ],
+  "tests": [
+    "lamynus-app cplane_f4_ui: 1 passed",
+    "lamynus-app cplane_coordinate_input: 10 passed",
+    "lamynus-app chrome_actions: 13 passed"
+  ]
+}

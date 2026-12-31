@@ -6,7 +6,7 @@ from PySide6 import QtCore, QtTest
 sys.path.insert(0, str(Path(__file__).parent))
 from gumball_fixture import GumballUI
 out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
-report = {'checks': [], 'feature_ids': ['OM9-INFO-020', 'OM9-INFO-021', 'OM9-INFO-022']}
+report = {'checks': [], 'feature_ids': ['LAMYNUS-INFO-020', 'LAMYNUS-INFO-021', 'LAMYNUS-INFO-022']}
 
 def check(name, value):
     report['checks'].append({'name': name, 'passed': bool(value)})

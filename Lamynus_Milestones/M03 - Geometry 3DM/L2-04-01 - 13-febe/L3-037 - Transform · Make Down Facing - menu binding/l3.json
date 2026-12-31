@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-04-01-037",
+  "id": "LAMYNUS-L3-04-01-037",
   "milestone": "M03",
-  "parent_l2_id": "OM9-L2-04-01",
+  "parent_l2_id": "LAMYNUS-L2-04-01",
   "title": "Transform · Make Down Facing — menu binding",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -46,12 +46,12 @@
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/13-febe-matrix-transform-toolbar-bridges/037-febe-transform-command-make-down-facing/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-01-037",
+    "l3_id": "LAMYNUS-L3-04-01-037",
     "capability_id": "cap.04-01.transform-command-make-down-facing",
-    "stable_owner_key": "OM9-L2-04-01/transform-command-make-down-facing",
+    "stable_owner_key": "LAMYNUS-L2-04-01/transform-command-make-down-facing",
     "title": "Transform · Make Down Facing — menu binding",
     "slug": "transform-command-make-down-facing",
-    "module_id": "OM9-L2-04-01",
+    "module_id": "LAMYNUS-L2-04-01",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/13-febe-matrix-transform-toolbar-bridges/",
     "l3_path": "specs/03-ms03-curve-surface-solid-3dm/13-febe-matrix-transform-toolbar-bridges/037-febe-transform-command-make-down-facing/",
     "tag": "febe",
@@ -66,14 +66,14 @@
     "parent_scope": "Matrix Transform menu binds to Rhino/OCCT transforms",
     "parent_exclusions": "Không toán học transform trùng.",
     "depends_on_module_ids": [
-      "OM9-L2-02-06",
-      "OM9-L2-03-07"
+      "LAMYNUS-L2-02-06",
+      "LAMYNUS-L2-03-07"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-02-06",
-      "OM9-L2-01-11",
-      "OM9-L2-04-05",
-      "OM9-L2-04-08"
+      "LAMYNUS-L2-02-06",
+      "LAMYNUS-L2-01-11",
+      "LAMYNUS-L2-04-05",
+      "LAMYNUS-L2-04-08"
     ],
     "downstream_consumers": [],
     "origin_manual_refs": [
@@ -135,36 +135,36 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-04-01-037-01",
+      "id": "LAMYNUS-L4-04-01-037-01",
       "title": "Dispatch Contract — Transform · Make Down Facing — menu binding",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-037 - Transform · Make Down Facing - menu binding/L4-01 - Command Dispatch Contract/l4.json",
       "role": "DISPATCH_CONTRACT",
       "depends_on_task_ids": []
     },
     {
-      "id": "OM9-L4-04-01-037-02",
+      "id": "LAMYNUS-L4-04-01-037-02",
       "title": "Wire Ui — Transform · Make Down Facing — menu binding",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-037 - Transform · Make Down Facing - menu binding/L4-02 - Menu and Command UI Integration/l4.json",
       "role": "WIRE_UI",
       "depends_on_task_ids": [
-        "OM9-L4-04-01-037-01"
+        "LAMYNUS-L4-04-01-037-01"
       ]
     },
     {
-      "id": "OM9-L4-04-01-037-03",
+      "id": "LAMYNUS-L4-04-01-037-03",
       "title": "Acceptance — Transform · Make Down Facing — menu binding",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-037 - Transform · Make Down Facing - menu binding/L4-03 - Acceptance and Evidence/l4.json",
       "role": "ACCEPTANCE",
       "depends_on_task_ids": [
-        "OM9-L4-04-01-037-02"
+        "LAMYNUS-L4-04-01-037-02"
       ]
     }
   ],
   "l4_status": "PLANNED_EXECUTION_NOT_STARTED",
   "task_ids": [
-    "OM9-L4-04-01-037-01",
-    "OM9-L4-04-01-037-02",
-    "OM9-L4-04-01-037-03"
+    "LAMYNUS-L4-04-01-037-01",
+    "LAMYNUS-L4-04-01-037-02",
+    "LAMYNUS-L4-04-01-037-03"
   ],
   "m03_luna_execution_contract": {
     "target_implementation_milestone": "M03",
@@ -201,7 +201,7 @@
       "Nếu không có owner L3 xác minh được, trạng thái BLOCKED_OWNER, không coi một menu item render thành PASS."
     ],
     "fixture_design": {
-      "case_id": "OM9-L3-04-01-037-GOLDEN",
+      "case_id": "LAMYNUS-L3-04-01-037-GOLDEN",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "input": {
         "command": "Transform · Make Down Facing — menu binding",
@@ -230,10 +230,10 @@
       "manual_preview": true
     },
     "golden_test_design": {
-      "fixture_id": "OM9-L3-04-01-037-POSITIVE",
+      "fixture_id": "LAMYNUS-L3-04-01-037-POSITIVE",
       "input": "selected surface/normal +Z and target down direction -Z",
       "positive_assertions": "shape transform and CPlane/frame semantics correct; one atomic transaction",
-      "negative_fixture_id": "OM9-L3-04-01-037-NEGATIVE",
+      "negative_fixture_id": "LAMYNUS-L3-04-01-037-NEGATIVE",
       "negative_assertions": "no typed selection, invalid numerical option, locked layer, missing backend owner → visible refusal, no document change, no fake success",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "rust_test_name_to_create": "m03_04_01_037"
@@ -276,8 +276,8 @@
       "proposed_command_unrunnable_until_test_registered": "cargo test -p qymcad m03_04_01_037 -- --exact",
       "test_registration_state": "PLANNED_TEST_NOT_PRESENT",
       "register_test_in_existing_crate_first": true,
-      "expected_positive_fixture_ref": "OM9-L3-04-01-037-POSITIVE",
-      "expected_negative_fixture_ref": "OM9-L3-04-01-037-NEGATIVE",
+      "expected_positive_fixture_ref": "LAMYNUS-L3-04-01-037-POSITIVE",
+      "expected_negative_fixture_ref": "LAMYNUS-L3-04-01-037-NEGATIVE",
       "source_golden_input_from_parent": "selected surface/normal +Z and target down direction -Z",
       "parent_golden_positive_oracle": "shape transform and CPlane/frame semantics correct; one atomic transaction",
       "parent_golden_negative_oracle": "no typed selection, invalid numerical option, locked layer, missing backend owner → visible refusal, no document change, no fake success",

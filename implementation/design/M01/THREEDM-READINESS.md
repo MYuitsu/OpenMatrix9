@@ -44,17 +44,17 @@ Mỗi dòng trên là một quyết định kỹ thuật đã ghi trong code, kh
 - v1 có `ThreeDmClipboard.py` (13 KB) trong bản FreeCAD cũ ở root, nhưng **kiến trúc mới không có module
   clipboard nào**: grep `clipboard` trong `crates/**` không thấy crate/module nào sở hữu nó.
 - Cây kế hoạch **không có L2/L3 nào đặt tên clipboard cho 3DM standalone**. L3 gần nhất là
-  `OM9-L3-03-08-001 Top11 Duplicate Action` (M03, duplicate chứ không phải clipboard native) và
-  `OM9-L3-01-11-008 Array Bake Vs Instance Policy`.
+  `LAMYNUS-L3-03-08-001 Top11 Duplicate Action` (M03, duplicate chứ không phải clipboard native) và
+  `LAMYNUS-L3-01-11-008 Array Bake Vs Instance Policy`.
 - Hệ quả: "copy 3DM" hiện **không có owner** trong spec lẫn code. Đây là gap cần bạn quyết: thêm L3 mới
-  (ví dụ dưới `OM9-L2-01-13` import-rhino-3dm) hay mở rộng M00-L2-04.
+  (ví dụ dưới `LAMYNUS-L2-01-13` import-rhino-3dm) hay mở rộng M00-L2-04.
 
 ### 2.3 Chủ sở hữu spec của import/export
 
-- `OM9-M00-L2-04` — 3DM/openNURBS interoperability (feasibility, 3 L3, đang ⬜).
-- `OM9-L2-01-13` — `14-febe-import-rhino-3dm` (feature import phía UI).
-- `OM9-L2-01-12` — native project codec + STL export (10 L3, đang ⬜).
-- Export hình học đầy đủ phụ thuộc `OM9-L2-01-09..11` (OCCT) → **bị chặn bởi M00-OCCT**.
+- `LAMYNUS-M00-L2-04` — 3DM/openNURBS interoperability (feasibility, 3 L3, đang ⬜).
+- `LAMYNUS-L2-01-13` — `14-febe-import-rhino-3dm` (feature import phía UI).
+- `LAMYNUS-L2-01-12` — native project codec + STL export (10 L3, đang ⬜).
+- Export hình học đầy đủ phụ thuộc `LAMYNUS-L2-01-09..11` (OCCT) → **bị chặn bởi M00-OCCT**.
 
 ## 3. Đề nghị lát cắt (theo thứ tự, mỗi lát test được)
 
@@ -62,11 +62,11 @@ Mỗi dòng trên là một quyết định kỹ thuật đã ghi trong code, kh
 | --- | --- | --- | --- | --- |
 | **S1** | `import-diagnostics` | Đóng các biên Unsupported **có fixture thật** trước: `nonuniform native circle placement`, `zero native normal`, `native component type mapping`; mỗi cái thành một báo cáo có mã lỗi ổn định + test | không | Làm import "không im lặng" trên file thật |
 | **S2** | `3dm-clipboard` | Copy/paste native records giữa hai `.lamynus` (và từ 3DM đã retained sang document), dùng `ImportBundle` + `SourceRecord` sẵn có; một transaction, một Undo | cần L3 owner (xem §2.2) | Đây chính là "copy 3dm" bạn hỏi |
-| **S3** | `export-completeness` | Viết 3DM đầy đủ (không chỉ retained write): map `Geometry` → native cho Point/Curve/Surface/Mesh, còn `Brep` chờ OCCT | `OM9-L2-01-12`, và S? cho OCCT | Xuất được hình học mới tạo trong Lamynus |
-| **S4** | `occt-geometry` | `OM9-L2-01-05` + `OM9-L2-01-09..11` để có BRep thật | **M00-OCCT chưa duyệt** | Mở khoá 148 L3 |
+| **S3** | `export-completeness` | Viết 3DM đầy đủ (không chỉ retained write): map `Geometry` → native cho Point/Curve/Surface/Mesh, còn `Brep` chờ OCCT | `LAMYNUS-L2-01-12`, và S? cho OCCT | Xuất được hình học mới tạo trong Lamynus |
+| **S4** | `occt-geometry` | `LAMYNUS-L2-01-05` + `LAMYNUS-L2-01-09..11` để có BRep thật | **M00-OCCT chưa duyệt** | Mở khoá 148 L3 |
 
 Khuyến nghị: **S1 + S2 ngay** (không cần OCCT, không cần SDK mới, dùng hạ tầng đã có), **S3** sau khi
-`OM9-L2-01-12` được duyệt làm, **S4** khi bạn chốt M00-OCCT.
+`LAMYNUS-L2-01-12` được duyệt làm, **S4** khi bạn chốt M00-OCCT.
 
 ## 4. Licence / provenance
 
@@ -79,5 +79,5 @@ Khuyến nghị: **S1 + S2 ngay** (không cần OCCT, không cần SDK mới, d�
 
 1. **Phạm vi 3DM**: M00 ghi 3DM *chưa* duyệt (chỉ QymCAD reuse). Yêu cầu hôm nay được hiểu là duyệt 3DM —
    xác nhận để tôi ghi vào ledger/gate.
-2. **Owner cho clipboard**: thêm L3 mới dưới `OM9-L2-01-13` (đề nghị) hay mở rộng `OM9-M00-L2-04`?
+2. **Owner cho clipboard**: thêm L3 mới dưới `LAMYNUS-L2-01-13` (đề nghị) hay mở rộng `LAMYNUS-M00-L2-04`?
 3. Làm **S1+S2** trước hay chỉ **S2**?

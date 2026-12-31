@@ -7,9 +7,9 @@ L3 đã ký: 3/3 · L4 có bằng chứng nghiệm thu: 10/10 · L4 có artefact
 
 | L3 | Trạng thái | L4 | Ký bởi |
 | --- | --- | ---: | --- |
-| `OM9-M00-L3-03-01` Source UI architecture and constraints | DONE | 3 | project owner |
-| `OM9-M00-L3-03-02` GPU renderer stability and performance | DONE | 4 | project owner |
-| `OM9-M00-L3-03-03` Picking + transactional selection | DONE | 3 | project owner |
+| `LAMYNUS-M00-L3-03-01` Source UI architecture and constraints | DONE | 3 | project owner |
+| `LAMYNUS-M00-L3-03-02` GPU renderer stability and performance | DONE | 4 | project owner |
+| `LAMYNUS-M00-L3-03-03` Picking + transactional selection | DONE | 3 | project owner |
 
 ## Sự thật đã kiểm
 

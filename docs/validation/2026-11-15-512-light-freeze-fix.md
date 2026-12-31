@@ -14,7 +14,7 @@ The baseline and new 512 regression use the explicit process-only object cap 200
 
 Existence checks for external source/topology/display leases now search the same retained document set in reverse order. After a many-input edit, the newest Undo before-snapshot normally holds the old input set. This changes lookup order only, without a new cache, weakened allocation identities, altered accounting order or persistent state.
 
-The existing opt-in `OM9_COMMIT_PROFILE` diagnostic now separates external versus internal retained-owner admission times for calls over 50 ms. No native adapter, source geometry, display density, history retention policy or CAD command behavior was changed.
+The existing opt-in `LAMYNUS_COMMIT_PROFILE` diagnostic now separates external versus internal retained-owner admission times for calls over 50 ms. No native adapter, source geometry, display density, history retention policy or CAD command behavior was changed.
 
 ## Initial measurements
 
@@ -22,7 +22,7 @@ An authored canonical-record timing probe creates 512 actual Undo versions witho
 
 The initial object/byte guard and Undo/Redo regression passed before editing production code. The first index-only validation passed that semantic test, three allocator-peak tests and eight Undo-memory tests, plus the separate manual timing probe. The final implementation passed 13 core checks (2 new ownership/guard regressions, 3 allocator-peak tests and 8 Undo-memory tests). Twelve app integration checks passed in release: 5 Boolean publication, 6 viewport detail and 1 selection projection. They cover exact source measures, source-refined snap, source wires, stale/cancel/pressure refusal and atomic Undo/Redo in both profiles. The manual timing probe is ignored in the final semantic suite and is not counted as a passing acceptance test.
 
-The first app release test launch could not run because the runtime DLL directory was absent from PATH (`STATUS_DLL_NOT_FOUND`). With `L:/om9-target/debug;L:/om9-target/release` prepended, all twelve app checks executed and passed without recompilation. Eighteen actual runtime DLL fingerprints and the focused results are recorded in `focused-validation.json`. Initial new-fixture capacity/history-loop mistakes were corrected before the final passing checks; they are not native product failures or additional passing tests. The product-default executable build and native-window confirmation completed; see the measured results below.
+The first app release test launch could not run because the runtime DLL directory was absent from PATH (`STATUS_DLL_NOT_FOUND`). With `L:/lamynus-target/debug;L:/lamynus-target/release` prepended, all twelve app checks executed and passed without recompilation. Eighteen actual runtime DLL fingerprints and the focused results are recorded in `focused-validation.json`. Initial new-fixture capacity/history-loop mistakes were corrected before the final passing checks; they are not native product failures or additional passing tests. The product-default executable build and native-window confirmation completed; see the measured results below.
 
 The product-default release executable built successfully. Native-window 64-sphere Light/High runs both passed using a stricter test object cap of 3000: final UI polls 21.662/51.420 ms, largest active gaps 68.393/111.132 ms, 65 retained Undo / 0 Redo each, and identical native source SHA `5de866c125bf898089a794deb9ba8bfbbfb7664a7f9dcd3305d9a869b325c1bc`. Encoded navigation FPS stayed about 30 before and after. These exercise the duplicate-inclusive object-bound threshold with exact owners still admitted; they are functional regressions, not a matched performance comparison against the earlier default-cap 64-sphere runs.
 
@@ -55,7 +55,7 @@ Windows process resident before Boolean / settled / timed peak: **461.6 / 575.7 
 
 The authored core fixture is ownership/accounting evidence, not native geometry acceptance. Native source, scene, source-refined snap and Undo/Redo are covered by the app checks; actual native surface/frame timing is covered by the three window runs. Client-presented RDP video FPS, physical input acceptance, all retained Undo steps replayed, general geometry/all-overlap scenes and full migration/persistence remain unproved. The independent High 512 snapshot-point refusal was not fixed or rerun in this Light task.
 
-Next inspect the remaining worst-gap phase and its `OM9_COMMIT_PROFILE` internal/external split before adding another optimization. Keep the exact source/point/byte/history guards. Raw phases and individual profile records are retained in the [machine-readable report](2026-11-15-512-light-freeze-fix.json).
+Next inspect the remaining worst-gap phase and its `LAMYNUS_COMMIT_PROFILE` internal/external split before adding another optimization. Keep the exact source/point/byte/history guards. Raw phases and individual profile records are retained in the [machine-readable report](2026-11-15-512-light-freeze-fix.json).
 
 ## Final verification
 

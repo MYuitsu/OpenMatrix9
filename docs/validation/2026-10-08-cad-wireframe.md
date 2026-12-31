@@ -1,12 +1,12 @@
 # Wireframe CAD kiểu Rhino/Matrix — 2026-10-08
 
-OM9 Wireframe dùng cạnh CAD và isocurve trên miền mặt đã trim. BRep không còn
+LAMYNUS Wireframe dùng cạnh CAD và isocurve trên miền mặt đã trim. BRep không còn
 vẽ đường chéo tam giác của render mesh. Shaded dùng mặt native; mỗi viewport
 đổi mode độc lập. Nhẫn oval được đo/chụp trong FreeCAD thực tế; source và
 Shape hash giữ nguyên.
 
-Source phát triển `H:/FreeCAD-src/build/om9-dev`, runtime riêng
-`H:/FreeCAD-src/build/om9-cad-wire-sdk`. Không tích hợp source chính, commit,
+Source phát triển `H:/FreeCAD-src/build/lamynus-dev`, runtime riêng
+`H:/FreeCAD-src/build/lamynus-cad-wire-sdk`. Không tích hợp source chính, commit,
 push hoặc phát hành. openNURBS giữ commit
 `eb92af3ba1806b0a34a99aba0d3bda83e3d46083`.
 
@@ -38,14 +38,14 @@ box menu. Không dùng assertions hoặc fixture làm phần trăm full.
   hướng dẫn, không tạo document objects và không pick được.
 - Isocurve cắt theo pcurve/trim, kiểm tra miền mặt; không chạy xuyên lỗ.
   Analytical plane chỉ vẽ biên.
-- `m_wire_density` nguồn được đọc vào `ViewObject.OM9IsoCurveDensity` ở cả
+- `m_wire_density` nguồn được đọc vào `ViewObject.LamynusIsoCurveDensity` ở cả
   geometry/preservation import, giữ qua FCStd. −1: chỉ biên;0: đường knot;
   1: thêm đường trong miền không có knot nội;N≥2: N−1 đường mỗi knot span.
   Native source archive giữ thuộc tính nguồn.
 - Màu quá tối được tăng tương phản trên nền đen trong Wireframe, giá trị
   LineColor không đổi. Các màu còn lại dùng RGB nguồn.
 - Link dùng source provider, gồm source ở document khác. Cache đổi theo
-  Shape/density/màu. Thoát OM9 thu hồi adapter và phục hồi mode.
+  Shape/density/màu. Thoát LAMYNUS thu hồi adapter và phục hồi mode.
 - Mesh giữ polygon Wireframe; preview không thay dữ liệu native/BRep.
 
 ## Review và giới hạn
@@ -72,7 +72,7 @@ hiển thị Rhino hoặc full openNURBS.
 ## Tự mở để thử
 
 ```powershell
-rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File H:\FreeCAD-src\build\launch-om9-cad-wire.ps1
+rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File H:\FreeCAD-src\build\launch-lamynus-cad-wire.ps1
 ```
 
 Launcher mở runtime mới với nhẫn
@@ -88,8 +88,8 @@ bằng chứng lịch sử binary trước, không tính là chạy lại trên 
 ## Skill và phiên thử trực tiếp
 
 Người dùng đồng ý lưu quy tắc Wireframe mới vào skill. Đã sửa repository
-`skills/openmatrix9-workspace-contract` và cài cho tài khoản hiện tại tại
-`C:/Users/nguye/.codex/skills/openmatrix9-workspace-contract` (thư mục này
+`skills/lamynus-workspace-contract` và cài cho tài khoản hiện tại tại
+`C:/Users/nguye/.codex/skills/lamynus-workspace-contract` (thư mục này
 trước đó chưa tồn tại).9 file nguồn/cài khớp SHA256; cả hai quick_validate đạt.
 Baseline retrieval độc lập chỉ tìm được hợp đồng polygon cũ và thiếu quy tắc
 RGB/density/BRep-vs-mesh; forward retrieval mới tìm đúng hợp đồng và giới hạn,

@@ -1,4 +1,4 @@
-// OM9-SOLID-012 / OM9-SOLID-014: independent construction and degeneracy fixtures.
+// LAMYNUS-SOLID-012 / LAMYNUS-SOLID-014: independent construction and degeneracy fixtures.
 use lamynus_rust::solid::{Effect, Kind, Session};
 fn step(s: &mut Session, text: &str) {
     assert_eq!(s.input(text).unwrap(), Effect::Waiting);

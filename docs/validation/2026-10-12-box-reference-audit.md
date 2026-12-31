@@ -8,7 +8,7 @@ The current tested plugin is SHA-256
 `cbe982b7f5129811f85544a2b4736cc5361bb56f53e9b22c30695be46191733d`.
 A fresh native audit passes31 checks. Exact input, accepted prompts and native
 parameters are in
-`C:/Users/nguye/AppData/Local/Temp/om9-all-command-mnemonics-20261012/box-reference-audit03/results.json`.
+`C:/Users/nguye/AppData/Local/Temp/lamynus-all-command-mnemonics-20261012/box-reference-audit03/results.json`.
 The existing interactive user document/window was preserved.
 
 | Referenced branch | Verified current behavior |

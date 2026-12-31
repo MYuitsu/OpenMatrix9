@@ -1,5 +1,5 @@
 //! Screen-side gumball: where the handles are on screen, which one the pointer is on, and what a drag
-//! means in world space (`OM9-L3-01-01-0xx`, viewport selection and gumball interaction).
+//! means in world space (`LAMYNUS-L3-01-01-0xx`, viewport selection and gumball interaction).
 //!
 //! `lamynus_core::gumball` owns the transforms; this module owns the conversation between a pointer and that
 //! model. It is deliberately free of UI types: the painter reads [`GumballView::segments`], the input

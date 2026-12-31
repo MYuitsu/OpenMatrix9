@@ -1,5 +1,5 @@
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
-     Running tests\curve_menu.rs (L:\om9-target\debug\deps\curve_menu-2c3a5b8c6dca9962.exe)
+     Running tests\curve_menu.rs (L:\lamynus-target\debug\deps\curve_menu-2c3a5b8c6dca9962.exe)
 
 running 4 tests
 test line_and_point_are_the_enabled_rows_and_dispatch_to_their_session ... ok

@@ -11,19 +11,19 @@ fn source(index:u32)->String {format!(r#"{{"document":"1","object":"{index}","ge
 pub fn request()->String {
  let input=snapshot(5,attrs());let output=snapshot(4,r#"{"schema_version":1,"availability":"not_applicable_constructed_output"}"#);
  let recipe=quote(recipe());let a=source(2);let b=source(3);
- format!(r#"{{"snapshot":{output},"input_identity":{{"document_name":"fixture","name":"Surface"}},"validation":{{"native_valid":true,"valid_solid":false}},"operation_context":{{"schema_version":1,"operation":"EditSurface","feature_id":"OM9-SURFACE-009","recipe":{recipe},"rail_closed":0,"source_refs":[{a},{b}],"source_snapshots":[{input},{input}],"source_snapshot_frame":"document_world","output_parent_to_world":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],"attribute_role":"source_evidence_in_input_snapshots_output_attributes_unavailable"}}}}"#)
+ format!(r#"{{"snapshot":{output},"input_identity":{{"document_name":"fixture","name":"Surface"}},"validation":{{"native_valid":true,"valid_solid":false}},"operation_context":{{"schema_version":1,"operation":"EditSurface","feature_id":"LAMYNUS-SURFACE-009","recipe":{recipe},"rail_closed":0,"source_refs":[{a},{b}],"source_snapshots":[{input},{input}],"source_snapshot_frame":"document_world","output_parent_to_world":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],"attribute_role":"source_evidence_in_input_snapshots_output_attributes_unavailable"}}}}"#)
 }
 #[test]
 fn surface_result_retains_real_operation_recipe_and_owned_sources() {
  let output=assemble(&request()).expect("existing native Surface needs its own producer");
  assert!(output.contains(r#""operation":"EditSurface""#));assert!(output.contains(r#""input_snapshots":[{"#));
- assert!(output.contains("Owned source"));assert!(output.contains("OM9-SURFACE-009"));assert!(output.contains("18446744073709551615"));
+ assert!(output.contains("Owned source"));assert!(output.contains("LAMYNUS-SURFACE-009"));assert!(output.contains("18446744073709551615"));
  assert!(!output.contains("upstream_archive_conversion"));assert!(!output.contains("NativeBuilder"));
  assert!(output.contains(r#""exactness":"uninspected""#));assert!(output.contains(r#""topology_map":null"#));
 }
 #[test]
 fn malformed_source_metadata_or_result_cannot_publish_a_surface() {
- for (from,to) in [("OM9-SURFACE-009","OM9-SURFACE-001"),("\"rail_closed\":0","\"rail_closed\":4"),
+ for (from,to) in [("LAMYNUS-SURFACE-009","LAMYNUS-SURFACE-001"),("\"rail_closed\":0","\"rail_closed\":4"),
   ("\"source_snapshot_frame\":\"document_world\"","\"source_snapshot_frame\":\"object_local\""),
   ("\"generation\":\"3\"","\"generation\":\"0\""),("\"native_valid\":true","\"native_valid\":false"),
   ("\"availability\":\"not_applicable_constructed_output\"","\"availability\":\"unavailable_legacy_record\""),

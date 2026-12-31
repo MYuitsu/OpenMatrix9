@@ -5,7 +5,7 @@
       "passed": true
     },
     {
-      "name": "OpenMatrix9 starts with a document",
+      "name": "Lamynus starts with a document",
       "passed": true
     },
     {
@@ -25,7 +25,7 @@
       "passed": true
     }
   ],
-  "module": "H:\\FreeCAD-src\\build\\om9-launcher-package-20261011\\bundle-r2c\\OpenMatrix9\\bin\\OpenMatrix9Gui.pyd",
+  "module": "H:\\FreeCAD-src\\build\\lamynus-launcher-package-20261011\\bundle-r2c\\Lamynus\\bin\\LamynusGui.pyd",
   "version": [
     "1",
     "1",
@@ -66,21 +66,21 @@
       "kind": "QDockWidget"
     },
     {
-      "name": "OpenMatrix9Sidebar",
-      "title": "OpenMatrix9",
+      "name": "LamynusSidebar",
+      "title": "Lamynus",
       "hidden": false,
       "visible": true,
       "kind": "QDockWidget"
     },
     {
-      "name": "OM9CommandFrame",
+      "name": "LamynusCommandFrame",
       "title": "Command",
       "hidden": false,
       "visible": true,
       "kind": "QDockWidget"
     },
     {
-      "name": "OM9ViewportTabsDock",
+      "name": "LamynusViewportTabsDock",
       "title": "Viewport Tabs",
       "hidden": false,
       "visible": true,

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OCCT producers and topology provider for the associative history (`OM9-L2-01-04`).
+//! OCCT producers and topology provider for the associative history (`LAMYNUS-L2-01-04`).
 //!
 //! `lamynus-core` owns the producer table, the history kernel and the analytic reference
 //! backend. This module supplies the two pieces that need the native kernel:
@@ -81,7 +81,7 @@ const PROFILE_SAMPLES: usize = 24;
 /// Sewing tolerance of the ring family solid, in millimetres.
 const RING_SEW_TOLERANCE_MM: f64 = 1.0e-6;
 
-/// The jewelry ring family as an OCCT B-Rep (`OM9-L2-04-03`, `OM9-L3-04-03-007`).
+/// The jewelry ring family as an OCCT B-Rep (`LAMYNUS-L2-04-03`, `LAMYNUS-L3-04-03-007`).
 ///
 /// The sections come from `ring_builder::quad_mesh` — the same call the mesh producer uses —
 /// and [`creation::sewed_solid`] sews them into one closed solid. The shared feasibility gate
@@ -390,7 +390,7 @@ pub fn history_registry() -> Result<ProducerRegistry> {
     registry.register("RailSweep", RailSweepProducer::new(OcctSweepBackend))?;
     registry.register("OutsideRail", lamynus_core::producers::OutsideRailProducer)?;
     registry.register("RingResizer", lamynus_core::producers::RingResizerProducer)?;
-    // The jewelry ring family (`OM9-L2-04-03`) is built as an OCCT B-Rep here: the same
+    // The jewelry ring family (`LAMYNUS-L2-04-03`) is built as an OCCT B-Rep here: the same
     // sections the portable mesh producer samples are sewn into one solid, so the builder
     // panel, the history rebuild and an exported body share one shape.
     for family in lamynus_core::ring_builder::RingBuilderKind::ALL {

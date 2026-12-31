@@ -10,13 +10,13 @@ Implement the Curve menu using the original Matrix9 command names and behavior f
 
 ## Observed baseline
 
-The checkout at `D:/FreeCAD-src/Mod/OpenMatrix9`, HEAD `d4bc265`, contains a Rust menu/state/FFI layer and native C++/Qt workbench. `rust/src/ffi.rs` assigns menu command identifiers from icon keys and dispatches only mapped native workspace/file/view commands. `Gui/Command.cpp` dispatches those native commands. There is no Curve modeling handler or Matrix command input frame in this baseline. The existing progress ledger covers menu/workspace validation, not Curve geometry.
+The checkout at `D:/FreeCAD-src/Mod/Lamynus`, HEAD `d4bc265`, contains a Rust menu/state/FFI layer and native C++/Qt workbench. `rust/src/ffi.rs` assigns menu command identifiers from icon keys and dispatches only mapped native workspace/file/view commands. `Gui/Command.cpp` dispatches those native commands. There is no Curve modeling handler or Matrix command input frame in this baseline. The existing progress ledger covers menu/workspace validation, not Curve geometry.
 
-The source catalog has 58 Curve features in `ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/02-curve/README.md`. Its command column is evidence to verify, not an already implemented registry. The Matrix8 Book1 PDF and local FreeCAD executable exist. The prior chat supplied requirements but did not supply an implemented Curve subsystem.
+The source catalog has 58 Curve features in `ref/matrix9/Lamynus_Codex_Spec_v1/specs/02-curve/README.md`. Its command column is evidence to verify, not an already implemented registry. The Matrix8 Book1 PDF and local FreeCAD executable exist. The prior chat supplied requirements but did not supply an implemented Curve subsystem.
 
 ## Proposed architecture
 
-Extend the current native workbench. Rust owns command identities, command resolution, prompts, options, validated inputs, and session transitions. C++/Qt adapts viewport mouse events, the command frame, selection, previews, and document lifecycle. A narrow native geometry adapter creates and edits FreeCAD Part geometry through the host's OpenCascade integration. Geometry operations remain traceable to exact OM9 IDs; Rhino command strings are not geometry implementations.
+Extend the current native workbench. Rust owns command identities, command resolution, prompts, options, validated inputs, and session transitions. C++/Qt adapts viewport mouse events, the command frame, selection, previews, and document lifecycle. A narrow native geometry adapter creates and edits FreeCAD Part geometry through the host's OpenCascade integration. Geometry operations remain traceable to exact LAMYNUS IDs; Rhino command strings are not geometry implementations.
 
 Use one active command session per workbench. Both sidebar/menu actions and typed command text enter the same Rust resolver and session. Both viewport picks and typed coordinates enter the same input validator. Keep C++ host actions on the GUI thread. Do not evaluate command input as Python or shell code.
 
@@ -24,9 +24,9 @@ Alternative considered: forward commands to Draft tools. This could reduce initi
 
 ## Naming and menu identity
 
-Public names remain those recovered from Matrix and confirmed against the spec/manual/native evidence, for example `Polyline`, `Line`, `InterpCrv`, `Rectangle`, `Circle`, and `Curve`. Keep existing icon resource keys separate from command text so artwork identifiers cannot accidentally become public command names. Do not change names to `_om9` during this work.
+Public names remain those recovered from Matrix and confirmed against the spec/manual/native evidence, for example `Polyline`, `Line`, `InterpCrv`, `Rectangle`, `Circle`, and `Curve`. Keep existing icon resource keys separate from command text so artwork identifiers cannot accidentally become public command names. Do not change names to `_lamynus` during this work.
 
-Keep menu labels and order from the original menu resources. Process feature contracts in OM9-CURVE ID order without reordering the original UI. Some catalog entries contain an option sequence (`Sketch O`, `Sketch N`, `Offset Normal`) or no recovered command text. Resolve their original invocation before registering them; do not invent names or treat an option sequence as a new command.
+Keep menu labels and order from the original menu resources. Process feature contracts in LAMYNUS-CURVE ID order without reordering the original UI. Some catalog entries contain an option sequence (`Sketch O`, `Sketch N`, `Offset Normal`) or no recovered command text. Resolve their original invocation before registering them; do not invent names or treat an option sequence as a new command.
 
 ## Session and host lifecycle
 
@@ -40,9 +40,9 @@ Use native FreeCAD Undo/Redo and FCStd persistence. Preserve selection and sourc
 
 ## Implementation sequence
 
-1. Read the existing `OM9-CURVE-001` and `OM9-CURVE-002` specifications and record implementation contracts under `docs/features/`. Do not reread PDFs. Distinguish spec-defined behavior from host implementation choices for unspecified details.
+1. Read the existing `LAMYNUS-CURVE-001` and `LAMYNUS-CURVE-002` specifications and record implementation contracts under `docs/features/`. Do not reread PDFs. Distinguish spec-defined behavior from host implementation choices for unspecified details.
 2. Introduce the shared resolver/session, CMD widget, viewport input and native geometry adapter with these first commands. Validate basic input and every recovered option before giving a command PASS. A working straight segment alone is PARTIAL when other options remain unsupported.
-3. Proceed through OM9-CURVE-003 to OM9-CURVE-058, using each existing spec and implementing the complete applicable contract. Introduce additional adapter operations as required by the selected feature rather than building speculative geometry abstractions.
+3. Proceed through LAMYNUS-CURVE-003 to LAMYNUS-CURVE-058, using each existing spec and implementing the complete applicable contract. Introduce additional adapter operations as required by the selected feature rather than building speculative geometry abstractions.
 4. Run Curve and existing workspace/menu regression after each verified group. Refactor only after functional equivalence is established; preserve public invocation names and rerun the same acceptance fixtures.
 
 ## Acceptance and evidence

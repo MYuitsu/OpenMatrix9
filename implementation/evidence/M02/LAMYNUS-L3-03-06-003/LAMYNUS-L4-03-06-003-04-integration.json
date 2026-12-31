@@ -1,0 +1,11 @@
+{
+  "l4": "LAMYNUS-L4-03-06-003-04",
+  "role": "INTEGRATE",
+  "l3": "LAMYNUS-L3-03-06-003",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "detail": "Visibility/lock are presentation flags, not document or image edits.",
+  "tests": [
+    "lamynus-app pictureframe unit: 6 passed"
+  ]
+}

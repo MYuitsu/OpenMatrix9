@@ -1,4 +1,4 @@
-//! OM9-VIEWPORT-001: default host coordinate frames (XY, YZ, XZ).
+//! LAMYNUS-VIEWPORT-001: default host coordinate frames (XY, YZ, XZ).
 #[derive(Clone, Copy)]
 pub struct View {
     pub title: &'static str,

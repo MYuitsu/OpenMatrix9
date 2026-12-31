@@ -54,7 +54,7 @@ mod topology_owner_tests {
         ).unwrap();
         let entity = Entity::new("box", Geometry::Brep(source), None);
         let id = entity.id;
-        controller.commit_entity_reserved_brep("OM9-SOLID-012", "box", entity, &mut reservation).unwrap();
+        controller.commit_entity_reserved_brep("LAMYNUS-SOLID-012", "box", entity, &mut reservation).unwrap();
         assert_eq!(reservation.bytes(), 0);
         drop(reservation);
         let stamp = controller.document().stamp(id).unwrap();
@@ -277,7 +277,7 @@ mod topology_owner_tests {
     #[test]
     fn topology_remesh_rebinds_sphere_after_placement_and_undo() {
         let mut controller = Controller::new(Document::with_template_tolerance("sphere proof move"), Limits::default()).unwrap();
-        controller.commit_primitive_optional_topology("OM9-SOLID-014", "sphere", "sphere",
+        controller.commit_primitive_optional_topology("LAMYNUS-SOLID-014", "sphere", "sphere",
             lamynus_kernel::creation::Primitive::Sphere { radius_mm: 5. }, lamynus_core::geometry::Transform::identity()).unwrap();
         let id = controller.topology_proof_for(None).unwrap().stamp().object;
         let proof = controller.topology_proof_for(Some(id)).unwrap();
@@ -689,7 +689,7 @@ mod topology_owner_tests {
     fn topology_remesh_recomputes_gumball_pivot_for_new_scene() {
         use lamynus_scene::scene::RenderBuffers;
         let mut controller = Controller::new(Document::with_template_tolerance("sphere pivot"), Limits::default()).unwrap();
-        controller.commit_primitive_optional_topology("OM9-SOLID-014", "sphere", "sphere",
+        controller.commit_primitive_optional_topology("LAMYNUS-SOLID-014", "sphere", "sphere",
             lamynus_kernel::creation::Primitive::Sphere { radius_mm: 5. }, lamynus_core::geometry::Transform::identity()).unwrap();
         let id = controller.topology_proof_for(None).unwrap().stamp().object;
         controller.select_objects(&[id]).unwrap();
@@ -1070,7 +1070,7 @@ mod topology_owner_tests {
         assert!(scene_deflection > controller.coordinator().materialize_brep(brep).unwrap().display().deflection_mm);
         controller.select_objects(&[sphere]).unwrap();
         let before = controller.document().clone();
-        controller.solid_extract("OM9-SOLID-006", 0, true, false).unwrap();
+        controller.solid_extract("LAMYNUS-SOLID-006", 0, true, false).unwrap();
         assert_eq!(controller.document().entities.len(), 3);
         let output = controller.document().entities.values().find(|entity| !before.entities.contains_key(&entity.id)).unwrap();
         let Geometry::Brep(face) = &output.geometry else { panic!("extracted BRep") };
@@ -1096,7 +1096,7 @@ mod topology_owner_tests {
         for _ in 0..3 {
             c.select_objects(&[id]).unwrap();
             let start = std::time::Instant::now();
-            c.solid_extract("OM9-SOLID-006", 0, true, false).unwrap();
+            c.solid_extract("LAMYNUS-SOLID-006", 0, true, false).unwrap();
             eprintln!("sphere deflection={deflection} triangles={triangles} extraction_ms={:.3}", start.elapsed().as_secs_f64() * 1000.);
             c.undo().unwrap();
         }
@@ -1423,7 +1423,7 @@ mod topology_owner_tests {
         let limits = *c.coordinator.limits();
         let reserve = c.coordinator().reserve_external_memory(MemoryClass::Kernel, 16 * 1024 * 1024, None).unwrap();
         let mut job = super::face_verification::FaceVerificationJob::start_inner(&c, &selections, reserve, true,
-            Some("OM9-SOLID-029"), Some(0.2), None).unwrap();
+            Some("LAMYNUS-SOLID-029"), Some(0.2), None).unwrap();
         let old = Arc::downgrade(&c.scene().unwrap().document);
         let peer = c.coordinator.source_only_admission_peer(Default::default()).unwrap();
         drop(c);
@@ -1455,7 +1455,7 @@ mod topology_owner_tests {
             let options = super::face_verification::ExtractOptions { copy, input_layer: false, current_layer: c.document().current_layer };
             let reserve = c.coordinator().reserve_external_memory(MemoryClass::Kernel, 32 * 1024 * 1024, None).unwrap();
             let mut job = super::face_verification::FaceVerificationJob::start_inner(&c, &selections, reserve, true,
-                Some("OM9-SOLID-006"), None, Some(options)).unwrap();
+                Some("LAMYNUS-SOLID-006"), None, Some(options)).unwrap();
             let old = Arc::downgrade(&c.scene().unwrap().document);
             let peer = c.coordinator.source_only_admission_peer(Default::default()).unwrap();
             drop(c);
@@ -1499,7 +1499,7 @@ mod topology_owner_tests {
         let options = super::face_verification::ExtractOptions { copy: true, input_layer: false, current_layer: c.document().current_layer };
         let reserve = c.coordinator().reserve_external_memory(MemoryClass::Kernel, 32 * 1024 * 1024, None).unwrap();
         let mut job = super::face_verification::FaceVerificationJob::start_inner(&c, &selections, reserve, true,
-            Some("OM9-SOLID-006"), None, Some(options)).unwrap();
+            Some("LAMYNUS-SOLID-006"), None, Some(options)).unwrap();
         let receipt = loop {
             if let Some(result) = job.try_result() { break result.unwrap(); }
             assert!(std::time::Instant::now() < deadline);
@@ -1639,7 +1639,7 @@ mod topology_owner_tests {
         let options = super::face_verification::ExtractOptions { copy: true, input_layer: false, current_layer: c.document().current_layer };
         let reservation = c.coordinator().reserve_external_memory(MemoryClass::Kernel, 4096, None).unwrap();
         let job = super::face_verification::FaceVerificationJob::start_inner(&c, &picks, reservation, true,
-            Some("OM9-SOLID-006"), None, Some(options)).unwrap();
+            Some("LAMYNUS-SOLID-006"), None, Some(options)).unwrap();
         c.face_verification_job = Some(job); c.face_verification_input = Some(String::new());
         c
     }
@@ -1727,7 +1727,7 @@ mod topology_owner_tests {
         let picks = c.solid_pending.as_ref().unwrap().extract_face_picks.clone();
         let reservation = c.coordinator().reserve_external_memory(MemoryClass::Kernel, 4096, None).unwrap();
         let job = super::face_verification::FaceVerificationJob::start_inner(&c, &picks, reservation, true,
-            Some("OM9-SOLID-029"), Some(0.5), None).unwrap();
+            Some("LAMYNUS-SOLID-029"), Some(0.5), None).unwrap();
         c.face_verification_job = Some(job); c.face_verification_input = Some(String::new());
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
         let mut observed_growth = false;
@@ -2290,7 +2290,7 @@ mod topology_owner_tests {
                     assert!(std::time::Instant::now() < deadline);
                     std::thread::sleep(std::time::Duration::from_millis(2));
                 }
-            } else { c.solid_extract("OM9-SOLID-006", 0, false, false) };
+            } else { c.solid_extract("LAMYNUS-SOLID-006", 0, false, false) };
             if result.is_err() { assert_eq!(c.document(), &before); }
             else { assert_eq!(c.document().entities.len(), 1); assert!(!c.document().entities.contains_key(&id)); }
             outcomes.push(result.is_ok());
@@ -2576,7 +2576,7 @@ mod topology_owner_tests {
             c.select_subobject(id, lamynus_scene::scene::Subelement::BrepFace(brep.topology().faces[cap])).unwrap();
             let picks = c.subselection().to_vec();
             c.solid_extract_picks(&picks, false, false).unwrap();
-        } else { c.solid_extract("OM9-SOLID-006", cap, false, false).unwrap(); }
+        } else { c.solid_extract("LAMYNUS-SOLID-006", cap, false, false).unwrap(); }
         let output = c.document().entities.values().find(|entity| !before.entities.contains_key(&entity.id)).unwrap();
         let Geometry::Brep(face) = &output.geometry else { panic!() };
         assert!((lamynus_kernel::creation::measure(face, c.coordinator.limits()).unwrap().area_mm2 - 4. * std::f64::consts::PI).abs() < 1e-6);
@@ -2629,7 +2629,7 @@ mod topology_owner_tests {
                 c.select_subobject(id, lamynus_scene::scene::Subelement::BrepFace(key)).unwrap();
                 let picks = c.subselection().to_vec();
                 c.solid_shell_picks(&picks, 0.5).unwrap();
-            } else { c.solid_shell("OM9-SOLID-029", cap, 0.5).unwrap(); }
+            } else { c.solid_shell("LAMYNUS-SOLID-029", cap, 0.5).unwrap(); }
             let Geometry::Brep(body) = &c.document().entities[&id].geometry else { panic!() };
             let volume = lamynus_kernel::creation::measure(body, c.coordinator.limits()).unwrap().volume_mm3;
             assert!((volume - 9.875 * std::f64::consts::PI).abs() < 1e-6, "{volume}");
@@ -2652,7 +2652,7 @@ mod topology_owner_tests {
                 c.select_subobject(id, lamynus_scene::scene::Subelement::BrepFace(key)).unwrap();
                 let picks = c.subselection().to_vec();
                 c.solid_shell_picks(&picks, 0.5)
-            } else { c.solid_shell("OM9-SOLID-029", side, 0.5) };
+            } else { c.solid_shell("LAMYNUS-SOLID-029", side, 0.5) };
             let error = result.unwrap_err();
             assert!(error.to_string().contains("shell construction failed"), "{error}");
             assert_eq!(c.document(), &before);
@@ -2679,7 +2679,7 @@ mod topology_owner_tests {
                 c.select_subobject(id, lamynus_scene::scene::Subelement::BrepFace(key)).unwrap();
                 let picks = c.subselection().to_vec();
                 c.solid_shell_picks(&picks, 0.5).unwrap();
-            } else { c.solid_shell("OM9-SOLID-029", 0, 0.5).unwrap(); }
+            } else { c.solid_shell("LAMYNUS-SOLID-029", 0, 0.5).unwrap(); }
             let Geometry::Brep(body) = &c.document().entities[&id].geometry else { panic!() };
             assert_eq!(c.coordinator().materialize_brep(body).unwrap().display().deflection_mm, 0.1);
             assert!(lamynus_kernel::creation::measure(body, c.coordinator.limits()).unwrap().volume_mm3 > 0.);
@@ -2765,7 +2765,7 @@ mod topology_owner_tests {
                 assert!(std::time::Instant::now()<deadline);std::thread::sleep(std::time::Duration::from_millis(5));
             }
             controller.select_objects(&[id]).unwrap();
-            if menu {controller.dispatch("OM9-CURVE-054",InvocationOrigin::Menu).unwrap();}
+            if menu {controller.dispatch("LAMYNUS-CURVE-054",InvocationOrigin::Menu).unwrap();}
             else {controller.submit("ExtractWireframe").unwrap();}
             let outputs:Vec<_>=controller.document().entities.values().filter(|e|e.label=="ExtractWire").collect();
             assert_eq!(outputs.len(),24);assert_eq!(expected.len(),12);
@@ -2822,7 +2822,7 @@ mod topology_owner_tests {
                 assert!(std::time::Instant::now()<deadline);std::thread::sleep(std::time::Duration::from_millis(5));
             }
             controller.select_objects(&[box_id,sphere_id]).unwrap();
-            if menu {controller.dispatch("OM9-CURVE-054",InvocationOrigin::Menu).unwrap();}
+            if menu {controller.dispatch("LAMYNUS-CURVE-054",InvocationOrigin::Menu).unwrap();}
             else {controller.submit("ExtractWireframe").unwrap();}
             let outputs:Vec<_>=controller.document().entities.values().filter(|entity|entity.label=="ExtractWire").collect();
             assert_eq!(outputs.len(),24+sphere_edges+2);
@@ -3679,7 +3679,7 @@ mod topology_owner_tests {
         struct Cleanup(std::path::PathBuf);
         impl Drop for Cleanup { fn drop(&mut self) { let _ = std::fs::remove_file(&self.0); } }
         let mut controller = Controller::new(Document::with_template_tolerance("remesh export"), Limits::default()).unwrap();
-        controller.commit_primitive_optional_topology("OM9-SOLID-014", "sphere", "sphere",
+        controller.commit_primitive_optional_topology("LAMYNUS-SOLID-014", "sphere", "sphere",
             lamynus_kernel::creation::Primitive::Sphere { radius_mm: 3. }, lamynus_core::geometry::Transform::identity()).unwrap();
         let id = controller.topology_proof_for(None).unwrap().stamp().object;
         controller.select_objects(&[id]).unwrap();
@@ -3753,12 +3753,12 @@ mod topology_owner_tests {
     #[test]
     fn experimental_primitive_path_keeps_optional_proof_without_changing_undo() {
         let mut controller = Controller::new(Document::with_template_tolerance("primitive proofs"), Limits::default()).unwrap();
-        controller.commit_primitive_optional_topology("OM9-SOLID-014", "sphere", "sphere",
+        controller.commit_primitive_optional_topology("LAMYNUS-SOLID-014", "sphere", "sphere",
             lamynus_kernel::creation::Primitive::Sphere { radius_mm: 3. }, lamynus_core::geometry::Transform::translation([1., 2., 3.])).unwrap();
         let sphere = controller.topology_proof_for(None).expect("sphere proof").stamp().object;
         assert!(controller.document().entities.contains_key(&sphere));
         assert_eq!(controller.coordinator.undo_len(), 1);
-        controller.commit_primitive_optional_topology("OM9-SOLID-012", "box", "box",
+        controller.commit_primitive_optional_topology("LAMYNUS-SOLID-012", "box", "box",
             lamynus_kernel::creation::Primitive::Box { x_mm: 4., y_mm: 5., z_mm: 6. }, lamynus_core::geometry::Transform::identity()).unwrap();
         let box_id = *controller.document().entities.keys().find(|id| **id != sphere).expect("box");
         assert!(controller.topology_proof_for(Some(box_id)).is_some());
@@ -5082,7 +5082,7 @@ mod surface_edit;
 mod top11;
 pub use top11::{GripPick, Top11Result};
 pub use properties::{FIELDS, FieldState, PropertyEdit, PropertyField};
-pub const LINE: &str = "OM9-CURVE-002";
+pub const LINE: &str = "LAMYNUS-CURVE-002";
 pub const ZOOM_EXTENTS: &str = "ViewZoomZoomExtents";
 pub const ZOOM_SELECTED: &str = "ViewZoomZoomSelected";
 pub const VIEW_HOME: &str = "ViewHome";
@@ -5104,7 +5104,7 @@ pub(crate) struct ScreenScale {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum ZoomTool { Dynamic, Window }
 pub const VIEW_CENTER: &str = "ViewCenter";
-pub const POINT: &str = "OM9-CURVE-034";
+pub const POINT: &str = "LAMYNUS-CURVE-034";
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InvocationOrigin {
     Menu,
@@ -5122,7 +5122,7 @@ pub enum DispatchOutcome {
     StlExport,
 }
 /// Which step of an interactive command is waiting for the user
-/// (OM9-L3-01-02-004). It is derived from the one session state, so the prompt,
+/// (LAMYNUS-L3-01-02-004). It is derived from the one session state, so the prompt,
 /// the audit and the refusals cannot disagree.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CmdPhase {
@@ -5134,7 +5134,7 @@ pub enum CmdPhase {
     AwaitEnd,
 }
 
-/// The session facts one command run was started against (OM9-L3-01-02-003):
+/// The session facts one command run was started against (LAMYNUS-L3-01-02-003):
 /// which document, which view, what was selected, and the revisions that make
 /// the snapshot checkable.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -5191,7 +5191,7 @@ struct CommandSession {
     start: Option<Point3>,
     both_sides: bool,
     /// `Length=…` fixes the end point's distance from the start; the click then
-    /// only chooses the direction (OM9-L3-01-02-005).
+    /// only chooses the direction (LAMYNUS-L3-01-02-005).
     length_mm: Option<f64>,
     /// Points already collected by the three-corner plane command.
     points: Vec<Point3>,
@@ -5460,7 +5460,7 @@ pub struct Controller {
     /// Drag strength: 1.0 moves the pointer distance, 0.5 half. Snapped and
     /// numeric input remain exact.
     gumball_drag_strength: f64,
-    /// Pending Top 11 point command (OM9-L2-03-08).
+    /// Pending Top 11 point command (LAMYNUS-L2-03-08).
     top11_pending: Option<self::top11::Top11Pending>,
     trim_extend_lines: bool,
     trim_apparent_view: Option<lamynus_scene::camera::Camera>,
@@ -5531,7 +5531,7 @@ pub struct Controller {
     gem_session: Option<self::gem::GemSession>,
     /// Open F6 Gem Properties editor.
     gem_editor: Option<self::gem::GemPropertiesEditor>,
-    /// Open gem-on-curve/surface placement tool (`OM9-L2-04-10`). Its preview owns nothing in
+    /// Open gem-on-curve/surface placement tool (`LAMYNUS-L2-04-10`). Its preview owns nothing in
     /// the document; Apply commits one transaction.
     gem_placement: Option<self::gem_placement::GemPlacementSession>,
     gem_guide_overlay_owner: Option<(lamynus_core::identity::DocumentId, lamynus_core::identity::SessionId)>,
@@ -5540,32 +5540,32 @@ pub struct Controller {
     gem_count_settings: Option<self::gem_placement::GemCountSettings>,
     /// List builder parameters and stones remembered for this controller session.
     gem_list_settings: Option<self::gem_placement::GemListSettings>,
-    /// Open halo/cluster/baguette builder (`OM9-L2-04-11`). Its preview owns nothing in the
+    /// Open halo/cluster/baguette builder (`LAMYNUS-L2-04-11`). Its preview owns nothing in the
     /// document; Apply commits one transaction.
     gem_cluster: Option<self::gem_cluster::GemClusterSession>,
-    /// Open gem edit/report tool (`OM9-L2-04-13`). A mutating tool previews every stone and
+    /// Open gem edit/report tool (`LAMYNUS-L2-04-13`). A mutating tool previews every stone and
     /// commits ONE transaction on Apply; the report tools never touch the document.
     gem_edits: Option<self::gem_edits::GemEditsSession>,
     #[cfg(feature = "occt-brep")]
     finger_cut: Option<self::gem_style_worker::FingerCutState>,
-    /// Open pavé/azure/prong/sphere/springs builder (`OM9-L2-04-12`). Its preview owns
+    /// Open pavé/azure/prong/sphere/springs builder (`LAMYNUS-L2-04-12`). Its preview owns
     /// nothing in the document; Apply commits one transaction.
     gem_pave: Option<self::gem_pave::GemPaveSession>,
-    /// Open Gem Cutter / Gem Cutter Library builder (`OM9-L2-04-16`). Its preview owns nothing
+    /// Open Gem Cutter / Gem Cutter Library builder (`LAMYNUS-L2-04-16`). Its preview owns nothing
     /// in the document; Enter commits one transaction (the Interactive Boolean cut plus the
     /// cutter bodies under the Preserve/Remove answer).
     gem_cutters: Option<self::gem_cutters::GemCutterSession>,
-    /// Open Channel / Micro Prong / Bright Cut builder (`OM9-L2-04-17`). One staged session
+    /// Open Channel / Micro Prong / Bright Cut builder (`LAMYNUS-L2-04-17`). One staged session
     /// for the four row commands; Enter commits the Boolean cuts and the cutter bodies.
     row_cutters: Option<self::channel_cutters::RowCutterSession>,
-    /// Open Finger Rail / Plane & Cube / Quad Flip / Boolean Builder (`OM9-L2-04-18`).
+    /// Open Finger Rail / Plane & Cube / Quad Flip / Boolean Builder (`LAMYNUS-L2-04-18`).
     ring_cutters: Option<self::ring_cutters::RingCutterSession>,
     /// Inactive builder tabs, each keeping its own parameters while another tab is active.
     builder_saved: std::collections::BTreeMap<
         lamynus_core::builder::BuilderKind,
         lamynus_core::builder::BuilderSession,
     >,
-    /// Builder styles: the built-in library plus the user's own (`OM9-L2-03-12`).
+    /// Builder styles: the built-in library plus the user's own (`LAMYNUS-L2-03-12`).
     style_library: lamynus_core::builder_style::StyleLibrary,
     /// Where user styles persist. `LAMYNUS_STYLE_LIBRARY` names the file; without it the user
     /// list lives for the session only.
@@ -5578,7 +5578,7 @@ pub struct Controller {
     style_error: Option<String>,
     /// The style the open session last applied, for the browser's selected state.
     applied_style: Option<String>,
-    /// Pavé styles (`OM9-L3-04-12-001`): built-ins plus the user's own snapshots.
+    /// Pavé styles (`LAMYNUS-L3-04-12-001`): built-ins plus the user's own snapshots.
     pave_style_library: lamynus_core::gem_pave::PaveStyleLibrary,
     /// Where user pavé styles persist (`LAMYNUS_PAVE_STYLE_LIBRARY`); without it they live for
     /// this session only.
@@ -5586,9 +5586,9 @@ pub struct Controller {
     /// Last pavé style problem, shown once in the builder window.
     pave_style_error: Option<String>,
     history_cache: lamynus_core::associative::RecomputeCache,
-    /// Matrix History recording policy for recipes created from now on (`OM9-L3-03-13-001`).
+    /// Matrix History recording policy for recipes created from now on (`LAMYNUS-L3-03-13-001`).
     history_record: bool,
-    /// Associative recompute policy (`OM9-L3-03-13-002`).
+    /// Associative recompute policy (`LAMYNUS-L3-03-13-002`).
     history_update: bool,
     /// True while a rebuild owns the document; close/open refuses to race it (`-006`).
     history_rebuilding: bool,
@@ -5647,7 +5647,7 @@ pub struct Controller {
     variable_chamfer_pending: Option<VarChamferPending>,
     history_options_pending: Option<HistoryOptionsPending>,
     slash_pending: Option<SlashPending>,
-    /// Active read-out of the Measure menu (OM9-L2-03-20). It is read-only: the
+    /// Active read-out of the Measure menu (LAMYNUS-L2-03-20). It is read-only: the
     /// document and the Undo journal never change.
     measure_pending: Option<self::measure::MeasurePending>,
     annotation_pending: Option<self::annotation::Pending>,
@@ -5665,7 +5665,7 @@ pub struct Controller {
     pub(crate) view_manager: Option<named_views::Manager>,
     /// The last published read-out, tagged with the selection it measured.
     last_measurement: Option<self::measure::MeasurementLabel>,
-    /// Metal material registry and the last valid Metal Weights report (`OM9-L2-04-19`).
+    /// Metal material registry and the last valid Metal Weights report (`LAMYNUS-L2-04-19`).
     metal_registry: lamynus_core::metal_weight::MetalMaterialRegistry,
     last_metal_report: Option<self::metal::MetalWeightReport>,
     last_metal_catalog_report: Option<self::metal::MetalCatalogReport>,
@@ -5719,10 +5719,10 @@ pub struct Controller {
     metal_panel_reference: bool,
     metal_panel_user: bool,
     metal_material_bindings: std::collections::BTreeMap<(lamynus_core::identity::DocumentId, lamynus_core::identity::MaterialId), String>,
-    /// Staged head/bezel command (`OM9-L2-04-14`).
+    /// Staged head/bezel command (`LAMYNUS-L2-04-14`).
     head_pending: Option<self::head_commands::HeadPending>,
     head_sequence: u64,
-    /// Staged setting-parts command (`OM9-L2-04-15`) and the features it already committed.
+    /// Staged setting-parts command (`LAMYNUS-L2-04-15`) and the features it already committed.
     settings_pending: Option<self::settings_commands::SettingsPending>,
     settings_volumes: Vec<(String, f64)>,
     /// Settings features committed as cutters; they remove metal and stay out of the mass.
@@ -5789,9 +5789,9 @@ pub struct Controller {
     layer_dialog: Option<crate::layer_dialog::LayerDialog>,
     layer_dialog_serial: u64,
     file: crate::file_lifecycle::FileState,
-    /// The ordered run events of this session (OM9-L3-01-02-010).
+    /// The ordered run events of this session (LAMYNUS-L3-01-02-010).
     pub events: crate::command_events::EventLog,
-    /// Document change observers (OM9-L3-01-03-011). They receive an owned batch
+    /// Document change observers (LAMYNUS-L3-01-03-011). They receive an owned batch
     /// after the document is final and cannot reach the controller.
     observers: Vec<Box<dyn contract::DocumentObserver>>,
     observer_diagnostics: Vec<contract::ObserverDiagnostic>,
@@ -6635,7 +6635,7 @@ impl Controller {
     }
     #[cfg(all(test, feature = "occt-brep"))]
     pub(crate) fn insert_attested_sphere_for_test(&mut self) -> Result<()> {
-        self.commit_primitive_optional_topology("OM9-SOLID-014", "sphere", "sphere",
+        self.commit_primitive_optional_topology("LAMYNUS-SOLID-014", "sphere", "sphere",
             lamynus_kernel::creation::Primitive::Sphere { radius_mm: 3. }, lamynus_core::geometry::Transform::identity())
     }
     fn clear_scene(&mut self) {
@@ -6747,7 +6747,7 @@ impl Controller {
         Ok(())
     }
     /// The command an empty Enter would run again: the last completed command
-    /// that may be repeated (OM9-L3-01-02-009). Only the interactive geometry
+    /// that may be repeated (LAMYNUS-L3-01-02-009). Only the interactive geometry
     /// commands are repeatable; a file or destructive command is never repeated
     /// silently, and never enters the repeat slot.
     pub fn repeatable_last(&self) -> Option<&str> {
@@ -6758,7 +6758,7 @@ impl Controller {
     }
     /// Whether a command may be started again by an empty Enter. A command is
     /// named the way the registry names it: its stable feature id, its command
-    /// id or any alias (OM9-L3-01-02-001), so `Line`, `line`, `Ln` and the
+    /// id or any alias (LAMYNUS-L3-01-02-001), so `Line`, `line`, `Ln` and the
     /// feature id all answer the same way.
     pub fn is_repeatable(feature: &str) -> bool {
         let wanted = feature.trim();
@@ -6916,7 +6916,7 @@ impl Controller {
         }
         // A command whose document, view, revision or epoch is gone is NOT
         // running: closing or replacing the active document cancels it instead of
-        // leaving a prompt that can only fail later (OM9-L3-01-02-003).
+        // leaving a prompt that can only fail later (LAMYNUS-L3-01-02-003).
         match &self.session {
             None => false,
             Some(s) => self.validate_context(&s.context).is_ok(),
@@ -6979,39 +6979,39 @@ impl Controller {
     pub fn availability(feature: &str) -> Result<()> {
         if crate::offline::command(feature).is_some() { return Ok(()); }
         let feature = registry::setting_command_key(feature);
-        if matches!(feature, "OM9-VIEW-005" | "OM9-UTIL-001")
+        if matches!(feature, "LAMYNUS-VIEW-005" | "LAMYNUS-UTIL-001")
             || feature.eq_ignore_ascii_case("ViewCaptureToFile") || feature.eq_ignore_ascii_case("Dir")
         {
             return Ok(());
         }
-        if matches!(feature, "OM9-TOOLS-001" | "OM9-TOP11-011" | "OM9-TOOLS-017" | "gvJoinHistory" | "JoinHistory" | "OM9-TSPLINE-048" | "tsPlane" | "OM9-TSPLINE-055" | "tsDuplicateFaces" | "OM9-TSPLINE-067" | "tsExtractEdges" | "OM9-TSPLINE-069" | "tsSplitCurves" | "tsFromLines" | "OM9-TSPLINE-072" | "tsExtrudeLines" | "OM9-TSPLINE-073") { return Ok(()); }
+        if matches!(feature, "LAMYNUS-TOOLS-001" | "LAMYNUS-TOP11-011" | "LAMYNUS-TOOLS-017" | "gvJoinHistory" | "JoinHistory" | "LAMYNUS-TSPLINE-048" | "tsPlane" | "LAMYNUS-TSPLINE-055" | "tsDuplicateFaces" | "LAMYNUS-TSPLINE-067" | "tsExtractEdges" | "LAMYNUS-TSPLINE-069" | "tsSplitCurves" | "tsFromLines" | "LAMYNUS-TSPLINE-072" | "tsExtrudeLines" | "LAMYNUS-TSPLINE-073") { return Ok(()); }
         if self::gem::handles(feature) || feature == self::gem_placement::EDIT_CURVE_ROW {
             return Ok(());
         }
-        // The placement family (`OM9-L2-04-10`) is a normal command; its selection is
+        // The placement family (`LAMYNUS-L2-04-10`) is a normal command; its selection is
         // validated when the tool opens, so availability never depends on the current pick.
         if self::gem_placement::handles(feature)
             || self::gem_placement::command_name(feature).is_some()
         {
             return Ok(());
         }
-        // The halo/cluster/baguette family (`OM9-L2-04-11`) validates its selection when it
+        // The halo/cluster/baguette family (`LAMYNUS-L2-04-11`) validates its selection when it
         // opens, exactly like the placement family.
         if self::gem_cluster::handles(feature) || self::gem_cluster::command_name(feature).is_some()
         {
             return Ok(());
         }
-        // The gem edit/report family (`OM9-L2-04-13`) validates its selection when it opens.
+        // The gem edit/report family (`LAMYNUS-L2-04-13`) validates its selection when it opens.
         if self::gem_edits::handles(feature) || self::gem_edits::command_name(feature).is_some() {
             return Ok(());
         }
-        // The pavé/azure/prong family (`OM9-L2-04-12`) validates its selection when it opens.
+        // The pavé/azure/prong family (`LAMYNUS-L2-04-12`) validates its selection when it opens.
         if self::gem_pave::PaveTool::handles(feature)
             || self::gem_pave::PaveTool::command_name(feature).is_some()
         {
             return Ok(());
         }
-        // The cutter family (`OM9-L2-04-16`) validates its gem selection when it opens.
+        // The cutter family (`LAMYNUS-L2-04-16`) validates its gem selection when it opens.
         if self::gem_cutters::CutterTool::handles(feature)
             || self::gem_cutters::CutterTool::command_name(feature).is_some()
         {
@@ -7050,7 +7050,7 @@ impl Controller {
         if let Some((target, _)) = solid::mode_command(feature) {
             return Self::availability(target);
         }
-        if matches!(feature, "SolidBooleanSplit" | "SolidCreateSolid" | "SolidExtractSurfaceCopy" | "SolidPipeChain" | "SolidGVDMultiPipe" | "OM9-SOLID-021") {
+        if matches!(feature, "SolidBooleanSplit" | "SolidCreateSolid" | "SolidExtractSurfaceCopy" | "SolidPipeChain" | "SolidGVDMultiPipe" | "LAMYNUS-SOLID-021") {
             return if cfg!(feature = "occt-brep") { Ok(()) } else { Err(Error::Unsupported("Solid command requires OCCT")) };
         }
         if solid::handles(feature) {
@@ -7162,7 +7162,7 @@ impl Controller {
         }
     }
     /// The descriptor of the geometry commands this session runs: the option names
-    /// the parser checks against (OM9-L3-01-02-005). The registry (OM9-L3-01-02-001)
+    /// the parser checks against (LAMYNUS-L3-01-02-005). The registry (LAMYNUS-L3-01-02-001)
     /// will own the catalogue; the session reads the same shape meanwhile.
     pub fn point_descriptor() -> lamynus_core::capability::Operation {
         lamynus_core::capability::Operation {
@@ -7245,7 +7245,7 @@ impl Controller {
         self.command_run = self.command_run.wrapping_add(1);
         // A new command invalidates the previous read-out: the label shown in the
         // Command Line always belongs to the run the user just started
-        // (OM9-L3-03-20-005).
+        // (LAMYNUS-L3-03-20-005).
         self.last_measurement = None;
         if let Some(id) = crate::offline::command(feature) {
             return self.studio_action(id, "").map(|_| DispatchOutcome::Command);
@@ -7279,7 +7279,7 @@ impl Controller {
         }
         // The Top 11 toolbar owns the same action ids: a published feature id
         // dispatches the action the icon click runs, not a second implementation.
-        if let Some(action) = if feature == "OM9-TOOLS-001" { Some(lamynus_core::top11::Top11Action::RingRail) }
+        if let Some(action) = if feature == "LAMYNUS-TOOLS-001" { Some(lamynus_core::top11::Top11Action::RingRail) }
             else { lamynus_core::top11::Top11Action::from_feature(feature)
                 .or_else(|| lamynus_core::top11::Top11Action::from_catalog(feature)) } {
             if self.is_running() {
@@ -7764,7 +7764,7 @@ impl Controller {
         if self.dupedge_pending.take().is_some() { self.clear_subselection(); }
         self.cancel_addon_builder();
         self.cancel_addon_session();
-        if self.solid_face_needs_pick() || self.solid_pending.as_ref().is_some_and(|p| p.feature == "OM9-SOLID-029" || p.pipe_chain) || self.solid_fillet_needs_edge() || self.solid_fillet_preview().is_some() {
+        if self.solid_face_needs_pick() || self.solid_pending.as_ref().is_some_and(|p| p.feature == "LAMYNUS-SOLID-029" || p.pipe_chain) || self.solid_fillet_needs_edge() || self.solid_fillet_preview().is_some() {
             self.clear_subselection();
         }
         self.builder_cancel();
@@ -8283,7 +8283,7 @@ impl Controller {
         if let Some(result) = self.builder_text(text) {
             return result.map(|_| DispatchOutcome::Command);
         }
-        // An open head/bezel builder owns the command line too (`OM9-L2-04-14`).
+        // An open head/bezel builder owns the command line too (`LAMYNUS-L2-04-14`).
         if let Some(result) = self.submit_head_text(text) {
             return result.map(|_| DispatchOutcome::Command);
         }
@@ -8291,31 +8291,31 @@ impl Controller {
         if let Some(result) = self.gem_text(text) {
             return result.map(|_| DispatchOutcome::Command);
         }
-        // An open placement tool owns the command line the same way (`OM9-L2-04-10`).
+        // An open placement tool owns the command line the same way (`LAMYNUS-L2-04-10`).
         if let Some(result) = self.gem_placement_text(text) {
             return result.map(|_| DispatchOutcome::Command);
         }
-        // An open halo/cluster/baguette builder owns the command line too (`OM9-L2-04-11`).
+        // An open halo/cluster/baguette builder owns the command line too (`LAMYNUS-L2-04-11`).
         if let Some(result) = self.gem_cluster_text(text) {
             return result.map(|_| DispatchOutcome::Command);
         }
-        // An open gem edit/report tool owns the command line too (`OM9-L2-04-13`).
+        // An open gem edit/report tool owns the command line too (`LAMYNUS-L2-04-13`).
         if let Some(result) = self.gem_edits_text(text) {
             return result.map(|_| DispatchOutcome::Command);
         }
-        // An open pavé/azure/prong builder owns the command line too (`OM9-L2-04-12`).
+        // An open pavé/azure/prong builder owns the command line too (`LAMYNUS-L2-04-12`).
         if let Some(result) = self.gem_pave_text(text) {
             return result.map(|_| DispatchOutcome::Command);
         }
-        // An open Gem Cutter / Library builder owns the command line too (`OM9-L2-04-16`).
+        // An open Gem Cutter / Library builder owns the command line too (`LAMYNUS-L2-04-16`).
         if let Some(result) = self.gem_cutter_text(text) {
             return result.map(|_| DispatchOutcome::Command);
         }
-        // The Channel / Micro Prong / Bright Cut builders own it too (`OM9-L2-04-17`).
+        // The Channel / Micro Prong / Bright Cut builders own it too (`LAMYNUS-L2-04-17`).
         if let Some(result) = self.row_cutter_text(text) {
             return result.map(|_| DispatchOutcome::Command);
         }
-        // Cut to Finger Rail / Plane & Cube / Quad Flip / Boolean Builder (`OM9-L2-04-18`).
+        // Cut to Finger Rail / Plane & Cube / Quad Flip / Boolean Builder (`LAMYNUS-L2-04-18`).
         if let Some(result) = self.ring_cutter_text(text) {
             return result.map(|_| DispatchOutcome::Command);
         }
@@ -8377,7 +8377,7 @@ impl Controller {
         }
         if matches!(
             text.trim().to_ascii_lowercase().as_str(),
-            "gvjoinhistory" | "joinhistory" | "join history" | "om9-tools-017"
+            "gvjoinhistory" | "joinhistory" | "join history" | "lamynus-tools-017"
         ) {
             return self.begin_join_history().map(|_| DispatchOutcome::Command);
         }
@@ -8387,14 +8387,14 @@ impl Controller {
                 .map(|_| DispatchOutcome::Command);
         }
         // Typed placement commands (`gvGemOnCrv`, `gvGemFlow`, ...) reach the same handler as
-        // the palette icons (`OM9-L2-04-10`).
+        // the palette icons (`LAMYNUS-L2-04-10`).
         if let Some(feature) = self::gem_placement::command_name(text) {
             return self
                 .dispatch_gem_placement(feature)
                 .map(|_| DispatchOutcome::Command);
         }
         // Typed halo/cluster/baguette commands (`gvHaloBuilder`, `gvGemsBetween2Crvs`, ...)
-        // reach the same handler as the palette icons (`OM9-L2-04-11`).
+        // reach the same handler as the palette icons (`LAMYNUS-L2-04-11`).
         if let Some(feature) = self::gem_cluster::command_name(text) {
             return self
                 .dispatch_gem_cluster(feature)
@@ -8410,7 +8410,7 @@ impl Controller {
             return self.dispatch_gem(feature).map(|_| DispatchOutcome::Command);
         }
         // Typed cutter commands (`gvAzureCutter`, `gvGemCutterLibrary`) reach the same handler
-        // as the palette icons (`OM9-L2-04-16`).
+        // as the palette icons (`LAMYNUS-L2-04-16`).
         if let Some(feature) = self::gem_cutters::CutterTool::command_name(text) {
             return self
                 .dispatch_gem_cutter(feature)
@@ -10467,7 +10467,7 @@ mod surface_command_tests {
     fn rebuild_and_unroll_commit_one_surface_and_one_undo_entry() {
         let (mut controller, source) = surface_controller();
         controller
-            .dispatch("OM9-SURFACE-006", InvocationOrigin::Menu)
+            .dispatch("LAMYNUS-SURFACE-006", InvocationOrigin::Menu)
             .expect("rebuild");
         assert_eq!(controller.document().entities.len(), 2);
         assert_eq!(controller.coordinator().undo_len(), 1);
@@ -10475,7 +10475,7 @@ mod surface_command_tests {
         assert_eq!(controller.document().entities.len(), 1);
 
         controller
-            .dispatch("OM9-SURFACE-134", InvocationOrigin::Menu)
+            .dispatch("LAMYNUS-SURFACE-134", InvocationOrigin::Menu)
             .expect("unroll");
         assert_eq!(controller.document().entities.len(), 2);
         let added = controller

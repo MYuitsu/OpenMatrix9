@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Object health utilities for `OM9-L2-03-19`: validity, naked edges and
+//! Object health utilities for `LAMYNUS-L2-03-19`: validity, naked edges and
 //! duplicate detection. Exact B-Rep topology comes from OCCT when available.
 use std::collections::BTreeMap;
 

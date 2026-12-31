@@ -1,10 +1,10 @@
-//! Revolve (`Revolve`, OM9-SURFACE-018): full revolution around the CPlane normal.
+//! Revolve (`Revolve`, LAMYNUS-SURFACE-018): full revolution around the CPlane normal.
 
 use lamynus_core::geometry::{Curve, Geometry};
 
 use super::{Controller, Error};
 
-pub const REVOLVE: &str = "OM9-SURFACE-018";
+pub const REVOLVE: &str = "LAMYNUS-SURFACE-018";
 
 impl Controller {
     pub fn dispatch_revolve(&mut self) -> Result<(), Error> {

@@ -68,7 +68,7 @@ The indexed topology routine now exposes an admission callback at edge-stage all
 
 This accounts only for a known lower bound of the hash-table slots: control bytes, hidden bucket allocation, allocation rounding and temporary allocator peaks are not known through the standard API. The later vertex-fan/adjacency stage and encoded-output analysis remain outside this check. Admission happens within the current per-export limit, not a complete independently enforced process-wide allocation quota. The earlier array-only topology evidence remains historical.
 
-On E: with `-j 2`, the full `om9-exchange` test suite, 36 STL session tests and 60 serial STL integration tests passed. Two additional exchange fixtures confirm that a face table can fit while the next edge-table allocation is refused, and that an admitted tetrahedron reports closed indexed topology. The array-only test was red before connecting the new admission callback and passed after; no performance or allocator-failure measurement was made.
+On E: with `-j 2`, the full `lamynus-exchange` test suite, 36 STL session tests and 60 serial STL integration tests passed. Two additional exchange fixtures confirm that a face table can fit while the next edge-table allocation is refused, and that an admitted tetrahedron reports closed indexed topology. The array-only test was red before connecting the new admission callback and passed after; no performance or allocator-failure measurement was made.
 
 ## Indexed vertex-fan list admission
 
@@ -76,7 +76,7 @@ After dropping the edge-stage tables, the same callback now checks known storage
 
 A fixture of 100 coincident indexed triangles fits the edge-stage lower bound but grows fan lists beyond the supplied allowance. It completed before this change and is now refused; with admission allowed, it still reports 99 duplicates, three non-manifold edges and one edge-connected component. A closed tetrahedron fixture also passes. This remains a lower-bound check: hidden hash buckets, control bytes, allocator rounding, per-fan adjacency, traversal scratch and encoded-output analysis are not covered, and it is not a process-memory guarantee.
 
-On E: with `-j 2`, all three focused exchange fixtures, the full `om9-exchange` suite, 36 STL session tests and 60 serial STL integration tests passed. This is not evidence of desktop performance or a complete reservation for all export allocations.
+On E: with `-j 2`, all three focused exchange fixtures, the full `lamynus-exchange` suite, 36 STL session tests and 60 serial STL integration tests passed. This is not evidence of desktop performance or a complete reservation for all export allocations.
 
 ## Indexed fan adjacency and traversal admission
 
@@ -84,7 +84,7 @@ While the fan lists remain live, indexed topology checks known adjacency table a
 
 A 100-duplicate-face fixture fit the fan-list checks at a 4,000-byte allowance but completed without accounting for the larger adjacency vectors. It failed the new expectation before this change and is now refused. The admitted tetrahedron and non-manifold result fixtures retain their topology results. This does not establish accuracy of all native or encoded-output topology paths.
 
-On E: with `-j 2`, four focused exchange fixtures, the `om9-exchange` suite, 36 STL session tests and 60 serial STL integration tests passed. Some exchange fixtures requiring separately pinned native sources remain ignored. The public source audit passed. No desktop presentation or process peak was measured.
+On E: with `-j 2`, four focused exchange fixtures, the `lamynus-exchange` suite, 36 STL session tests and 60 serial STL integration tests passed. Some exchange fixtures requiring separately pinned native sources remain ignored. The public source audit passed. No desktop presentation or process peak was measured.
 
 ## Quantized-position table admission during STL writing
 
@@ -92,7 +92,7 @@ The streaming STL writer maintains a hash table of encoded `f32` positions to re
 
 An exchange fixture refuses the first table allocation and checks an admitted triangle still produces the expected binary length. An application fixture forces that refusal after the temporary file is created and verifies the original destination remains unchanged and the temporary file is removed. This is a lower bound: hash control bytes and hidden buckets, allocator peaks, buffered writer memory, other export owners, native memory and later encoded-output verification are not all accounted. The per-export limit is not a complete process-wide RAM ceiling, and this does not authorize background export UI integration.
 
-On E: with `-j 2`, all five targeted exchange admission fixtures, the `om9-exchange` suite, 37 STL session tests and 60 serial STL integration tests passed. Some unrelated exchange fixtures that require pinned native inputs were ignored. Public-source audit passed and artifact pruning removed no runs. No actual process-memory peak or desktop performance was measured.
+On E: with `-j 2`, all five targeted exchange admission fixtures, the `lamynus-exchange` suite, 37 STL session tests and 60 serial STL integration tests passed. Some unrelated exchange fixtures that require pinned native inputs were ignored. Public-source audit passed and artifact pruning removed no runs. No actual process-memory peak or desktop performance was measured.
 
 ## STL streaming and staged verification buffers
 

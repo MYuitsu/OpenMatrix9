@@ -14,10 +14,10 @@ SDK readable property: Int32 Count
 SDK readable property: Int32 CurrentLayerIndex
 SDK readable property: System.String CommandHistoryWindowText
 SDK native dynamic-command registration available; actual command runtime still pending.
-Installed Rhino5 IronPython syntax PASS: H:\FreeCAD-src\build\om9-layer-edits\tests\rhino5_verify_matrix_om9_handoff.py
-Installed Rhino5 IronPython syntax PASS: H:\FreeCAD-src\build\om9-layer-edits\tests\matrix_om9_handoff_support.py
-Installed Rhino5 IronPython syntax PASS: H:\FreeCAD-src\build\om9-layer-edits\tests\rhino5_verify_layer_command_api.py
-Installed Rhino5 IronPython syntax PASS: H:\FreeCAD-src\build\om9-layer-edits\tests\rhino5_inspect_matrix_handoff.py
+Installed Rhino5 IronPython syntax PASS: H:\FreeCAD-src\build\lamynus-layer-edits\tests\rhino5_verify_matrix_lamynus_handoff.py
+Installed Rhino5 IronPython syntax PASS: H:\FreeCAD-src\build\lamynus-layer-edits\tests\matrix_lamynus_handoff_support.py
+Installed Rhino5 IronPython syntax PASS: H:\FreeCAD-src\build\lamynus-layer-edits\tests\rhino5_verify_layer_command_api.py
+Installed Rhino5 IronPython syntax PASS: H:\FreeCAD-src\build\lamynus-layer-edits\tests\rhino5_inspect_matrix_handoff.py
 SDK/compile checks only; actual Matrix runtime and full handoff remain separate.
 Two-application launcher PowerShell syntax PASS; native Matrix handoff pending.
 

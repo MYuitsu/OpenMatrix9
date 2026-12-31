@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Dedicated floating/dockable Metal Weights panel (`OM9-L2-04-19`).
+//! Dedicated floating/dockable Metal Weights panel (`LAMYNUS-L2-04-19`).
 use super::{MatrixApp, theme};
 use crate::session::{
     measure::Measurement,

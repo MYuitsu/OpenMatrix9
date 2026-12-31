@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Matrix History UI state and associative-update policy (`OM9-L2-03-13`).
+//! Matrix History UI state and associative-update policy (`LAMYNUS-L2-03-13`).
 //!
 //! The graph itself lives in `lamynus_core::history`; this module owns the user-facing
 //! switches (record / update), the broken-link report, clearing one object's history and

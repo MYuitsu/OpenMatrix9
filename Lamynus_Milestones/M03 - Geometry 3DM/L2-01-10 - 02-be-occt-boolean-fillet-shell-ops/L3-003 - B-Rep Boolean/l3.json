@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-01-10-003",
+  "id": "LAMYNUS-L3-01-10-003",
   "milestone": "M03",
-  "parent_l2_id": "OM9-L2-01-10",
+  "parent_l2_id": "LAMYNUS-L2-01-10",
   "title": "B-Rep Boolean Intersection",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -64,12 +64,12 @@
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/02-be-occt-boolean-fillet-shell-ops/003-be-brep-boolean-intersection/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-01-10-003",
+    "l3_id": "LAMYNUS-L3-01-10-003",
     "capability_id": "cap.01-10.brep-boolean-intersection",
-    "stable_owner_key": "OM9-L2-01-10/brep-boolean-intersection",
+    "stable_owner_key": "LAMYNUS-L2-01-10/brep-boolean-intersection",
     "title": "B-Rep Boolean Intersection",
     "slug": "brep-boolean-intersection",
-    "module_id": "OM9-L2-01-10",
+    "module_id": "LAMYNUS-L2-01-10",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/02-be-occt-boolean-fillet-shell-ops/",
     "l3_path": "specs/03-ms03-curve-surface-solid-3dm/02-be-occt-boolean-fillet-shell-ops/003-be-brep-boolean-intersection/",
     "tag": "be",
@@ -84,7 +84,7 @@
     "parent_scope": "Union/Difference/Intersection, trim/split support, fillet/chamfer, shell/offset cần cho nhẫn và cutter.",
     "parent_exclusions": "Không triển khai machining toolpath/industrial hole feature timeline.",
     "depends_on_module_ids": [
-      "OM9-L2-01-05"
+      "LAMYNUS-L2-01-05"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -150,66 +150,66 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-01-10-003-01",
+      "id": "LAMYNUS-L4-01-10-003-01",
       "title": "Source Map — B-Rep Boolean Intersection",
       "file": "M03 - Geometry 3DM/L2-01-10 - 02-be-occt-boolean-fillet-shell-ops/L3-003 - B-Rep Boolean/L4-01 - Source Map/l4.json",
       "role": "SOURCE_MAP",
       "depends_on_task_ids": []
     },
     {
-      "id": "OM9-L4-01-10-003-02",
+      "id": "LAMYNUS-L4-01-10-003-02",
       "title": "Contract Fixture — B-Rep Boolean Intersection",
       "file": "M03 - Geometry 3DM/L2-01-10 - 02-be-occt-boolean-fillet-shell-ops/L3-003 - B-Rep Boolean/L4-02 - API Contract and Fixture/l4.json",
       "role": "CONTRACT_FIXTURE",
       "depends_on_task_ids": [
-        "OM9-L4-01-10-003-01"
+        "LAMYNUS-L4-01-10-003-01"
       ]
     },
     {
-      "id": "OM9-L4-01-10-003-03",
+      "id": "LAMYNUS-L4-01-10-003-03",
       "title": "Implement — B-Rep Boolean Intersection",
       "file": "M03 - Geometry 3DM/L2-01-10 - 02-be-occt-boolean-fillet-shell-ops/L3-003 - B-Rep Boolean/L4-03 - Geometry Implementation/l4.json",
       "role": "IMPLEMENT",
       "depends_on_task_ids": [
-        "OM9-L4-01-10-003-02"
+        "LAMYNUS-L4-01-10-003-02"
       ]
     },
     {
-      "id": "OM9-L4-01-10-003-04",
+      "id": "LAMYNUS-L4-01-10-003-04",
       "title": "Regression — B-Rep Boolean Intersection",
       "file": "M03 - Geometry 3DM/L2-01-10 - 02-be-occt-boolean-fillet-shell-ops/L3-003 - B-Rep Boolean/L4-04 - Geometry Regression/l4.json",
       "role": "REGRESSION",
       "depends_on_task_ids": [
-        "OM9-L4-01-10-003-03"
+        "LAMYNUS-L4-01-10-003-03"
       ]
     },
     {
-      "id": "OM9-L4-01-10-003-05",
+      "id": "LAMYNUS-L4-01-10-003-05",
       "title": "Integration Stress — B-Rep Boolean Intersection",
       "file": "M03 - Geometry 3DM/L2-01-10 - 02-be-occt-boolean-fillet-shell-ops/L3-003 - B-Rep Boolean/L4-05 - Integration and Stress/l4.json",
       "role": "INTEGRATION_STRESS",
       "depends_on_task_ids": [
-        "OM9-L4-01-10-003-04"
+        "LAMYNUS-L4-01-10-003-04"
       ]
     },
     {
-      "id": "OM9-L4-01-10-003-06",
+      "id": "LAMYNUS-L4-01-10-003-06",
       "title": "Acceptance — B-Rep Boolean Intersection",
       "file": "M03 - Geometry 3DM/L2-01-10 - 02-be-occt-boolean-fillet-shell-ops/L3-003 - B-Rep Boolean/L4-06 - Acceptance and Evidence/l4.json",
       "role": "ACCEPTANCE",
       "depends_on_task_ids": [
-        "OM9-L4-01-10-003-05"
+        "LAMYNUS-L4-01-10-003-05"
       ]
     }
   ],
   "l4_status": "L4_ACCEPTED_ON_AUTOMATED_EVIDENCE",
   "task_ids": [
-    "OM9-L4-01-10-003-01",
-    "OM9-L4-01-10-003-02",
-    "OM9-L4-01-10-003-03",
-    "OM9-L4-01-10-003-04",
-    "OM9-L4-01-10-003-05",
-    "OM9-L4-01-10-003-06"
+    "LAMYNUS-L4-01-10-003-01",
+    "LAMYNUS-L4-01-10-003-02",
+    "LAMYNUS-L4-01-10-003-03",
+    "LAMYNUS-L4-01-10-003-04",
+    "LAMYNUS-L4-01-10-003-05",
+    "LAMYNUS-L4-01-10-003-06"
   ],
   "m03_luna_execution_contract": {
     "target_implementation_milestone": "M03",
@@ -246,7 +246,7 @@
       "Map TopoDS history Generated/Modified/Deleted qua document persistent refs. Lỗi phải abort transaction và không bỏ lại shape pointer."
     ],
     "fixture_design": {
-      "case_id": "OM9-L3-01-10-003-GOLDEN",
+      "case_id": "LAMYNUS-L3-01-10-003-GOLDEN",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "input": {
         "command": "B-Rep Boolean Intersection",
@@ -316,10 +316,10 @@
       "manual_preview": false
     },
     "golden_test_design": {
-      "fixture_id": "OM9-L3-01-10-003-POSITIVE",
+      "fixture_id": "LAMYNUS-L3-01-10-003-POSITIVE",
       "input": "same A, B overlapping 5 mm in x",
       "positive_assertions": "V(intersection)=500 mm³; disjoint solids return valid empty result policy",
-      "negative_fixture_id": "OM9-L3-01-10-003-NEGATIVE",
+      "negative_fixture_id": "LAMYNUS-L3-01-10-003-NEGATIVE",
       "negative_assertions": "coplanar borderline contact with uncertain tolerance must not silently produce wrong body",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "rust_test_name_to_create": "m03_01_10_003"
@@ -368,8 +368,8 @@
       "proposed_command_unrunnable_until_test_registered": "cargo test -p qymcad-kernel m03_01_10_003 -- --exact",
       "test_registration_state": "PLANNED_TEST_NOT_PRESENT",
       "register_test_in_existing_crate_first": true,
-      "expected_positive_fixture_ref": "OM9-L3-01-10-003-POSITIVE",
-      "expected_negative_fixture_ref": "OM9-L3-01-10-003-NEGATIVE",
+      "expected_positive_fixture_ref": "LAMYNUS-L3-01-10-003-POSITIVE",
+      "expected_negative_fixture_ref": "LAMYNUS-L3-01-10-003-NEGATIVE",
       "source_golden_input_from_parent": "same A, B overlapping 5 mm in x",
       "parent_golden_positive_oracle": "V(intersection)=500 mm³; disjoint solids return valid empty result policy",
       "parent_golden_negative_oracle": "coplanar borderline contact with uncertain tolerance must not silently produce wrong body",
@@ -440,7 +440,7 @@
   "readiness_state": "RUNTIME_VERIFIED_AUTOMATED_GATE",
   "acceptance_category": "BOOLEAN_TRIM",
   "proposed_fixture": {
-    "fixture_id": "OM9-L3-01-10-003-POSITIVE",
+    "fixture_id": "LAMYNUS-L3-01-10-003-POSITIVE",
     "status": "RUNTIME_MEASURED_2026_10_22",
     "positive": {
       "input": {
@@ -494,13 +494,13 @@
       ]
     },
     "evidence": [
-      "implementation/design/M03/OM9-L3-01-10-003/api.md",
-      "implementation/design/M03/OM9-L3-01-10-003/source_crosswalk.json",
-      "implementation/fixtures/M03/OM9-L3-01-10-003/positive.json",
-      "implementation/fixtures/M03/OM9-L3-01-10-003/negative.json",
-      "implementation/evidence/M03/OM9-L3-01-10-003/OM9-L4-01-10-003-03.focused-test.log",
-      "implementation/evidence/M03/OM9-L3-01-10-003/OM9-L4-01-10-003-04.regression.log",
-      "implementation/evidence/M03/OM9-L3-01-10-003/OM9-L4-01-10-003-06.ui-review.json"
+      "implementation/design/M03/LAMYNUS-L3-01-10-003/api.md",
+      "implementation/design/M03/LAMYNUS-L3-01-10-003/source_crosswalk.json",
+      "implementation/fixtures/M03/LAMYNUS-L3-01-10-003/positive.json",
+      "implementation/fixtures/M03/LAMYNUS-L3-01-10-003/negative.json",
+      "implementation/evidence/M03/LAMYNUS-L3-01-10-003/LAMYNUS-L4-01-10-003-03.focused-test.log",
+      "implementation/evidence/M03/LAMYNUS-L3-01-10-003/LAMYNUS-L4-01-10-003-04.regression.log",
+      "implementation/evidence/M03/LAMYNUS-L3-01-10-003/LAMYNUS-L4-01-10-003-06.ui-review.json"
     ],
     "tests": [
       "m03_01_10_003: passed",
@@ -512,13 +512,13 @@
       "date": "2026-10-22",
       "status": "AUTOMATED_TARGET_VALIDATED",
       "manual_gate": "AUTO_ONLY",
-      "design": "implementation/design/M03/OM9-L3-01-10-003/api.md",
+      "design": "implementation/design/M03/LAMYNUS-L3-01-10-003/api.md",
       "fixtures": [
-        "implementation/fixtures/M03/OM9-L3-01-10-003/positive.json",
-        "implementation/fixtures/M03/OM9-L3-01-10-003/negative.json"
+        "implementation/fixtures/M03/LAMYNUS-L3-01-10-003/positive.json",
+        "implementation/fixtures/M03/LAMYNUS-L3-01-10-003/negative.json"
       ],
       "evidence": [
-        "implementation/evidence/M03/OM9-L3-01-10-003/OM9-L4-01-10-003-06.ui-review.json"
+        "implementation/evidence/M03/LAMYNUS-L3-01-10-003/LAMYNUS-L4-01-10-003-06.ui-review.json"
       ],
       "measured": {
         "intersection_volume_mm3": 500.0
@@ -529,12 +529,12 @@
       "acceptance": "A∩B with a 5 mm overlap: volume 500 mm³, one solid"
     },
     "l4_evidence": {
-      "OM9-L4-01-10-003-01": "1/1",
-      "OM9-L4-01-10-003-02": "1/1",
-      "OM9-L4-01-10-003-03": "1/1",
-      "OM9-L4-01-10-003-04": "1/1",
-      "OM9-L4-01-10-003-05": "1/1",
-      "OM9-L4-01-10-003-06": "1/1"
+      "LAMYNUS-L4-01-10-003-01": "1/1",
+      "LAMYNUS-L4-01-10-003-02": "1/1",
+      "LAMYNUS-L4-01-10-003-03": "1/1",
+      "LAMYNUS-L4-01-10-003-04": "1/1",
+      "LAMYNUS-L4-01-10-003-05": "1/1",
+      "LAMYNUS-L4-01-10-003-06": "1/1"
     }
   }
 }

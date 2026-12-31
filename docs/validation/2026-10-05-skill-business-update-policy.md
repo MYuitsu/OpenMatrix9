@@ -2,7 +2,7 @@
 
 User instruction: finish code and verification, then ask whether changed business behavior should be persisted into skills. Prior explicit authorization for that exact skill update is sufficient. Technical fixes preserving agreed behavior do not trigger this question.
 
-All five OpenMatrix9 SKILL.md files link to the shared policy at `skills/openmatrix9-workflow/references/business-rule-updates.md`. AGENTS.md and the skill guide record the same instruction. No product code changed for this policy update.
+All five Lamynus SKILL.md files link to the shared policy at `skills/lamynus-workflow/references/business-rule-updates.md`. AGENTS.md and the skill guide record the same instruction. No product code changed for this policy update.
 
 Validation:
 

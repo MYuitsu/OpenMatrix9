@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Mesh cleanup and reduction utilities (M03); checked geometric repair is
-//! provided by mesh_csg under the advanced repair owner OM9-L2-10-02.
+//! provided by mesh_csg under the advanced repair owner LAMYNUS-L2-10-02.
 use crate::{
     Error, Result,
     geometry::{Mesh, Point3},

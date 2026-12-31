@@ -1,4 +1,4 @@
-# Thiết kế Gumball lõi OpenMatrix9
+# Thiết kế Gumball lõi Lamynus
 
 Ngày: 2026-10-11. Trạng thái: người dùng đã duyệt thiết kế và Native inline execution; code và native supported slice đã triển khai.
 
@@ -10,11 +10,11 @@ khai đầy đủ ba spec lõi. Người dùng đã chọn phạm vi này trong 
 
 | ID | Lệnh và mục menu | Trách nhiệm |
 |---|---|---|
-| OM9-INFO-020 | Gumball / InfoSettingsGumballON | Hiển thị gizmo và thao tác Move, Rotate, Scale, Copy, Extrude |
-| OM9-INFO-021 | GumballAlignment / InfoSettingsGumballAlignment | Chọn frame CPlane, Object, World |
-| OM9-INFO-022 | RelocateGumball / InfoSettingsRelocateGumball | Đổi pivot và hướng gizmo bằng CMD hoặc chuột |
+| LAMYNUS-INFO-020 | Gumball / InfoSettingsGumballON | Hiển thị gizmo và thao tác Move, Rotate, Scale, Copy, Extrude |
+| LAMYNUS-INFO-021 | GumballAlignment / InfoSettingsGumballAlignment | Chọn frame CPlane, Object, World |
+| LAMYNUS-INFO-022 | RelocateGumball / InfoSettingsRelocateGumball | Đổi pivot và hướng gizmo bằng CMD hoặc chuột |
 
-Smart Target MSR `OM9-INFO-019` và Clayoo/SubD Gumball Modes `OM9-SUBD-002`
+Smart Target MSR `LAMYNUS-INFO-019` và Clayoo/SubD Gumball Modes `LAMYNUS-SUBD-002`
 nằm ngoài phạm vi đã được người dùng chọn. Lệnh Move/Rotate/Scale độc lập có
 spec riêng; dùng Gumball không tự chứng minh các lệnh đó đã hoàn tất.
 
@@ -25,16 +25,16 @@ kết quả qua Undo/Redo và FCStd save/reload. Một icon hoặc API transform
 
 ## Bằng chứng đã đọc
 
-### Spec của OM9
+### Spec của LAMYNUS
 
-- [Gumball](../../../OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-info-020-gumball.md),
+- [Gumball](../../../Lamynus_Codex_Spec_v1/specs/01-core/lamynus-info-020-gumball.md),
   đặc biệt hợp đồng thiết kế, bảng tham số, ca nghiệm thu và checklist.
-- [Gumball Alignment](../../../OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-info-021-gumball-alignment.md).
-- [Relocate Gumball](../../../OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-info-022-relocate-gumball.md).
-- [RCORE-03](../../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/03-coordinates-cplanes.md),
-  [RCORE-04](../../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/04-command-engine.md),
-  [RCORE-05](../../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/05-picking-snapping.md),
-  [RCORE-06](../../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/06-selection-organization-blocks.md)
+- [Gumball Alignment](../../../Lamynus_Codex_Spec_v1/specs/01-core/lamynus-info-021-gumball-alignment.md).
+- [Relocate Gumball](../../../Lamynus_Codex_Spec_v1/specs/01-core/lamynus-info-022-relocate-gumball.md).
+- [RCORE-03](../../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/03-coordinates-cplanes.md),
+  [RCORE-04](../../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/04-command-engine.md),
+  [RCORE-05](../../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/05-picking-snapping.md),
+  [RCORE-06](../../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/06-selection-organization-blocks.md)
   và phần affine của RCORE-07.
 
 Ba spec lõi đang ghi `not_started`, implementation notes còn trống và checklist
@@ -54,11 +54,11 @@ các family khác; phải bảo toàn chúng và chọn baseline chứa đúng s
   dragger. Implementation cập nhật Placement trong Transform edit workflow.
 - `src/Gui/Inventor/Draggers/Gizmo.h`: có LinearGizmo, RotationGizmo và liên kết
   với QuantitySpinBox. Có thể dùng làm thành phần native; không chứng minh
-  sẵn toàn bộ quy tắc Gumball của OM9.
+  sẵn toàn bộ quy tắc Gumball của LAMYNUS.
 
 Kết luận giới hạn: FreeCAD có gizmo tương đương để dịch/xoay, nhưng gọi nguyên
 `Std_TransformManip` không đáp ứng toàn bộ ba spec lõi. Đây là kiểm tra source;
-chưa có runtime proof cho phương án OM9.
+chưa có runtime proof cho phương án LAMYNUS.
 
 ### Đối chiếu Rhino 5
 
@@ -66,11 +66,11 @@ chưa có runtime proof cho phương án OM9.
 ngày 2026-10-11. Trang này chứa cả GumballAlignment và GumballRelocate. Nó xác
 nhận Alt toggle Copy, Alt-click nhập số cho bản sao, nhập số khi kéo và Ctrl
 arrow extrusion. Shift khi scale ép uniform 3D. Relocate có thêm điểm định
-hướng Y. Các mục này được dùng để bổ sung tương tác; màu trục và alias của OM9
+hướng Y. Các mục này được dùng để bổ sung tương tác; màu trục và alias của LAMYNUS
 vẫn theo spec dự án.
 
-Spec OM9 chọn Z vàng và yêu cầu báo unresolved khi không xác định được Object
-frame. Đây là quyết định của OM9, không tuyên bố đồng nhất mọi chi tiết Rhino.
+Spec LAMYNUS chọn Z vàng và yêu cầu báo unresolved khi không xác định được Object
+frame. Đây là quyết định của LAMYNUS, không tuyên bố đồng nhất mọi chi tiết Rhino.
 Các manual Matrix nằm ở registry private và tồn tại; trước khi công bố fidelity
 Matrix phải xác định và đọc đúng trang liên quan, giữ nguồn private nguyên vẹn.
 
@@ -78,12 +78,12 @@ Matrix phải xác định và đọc đúng trang liên quan, giữ nguồn pri
 
 | Phương án | Ưu điểm | Giới hạn |
 |---|---|---|
-| Gọi Std_TransformManip | Tận dụng toàn workflow host | Gate một object; thiếu Scale/Copy/Extrude theo OM9; mutation và event semantics của task host khác yêu cầu preview |
-| Ghép dragger native với controller OM9 | Dùng API hiển thị/hit-test đã có; Rust sở hữu logic; plugin xây độc lập | Cần bổ sung scale/free-origin handles và bộ điều phối event |
+| Gọi Std_TransformManip | Tận dụng toàn workflow host | Gate một object; thiếu Scale/Copy/Extrude theo LAMYNUS; mutation và event semantics của task host khác yêu cầu preview |
+| Ghép dragger native với controller LAMYNUS | Dùng API hiển thị/hit-test đã có; Rust sở hữu logic; plugin xây độc lập | Cần bổ sung scale/free-origin handles và bộ điều phối event |
 | Viết lại toàn bộ gizmo native | Tự kiểm soát hình thức và event | Lặp lại nhiều phần dragger của FreeCAD, tăng khối lượng cần kiểm chứng |
 
 Chọn phương án thứ hai. Dùng thành phần `SoTransformDragger`/Coin của SDK như
-scene overlay do OM9 sở hữu; không mở Transform edit task của object để thực
+scene overlay do LAMYNUS sở hữu; không mở Transform edit task của object để thực
 hiện preview. Thêm square scale handles và origin handle trong plugin. Nếu API
 composite không phân biệt đủ handle identity, dùng exported linear/rotation
 dragger components dưới cùng overlay; quyết định này không đổi hợp đồng Rust.
@@ -137,11 +137,11 @@ Các entrypoint chia sẻ một executor, không đăng ký command Python trùn
 ## Hợp đồng hiển thị và selection
 
 1. `Gumball On/Off/Toggle` và menu cùng enable setting. Lần cài mới mặc định
-   Off; lưu preference sau lựa chọn explicit. Đây là default OM9 vì spec chưa
+   Off; lưu preference sau lựa chọn explicit. Đây là default LAMYNUS vì spec chưa
    chốt default nguồn. Alignment mặc định CPlane, Copy mặc định Off cho mỗi gesture.
 2. Gizmo xuất hiện khi bật và có selection editable hợp lệ; không tạo document
    object. Selection nhiều object dùng một pivot/frame chung và một batch transaction.
-3. Màu X đỏ, Y xanh, Z vàng theo OM9. Arrows dịch một trục, plane handles dịch
+3. Màu X đỏ, Y xanh, Z vàng theo LAMYNUS. Arrows dịch một trục, plane handles dịch
    hai trục, origin dịch theo mặt phẳng màn hình qua pivot, arcs xoay, squares scale.
 4. Chọn parent và child không biến đổi cùng geometry hai lần. Normalize thành
    owner roots và nêu selection áp dụng; invalid/mixed/locked selection có lý do.
@@ -150,7 +150,7 @@ Các entrypoint chia sẻ một executor, không đăng ký command Python trùn
 6. Subobject có thể cung cấp Object alignment; biến đổi whole object phải được
    UI thể hiện rõ. Sửa grips/CV độc lập thuộc editor khác, không tự bật từ icon.
 
-## Hợp đồng thao tác OM9-INFO-020
+## Hợp đồng thao tác LAMYNUS-INFO-020
 
 State tối thiểu: Disabled, Ready, Dragging, NumericEditing, Relocating,
 Preview, Committing. Bắt đầu gesture chụp source, units, view và frame;
@@ -185,7 +185,7 @@ bị từ chối. Bounds/budget/tolerance geometry kế thừa đúng capability
 
 ## Alignment và Relocate
 
-### OM9-INFO-021
+### LAMYNUS-INFO-021
 
 CMD nhận CPlane, Object, World; menu cho cùng lựa chọn và hiển thị mode thật.
 World dùng XYZ. CPlane dùng origin/basis active viewport. Object lấy observations
@@ -194,7 +194,7 @@ adapter có capability xác thực. Rust dựng frame orthonormal từ observati
 Không có hướng xác định thì giữ frame cũ và báo unresolved; không thay âm thầm
 bằng World. Geometry và document Undo không đổi khi chỉ đổi alignment.
 
-### OM9-INFO-022
+### LAMYNUS-INFO-022
 
 Giữ alias spec `RelocateGumball`, nhận thêm `GumballRelocate` tương thích Rhino.
 CMD/pick nhận origin, điểm hướng X, tùy chọn điểm hướng Y. Enter dùng current
@@ -256,10 +256,10 @@ Không công bố parity Rhino/Matrix nếu chưa có paired runtime fixture tư
 
 ## Build, review và đồng bộ
 
-Chỉ build `OpenMatrix9Gui` qua `H:/FreeCAD-src/build/build-om9-plugin.ps1`, dùng
+Chỉ build `LamynusGui` qua `H:/FreeCAD-src/build/build-lamynus-plugin.ps1`, dùng
 SDK `H:/FreeCAD-src/build/relWithDebInfo` và plugin cache phù hợp checkout.
 Worker mặc định 60% logical CPUs. Runtime plugin tách biệt, chạy shared host
-qua `build/run-om9-plugin.ps1` với profile test riêng. Không build root FreeCAD
+qua `build/run-lamynus-plugin.ps1` với profile test riêng. Không build root FreeCAD
 hay sao chép một runtime đầy đủ cho từng phase.
 
 Chạy Rust/native suites theo thay đổi; public source audit và diff whitespace
@@ -267,7 +267,7 @@ checks. Regression ưu tiên command input, mouse navigation, selection, layers,
 units, History và retained 3DM transforms khi adapter liên quan bị thay đổi.
 Kiểm layout/event thực tế sau build và chỉ mở rộng tests khi có concern mới.
 
-Sau evidence, bổ sung `docs/features/OM9-INFO-020.md`, `021.md`, `022.md`, cập
+Sau evidence, bổ sung `docs/features/LAMYNUS-INFO-020.md`, `021.md`, `022.md`, cập
 nhật ba spec/checklist, FEATURES JSON/YAML, IMPLEMENTATION_STATUS, domain README,
 MANIFEST, README dự án và progress ledger. Các mục chưa có evidence vẫn mở;
 không nâng trạng thái do thiết kế, validator hoặc compilation đơn thuần.

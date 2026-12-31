@@ -51,7 +51,7 @@ The three native implementation objects compile successfully using the existing
 SDK cache. **The linked DLL remains API12.** A visible Gumball demo (PID75944 at
 inspection) uses that shared host, so DLL replacement is deferred until it closes.
 No application process was stopped and no independent FreeCAD runtime was copied.
-After it closes, build only `FreeCADApp`, then the standalone `OpenMatrix9Gui`
+After it closes, build only `FreeCADApp`, then the standalone `LamynusGui`
 against the same SDK. Run the current16-case global unit, root regressions and
 matching plugin callers; object compilation alone cannot close any new RED.
 

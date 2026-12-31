@@ -44,8 +44,8 @@ hai số này thì gate sẽ bị báo "đã có bằng chứng" một cách sai
 ## 4. Quy trình cập nhật (một lệnh)
 
 ```powershell
-# 1. ghi bằng chứng vào implementation/evidence/M00/OM9-M00-L3-.../ (tên file theo L4)
-# 2. ký review khi cần: OM9-M00-L3-....ui-review.json  (reviewer.status + sha256 từng file)
+# 1. ghi bằng chứng vào implementation/evidence/M00/LAMYNUS-M00-L3-.../ (tên file theo L4)
+# 2. ký review khi cần: LAMYNUS-M00-L3-....ui-review.json  (reviewer.status + sha256 từng file)
 # 3. nếu có sự thật mới cần người ghi: sửa gate-notes.json
 python implementation/tools/update_m00_gates.py --write   # sinh registry + summary + L1.gate_status
 python tools/lamynus_milestone_dashboard.py                   # view dẫn xuất

@@ -2,13 +2,13 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox syntax for tracking.
 
-**Goal:** Implement the approved OM9-INFO-020/021/022 revision with one shared Gumball session, four native overlays and Rhino reference handle layout.
+**Goal:** Implement the approved LAMYNUS-INFO-020/021/022 revision with one shared Gumball session, four native overlays and Rhino reference handle layout.
 
 **Architecture:** Safe Rust owns settings validation, projection visibility, scale anchors and pointer policy. Qt/Coin observes cameras and draws one overlay per native view. Existing FreeCAD geometry publication retains one guarded transaction per gesture.
 
 **Tech Stack:** Rust, C ABI, C++/Qt6, Coin3D, OCCT, native QTest macros.
 
-**Spec:** [020](../../../OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-info-020-gumball.md), [021](../../../OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-info-021-gumball-alignment.md), [022](../../../OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-info-022-relocate-gumball.md).
+**Spec:** [020](../../../Lamynus_Codex_Spec_v1/specs/01-core/lamynus-info-020-gumball.md), [021](../../../Lamynus_Codex_Spec_v1/specs/01-core/lamynus-info-021-gumball-alignment.md), [022](../../../Lamynus_Codex_Spec_v1/specs/01-core/lamynus-info-022-relocate-gumball.md).
 
 ## Global Constraints
 
@@ -17,7 +17,7 @@
 - Profile defaults: Off, CPlane, Smooth, Drag Strength 100%.
 - X red, Y green, Z blue. Move/Rotate 80 logical px; Scale 8; Origin 4; Plane 20 at 50 on each axis; Menu 10 at (-30,+30); pick radius 5.
 - Rust owns portable math/state. Native code owns host observations, Coin primitives, Qt widgets and native geometry mutation.
-- Reuse H:/FreeCAD-src/build/relWithDebInfo and build/build-om9-plugin.ps1; never build the FreeCAD root.
+- Reuse H:/FreeCAD-src/build/relWithDebInfo and build/build-lamynus-plugin.ps1; never build the FreeCAD root.
 - Preserve foreign dirty work, source references, live models and the existing user demo. Scope every commit to owned files.
 - Capability failures precede publication; do not overwrite parametric Shapes or shared Link definitions, drop shear, or claim unsupported host representations work.
 
@@ -38,7 +38,7 @@
 **Interfaces:**
 - Consumes existing `Frame`, `GumballSession`, `PointerRay`, `GumballEvent` and source records without changing their ABI.
 - Produces `ViewSettings::default()`, `ViewSettings::validate() -> Result<(), GumballError>`, `layout(Frame, &[Point], ViewProjection, ViewSettings) -> Result<ViewLayout, GumballError>`.
-- Produces `om9_gumball_settings(id, input, output)`, `om9_gumball_layout(id, projection, points, count, output)`; separate C records retain existing ABI sizes.
+- Produces `lamynus_gumball_settings(id, input, output)`, `lamynus_gumball_layout(id, projection, points, count, output)`; separate C records retain existing ABI sizes.
 - Settings are session-owned and copied through the ABI; layout output has stable IDs, visibility and three world Scale anchors.
 
 - [x] Write tests for World Top `{0,1,3,6,9,10,11,13}`, Front `{0,2,5,6,8,10,12,13}`, Right `{1,2,4,6,7,11,12,13}`; a rotated frame uses projection rather than view names. Box [0,0,0]..[12,8,6], pivot [6,4,3] yields anchors [0,4,3], [6,0,3], [6,4,0]. Defaults assert the exact pixel values above. NaN/negative/zero strength rejected atomically, zero group sizes hide the group. Fallback has at least 12 projected pixels while factor begins at 1.
@@ -57,7 +57,7 @@
 - Extends `gumballState()` with a `views` list (slot, diagnostics, shared frame); preserves old `overlay` diagnostics and active-view `gumballHandles()`.
 
 - [x] Native RED asserts four scene attachments immediately after Command On, first-click numeric Move in each inactive view, shared frame and one Undo entry after each accepted gesture. On the accepted baseline it fails at four attachments.
-- [x] Run RED on the accepted plugin with `rtk proxy powershell -File H:/FreeCAD-src/build/run-om9-plugin.ps1 -PluginRuntime H:/FreeCAD-src/build/gumball-rhino-runtime-20261011 -Macro tests/gumball_four_view_smoke.FCMacro -OutputDirectory H:/FreeCAD-src/build/shared-host-tests/gumball-four-view-red-20261011`.
+- [x] Run RED on the accepted plugin with `rtk proxy powershell -File H:/FreeCAD-src/build/run-lamynus-plugin.ps1 -PluginRuntime H:/FreeCAD-src/build/gumball-rhino-runtime-20261011 -Macro tests/gumball_four_view_smoke.FCMacro -OutputDirectory H:/FreeCAD-src/build/shared-host-tests/gumball-four-view-red-20261011`.
 - [x] Implement `syncViews()`, `overlayFor(View3DInventor*)`, `clearOverlays()` and `clearPreviews()`. Resolve receiving viewport before refresh; activate its MDI window and hit in the same event. Stage preview once, fan out the line observations. Do not recapture World/Object frame for camera-only changes; refresh idle CPlane context and preserve relocated override. Cancel source-view close/navigation and stale context; passive close only prunes its overlay.
 - [x] Build only the plugin into `H:/FreeCAD-src/build/gumball-four-view-runtime-20261011`. GREEN repeats the native macro with that runtime, plus lifecycle/publication regression fixtures.
 - [x] Included in the single scoped Gumball checkpoint after the final native cohort; individual intermediate commits were consolidated.

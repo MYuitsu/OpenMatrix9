@@ -9,8 +9,8 @@ transient previews and commit one transaction. Freeze the active projection at
 Trim start; projected intersections cut original curves at corresponding
 parameters so output retains its depth and analytic geometry.
 
-**Spec:** OM9-TOP11-005/008/010 and OM9-SOLID-001..004 in
-`OpenMatrix9_Codex_Spec_v1/specs/`. The current package contains engineering
+**Spec:** LAMYNUS-TOP11-005/008/010 and LAMYNUS-SOLID-001..004 in
+`Lamynus_Codex_Spec_v1/specs/`. The current package contains engineering
 contracts; original manuals remain in ignored local reference paths; the old registry is absent.
 PDF84–87 and223–224 were re-read through continuations on 2026-10-09.
 

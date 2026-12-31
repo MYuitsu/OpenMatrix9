@@ -349,7 +349,7 @@ action. Sources and rules: `docs/validation/2026-11-02-command-option-visibility
 
 Evidence: `command_options_interface` 78 (four new stage fixtures), `command_feedback_adapter`
 5, `command_sessions` 5, `command_snapshot` 3, `command_values` 7,
-`command_options_and_repeat` 6 (fixture `OM9-L3-01-02-005` updated), `arc` 7, `ellipse` 22,
+`command_options_and_repeat` 6 (fixture `LAMYNUS-L3-01-02-005` updated), `arc` 7, `ellipse` 22,
 `rect` 16, `rectangle_regressions` 5, plus solid/UI suites unchanged.
 Known divergence: SPEC §8 asks for an unwrapped live row with horizontal scrolling; an
 idle prompt whose option signature exceeds the panel still wraps (previous checkpoint).
@@ -379,8 +379,8 @@ The user chose the Matrix behaviour for the two conflicts recorded in the owner 
 
 - Line: no `Length` option at any stage. The end prompt is `End of line: ` and a bare
   positive number sets the length (converted through the session unit); `Length=` remains a
-  typed alias. The M01 `OM9-L3-01-02-005` fixture declares `BothSides` only and
-  `OM9-L3-01-02-004` expects `End of line: `.
+  typed alias. The M01 `LAMYNUS-L3-01-02-005` fixture declares `BothSides` only and
+  `LAMYNUS-L3-01-02-004` expects `End of line: `.
 - Rectangle: no `Square` option. Holding Shift while picking the corner sets the owner flag
   through `Controller::set_rect_square` (the viewport pick wires it); the typed `Square`/`s`
   word stays a hidden alias. Matrix `Rounded` (Arc/Conic) is still open.

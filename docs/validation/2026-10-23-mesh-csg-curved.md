@@ -1,7 +1,7 @@
 # Mesh CSG — curved 16,384-triangle fixture repaired, 2026-10-23
 
-Target: standalone safe Rust `om9-core`, Windows x64. Owner:
-`OM9-L2-10-02` / `OM9-L3-10-02-002`, with the existing M03 utility consumer.
+Target: standalone safe Rust `lamynus-core`, Windows x64. Owner:
+`LAMYNUS-L2-10-02` / `LAMYNUS-L3-10-02-002`, with the existing M03 utility consumer.
 This is a numerical bug fix for the authored fixture from the
 [scaling checkpoint](2026-10-23-mesh-csg-scaling.md). No dependency, native code,
 UI command, skill business rule or publication is added.
@@ -80,7 +80,7 @@ this scale again, with its original parameters and tolerance.
 
 ## Execution and remaining limits
 
-Build at repository root with `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`.
+Build at repository root with `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`.
 
 | Check | Result |
 | --- | --- |
@@ -91,7 +91,7 @@ Build at repository root with `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`.
 | Rustfmt on the kernel, spatial index and geometry tests | Exit 0 |
 
 The combined core/app Clippy invocation found an unrelated `needless_return` in
-`crates/om9-app/src/session/solid.rs:596`; that file was not edited for this fix.
+`crates/lamynus-app/src/session/solid.rs:596`; that file was not edited for this fix.
 Core Clippy is executed separately with warnings denied. The combined failure
 is retained in `clippy.log`, not represented as a passing check.
 

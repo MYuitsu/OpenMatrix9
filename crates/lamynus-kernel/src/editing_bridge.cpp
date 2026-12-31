@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-// M03 OM9-L2-01-10 boolean / split / cap / fillet / offset / extract adapters.
+// M03 LAMYNUS-L2-01-10 boolean / split / cap / fillet / offset / extract adapters.
 //
 // Every entry point takes canonical OCCT sources (or already-admitted typed data), performs one
 // complete OCCT construction, and returns one bounded B-Rep snapshot. Exceptions are contained;

@@ -1,10 +1,10 @@
-//! Spiral command (`Spiral`, OM9-CURVE-029).
+//! Spiral command (`Spiral`, LAMYNUS-CURVE-029).
 
 use lamynus_core::geometry::{Curve, Geometry, Point3};
 
 use super::{Controller, Error};
 
-pub const SPIRAL: &str = "OM9-CURVE-029";
+pub const SPIRAL: &str = "LAMYNUS-CURVE-029";
 
 #[derive(Debug, Clone)]
 pub struct SpiralPending {

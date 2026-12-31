@@ -1,6 +1,6 @@
 {
   "level": "L3",
-  "id": "OM9-L3-09-09-003",
+  "id": "LAMYNUS-L3-09-09-003",
   "runtime_implementation": {
     "status": "partial_mesh_builder",
     "parameters": ["Seat Length", "Seat Angle", "Dome Height", "Seat Height", "Top Thickness", "Bottom Thickness", "Global Height", "Bezel Angle"],
@@ -9,7 +9,7 @@
     "open": ["Clayoo limit surface comparison", "editable SubD output", "desktop acceptance"]
   },
   "milestone": "AFTER",
-  "parent_l2_id": "OM9-L2-09-09",
+  "parent_l2_id": "LAMYNUS-L2-09-09",
   "title": "Clayoo Bezel Around Gem",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "target_implementation_milestone": "AFTER",
@@ -17,12 +17,12 @@
   "source_original_path": "specs/90-after/04-organic-clayoo-tsplines-after/09-febe-clayoo-jewelry-subd-builders/003-febe-clayoo-bezel-around-gem/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-09-09-003",
+    "l3_id": "LAMYNUS-L3-09-09-003",
     "capability_id": "cap.09-09.clayoo-bezel-around-gem",
-    "stable_owner_key": "OM9-L2-09-09/clayoo-bezel-around-gem",
+    "stable_owner_key": "LAMYNUS-L2-09-09/clayoo-bezel-around-gem",
     "title": "Clayoo Bezel Around Gem",
     "slug": "clayoo-bezel-around-gem",
-    "module_id": "OM9-L2-09-09",
+    "module_id": "LAMYNUS-L2-09-09",
     "module_path": "specs/90-after/04-organic-clayoo-tsplines-after/09-febe-clayoo-jewelry-subd-builders/",
     "l3_path": "specs/90-after/04-organic-clayoo-tsplines-after/09-febe-clayoo-jewelry-subd-builders/003-febe-clayoo-bezel-around-gem/",
     "tag": "febe",

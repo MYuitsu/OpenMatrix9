@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L2-03 wave W3: surface kernel ported from the legacy bridge.
+//! LAMYNUS-L2-03 wave W3: surface kernel ported from the legacy bridge.
 //!
 //! The oracles are analytic: a plane is exactly a plane, a cylinder's points stay at the
 //! radius and its normals stay radial, an iso-curve is exact, and a refit may only
@@ -666,7 +666,7 @@ fn sweep2_matches_the_recorded_maintain_height_oracle() {
     };
     let height_off = sweep2(&profile, &rail_a, &rail_b, options, &limits()).unwrap();
     // OFF scales the normal coordinate with the width: 2 * 9 / 5 = 3.6 mm, exactly the
-    // number in docs/features/OM9-SURFACE-003.md.
+    // number in docs/features/LAMYNUS-SURFACE-003.md.
     assert!(
         (crown_height(&height_off, 1.0) - 3.6).abs() < 1e-6,
         "OFF crown: v0={} v05={} v1={} | ON v1={}",

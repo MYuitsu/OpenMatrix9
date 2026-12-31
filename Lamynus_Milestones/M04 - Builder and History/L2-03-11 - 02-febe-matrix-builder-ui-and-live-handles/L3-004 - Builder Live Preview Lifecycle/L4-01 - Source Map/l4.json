@@ -1,10 +1,10 @@
 {
   "schema": "lamynus.m04.luna.execution_hardened.l4.v1",
   "level": "L4",
-  "id": "OM9-L4-03-11-004-01",
+  "id": "LAMYNUS-L4-03-11-004-01",
   "milestone": "M04",
-  "parent_l3_id": "OM9-L3-03-11-004",
-  "parent_l2_id": "OM9-L2-03-11",
+  "parent_l3_id": "LAMYNUS-L3-03-11-004",
+  "parent_l2_id": "LAMYNUS-L2-03-11",
   "title": "Source Map — Builder Live Preview Lifecycle",
   "task_role": "SOURCE_MAP",
   "gate": "G04-C",
@@ -132,8 +132,8 @@
   "handoff": {
     "read_l3_file_first": "M04 - Builder and History/L2-03-11 - 02-febe-matrix-builder-ui-and-live-handles/L3-004 - Builder Live Preview Lifecycle/l3.json",
     "one_task_per_run": true,
-    "execution_path_pattern": "implementation/M04/OM9-L3-03-11-004/01_source_map.json",
-    "evidence_path_pattern": "implementation/evidence/M04/OM9-L4-03-11-004-01.json",
+    "execution_path_pattern": "implementation/M04/LAMYNUS-L3-03-11-004/01_source_map.json",
+    "evidence_path_pattern": "implementation/evidence/M04/LAMYNUS-L4-03-11-004-01.json",
     "do_not_edit_planning_to_mark_runtime_pass": true,
     "no_runtime_receipts_bundled": true
   },

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Record M04 OM9-L2-04-19 metal-weight evidence.
+"""Record M04 LAMYNUS-L2-04-19 metal-weight evidence.
 
 Runs the registered core/app tests, hashes their output, and writes the L3/L4 packages plus
 the AUTO_ONLY acceptance record the milestone dashboard reads. No human signature is claimed.
@@ -30,7 +30,7 @@ APP = ("lamynus-app", "metal_weights")
 
 L3S = [
     {
-        "id": "OM9-L3-04-19-001",
+        "id": "LAMYNUS-L3-04-19-001",
         "title": "Metal Volume From Closed B-Rep",
         "goal": "compute a solid's volume in mm^3 and refuse an open shell",
         "positive": "a closed 10 x 5 x 2 mm box measures 100 mm^3; 100 cm^3 converts to 100,000 mm^3 before aggregation",
@@ -61,7 +61,7 @@ L3S = [
         ],
     },
     {
-        "id": "OM9-L3-04-19-002",
+        "id": "LAMYNUS-L3-04-19-002",
         "title": "Metal Material Density Registry",
         "goal": "resolve a jewelry alloy density with its unit and provenance",
         "positive": "synthetic_material (10.0 g/cm^3, test-only) resolves with provenance and the 1/1000 mm^3-to-cm^3 factor; built-in 18k yellow gold carries a nominal density and a 1% uncertainty",
@@ -90,7 +90,7 @@ L3S = [
         ],
     },
     {
-        "id": "OM9-L3-04-19-003",
+        "id": "LAMYNUS-L3-04-19-003",
         "title": "Metal Estimated Mass Calculation",
         "goal": "estimate grams and pennyweights from volume and density",
         "positive": "100 mm^3 at 10.0 g/cm^3 gives 1.0 g (100/1000*10) and 0.643 dwt; a 10,000 kg/m^3 material is converted to 10 g/cm^3 before the same calculation",
@@ -120,7 +120,7 @@ L3S = [
         ],
     },
     {
-        "id": "OM9-L3-04-19-004",
+        "id": "LAMYNUS-L3-04-19-004",
         "title": "Multi Material Model Mass Breakdown",
         "goal": "sum per-body weights and keep instances from double-counting",
         "positive": "body A 100 mm^3 at 10 g/cm^3 = 1.0 g; body B 200 mm^3 at 8 g/cm^3 = 1.6 g; total 2.6 g; an explicit instance count multiplies one row",
@@ -150,7 +150,7 @@ L3S = [
         ],
     },
     {
-        "id": "OM9-L3-04-19-005",
+        "id": "LAMYNUS-L3-04-19-005",
         "title": "Metal Weight Error And Open B-Rep Policy",
         "goal": "reject unsupported geometry and preserve the previous valid report",
         "positive": "open shell, invalid B-Rep and missing density are typed errors; the document, Undo journal and previous report stay unchanged",
@@ -349,14 +349,14 @@ def main() -> int:
                     "positive": spec["positive"],
                     "negative": spec["negative"],
                 },
-                "l4_id": f"OM9-L4-04-19-{spec['id'][-3:]}-{suffix}",
+                "l4_id": f"LAMYNUS-L4-04-19-{spec['id'][-3:]}-{suffix}",
                 "role": role,
                 "kind": kind,
                 "status": "READY_FOR_REVIEW",
                 "changed_files": spec["changed"],
                 "commands": commands,
             }
-            path = folder / f"OM9-L4-04-19-{spec['id'][-3:]}-{suffix}.json"
+            path = folder / f"LAMYNUS-L4-04-19-{spec['id'][-3:]}-{suffix}.json"
             path.write_text(
                 json.dumps(l4, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
             )
@@ -371,7 +371,7 @@ dashboard accepts the AUTOMATED_EVIDENCE_ONLY record below. **No human signature
 - `source_crosswalk.json` — sources inspected in this checkout
 - `api.md` — the contract the tests exercise
 - `positive.json` / `negative.json` — fixtures
-- `OM9-L4-04-19-…-03/04/05/06/07.json` — implementation, integration, regression,
+- `LAMYNUS-L4-04-19-…-03/04/05/06/07.json` — implementation, integration, regression,
   acceptance and (where planned) adversarial receipts
 - `{spec['id']}.ui-review.json` — machine-readable AUTO_ONLY acceptance, no human signature
 

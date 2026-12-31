@@ -25,7 +25,7 @@
 
 **The Windows x64 development build** has been tested for saving, reopening and 3DM exchange. Extract the entire Lamynus archive, then run `Start-Lamynus.cmd` or `lamynus.exe` in the `Lamynus` folder.
 
-The [development source and Windows validation](docs/validation/2026-12-31-lamynus-source.md) are available on the main branch. This build is not yet on the [Releases page](https://github.com/MYuitsu/Lamynus/releases). For a published package, follow the instructions for its specific version.
+The [development source and Windows validation](docs/validation/2026-12-31-lamynus-identifiers.md) are available on the main branch. This build is not yet on the [Releases page](https://github.com/MYuitsu/Lamynus/releases). For a published package, follow the instructions for its specific version.
 
 | Platform | Launcher in the Lamynus package |
 | --- | --- |

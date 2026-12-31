@@ -1,6 +1,6 @@
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 19.60s
-     Running tests\f6_context.rs (L:/om9-target\debug\deps\f6_context-695cc07518363b1b.exe)
+     Running tests\f6_context.rs (L:/lamynus-target\debug\deps\f6_context-695cc07518363b1b.exe)
 
 running 2 tests
 test f6_uses_the_selected_class_and_empty_general_context ... ok

@@ -49,7 +49,7 @@ def run_case(kind, stage, baseline):
                                  settings={}, scale=[1, 1, 1]))
         target = None
         if kind != 'Create':
-            record = OM.createBuilderRecord(source, 'OM9-SETTING-001', recipe, [seed], True)
+            record = OM.createBuilderRecord(source, 'LAMYNUS-SETTING-001', recipe, [seed], True)
             if kind == 'Restore':
                 doc.openTransaction('Remove output before restore')
                 doc.removeObject(record.OutputNames[0])
@@ -70,7 +70,7 @@ def run_case(kind, stage, baseline):
         error = ''
         try:
             if kind == 'Create':
-                OM.createBuilderRecord(source, 'OM9-SETTING-001', recipe, [seed], True)
+                OM.createBuilderRecord(source, 'LAMYNUS-SETTING-001', recipe, [seed], True)
             elif kind == 'Restore':
                 OM.restoreBuilderOutputs(record)
             else:

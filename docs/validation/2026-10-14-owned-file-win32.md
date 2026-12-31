@@ -10,7 +10,7 @@ all full File/Layers/M9IMG/M01–M12/607-feature/148-capability gates remain ope
 The authored safe caller now uses selected Win32 common-dialog APIs through
 the existing pinned windows0.62.2 binding. rfd is removed from Cargo dependency
 closure; its prior receipt/provenance/notice are retained as history. Windows
-COM unsafe code lives in om9-native-owner/file_dialog.rs. The adapter validates
+COM unsafe code lives in lamynus-native-owner/file_dialog.rs. The adapter validates
 same process/current UI-thread HWND before COM, accepts bounded borrowed paths,
 returns only an owned optional PathBuf or typed stage/HRESULT error, and never
 receives document/transaction/native-shape authority. Setters reject NUL or
@@ -30,7 +30,7 @@ See [Show](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nf-
 and [COM balancing](https://learn.microsoft.com/en-us/windows/win32/api/combaseapi/nf-combaseapi-couninitialize).
 
 Save options remove FOS_OVERWRITEPROMPT and retain filesystem/path restrictions;
-OM9's existing fresh owned Replace confirmation remains the output authority.
+LAMYNUS's existing fresh owned Replace confirmation remains the output authority.
 This resolves the selected API's duplicate-prompt policy without treating a
 returned chooser path as overwrite approval. Unit options and real dialog
 cancellation are measured; successful OS selection of an existing destination
@@ -56,7 +56,7 @@ Measured: **483 workspace tests / 24 ignored SDK
 tests**, **104 focused checks are a workspace subset**.8 new unit checks
 join the existing16 File widgets,17 File service tests and broader regressions.
 Format, all-target warning-strict Clippy, full workspace and release build pass
-sequentially with Cargo `-j2`. Seven bounded cold OM9 children exit with no active
+sequentially with Cargo `-j2`. Seven bounded cold LAMYNUS children exit with no active
 processes. Release native replay passes8 File checks/3 real Windows cancels,
 10 Layers modal,13 other Layers and6 viewport-menu checks, with source/binary/
 per-replay PNG hashes, observed root windows/modules and zero direct children.

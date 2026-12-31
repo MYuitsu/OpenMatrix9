@@ -61,20 +61,20 @@ def run():
   d=App.newDocument('EditResultJoin');d.UndoMode=1
   source(d,'Join',Part.makeLine(App.Vector(80,0,0),App.Vector(81,0,0)))
   a=source(d,'A',Part.makeLine(App.Vector(0,0,0),App.Vector(5,0,0)));b=source(d,'B',Part.makeLine(App.Vector(10,0,0),App.Vector(5,0,0)));d.recompute()
-  start('Join',[a,b]);accept();inspect(d,'Join','OM9-TOP11-008',['A','B'],10,'Length',1,1)
+  start('Join',[a,b]);accept();inspect(d,'Join','LAMYNUS-TOP11-008',['A','B'],10,'Length',1,1)
   d=App.newDocument('EditResultExplode');d.UndoMode=1;group=d.addObject('App::Part','Group');group.Placement.Base=App.Vector(100,20,9)
   a=source(d,'Wire',Part.makePolygon([App.Vector(0,0,0),App.Vector(4,0,0),App.Vector(4,3,0)]));group.addObject(a);a.Placement.Base=App.Vector(7,-4,2);d.recompute()
   start('Explode',[a]);accept()
-  for o in [o for o in d.Objects if getattr(o,'LamynusFeatureId','')=='OM9-TOP11-005']:
+  for o in [o for o in d.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOP11-005']:
    parent=o.getGlobalPlacement()*o.Placement.inverse();world=o.Shape.copy();world.transformShape(parent.toMatrix());check('Explode source world once '+o.Name,close(bounds(world),[107,111,16,16,11,11]) or close(bounds(world),[111,111,16,19,11,11]))
-  inspect(d,'Explode','OM9-TOP11-005',['Wire'],7,'Length',2,2)
-  for command,fid,total,kind in [('BooleanDifference','OM9-SOLID-001',500,4),('BooleanIntersection','OM9-SOLID-002',500,5),('BooleanUnion','OM9-SOLID-003',1500,6),('Boolean2Objects','OM9-SOLID-004',1500,7)]:
+  inspect(d,'Explode','LAMYNUS-TOP11-005',['Wire'],7,'Length',2,2)
+  for command,fid,total,kind in [('BooleanDifference','LAMYNUS-SOLID-001',500,4),('BooleanIntersection','LAMYNUS-SOLID-002',500,5),('BooleanUnion','LAMYNUS-SOLID-003',1500,6),('Boolean2Objects','LAMYNUS-SOLID-004',1500,7)]:
    d=App.newDocument('EditResult'+command);d.UndoMode=1;a=source(d,'A',Part.makeBox(10,10,10));b=source(d,'B',Part.makeBox(10,10,10,App.Vector(5,0,0)));d.recompute()
    start(command,[a,b] if kind>=6 else [a])
    if kind<6:enter('B');enter()
    accept();inspect(d,command,fid,['A','B'],total,'Volume',1,kind)
   d=App.newDocument('EditResultTrim');d.UndoMode=1;a=source(d,'A',Part.makeLine(App.Vector(-5,0,0),App.Vector(5,0,0)));b=source(d,'B',Part.makeLine(App.Vector(0,-5,0),App.Vector(0,5,0)));d.recompute()
-  start('Trim',[a,b]);enter('A@3,0,0');enter();inspect(d,'Trim','OM9-TOP11-010',['A','B'],15,'Length',3,3)
+  start('Trim',[a,b]);enter('A@3,0,0');enter();inspect(d,'Trim','LAMYNUS-TOP11-010',['A','B'],15,'Length',3,3)
   report['ok']=all(c['passed'] for c in report['checks'])
  except Exception:report['ok']=False;report['error']=traceback.format_exc()
  finally:

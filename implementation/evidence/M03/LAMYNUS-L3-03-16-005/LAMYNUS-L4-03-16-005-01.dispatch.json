@@ -1,0 +1,24 @@
+{
+  "schema": "lamynus.m03.l2-03-16.l4.receipt.v1",
+  "task_id": "LAMYNUS-L4-03-16-005-01",
+  "role": "DISPATCH_CONTRACT",
+  "l3": "LAMYNUS-L3-03-16-005",
+  "date": "2026-10-26",
+  "status": "DISPATCH_CONTRACT_READY",
+  "command_id": "LAMYNUS-CURVE-005",
+  "source_command": "Circle",
+  "menu_icon": "CurveCircleCenterRadius",
+  "owner_candidate": "LAMYNUS-L3-02-04-002",
+  "binding_state": "IMPLEMENTED",
+  "disabled_reason": "",
+  "artifact_paths": [
+    "implementation/design/M03/LAMYNUS-L3-03-16-005/dispatch_contract.json",
+    "implementation/design/M03/LAMYNUS-L3-03-16-005/dispatch_contract.md"
+  ],
+  "artifact_sha256": {
+    "implementation/design/M03/LAMYNUS-L3-03-16-005/dispatch_contract.json": "474b1a983da3fff1df8c7f6e17047dc8bae62e82cfd189bebec11dac0718dba3",
+    "implementation/design/M03/LAMYNUS-L3-03-16-005/dispatch_contract.md": "cbfae61a27730e6f1e16943bae2c9e54440bfd39e6341133bc4c646794c64f9d"
+  },
+  "reviewer": "document review only; not a runtime feature claim",
+  "documented_script": "Circle"
+}

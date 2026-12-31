@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Contract tests for gems on curves and surfaces (`OM9-L2-04-10`, L3-001..011).
+//! Contract tests for gems on curves and surfaces (`LAMYNUS-L2-04-10`, L3-001..011).
 //!
 //! Every assertion runs against the public `lamynus_core::gem_placement` surface only, so the
 //! evidence is about the owner contract and not about private helpers. The curve/surface

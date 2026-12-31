@@ -12,7 +12,7 @@ typed `Path=box.EdgeN` reject the fixture, keeping the drawing, pending first
 selection stage and existing Redo. The existing valid straight and circular
 source fixtures remain successful with their center and Undo/Redo checks.
 
-Using `CARGO_TARGET_DIR=L:/om9-target` and `-j 2`, the Sphere-filtered app
+Using `CARGO_TARGET_DIR=L:/lamynus-target` and `-j 2`, the Sphere-filtered app
 library batch passed 53 tests with one ignored, including four AroundCurve
 regressions; five simulated viewport AroundCurve tests passed. The debug
 executable built and the public source audit reported no errors. This is not

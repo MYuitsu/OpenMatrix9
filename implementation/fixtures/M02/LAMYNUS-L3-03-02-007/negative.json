@@ -1,0 +1,15 @@
+{
+  "fixture_id": "G03-B-03-02-007",
+  "l3_id": "LAMYNUS-L3-03-02-007",
+  "kind": "negative",
+  "date": "2026-10-22",
+  "oracle": "Maximize viewport A không xóa camera B/C/D; double click trên canvas không toggle",
+  "expected": "A typed refusal or an explicitly unchanged camera/document; no infinite scale or cross-view ownership.",
+  "evidence": [
+    "lamynus-app navigation_maximize: 2 passed",
+    "lamynus-app viewport_layout: 3 passed",
+    "lamynus-app viewport_title_menu: 17 passed",
+    "lamynus-scene camera_grid: 5 passed"
+  ],
+  "status": "PASS"
+}

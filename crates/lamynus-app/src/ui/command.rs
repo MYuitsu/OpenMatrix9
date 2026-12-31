@@ -480,7 +480,7 @@ impl MatrixApp {
             && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Space))
         {
             // Space repeats when the command line is idle, exactly like an empty Enter; while the editor has
-            // focus Space is ordinary text and never repeats (OM9-L3-03-10-006).
+            // focus Space is ordinary text and never repeats (LAMYNUS-L3-03-10-006).
             self.submit_draft();
         }
         if was_running && !self.controller.is_running() && self.controller.addon_session().is_none() {

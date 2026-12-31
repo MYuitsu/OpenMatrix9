@@ -1,9 +1,9 @@
-"""OM9-INFO-020 core settings use the real menu and native widgets."""
+"""LAMYNUS-INFO-020 core settings use the real menu and native widgets."""
 import json,os,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore,QtWidgets,QtTest
-out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'feature_ids':['OM9-INFO-020']}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'feature_ids':['LAMYNUS-INFO-020']}
 def settle():
     QtWidgets.QApplication.processEvents();QtTest.QTest.qWait(150);QtWidgets.QApplication.processEvents()
 def check(name,value):

@@ -4,7 +4,7 @@ Date: 2026-11-05. Diagnostic only; this is not a topology identity certificate.
 Probe source: `implementation/design/M01/viewport-export-separation-20261102/topology-normalization-probe.cpp`
 (SHA-256 `433e4c62d42a9e9c7e3b59b0ef75b7e24680a660c04969656f0898c4aebe6a97`).
 Windows x64, MSVC 14.44.35207, project OCCT 8.0.1 SDK/runtime; compiled
-as a standalone native probe with output under `L:\om9-target`. It generated a
+as a standalone native probe with output under `L:\lamynus-target`. It generated a
 10 × 20 × 30 box, a radius-5 sphere, and a compound containing two separately
 constructed coincident boxes, serialized with the same
 `BRepTools::Write(shape, stream, false, false, TopTools_FormatVersion_CURRENT)`

@@ -1,6 +1,6 @@
 {
   "profile": "dev debug=0; default OCCT features",
-  "commands": "cargo build -j 2 -p om9-app --bin om9 --offline",
+  "commands": "cargo build -j 2 -p lamynus-app --bin lamynus --offline",
   "samples": [
     {
       "variant": "before",

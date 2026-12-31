@@ -1,17 +1,17 @@
 {
   "level": "L3",
-  "id": "OM9-L3-01-03-009",
+  "id": "LAMYNUS-L3-01-03-009",
   "milestone": "M01",
-  "parent_l2_id": "OM9-L2-01-03",
+  "parent_l2_id": "LAMYNUS-L2-01-03",
   "title": "Jewelry Semantic Extension Record",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-01-03-009",
+    "l3_id": "LAMYNUS-L3-01-03-009",
     "capability_id": "cap.01-03.jewelry-semantic-extension-record",
-    "stable_owner_key": "OM9-L2-01-03/jewelry-semantic-extension-record",
+    "stable_owner_key": "LAMYNUS-L2-01-03/jewelry-semantic-extension-record",
     "title": "Jewelry Semantic Extension Record",
     "slug": "jewelry-semantic-extension-record",
-    "module_id": "OM9-L2-01-03",
+    "module_id": "LAMYNUS-L2-01-03",
     "tag": "be",
     "implementation_role": "backend_framework",
     "milestone_id": "M01",
@@ -23,7 +23,7 @@
     "parent_scope": "Document, EntityID, FeatureID, layers, blocks/instances, metadata đá và tham chiếu đối tượng.",
     "parent_exclusions": "Không tạo UI quản lý Layers tại đây.",
     "depends_on_module_ids": [
-      "OM9-L2-01-08"
+      "LAMYNUS-L2-01-08"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [
@@ -86,9 +86,9 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-01-03-009",
-    "module_id": "OM9-L2-01-03",
-    "owner_key": "OM9-L2-01-03/jewelry-semantic-extension-record",
+    "l3_id": "LAMYNUS-L3-01-03-009",
+    "module_id": "LAMYNUS-L2-01-03",
+    "owner_key": "LAMYNUS-L2-01-03/jewelry-semantic-extension-record",
     "title": "Jewelry Semantic Extension Record",
     "goal_from_canonical": "metadata slots for gems, rails, heads and cutters",
     "execution_stage": "E01",
@@ -154,10 +154,10 @@
     "reuse_approval_condition": "Audit local checkout at pinned SHA, compile/tests, M00 human legal approval; do not infer ready from static GitHub read.",
     "implementation_owner_policy": "One owning L2, UI modules dispatch only. No source code changes in vendor-research/ unless approved fork.",
     "l4_task_ids": [
-      "OM9-L4-01-03-009-01",
-      "OM9-L4-01-03-009-02",
-      "OM9-L4-01-03-009-03",
-      "OM9-L4-01-03-009-05"
+      "LAMYNUS-L4-01-03-009-01",
+      "LAMYNUS-L4-01-03-009-02",
+      "LAMYNUS-L4-01-03-009-03",
+      "LAMYNUS-L4-01-03-009-05"
     ],
     "objectives": [
       "Define typed seam + explicitly testable oracle",
@@ -167,33 +167,33 @@
     ]
   },
   "task_ids": [
-    "OM9-L4-01-03-009-01",
-    "OM9-L4-01-03-009-02",
-    "OM9-L4-01-03-009-03",
-    "OM9-L4-01-03-009-05"
+    "LAMYNUS-L4-01-03-009-01",
+    "LAMYNUS-L4-01-03-009-02",
+    "LAMYNUS-L4-01-03-009-03",
+    "LAMYNUS-L4-01-03-009-05"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-01-03-009-01",
+      "id": "LAMYNUS-L4-01-03-009-01",
       "file": "M01 - CAD Shell, Viewport/L2-01-03 - Be Document Scene Entities/L3-009 - Jewelry Semantic Extension Record/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-01-03-009-02",
+      "id": "LAMYNUS-L4-01-03-009-02",
       "file": "M01 - CAD Shell, Viewport/L2-01-03 - Be Document Scene Entities/L3-009 - Jewelry Semantic Extension Record/L4-02 - API Contract and Test Design/l4.json"
     },
     {
-      "id": "OM9-L4-01-03-009-03",
+      "id": "LAMYNUS-L4-01-03-009-03",
       "file": "M01 - CAD Shell, Viewport/L2-01-03 - Be Document Scene Entities/L3-009 - Jewelry Semantic Extension Record/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-01-03-009-05",
+      "id": "LAMYNUS-L4-01-03-009-05",
       "file": "M01 - CAD Shell, Viewport/L2-01-03 - Be Document Scene Entities/L3-009 - Jewelry Semantic Extension Record/L4-05 - Acceptance Test/l4.json"
     }
   ],
   "runtime_implementation": {
     "plugin_sdk_v1_extensions": {
       "date": "2026-10-21",
-      "target": "standalone Rust Lamynus, Windows x64 host with an out-of-checkout .om9p plugin",
+      "target": "standalone Rust Lamynus, Windows x64 host with an out-of-checkout .lamplugin plugin",
       "status": "partial_sdk_export_verified_windows",
       "scope": "object_extensions reads the named slots (version + verbatim JSON-object payload); set_object_extension/clear_object_extension stage Mutation::Extension with core Extension::new validation and the one-source-write-per-object rule. Objects created by the same command are refused because their inserted record is stamped once.",
       "public_api": [

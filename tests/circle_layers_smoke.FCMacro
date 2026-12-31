@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-# OM9-CURVE-005: bounded active-layer adapter, Circle/History transactions.
+# LAMYNUS-CURVE-005: bounded active-layer adapter, Circle/History transactions.
 # Requires a matching newly built native module. This macro is not Rust proof.
 import json, math, os, struct, sys, traceback
 from pathlib import Path
@@ -30,7 +30,7 @@ def enter(text):
     settle()
 
 def circles(document):
-    return [o for o in document.Objects if 'LamynusFeatureId' in o.PropertiesList and o.LamynusFeatureId == 'OM9-CURVE-005']
+    return [o for o in document.Objects if 'LamynusFeatureId' in o.PropertiesList and o.LamynusFeatureId == 'LAMYNUS-CURVE-005']
 
 def circle(*inputs, menu=False):
     previous = {o.Name for o in circles(doc)}

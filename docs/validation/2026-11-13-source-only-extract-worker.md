@@ -8,13 +8,13 @@ The grouped lifetime fixture selects two box faces and one sphere face across tw
 
 ## Validation
 
-OCCT SDK runtime on PATH, `CARGO_TARGET_DIR=L:\om9-target`, `-j 2`:
+OCCT SDK runtime on PATH, `CARGO_TARGET_DIR=L:\lamynus-target`, `-j 2`:
 
-- `cargo test -p om9-app -j 2 --lib grouped_extract_worker_does_not_retain_document -- --nocapture`: 1 passed (Copy and Move); `--lib captured_face_pin_retains_scene_override`: 1 passed.
+- `cargo test -p lamynus-app -j 2 --lib grouped_extract_worker_does_not_retain_document -- --nocapture`: 1 passed (Copy and Move); `--lib captured_face_pin_retains_scene_override`: 1 passed.
 - `--lib extract_worker_uses_remeshed_witness_and_source_output_profile`: 1 passed. A sphere remeshed from 0.1 to 1.0 supplies the selected witness to the background worker; the extracted face retains the 0.1 output profile and expected area, and changing selection invalidates the receipt. This checks the worker receipt, not a desktop interaction or its final transaction.
 - `--lib extract_worker`: 9 passed, 2 ignored; `--lib large_face_extract`: 3 passed; `--lib large_numeric_extract`: 2 passed; `--lib large_multi_face_extract`: 1 passed; `--lib large_inline_extract`: 1 passed. These groups overlap.
 - `--lib extract_and_remainder_snapshots_honor_admission`: 1 passed; `--lib extract_move_worker_obeys_same_object_limit`: 1 passed; `--lib extract_surface`: 10 passed. `--lib shell_worker`: 4 passed; `--lib isocurve_worker_`: 3 passed.
-- `cargo test -p om9-app -j 2 --test solid solid_extrude_pipe_extract_and_fillet_dispatch -- --nocapture`: 1 passed; `--test isocurve`: 55 passed, 4 ignored. `cargo test -p om9-scene -j 2 --lib`: 47 passed. `cargo check -p om9-app -j 2 --no-default-features` passed with 21 warnings. Two attempted `extract_surface`/`extract` filters selected zero integration tests and are not counted as evidence.
+- `cargo test -p lamynus-app -j 2 --test solid solid_extrude_pipe_extract_and_fillet_dispatch -- --nocapture`: 1 passed; `--test isocurve`: 55 passed, 4 ignored. `cargo test -p lamynus-scene -j 2 --lib`: 47 passed. `cargo check -p lamynus-app -j 2 --no-default-features` passed with 21 warnings. Two attempted `extract_surface`/`extract` filters selected zero integration tests and are not counted as evidence.
 - Public source audit: 15,995 source files, 594 icon bindings, 593 SVGs, no errors. `git diff --check` passed with CRLF notices; artifact pruning removed zero runs and retained 169 cited older runs.
 
 Ordinary display pin reservations still conservatively overlap document/source accounting. NativeBrep and block/instance support, general topology, desktop/GPU, physical OOM and native peak are not established. Canonical document/Undo ownership, ordinary scene, full cache/eviction, cold restore, v5 and C0–C5 remain incomplete. Next: continue canonical document/representation separation and migrate remaining consumers; build guarded source-only restore and v5 according to the plan.

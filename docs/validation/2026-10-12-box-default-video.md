@@ -27,10 +27,10 @@ Full Rust **1049/1049**, 137 suites, exit0. Native **652/652**, 10 hosts exit0 c
 | builder_command_options | 25 |
 | rebuild_command_options | 15 |
 
-Rà soát độc lập đã chỉ ra scene root SoNode/SoSeparator, accessor height-axis và negative-height marker normalization; đã sửa và kiểm bằng Rust/native trước completion. Build standalone OpenMatrix9Gui qua script quy định, reuse SDK/cache/App299; runtime/Rust/test profiles riêng trên C:, không root rebuild/copy host. [Machine evidence](2026-10-12-box-default-video.json) ghi hash, receipts và excluded attempts.
+Rà soát độc lập đã chỉ ra scene root SoNode/SoSeparator, accessor height-axis và negative-height marker normalization; đã sửa và kiểm bằng Rust/native trước completion. Build standalone LamynusGui qua script quy định, reuse SDK/cache/App299; runtime/Rust/test profiles riêng trên C:, không root rebuild/copy host. [Machine evidence](2026-10-12-box-default-video.json) ghi hash, receipts và excluded attempts.
 
 ## Phạm vi và mở thử
 
 Feature giữ partial/validated supported slice; không chứng nhận toàn bộ Matrix solver, associative History hay Box Builder/Styles. Bộ mnemonic/CMD–Builder được hồi quy bằng consumer hiện có. Skill Box nguồn và bản cài đã đồng bộ theo approval cập nhật skill và correction tiếp theo của cùng người dùng; Sphere/Cube và các giới hạn còn lại được giữ.
 
-Đã mở `OM9 — Box mặc định theo video (GPU)`, PID28188, focused/visible/ready=true, đúng module và prompt First corner. Người dùng có thể test default ngay hoặc chọn D/3/V/C; có đường tròn mẫu Rebuild. Artifacts ở `C:/Users/nguye/AppData/Local/Temp/om9-box-video-reference-20261012`; actual clean preview: `visual01/height-screen.png`.
+Đã mở `LAMYNUS — Box mặc định theo video (GPU)`, PID28188, focused/visible/ready=true, đúng module và prompt First corner. Người dùng có thể test default ngay hoặc chọn D/3/V/C; có đường tròn mẫu Rebuild. Artifacts ở `C:/Users/nguye/AppData/Local/Temp/lamynus-box-video-reference-20261012`; actual clean preview: `visual01/height-screen.png`.

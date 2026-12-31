@@ -167,7 +167,7 @@ fn trimmed_cylinder_exports_3dm_and_reimports_with_hole() {
             assert!(c.submit("ExtractIsocurve").is_err());assert_eq!(c.document(),&before);assert_eq!(c.coordinator().redo_len(),1);
             drop(pressure);
         }
-        if menu {c.dispatch("OM9-CURVE-019",lamynus_app::session::InvocationOrigin::Menu).unwrap();} else {c.submit("ExtractIsocurve").unwrap();}
+        if menu {c.dispatch("LAMYNUS-CURVE-019",lamynus_app::session::InvocationOrigin::Menu).unwrap();} else {c.submit("ExtractIsocurve").unwrap();}
         c.submit(option).unwrap();
         if !menu {
             let pressure=c.coordinator().reserve_remaining_external_memory_with_held(

@@ -84,4 +84,4 @@ Linked/external resources, broader appearance/annotations/settings/history/refer
 - `tests/three_dm_proxy_retarget_smoke.FCMacro` SHA256 `ce157cd3506c662de0946b06ef4bc018921b6f501bccf604512380423711bca6`
 - `tests/three_dm_source_proxy_creation_smoke.FCMacro` SHA256 `5df586ffe9d742f07c13819b8c8c7873470161bf93d6079918e55b54dfbabbaf`
 - `docs/development/3dm-structural-blocks.md` SHA256 `0d0b966f3ea19e623b2e6b38ab3d2c97429431ff6abe14e56d19b03aa640bd9c`
-- Isolated `bin/OpenMatrix9Gui.pyd` SHA256 `0c4d8869afeea9e182df0e56bcb96d37b66b5150b3bd87fc8a6d1cfc19c50464`
+- Isolated `bin/LamynusGui.pyd` SHA256 `0c4d8869afeea9e182df0e56bcb96d37b66b5150b3bd87fc8a6d1cfc19c50464`

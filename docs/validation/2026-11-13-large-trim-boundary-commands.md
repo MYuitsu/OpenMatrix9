@@ -17,7 +17,7 @@ passed Undo/Redo. A 708-edge fixture and a 707-edge fixture with output limit
 output count and history, while the 505-edge fixture checks every endpoint.
 
 The first focused test called the wrong DupBorder menu identifier; it was
-corrected to the existing `OM9-CURVE-039`. The first full regression run then
+corrected to the existing `LAMYNUS-CURVE-039`. The first full regression run then
 failed an old test expecting a 600-edge trim to be rejected. That test was
 updated to the still-unsupported 708-edge topology boundary; the final
 wireframe suite passed 86 tests with eight ignored, and DupBorder passed 24.
@@ -29,7 +29,7 @@ unverified. The running desktop binary was not replaced.
 ## Curved boundary follow-up
 
 A separate authored cylindrical patch has 501 axis-aligned UV boundary
-segments, creating both circular-arc and straight source curves. After `.om9`
+segments, creating both circular-arc and straight source curves. After `.lamx`
 save/reopen, ExtractWireframe and DupBorder each produced all 501 distinct
 curves under an affine placement. Every curve's endpoints and midpoint were
 compared to the corresponding source surface evaluation; each midpoint also
@@ -64,7 +64,7 @@ display path accepting the source. The two commands now use the bounded
 only their boundary extraction path; the separate ExtractIsocurve verifier
 retains its prior limit.
 
-After OM9 save/reopen, planar fixtures with 708 and 1,024 edges were processed
+After LAMYNUS save/reopen, planar fixtures with 708 and 1,024 edges were processed
 through ExtractWireframe CMD and DupBorder menu dispatch. Every output curve's
 endpoints were matched uniquely against the corresponding source polygon
 edge; each command had one Undo/Redo. At 1,024 edges simulated managed-memory
@@ -101,7 +101,7 @@ desktop, actual OOM or native peak.
 
 One authored planar trimmed source with a 1,020-edge outer loop and a
 four-edge hole was exported to 3DM, imported as an editable B-rep, saved as
-OM9 and reopened. ExtractWireframe and DupBorder each produced 1,024 curves.
+LAMYNUS and reopened. ExtractWireframe and DupBorder each produced 1,024 curves.
 Every output endpoint pair was matched uniquely to the original source trim
 in world coordinates, and each command passed Undo/Redo. With simulated
 managed pressure, each refused before mutation and preserved the drawing and
@@ -116,7 +116,7 @@ test passed with the required native exchange executable enabled.
 
 An authored cylindrical patch with a 1,020-edge outer loop and four-edge hole
 was exported as selected geometry through the native 3DM host, imported as a
-B-rep, saved as OM9 and reopened. Ray checks distinguished material, hole and
+B-rep, saved as LAMYNUS and reopened. Ray checks distinguished material, hole and
 outside. ExtractWireframe and DupBorder each returned 1,024 uniquely matched
 source boundary curves; endpoints, cylinder radius and midpoint height were
 checked, with one Undo/Redo per command. Simulated managed-memory pressure
@@ -129,7 +129,7 @@ desktop, actual OOM, or native peak memory.
 
 Historical result before the single-face implementation below:
 
-The authored 1,024-edge cylinder above imports as a B-rep. After OM9
+The authored 1,024-edge cylinder above imports as a B-rep. After LAMYNUS
 save/reopen, ExtractIsocurve previously rejected it with a generic surface-selection
 error; it now reports that B-rep faces are not yet supported, before starting
 an editing session. The drawing and prepared Redo are unchanged.
@@ -139,10 +139,10 @@ constructs edges for a split and does not itself expose clipped isocurve output;
 it is not evidence that extraction supports imported faces. Selecting the
 correct source face, clipping at its actual wires and holes, preserving
 placement and transactions require a product implementation and tests. This
-is one OM9-authored 3DM fixture, not external Rhino interoperability.
+is one LAMYNUS-authored 3DM fixture, not external Rhino interoperability.
 
 The updated focused 3DM integration test and all 29 Isocurve integration tests
-passed; `om9-app --no-default-features` checked successfully. This changes the
+passed; `lamynus-app --no-default-features` checked successfully. This changes the
 error message only, and does not implement extraction from B-rep faces. Desktop
 message presentation and independently authored Rhino files were not tested.
 
@@ -157,7 +157,7 @@ solids and NativeBrep remain unsupported. A 4 MiB plus four-times-source-size
 reservation is an estimate, not a hard bound on OCCT allocations.
 
 An authored 1,024-edge cylindrical trim with a hole was exported/imported by
-the real exchange host, saved/reopened as OM9, and moved through the product
+the real exchange host, saved/reopened as LAMYNUS, and moved through the product
 command. CMD U and menu V each produced two curves; their four endpoints were
 matched to independent source-surface evaluation under translation; the
 midpoint of each segment also matched its source UV midpoint. Each passed
@@ -173,7 +173,7 @@ passed again. The pending-reservation unit test, no-default check and
 wireframe regression (87 passed, eight ignored) passed.
 This is not a proof for arbitrary topology, tangent/coincident trims, every
 OCCT result, external Rhino-authored files, actual OOM, native peak or desktop.
-The existing debug executable was rebuilt after confirming no OM9 process was
+The existing debug executable was rebuilt after confirming no LAMYNUS process was
 running; no desktop interaction was tested.
 
 ## Concave single-face B-rep and coincident boundaries
@@ -203,7 +203,7 @@ and rechecks pending reservations. A bounded estimate for native work is not
 a hard limit on OCCT or openNURBS allocations. No display mesh is used as the
 source of the output curves.
 
-After OM9 save/reopen, authored planar and cylindrical NativeBrep faces with a
+After LAMYNUS save/reopen, authored planar and cylindrical NativeBrep faces with a
 hole each produced two source-matched spans in U and V under translation.
 The cylinder endpoints and midpoints match independent surface evaluation.
 The planar CMD and menu paths passed Undo/Redo. Simulated full and partial
@@ -221,7 +221,7 @@ performance for large payloads has not been measured.
 The shared curve-output path now maps its known Rust allocation failure to a
 managed memory error, preserving callback admission errors separately from
 output-count limits. No allocator failure was injected end to end for this
-command. The existing debug executable rebuilt successfully with no OM9
+command. The existing debug executable rebuilt successfully with no LAMYNUS
 process running; desktop interaction remains untested. Public source audit
 reported zero errors.
 
@@ -255,7 +255,7 @@ desktop, real OOM, native peak or responsive performance on large faces.
 The OCCT reservation remains an estimate, not a hard native allocation cap.
 
 The current debug binary rebuilt in the existing target after checking that no
-OM9 process was running. Public source audit reported zero errors. The egui
+LAMYNUS process was running. Public source audit reported zero errors. The egui
 viewport test is simulated and does not replace physical desktop acceptance.
 
 ## Picked curved faces and synchronous timing
@@ -313,7 +313,7 @@ desktop testing. Isocurve integration: 38 passed; filtered Isocurve unit/UI:
 no-default app check passed. Native peak and general imported topology remain
 unverified.
 
-The existing debug executable rebuilt successfully after confirming that no OM9
+The existing debug executable rebuilt successfully after confirming that no LAMYNUS
 process was running. The public-source audit reported zero errors. No separate
 build directory was created.
 
@@ -349,7 +349,7 @@ and drawing/Redo preservation plus Undo/Redo. Retained-validation group:
 no-default check passed. No physical OOM, actual process/native peak, desktop
 or concurrent timing benchmark was measured.
 
-The existing debug executable rebuilt successfully with no OM9 process running;
+The existing debug executable rebuilt successfully with no LAMYNUS process running;
 public source audit reported zero errors. No new build directory was created.
 
 ## Reuse validated owner for clone admission
@@ -377,7 +377,7 @@ unmeasured.
 User approved recording the previously tested selected-face B-rep Isocurve
 behavior; repository and installed guidance were updated to that exact scope.
 
-The existing debug executable rebuilt successfully after confirming no OM9
+The existing debug executable rebuilt successfully after confirming no LAMYNUS
 process was running. The public source audit reported zero errors; the source
 and installed guidance copies matched after the approved update.
 
@@ -526,7 +526,7 @@ inputs, source bytes and caller limits; the native adapter checks face, edge
 and hit counts. The caller is responsible for input admission and for binding
 the ray, reference, transform, source and scene to the actual interaction.
 
-For an authored NativeBrep box saved/reopened as OM9, the converted source
+For an authored NativeBrep box saved/reopened as LAMYNUS, the converted source
 query returned the expected 4×6 and 6×8 face spans for two rays. A distant
 reference, zero direction, nonfinite coordinate, topology limit and a ray
 through a shared edge were refused. An independently constructed trimmed plane
@@ -552,7 +552,7 @@ must hold the same immutable source and ray, revalidate the selection and
 scene, and admit Rust and native work. The existing typed output admission
 callback is reused; OCCT internal allocations remain outside its hard bound.
 
-From an authored NativeBrep box saved/reopened as OM9, two rays produced curves
+From an authored NativeBrep box saved/reopened as LAMYNUS, two rays produced curves
 on the respective 4×6 and 6×8 faces; endpoints and midpoint were checked in
 source coordinates. An ambiguous shared-edge ray and simulated output
 admission refusal were rejected. For a NativeBrep-converted planar face with

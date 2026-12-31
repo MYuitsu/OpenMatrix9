@@ -79,7 +79,7 @@ fn the_measure_palette_horizontal_icon_creates_a_visible_dimension_label() {
     frame(&mut app, &ctx, vec![]);
     let at = app.rail_icon_rects[2 + 4].center();
     click(&mut app, &ctx, at);
-    assert_eq!(app.controller.active_feature(), Some("OM9-MEASURE-004"));
+    assert_eq!(app.controller.active_feature(), Some("LAMYNUS-MEASURE-004"));
     for value in ["0,0,0", "10,0,0", "4,7,0"] {
         typed(&mut app, &ctx, value);
     }

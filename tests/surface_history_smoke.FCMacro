@@ -1,4 +1,4 @@
-"""Native Surface History: OM9-SURFACE-002/004/009, lifecycle and graph evidence."""
+"""Native Surface History: LAMYNUS-SURFACE-002/004/009, lifecycle and graph evidence."""
 import json
 import os
 from pathlib import Path
@@ -99,7 +99,7 @@ def run():
             group.Group = sources
             h = history(doc, kind, sources)
             check('correct exact feature ID', h.LamynusFeatureId ==
-                  {1: 'OM9-SURFACE-002', 2: 'OM9-SURFACE-004', 3: 'OM9-SURFACE-009'}[kind])
+                  {1: 'LAMYNUS-SURFACE-002', 2: 'LAMYNUS-SURFACE-004', 3: 'LAMYNUS-SURFACE-009'}[kind])
             area = h.Shape.Area
             doc.openTransaction('Edit source')
             if kind == 3:

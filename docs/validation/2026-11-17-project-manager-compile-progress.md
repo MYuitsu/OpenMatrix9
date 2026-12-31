@@ -2,17 +2,17 @@
 
 The implementation is still in progress; this is not the P07 acceptance batch.
 
-On Windows, `rtk cargo check -p om9-app --lib --target-dir L:/om9-target -j 2` succeeded with 0 errors and 11 warnings after fixing two return-type errors in the exchange projection helper. The final check includes the catalog, snapshot, UI and native dialog code as of this record. It did not execute tests, native dialogs, GPU rendering or the application, and it does not establish behavior or acceptance. The plan defers those checks until P00–P06 are integrated.
+On Windows, `rtk cargo check -p lamynus-app --lib --target-dir L:/lamynus-target -j 2` succeeded with 0 errors and 11 warnings after fixing two return-type errors in the exchange projection helper. The final check includes the catalog, snapshot, UI and native dialog code as of this record. It did not execute tests, native dialogs, GPU rendering or the application, and it does not establish behavior or acceptance. The plan defers those checks until P00–P06 are integrated.
 
 Git blob hashes of key source files at this check, in order:
 
 | Source | Git blob SHA-1 |
 | --- | --- |
-| `crates/om9-app/src/project_manager.rs` | `ebaafd254f1c79b870a80fc0f2ad75604254ae52` |
-| `crates/om9-app/src/project_catalog.rs` | `b37bb8a747e2c860515716d7abcd691c48839709` |
-| `crates/om9-app/src/ui/projects.rs` | `6af28958bbb10d3e4812b4168b70ffb92d0c2df2` |
-| `crates/om9-app/src/session/project_state.rs` | `0b17a90e7bc930f854d7d45ae72da2a3fd3d3c0f` |
-| `crates/om9-native-owner/src/file_dialog.rs` | `a29140cf941ab7e00db469d8f9934f7d5a5e9891` |
+| `crates/lamynus-app/src/project_manager.rs` | `ebaafd254f1c79b870a80fc0f2ad75604254ae52` |
+| `crates/lamynus-app/src/project_catalog.rs` | `b37bb8a747e2c860515716d7abcd691c48839709` |
+| `crates/lamynus-app/src/ui/projects.rs` | `6af28958bbb10d3e4812b4168b70ffb92d0c2df2` |
+| `crates/lamynus-app/src/session/project_state.rs` | `0b17a90e7bc930f854d7d45ae72da2a3fd3d3c0f` |
+| `crates/lamynus-native-owner/src/file_dialog.rs` | `a29140cf941ab7e00db469d8f9934f7d5a5e9891` |
 
 Further edits invalidate this as evidence of their compilation. The P07 scope and open limitations remain in the [plan](../plans/2026-11-17-project-manager-gap-plan.md) and live ledger.
 
@@ -22,11 +22,11 @@ After the Mngr Files/range filters, retained-source refusal, worker-backed selec
 
 | Source | Git blob SHA-1 |
 | --- | --- |
-| `crates/om9-app/src/project_manager.rs` | `e34fb450b812dbcb14253217627f77d9a6b3f16e` |
-| `crates/om9-app/src/project_catalog.rs` | `fff0c84645fa5e143d15bab4ca0693db9f485c1c` |
-| `crates/om9-app/src/ui/projects.rs` | `eec94b3e877b9e8b02aed247368101ace0971c55` |
-| `crates/om9-app/src/session/clipboard.rs` | `8d59fffb05c1673fba58f810fbdb4c9fef04b327` |
-| `crates/om9-app/src/headless.rs` | `2f108755d074ce3f16a713013cf0eaac38763cda` |
+| `crates/lamynus-app/src/project_manager.rs` | `e34fb450b812dbcb14253217627f77d9a6b3f16e` |
+| `crates/lamynus-app/src/project_catalog.rs` | `fff0c84645fa5e143d15bab4ca0693db9f485c1c` |
+| `crates/lamynus-app/src/ui/projects.rs` | `eec94b3e877b9e8b02aed247368101ace0971c55` |
+| `crates/lamynus-app/src/session/clipboard.rs` | `8d59fffb05c1673fba58f810fbdb4c9fef04b327` |
+| `crates/lamynus-app/src/headless.rs` | `2f108755d074ce3f16a713013cf0eaac38763cda` |
 
 ## Later compile
 
@@ -58,7 +58,7 @@ The library check returned 0 errors and 11 warnings after replacing the fixed 64
 
 ## Embedded archive admission
 
-The library check returned 0 errors and 11 warnings after extending the replacement guard to decode referenced archives with incremental codec admission and check root identities and named-document summaries. At that check the Git blob hashes were `76ae46572f393f0a72caeaf5bac24e54a523005b` (`om9-archive/src/lib.rs`), `e0f2b8c9dd68a56406ee24627ea1872eb9b97efa` (`project_manager.rs`), `93444761cf14b3f4eb6539c30cdb58128c6f8b2d` (`session/project_state.rs`), and `6f46e70ae50aabf65588a323957b7ec4c0439277` (`session/files.rs`). A corrupt-archive failure-atomicity assertion was added, but no tests or runtime checks were run. Legacy inline bags are outside this archive check; decoder reservations remain estimates and physical peak and responsiveness require P07 evidence.
+The library check returned 0 errors and 11 warnings after extending the replacement guard to decode referenced archives with incremental codec admission and check root identities and named-document summaries. At that check the Git blob hashes were `76ae46572f393f0a72caeaf5bac24e54a523005b` (`lamynus-archive/src/lib.rs`), `e0f2b8c9dd68a56406ee24627ea1872eb9b97efa` (`project_manager.rs`), `93444761cf14b3f4eb6539c30cdb58128c6f8b2d` (`session/project_state.rs`), and `6f46e70ae50aabf65588a323957b7ec4c0439277` (`session/files.rs`). A corrupt-archive failure-atomicity assertion was added, but no tests or runtime checks were run. Legacy inline bags are outside this archive check; decoder reservations remain estimates and physical peak and responsiveness require P07 evidence.
 
 ## Catalog refresh archive validation
 
@@ -78,7 +78,7 @@ The library check returned 0 errors and 11 warnings after checking bag provenanc
 
 ## Semantic history references
 
-The library check returned 0 errors and 11 warnings after projecting clean semantic references with selected history and adding an atomic transaction mutation to remap and insert them. Git blob hashes were `bd5e4f7083cd36e589b08f43fc31b0750a49c5ac` (`om9-core/src/transaction.rs`), `461ca828d72417c3b17d4155dc486b6d0ed7c240` (`om9-exchange/src/lib.rs`), and `c7d0929df339fb897a776f47976fa23cfcf51930` (`session/clipboard.rs`). The extended clipboard and Job Bag Undo/Redo test at blob `7663e31e1ace895ae8c810c5cdb4a36f622cc328` was not compiled or run. This is not evidence for retained native-source or texture dependency closure.
+The library check returned 0 errors and 11 warnings after projecting clean semantic references with selected history and adding an atomic transaction mutation to remap and insert them. Git blob hashes were `bd5e4f7083cd36e589b08f43fc31b0750a49c5ac` (`lamynus-core/src/transaction.rs`), `461ca828d72417c3b17d4155dc486b6d0ed7c240` (`lamynus-exchange/src/lib.rs`), and `c7d0929df339fb897a776f47976fa23cfcf51930` (`session/clipboard.rs`). The extended clipboard and Job Bag Undo/Redo test at blob `7663e31e1ace895ae8c810c5cdb4a36f622cc328` was not compiled or run. This is not evidence for retained native-source or texture dependency closure.
 
 ## Duplicate manifest keys
 
@@ -86,7 +86,7 @@ The library check returned 0 errors and 11 warnings after adding bounded JSON pr
 
 ## Retained relation closure foundation
 
-The library check returned 0 errors and 11 warnings after adding a bounded, cycle-safe resolver for transitive native-record relations from selected host bindings and using it in the current Job Bag refusal. Git blob hashes were `e5e8ea684e56dd6e1bde4873c619bd73ed3143f1` (`om9-core/src/retained.rs`) and `395bd49840f11bcb9811d1f4506de5b71b55ec6b` (`session/clipboard.rs`). A closure/cycle/missing-target assertion is unrun. This is groundwork only: selected retained sources are still refused until safe partial projection, identity/baseline remapping and atomic paste are implemented.
+The library check returned 0 errors and 11 warnings after adding a bounded, cycle-safe resolver for transitive native-record relations from selected host bindings and using it in the current Job Bag refusal. Git blob hashes were `e5e8ea684e56dd6e1bde4873c619bd73ed3143f1` (`lamynus-core/src/retained.rs`) and `395bd49840f11bcb9811d1f4506de5b71b55ec6b` (`session/clipboard.rs`). A closure/cycle/missing-target assertion is unrun. This is groundwork only: selected retained sources are still refused until safe partial projection, identity/baseline remapping and atomic paste are implemented.
 
 ## Catalog read cancellation
 
@@ -94,7 +94,7 @@ The library check returned 0 errors and 11 warnings after catalog manifests and 
 
 ## Retained inventory exclusion foundation
 
-The library check returned 0 errors and 11 warnings after introducing an explicit excluded-record disposition and a partial retained inventory projection. Preserve-mode overlay maps excluded records to Omit; required records with an uncaptured live host still refuse projection. At the check, Git blob hashes were `2bf0211ae70a334e9b72967166aed4be8387ebaa` (`om9-core/src/retained.rs`), `caffb9dc186e799f436551324b56fb63acb64133` (`om9-core/src/provenance.rs`), `0c46bb9c49c33ca17c25abf8cc517d9cc046a3a5` (`om9-exchange/src/current_overlay.rs`), `93934a7cce0e94989a3b8c7a23110a73e6d48918` (`om9-plugin-host/src/staged.rs`) and `59db201cc37dcedc8e3c2e66c1c4a74ab9dcf134` (`om9-sdk/src/lib.rs`). The overlay assertion at blob `2f9218f534986a6c311166412c7bf6900e1f3304` was added after compilation; all tests remain unrun. This extends serialized retained metadata and needs compatibility and native runtime verification. Job Bag still refuses retained-source capture pending dependency-host inclusion, remapping and atomic paste.
+The library check returned 0 errors and 11 warnings after introducing an explicit excluded-record disposition and a partial retained inventory projection. Preserve-mode overlay maps excluded records to Omit; required records with an uncaptured live host still refuse projection. At the check, Git blob hashes were `2bf0211ae70a334e9b72967166aed4be8387ebaa` (`lamynus-core/src/retained.rs`), `caffb9dc186e799f436551324b56fb63acb64133` (`lamynus-core/src/provenance.rs`), `0c46bb9c49c33ca17c25abf8cc517d9cc046a3a5` (`lamynus-exchange/src/current_overlay.rs`), `93934a7cce0e94989a3b8c7a23110a73e6d48918` (`lamynus-plugin-host/src/staged.rs`) and `59db201cc37dcedc8e3c2e66c1c4a74ab9dcf134` (`lamynus-sdk/src/lib.rs`). The overlay assertion at blob `2f9218f534986a6c311166412c7bf6900e1f3304` was added after compilation; all tests remain unrun. This extends serialized retained metadata and needs compatibility and native runtime verification. Job Bag still refuses retained-source capture pending dependency-host inclusion, remapping and atomic paste.
 
 ## Bound native object closure
 
@@ -102,27 +102,27 @@ The library check returned 0 errors and 11 warnings after extending Job Bag sele
 
 ## Retained identity remapping foundation
 
-The library check returned 0 errors and 11 warnings after adding a retained-selection remapper for resource, source, namespace and host identities. It rejects occupied or missing hosts, preserves native baselines and marks rebound hosts edited instead of claiming unchanged native content. Git blob hash: `4e6f7f440449378c6b5eef4240d9fa74a7e08f7d` (`om9-core/src/retained.rs`). The added remap/baseline assertion is unrun. The API is not connected to Job Bag capture or paste; legacy edited records without field baselines and native export behavior still need explicit verification, and full atomic transaction admission remains open.
+The library check returned 0 errors and 11 warnings after adding a retained-selection remapper for resource, source, namespace and host identities. It rejects occupied or missing hosts, preserves native baselines and marks rebound hosts edited instead of claiming unchanged native content. Git blob hash: `4e6f7f440449378c6b5eef4240d9fa74a7e08f7d` (`lamynus-core/src/retained.rs`). The added remap/baseline assertion is unrun. The API is not connected to Job Bag capture or paste; legacy edited records without field baselines and native export behavior still need explicit verification, and full atomic transaction admission remains open.
 
 ## Retained transaction insertion foundation
 
-The library check returned 0 errors and 11 warnings after adding preassigned retained identity remapping and a transaction mutation that checks resource/source/namespace identities, validates destination hosts after prior insertions, and stages retained state with the candidate document. Git blob hashes were `3bf1a826e4cda89fc4013981ae7102e04bbf5e93` (`om9-core/src/transaction.rs`) and `45a2304a743f1d79f9b06b1767f5f0a04f47b775` (`om9-core/src/retained.rs`). The extended transaction Undo/Redo assertion is uncompiled and unrun. This is not connected to Job Bag capture or paste; full admission, stale/failure behavior, native roundtrip and compatibility still need P07 evidence.
+The library check returned 0 errors and 11 warnings after adding preassigned retained identity remapping and a transaction mutation that checks resource/source/namespace identities, validates destination hosts after prior insertions, and stages retained state with the candidate document. Git blob hashes were `3bf1a826e4cda89fc4013981ae7102e04bbf5e93` (`lamynus-core/src/transaction.rs`) and `45a2304a743f1d79f9b06b1767f5f0a04f47b775` (`lamynus-core/src/retained.rs`). The extended transaction Undo/Redo assertion is uncompiled and unrun. This is not connected to Job Bag capture or paste; full admission, stale/failure behavior, native roundtrip and compatibility still need P07 evidence.
 
 ## Retained capture and paste integration
 
-The library check returned 0 errors and 11 warnings after connecting partial retained-source projection to Job Bag capture and remapped retained insertion to paste. Bound layers get new destination identities to avoid binding an existing destination layer twice. Git blob hashes at the check were `93ed2584578b9e1c93b0c17f186ca0accd1a276c` (`om9-core/src/retained.rs`), `eec0e9257b20cf597575ced4a382c9c894c83348` (`om9-exchange/src/lib.rs`) and `35358a960e9b15cbfa33f5fc1c462c3968759d30` (`session/clipboard.rs`). The authored point/relation/resource Undo/Redo fixture at blob `64514c7de71df3aab572bc628005247b08ed9afa` was added afterward and is uncompiled and unrun. Required bound definitions or layers outside the projected hosts still refuse; native roundtrip, edited-baseline behavior, compatibility, memory admission and texture resources remain open.
+The library check returned 0 errors and 11 warnings after connecting partial retained-source projection to Job Bag capture and remapped retained insertion to paste. Bound layers get new destination identities to avoid binding an existing destination layer twice. Git blob hashes at the check were `93ed2584578b9e1c93b0c17f186ca0accd1a276c` (`lamynus-core/src/retained.rs`), `eec0e9257b20cf597575ced4a382c9c894c83348` (`lamynus-exchange/src/lib.rs`) and `35358a960e9b15cbfa33f5fc1c462c3968759d30` (`session/clipboard.rs`). The authored point/relation/resource Undo/Redo fixture at blob `64514c7de71df3aab572bc628005247b08ed9afa` was added afterward and is uncompiled and unrun. Required bound definitions or layers outside the projected hosts still refuse; native roundtrip, edited-baseline behavior, compatibility, memory admission and texture resources remain open.
 
 ## Native layer dependencies
 
-The library check returned 0 errors and 11 warnings after including native-relation layer hosts, their ancestors and their exchange records in Job Bag projection and paste. Git blob hashes were `e25c7aff4e38cd959def8add1c2e13e67d5a6da4` (`session/clipboard.rs`) and `5e4332b5faad777140b6eccbc103eeafd23da138` (`tests/clipboard_om9.rs`). The extended authored relation/layer/resource/Undo/Redo fixture remains uncompiled and unrun. Required unreferenced definitions, native roundtrip, edited baselines, budget accounting and texture resources remain open.
+The library check returned 0 errors and 11 warnings after including native-relation layer hosts, their ancestors and their exchange records in Job Bag projection and paste. Git blob hashes were `e25c7aff4e38cd959def8add1c2e13e67d5a6da4` (`session/clipboard.rs`) and `5e4332b5faad777140b6eccbc103eeafd23da138` (`tests/clipboard_lamynus.rs`). The extended authored relation/layer/resource/Undo/Redo fixture remains uncompiled and unrun. Required unreferenced definitions, native roundtrip, edited baselines, budget accounting and texture resources remain open.
 
 ## Native definition dependencies
 
-The library check returned 0 errors and 11 warnings after expanding required native-bound definition/member hosts, nested definitions and member layers, and adding those definitions to the selection projection. Git blob hashes were `5f1852e32a99d330435ec83bd5138c7205f5d251` (`session/clipboard.rs`), `29e7c821067b7737ffe3aa2fa5f24667a527b0bf` (`om9-exchange/src/lib.rs`) and `0ec477497d787feafe0611538a904daafa026a67` (`tests/clipboard_om9.rs`). The extended authored definition/layer/resource/Undo/Redo fixture remains uncompiled and unrun; native roundtrip, edited baselines, memory accounting, texture resources and more complex definition relationships remain open.
+The library check returned 0 errors and 11 warnings after expanding required native-bound definition/member hosts, nested definitions and member layers, and adding those definitions to the selection projection. Git blob hashes were `5f1852e32a99d330435ec83bd5138c7205f5d251` (`session/clipboard.rs`), `29e7c821067b7737ffe3aa2fa5f24667a527b0bf` (`lamynus-exchange/src/lib.rs`) and `0ec477497d787feafe0611538a904daafa026a67` (`tests/clipboard_lamynus.rs`). The extended authored definition/layer/resource/Undo/Redo fixture remains uncompiled and unrun; native roundtrip, edited baselines, memory accounting, texture resources and more complex definition relationships remain open.
 
 ## Explicit embedded texture resources
 
-The library check returned 0 errors and 11 warnings after adding an explicit `om9-resource:<UUID>` texture reference, document-level resource validation, and transactional texture-resource remapping on copy/paste. Git blob hashes at the check were `b3efae91b46fd9bfb9473d45237e4c846eef0507` (`om9-core/src/model.rs`), `7906e5da26d20ab2e1fbaa25817071fd2b668ec2` (`om9-core/src/rhino_semantics.rs`) and `00e5fcbeca1e6223b1fe6ef5c1593cf5c0df9de2` (`session/clipboard.rs`). The fixture at blob `b0436aae75ba88757a511df37afb959136a8dc6e` was updated after compilation and remains unrun. Legacy external texture strings are not inferred to be embedded resources; renderer behavior, native export, memory accounting and compatibility remain unverified.
+The library check returned 0 errors and 11 warnings after adding an explicit `lamynus-resource:<UUID>` texture reference, document-level resource validation, and transactional texture-resource remapping on copy/paste. Git blob hashes at the check were `b3efae91b46fd9bfb9473d45237e4c846eef0507` (`lamynus-core/src/model.rs`), `7906e5da26d20ab2e1fbaa25817071fd2b668ec2` (`lamynus-core/src/rhino_semantics.rs`) and `00e5fcbeca1e6223b1fe6ef5c1593cf5c0df9de2` (`session/clipboard.rs`). The fixture at blob `b0436aae75ba88757a511df37afb959136a8dc6e` was updated after compilation and remains unrun. Legacy external texture strings are not inferred to be embedded resources; renderer behavior, native export, memory accounting and compatibility remain unverified.
 
 ## Bag decode admission
 
@@ -130,7 +130,7 @@ The library check returned 0 errors and 11 warnings after adding incremental dec
 
 ## Retained source layer context
 
-The library check returned 0 errors and 11 warnings after selected native closure began including all original layer records for each contributing namespace, reflecting the native writer's existing refusal to remove a primary-source layer without closed settings and opaque-reference remapping. Git blob hashes were `2b628a834ca7a6f0730d593ebd7a8635e77e1757` (`om9-core/src/retained.rs`) and `3bc35daad26ef38d247c187eef60aa55e2ef1e1b` (`tests/clipboard_om9.rs`). The extended authored fixture remains uncompiled and unrun. This does not prove native publication: geometry-only mode, deleted/unknown layers, secondary native tables and serializer admission can still refuse.
+The library check returned 0 errors and 11 warnings after selected native closure began including all original layer records for each contributing namespace, reflecting the native writer's existing refusal to remove a primary-source layer without closed settings and opaque-reference remapping. Git blob hashes were `2b628a834ca7a6f0730d593ebd7a8635e77e1757` (`lamynus-core/src/retained.rs`) and `3bc35daad26ef38d247c187eef60aa55e2ef1e1b` (`tests/clipboard_lamynus.rs`). The extended authored fixture remains uncompiled and unrun. This does not prove native publication: geometry-only mode, deleted/unknown layers, secondary native tables and serializer admission can still refuse.
 
 ## Bounded manager serialization and project import cancellation
 

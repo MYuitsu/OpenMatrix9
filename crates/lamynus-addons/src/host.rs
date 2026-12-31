@@ -20,10 +20,10 @@ pub const MAX_FILES: usize = 2000;
 pub const MAX_UNPACKED: u64 = 200 << 20;
 pub const MAX_RATIO: u64 = 200;
 pub const RECEIPT: &str = ".lamynus_receipt.toml";
-const WINDOWS_RESERVED: &[&str] = &[
-    "con", "prn", "aux", "nul", "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8",
-    "com9", "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9",
-];
+fn reserved_device(stem: &str) -> bool {
+    matches!(stem, "con" | "prn" | "aux" | "nul")
+        || matches!(stem.as_bytes(), [b'c', b'o', b'm', b'1'..=b'9'] | [b'l', b'p', b't', b'1'..=b'9'])
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum RepoKind {
@@ -399,7 +399,7 @@ pub fn inspect_package(
         }
         if raw.split('/').any(|c| {
             let stem = c.split('.').next().unwrap_or("").to_ascii_lowercase();
-            WINDOWS_RESERVED.contains(&stem.as_str())
+            reserved_device(&stem)
                 || c.ends_with('.')
                 || c.ends_with(' ')
                 || c.contains([':', '*', '?', '"', '<', '>', '|'])

@@ -1,6 +1,6 @@
 # Gumball bốn viewport — native implementation 2026-10-11
 
-Phạm vi: ba spec đã duyệt `OM9-INFO-020/021/022`. Một Rust session dùng chung
+Phạm vi: ba spec đã duyệt `LAMYNUS-INFO-020/021/022`. Một Rust session dùng chung
 origin/basis/extents/operation; native Qt/Coin giữ scene và source viewport.
 Không mở rộng Smart Targets hoặc Clayoo/SubD. Không đổi nền, selection color
 hoặc thứ tự view qua Gumball.
@@ -26,7 +26,7 @@ hoặc thứ tự view qua Gumball.
 
 ## Runtime và kiểm tra
 
-Chỉ build standalone `OpenMatrix9Gui` bằng `build/build-om9-plugin.ps1`.
+Chỉ build standalone `LamynusGui` bằng `build/build-lamynus-plugin.ps1`.
 Shared host/SDK `build/relWithDebInfo` được dùng lại; không rebuild FreeCAD root
 hoặc copy một host khác. Runtime `build/gumball-four-view-runtime-20261011`.
 
@@ -48,9 +48,9 @@ Suite `H:/FreeCAD-src/build/shared-host-tests/gumball-final-clean-20261011-1d1e1
 Tái chạy trên shared host:
 
 ```powershell
-rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File build/build-om9-plugin.ps1 -RuntimeDirectory build/gumball-four-view-runtime-20261011
-rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File Mod/OpenMatrix9/tests/run_gumball_smoke.ps1 -PluginRuntime build/gumball-four-view-runtime-20261011 -OutputDirectory build/shared-host-tests/gumball-repeat -Scope All
-rtk cargo test --locked --release --manifest-path Mod/OpenMatrix9/rust/Cargo.toml
+rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File build/build-lamynus-plugin.ps1 -RuntimeDirectory build/gumball-four-view-runtime-20261011
+rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File Mod/Lamynus/tests/run_gumball_smoke.ps1 -PluginRuntime build/gumball-four-view-runtime-20261011 -OutputDirectory build/shared-host-tests/gumball-repeat -Scope All
+rtk cargo test --locked --release --manifest-path Mod/Lamynus/rust/Cargo.toml
 ```
 
 Mỗi lượt native dùng OutputDirectory mới để profile không giữ Enabled/settings

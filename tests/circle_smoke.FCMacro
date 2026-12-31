@@ -1,4 +1,4 @@
-# OM9-CURVE-005: native analytic circles, Qt entry points and session lifecycle.
+# LAMYNUS-CURVE-005: native analytic circles, Qt entry points and session lifecycle.
 import json, math, os, sys, traceback
 from pathlib import Path
 import FreeCAD as App, FreeCADGui as Gui, Part
@@ -39,10 +39,10 @@ def run():
         if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'):
             check('Smoke loads the explicitly selected new native module',Path(LamynusGui.__file__).parent.resolve()==Path(os.environ['LAMYNUS_TEST_NATIVE_DIR']).resolve())
         result['circle_actions']=[{'name':a.objectName(),'text':a.text(),'enabled':a.isEnabled()} for a in window.findChildren(QtGui.QAction) if 'Circle' in a.objectName()]
-        check('OM9-CURVE-005 menu enabled',action.isEnabled())
+        check('LAMYNUS-CURVE-005 menu enabled',action.isEnabled())
         action.trigger();settle();enter('1,2,3');check('Center preview has no document object',not doc.Objects);enter('5')
         obj=doc.Objects[-1];check('Native Circle is exact closed single circular edge',analytic(obj,5,[1,2,3]))
-        check('Circle feature identity and idle prompt',obj.LamynusFeatureId=='OM9-CURVE-005' and command_prompt(window).text().startswith('Command:'))
+        check('Circle feature identity and idle prompt',obj.LamynusFeatureId=='LAMYNUS-CURVE-005' and command_prompt(window).text().startswith('Command:'))
         doc.undo();check('Single Undo removes whole Circle',not doc.Objects);doc.redo();check('Redo restores exact Circle',len(doc.Objects)==1 and analytic(doc.Objects[0],5,[1,2,3]))
         obj=circle('1,2,3','5');check('CMD matches menu geometry',analytic(obj,5,[1,2,3]))
         for size in ['Radius=4','Diameter=8','Circumference=25.132741228718345','Area=0.5026548245743669cm2']:
@@ -101,7 +101,7 @@ def run():
         enter('Circle');enter('0,0');Gui.activateWorkbench('PartWorkbench');settle();Gui.activateWorkbench('LamynusWorkbench');settle()
         check('Workbench switch cancels Circle',not other.Objects and command_prompt(window).text().startswith('Command:'))
         App.closeDocument(other.Name);Gui.setActiveDocument(doc.Name);settle();saved=[(o.Shape.Edges[0].Curve.Radius,o.Shape.Edges[0].Curve.Center) for o in doc.Objects];file=out/'circles.FCStd';doc.saveAs(str(file));App.closeDocument(doc.Name);doc=App.openDocument(str(file));settle()
-        check('FCStd reload retains analytic Circle and feature IDs',len(doc.Objects)==len(saved) and all(analytic(o,r,list(center)) and o.LamynusFeatureId=='OM9-CURVE-005' for o,(r,center) in zip(doc.Objects,saved)))
+        check('FCStd reload retains analytic Circle and feature IDs',len(doc.Objects)==len(saved) and all(analytic(o,r,list(center)) and o.LamynusFeatureId=='LAMYNUS-CURVE-005' for o,(r,center) in zip(doc.Objects,saved)))
         window.grab().save(str(out/'circle-runtime.png'));result['ok']=True
     except Exception:
         result['ok']=False;result['error']=traceback.format_exc();result['prompt']=command_prompt(window).text()

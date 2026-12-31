@@ -26,33 +26,33 @@ def motif():
     return face('M16 9 C20 5 24 10 20 14 C25 17 21 22 17 19 C14 24 9 20 12 16 C7 13 11 8 16 9 Z',GOLD,.3)
 
 EMBOSS_ICONS={
- 'EmbossMatrixArt':('Matrix Art','Create a flat-backed relief mesh from closed curves and image texture','OM9-ART-001',
+ 'EmbossMatrixArt':('Matrix Art','Create a flat-backed relief mesh from closed curves and image texture','LAMYNUS-ART-001',
     face('M4 21 L12 6 Q16 2 21 7 L14 23 Z',WHITE,.1)
     +face('M13 25 L21 10 Q25 6 28 12 L21 27 Z',GREEN,.28)
     +path('M13 25 V29 L21 29 L28 14 V12',GREEN,width=2.2)
     +path('M5 24 L11 24',WHITE,width=1.6)),
- 'EmbossHeightfieldImage':('Heightfield image','Create a grayscale heightfield image from selected geometry','OM9-EMBOSS-013',
+ 'EmbossHeightfieldImage':('Heightfield image','Create a grayscale heightfield image from selected geometry','LAMYNUS-EMBOSS-013',
     circle(9,9,5,WHITE,GRAY)+path('M6 8 Q7 5 10 5',WHITE,width=1.4)
     +arrow('M17 8 H26 V14','M23 11 L26 14 L29 11')
     +face('M4 18 H28 V29 H4 Z',GOLD,.12)
     +path('M9 26 V23 M15 26 V20 M21 26 V22',GRAY,width=3)),
- 'TextureBuilder':('Texture Builder','Create surface texture from a grayscale image','OM9-MATRIXTOOLS-002',
+ 'TextureBuilder':('Texture Builder','Create surface texture from a grayscale image','LAMYNUS-MATRIXTOOLS-002',
     face('M4 13 L19 4 L29 19 L14 28 Z')
     +path('M7 16 L10 7 L14 13 L17 4 M12 24 L16 13 L20 20 L23 11 M18 26 L22 22 L26 23',GOLD,width=2.6)
     +path('M4 13 L14 28 L29 19',WHITE,width=1.7)),
- 'EmbossClayEmboss':('Emboss','Create reliefs from curves, images and geometry','OM9-EMBOSS-001',
+ 'EmbossClayEmboss':('Emboss','Create reliefs from curves, images and geometry','LAMYNUS-EMBOSS-001',
     circle(16,16,13)+motif()+path('M10 23 Q16 27 23 22',PALE,width=1.8)),
- 'EmbossSculpt':('Sculpt','Convert geometry to a sculpting mesh and deform it with brushes','OM9-EMBOSS-012',
+ 'EmbossSculpt':('Sculpt','Convert geometry to a sculpting mesh and deform it with brushes','LAMYNUS-EMBOSS-012',
     circle(14,18,10)+path('M5 19 Q14 12 22 20 M14 8 Q8 18 14 28',PALE,width=1.6)
     +face('M18 16 L26 4 L29 6 L21 18 Z',WHITE,.15,1.8)
     +face('M18 16 Q13 16 15 23 Q21 24 21 18 Z',GOLD,.6,2.2)),
- 'EmbossDecimator':('Decimator','Reduce mesh density while retaining shape detail','OM9-EMBOSS-015',
+ 'EmbossDecimator':('Decimator','Reduce mesh density while retaining shape detail','LAMYNUS-EMBOSS-015',
     face('M3 6 L8 2 L13 6 V16 L8 20 L3 16 Z')
     +path('M3 6 L13 16 M13 6 L3 16 M3 11 H13 M8 2 V20',GOLD,width=1.4)
     +face('M19 16 L24 12 L29 16 V26 L24 30 L19 26 Z')
     +path('M19 16 L29 26 M29 16 L19 26',WHITE,width=1.6)
     +arrow('M16 4 Q26 4 26 9','M23 6 L26 9 L29 6')),
- 'EmbossClayEmbossResources':('Emboss resources','Library of profiles, texture images and heightfield images','OM9-EMBOSS-014',
+ 'EmbossClayEmbossResources':('Emboss resources','Library of profiles, texture images and heightfield images','LAMYNUS-EMBOSS-014',
     face('M3 9 V5 H12 L15 9 H28 V27 H3 Z',PALE,.25)
     +path('M3 13 H28',GOLD,width=1.8)
     +path('M7 23 Q10 13 14 23 Q17 26 20 19 L24 23',WHITE,width=2.2)),

@@ -28,11 +28,11 @@ Installed Rhino5.14 and RhinoCommon5.14.00522.08390 were detected, but actual ap
 
 ## Remaining scope
 
-Full openNURBS remains in_progress. Generic recursive FreeCAD copy can change derived child labels and therefore its preview fingerprint; that raw copy is rejected until an explicit verified rebuild/migration handles it. OM9 copy_definition with current native cloud fields and a placed reflected/nonuniform copied graph is verified. Arbitrary legacy cloud/preview upgrades and mixed source-backed plus unsourced cloud combinations are not established by this package.
+Full openNURBS remains in_progress. Generic recursive FreeCAD copy can change derived child labels and therefore its preview fingerprint; that raw copy is rejected until an explicit verified rebuild/migration handles it. LAMYNUS copy_definition with current native cloud fields and a placed reflected/nonuniform copied graph is verified. Arbitrary legacy cloud/preview upgrades and mixed source-backed plus unsourced cloud combinations are not established by this package.
 
 Large clouds near the512MiB limits still need streaming/memory/performance work; current JSON and Coin arrays allocate complete data. Local hidden points are FreeCAD display state and are not serialized in3DM. FeaturePython has no standard Selectable property; lock metadata survives exchange, while PointCloud viewport locking behavior needs separate work. Geometry-only omits source-only reserved flag provenance/userdata by its explicit contract. Exact Rhino appearance and actual Rhino5 application acceptance remain unverified.
 
-Remaining annotations/hatches/styles, clipping/layout/other geometry, appearance/resources/components/document/history/reference/version and legacy categories require the full128-class/16-component/6-document-category audit. Final comprehensive review and public-source integration remain pending. Development source is build/om9-dev; the verified runtime is build/3dm-preservation-sdk. An initial build command also refreshed generated module output in build/relWithDebInfo before switching back to the isolated target; that normal-build output is not the validated integration artifact. No public source checkout was modified by this package.
+Remaining annotations/hatches/styles, clipping/layout/other geometry, appearance/resources/components/document/history/reference/version and legacy categories require the full128-class/16-component/6-document-category audit. Final comprehensive review and public-source integration remain pending. Development source is build/lamynus-dev; the verified runtime is build/3dm-preservation-sdk. An initial build command also refreshed generated module output in build/relWithDebInfo before switching back to the isolated target; that normal-build output is not the validated integration artifact. No public source checkout was modified by this package.
 
 ## Reproduction
 
@@ -117,14 +117,14 @@ Checkpoint: `H:\FreeCAD-src\build\checkpoints\cloud-geometry-legacy5-20261007-04
 - `tests/three_dm_cloud_geometry_smoke.FCMacro` SHA256 `94d8c96dbfb7316f6ffb3c1dbb90d6674b00b45bea5cfad25d731b005f0364df`
 - `docs/3dm-coverage.json` SHA256 `1eb09145ed55c46efaf85985eb858e3b89dce861b914f16ba99ba461ee08bc99`
 - `README.md` SHA256 `7c77c6f022ecfddd843e03de3c51c62d21afd7d8b6ed40e301b1cce028aec834`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/MANIFEST.json` SHA256 `37c484de601a7da540efae2f755bcf3299db1ed46ff2fb6a67305376864368c6`
-- `docs/features/OM9-FILE-012.md` SHA256 `3cb09b8eee46967f5184db2e9f7d3250b813707255aa0d322be0129fd4388b55`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/MANIFEST.json` SHA256 `37c484de601a7da540efae2f755bcf3299db1ed46ff2fb6a67305376864368c6`
+- `docs/features/LAMYNUS-FILE-012.md` SHA256 `3cb09b8eee46967f5184db2e9f7d3250b813707255aa0d322be0129fd4388b55`
 - `docs/features/3dm-support-matrix.md` SHA256 `50665f94749688c74d0ffa16cb4ba97f54c55f7ab4fe951b9184b387ec3b9738`
 - `docs/development/3dm-structural-blocks.md` SHA256 `22fb504b605b3a81201c5e89fcea888be7d140f88e9380883913a5e651b0e4aa`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-file-012-rhino5-3dm-exchange.md` SHA256 `7aac5c88882bfa089655f3162811278bcf5a11703baf5944bbc67e78df6aae56`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/specs/01-core/lamynus-file-012-rhino5-3dm-exchange.md` SHA256 `7aac5c88882bfa089655f3162811278bcf5a11703baf5944bbc67e78df6aae56`
 - `docs/superpowers/specs/2026-10-06-full-opennurbs-design.md` SHA256 `08d2f2cbb271a444659ae8612c0a618cc842563ca74ebaed0729afee944bb994`
 - `docs/superpowers/plans/2026-10-06-3dm-merge-blocks.md` SHA256 `254574c4cbc64df4acf09c0515a41ce4faf2dea876fae8ff2f6878d46a8c20d1`
 - `docs/superpowers/plans/2026-10-07-3dm-point-cloud.md` SHA256 `f08999970de7d8136b4b3a291d5fdb67bff269bcabe3389f35572b5ed00e713a`
 - `docs/superpowers/plans/2026-10-07-3dm-point-cloud-completion.md` SHA256 `7c9e6fb8993477cfc3ec1e1fcf72218759646a1131cf89f47121f2b161c1f4cf`
-- Isolated `OpenMatrix9Gui.pyd` SHA256 `69d7d444e5f49ec5eb41e1d02d9ddd6003d5794c8275a55e707b896b9432c59a`
+- Isolated `LamynusGui.pyd` SHA256 `69d7d444e5f49ec5eb41e1d02d9ddd6003d5794c8275a55e707b896b9432c59a`
 - Independent `Rhino5PointCloudReader.exe` SHA256 `f58eacca3fdc2528d289fced99ffa1b419c1e3d89b9cac360764392c72c0567e`

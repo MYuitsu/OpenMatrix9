@@ -19,7 +19,7 @@ single-segment kernel API remains available. The prior user's approved rule
 already requires refusal when source identity cannot be verified; this is a
 correction to that rule, not an added skill rule.
 
-On Windows x64 using `CARGO_TARGET_DIR=L:/om9-target` and `-j 2`, the two app
+On Windows x64 using `CARGO_TARGET_DIR=L:/lamynus-target` and `-j 2`, the two app
 measurement suites passed 8 and 11 tests, respectively, including existing
 reopened reordered Box and curved Cylinder fixtures, two display profiles,
 placement, and the new mixed-segment refusal. The kernel library passed 33
@@ -37,7 +37,7 @@ of global geometric equivalence.
 
 The ignored `selected_length_segment_verification_timing` probe compares the
 same current bridge with a single segment and with every displayed segment of
-a radius-2 mm cylinder ring. Windows x64, debug, `L:/om9-target`, `-j 2`;
+a radius-2 mm cylinder ring. Windows x64, debug, `L:/lamynus-target`, `-j 2`;
 five paired measurements per deflection, single first each time (milliseconds):
 
 | Deflection mm | Segments | Single segment | All selected segments |

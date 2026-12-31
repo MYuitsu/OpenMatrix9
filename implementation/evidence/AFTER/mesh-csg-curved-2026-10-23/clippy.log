@@ -1,8 +1,8 @@
     Blocking waiting for file lock on build directory
-    Checking om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
-    Checking om9-core v0.1.0 (H:\OpenMatrix9\crates\om9-core)
+    Checking lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
+    Checking lamynus-core v0.1.0 (H:\Lamynus\crates\lamynus-core)
 error: unneeded `return` statement
-   --> crates\om9-app\src\session\solid.rs:596:13
+   --> crates\lamynus-app\src\session\solid.rs:596:13
     |
 596 |             return self.solid_preview_box(point);
     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -16,4 +16,4 @@ help: remove `return`
 596 +             self.solid_preview_box(point)
     |
 
-error: could not compile `om9-app` (lib) due to 1 previous error
+error: could not compile `lamynus-app` (lib) due to 1 previous error

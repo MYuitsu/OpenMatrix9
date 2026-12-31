@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-# OM9-LAYER-001: native visibility must not destroy explicit selection permission.
+# LAMYNUS-LAYER-001: native visibility must not destroy explicit selection permission.
 import json,os,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore,QtWidgets
 out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
-result={'feature_id':'OM9-LAYER-001','checks':[]}
+result={'feature_id':'LAMYNUS-LAYER-001','checks':[]}
 def check(name,ok):
     result['checks'].append({'name':name,'passed':bool(ok)})
     if not ok:raise AssertionError(name)

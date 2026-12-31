@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-16-012",
+  "id": "LAMYNUS-L3-03-16-012",
   "milestone": "M03",
-  "parent_l2_id": "OM9-L2-03-16",
+  "parent_l2_id": "LAMYNUS-L2-03-16",
   "title": "Curve · Adjustable Curve Blend — menu binding",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -54,7 +54,7 @@
         "script": "! _Blend",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-16-011",
+        "covered_by_l3": "LAMYNUS-L3-03-16-011",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -84,7 +84,7 @@
         "script": "! _BlendCrv",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-16-012",
+        "covered_by_l3": "LAMYNUS-L3-03-16-012",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -114,7 +114,7 @@
         "script": "! _ArcBlend",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-16-057",
+        "covered_by_l3": "LAMYNUS-L3-03-16-057",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -143,7 +143,7 @@
     "missing": [
       "input:known planar 10×20 mm face with UV domain and one optional compatible adjacent face: type/default/range"
     ],
-    "implementation_l4": "OM9-L4-03-16-012-04"
+    "implementation_l4": "LAMYNUS-L4-03-16-012-04"
   },
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "target_implementation_milestone": "M03",
@@ -151,12 +151,12 @@
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/08-febe-matrix-curve-menu-workflows/012-febe-curve-command-adjustable-curve-blend/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-03-16-012",
+    "l3_id": "LAMYNUS-L3-03-16-012",
     "capability_id": "cap.03-16.curve-command-adjustable-curve-blend",
-    "stable_owner_key": "OM9-L2-03-16/curve-command-adjustable-curve-blend",
+    "stable_owner_key": "LAMYNUS-L2-03-16/curve-command-adjustable-curve-blend",
     "title": "Curve · Adjustable Curve Blend — menu binding",
     "slug": "curve-command-adjustable-curve-blend",
-    "module_id": "OM9-L2-03-16",
+    "module_id": "LAMYNUS-L2-03-16",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/08-febe-matrix-curve-menu-workflows/",
     "l3_path": "specs/03-ms03-curve-surface-solid-3dm/08-febe-matrix-curve-menu-workflows/012-febe-curve-command-adjustable-curve-blend/",
     "tag": "febe",
@@ -171,12 +171,12 @@
     "parent_scope": "Curve menu và lệnh chỉnh curve của Matrix8 Book1",
     "parent_exclusions": "Toán học curve dùng Rhino5 / OCCT.",
     "depends_on_module_ids": [
-      "OM9-L2-02-04",
-      "OM9-L2-03-07"
+      "LAMYNUS-L2-02-04",
+      "LAMYNUS-L2-03-07"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-02-04",
-      "OM9-L2-01-05"
+      "LAMYNUS-L2-02-04",
+      "LAMYNUS-L2-01-05"
     ],
     "downstream_consumers": [],
     "origin_manual_refs": [
@@ -238,49 +238,49 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-03-16-012-01",
+      "id": "LAMYNUS-L4-03-16-012-01",
       "title": "Dispatch Contract — Curve · Adjustable Curve Blend — menu binding",
       "file": "M03 - Geometry 3DM/L2-03-16 - 08/L3-012 - Curve · Adjustable Curve Blend - menu binding/L4-01 - Command Dispatch Contract/l4.json",
       "role": "DISPATCH_CONTRACT",
       "depends_on_task_ids": []
     },
     {
-      "id": "OM9-L4-03-16-012-02",
+      "id": "LAMYNUS-L4-03-16-012-02",
       "title": "Wire Ui — Curve · Adjustable Curve Blend — menu binding",
       "file": "M03 - Geometry 3DM/L2-03-16 - 08/L3-012 - Curve · Adjustable Curve Blend - menu binding/L4-02 - Menu and Command UI Integration/l4.json",
       "role": "WIRE_UI",
       "depends_on_task_ids": [
-        "OM9-L4-03-16-012-01",
-        "OM9-L4-02-04-007-03"
+        "LAMYNUS-L4-03-16-012-01",
+        "LAMYNUS-L4-02-04-007-03"
       ]
     },
     {
-      "id": "OM9-L4-03-16-012-03",
+      "id": "LAMYNUS-L4-03-16-012-03",
       "title": "Acceptance — Curve · Adjustable Curve Blend — menu binding",
       "file": "M03 - Geometry 3DM/L2-03-16 - 08/L3-012 - Curve · Adjustable Curve Blend - menu binding/L4-03 - Acceptance and Evidence/l4.json",
       "role": "ACCEPTANCE",
       "depends_on_task_ids": [
-        "OM9-L4-03-16-012-02"
+        "LAMYNUS-L4-03-16-012-02"
       ]
     },
     {
-      "id": "OM9-L4-03-16-012-04",
+      "id": "LAMYNUS-L4-03-16-012-04",
       "title": "Parameter Implementation — Curve · Adjustable Curve Blend — menu binding",
       "file": "M03 - Geometry 3DM/L2-03-16 - 08/L3-012 - Curve · Adjustable Curve Blend - menu binding/L4-04 - Parameter Implementation/l4.json",
       "role": "PARAMETER_IMPLEMENTATION",
       "depends_on_task_ids": [
-        "OM9-L4-03-16-012-01",
-        "OM9-L4-03-16-012-02",
-        "OM9-L4-03-16-012-03"
+        "LAMYNUS-L4-03-16-012-01",
+        "LAMYNUS-L4-03-16-012-02",
+        "LAMYNUS-L4-03-16-012-03"
       ]
     }
   ],
   "l4_status": "L4_ACCEPTED_ON_AUTOMATED_EVIDENCE_MANUAL_UI_PENDING",
   "task_ids": [
-    "OM9-L4-03-16-012-01",
-    "OM9-L4-03-16-012-02",
-    "OM9-L4-03-16-012-03",
-    "OM9-L4-03-16-012-04"
+    "LAMYNUS-L4-03-16-012-01",
+    "LAMYNUS-L4-03-16-012-02",
+    "LAMYNUS-L4-03-16-012-03",
+    "LAMYNUS-L4-03-16-012-04"
   ],
   "m03_luna_execution_contract": {
     "target_implementation_milestone": "M03",
@@ -310,17 +310,17 @@
     ],
     "source_reference_review_only": true,
     "api_owner_candidates": [
-      "OM9-L3-02-04-007"
+      "LAMYNUS-L3-02-04-007"
     ],
     "api_owner_resolution_status": "CANDIDATE_REQUIRES_LOCAL_TEST",
     "technical_decisions": [
       "Matrix menu item chỉ dispatch qua qymcad/src/command_catalog.rs / command bus; không tạo một kernel thao tác song song.",
       "Dùng cùng command descriptor, typed options và selection giữa menu, command line và toolbar; kiểm tra disable state khi backend vắng mặt.",
       "Nếu không có owner L3 xác minh được, trạng thái BLOCKED_OWNER, không coi một menu item render thành PASS.",
-      "Ứng viên owner L3: OM9-L3-02-04-007; phải kiểm chứng API và test trước khi bật menu."
+      "Ứng viên owner L3: LAMYNUS-L3-02-04-007; phải kiểm chứng API và test trước khi bật menu."
     ],
     "fixture_design": {
-      "case_id": "OM9-L3-03-16-012-GOLDEN",
+      "case_id": "LAMYNUS-L3-03-16-012-GOLDEN",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "input": {
         "command": "Curve · Adjustable Curve Blend — menu binding",
@@ -349,10 +349,10 @@
       "manual_preview": true
     },
     "golden_test_design": {
-      "fixture_id": "OM9-L3-03-16-012-POSITIVE",
+      "fixture_id": "LAMYNUS-L3-03-16-012-POSITIVE",
       "input": "known planar 10×20 mm face with UV domain and one optional compatible adjacent face",
       "positive_assertions": "exact face/surface created or edited and checked by BRep topology/UV validator",
-      "negative_fixture_id": "OM9-L3-03-16-012-NEGATIVE",
+      "negative_fixture_id": "LAMYNUS-L3-03-16-012-NEGATIVE",
       "negative_assertions": "no typed selection, invalid numerical option, locked layer, missing backend owner → visible refusal, no document change, no fake success",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "rust_test_name_to_create": "m03_03_16_012"
@@ -395,8 +395,8 @@
       "proposed_command_unrunnable_until_test_registered": "cargo test -p qymcad m03_03_16_012 -- --exact",
       "test_registration_state": "PLANNED_TEST_NOT_PRESENT",
       "register_test_in_existing_crate_first": true,
-      "expected_positive_fixture_ref": "OM9-L3-03-16-012-POSITIVE",
-      "expected_negative_fixture_ref": "OM9-L3-03-16-012-NEGATIVE",
+      "expected_positive_fixture_ref": "LAMYNUS-L3-03-16-012-POSITIVE",
+      "expected_negative_fixture_ref": "LAMYNUS-L3-03-16-012-NEGATIVE",
       "source_golden_input_from_parent": "known planar 10×20 mm face with UV domain and one optional compatible adjacent face",
       "parent_golden_positive_oracle": "exact face/surface created or edited and checked by BRep topology/UV validator",
       "parent_golden_negative_oracle": "no typed selection, invalid numerical option, locked layer, missing backend owner → visible refusal, no document change, no fake success",
@@ -452,13 +452,13 @@
       "test": "crates/lamynus-app/tests/curve_menu.rs"
     },
     "evidence": [
-      "implementation/design/M03/OM9-L3-03-16-012/dispatch_contract.json",
-      "implementation/design/M03/OM9-L3-03-16-012/wire_ui.json",
-      "implementation/design/M03/OM9-L3-03-16-012/source_crosswalk.json",
-      "implementation/design/M03/OM9-L3-03-16-012/api.md",
-      "implementation/fixtures/M03/OM9-L3-03-16-012/positive.json",
-      "implementation/fixtures/M03/OM9-L3-03-16-012/negative.json",
-      "implementation/evidence/M03/OM9-L3-03-16-012/",
+      "implementation/design/M03/LAMYNUS-L3-03-16-012/dispatch_contract.json",
+      "implementation/design/M03/LAMYNUS-L3-03-16-012/wire_ui.json",
+      "implementation/design/M03/LAMYNUS-L3-03-16-012/source_crosswalk.json",
+      "implementation/design/M03/LAMYNUS-L3-03-16-012/api.md",
+      "implementation/fixtures/M03/LAMYNUS-L3-03-16-012/positive.json",
+      "implementation/fixtures/M03/LAMYNUS-L3-03-16-012/negative.json",
+      "implementation/evidence/M03/LAMYNUS-L3-03-16-012/",
       "implementation/evidence/M03/2026-10-23-l2-03-16-checks.json",
       "implementation/evidence/AFTER/m03-l2-03-16-curve-menu-2026-10-26/receipt.json"
     ],
@@ -467,9 +467,9 @@
       "cargo test -p lamynus-app (curve command regressions): 320 passed, 0 failed"
     ],
     "l4_evidence": {
-      "OM9-L4-03-16-012-01": "1/1",
-      "OM9-L4-03-16-012-02": "1/1",
-      "OM9-L4-03-16-012-03": "1/1"
+      "LAMYNUS-L4-03-16-012-01": "1/1",
+      "LAMYNUS-L4-03-16-012-02": "1/1",
+      "LAMYNUS-L4-03-16-012-03": "1/1"
     },
     "human_approval": null,
     "manual_gate": "M03-UI",
@@ -478,7 +478,7 @@
     ],
     "menu_binding": {
       "date": "2026-10-26",
-      "feature": "OM9-CURVE-012",
+      "feature": "LAMYNUS-CURVE-012",
       "menu_label": "Adjustable Curve Blend",
       "menu_icon": "CurveBlendCurvesBlendCrv",
       "documented_script": "BlendCrv",

@@ -1,6 +1,6 @@
-   Compiling om9-core v0.1.0 (H:\OpenMatrix9\crates\om9-core)
+   Compiling lamynus-core v0.1.0 (H:\Lamynus\crates\lamynus-core)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.59s
-     Running tests\coordinate_input.rs (L:/om9-target\debug\deps\coordinate_input-42da07d0f703a0c2.exe)
+     Running tests\coordinate_input.rs (L:/lamynus-target\debug\deps\coordinate_input-42da07d0f703a0c2.exe)
 
 running 4 tests
 test a_shifted_frame_does_not_leak_its_origin_into_a_relative_entry ... ok

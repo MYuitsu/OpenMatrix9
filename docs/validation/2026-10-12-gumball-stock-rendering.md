@@ -1,6 +1,6 @@
 # Stock FreeCAD native rendering regression — 2026-10-12
 
-The actual [failed Action](https://github.com/MYuitsu/OpenMatrix9/actions/runs/38184943957)
+The actual [failed Action](https://github.com/MYuitsu/Lamynus/actions/runs/38184943957)
 compiled the stock plugin and passed the first seven native Gumball cases, then
 the core capture terminated with Windows heap-corruption exit `0xc0000374`.
 The same failure was reproduced locally with the identical official host binary.
@@ -50,7 +50,7 @@ passed 4 package, 3 version and 11 source-audit regression tests. The version
 counters remain unchanged by these repairs within the same completion task.
 
 This is a local stock-runtime evidence checkpoint. Consult the exact commit's
-[GitHub Actions result](https://github.com/MYuitsu/OpenMatrix9/actions/workflows/release-windows.yml)
+[GitHub Actions result](https://github.com/MYuitsu/Lamynus/actions/workflows/release-windows.yml)
 for the final CI status and packaged artifacts.
 
 ```json
@@ -62,7 +62,7 @@ for the final CI status and packaged artifacts.
   "host_sha256": "7b38c5d5aa2c74f830539c1c5c44cbf6e3e8e157292c718f9ee24ac6d3e12cf6",
   "plugin_sha256": "71f8431d71f6abfb36c45e9fd2a128f1d8f232368e2e5c1faf5dd3a6ff58b987",
   "renderer_sha256": "38870631e23fe7f7c1f5a1981d4ffa70bbd147caff31d4c1c4f1ef8cf5ff4860",
-  "actual_failed_action": "https://github.com/MYuitsu/OpenMatrix9/actions/runs/38184943957",
+  "actual_failed_action": "https://github.com/MYuitsu/Lamynus/actions/runs/38184943957",
   "actual_stock_action_authority": "Exact-commit GitHub Actions result and artifacts; this report records local evidence only.",
   "clip_plane_scale_regression": {
     "red_reproduced": true,

@@ -1,0 +1,31 @@
+{
+  "schema": "lamynus.source_crosswalk.v1",
+  "l3_id": "LAMYNUS-L3-01-06-008",
+  "entries": [
+    {
+      "l4": "LAMYNUS-L4-01-06-008-01",
+      "capability": "Viewport invalidation and redraw",
+      "evidence": "implementation/evidence/M01/LAMYNUS-L3-01-06-008/"
+    },
+    {
+      "l4": "LAMYNUS-L4-01-06-008-02",
+      "capability": "Viewport invalidation and redraw",
+      "evidence": "implementation/evidence/M01/LAMYNUS-L3-01-06-008/"
+    },
+    {
+      "l4": "LAMYNUS-L4-01-06-008-03",
+      "capability": "Viewport invalidation and redraw",
+      "evidence": "implementation/evidence/M01/LAMYNUS-L3-01-06-008/"
+    },
+    {
+      "l4": "LAMYNUS-L4-01-06-008-04",
+      "capability": "Viewport invalidation and redraw",
+      "evidence": "implementation/evidence/M01/LAMYNUS-L3-01-06-008/"
+    },
+    {
+      "l4": "LAMYNUS-L4-01-06-008-05",
+      "capability": "Viewport invalidation and redraw",
+      "evidence": "implementation/evidence/M01/LAMYNUS-L3-01-06-008/"
+    }
+  ]
+}

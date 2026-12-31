@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Gem Cutter and Gem Cutter Library commands (`OM9-L2-04-16`, `OM9-L3-04-16-001/002/003/005/
+//! Gem Cutter and Gem Cutter Library commands (`LAMYNUS-L2-04-16`, `LAMYNUS-L3-04-16-001/002/003/005/
 //! 006/007`).
 //!
 //! `Cutters > Gem Cutters` (`gvAzureCutter`) and `Cutters > Gem Cutter Library` are one staged
@@ -81,8 +81,8 @@ impl CutterTool {
             return Some(tool);
         }
         match feature {
-            "OM9-CUTTER-001" => Some(Self::GemCutter),
-            "OM9-CUTTER-002" => Some(Self::GemCutterLibrary),
+            "LAMYNUS-CUTTER-001" => Some(Self::GemCutter),
+            "LAMYNUS-CUTTER-002" => Some(Self::GemCutterLibrary),
             _ => None,
         }
     }
@@ -92,9 +92,9 @@ impl CutterTool {
         let key = text.trim().trim_start_matches('_').to_ascii_lowercase();
         match key.as_str() {
             "buildergemcutter" | "azurecutter" | "azure cutter" | "gemcutter" | "gem cutter"
-            | "gvazurecutter" | "gvazure" | "gemcutters" | "om9-cutter-001" => Some(GEM_CUTTER),
+            | "gvazurecutter" | "gvazure" | "gemcutters" | "lamynus-cutter-001" => Some(GEM_CUTTER),
             "buildergemcutterlibrary" | "gemcutterlibrary" | "gem cutter library"
-            | "cutterslibrary" | "gvgemcutterlibrary" | "cutterlibrary" | "om9-cutter-002" => {
+            | "cutterslibrary" | "gvgemcutterlibrary" | "cutterlibrary" | "lamynus-cutter-002" => {
                 Some(GEM_CUTTER_LIBRARY)
             }
             _ => None,

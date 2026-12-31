@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-04-02-002",
+  "id": "LAMYNUS-L3-04-02-002",
   "milestone": "M04",
-  "parent_l2_id": "OM9-L2-04-02",
+  "parent_l2_id": "LAMYNUS-L2-04-02",
   "title": "Outside Ring Rail Generator",
   "runtime_implementation": {
     "three_route_replay_20261230": {
@@ -80,12 +80,12 @@
   "source_original_path": "specs/04-ms04-builder-history-ring/05-febe-ring-rail-profile-and-resize-tools/002-febe-outside-ring-rail-generator/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-02-002",
+    "l3_id": "LAMYNUS-L3-04-02-002",
     "capability_id": "cap.04-02.outside-ring-rail-generator",
-    "stable_owner_key": "OM9-L2-04-02/outside-ring-rail-generator",
+    "stable_owner_key": "LAMYNUS-L2-04-02/outside-ring-rail-generator",
     "title": "Outside Ring Rail Generator",
     "slug": "outside-ring-rail-generator",
-    "module_id": "OM9-L2-04-02",
+    "module_id": "LAMYNUS-L2-04-02",
     "module_path": "specs/04-ms04-builder-history-ring/05-febe-ring-rail-profile-and-resize-tools/",
     "l3_path": "specs/04-ms04-builder-history-ring/05-febe-ring-rail-profile-and-resize-tools/002-febe-outside-ring-rail-generator/",
     "tag": "febe",
@@ -100,9 +100,9 @@
     "parent_scope": "Ring rail, outside rail, profile placer, ring resizer",
     "parent_exclusions": "Không viết lại Rhino Sweep toán học.",
     "depends_on_module_ids": [
-      "OM9-L2-02-04",
-      "OM9-L2-02-05",
-      "OM9-L2-03-11"
+      "LAMYNUS-L2-02-04",
+      "LAMYNUS-L2-02-05",
+      "LAMYNUS-L2-03-11"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [
@@ -166,60 +166,60 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-04-02-002-01",
+      "id": "LAMYNUS-L4-04-02-002-01",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-002 - Outside Ring Rail Generator/L4-01 - Source Map/l4.json",
       "title": "Source Map — Outside Ring Rail Generator",
       "role": "SOURCE_MAP",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-04-02-002-02",
+      "id": "LAMYNUS-L4-04-02-002-02",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-002 - Outside Ring Rail Generator/L4-02 - API Contract And Fixtures/l4.json",
       "title": "API Contract And Fixtures — Outside Ring Rail Generator",
       "role": "API_FIXTURE",
       "depends_on_l4_ids": [
-        "OM9-L4-04-02-002-01",
-        "OM9-L4-04-02-001-06"
+        "LAMYNUS-L4-04-02-002-01",
+        "LAMYNUS-L4-04-02-001-06"
       ]
     },
     {
-      "id": "OM9-L4-04-02-002-03",
+      "id": "LAMYNUS-L4-04-02-002-03",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-002 - Outside Ring Rail Generator/L4-03 - Implementation/l4.json",
       "title": "Implementation — Outside Ring Rail Generator",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-04-02-002-02",
-        "OM9-L4-04-02-001-06"
+        "LAMYNUS-L4-04-02-002-02",
+        "LAMYNUS-L4-04-02-001-06"
       ]
     },
     {
-      "id": "OM9-L4-04-02-002-04",
+      "id": "LAMYNUS-L4-04-02-002-04",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-002 - Outside Ring Rail Generator/L4-04 - Integration/l4.json",
       "title": "Integration — Outside Ring Rail Generator",
       "role": "INTEGRATE",
       "depends_on_l4_ids": [
-        "OM9-L4-04-02-002-03",
-        "OM9-L4-04-02-001-06"
+        "LAMYNUS-L4-04-02-002-03",
+        "LAMYNUS-L4-04-02-001-06"
       ]
     },
     {
-      "id": "OM9-L4-04-02-002-05",
+      "id": "LAMYNUS-L4-04-02-002-05",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-002 - Outside Ring Rail Generator/L4-05 - Regression Tests/l4.json",
       "title": "Regression Tests — Outside Ring Rail Generator",
       "role": "REGRESSION",
       "depends_on_l4_ids": [
-        "OM9-L4-04-02-002-04",
-        "OM9-L4-04-02-001-06"
+        "LAMYNUS-L4-04-02-002-04",
+        "LAMYNUS-L4-04-02-001-06"
       ]
     },
     {
-      "id": "OM9-L4-04-02-002-06",
+      "id": "LAMYNUS-L4-04-02-002-06",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-002 - Outside Ring Rail Generator/L4-06 - Acceptance And Evidence/l4.json",
       "title": "Acceptance And Evidence — Outside Ring Rail Generator",
       "role": "ACCEPT",
       "depends_on_l4_ids": [
-        "OM9-L4-04-02-002-05",
-        "OM9-L4-04-02-001-06"
+        "LAMYNUS-L4-04-02-002-05",
+        "LAMYNUS-L4-04-02-001-06"
       ]
     }
   ],
@@ -232,7 +232,7 @@
     "l4_count": 6,
     "l4_verified_count": 0,
     "required_prior_l3_acceptance_ids": [
-      "OM9-L3-04-02-001"
+      "LAMYNUS-L3-04-02-001"
     ],
     "positive_fixture": {
       "input": "closed inner circular rail radius 9 mm; offset 2 mm outward",
@@ -246,11 +246,11 @@
     "special_manual_flags": []
   },
   "task_ids": [
-    "OM9-L4-04-02-002-01",
-    "OM9-L4-04-02-002-02",
-    "OM9-L4-04-02-002-03",
-    "OM9-L4-04-02-002-04",
-    "OM9-L4-04-02-002-05",
-    "OM9-L4-04-02-002-06"
+    "LAMYNUS-L4-04-02-002-01",
+    "LAMYNUS-L4-04-02-002-02",
+    "LAMYNUS-L4-04-02-002-03",
+    "LAMYNUS-L4-04-02-002-04",
+    "LAMYNUS-L4-04-02-002-05",
+    "LAMYNUS-L4-04-02-002-06"
   ]
 }

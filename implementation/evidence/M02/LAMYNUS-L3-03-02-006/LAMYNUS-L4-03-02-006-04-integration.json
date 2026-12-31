@@ -1,0 +1,12 @@
+{
+  "l4": "LAMYNUS-L4-03-02-006-04",
+  "role": "INTEGRATE",
+  "l3": "LAMYNUS-L3-03-02-006",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "detail": "Home/Center are available commands through the session and the UI command path; the active view camera is replaced/shifted only.",
+  "tests": [
+    "lamynus-app navigation_commands: 6 passed",
+    "lamynus-scene camera_fit: 4 passed"
+  ]
+}

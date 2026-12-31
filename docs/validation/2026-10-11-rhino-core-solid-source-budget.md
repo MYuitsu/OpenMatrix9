@@ -32,7 +32,7 @@ one native Undo transaction. Repeated identical source admission still accepts
   binding93,policy18,callbacks150,publication86,construction67.
 - Two distinct cold processes open five recipe FCStd files and one indexed
   54-reference/two-source result. Exact result bytes and full source masters
-  survive; the archive hashes are recorded. Bootstrap already imports OM9.
+  survive; the archive hashes are recorded. Bootstrap already imports LAMYNUS.
 - Standalone plugin retry build exit0; shared SDK hashes unchanged. The initial
   cache-contention build exit1 is preserved separately and excluded.
 - All437 frozen producer-input files still match. Runtime39's earlier Gumball
@@ -53,7 +53,7 @@ OpenGL context. Mouse/render/viewport coverage is still required.
 - Global conversion/deviation bounds and complete parameter/topology maps remain unproven. Valid closed native Solid is not a certificate of these contracts.
 - Existing CurveController/CurveGeometry commands still require the common GeometryResult path using their current FreeCAD/Line/Polyline/curve solvers.
 - Offscreen evidence covers native kernel, command, Qt keys, callbacks and scoped FCStd persistence only. Actual mouse, OpenGL rendering and viewport acceptance remain required; historical graphics cohorts are not current reruns.
-- The two cold hosts verify five named recipes and one indexed54-reference result, with OM9 imported by bootstrap. Unsignalled native root-frame mutations, actual Solid preview leases and complete original lifetime/cache invariants still require evidence.
+- The two cold hosts verify five named recipes and one indexed54-reference result, with LAMYNUS imported by bootstrap. Unsignalled native root-frame mutations, actual Solid preview leases and complete original lifetime/cache invariants still require evidence.
 - Production deployment/ABI acceptance remains pending. An isolated App19/camera-guard GUI host reuses the single shared SDK; no root FreeCAD build or full runtime copy was made.
 
 The [machine checkpoint](2026-10-11-rhino-core-solid-source-budget.json) records

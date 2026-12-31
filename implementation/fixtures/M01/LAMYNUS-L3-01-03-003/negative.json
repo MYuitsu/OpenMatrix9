@@ -1,0 +1,25 @@
+{
+  "schema": "lamynus.m01.fixture.v1",
+  "l3": "LAMYNUS-L3-01-03-003",
+  "l4": "LAMYNUS-L4-01-03-003-02",
+  "title": "Geometry Handle And Attributes",
+  "case": "lamynus-l3-01-03-003-negative",
+  "runtime_tests": "lamynus-core/tests/document_graph.rs::l3_003_geometry_handle_and_display_attributes_are_queryable_separately|l3_003_a_stale_or_dangling_handle_is_never_a_live_object",
+  "negative_oracle": "see cases",
+  "cases": [
+    {
+      "call": "resolve_handle after geometry_revision bump",
+      "id": "stale-handle",
+      "expect": {
+        "error": "Stale(\"geometry handle\")"
+      }
+    },
+    {
+      "call": "resolve_handle after delete",
+      "id": "dangling-handle",
+      "expect": {
+        "error": "Stale(\"geometry handle\")"
+      }
+    }
+  ]
+}

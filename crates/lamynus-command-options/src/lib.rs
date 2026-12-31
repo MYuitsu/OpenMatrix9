@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #![forbid(unsafe_code)]
-//! The runtime option parser for interactive commands (OM9-L3-01-02-005).
+//! The runtime option parser for interactive commands (LAMYNUS-L3-01-02-005).
 //!
 //! A command declares its option names in its descriptor (`Operation::options`,
 //! read without case by `Operation::option`); this module turns what the user
@@ -43,7 +43,7 @@ pub struct ParsedOption {
 
 /// The unit suffixes the length parser understands. `Unit::parse` is the single unit
 /// table of Lamynus, so the command layer cannot drift from the typed numeric layer
-/// (OM9-L3-01-08-001); an empty suffix means the document unit.
+/// (LAMYNUS-L3-01-08-001); an empty suffix means the document unit.
 fn unit_scale(unit: &str) -> Option<f64> {
     if unit.is_empty() {
         return None;
@@ -166,7 +166,7 @@ mod tests {
     fn line() -> Operation {
         Operation {
             id: "line".into(),
-            feature: "OM9-FEAT-001".into(),
+            feature: "LAMYNUS-FEAT-001".into(),
             aliases: Vec::new(),
             prompt: "Start of line: ".into(),
             input_types: vec![GeometryKind::Point, GeometryKind::Point],

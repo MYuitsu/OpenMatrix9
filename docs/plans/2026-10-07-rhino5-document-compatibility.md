@@ -1,6 +1,6 @@
 # Rhino 5 document compatibility follow-up
 
-Approved scope: continue OM9-FILE-012 import/export repairs; retain original user
+Approved scope: continue LAMYNUS-FILE-012 import/export repairs; retain original user
 fixtures, metadata, signed placements and the existing 0.001 mm geometry threshold.
 
 Fresh application run `rhino5-retest-20261007-135206/application-test-20261007-135520`

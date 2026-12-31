@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from gumball_fixture import GumballUI
 
 out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
-report = {'checks': [], 'feature_ids': ['OM9-INFO-021']}
+report = {'checks': [], 'feature_ids': ['LAMYNUS-INFO-021']}
 
 def check(name, value):
     report['checks'].append({'name': name, 'passed': bool(value)})

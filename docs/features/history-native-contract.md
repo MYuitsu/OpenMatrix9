@@ -1,9 +1,9 @@
-> **Current target: specs v2 (2026-10-13).** [OM9-HISTORY-001](../../Lamynus_Codex_Spec_v2/specs/01-core/lamynus-history-001-history-workflow.md) · [OM9-INFO-015](../../Lamynus_Codex_Spec_v2/specs/01-core/lamynus-info-015-rhino-history.md) · [OM9-TOOLS-017](../../Lamynus_Codex_Spec_v2/specs/09-tools/lamynus-tools-017-join-history.md)
+> **Current target: specs v2 (2026-10-13).** [LAMYNUS-HISTORY-001](../../Lamynus_Codex_Spec_v2/specs/01-core/lamynus-history-001-history-workflow.md) · [LAMYNUS-INFO-015](../../Lamynus_Codex_Spec_v2/specs/01-core/lamynus-info-015-rhino-history.md) · [LAMYNUS-TOOLS-017](../../Lamynus_Codex_Spec_v2/specs/09-tools/lamynus-tools-017-join-history.md)
 > Use standalone Lamynus and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
 
 # Native History contract — 2026-10-09
 
-Applies to OM9-HISTORY-001, OM9-TOOLS-017 and OM9-INFO-015..018.
+Applies to LAMYNUS-HISTORY-001, LAMYNUS-TOOLS-017 and LAMYNUS-INFO-015..018.
 This contract describes the new Join/Surface global-policy slice; its supported slice is validated in the SDK and cold restore.
 Spec v1 engineering contracts define requirements. Defaults, supported geometry
 and transaction boundaries below describe current Lamynus decisions.

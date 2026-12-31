@@ -1,4 +1,4 @@
-//! OM9-MEASURE-001: angle between two directed lines defined by four points.
+//! LAMYNUS-MEASURE-001: angle between two directed lines defined by four points.
 pub fn command(icon: &str) -> Option<&'static str> {
     (icon == "AnalyzeAngle").then_some("Angle")
 }

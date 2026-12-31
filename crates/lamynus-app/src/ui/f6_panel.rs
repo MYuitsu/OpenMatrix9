@@ -352,7 +352,7 @@ impl MatrixApp {
         let name = match token.to_ascii_lowercase().as_str() {
             "arc s" | "arcdir" => "ArcDirection",
             "interpcurve" => "InterpCrv",
-            "gvringrail" => "OM9-TOOLS-001",
+            "gvringrail" => "LAMYNUS-TOOLS-001",
             "gvgemoncrv" if label.eq_ignore_ascii_case("Edit Gem on Curve") => {
                 gem_placement::EDIT_CURVE_ROW
             }

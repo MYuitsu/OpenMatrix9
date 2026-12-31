@@ -18,7 +18,7 @@ The GPU bridge suite passed 30 tests, including continuous sphere appends, compl
 frame publication, source/camera/preview invalidation, resource accounting and
 Undo/Redo. A separate exact-sphere Light/High source test passed. Three old GPU test
 fixtures were updated to create canonical BReps through the real Controller.
-The release builds use `L:/om9-target`, `-j 2`; no additional target was created.
+The release builds use `L:/lamynus-target`, `-j 2`; no additional target was created.
 
 The first native burst replay made images progress but grouped 2–3 new spheres.
 The user rejected that visual pacing. The current **test replay** therefore waits
@@ -68,7 +68,7 @@ similarly. This is not a measured per-function CPU profile, so it does not prove
 that Undo inventories are the only cost.
 
 Static tracing identifies whole-history work in
-`crates/om9-core/src/transaction/undo_memory.rs`: the inventory walks saved/current
+`crates/lamynus-core/src/transaction/undo_memory.rs`: the inventory walks saved/current
 worlds and each Undo/Redo entry's before/after documents, then measures retained
 document storage. Distinct growing document snapshots can require visiting roughly
 1+2+…+N entity references per complete pass. `trim_undo_memory_with_reservations`

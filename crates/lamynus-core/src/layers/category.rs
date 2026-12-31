@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! The Matrix layers palette organised the way the manual describes it
-//! (OM9-L3-03-14-001).
+//! (LAMYNUS-L3-03-14-001).
 //!
 //! Matrix8 book 1, pages 54-57: the colours are "grouped into four: Metals, Gems,
 //! User colours, and layer colours on which the parts are typically created by

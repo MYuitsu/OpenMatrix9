@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L2-01-04 wave W7: associative dependency maintenance over `HistoryGraph`.
+//! LAMYNUS-L2-01-04 wave W7: associative dependency maintenance over `HistoryGraph`.
 //!
 //! Oracles: a changed source makes its recipe stale, dirtiness reaches every consumer in
 //! topological order, a missing source is `Unresolved` rather than dirty, detached recipes

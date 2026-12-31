@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L2-01-08 typed numeric contract:
+//! LAMYNUS-L2-01-08 typed numeric contract:
 //! - L3-001 canonical millimetre lengths and unit tokens
 //! - L3-002 degrees with explicit radian conversion
 //! - L3-004 typed parameter values (length/angle/count/ratio)

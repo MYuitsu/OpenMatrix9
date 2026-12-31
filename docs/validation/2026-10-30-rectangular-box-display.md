@@ -18,17 +18,17 @@ The subsequent user-directed global line-colour rule makes unselected edges and
 guides green irrespective of the stored object colour; see
 `docs/validation/2026-10-30-object-line-colours.md`.
 
-Validation on the default OCCT-enabled target with `CARGO_TARGET_DIR=L:/om9-target`
+Validation on the default OCCT-enabled target with `CARGO_TARGET_DIR=L:/lamynus-target`
 and `-j 2`:
 
-- `cargo test -p om9-app --lib box_guide_tests`: one real OCCT box passed,
+- `cargo test -p lamynus-app --lib box_guide_tests`: one real OCCT box passed,
   confirming 12 axis-aligned face midlines and rejecting an incomplete mesh.
-- `cargo test -p om9-render --test antialiasing`: two GPU tests passed,
+- `cargo test -p lamynus-render --test antialiasing`: two GPU tests passed,
   including depth-occluded normal lines versus the on-top overlay.
-- `cargo test -p om9-app --test gpu_navigation_publication
+- `cargo test -p lamynus-app --test gpu_navigation_publication
   rectangular_brep_selection`: one GPU viewport test passed for unselected,
   selected, then unselected publication and unchanged document.
-- `cargo test -p om9-app --test gpu_navigation_publication`: all four GPU
+- `cargo test -p lamynus-app --test gpu_navigation_publication`: all four GPU
   publication tests passed, including the new box test.
 
 Limits: recognition currently covers the measured six-face, twelve-triangle

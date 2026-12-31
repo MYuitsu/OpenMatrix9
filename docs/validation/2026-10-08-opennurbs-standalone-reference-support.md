@@ -14,7 +14,7 @@ observed flattened representation. This is target loss, not a tolerance issue.
 The test records those differences and never declares saved geometry equivalent
 to the original reversed curve. No claim about all multi-segment cases is made.
 
-OM9 now inventories exact `poly_edge_native` fields, includes owner dependencies,
+LAMYNUS now inventories exact `poly_edge_native` fields, includes owner dependencies,
 and resolves standalone roots through the existing bounded owner graph. Linked
 clones keep source ownership/lifetime and preserve immutable deferred source
 fields.825 native checks cover all source and saved roots, independent17-point

@@ -20,9 +20,9 @@ def run():
   Gui.activateWorkbench('LamynusWorkbench');events();window=Gui.getMainWindow();console=window.findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
   d=App.newDocument('EditResultLayer');d.UndoMode=1;events();dock=window.findChild(QtWidgets.QDockWidget,'LamynusSidebar');button=dock.findChild(QtWidgets.QToolButton,'LamynusLayerCurrent0');button.click();events()
   a=d.addObject('Part::Feature','A');a.Shape=Part.makeLine(App.Vector(),App.Vector(5,0,0));b=d.addObject('Part::Feature','B');b.Shape=Part.makeLine(App.Vector(5,0,0),App.Vector(5,3,0));d.recompute()
-  command('Join',[a,b]);joined=next(o for o in d.Objects if getattr(o,'LamynusFeatureId','')=='OM9-TOP11-008');layer=next(o for o in d.Objects if getattr(o,'LamynusLayerIndex',0)==1 and getattr(o,'LamynusLayerSchema','')=='1')
+  command('Join',[a,b]);joined=next(o for o in d.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOP11-008');layer=next(o for o in d.Objects if getattr(o,'LamynusLayerIndex',0)==1 and getattr(o,'LamynusLayerSchema','')=='1')
   check('Join publishes native result in layer one',joined in layer.Group and joined.LamynusOutputLayerIndex==1 and bool(joined.LamynusGeometryResult));source_name=joined.Name
-  dock.findChild(QtWidgets.QToolButton,'LamynusLayerCurrent16').click();events();command('Explode',[joined]);pieces=[o for o in d.Objects if getattr(o,'LamynusFeatureId','')=='OM9-TOP11-005'];names=[o.Name for o in pieces]
+  dock.findChild(QtWidgets.QToolButton,'LamynusLayerCurrent16').click();events();command('Explode',[joined]);pieces=[o for o in d.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOP11-005'];names=[o.Name for o in pieces]
   check('Explode creates two valid outputs',len(pieces)==2 and abs(sum(o.Shape.Length for o in pieces)-8)<1e-6)
   check('Explode preserves source layer while current differs',len(pieces)==2 and all(o in layer.Group and o.LamynusOutputLayerIndex==1 for o in pieces))
   check('Explode persists independent CAD result for each layer member',len(pieces)==2 and all(json.loads(o.LamynusGeometryResult)['input_identity']['name']==o.Name for o in pieces))

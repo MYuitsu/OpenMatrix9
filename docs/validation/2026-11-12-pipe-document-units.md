@@ -10,4 +10,4 @@ A separate centimetre preview fixture verifies the interpolated world-space radi
 
 Validation: Solid workflow suite passed 116 tests with one ignored; Pipe-filtered egui interaction tests passed 29; Solid input regressions passed 99. The no-default-features fallback test passed one case. Those egui and fallback cases are not necessarily centimetre fixtures. Physical desktop clicks, all curves, all station profiles, explicit unit suffixes and native peak memory remain unverified.
 
-The debug executable built in the existing `L:/om9-target` directory with `-j 2`; the public source audit reported no errors. The dedicated centimetre preview test passed separately after the workflow batch.
+The debug executable built in the existing `L:/lamynus-target` directory with `-j 2`; the public source audit reported no errors. The dedicated centimetre preview test passed separately after the workflow batch.

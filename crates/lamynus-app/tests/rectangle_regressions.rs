@@ -90,7 +90,7 @@ fn corners_keep_all_four_drag_directions_in_shifted_and_rotated_cplanes() {
                 let second = plane.point([3. + dx, 7. + dy, 4.]).unwrap();
                 let mut c = controller(plane, Unit::Millimeter);
                 if menu {
-                    c.dispatch("OM9-CURVE-004", InvocationOrigin::Menu).unwrap();
+                    c.dispatch("LAMYNUS-CURVE-004", InvocationOrigin::Menu).unwrap();
                 } else {
                     c.submit("Rectangle").unwrap();
                 }

@@ -4,9 +4,9 @@
 
 | Phần W5 | L3 gần nhất trong M01 | Trạng thái |
 | --- | --- | --- |
-| Layer records + entity↔layer membership | `OM9-L2-01-03` (`L3-004`, `L3-005`, `L3-006`) | **đã nghiệm thu trước đó** — W5 không mở rộng phạm vi L2 này |
-| Codec/wire form của layer payload | `OM9-L2-01-12 L3-002` Scene And Layer State Encoding | kernel đã có, L3 chưa đóng (cần runbook M01) |
-| Chọn object theo layer | `OM9-L2-03-14 L3-004` Select All Objects By Layer | membership kernel đã có (`exchange_contents`) |
+| Layer records + entity↔layer membership | `LAMYNUS-L2-01-03` (`L3-004`, `L3-005`, `L3-006`) | **đã nghiệm thu trước đó** — W5 không mở rộng phạm vi L2 này |
+| Codec/wire form của layer payload | `LAMYNUS-L2-01-12 L3-002` Scene And Layer State Encoding | kernel đã có, L3 chưa đóng (cần runbook M01) |
+| Chọn object theo layer | `LAMYNUS-L2-03-14 L3-004` Select All Objects By Layer | membership kernel đã có (`exchange_contents`) |
 | **Clipboard/exchange layer** | **không có L3 nào sở hữu** | **lỗ hổng kế hoạch** — xem dưới |
 
 ## Lỗ hổng kế hoạch (ghi lại, không tự nhận)

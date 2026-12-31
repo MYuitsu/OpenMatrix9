@@ -2,7 +2,7 @@
 
 Input: `tests/fixtures/3dm/Oval-twist-ring.3dm`, immutable SHA-256 `2ca463b90bf449e57bd53356ce1f357be77e56cdffbdf87d7a312dcc35d879fb`.
 
-Command: `rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File build/test-unmeshed-ring.ps1`, using the installed FreeCAD SDK and `OM9_RING_FIXTURE=Oval-twist-ring.3dm` with `three_dm_ring_smoke.FCMacro`.
+Command: `rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File build/test-unmeshed-ring.ps1`, using the installed FreeCAD SDK and `LAMYNUS_RING_FIXTURE=Oval-twist-ring.3dm` with `three_dm_ring_smoke.FCMacro`.
 
 Result: FAILED at import after 3.11 seconds. Fixture hash check passed. Native reader reported an unsupported object; export/reimport and geometric comparisons did not run. Runner exit 1.
 

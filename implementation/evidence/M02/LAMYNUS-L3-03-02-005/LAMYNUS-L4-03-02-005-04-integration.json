@@ -1,0 +1,12 @@
+{
+  "l4": "LAMYNUS-L4-03-02-005-04",
+  "role": "INTEGRATE",
+  "l3": "LAMYNUS-L3-03-02-005",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "detail": "ZoomExtents/ZoomSelected are available commands; the UI passes the active viewport aspect, and selected IDs limit the bounds.",
+  "tests": [
+    "lamynus-app navigation_commands: 6 passed",
+    "lamynus-scene camera_fit: 4 passed"
+  ]
+}

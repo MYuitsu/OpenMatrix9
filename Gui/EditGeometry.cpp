@@ -51,7 +51,7 @@ EditShapes elements(PyObject* p,const char* key){Ref list(PyObject_GetAttrString
 void append(PyObject* list,PyObject* p){if(PyList_Append(list,p)<0)throw std::runtime_error("Cannot collect native geometry");}
 EditShape combined(const std::vector<EditInput>& inputs,std::size_t begin,std::size_t end){if(begin>=end)throw std::runtime_error("Select both Boolean input sets");auto result=owned(PyObject_CallMethod(inputs[begin].shape->value,"copy",nullptr));for(auto i=begin+1;i<end;++i)result=owned(PyObject_CallMethod(result->value,"fuse","O",inputs[i].shape->value));return result;}
 const char* name(unsigned kind){const char* names[]={"","Join","Explode","Trim","BooleanDifference","BooleanIntersection","BooleanUnion","Boolean2Objects"};return names[kind];}
-const char* feature(unsigned kind){const char* ids[]={"","OM9-TOP11-008","OM9-TOP11-005","OM9-TOP11-010","OM9-SOLID-001","OM9-SOLID-002","OM9-SOLID-003","OM9-SOLID-004"};return ids[kind];}
+const char* feature(unsigned kind){const char* ids[]={"","LAMYNUS-TOP11-008","LAMYNUS-TOP11-005","LAMYNUS-TOP11-010","LAMYNUS-SOLID-001","LAMYNUS-SOLID-002","LAMYNUS-SOLID-003","LAMYNUS-SOLID-004"};return ids[kind];}
 extern "C" unsigned lamynus_native_edit_capability(unsigned,unsigned,unsigned,unsigned);
 extern "C" unsigned lamynus_prepared_cad_budget(std::size_t,std::size_t,std::size_t,std::size_t);
 extern "C" std::size_t lamynus_prepared_result_limit();
@@ -266,7 +266,7 @@ ToleranceSnapshot editJoinTolerance(const std::string& context,const std::vector
     return resolveTolerance(context,surfaces?2U:1U,overrideMm,bound);
 }
 EditShapes buildEdit(const std::vector<EditInput>& inputs,unsigned kind,std::size_t first,unsigned mode,double tolerance){
-    // Spec: OM9-TOP11-005/008; OM9-SOLID-001..004. No interpreted command text.
+    // Spec: LAMYNUS-TOP11-005/008; LAMYNUS-SOLID-001..004. No interpreted command text.
     if(inputs.empty()||kind<1||kind>7)throw std::runtime_error("Select input objects");
     validateEditCapabilities(inputs,kind,mode);
     for(const auto& i:inputs)if(kind!=2&&i.mesh!=inputs[0].mesh)throw std::runtime_error("Mesh and BRep input types cannot be mixed in one Edit operation");

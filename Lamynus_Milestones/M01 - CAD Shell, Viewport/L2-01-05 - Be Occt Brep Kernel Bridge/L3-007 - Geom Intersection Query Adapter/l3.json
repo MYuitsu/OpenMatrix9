@@ -1,17 +1,17 @@
 {
   "level": "L3",
-  "id": "OM9-L3-01-05-007",
+  "id": "LAMYNUS-L3-01-05-007",
   "milestone": "M01",
-  "parent_l2_id": "OM9-L2-01-05",
+  "parent_l2_id": "LAMYNUS-L2-01-05",
   "title": "Geom Intersection Query Adapter",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-01-05-007",
+    "l3_id": "LAMYNUS-L3-01-05-007",
     "capability_id": "cap.01-05.geom-intersection-query-adapter",
-    "stable_owner_key": "OM9-L2-01-05/geom-intersection-query-adapter",
+    "stable_owner_key": "LAMYNUS-L2-01-05/geom-intersection-query-adapter",
     "title": "Geom Intersection Query Adapter",
     "slug": "geom-intersection-query-adapter",
-    "module_id": "OM9-L2-01-05",
+    "module_id": "LAMYNUS-L2-01-05",
     "tag": "be",
     "implementation_role": "backend_framework",
     "milestone_id": "M01",
@@ -84,9 +84,9 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-01-05-007",
-    "module_id": "OM9-L2-01-05",
-    "owner_key": "OM9-L2-01-05/geom-intersection-query-adapter",
+    "l3_id": "LAMYNUS-L3-01-05-007",
+    "module_id": "LAMYNUS-L2-01-05",
+    "owner_key": "LAMYNUS-L2-01-05/geom-intersection-query-adapter",
     "title": "Geom Intersection Query Adapter",
     "goal_from_canonical": "common curve/face intersections and tolerance control",
     "execution_stage": "E01",
@@ -159,10 +159,10 @@
     "reuse_approval_condition": "Audit local checkout at pinned SHA, compile/tests, M00 human legal approval; do not infer ready from static GitHub read.",
     "implementation_owner_policy": "One owning L2, UI modules dispatch only. No source code changes in vendor-research/ unless approved fork.",
     "l4_task_ids": [
-      "OM9-L4-01-05-007-01",
-      "OM9-L4-01-05-007-02",
-      "OM9-L4-01-05-007-03",
-      "OM9-L4-01-05-007-05"
+      "LAMYNUS-L4-01-05-007-01",
+      "LAMYNUS-L4-01-05-007-02",
+      "LAMYNUS-L4-01-05-007-03",
+      "LAMYNUS-L4-01-05-007-05"
     ],
     "objectives": [
       "Define typed seam + explicitly testable oracle",
@@ -172,26 +172,26 @@
     ]
   },
   "task_ids": [
-    "OM9-L4-01-05-007-01",
-    "OM9-L4-01-05-007-02",
-    "OM9-L4-01-05-007-03",
-    "OM9-L4-01-05-007-05"
+    "LAMYNUS-L4-01-05-007-01",
+    "LAMYNUS-L4-01-05-007-02",
+    "LAMYNUS-L4-01-05-007-03",
+    "LAMYNUS-L4-01-05-007-05"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-01-05-007-01",
+      "id": "LAMYNUS-L4-01-05-007-01",
       "file": "M01 - CAD Shell, Viewport/L2-01-05 - Be Occt Brep Kernel Bridge/L3-007 - Geom Intersection Query Adapter/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-01-05-007-02",
+      "id": "LAMYNUS-L4-01-05-007-02",
       "file": "M01 - CAD Shell, Viewport/L2-01-05 - Be Occt Brep Kernel Bridge/L3-007 - Geom Intersection Query Adapter/L4-02 - API Contract and Test Design/l4.json"
     },
     {
-      "id": "OM9-L4-01-05-007-03",
+      "id": "LAMYNUS-L4-01-05-007-03",
       "file": "M01 - CAD Shell, Viewport/L2-01-05 - Be Occt Brep Kernel Bridge/L3-007 - Geom Intersection Query Adapter/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-01-05-007-05",
+      "id": "LAMYNUS-L4-01-05-007-05",
       "file": "M01 - CAD Shell, Viewport/L2-01-05 - Be Occt Brep Kernel Bridge/L3-007 - Geom Intersection Query Adapter/L4-05 - Acceptance Test/l4.json"
     }
   ]

@@ -1,7 +1,7 @@
 [rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 10.78s
-     Running tests\measure_extended.rs (L:/om9-target\debug\deps\measure_extended-95f953457a857744.exe)
+     Running tests\measure_extended.rs (L:/lamynus-target\debug\deps\measure_extended-95f953457a857744.exe)
 
 running 7 tests
 test placed_arc_keeps_its_trim_under_nonuniform_scale ... ok

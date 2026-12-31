@@ -1,4 +1,4 @@
-//! OM9-CURVE-006 portable analytic ellipse construction.
+//! LAMYNUS-CURVE-006 portable analytic ellipse construction.
 use crate::circle::check_point;
 pub type Point = [f64; 3];
 type Axes = [Point; 3];

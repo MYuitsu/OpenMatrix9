@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-04-02-005",
+  "id": "LAMYNUS-L3-04-02-005",
   "milestone": "M04",
-  "parent_l2_id": "OM9-L2-04-02",
+  "parent_l2_id": "LAMYNUS-L2-04-02",
   "title": "Four Rail Profile Tool",
   "runtime_implementation": {
     "three_route_replay_20261230": {
@@ -67,12 +67,12 @@
   "source_original_path": "specs/04-ms04-builder-history-ring/05-febe-ring-rail-profile-and-resize-tools/005-febe-four-rail-profile-tool/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-02-005",
+    "l3_id": "LAMYNUS-L3-04-02-005",
     "capability_id": "cap.04-02.four-rail-profile-tool",
-    "stable_owner_key": "OM9-L2-04-02/four-rail-profile-tool",
+    "stable_owner_key": "LAMYNUS-L2-04-02/four-rail-profile-tool",
     "title": "Four Rail Profile Tool",
     "slug": "four-rail-profile-tool",
-    "module_id": "OM9-L2-04-02",
+    "module_id": "LAMYNUS-L2-04-02",
     "module_path": "specs/04-ms04-builder-history-ring/05-febe-ring-rail-profile-and-resize-tools/",
     "l3_path": "specs/04-ms04-builder-history-ring/05-febe-ring-rail-profile-and-resize-tools/005-febe-four-rail-profile-tool/",
     "tag": "febe",
@@ -87,9 +87,9 @@
     "parent_scope": "Ring rail, outside rail, profile placer, ring resizer",
     "parent_exclusions": "Không viết lại Rhino Sweep toán học.",
     "depends_on_module_ids": [
-      "OM9-L2-02-04",
-      "OM9-L2-02-05",
-      "OM9-L2-03-11"
+      "LAMYNUS-L2-02-04",
+      "LAMYNUS-L2-02-05",
+      "LAMYNUS-L2-03-11"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [
@@ -153,70 +153,70 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-04-02-005-01",
+      "id": "LAMYNUS-L4-04-02-005-01",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-005 - Four Rail Profile Tool/L4-01 - Source Map/l4.json",
       "title": "Source Map — Four Rail Profile Tool",
       "role": "SOURCE_MAP",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-04-02-005-02",
+      "id": "LAMYNUS-L4-04-02-005-02",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-005 - Four Rail Profile Tool/L4-02 - API Contract And Fixtures/l4.json",
       "title": "API Contract And Fixtures — Four Rail Profile Tool",
       "role": "API_FIXTURE",
       "depends_on_l4_ids": [
-        "OM9-L4-04-02-005-01",
-        "OM9-L4-04-02-003-06"
+        "LAMYNUS-L4-04-02-005-01",
+        "LAMYNUS-L4-04-02-003-06"
       ]
     },
     {
-      "id": "OM9-L4-04-02-005-03",
+      "id": "LAMYNUS-L4-04-02-005-03",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-005 - Four Rail Profile Tool/L4-03 - Implementation/l4.json",
       "title": "Implementation — Four Rail Profile Tool",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-04-02-005-02",
-        "OM9-L4-04-02-003-06"
+        "LAMYNUS-L4-04-02-005-02",
+        "LAMYNUS-L4-04-02-003-06"
       ]
     },
     {
-      "id": "OM9-L4-04-02-005-04",
+      "id": "LAMYNUS-L4-04-02-005-04",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-005 - Four Rail Profile Tool/L4-04 - Integration/l4.json",
       "title": "Integration — Four Rail Profile Tool",
       "role": "INTEGRATE",
       "depends_on_l4_ids": [
-        "OM9-L4-04-02-005-03",
-        "OM9-L4-04-02-003-06"
+        "LAMYNUS-L4-04-02-005-03",
+        "LAMYNUS-L4-04-02-003-06"
       ]
     },
     {
-      "id": "OM9-L4-04-02-005-05",
+      "id": "LAMYNUS-L4-04-02-005-05",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-005 - Four Rail Profile Tool/L4-05 - Regression Tests/l4.json",
       "title": "Regression Tests — Four Rail Profile Tool",
       "role": "REGRESSION",
       "depends_on_l4_ids": [
-        "OM9-L4-04-02-005-04",
-        "OM9-L4-04-02-003-06"
+        "LAMYNUS-L4-04-02-005-04",
+        "LAMYNUS-L4-04-02-003-06"
       ]
     },
     {
-      "id": "OM9-L4-04-02-005-07",
+      "id": "LAMYNUS-L4-04-02-005-07",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-005 - Four Rail Profile Tool/L4-07 - Adversarial And Recovery Tests/l4.json",
       "title": "Adversarial And Recovery Tests — Four Rail Profile Tool",
       "role": "ADVERSARIAL",
       "depends_on_l4_ids": [
-        "OM9-L4-04-02-005-05",
-        "OM9-L4-04-02-003-06"
+        "LAMYNUS-L4-04-02-005-05",
+        "LAMYNUS-L4-04-02-003-06"
       ]
     },
     {
-      "id": "OM9-L4-04-02-005-06",
+      "id": "LAMYNUS-L4-04-02-005-06",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-005 - Four Rail Profile Tool/L4-06 - Acceptance And Evidence/l4.json",
       "title": "Acceptance And Evidence — Four Rail Profile Tool",
       "role": "ACCEPT",
       "depends_on_l4_ids": [
-        "OM9-L4-04-02-005-07",
-        "OM9-L4-04-02-003-06"
+        "LAMYNUS-L4-04-02-005-07",
+        "LAMYNUS-L4-04-02-003-06"
       ]
     }
   ],
@@ -229,7 +229,7 @@
     "l4_count": 7,
     "l4_verified_count": 0,
     "required_prior_l3_acceptance_ids": [
-      "OM9-L3-04-02-003"
+      "LAMYNUS-L3-04-02-003"
     ],
     "positive_fixture": {
       "input": "4 rails with consistent start parameter/direction and span",
@@ -243,12 +243,12 @@
     "special_manual_flags": []
   },
   "task_ids": [
-    "OM9-L4-04-02-005-01",
-    "OM9-L4-04-02-005-02",
-    "OM9-L4-04-02-005-03",
-    "OM9-L4-04-02-005-04",
-    "OM9-L4-04-02-005-05",
-    "OM9-L4-04-02-005-07",
-    "OM9-L4-04-02-005-06"
+    "LAMYNUS-L4-04-02-005-01",
+    "LAMYNUS-L4-04-02-005-02",
+    "LAMYNUS-L4-04-02-005-03",
+    "LAMYNUS-L4-04-02-005-04",
+    "LAMYNUS-L4-04-02-005-05",
+    "LAMYNUS-L4-04-02-005-07",
+    "LAMYNUS-L4-04-02-005-06"
   ]
 }

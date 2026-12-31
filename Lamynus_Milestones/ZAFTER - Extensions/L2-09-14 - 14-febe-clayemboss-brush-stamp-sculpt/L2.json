@@ -1,6 +1,6 @@
 {
   "level": "L2",
-  "id": "OM9-L2-09-14",
+  "id": "LAMYNUS-L2-09-14",
   "milestone": "AFTER",
   "title": "14-febe-clayemboss-brush-stamp-sculpt",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
@@ -9,14 +9,14 @@
     "sculpt_panel_and_worker_evidence": "docs/validation/2026-12-03-sculpt-panel-latency.md",
     "density_evidence": "docs/validation/2026-12-03-sculpt-density.md",
     "status": "partial_workspace_and_mesh_sculpt",
-    "traceability": ["OM9-L3-09-14-003", "OM9-L3-09-14-005"],
+    "traceability": ["LAMYNUS-L3-09-14-003", "LAMYNUS-L3-09-14-005"],
     "evidence": "docs/validation/2026-12-02-sculpt-workspace.md",
     "mirror_evidence": "docs/validation/2026-12-03-sculpt-mirror.md",
     "remaining": "Emboss-specific relief, stamp, pen pressure, production-density performance and SDK operation gates remain open."
   },
   "source_original_path": "specs/90-after/04-organic-clayoo-tsplines-after/14-febe-clayemboss-brush-stamp-sculpt/module.json",
   "definition": {
-    "module_id": "OM9-L2-09-14",
+    "module_id": "LAMYNUS-L2-09-14",
     "milestone_id": "AFTER",
     "module_path": "specs/90-after/04-organic-clayoo-tsplines-after/14-febe-clayemboss-brush-stamp-sculpt/",
     "tag": "febe",
@@ -52,27 +52,27 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-09-14-001",
+      "id": "LAMYNUS-L3-09-14-001",
       "file": "AFTER - Post-Release Extensions/L2-09-14 - 14-febe-clayemboss-brush-stamp-sculpt/L3-001 - Clayemboss Stamp Brush/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-09-14-002",
+      "id": "LAMYNUS-L3-09-14-002",
       "file": "AFTER - Post-Release Extensions/L2-09-14 - 14-febe-clayemboss-brush-stamp-sculpt/L3-002 - Clayemboss Carbon Copy And Brush/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-09-14-003",
+      "id": "LAMYNUS-L3-09-14-003",
       "file": "AFTER - Post-Release Extensions/L2-09-14 - 14-febe-clayemboss-brush-stamp-sculpt/L3-003 - Clayemboss Brush Sculpt/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-09-14-004",
+      "id": "LAMYNUS-L3-09-14-004",
       "file": "AFTER - Post-Release Extensions/L2-09-14 - 14-febe-clayemboss-brush-stamp-sculpt/L3-004 - Clayemboss Smoothing Brush/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-09-14-005",
+      "id": "LAMYNUS-L3-09-14-005",
       "file": "AFTER - Post-Release Extensions/L2-09-14 - 14-febe-clayemboss-brush-stamp-sculpt/L3-005 - Clayemboss Brush Settings And Preview/l3.json",
       "target_implementation_milestone": "AFTER"
     }
@@ -81,7 +81,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-09-14",
+    "delivery_owner": "LAMYNUS-L2-09-14",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "AFTER",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -102,35 +102,35 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-09-14-001",
-      "OM9-L3-09-14-002",
-      "OM9-L3-09-14-003",
-      "OM9-L3-09-14-004",
-      "OM9-L3-09-14-005"
+      "LAMYNUS-L3-09-14-001",
+      "LAMYNUS-L3-09-14-002",
+      "LAMYNUS-L3-09-14-003",
+      "LAMYNUS-L3-09-14-004",
+      "LAMYNUS-L3-09-14-005"
     ],
     "deferred_execution": [
       {
-        "l3_id": "OM9-L3-09-14-001",
+        "l3_id": "LAMYNUS-L3-09-14-001",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-09-14-002",
+        "l3_id": "LAMYNUS-L3-09-14-002",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-09-14-003",
+        "l3_id": "LAMYNUS-L3-09-14-003",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-09-14-004",
+        "l3_id": "LAMYNUS-L3-09-14-004",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-09-14-005",
+        "l3_id": "LAMYNUS-L3-09-14-005",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       }

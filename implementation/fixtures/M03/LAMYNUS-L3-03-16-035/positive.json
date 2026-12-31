@@ -1,0 +1,24 @@
+{
+  "schema": "lamynus.m03.l2-03-16.fixture.v1",
+  "l3_id": "LAMYNUS-L3-03-16-035",
+  "fixture_id": "LAMYNUS-L3-03-16-035-POSITIVE",
+  "command_id": "LAMYNUS-CURVE-035",
+  "input": {
+    "entry": "Matrix Curve menu and command line",
+    "selection": "one or more selected curves/surfaces compatible with the command"
+  },
+  "expect": {
+    "same_command_id": true,
+    "enabled": true,
+    "ui_state": "ENABLED",
+    "one_transaction": true
+  },
+  "verified_on_2026_10_26": {
+    "catalog_rows": 58,
+    "enabled_rows": 58,
+    "disabled_rows": 0,
+    "menu_label": "Continue Interpolated Curve",
+    "documented_script": "ContinueInterpCrv",
+    "tests": "320 passed; 0 failed"
+  }
+}

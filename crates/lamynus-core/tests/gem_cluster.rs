@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Typed layout contracts for the halo/cluster/baguette builders (`OM9-L2-04-11`).
+//! Typed layout contracts for the halo/cluster/baguette builders (`LAMYNUS-L2-04-11`).
 //!
 //! These fixtures exercise the owner math adversarially: spacing that has to close the ring, the
 //! fixed 3 o'clock position, the downward Z offset, tapered channels, flipped/banked frames and

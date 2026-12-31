@@ -158,7 +158,7 @@ the required recovery and observable-state contract must still be established.
 
 A concrete core change is necessary because the missing journal isolation,
 checked restore flags and lifetime barrier are private FreeCAD native state.
-An OM9-only plugin fix cannot safely emulate them through the inspected public
+An LAMYNUS-only plugin fix cannot safely emulate them through the inspected public
 APIs. This is the specific permitted reason for a native App target build.
 
 Reuse the single SDK and object/dependency cache at
@@ -168,7 +168,7 @@ redirect the App DLL/import library/PDB into a new native test output, using
 FreeCAD targets, copy a complete runtime, or replace DLLs used by a live user
 host. Preserve all prior runtime/fixture/RED evidence.
 
-Build OpenMatrix9Gui through `build/build-om9-plugin.ps1`, using the existing
+Build LamynusGui through `build/build-lamynus-plugin.ps1`, using the existing
 plugin cache and the matching isolated App import library via an explicit,
 validated SDK import override. Extend the standalone adapter/builder only as
 needed to select that matching native import; retain the same shared SDK for all

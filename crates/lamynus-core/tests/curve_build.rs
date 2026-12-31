@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L2-03 wave W2: curve construction kernel ported from the legacy bridge.
+//! LAMYNUS-L2-03 wave W2: curve construction kernel ported from the legacy bridge.
 //!
 //! Oracles are geometric, not textual: an interpolation must pass through its input
 //! points, a circle through three points must have the circumscribed centre/radius, a

@@ -1,11 +1,11 @@
 # Approved launcher contract in the workflow skill
 
 The user explicitly approved saving the startup/update contract on 2026-10-12.
-Only the OpenMatrix9 workflow skill's launcher section was added to repository
-source and the installed C:/Users/nguye/.codex/skills/openmatrix9-workflow copy.
+Only the Lamynus workflow skill's launcher section was added to repository
+source and the installed C:/Users/nguye/.codex/skills/lamynus-workflow copy.
 Existing unrelated edits and installed guidance outside that section were preserved.
 
-The contract specifies one check when opening OM9 through its launcher/icon,
+The contract specifies one check when opening LAMYNUS through its launcher/icon,
 automatic official-package download/verification/installation after Update,
 waiting for the user to save/close before replacing an in-use plugin, reopening
 the same host/profile, no forced closing, and rollback of plugin and cached

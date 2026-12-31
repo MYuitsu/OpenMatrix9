@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Job Bag persistence inside `.lamx` and live Master restore (OM9-L2-03-15).
+//! Job Bag persistence inside `.lamx` and live Master restore (LAMYNUS-L2-03-15).
 use lamynus_app::{file_lifecycle::FileKind, ui::MatrixApp};
 use lamynus_core::model::Document;
 use std::path::PathBuf;

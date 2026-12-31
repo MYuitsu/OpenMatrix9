@@ -48,7 +48,7 @@ def run():
             with (out/'boundary_calls.jsonl').open('a') as f:f.write(json.dumps(dict(phase='end',object=obj.Name))+'\n')
             return value
         hatch._boundary=trace_boundary
-        check('OM9-FILE-012 native typed Hatch editor available',hasattr(native,'editHatchLoops3dm'))
+        check('LAMYNUS-FILE-012 native typed Hatch editor available',hasattr(native,'editHatchLoops3dm'))
         Gui.activeDocument() # Workbench and host are real; no mocked archive/geometry.
         for unit in ('mm','cm'):
             source=Path(tempfile.gettempdir())/('lamynus-hatch-loops-'+unit+'.3dm');immutable=source.read_bytes()

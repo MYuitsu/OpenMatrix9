@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-04-04-004",
+  "id": "LAMYNUS-L3-04-04-004",
   "milestone": "M08",
-  "parent_l2_id": "OM9-L2-04-04",
+  "parent_l2_id": "LAMYNUS-L2-04-04",
   "title": "Smart MSR Control Handles",
   "runtime_implementation": {
     "three_route_replay_20261230": {
@@ -21,12 +21,12 @@
   "source_original_path": "specs/08-ms08-advanced-jewelry-modeling/01-febe-smart-target-curve-blend-network/004-febe-smart-msr-control-handles/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-04-004",
+    "l3_id": "LAMYNUS-L3-04-04-004",
     "capability_id": "cap.04-04.smart-msr-control-handles",
-    "stable_owner_key": "OM9-L2-04-04/smart-msr-control-handles",
+    "stable_owner_key": "LAMYNUS-L2-04-04/smart-msr-control-handles",
     "title": "Smart MSR Control Handles",
     "slug": "smart-msr-control-handles",
-    "module_id": "OM9-L2-04-04",
+    "module_id": "LAMYNUS-L2-04-04",
     "module_path": "specs/08-ms08-advanced-jewelry-modeling/01-febe-smart-target-curve-blend-network/",
     "l3_path": "specs/08-ms08-advanced-jewelry-modeling/01-febe-smart-target-curve-blend-network/004-febe-smart-msr-control-handles/",
     "tag": "febe",
@@ -41,8 +41,8 @@
     "parent_scope": "Smart Target/MSR/Blend curve networks phục vụ form nhẫn",
     "parent_exclusions": "Dùng chung core NURBS và history.",
     "depends_on_module_ids": [
-      "OM9-L2-02-04",
-      "OM9-L2-01-04"
+      "LAMYNUS-L2-02-04",
+      "LAMYNUS-L2-01-04"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -104,29 +104,29 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-04-04-004-01",
+      "id": "LAMYNUS-L4-04-04-004-01",
       "file": "M08 - Jewelry Modeling/L2-04-04 - 01-febe-smart-target-curve-blend-network/L3-004 - Smart MSR Control Handles/L4-01 - Source And Interface Contract/l4.json",
       "title": "Source And Interface Contract — Smart MSR Control Handles",
       "role": "CONTRACT_FIXTURE",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-04-04-004-02",
+      "id": "LAMYNUS-L4-04-04-004-02",
       "file": "M08 - Jewelry Modeling/L2-04-04 - 01-febe-smart-target-curve-blend-network/L3-004 - Smart MSR Control Handles/L4-02 - Owner Operation Or Dispatch/l4.json",
       "title": "Owner Operation Or Dispatch — Smart MSR Control Handles",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-04-04-004-01",
-        "OM9-L4-04-04-001-02"
+        "LAMYNUS-L4-04-04-004-01",
+        "LAMYNUS-L4-04-04-001-02"
       ]
     },
     {
-      "id": "OM9-L4-04-04-004-03",
+      "id": "LAMYNUS-L4-04-04-004-03",
       "file": "M08 - Jewelry Modeling/L2-04-04 - 01-febe-smart-target-curve-blend-network/L3-004 - Smart MSR Control Handles/L4-03 - Transaction And UI Acceptance/l4.json",
       "title": "Transaction And UI Acceptance — Smart MSR Control Handles",
       "role": "ACCEPTANCE",
       "depends_on_l4_ids": [
-        "OM9-L4-04-04-004-02"
+        "LAMYNUS-L4-04-04-004-02"
       ]
     }
   ],

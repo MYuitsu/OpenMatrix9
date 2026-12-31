@@ -1,4 +1,4 @@
-"""Record the `OM9-L2-04-14` head/bezel evidence from real command runs.
+"""Record the `LAMYNUS-L2-04-14` head/bezel evidence from real command runs.
 
 The script does not invent results: every receipt references a command it ran itself, with the
 exit code, the wall-clock duration and the saved log. It never creates a signed UI review, so the
@@ -47,7 +47,7 @@ SOURCES = [
 ]
 
 TASKS = {
-    "OM9-L3-04-14-001": {
+    "LAMYNUS-L3-04-14-001": {
         "title": "Head Builder Basket",
         "feature": "BuilderHead",
         "aliases": ["HeadBuilder", "Head Builder", "gvHeadBuilder"],
@@ -87,7 +87,7 @@ TASKS = {
             "non_round_girdles_build_and_keep_prong_symmetry",
         ],
     },
-    "OM9-L3-04-14-002": {
+    "LAMYNUS-L3-04-14-002": {
         "title": "Head Builder Half Bezel Mode",
         "feature": "BuilderHead",
         "aliases": ["HeadBuilder", "Head Builder", "gvHeadBuilder"],
@@ -116,7 +116,7 @@ TASKS = {
         "app_tests": ["the_half_bezel_toggle_replaces_the_prongs_and_keeps_rails"],
         "core_tests": ["the_half_bezel_band_replaces_the_prongs_and_ignores_the_profile"],
     },
-    "OM9-L3-04-14-003": {
+    "LAMYNUS-L3-04-14-003": {
         "title": "Head Builder Prong Rail Level Edit",
         "feature": "BuilderHead",
         "aliases": ["HeadBuilder", "Head Builder", "gvHeadBuilder"],
@@ -153,7 +153,7 @@ TASKS = {
             "an_overall_edit_rebuilds_every_prong",
         ],
     },
-    "OM9-L3-04-14-004": {
+    "LAMYNUS-L3-04-14-004": {
         "title": "Bezel Builder Full",
         "feature": "BuilderBezel",
         "aliases": ["BezelBuilder", "Bezel Builder", "gvBezelBuilder"],
@@ -199,7 +199,7 @@ TASKS = {
             "the_boolean_cuts_the_finger_rail_groove_out_of_the_ring",
         ],
     },
-    "OM9-L3-04-14-005": {
+    "LAMYNUS-L3-04-14-005": {
         "title": "Bezel Builder Under Bezel And Gallery",
         "feature": "BuilderBezel",
         "aliases": ["BezelBuilder", "Bezel Builder", "gvBezelBuilder"],
@@ -229,7 +229,7 @@ TASKS = {
         "app_tests": ["the_three_bezel_modes_build_and_the_boolean_cuts_a_finger_rail"],
         "core_tests": ["the_under_bezel_and_gallery_rail_sit_below_the_girdle"],
     },
-    "OM9-L3-04-14-006": {
+    "LAMYNUS-L3-04-14-006": {
         "title": "Scallop Bezel Builder",
         "feature": "BuilderBezelCutter",
         "aliases": ["ScallopBezel", "Scallop Bezel", "BezelCutter", "gvBezelCutter"],
@@ -260,7 +260,7 @@ TASKS = {
         "app_tests": ["scallop_cutters_commit_and_stay_out_of_the_settings_mass"],
         "core_tests": ["scallop_builds_one_closed_cutter_per_position", "the_scallop_takes_an_explicit_section"],
     },
-    "OM9-L3-04-14-007": {
+    "LAMYNUS-L3-04-14-007": {
         "title": "Head Bezel Profile Browser",
         "feature": None,
         "aliases": ["Profile=", "RailProfile=", "Edge profile library"],
@@ -305,7 +305,7 @@ TASKS = {
             "a_user_bezier_section_drives_the_prongs",
         ],
     },
-    "OM9-L3-04-14-008": {
+    "LAMYNUS-L3-04-14-008": {
         "title": "Head Bezel Girdle Seat Attachment",
         "feature": None,
         "aliases": ["Seats=", "seat frames of the head"],
@@ -344,7 +344,7 @@ TASKS = {
             "the_seat_cut_removes_stone_under_the_girdle",
         ],
     },
-    "OM9-L3-04-14-009": {
+    "LAMYNUS-L3-04-14-009": {
         "title": "Head Bezel Geometry Validity And Update",
         "feature": None,
         "aliases": ["head payload", "rebuild of a committed head"],
@@ -487,7 +487,7 @@ def main() -> int:
         return 2
 
     head = git_head()
-    logs = EVIDENCE / "OM9-L3-04-14-001" / "logs"
+    logs = EVIDENCE / "LAMYNUS-L3-04-14-001" / "logs"
     results: dict[str, dict] = {}
     if not args.skip_tests:
         for name, argv in COMMANDS:
@@ -616,10 +616,10 @@ def main() -> int:
         )
 
     write_json(
-        EVIDENCE / "OM9-L3-04-14-001" / "summary.json",
+        EVIDENCE / "LAMYNUS-L3-04-14-001" / "summary.json",
         {
             "schema": "lamynus.evidence_summary.v1",
-            "module": "OM9-L2-04-14",
+            "module": "LAMYNUS-L2-04-14",
             "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "platform": platform.platform(),
             "git_head": head,
@@ -630,7 +630,7 @@ def main() -> int:
     )
 
     lines = [
-        "# OM9-L2-04-14 — 01-febe-head-and-bezel-brep-settings",
+        "# LAMYNUS-L2-04-14 — 01-febe-head-and-bezel-brep-settings",
         "",
         "Head Builder (basket, half bezel, four edit levels, seat cut into the stone), Bezel Builder",
         "(Bezel, Under Bezel, Gallery Rail, Boolean finger rail groove), Scallop Bezel cutters, the",
@@ -679,7 +679,7 @@ def main() -> int:
         "  through the transaction, so Undo restores both the stone and the head.",
         "",
     ]
-    completion = EVIDENCE / "OM9-L2-04-14-COMPLETION" / "README.md"
+    completion = EVIDENCE / "LAMYNUS-L2-04-14-COMPLETION" / "README.md"
     completion.parent.mkdir(parents=True, exist_ok=True)
     completion.write_text("\n".join(lines), encoding="utf-8")
     print(f"recorded {len(TASKS)} L3 evidence entries")

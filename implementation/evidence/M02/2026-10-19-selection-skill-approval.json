@@ -1,6 +1,6 @@
 {
   "date": "2026-10-19T01:20:00.606427+00:00",
-  "scope": "approved BRep selection rule saved to openmatrix9-ui",
+  "scope": "approved BRep selection rule saved to lamynus-ui",
   "approval": {
     "source": "direct user reply to proposed skill text",
     "answer": "Có, lưu quy tắc này vào skill",
@@ -8,8 +8,8 @@
   },
   "rule": "Pick BRep retains root, complete member path, UUID face/edge/vertex and SourceStamp/publication; never treats tessellation diagonals as BRep edges; new publication and Undo cannot revive old picks.",
   "files": [
-    "H:\\OpenMatrix9\\skills\\openmatrix9-ui\\SKILL.md",
-    "C:\\Users\\nguye\\.codex\\skills\\openmatrix9-ui\\SKILL.md"
+    "H:\\Lamynus\\skills\\lamynus-ui\\SKILL.md",
+    "C:\\Users\\nguye\\.codex\\skills\\lamynus-ui\\SKILL.md"
   ],
   "sha256": "2fec9d63d9394877b89fe10ccd801594e31bbd8d69af2360f218193e71fb1448",
   "validation": {

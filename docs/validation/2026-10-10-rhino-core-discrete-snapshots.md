@@ -30,7 +30,7 @@ MSVC exports Mesh STL vector readers. The plugin imports the shared matching
 Mesh.lib and delay-loads Mesh.pyd via system delayimp. No Points import library,
 FreeCAD root reconfiguration/build or second host runtime was needed. The cold
 fixture observes operating-system DLL handles: neither Mesh nor Points is loaded
-before/after OM9 import and a CAD descriptor; both become usable after their
+before/after LAMYNUS import and a CAD descriptor; both become usable after their
 native imports. This establishes deferred loading on this shared SDK.
 
 **628 full Rust tests and 1016 FreeCAD checks passed** on one

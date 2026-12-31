@@ -287,7 +287,7 @@ fn fillet_centimeter_radius_matches_source_in_direct_and_picked_paths() {
         if mode < 2 {
             c.select_objects(&[id]).unwrap();
             if mode == 0 { c.submit("FilletEdge 0 0.1").unwrap(); }
-            else { c.dispatch("OM9-SOLID-007", super::InvocationOrigin::Menu).unwrap(); c.submit("0 0.1").unwrap(); }
+            else { c.dispatch("LAMYNUS-SOLID-007", super::InvocationOrigin::Menu).unwrap(); c.submit("0 0.1").unwrap(); }
         } else {
             c.submit("FilletEdge").unwrap(); c.submit("NextRadius=0.1").unwrap();
             assert!(c.command_options().iter().any(|option| option.label == "NextRadius=0.1"));
@@ -554,7 +554,7 @@ fn extract_surface_reopened_numeric_face_matches_selected_display_face() {
             let reference = super::SelectedSubobject { root: id, path: vec![], subset: lamynus_scene::scene::Subelement::BrepFace(face_key),
                 source: c.document().stamp(id).unwrap(), world_epoch: c.coordinator().epoch() };
             c.solid_extract_picks(&[reference], copy, false).unwrap();
-        } else { c.solid_extract("OM9-SOLID-006", 0, copy, false).unwrap(); }
+        } else { c.solid_extract("LAMYNUS-SOLID-006", 0, copy, false).unwrap(); }
         let Geometry::Brep(face) = &c.document().entities.values().find(|entity| entity.id != id).unwrap().geometry else { panic!() };
         let actual_area = lamynus_kernel::creation::measure(face, &limits).unwrap().area_mm2;
         assert!((actual_area-expected_area).abs() < 1e-7, "wrong face area {actual_area}, expected {expected_area}");
@@ -647,7 +647,7 @@ fn extract_surface_unverified_face_preserves_document_and_redo() {
     c.submit("Point").unwrap(); c.submit("1,2,3").unwrap(); c.undo().unwrap();
     c.select_objects(&[id]).unwrap();
     let before = c.coordinator().snapshot();
-    assert!(c.solid_extract("OM9-SOLID-006", 0, false, false).is_err());
+    assert!(c.solid_extract("LAMYNUS-SOLID-006", 0, false, false).is_err());
     assert_eq!(c.coordinator().snapshot(), before);
     assert_eq!(c.coordinator().redo_len(), 1);
 }
@@ -675,7 +675,7 @@ fn extract_surface_reopened_cylindrical_face_keeps_source_area() {
     fixtures.save_v4(&path, &doc, &limits, &lamynus_core::transaction::Cancellation::default()).unwrap();
     let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
     c.select_objects(&[id]).unwrap();
-    c.solid_extract("OM9-SOLID-006", side, true, false).unwrap();
+    c.solid_extract("LAMYNUS-SOLID-006", side, true, false).unwrap();
     let Geometry::Brep(face) = &c.document().entities.values().find(|entity| entity.id != id).unwrap().geometry else { panic!() };
     let area = lamynus_kernel::creation::measure(face, &limits).unwrap().area_mm2;
     assert!((area-20.*std::f64::consts::PI).abs() < 1e-6, "{area}");
@@ -705,7 +705,7 @@ fn shell_centimeter_thickness_matches_source_in_direct_and_picked_paths() {
         if mode < 2 {
             c.select_objects(&[id]).unwrap();
             if mode == 0 { c.submit("Shell 0 0.1").unwrap(); }
-            else { c.dispatch("OM9-SOLID-029", super::InvocationOrigin::Menu).unwrap(); c.submit("0 0.1").unwrap(); }
+            else { c.dispatch("LAMYNUS-SOLID-029", super::InvocationOrigin::Menu).unwrap(); c.submit("0 0.1").unwrap(); }
         } else {
             c.submit("Shell").unwrap();
             if mode == 2 { c.submit("Thickness=0.1").unwrap(); }
@@ -800,7 +800,7 @@ fn shell_refuses_unverified_face_and_preserves_redo() {
     c.submit("Point").unwrap(); c.submit("1,2,3").unwrap(); c.undo().unwrap();
     c.select_objects(&[id]).unwrap();
     let before = c.coordinator().snapshot();
-    assert!(c.solid_shell("OM9-SOLID-029", 0, 0.5).is_err());
+    assert!(c.solid_shell("LAMYNUS-SOLID-029", 0, 0.5).is_err());
     assert_eq!(c.coordinator().snapshot(), before);
     assert_eq!(c.coordinator().redo_len(), 1);
 }
@@ -816,7 +816,7 @@ fn pyramid_rejects_fractional_side_count_without_mutation() {
 #[test]
 fn pyramid_prompt_retries_invalid_complete_input() {
     let mut c = controller();
-    c.dispatch("OM9-SOLID-018", InvocationOrigin::Menu).unwrap();
+    c.dispatch("LAMYNUS-SOLID-018", InvocationOrigin::Menu).unwrap();
     assert!(c.submit("4.5 3 5").is_err());
     assert_eq!(c.prompt(), "Center of pyramid base");
     assert!(c.document().entities.is_empty());
@@ -828,7 +828,7 @@ fn pyramid_prompt_retries_invalid_complete_input() {
 #[test]
 fn pyramid_rejects_invalid_side_count_before_advancing() {
     let mut c = controller();
-    c.dispatch("OM9-SOLID-018", InvocationOrigin::Menu).unwrap();
+    c.dispatch("LAMYNUS-SOLID-018", InvocationOrigin::Menu).unwrap();
     assert!(c.submit("NumSides=4.5").is_err());
     assert_eq!(c.prompt(), "Center of pyramid base");
     c.submit("NumSides=4").unwrap();
@@ -842,7 +842,7 @@ fn pyramid_rejects_invalid_side_count_before_advancing() {
 #[test]
 fn numeric_prompt_preserves_previous_inputs_on_parse_and_geometry_errors() {
     let mut c = controller();
-    c.dispatch("OM9-SOLID-016", InvocationOrigin::Menu).unwrap();
+    c.dispatch("LAMYNUS-SOLID-016", InvocationOrigin::Menu).unwrap();
     c.accept_world_point([0., 0., 0.]).unwrap();
     c.submit("3").unwrap();
     assert_eq!(c.prompt(), "Height or point");
@@ -859,7 +859,7 @@ fn numeric_prompt_preserves_previous_inputs_on_parse_and_geometry_errors() {
 #[test]
 fn boolean_operation_failure_keeps_prompt_and_document_unchanged() {
     let mut c = controller();
-    c.dispatch("OM9-SOLID-004", InvocationOrigin::Menu).unwrap();
+    c.dispatch("LAMYNUS-SOLID-004", InvocationOrigin::Menu).unwrap();
     assert!(c.submit("U").is_err());
     assert!(c.prompt().contains("Operation"));
     assert!(c.document().entities.is_empty());
@@ -923,10 +923,10 @@ fn boolean_difference_uses_operand_pick_order_for_asymmetric_boxes() {
                     c.remove_objects(&[ids[1]]).unwrap();
                 }
                 match route {
-                    0 => c.dispatch("OM9-SOLID-001", InvocationOrigin::Menu).unwrap(),
+                    0 => c.dispatch("LAMYNUS-SOLID-001", InvocationOrigin::Menu).unwrap(),
                     1 => c.submit("BooleanDifference").unwrap(),
                     2 => {
-                        c.dispatch("OM9-SOLID-004", InvocationOrigin::Menu).unwrap();
+                        c.dispatch("LAMYNUS-SOLID-004", InvocationOrigin::Menu).unwrap();
                         c.submit("DeleteInput=Yes").unwrap();
                         c.submit("D").unwrap();
                         c.submit("").unwrap();
@@ -1025,7 +1025,7 @@ fn boolean_union_of_three_breps_is_atomic_and_preserves_disconnected_solids() {
             c.select_objects(&[ids[0], ids[2], ids[1]]).unwrap();
         }
         if via_menu {
-            c.dispatch("OM9-SOLID-003", InvocationOrigin::Menu).unwrap();
+            c.dispatch("LAMYNUS-SOLID-003", InvocationOrigin::Menu).unwrap();
         } else {
             c.submit("BooleanUnion").unwrap();
         }
@@ -1169,11 +1169,11 @@ fn boolean_union_staged_selection_and_delete_input_are_atomic() {
             c.select_objects(&[ids[0]]).unwrap();
             c.submit("BooleanUnion DeleteInput=Yes").unwrap();
         } else {
-            c.dispatch("OM9-SOLID-003", InvocationOrigin::Menu).unwrap();
+            c.dispatch("LAMYNUS-SOLID-003", InvocationOrigin::Menu).unwrap();
             c.solid_boolean_pick(ids[0], false).unwrap();
         }
         assert!(c.solid_boolean_needs_object());
-        assert_eq!(c.active_feature(), Some("OM9-SOLID-003"));
+        assert_eq!(c.active_feature(), Some("LAMYNUS-SOLID-003"));
         assert_eq!(
             c.command_options()
                 .into_iter()
@@ -1270,14 +1270,14 @@ fn boolean_intersection_fuses_two_sets_and_honors_delete_input() {
         let mut c = fixtures.controller(doc, limits).unwrap();
         c.select_objects(&ids[..2]).unwrap();
         let before = c.document().clone();
-        assert!(c.dispatch_solid_args("OM9-SOLID-002", &[]).is_err());
+        assert!(c.dispatch_solid_args("LAMYNUS-SOLID-002", &[]).is_err());
         if delete_input {
             c.submit("BooleanIntersection DeleteInput=Yes").unwrap();
         } else {
-            c.dispatch("OM9-SOLID-002", InvocationOrigin::Menu).unwrap();
+            c.dispatch("LAMYNUS-SOLID-002", InvocationOrigin::Menu).unwrap();
         }
         assert!(c.solid_boolean_needs_object());
-        assert_eq!(c.active_feature(), Some("OM9-SOLID-002"));
+        assert_eq!(c.active_feature(), Some("LAMYNUS-SOLID-002"));
         assert!(c.prompt().contains("first set"));
         assert_eq!(c.document(), &before);
         let option = c
@@ -1693,7 +1693,7 @@ fn extrude_all_inline_and_menu_use_document_units_for_every_source() {
     }
     for menu in [false,true] {
     let mut c=Controller::new(document.clone(),limits).unwrap(); c.select_objects(&ids).unwrap(); let before=c.document().clone();
-    if menu { c.dispatch("OM9-SOLID-010",InvocationOrigin::Menu).unwrap(); c.submit("2").unwrap(); }
+    if menu { c.dispatch("LAMYNUS-SOLID-010",InvocationOrigin::Menu).unwrap(); c.submit("2").unwrap(); }
     else { c.submit("ExtrudeAll 2").unwrap(); }
     let bodies:Vec<_>=c.document().entities.values().filter_map(|e| match &e.geometry {
         Geometry::Brep(body)=>Some((body,e.placement)), _=>None,
@@ -1722,7 +1722,7 @@ fn extrude_inline_and_menu_respect_centimeter_document_units_after_reopen() {
         lamynus_archive::Archive::save(&path,&document,&limits,&lamynus_core::transaction::Cancellation::default()).unwrap();
         let mut c=Controller::from_file(&path,limits).unwrap(); std::fs::remove_file(path).unwrap();
         c.select_objects(&[id]).unwrap(); let before=c.document().clone();
-        if menu { c.dispatch("OM9-SOLID-009",InvocationOrigin::Menu).unwrap(); c.submit(&height.to_string()).unwrap(); }
+        if menu { c.dispatch("LAMYNUS-SOLID-009",InvocationOrigin::Menu).unwrap(); c.submit(&height.to_string()).unwrap(); }
         else { c.submit(&format!("ExtrudeCrv {height}")).unwrap(); }
         let output=c.document().entities.values().find(|entity|entity.id!=id).unwrap();
         let Geometry::Brep(body)=&output.geometry else {panic!("BRep")};
@@ -1755,7 +1755,7 @@ fn extrude_reopened_curve_respects_affine_placement_and_world_height() {
     std::fs::remove_file(path).unwrap();
     c.select_objects(&[id]).unwrap();
     let before = c.document().clone();
-    if menu { c.dispatch("OM9-SOLID-009", InvocationOrigin::Menu).unwrap(); c.submit(&height.to_string()).unwrap(); }
+    if menu { c.dispatch("LAMYNUS-SOLID-009", InvocationOrigin::Menu).unwrap(); c.submit(&height.to_string()).unwrap(); }
     else { c.submit(&format!("ExtrudeCrv {height}")).unwrap(); }
     let output = c.document().entities.values().find(|entity| entity.id != id).unwrap();
     let Geometry::Brep(body) = &output.geometry else { panic!("extrusion result") };
@@ -1857,7 +1857,7 @@ fn cap_planar_cylinder_source_is_independent_of_display_profile() {
         let mut c = Controller::from_file(&path, limits).unwrap();
         std::fs::remove_file(path).unwrap();
         let before = c.document().clone();
-        if menu { c.dispatch("OM9-SOLID-005", InvocationOrigin::Menu).unwrap(); }
+        if menu { c.dispatch("LAMYNUS-SOLID-005", InvocationOrigin::Menu).unwrap(); }
         else { c.submit("Cap").unwrap(); }
         c.solid_boolean_pick(id, false).unwrap();
         c.submit("").unwrap();
@@ -1904,7 +1904,7 @@ fn cap_planar_stages_multiple_shells_and_commits_one_transaction() {
         let mut c = fixtures.controller(doc, limits).unwrap();
         let before = c.document().clone();
         if menu {
-            c.dispatch("OM9-SOLID-005", InvocationOrigin::Menu).unwrap();
+            c.dispatch("LAMYNUS-SOLID-005", InvocationOrigin::Menu).unwrap();
         } else {
             c.submit("Cap").unwrap();
         }
@@ -2974,7 +2974,7 @@ fn boolean_two_reopened_sphere_profiles_have_same_analytic_results() {
         }
         c.select_objects(&ids).unwrap();
         let before = c.document().clone();
-        if menu { c.dispatch("OM9-SOLID-004", InvocationOrigin::Menu).unwrap(); }
+        if menu { c.dispatch("LAMYNUS-SOLID-004", InvocationOrigin::Menu).unwrap(); }
         else { c.submit("Boolean2Objects").unwrap(); }
         if mode == 2 {
             assert!(matches!(c.submit(""), Err(lamynus_core::Error::Unsupported(_))));
@@ -3141,7 +3141,7 @@ fn boolean_common_affine_with_relative_rotation_after_reopen() {
         Transform([[-1., 0., 0., 4.], [0., 1., 0., 2.], [0., 0., 1., -3.], [0., 0., 0., 1.]]),
     ] {
       for profile in [0.5, 0.01] {
-        for (command, feature) in [("BooleanUnion", "OM9-SOLID-003"), ("Boolean2Objects", "OM9-SOLID-004"), ("BooleanDifference", "OM9-SOLID-001"), ("BooleanIntersection", "OM9-SOLID-002"), ("BooleanSplit", "SolidBooleanSplit")] {
+        for (command, feature) in [("BooleanUnion", "LAMYNUS-SOLID-003"), ("Boolean2Objects", "LAMYNUS-SOLID-004"), ("BooleanDifference", "LAMYNUS-SOLID-001"), ("BooleanIntersection", "LAMYNUS-SOLID-002"), ("BooleanSplit", "SolidBooleanSplit")] {
             let mut doc = Document::new("rotated shared affine");
             let mut fixtures = crate::session::TestBreps::default();
             let mut a = lamynus_core::model::Entity::new("target", fixtures.body(brep::read_brep(body.source(), profile, &limits).unwrap()), None);
@@ -3191,7 +3191,7 @@ fn boolean_shared_linear_with_different_translations_after_reopen() {
         Transform([[-1., 0., 0., 4.], [0., 1., 0., 2.], [0., 0., 1., -3.], [0., 0., 0., 1.]]),
     ] {
       for profile in [0.5, 0.01] {
-        for (command, feature) in [("BooleanUnion", "OM9-SOLID-003"), ("Boolean2Objects", "OM9-SOLID-004"), ("BooleanDifference", "OM9-SOLID-001"), ("BooleanIntersection", "OM9-SOLID-002"), ("BooleanSplit", "SolidBooleanSplit")] {
+        for (command, feature) in [("BooleanUnion", "LAMYNUS-SOLID-003"), ("Boolean2Objects", "LAMYNUS-SOLID-004"), ("BooleanDifference", "LAMYNUS-SOLID-001"), ("BooleanIntersection", "LAMYNUS-SOLID-002"), ("BooleanSplit", "SolidBooleanSplit")] {
             let mut other = base;
             let translated = base.point([1., 0.5, 0.]).unwrap();
             for i in 0..3 { other.0[i][3] = translated[i]; }
@@ -3299,8 +3299,8 @@ fn grouped_boolean_common_affine_after_reopen() {
     for placement in placements {
       for profile in [0.5, 0.01] {
         for (command, feature, pieces, total_volume) in [
-            ("BooleanDifference", "OM9-SOLID-001", 1, 4.),
-            ("BooleanIntersection", "OM9-SOLID-002", 1, 4.),
+            ("BooleanDifference", "LAMYNUS-SOLID-001", 1, 4.),
+            ("BooleanIntersection", "LAMYNUS-SOLID-002", 1, 4.),
             ("BooleanSplit", "SolidBooleanSplit", 2, 8.),
         ] {
             let mut doc = Document::new("grouped shared affine");
@@ -3316,7 +3316,7 @@ fn grouped_boolean_common_affine_after_reopen() {
             if profile == 0.5 { c.dispatch(feature, InvocationOrigin::Menu).unwrap(); }
             else { c.submit(command).unwrap(); }
             c.submit("").unwrap();
-            if feature == "OM9-SOLID-001" { c.solid_difference_pick(ids[1], false).unwrap(); }
+            if feature == "LAMYNUS-SOLID-001" { c.solid_difference_pick(ids[1], false).unwrap(); }
             else { c.solid_boolean_pick(ids[1], false).unwrap(); }
             c.submit("").unwrap();
             let mut outputs = 0; let mut volume = 0.;
@@ -3367,7 +3367,7 @@ fn boolean_two_common_affine_preview_and_commit_after_reopen() {
         fixtures.save_v4(&path, &doc, &limits, &lamynus_core::transaction::Cancellation::default()).unwrap();
         let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
         c.select_objects(&ids).unwrap(); let before = c.document().clone();
-        if profile == 0.5 { c.dispatch("OM9-SOLID-004", InvocationOrigin::Menu).unwrap(); }
+        if profile == 0.5 { c.dispatch("LAMYNUS-SOLID-004", InvocationOrigin::Menu).unwrap(); }
         else { c.submit("Boolean2Objects").unwrap(); }
         c.submit("").unwrap();
         for (mode, expected_volume) in [("Union", 12.), ("Difference", 4.), ("ReverseDifference", 4.), ("Intersection", 4.), ("InversionIntersection", 8.)] {
@@ -3444,7 +3444,7 @@ fn boolean_union_common_affine_placement_after_reopen() {
         std::fs::remove_file(&path).unwrap();
         c.select_objects(&ids).unwrap();
         let before = c.document().clone();
-        if menu { c.dispatch("OM9-SOLID-003", InvocationOrigin::Menu).unwrap(); }
+        if menu { c.dispatch("LAMYNUS-SOLID-003", InvocationOrigin::Menu).unwrap(); }
         else { c.submit("BooleanUnion").unwrap(); }
         c.submit("").unwrap();
         let output = c.document().entities.iter().find(|(id, _)| !ids.contains(id)).expect("union result").1;
@@ -3786,7 +3786,7 @@ fn difference_disjoint_tools_rejects_false_empty_without_losing_redo() {
         let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
         c.submit("Box 1 1 1").unwrap(); c.undo().unwrap(); c.select_objects(&ids[..1]).unwrap();
         let before = c.document().clone();
-        if profile == 0.5 { c.dispatch("OM9-SOLID-001", InvocationOrigin::Menu).unwrap(); }
+        if profile == 0.5 { c.dispatch("LAMYNUS-SOLID-001", InvocationOrigin::Menu).unwrap(); }
         else { c.submit("BooleanDifference").unwrap(); }
         c.submit("").unwrap(); c.solid_difference_pick(ids[1], false).unwrap(); c.solid_difference_pick(ids[2], false).unwrap();
         let error = c.submit("").expect_err("false empty must be rejected");
@@ -3816,7 +3816,7 @@ fn intersection_baked_affine_reopened_centered_sphere_is_accurate_and_undoable()
         let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
         c.submit("Box 1 1 1").unwrap(); c.undo().unwrap();
         c.select_objects(&ids[..1]).unwrap(); let before = c.document().clone();
-        if profile == 0.5 { c.dispatch("OM9-SOLID-002", InvocationOrigin::Menu).unwrap(); }
+        if profile == 0.5 { c.dispatch("LAMYNUS-SOLID-002", InvocationOrigin::Menu).unwrap(); }
         else { c.submit("BooleanIntersection").unwrap(); }
         c.submit("").unwrap(); c.solid_boolean_pick(ids[1], false).unwrap();
         c.submit("").unwrap();
@@ -3885,7 +3885,7 @@ fn intersection_baked_affine_reopened_offset_sphere_has_analytic_volume_and_undo
         fixtures.save_v4(&path, &doc, &limits, &lamynus_core::transaction::Cancellation::default()).unwrap();
         let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
         c.select_objects(&ids[..1]).unwrap(); let before = c.document().clone();
-        if profile == 0.5 { c.dispatch("OM9-SOLID-002", InvocationOrigin::Menu).unwrap(); }
+        if profile == 0.5 { c.dispatch("LAMYNUS-SOLID-002", InvocationOrigin::Menu).unwrap(); }
         else { c.submit("BooleanIntersection").unwrap(); }
         c.submit("").unwrap(); c.solid_boolean_pick(ids[1], false).unwrap(); c.submit("").unwrap();
         let result = c.document().entities.iter().find(|(id, _)| !ids.contains(id)).expect("intersection output").1;
@@ -3970,7 +3970,7 @@ fn difference_baked_affine_rejects_false_empty_without_losing_redo() {
         let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(path).unwrap();
         c.submit("Box 1 1 1").unwrap(); c.undo().unwrap(); c.select_objects(&ids[..1]).unwrap();
         let before = c.document().clone();
-        if profile == 0.5 { c.dispatch("OM9-SOLID-001", InvocationOrigin::Menu).unwrap(); }
+        if profile == 0.5 { c.dispatch("LAMYNUS-SOLID-001", InvocationOrigin::Menu).unwrap(); }
         else { c.submit("BooleanDifference").unwrap(); }
         c.submit("").unwrap(); c.solid_difference_pick(ids[1], false).unwrap();
         let error = c.submit("").expect_err("false empty must be rejected");
@@ -4053,7 +4053,7 @@ fn difference_fuses_overlapping_groups_and_honors_delete_input() {
         if delete_input {
             c.submit("BooleanDifference").unwrap();
         } else {
-            c.dispatch("OM9-SOLID-001", InvocationOrigin::Menu).unwrap();
+            c.dispatch("LAMYNUS-SOLID-001", InvocationOrigin::Menu).unwrap();
         }
         assert!(c.is_running());
         assert_eq!(c.selected_ordered(), ids[..2]);
@@ -4133,7 +4133,7 @@ fn difference_selects_target_and_cutter_groups_through_menu_and_cmd() {
     for menu in [true, false] {
         let (mut c, ids) = difference_group_controller();
         if menu {
-            c.dispatch("OM9-SOLID-001", InvocationOrigin::Menu).unwrap();
+            c.dispatch("LAMYNUS-SOLID-001", InvocationOrigin::Menu).unwrap();
         } else {
             c.submit("BooleanDifference").unwrap();
         }
@@ -4212,7 +4212,7 @@ fn difference_inline_option_cannot_bypass_selection_stages() {
     let (mut c, ids) = difference_group_controller();
     c.select_objects(&ids[..2]).unwrap();
     let before = c.document().clone();
-    assert!(c.dispatch_solid_args("OM9-SOLID-001", &[]).is_err());
+    assert!(c.dispatch_solid_args("LAMYNUS-SOLID-001", &[]).is_err());
     c.submit("BooleanDifference DeleteInput=Yes").unwrap();
     assert!(c.solid_difference_needs_object());
     assert_eq!(c.document(), &before);
@@ -4252,7 +4252,7 @@ fn difference_pending_undo_revises_selection_and_restores_target_stage() {
     use crate::command_options::CommandOptionInterface;
     let (mut c, ids) = difference_group_controller();
     c.submit("BooleanDifference").unwrap();
-    assert_eq!(c.active_feature(), Some("OM9-SOLID-001"));
+    assert_eq!(c.active_feature(), Some("LAMYNUS-SOLID-001"));
     c.solid_difference_pick(ids[0], false).unwrap();
     c.solid_difference_pick(ids[1], false).unwrap();
     let undo = c.resolve_command_option("u").expect("Undo shortcut");

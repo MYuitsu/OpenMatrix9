@@ -1,4 +1,4 @@
-// OM9-FILE-012: independent kernel fixtures, not just converter round trips.
+// LAMYNUS-FILE-012: independent kernel fixtures, not just converter round trips.
 #include "ThreeDmGeometry.h"
 #include <BRepPrimAPI_MakeBox.hxx>
 #include <BRepPrimAPI_MakeCylinder.hxx>
@@ -35,5 +35,5 @@ int main(){try {
     for(auto shape:{BRepPrimAPI_MakeCylinder(4,10).Shape(),BRepPrimAPI_MakeSphere(4).Shape()}){auto on=exportBrep(shape,1e-7);require(on->IsSolid(),"curved ON solid open");auto occ=importBrep(*on,1e-7);require(BRepCheck_Analyzer(occ).IsValid(),"curved OCC solid invalid");GProp_GProps expected,actual;BRepGProp::VolumeProperties(shape,expected,1e-10);BRepGProp::VolumeProperties(occ,actual,1e-10);std::cout<<"curved volumes "<<expected.Mass()<<" "<<actual.Mass()<<std::endl;require(std::abs(expected.Mass()-actual.Mass())<1e-5,"curved solid volume");}
     auto outer=BRepBuilderAPI_MakePolygon(gp_Pnt(0,0,0),gp_Pnt(10,0,0),gp_Pnt(10,10,0),gp_Pnt(0,10,0),true).Wire();auto hole=BRepBuilderAPI_MakePolygon(gp_Pnt(2,2,0),gp_Pnt(2,4,0),gp_Pnt(4,4,0),gp_Pnt(4,2,0),true).Wire();BRepBuilderAPI_MakeFace face(outer);face.Add(hole);auto trimmed=importBrep(*exportBrep(face.Face(),1e-7),1e-7);GProp_GProps area;BRepGProp::SurfaceProperties(trimmed,area);closeTo(area.Mass(),96);
     ON_Mesh mesh;mesh.m_V.Append(ON_3fPoint(0,0,0));mesh.m_V.Append(ON_3fPoint(1,0,0));mesh.m_V.Append(ON_3fPoint(0,1,0));mesh.m_F.Append(ON_MeshFace{{0,1,2,2}});auto m=importMesh(mesh);require(m.vertices.size()==3&&m.faces.size()==1,"mesh count");require(exportMesh(m)->IsValid(),"mesh invalid");
-    std::cout<<"OM9-FILE-012 geometry PASS\n";return 0;
+    std::cout<<"LAMYNUS-FILE-012 geometry PASS\n";return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

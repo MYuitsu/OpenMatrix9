@@ -22,7 +22,7 @@ failure verdict; it is distinct from actual host exit0.
 The [Rhino5 History help](https://docs.mcneel.com/rhino/5/help/en-us/commands/history.htm)
 was read for Record/Update/Lock/dependency semantics. The guide PDF98/printed90
 is only an incidental dimension association note, already mapped in the local
-index. Portable Circle History and reversible detach are explicit OM9 policy;
+index. Portable Circle History and reversible detach are explicit LAMYNUS policy;
 they are not certified as Rhino HistoryPurge parity or Rhino runtime behavior.
 
 - Every original RCORE-01 requirement remains required: adapters1–7, C01–C12, T01–T11 and every enabled family/consumer, GeometryRef/Snapshot/Result, rational/periodic basis, trims/pcurves/seam occurrences, independent read/edit/retain/export.

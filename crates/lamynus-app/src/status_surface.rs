@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Global status and nonfatal error surface for the standalone shell.
 //!
-//! Owner: plan module `OM9-L2-01-01` L3-007. The command transcript keeps the
+//! Owner: plan module `LAMYNUS-L2-01-01` L3-007. The command transcript keeps the
 //! full history; this surface keeps the *current* state so a failure cannot be
 //! lost by scrolling or by a later successful command. It never clears the
 //! pending command draft and never answers a dialog: Esc/cancel ownership stays

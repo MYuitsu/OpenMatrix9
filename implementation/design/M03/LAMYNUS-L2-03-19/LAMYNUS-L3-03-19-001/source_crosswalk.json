@@ -1,0 +1,11 @@
+{
+  "l3_id": "LAMYNUS-L3-03-19-001",
+  "title": "Check Object Validity And Bad Objects",
+  "owner": "LAMYNUS-L2-03-19",
+  "sources": [
+    "Lamynus_Milestones/Lamynus_Milestones/M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-001 - Check Object Validity And Bad Objects/l3.json",
+    "crates/lamynus-core/src/utilities.rs",
+    "crates/lamynus-app/src/utilities.rs"
+  ],
+  "qymcad_source_paths_verified": []
+}

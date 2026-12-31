@@ -1,12 +1,12 @@
 {
   "level": "L2",
-  "id": "OM9-L2-01-02",
+  "id": "LAMYNUS-L2-01-02",
   "milestone": "M01",
   "title": "Be Command Dispatch Undo Redo",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "Registry lệnh, state-machine nhận điểm/đối tượng, transaction, Undo/Redo/Cancel thống nhất.",
   "definition": {
-    "module_id": "OM9-L2-01-02",
+    "module_id": "LAMYNUS-L2-01-02",
     "milestone_id": "M01",
     "tag": "be",
     "delivery": "mainline",
@@ -50,47 +50,47 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-01-02-001",
+      "id": "LAMYNUS-L3-01-02-001",
       "file": "M01 - CAD Shell, Viewport/L2-01-02 - Be Command Dispatch Undo Redo/L3-001 - Command IDs And Alias Registry/l3.json"
     },
     {
-      "id": "OM9-L3-01-02-002",
+      "id": "LAMYNUS-L3-01-02-002",
       "file": "M01 - CAD Shell, Viewport/L2-01-02 - Be Command Dispatch Undo Redo/L3-002 - Typed Command Descriptor/l3.json"
     },
     {
-      "id": "OM9-L3-01-02-003",
+      "id": "LAMYNUS-L3-01-02-003",
       "file": "M01 - CAD Shell, Viewport/L2-01-02 - Be Command Dispatch Undo Redo/L3-003 - Command Context And Active Document/l3.json"
     },
     {
-      "id": "OM9-L3-01-02-004",
+      "id": "LAMYNUS-L3-01-02-004",
       "file": "M01 - CAD Shell, Viewport/L2-01-02 - Be Command Dispatch Undo Redo/L3-004 - Interactive Command State Machine/l3.json"
     },
     {
-      "id": "OM9-L3-01-02-005",
+      "id": "LAMYNUS-L3-01-02-005",
       "file": "M01 - CAD Shell, Viewport/L2-01-02 - Be Command Dispatch Undo Redo/L3-005 - Command Option Parser/l3.json"
     },
     {
-      "id": "OM9-L3-01-02-006",
+      "id": "LAMYNUS-L3-01-02-006",
       "file": "M01 - CAD Shell, Viewport/L2-01-02 - Be Command Dispatch Undo Redo/L3-006 - Atomic Command Transactions/l3.json"
     },
     {
-      "id": "OM9-L3-01-02-007",
+      "id": "LAMYNUS-L3-01-02-007",
       "file": "M01 - CAD Shell, Viewport/L2-01-02 - Be Command Dispatch Undo Redo/L3-007 - Undo Redo Journal/l3.json"
     },
     {
-      "id": "OM9-L3-01-02-008",
+      "id": "LAMYNUS-L3-01-02-008",
       "file": "M01 - CAD Shell, Viewport/L2-01-02 - Be Command Dispatch Undo Redo/L3-008 - Command Cancel Rollback/l3.json"
     },
     {
-      "id": "OM9-L3-01-02-009",
+      "id": "LAMYNUS-L3-01-02-009",
       "file": "M01 - CAD Shell, Viewport/L2-01-02 - Be Command Dispatch Undo Redo/L3-009 - Command Repeat And Dispatch/l3.json"
     },
     {
-      "id": "OM9-L3-01-02-010",
+      "id": "LAMYNUS-L3-01-02-010",
       "file": "M01 - CAD Shell, Viewport/L2-01-02 - Be Command Dispatch Undo Redo/L3-010 - Command Event And Observer API/l3.json"
     },
     {
-      "id": "OM9-L3-01-02-011",
+      "id": "LAMYNUS-L3-01-02-011",
       "file": "M01 - CAD Shell, Viewport/L2-01-02 - Be Command Dispatch Undo Redo/L3-011 - Command Availability Preconditions/l3.json"
     }
   ],
@@ -102,7 +102,7 @@
     "tools_advanced_input_2026_12_28": {"status": "partial", "scope": "Wrapped option hit areas and mouse/keyboard parity for 25 Tools starter options.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
     "mcp_search_2026_12_27": {
       "status": "partial",
-      "scope": "OM9-L3-01-02-001, Matrix 0.9.26 local MCP discovery. Ranked Vietnamese and English queries with 378 summaries. Dispatch IDs and aliases unchanged.",
+      "scope": "LAMYNUS-L3-01-02-001, Matrix 0.9.26 local MCP discovery. Ranked Vietnamese and English queries with 378 summaries. Dispatch IDs and aliases unchanged.",
       "evidence": "docs/validation/2026-12-27-mcp-command-search.md",
       "limits": "14 adapter tests passed. 366 accepted dispatches and 12 expected preconditions do not certify geometry for every command."
     },
@@ -369,7 +369,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-01-02",
+    "delivery_owner": "LAMYNUS-L2-01-02",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M01",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -390,24 +390,24 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-01-02-001",
-      "OM9-L3-01-02-002",
-      "OM9-L3-01-02-003",
-      "OM9-L3-01-02-004",
-      "OM9-L3-01-02-005",
-      "OM9-L3-01-02-006",
-      "OM9-L3-01-02-007",
-      "OM9-L3-01-02-008",
-      "OM9-L3-01-02-009",
-      "OM9-L3-01-02-010",
-      "OM9-L3-01-02-011"
+      "LAMYNUS-L3-01-02-001",
+      "LAMYNUS-L3-01-02-002",
+      "LAMYNUS-L3-01-02-003",
+      "LAMYNUS-L3-01-02-004",
+      "LAMYNUS-L3-01-02-005",
+      "LAMYNUS-L3-01-02-006",
+      "LAMYNUS-L3-01-02-007",
+      "LAMYNUS-L3-01-02-008",
+      "LAMYNUS-L3-01-02-009",
+      "LAMYNUS-L3-01-02-010",
+      "LAMYNUS-L3-01-02-011"
     ]
   },
   "sdk_implementation_progress": [
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-02",
+      "owner": "LAMYNUS-L2-01-02",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Plugin command feedback: Host::progress/warning stage bounded one-line reports and the Controller emits them as Progress/Warn events in the existing command EventLog, so the Command line and observers read plugin feedback through the same surface as built-in commands. Reports create no transaction or Undo entry; a refused invocation publishes nothing, reports included.",
       "public_api": [
@@ -417,7 +417,7 @@
         "PluginMessage"
       ],
       "l3_covered": [
-        "OM9-L3-01-02-010"
+        "LAMYNUS-L3-01-02-010"
       ],
       "l3_open": [
         "interactive prompts and point/object input sessions",

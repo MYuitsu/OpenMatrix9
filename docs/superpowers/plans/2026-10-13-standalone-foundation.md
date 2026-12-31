@@ -2,13 +2,13 @@
 
 > **For agentic workers:** Use superpowers:executing-plans to implement this plan task by task, with test-driven-development and one fresh-context whole-change review. Existing user authorization is execution of the supplied RCORE-00 specification. Do not request duplicate design approval or commit without a user request.
 
-**Goal:** Implement and verify the standalone OM9 foundation required by RCORE-00, retaining Matrix9 behavior and explicit capability gates.
+**Goal:** Implement and verify the standalone LAMYNUS foundation required by RCORE-00, retaining Matrix9 behavior and explicit capability gates.
 
 **Architecture:** A separate `standalone/` Rust workspace owns persistent model, atomic world snapshots, recipe graph, sessions, scene and archives. Operation adapters supply only selected geometry/exchange capabilities. UI events share the document dispatcher.
 
 **Tech stack:** Rust 2024, typed UUIDs, serde, SHA-256, selected Rust UI/render backend, optional isolated native operation adapters.
 
-**Spec:** `OpenMatrix9_Codex_Spec_v2/specs/00-rhino-core/00-qymcad-foundation-migration.md`; implementation choices in `docs/superpowers/specs/2026-10-13-standalone-foundation-design.md`.
+**Spec:** `Lamynus_Codex_Spec_v2/specs/00-rhino-core/00-qymcad-foundation-migration.md`; implementation choices in `docs/superpowers/specs/2026-10-13-standalone-foundation-design.md`.
 
 ## Global constraints
 
@@ -30,18 +30,18 @@
 
 ## Task 1: Typed model, geometry admission and units
 
-**Files:** `standalone/Cargo.toml`, `standalone/crates/om9-core/{Cargo.toml,src/lib.rs,src/error.rs,src/identity.rs,src/geometry.rs,src/budget.rs,src/model.rs}`, `standalone/crates/om9-core/tests/model_admission.rs`.
+**Files:** `standalone/Cargo.toml`, `standalone/crates/lamynus-core/{Cargo.toml,src/lib.rs,src/error.rs,src/identity.rs,src/geometry.rs,src/budget.rs,src/model.rs}`, `standalone/crates/lamynus-core/tests/model_admission.rs`.
 
 **Interfaces:** Produces `Document::new`, `Entity::new`, `Geometry::validate`, `Document::validate`, `SourceStamp`, `Limits`, `Usage`, `Transform`, typed IDs. Geometry and persistent state serialize through serde. Fields exposed only where validation at the boundary is guaranteed.
 
 - [ ] Write tests: reject NaN/invalid rational weights/knots/domain/grid overflow/index bounds; distinguish CAD/mesh/cloud; mirrored nested instance world placement; unknown/empty/finite bounds; UUID label reuse does not satisfy old stamp; units preserve UV/weights/directions.
-- [ ] Run `rtk cargo test --manifest-path standalone/Cargo.toml -p om9-core --test model_admission`; observe missing implementation/admission failures.
+- [ ] Run `rtk cargo test --manifest-path standalone/Cargo.toml -p lamynus-core --test model_admission`; observe missing implementation/admission failures.
 - [ ] Implement typed owned masters, checked budgets, units/transforms, validated document/graph and captured source stamps.
-- [ ] Run complete `om9-core` suite; expected no failures. Record exact coverage and unsupported families.
+- [ ] Run complete `lamynus-core` suite; expected no failures. Record exact coverage and unsupported families.
 
 ## Task 2: Global transactions, scopes, Undo/Redo
 
-**Files:** `om9-core/src/{transaction.rs,scope.rs}`, `om9-core/tests/{atomic_transactions.rs,transaction_scopes.rs}` under Task 1 crate.
+**Files:** `lamynus-core/src/{transaction.rs,scope.rs}`, `lamynus-core/tests/{atomic_transactions.rs,transaction_scopes.rs}` under Task 1 crate.
 
 **Interfaces:** Consumes validated `Document`, `SourceStamp`, `Limits`; produces `World`, `PreparedTransaction`, `TransactionCoordinator::{prepare,commit,undo,redo}`, typed mutation batches and caller/savepoint state. Preparation is private; public snapshots swap only after acceptance.
 
@@ -53,7 +53,7 @@
 
 ## Task 3: Source bindings, prepared results and History
 
-**Files:** `om9-core/src/{history.rs,request.rs,result.rs}`, `om9-core/tests/{source_binding.rs,history_replay.rs}`.
+**Files:** `lamynus-core/src/{history.rs,request.rs,result.rs}`, `lamynus-core/tests/{source_binding.rs,history_replay.rs}`.
 
 **Interfaces:** Consumes `SourceStamp` and coordinator; produces `SourceBinding`, `PreparedResult`, `RecipeGraph`, evaluation states and admission of ordered roles/subsets/parameters.
 
@@ -64,7 +64,7 @@
 
 ## Task 4: Capability registry, aggregate budgets and jobs
 
-**Files:** `om9-core/src/{capability.rs,jobs.rs}`, `om9-core/tests/{capability_gates.rs,job_lifecycle.rs}`; `standalone/provenance.json`.
+**Files:** `lamynus-core/src/{capability.rs,jobs.rs}`, `lamynus-core/tests/{capability_gates.rs,job_lifecycle.rs}`; `standalone/provenance.json`.
 
 **Interfaces:** Consumes model/usage/stamps; produces `CapabilityRegistry`, `OperationReceipt`, `JobToken`, owned job snapshots and cancellation/epoch validation. Backend receipts name representation/options/toolkits/evidence.
 
@@ -72,9 +72,9 @@
 - [ ] Observe failures, implement admission/registry/scheduler and explicit native owner/concurrency policy.
 - [ ] Verify no partial document publication and bounded cancellation with actual owned worker inputs.
 
-## Task 5: `.om9` archives, retained 3DM and clipboard
+## Task 5: `.lamx` archives, retained 3DM and clipboard
 
-**Files:** `standalone/crates/om9-archive/{Cargo.toml,src/lib.rs,src/container.rs,src/atomic_file.rs,src/clipboard.rs}`, `tests/{container_admission.rs,cold_reopen.rs,atomic_save.rs}`; operation-scoped native exchange sources/receipts selected during implementation.
+**Files:** `standalone/crates/lamynus-archive/{Cargo.toml,src/lib.rs,src/container.rs,src/atomic_file.rs,src/clipboard.rs}`, `tests/{container_admission.rs,cold_reopen.rs,atomic_save.rs}`; operation-scoped native exchange sources/receipts selected during implementation.
 
 **Interfaces:** Consumes validated document/world/History and capability receipts; produces `Archive::{encode,decode,save,open}`, explicit schema migration and owned clipboard payload. Cold-reopen child uses actual standalone executable.
 
@@ -85,7 +85,7 @@
 
 ## Task 6: Four-view scene, picking, permissions and Gumball
 
-**Files:** `standalone/crates/om9-scene/{Cargo.toml,src/lib.rs,src/camera.rs,src/picking.rs,src/affine.rs}`, `tests/{world_picking.rs,affine_gesture.rs}`.
+**Files:** `standalone/crates/lamynus-scene/{Cargo.toml,src/lib.rs,src/camera.rs,src/picking.rs,src/affine.rs}`, `tests/{world_picking.rs,affine_gesture.rs}`.
 
 **Interfaces:** Consumes immutable model stamps/permissions; produces per-view camera/CPlane/grid state, cache keys, exact pick IDs, synchronized affine overlays and one prepared transform commit.
 
@@ -95,17 +95,17 @@
 
 ## Task 7: Actual standalone UI and shared command sessions
 
-**Files:** `standalone/crates/om9-app/{Cargo.toml,src/main.rs,src/app.rs,src/dispatcher.rs,src/session.rs,src/ui.rs}`, integration UI event fixtures; standalone build/run scripts.
+**Files:** `standalone/crates/lamynus-app/{Cargo.toml,src/main.rs,src/app.rs,src/dispatcher.rs,src/session.rs,src/ui.rs}`, integration UI event fixtures; standalone build/run scripts.
 
 **Interfaces:** Consumes world/coordinator/capabilities/scene/archive; produces actual native executable and shared `dispatch(FeatureId, Invocation)` paths from menu/CMD/F6.
 
-- [ ] Read OM9-IFACE-001/UI_DETAILS and existing authored menu/assets. Write shared route/cancel/Enter/focus/nine-recent-command tests before dispatcher/reducer implementation.
+- [ ] Read LAMYNUS-IFACE-001/UI_DETAILS and existing authored menu/assets. Write shared route/cancel/Enter/focus/nine-recent-command tests before dispatcher/reducer implementation.
 - [ ] Implement Matrix9 panel order/width, four viewports, CMD options/history, F6 Pin/restore, Layers, Builder and Gumball against the same owned session. Keep unsupported commands visible with reasons.
 - [ ] Build and launch actual app in isolated profile; verify linked libraries/child processes and true interactions/screenshots/resize/DPI/cold restart within accessible test surfaces. Report unmeasured reference parity explicitly.
 
 ## Task 8: Acceptance replay, review and synchronized evidence
 
-**Files:** `tools/validate_standalone_foundation.py`, `docs/validation/2026-10-13-standalone-foundation.*`, `docs/openmatrix9-progress.json`, v2 spec/status/registry/manifest and README views.
+**Files:** `tools/validate_standalone_foundation.py`, `docs/validation/2026-10-13-standalone-foundation.*`, `docs/lamynus-progress.json`, v2 spec/status/registry/manifest and README views.
 
 - [ ] Run standalone workspace tests, formatting/Clippy, release executable receipts, relevant portable/numerical and selected native suites, public-source audit and v1 hash comparison.
 - [ ] Replay M01–M12 and related RCORE/DUI IDs with source/binary/fixture/environment fingerprints; incomplete global gates remain unchecked even when slices pass.

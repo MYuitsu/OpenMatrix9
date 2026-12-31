@@ -53,7 +53,7 @@ fn builder_opens_without_selection_and_calculates_after_selecting_a_solid() {
     app.controller.submit("Box 10 20 30").unwrap();
     let id = *app.controller.document().entities.keys().next().unwrap();
     app.controller.clear_selection();
-    app.controller.dispatch("OM9-TOOLS-006", InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch("LAMYNUS-TOOLS-006", InvocationOrigin::Menu).unwrap();
     assert!(app.controller.metal_panel_open());
     assert!(app.controller.metal_report().is_none());
     app.controller.select_objects(&[id]).unwrap();
@@ -124,7 +124,7 @@ fn object_material_panel_binds_density_and_calculates_selected_instance() {
     let id = root.id;
     app.controller.test_insert_metal_definitions(vec![definition], vec![root]).unwrap();
     app.controller.select_objects(&[id]).unwrap();
-    app.controller.dispatch("OM9-TOOLS-006", InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch("LAMYNUS-TOOLS-006", InvocationOrigin::Menu).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     let out = frame(&mut app, &ctx, vec![]);
@@ -157,7 +157,7 @@ fn builder_creates_a_persistent_user_material() {
     let path = dir.join("metal-catalog.json");
     let mut app = MatrixApp::new(Document::new("user material")).unwrap();
     app.load_user_metal_catalog(&path).unwrap();
-    app.controller.dispatch("OM9-TOOLS-006", InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch("LAMYNUS-TOOLS-006", InvocationOrigin::Menu).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
     let out = frame(&mut app, &ctx, vec![]);
@@ -212,7 +212,7 @@ fn metal_panel_renders_catalog_table_with_grams_dwt_and_chi() {
     app.controller.submit("Box 10 20 30").unwrap();
     let box_id = *app.controller.document().entities.keys().next().unwrap();
     app.controller.select_objects(&[box_id]).unwrap();
-    app.controller.dispatch("OM9-TOOLS-006", InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch("LAMYNUS-TOOLS-006", InvocationOrigin::Menu).unwrap();
 
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);
@@ -245,7 +245,7 @@ fn metal_panel_renders_catalog_and_single_results_table_and_metal_only_filter() 
     let curve_id = curve.id;
     app.controller.test_insert_metal_definitions(vec![], vec![gem, curve]).unwrap();
     app.controller.select_objects(&[box_id, gem_id, curve_id]).unwrap();
-    app.controller.dispatch("OM9-TOOLS-006", InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch("LAMYNUS-TOOLS-006", InvocationOrigin::Menu).unwrap();
 
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]);

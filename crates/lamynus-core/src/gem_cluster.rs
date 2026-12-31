@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Halo, cluster and baguette layout families (`OM9-L2-04-11`).
+//! Halo, cluster and baguette layout families (`LAMYNUS-L2-04-11`).
 //!
 //! The module owns the gem-layout half of the M05 advanced gem tools. Each entry point takes
 //! already loaded gems and curve geometry and returns a pure plan of [`GemInstance`]s: nothing
@@ -8,16 +8,16 @@
 //!
 //! Owner split:
 //!
-//! * [`halo_layout`] — accent ring around one center stone (`OM9-L3-04-11-001`).
+//! * [`halo_layout`] — accent ring around one center stone (`LAMYNUS-L3-04-11-001`).
 //! * [`cluster_layout`] — one or two concentric accent rings around a center stone
-//!   (`OM9-L3-04-11-002`).
+//!   (`LAMYNUS-L3-04-11-002`).
 //! * [`baguette_channel`] / [`tapered_baguette`] — baguettes laid between two walls
-//!   (`OM9-L3-04-11-003`, `-004`).
-//! * [`gems_between_curves`] — stones that touch both bounding curves (`OM9-L3-04-11-005`).
+//!   (`LAMYNUS-L3-04-11-003`, `-004`).
+//! * [`gems_between_curves`] — stones that touch both bounding curves (`LAMYNUS-L3-04-11-005`).
 //! * [`orient_to_gem`] — the rigid frame that aligns a companion object to a gem
-//!   (`OM9-L3-04-11-006`).
+//!   (`LAMYNUS-L3-04-11-006`).
 //! * [`ClusterFeature`] — the persisted `lamynus.gem.cluster` record that makes an existing halo or
-//!   cluster editable again (`OM9-L3-04-11-007`).
+//!   cluster editable again (`LAMYNUS-L3-04-11-007`).
 //!
 //! Rules shared by every entry point:
 //!
@@ -155,7 +155,7 @@ fn map_local(origin: Point3, basis: [[f64; 3]; 3], local: Point3) -> Point3 {
 
 /* ---------------------------------- halo ---------------------------------- */
 
-/// Parameters of the Halo Builder (`OM9-L3-04-11-001`).
+/// Parameters of the Halo Builder (`LAMYNUS-L3-04-11-001`).
 ///
 /// Every distance follows the manual's mm units. The channel wall and profile values are
 /// recorded so the downstream metal owner can build the setting from the same feature; the
@@ -321,7 +321,7 @@ fn ellipse_perimeter(a: f64, b: f64) -> f64 {
     std::f64::consts::PI * (a + b) * (1.0 + 3.0 * h / (10.0 + (4.0 - 3.0 * h).sqrt()))
 }
 
-/// Build the halo accent ring around `center` (`OM9-L3-04-11-001`).
+/// Build the halo accent ring around `center` (`LAMYNUS-L3-04-11-001`).
 ///
 /// The ring centerline is the center girdle silhouette offset by `spacing_from_center` and the
 /// accent half-width. The accent count is either explicit or the largest count that still keeps
@@ -557,7 +557,7 @@ impl ClusterBezelSection {
     }
 }
 
-/// Parameters of the Cluster Builder (`OM9-L3-04-11-002`).
+/// Parameters of the Cluster Builder (`LAMYNUS-L3-04-11-002`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ClusterParams {
@@ -661,7 +661,7 @@ pub struct ClusterLayout {
     pub ring_radii_mm: Vec<f64>,
 }
 
-/// Build the cluster edge gems around `center` (`OM9-L3-04-11-002`).
+/// Build the cluster edge gems around `center` (`LAMYNUS-L3-04-11-002`).
 ///
 /// `Positive Z Offset moves the accents down`, as the manual states, so the sign is inverted
 /// once here and never in the UI. `Use Maximum Gems` (an absent count) derives the largest ring
@@ -791,7 +791,7 @@ fn tapered_spec(
 }
 
 /// Parameters of the baguette channel and the between-curves tools
-/// (`OM9-L3-04-11-003`, `-004`, `-005`).
+/// (`LAMYNUS-L3-04-11-003`, `-004`, `-005`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ChannelParams {
@@ -1070,7 +1070,7 @@ fn fit_channel_choices(
     Ok(gems)
 }
 
-/// Lay baguettes between two wall curves (`OM9-L3-04-11-003`).
+/// Lay baguettes between two wall curves (`LAMYNUS-L3-04-11-003`).
 ///
 /// The stones contact both walls by their width, so the width is the local wall gap (unless
 /// `straight` keeps the section). The length is the nominal section length; `taper` tapers the
@@ -1123,7 +1123,7 @@ pub fn baguette_channel(
     })
 }
 
-/// One manually placed tapered baguette between two curves (`OM9-L3-04-11-004`).
+/// One manually placed tapered baguette between two curves (`LAMYNUS-L3-04-11-004`).
 ///
 /// Point A lies on curve `a` and Point B lies on curve `b` as independent arc-length fractions,
 /// so the baguette bridges directly across the two curves from `pa` to `pb`. Its length is the
@@ -1212,7 +1212,7 @@ pub fn tapered_baguette(
     })
 }
 
-/// Lay stones that touch both bounding curves (`OM9-L3-04-11-005`).
+/// Lay stones that touch both bounding curves (`LAMYNUS-L3-04-11-005`).
 ///
 /// For round stones following the wall gap (`!params.straight`), each stone's diameter equals the
 /// local wall gap and the step to the next stone advances by `0.5 * d_i + spacing + 0.5 * d_{i+1}`
@@ -1373,7 +1373,7 @@ pub fn gems_between_curves(
 
 /* ------------------------------- orient to gem ---------------------------- */
 
-/// Options of Orient to Gem (`OM9-L3-04-11-006`).
+/// Options of Orient to Gem (`LAMYNUS-L3-04-11-006`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct OrientOptions {
@@ -1392,7 +1392,7 @@ impl Default for OrientOptions {
     }
 }
 
-/// Orient a companion object to a gem frame (`OM9-L3-04-11-006`).
+/// Orient a companion object to a gem frame (`LAMYNUS-L3-04-11-006`).
 ///
 /// The input placement is expressed in the reference frame at F4. Its offsets, orientation and
 /// scale are carried into the gem frame, so companion objects keep their relative arrangement.
@@ -1454,7 +1454,7 @@ impl ClusterKind {
     }
 }
 
-/// The persisted editable halo/cluster/baguette feature (`OM9-L3-04-11-007`).
+/// The persisted editable halo/cluster/baguette feature (`LAMYNUS-L3-04-11-007`).
 ///
 /// The record stores the typed parameters, the source objects and the ordered child gem ids.
 /// Re-running the builder reads this record, regenerates the plan and matches children by

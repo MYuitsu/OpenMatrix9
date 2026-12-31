@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Shared helpers for the docking tests (plan task OM9-L3-01-01-002).
+//! Shared helpers for the docking tests (plan task LAMYNUS-L3-01-01-002).
 //!
 //! One place decides which section a test puts in the right dock
 //! ([`RIGHT_DOCK_FIXTURE`], a neutral section that is never Layers) and what

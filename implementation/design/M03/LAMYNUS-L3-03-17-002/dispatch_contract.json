@@ -1,0 +1,21 @@
+{
+  "schema": "lamynus.m03.l2-03-17.dispatch_contract.v1",
+  "l3_id": "LAMYNUS-L3-03-17-002",
+  "command_id": "LAMYNUS-SURFACE-102",
+  "source_command": "Sweep 1 History",
+  "menu_icon": "SurfaceSweepSweep1Rail",
+  "owner_candidate": "LAMYNUS-L3-01-09-007",
+  "state": "IMPLEMENTED",
+  "selection_precondition": "a compatible selected surface/curve profile as declared by the owner; no geometry is produced by the UI",
+  "units_and_options": "canonical millimetres; options must be owner-declared and parsed before mutation",
+  "undo_transaction_policy": "one command session = one transaction; disabled/refused/cancel writes nothing",
+  "dialog_result_mapping": "Matrix Surface menu and command line resolve to this one command id; a disabled row reports the reason and never mutates",
+  "disabled_reason": "",
+  "status": "DISPATCH_IMPLEMENTED",
+  "backend_owner": "LAMYNUS-L3-01-09-007",
+  "reviewed_sources": [
+    "crates/lamynus-app/src/surface_menu.rs",
+    "crates/lamynus-app/src/icons.rs",
+    "crates/lamynus-app/src/menu_catalog.rs"
+  ]
+}

@@ -1,4 +1,4 @@
-"""OM9-TOP11-005 retained 3DM block/text/dimension/cage runtime proof."""
+"""LAMYNUS-TOP11-005 retained 3DM block/text/dimension/cage runtime proof."""
 import os,sys
 native_dir=os.environ.get('LAMYNUS_TEST_NATIVE_DIR','')
 if native_dir:sys.path.insert(0,native_dir)
@@ -39,7 +39,7 @@ def select(obj):
     Gui.Selection.addSelection(obj)
 
 def outputs(doc):
-    return [o for o in doc.Objects if getattr(o, 'LamynusFeatureId', '') == 'OM9-TOP11-005']
+    return [o for o in doc.Objects if getattr(o, 'LamynusFeatureId', '') == 'LAMYNUS-TOP11-005']
 
 def archive(doc):
     return next(o for o in doc.Objects if hasattr(o, 'LamynusSourceArchive'))

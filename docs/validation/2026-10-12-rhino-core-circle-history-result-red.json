@@ -6,54 +6,54 @@
   "scope": "Actual Circle History common-result failure witness; full RCORE-01 retained",
   "production_sources": [
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CircleHistory.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CircleHistory.cpp",
       "bytes": 22121,
       "sha256": "c92266d2287f930614d4877eb0f5daac4038f69ef4d4dd3aa5a48b8ecb8e4210"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CircleHistory.h",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CircleHistory.h",
       "bytes": 1976,
       "sha256": "93ee2d8187ca30ad812cb8041bcbda205372e428a4b2763928e65ba1e7873306"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CircleHistoryAdapter.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CircleHistoryAdapter.cpp",
       "bytes": 12845,
       "sha256": "f6198dc752fc4afc141cdb1759375a61dee8fdb6e41fb1a5118c687b5e3675f8"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/HistoryFeature.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/HistoryFeature.cpp",
       "bytes": 15715,
       "sha256": "a7b8b595c922921a4f4b4a2afae17aca3a1b0a8761df2df92a850b3a759a0538"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CurveGeometry.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CurveGeometry.cpp",
       "bytes": 8237,
       "sha256": "ffa1b6810f070ebb359fb0696aead84b4e1e4f2708073feb005d12a24ed8fa41"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/circle_history.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/circle_history.rs",
       "bytes": 17642,
       "sha256": "c8e70ca47f962e09269ddb08440e0040197dc2418114a374700daec33ba4537c"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/curve_result.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/curve_result.rs",
       "bytes": 11313,
       "sha256": "d2df8b9d0df39d95d27793ea2cc5e1a996f54df13e0137a30b0098bdc5177206"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/prepared_result.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/prepared_result.rs",
       "bytes": 22828,
       "sha256": "64a96f19758531e7029de087440f9b63c9eaa86396b510eaa0fbc3e02c0a4640"
     }
   ],
   "fixture_source": {
-    "path": "H:/FreeCAD-src/Mod/OpenMatrix9/tests/rhino_core_circle_history_result_smoke.FCMacro",
+    "path": "H:/FreeCAD-src/Mod/Lamynus/tests/rhino_core_circle_history_result_smoke.FCMacro",
     "bytes": 5860,
     "sha256": "09c7061d0c06123c638d78b5f5d0ead5fb1ebc58c43ba9acbdff8ec5cad51343"
   },
   "curve_production_inputs_match_runtime57_inventory": true,
   "plugin": {
-    "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+    "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
     "bytes": 16429056,
     "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
   },
@@ -68,12 +68,12 @@
     "sha256": "8819fc482151dfef1964d7d3071ebd67ab3137a5a9d660b99a708ce13c395677"
   },
   "host_executable": {
-    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
     "bytes": 743424,
     "sha256": "edacc467a1bbf247b7339496ea3e7a6fd81d73dd0dca1e33647aa3a6abd351da"
   },
   "probe": {
-    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/OM9PublicationFault.pyd",
+    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/LamynusPublicationFault.pyd",
     "bytes": 50688,
     "sha256": "9ddd7dea35932a00ea8fecbc96e0d5bd4f71b114589eac1520205ad638aa1530"
   },
@@ -131,17 +131,17 @@
       "Cloud FCStd restores detached paired exact result bytes"
     ],
     "launch": {
-      "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+      "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
       "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-      "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+      "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
       "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
       "pid": 77080,
-      "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+      "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
       "output": "H:/FreeCAD-src/build/solid-regression-circle-history-result-red57-retry-offscreen-20261011",
       "exit_code": 0
     },
     "plugin": {
-      "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+      "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
       "bytes": 16429056,
       "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
     },
@@ -256,7 +256,7 @@
     ]
   },
   "prior_checkpoint": {
-    "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/validation/2026-10-12-rhino-core-curve-focus-result.json",
+    "path": "H:/FreeCAD-src/Mod/Lamynus/docs/validation/2026-10-12-rhino-core-curve-focus-result.json",
     "bytes": 133877,
     "sha256": "6be052d595a46eafc21ea9096d0cd31027f65a6652bf98db01a6980a9471d280"
   },
@@ -276,6 +276,6 @@
   "source_policy": {
     "official_help": "https://docs.mcneel.com/rhino/5/help/en-us/commands/history.htm",
     "checked_at": "2026-10-12",
-    "observed": "Record/Update/Lock and dependency lifecycle overview; guide PDF98 is incidental dimensions only. Circle portable History and reversible detach are OM9 semantics, not asserted Rhino HistoryPurge parity."
+    "observed": "Record/Update/Lock and dependency lifecycle overview; guide PDF98 is incidental dimensions only. Circle portable History and reversible detach are LAMYNUS semantics, not asserted Rhino HistoryPurge parity."
   }
 }

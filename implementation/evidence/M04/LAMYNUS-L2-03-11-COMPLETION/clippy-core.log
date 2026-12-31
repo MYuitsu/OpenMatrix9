@@ -1,0 +1,6 @@
+$ cargo clippy -p lamynus-core --all-targets -j 2 -- -D warnings
+# exit code: 0
+# captured: 2026-10-27T01:13:26Z
+# target dir: L:\lamynus-target
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.19s

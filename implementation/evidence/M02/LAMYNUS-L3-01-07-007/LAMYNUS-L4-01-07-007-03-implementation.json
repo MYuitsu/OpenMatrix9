@@ -1,0 +1,22 @@
+{
+  "l4": "LAMYNUS-L4-01-07-007-03",
+  "role": "IMPLEMENT",
+  "l3": "LAMYNUS-L3-01-07-007",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "implementation": "Generic axis/plane/free translation, three rotation arcs and scale boxes with animated preview.",
+  "source_paths": [
+    "crates/lamynus-scene/src/gumball_view.rs",
+    "crates/lamynus-core/src/gumball.rs",
+    "crates/lamynus-app/src/ui.rs",
+    "crates/lamynus-app/src/session/gumball.rs"
+  ],
+  "tests": [
+    "lamynus-scene lib gumball_view: 13 passed",
+    "lamynus-app gumball_viewport: 3 passed",
+    "lamynus-app gumball_placement: 4 passed",
+    "lamynus-app gumball_interaction: 5 passed",
+    "lamynus-app gumball_numeric: 5 passed",
+    "lamynus-core gumball: 15 passed"
+  ]
+}

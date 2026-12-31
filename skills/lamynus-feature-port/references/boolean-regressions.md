@@ -6,13 +6,13 @@
 
 - Boolean Two Objects trong MatrixApp: năm chế độ preview tính trên worker; khi preview mới bị stale hoặc thiếu quota, preview cũ được giữ. Fixture hộp kiểm XOR, preview rỗng, commit và Undo/Redo; người dùng duyệt ghi phạm vi đã kiểm. Chưa suy rộng sang mọi topology hoặc desktop/GPU. Bằng chứng: `docs/validation/2026-11-14-boolean-two-ui-worker.md`.
 
-- Text và Boolean Two Objects `OM9-SOLID-008/004`: [solid-prompt-contract](solid-prompt-contract.md). Text/Height; Boolean chọn hai BRep, preview năm kết quả và ẩn tạm đầu vào, Next/nhấp viewport, Enter xác nhận, DeleteInput No/Yes; người dùng duyệt lưu 2026-10-28.
+- Text và Boolean Two Objects `LAMYNUS-SOLID-008/004`: [solid-prompt-contract](solid-prompt-contract.md). Text/Height; Boolean chọn hai BRep, preview năm kết quả và ẩn tạm đầu vào, Next/nhấp viewport, Enter xác nhận, DeleteInput No/Yes; người dùng duyệt lưu 2026-10-28.
 
 - Boolean Two Objects: với fixture hai hộp có cùng placement scale, shear hoặc phản chiếu sau lưu/mở, năm preview có thể tích đúng, commit Union giữ placement và Undo/Redo; nét preview Union tại vị trí thế giới đã kiểm bằng egui. Người dùng duyệt ghi phạm vi này ngày 2026-11-12; chưa suy rộng sang mọi mode commit hoặc desktop. Bằng chứng: `docs/validation/2026-11-12-boolean-common-affine-union.md`.
 
 ## Union và compound
 
-- Boolean Union `OM9-SOLID-003`: [solid-prompt-contract](solid-prompt-contract.md). Chọn ít nhất hai BRep, `DeleteInput` mặc định No, Undo/Cancel không tạo transaction; người dùng duyệt lưu 2026-10-28.
+- Boolean Union `LAMYNUS-SOLID-003`: [solid-prompt-contract](solid-prompt-contract.md). Chọn ít nhất hai BRep, `DeleteInput` mặc định No, Undo/Cancel không tạo transaction; người dùng duyệt lưu 2026-10-28.
 
 - Compound B-rep: với fixture hai khối rời đã kiểm, tịnh tiến, scale và phản chiếu giữ cả hai khối; Union sau lưu/mở với một khối thứ ba giữ đủ kết quả và Undo/Redo. Người dùng duyệt ghi phạm vi này ngày 2026-11-12; chưa suy rộng sang compound hỗn hợp hoặc model nhập. Bằng chứng: `docs/validation/2026-11-12-transform-compound-preservation.md`.
 
@@ -24,9 +24,9 @@
 
 ## Difference, Intersection và Split
 
-- Boolean Difference `OM9-SOLID-001`: [solid-prompt-contract](solid-prompt-contract.md). Chọn và hợp nhóm target/cutter, `DeleteInput` mặc định No, Undo/Cancel không tạo transaction; người dùng duyệt lưu 2026-10-28.
+- Boolean Difference `LAMYNUS-SOLID-001`: [solid-prompt-contract](solid-prompt-contract.md). Chọn và hợp nhóm target/cutter, `DeleteInput` mặc định No, Undo/Cancel không tạo transaction; người dùng duyệt lưu 2026-10-28.
 
-- Boolean Intersection `OM9-SOLID-002`: [solid-prompt-contract](solid-prompt-contract.md). Chọn hai nhóm BRep, hợp từng nhóm rồi lấy giao; `DeleteInput` mặc định No; người dùng duyệt lưu 2026-10-28.
+- Boolean Intersection `LAMYNUS-SOLID-002`: [solid-prompt-contract](solid-prompt-contract.md). Chọn hai nhóm BRep, hợp từng nhóm rồi lấy giao; `DeleteInput` mặc định No; người dùng duyệt lưu 2026-10-28.
 
 - Boolean Split `SolidBooleanSplit`: [solid-prompt-contract](solid-prompt-contract.md). Chọn hai tập BRep, cho phép trùng đầu vào, tạo các phần riêng; `DeleteInput` mặc định No; người dùng duyệt lưu 2026-10-28.
 

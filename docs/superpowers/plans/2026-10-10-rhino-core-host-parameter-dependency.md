@@ -8,7 +8,7 @@
 
 **Tech Stack:** Rust2024, FreeCAD/OCCT/openNURBS C++ host adapter, native FCStd persistence and macro fixture.
 
-**Spec:** `OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`, RCORE-01.T10; prior bounded native query proof `docs/validation/2026-10-10-rhino-core-curve-parameters.md`.
+**Spec:** `Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`, RCORE-01.T10; prior bounded native query proof `docs/validation/2026-10-10-rhino-core-curve-parameters.md`.
 
 ## Global constraints
 
@@ -31,15 +31,15 @@
 ### Task1: Reuse native query validation for a host-bound dependent point
 
 **Files:** modify `rust/src/curve_conversion.rs`, `rust/src/curve_conversion_ffi.rs`; create `rust/tests/curve_parameter_dependency.rs`; extend `Gui/CurveConversionContract.h` with the matching value ABI.
-**Interfaces:** safe `dependency_point(input,observation,host_source_point,use_raw) -> Result<DependentPoint,QueryError>`; copied ABI `om9_curve_parameter_dependency(DependencyInput)->DependencySummary`. No retained pointer/host state.
+**Interfaces:** safe `dependency_point(input,observation,host_source_point,use_raw) -> Result<DependentPoint,QueryError>`; copied ABI `lamynus_curve_parameter_dependency(DependencyInput)->DependencySummary`. No retained pointer/host state.
 
 - [x] Author RED cases for wrong host point, unproved raw form2, failed/nonfinite/outside-domain observations and valid mapped/form1-proven raw use. Include value ABI layout/invalid bool/reserved checks.
 - [x] Add minimal Rust policy reusing `validate_observation`; return validated target parameter/point and host binding residual. Run full Rust tests and Clippy.
 
 ### Task2: Native durable host dependency
 
-**Files:** create `Gui/CurveParameterPoint.h/.cpp`, `tests/rhino_core_host_parameter_dependency_smoke.FCMacro`; modify `Gui/CMakeLists.txt`, `Gui/AppOpenMatrix9Gui.cpp`, `Gui/HistoryFeature.cpp` for type/API registration and existing History integration.
-**Interfaces:** `OpenMatrix9Gui::CurveParameterPoint` native Part feature with source link/subelement, original SourceParameter, UseRawParameter, explicit tolerances, owned ConvertedShape, persisted QueryReport and Recorded/HistoryDirty. `createCurveParameterPoint(document_name,source_name,subelement,source_parameter,length_tolerance,parameter_tolerance,use_raw=False)` evaluates/guards before its single creation transaction. No new menu command.
+**Files:** create `Gui/CurveParameterPoint.h/.cpp`, `tests/rhino_core_host_parameter_dependency_smoke.FCMacro`; modify `Gui/CMakeLists.txt`, `Gui/AppLamynusGui.cpp`, `Gui/HistoryFeature.cpp` for type/API registration and existing History integration.
+**Interfaces:** `LamynusGui::CurveParameterPoint` native Part feature with source link/subelement, original SourceParameter, UseRawParameter, explicit tolerances, owned ConvertedShape, persisted QueryReport and Recorded/HistoryDirty. `createCurveParameterPoint(document_name,source_name,subelement,source_parameter,length_tolerance,parameter_tolerance,use_raw=False)` evaluates/guards before its single creation transaction. No new menu command.
 
 - [x] Native fixture RED exposes missing guarded durable query consumer.
 - [x] Extract current original analytic support/frame directly, construct matching ON analytic source, use `importCurveObserved` for actual native map/target, validate actual OCCT host sample through the Rust dependency ABI, then create owned point. Bind copied report to actual source and units. Unsupported input rejects explicitly.

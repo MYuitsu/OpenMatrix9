@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-05-03-002",
+  "id": "LAMYNUS-L3-05-03-002",
   "milestone": "M08",
-  "parent_l2_id": "OM9-L2-05-03",
+  "parent_l2_id": "LAMYNUS-L2-05-03",
   "title": "User Library Asset Register And Preview",
   "runtime_implementation": {
     "menu_library_20261230": {
@@ -18,12 +18,12 @@
   "source_original_path": "specs/08-ms08-advanced-jewelry-modeling/08-febe-user-design-libraries/002-febe-user-library-asset-register-and-preview/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-05-03-002",
+    "l3_id": "LAMYNUS-L3-05-03-002",
     "capability_id": "cap.05-03.user-library-asset-register-and-preview",
-    "stable_owner_key": "OM9-L2-05-03/user-library-asset-register-and-preview",
+    "stable_owner_key": "LAMYNUS-L2-05-03/user-library-asset-register-and-preview",
     "title": "User Library Asset Register And Preview",
     "slug": "user-library-asset-register-and-preview",
-    "module_id": "OM9-L2-05-03",
+    "module_id": "LAMYNUS-L2-05-03",
     "module_path": "specs/08-ms08-advanced-jewelry-modeling/08-febe-user-design-libraries/",
     "l3_path": "specs/08-ms08-advanced-jewelry-modeling/08-febe-user-design-libraries/002-febe-user-library-asset-register-and-preview/",
     "tag": "febe",
@@ -38,8 +38,8 @@
     "parent_scope": "User Library chứa cả mẫu thiết kế; import/open model và phân loại thư mục riêng.",
     "parent_exclusions": "Builder Style presets đã thuộc 03/12; không lặp preset store.",
     "depends_on_module_ids": [
-      "OM9-L2-01-12",
-      "OM9-L2-03-15"
+      "LAMYNUS-L2-01-12",
+      "LAMYNUS-L2-03-15"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -94,29 +94,29 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-05-03-002-01",
+      "id": "LAMYNUS-L4-05-03-002-01",
       "file": "M08 - Jewelry Modeling/L2-05-03 - 08-febe-user-design-libraries/L3-002 - User Library Asset Register And Preview/L4-01 - Source And Interface Contract/l4.json",
       "title": "Source And Interface Contract — User Library Asset Register And Preview",
       "role": "CONTRACT_FIXTURE",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-05-03-002-02",
+      "id": "LAMYNUS-L4-05-03-002-02",
       "file": "M08 - Jewelry Modeling/L2-05-03 - 08-febe-user-design-libraries/L3-002 - User Library Asset Register And Preview/L4-02 - Owner Operation Or Dispatch/l4.json",
       "title": "Owner Operation Or Dispatch — User Library Asset Register And Preview",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-05-03-002-01",
-        "OM9-L4-05-03-001-02"
+        "LAMYNUS-L4-05-03-002-01",
+        "LAMYNUS-L4-05-03-001-02"
       ]
     },
     {
-      "id": "OM9-L4-05-03-002-03",
+      "id": "LAMYNUS-L4-05-03-002-03",
       "file": "M08 - Jewelry Modeling/L2-05-03 - 08-febe-user-design-libraries/L3-002 - User Library Asset Register And Preview/L4-03 - Transaction And UI Acceptance/l4.json",
       "title": "Transaction And UI Acceptance — User Library Asset Register And Preview",
       "role": "ACCEPTANCE",
       "depends_on_l4_ids": [
-        "OM9-L4-05-03-002-02"
+        "LAMYNUS-L4-05-03-002-02"
       ]
     }
   ],

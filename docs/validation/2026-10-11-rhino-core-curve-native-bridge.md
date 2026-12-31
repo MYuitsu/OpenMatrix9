@@ -32,7 +32,7 @@ every possible native exception path.
 ## Matching verification
 
 - Final full Rust **874 passed/0 failed/0 ignored**, actual exit0 in125 suites.
-- Standalone OpenMatrix9Gui build **exit0**; runtime50 is separate from shared
+- Standalone LamynusGui build **exit0**; runtime50 is separate from shared
   binaries. No FreeCAD root build or full runtime copy was made. Shared SDK
   fingerprints remain unchanged.
 - Native source witness from historical Runtime45 RED9/18 is **GREEN18/18** on
@@ -71,7 +71,7 @@ The older Rust-only Runtime48 checkpoint and Runtime45 RED remain separate.
 
 - All original RCORE-01 requirements remain required: adapters1–7, C01–C12, T01–T11, every enabled consumer, GeometryRef/Snapshot/Result, rational/periodic basis, trims/pcurves/seam occurrences, conversion and complete mapping, independent family read/edit/retain/export.
 - Task2 remains open: generic native pick/snap sources for Line/Polyline/Rectangle/InterpCrv and original inputs across every path; full native subset indices, shared full parent snapshots across different selection observations, aggregate allocation/traversal/worker/cancellation bounds.
-- Curve OM9CurveConstruction is immutable construction evidence, not a common GeometryResult or current-validity certificate. Exact output CAD master/topology/basis/units, numeric/native input snapshots, auxiliary Ellipse foci, Circle History and Rebuild results remain required.
+- Curve LamynusCurveConstruction is immutable construction evidence, not a common GeometryResult or current-validity certificate. Exact output CAD master/topology/basis/units, numeric/native input snapshots, auxiliary Ellipse foci, Circle History and Rebuild results remain required.
 - Curve checked GUI publication must still revalidate generation/revision/context, complete source content/units/placement/locks/ownership, output and metadata at callback barriers, with real native Undo/Redo preservation. Current source digest guards do not establish every publication barrier.
 - Global analytic-to-NURBS deviation/locus and parameter mappings plus full topology maps remain unproven. Native validity and independent physical dimensions do not certify these contracts.
 - Offscreen native evidence covers the named command/key/kernel/Undo/FCStd paths only. Actual mouse, preview lifetime in every viewport, OpenGL/render acceptance and all original lifecycle/cache requirements remain open.

@@ -19,7 +19,7 @@ remain unverified. Supporting multiple surfaces in one call remains a separate
 capability; refusal was not multi-object support. DupBorder's subsequent
 standalone-surface extension is described below.
 
-On the existing `L:/om9-target` with `-j 2`, Curve menu, DupBorder, Isocurve
+On the existing `L:/lamynus-target` with `-j 2`, Curve menu, DupBorder, Isocurve
 and Wireframe passed 6, 19, 21 and 71 tests; four Wireframe diagnostics were
 ignored. The no-default check, debug build and public source audit passed. No
 new build directory was created. Per the user's prior decision, no Isocurve

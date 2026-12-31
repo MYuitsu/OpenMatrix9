@@ -8,4 +8,4 @@ The shared Solid Text argument dispatcher now converts the input height to milli
 
 Validation: the Solid workflow suite passed 118 tests with one ignored; `solid_text_builds_exact_outline_solids` passed; and the no-default-features fallback test passed. The fallback case does not itself test Solid Text.
 
-The debug executable built successfully in the existing `L:/om9-target` directory with `-j 2`; the public source audit reported no errors. This change was not checked with physical desktop input.
+The debug executable built successfully in the existing `L:/lamynus-target` directory with `-j 2`; the public source audit reported no errors. This change was not checked with physical desktop input.

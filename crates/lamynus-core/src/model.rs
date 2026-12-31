@@ -92,7 +92,7 @@ pub struct Entity {
     pub geometry: Geometry,
     pub placement: Transform,
     pub attributes: Attributes,
-    /// Versioned jewellery semantic slots (OM9-L3-01-03-009). Optional and
+    /// Versioned jewellery semantic slots (LAMYNUS-L3-01-03-009). Optional and
     /// additive: an entity without extensions stays byte-identical on save.
     pub extensions: BTreeMap<String, Extension>,
 }
@@ -180,14 +180,14 @@ pub fn is_tspline_box_cage(entity: &Entity) -> bool {
 /// rigid, the revision and the ACTIVE/BROKEN state.
 pub const FLOW_EXTENSION_SLOT: &str = "lamynus.flow";
 pub const GEM_EXTENSION_SLOT: &str = "lamynus.gem";
-/// The curve/surface a placed gem follows (`OM9-L3-04-10-011`): the source object, the
+/// The curve/surface a placed gem follows (`LAMYNUS-L3-04-10-011`): the source object, the
 /// station, the source revision and the `ACTIVE`/`BROKEN`/`CONFLICT` state.
 pub const GEM_PLACEMENT_EXTENSION_SLOT: &str = "lamynus.gem.placement";
 pub const GEM_CURVE_ROW_SLOT: &str = "lamynus.gem.curve_row";
-/// The halo/cluster/baguette feature that owns a group of accent gems (`OM9-L3-04-11-007`):
+/// The halo/cluster/baguette feature that owns a group of accent gems (`LAMYNUS-L3-04-11-007`):
 /// the typed layout parameters, the center stone or wall curves and the ordered child ids.
 pub const GEM_CLUSTER_EXTENSION_SLOT: &str = "lamynus.gem.cluster";
-/// The persisted pavé surface layout of `OM9-L2-04-12` (`PaveFeature`).
+/// The persisted pavé surface layout of `LAMYNUS-L2-04-12` (`PaveFeature`).
 pub const GEM_PAVE_EXTENSION_SLOT: &str = "lamynus.gem.pave";
 /// A Pavé child's frame relative to its source surface at its stored UV.
 pub const GEM_PAVE_FRAME_SLOT: &str = "lamynus.gem.pave_frame";
@@ -199,7 +199,7 @@ pub const PLACED_PROFILE_SLOT: &str = "lamynus.placed_profile";
 pub const SETTINGS_PRONG_SLOT: &str = "lamynus.settings.prong";
 /// Settings add-on recipes keyed by command, kept alongside the gem's typed source record.
 pub const SETTING_STYLES_SLOT: &str = "lamynus.settings.addon_styles";
-/// The head/bezel settings bodies of `OM9-L2-04-14`; their payload is the typed builder state.
+/// The head/bezel settings bodies of `LAMYNUS-L2-04-14`; their payload is the typed builder state.
 pub const SETTINGS_HEAD_SLOT: &str = "lamynus.settings.head";
 pub const SETTINGS_BEZEL_SLOT: &str = "lamynus.settings.bezel";
 pub const SETTINGS_SCALLOP_SLOT: &str = "lamynus.settings.scallop";
@@ -207,10 +207,10 @@ pub const SETTINGS_SCALLOP_SLOT: &str = "lamynus.settings.scallop";
 pub const SETTINGS_HEAD_SEAT_SLOT: &str = "lamynus.settings.head.seat";
 pub const HEAD_EXTENSION_SLOT: &str = "lamynus.head";
 pub const CUTTER_EXTENSION_SLOT: &str = "lamynus.cutter";
-/// The Interactive Boolean a cutter command committed on a metal body (`OM9-L2-04-16`):
+/// The Interactive Boolean a cutter command committed on a metal body (`LAMYNUS-L2-04-16`):
 /// which cutter cut it, how many bodies were applied and how much metal was removed.
 pub const CUTTER_CUT_EXTENSION_SLOT: &str = "lamynus.cutter.cut";
-/// Trimming loops over the entity's surface (OM9-L2-02-01 L3-005). The surface itself
+/// Trimming loops over the entity's surface (LAMYNUS-L2-02-01 L3-005). The surface itself
 /// stays the entity geometry; the slot constrains the visible face.
 pub const TRIM_SURFACE_EXTENSION_SLOT: &str = "lamynus.trim.surface";
 /// Original mesh and placement parameters for replaying a non-rigid gem splop.
@@ -228,13 +228,13 @@ pub fn trim_surface_payload_limit(limits: &Limits) -> usize {
     else { TRIM_SURFACE_PAYLOAD_MAX.max(limits.max_name_bytes) };
     limit.min(usize::try_from(limits.max_bytes).unwrap_or(usize::MAX))
 }
-/// Four rail profile metadata (OM9-L3-03-17-019): the profile curve keeps its
+/// Four rail profile metadata (LAMYNUS-L3-03-17-019): the profile curve keeps its
 /// geometry and records the four rails it was attached to plus its plane.
 pub const FOUR_RAIL_PROFILE_EXTENSION_SLOT: &str = "lamynus.four-rail-profile";
 /// Per-vertex UV channel and material name for a mesh; preserved through
 /// repair/reduction so the geometry can keep its mapping.
 pub const MESH_UV_EXTENSION_SLOT: &str = "lamynus.mesh.uv";
-/// Lightweight extrusion parameters (OM9-L2-02-01 L3-008); the profile stays the geometry.
+/// Lightweight extrusion parameters (LAMYNUS-L2-02-01 L3-008); the profile stays the geometry.
 pub const EXTRUSION_EXTENSION_SLOT: &str = "lamynus.extrusion";
 /// Lamynus-generated bezel from a user-provided converted Matrix style.
 pub const IMPORTED_BEZEL_STYLE_SLOT: &str = "lamynus.settings.imported-bezel";
@@ -555,7 +555,7 @@ pub struct Document {
     pub revision: u64,
     pub context_revision: u64,
     pub page_unit: Unit,
-    /// One document tolerance policy (OM9-L3-01-08-003). `None` means the document
+    /// One document tolerance policy (LAMYNUS-L3-01-08-003). `None` means the document
     /// states no tolerance: no default is invented, so readers must ask explicitly.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tolerance: Option<crate::history::Tolerance>,
@@ -657,7 +657,7 @@ impl Document {
         document.tolerance = Some(crate::history::Tolerance::lamynus_template());
         document
     }
-    /// The document's own tolerance policy, if it states one (OM9-L3-01-08-003).
+    /// The document's own tolerance policy, if it states one (LAMYNUS-L3-01-08-003).
     pub fn tolerance(&self) -> Option<&crate::history::Tolerance> {
         self.tolerance.as_ref()
     }

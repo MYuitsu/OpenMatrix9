@@ -1,0 +1,12 @@
+{
+  "l4": "LAMYNUS-L4-02-03-007-04",
+  "role": "INTEGRATE",
+  "l3": "LAMYNUS-L3-02-03-007",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "integration": "No candidate clears the marker; disabling a kind removes that marker; the Snaps palette controls the enabled kinds.",
+  "tests": [
+    "lamynus-app osnap UI: 3 passed",
+    "lamynus-app chrome_actions: 13 passed"
+  ]
+}

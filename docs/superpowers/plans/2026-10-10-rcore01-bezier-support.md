@@ -6,7 +6,7 @@ and UV controls without converting the native geometry; reuse them. Rust owns
 the validated portable control net and serializes an explicit Bezier kind.
 No kernel constructor or solver is replaced.
 
-OM9 schema: `bezier_curve` / `bezier_surface`, original Cartesian controls and
+LAMYNUS schema: `bezier_curve` / `bezier_surface`, original Cartesian controls and
 optional rational weights, degree(s), natural full domain [0,1], U-major surface
 layout. Native restriction, location and orientation remain separate. The
 adapter's clamped two-knot basis is a validation representation, not a claim

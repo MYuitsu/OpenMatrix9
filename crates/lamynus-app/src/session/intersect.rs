@@ -1,10 +1,10 @@
-//! Curve intersection (`Intersect`, OM9-CURVE-017).
+//! Curve intersection (`Intersect`, LAMYNUS-CURVE-017).
 
 use lamynus_core::geometry::{Curve, Geometry, Point3};
 
 use super::{Controller, Error};
 
-pub const INTERSECT: &str = "OM9-CURVE-017";
+pub const INTERSECT: &str = "LAMYNUS-CURVE-017";
 
 #[derive(Debug, Clone)]
 pub struct IntersectPending {

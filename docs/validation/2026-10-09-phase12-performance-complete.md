@@ -2,7 +2,7 @@
 
 Hai thay đổi product trên runtime riêng: Phase1 JSON request chỉ bỏ whitespace; Phase2 safe Rust chia sẻ candidate bất biến bằng Arc và tra cache theo object. Giữ geometry/schema/API/ABI, Undo/Redo/Cancel, mode/residual/generation, native kernels và policy floor60% logicalCPUs (24→14, cap tasks/RAM).
 
-[Bản chạy](H:/FreeCAD-src/build/launch-om9-perf.cmd), source `H:\FreeCAD-src\build\om9-perf-dev`, runtime `H:\FreeCAD-src\build\om9-perf-sdk`. Manifest SHA256 `5d06e5d1fd9070a14afb69800aa53f99c6001ddc1dc4bc159959f3e7476eac6d`, module SHA256 `187f5c55baf2ca715409194464c76ea938c919d35ade6f3781da58cb43d3835a`. Accepted baseline source/runtime được verify lại nguyên vẹn.
+[Bản chạy](H:/FreeCAD-src/build/launch-lamynus-perf.cmd), source `H:\FreeCAD-src\build\lamynus-perf-dev`, runtime `H:\FreeCAD-src\build\lamynus-perf-sdk`. Manifest SHA256 `5d06e5d1fd9070a14afb69800aa53f99c6001ddc1dc4bc159959f3e7476eac6d`, module SHA256 `187f5c55baf2ca715409194464c76ea938c919d35ade6f3781da58cb43d3835a`. Accepted baseline source/runtime được verify lại nguyên vẹn.
 
 ## Hiệu năng đo được
 

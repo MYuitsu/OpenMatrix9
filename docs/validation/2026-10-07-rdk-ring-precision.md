@@ -1,4 +1,4 @@
-# OM9-FILE-012 — RDK3 and native ring precision repair
+# LAMYNUS-FILE-012 — RDK3 and native ring precision repair
 
 Actual Rhino5 acceptance of the new exports remains **in_progress**. This repair
 addresses the diagnosed RDK4 layout, native revolution UV conversion and declared
@@ -62,8 +62,8 @@ independent-reader hashes are guarded. Rust/App behavior was not changed; their
 historical tests are separate evidence. Independent review identified the preflight
 guard gap and prompted the transposed full-BRep regression; both are fixed.
 
-Build: MSVC2022 x64, Ninja RelWithDebInfo, source H:/FreeCAD-src/build/om9-dev,
-module build H:/FreeCAD-src/build/openmatrix9-preservation, runtime
+Build: MSVC2022 x64, Ninja RelWithDebInfo, source H:/FreeCAD-src/build/lamynus-dev,
+module build H:/FreeCAD-src/build/lamynus-preservation, runtime
 H:/FreeCAD-src/build/3dm-preservation-sdk; dependencies from .pixi/envs/default/Library.
 Commands: rtk proxy cmd /c build/rdk-ring-full-native.cmd; rtk proxy cmd /c
 build/3dm-isolated-module.cmd; rtk proxy Python build/run-rdk-ring-user-fixtures.py

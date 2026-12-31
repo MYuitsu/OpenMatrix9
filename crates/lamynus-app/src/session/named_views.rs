@@ -16,7 +16,7 @@ pub(crate) struct Manager {
     pub loading: bool,
 }
 pub(super) fn is_manager(input: &str) -> bool {
-    ["ViewManager", "gvViewManager", "OM9-MATRIXTOOLS-008"]
+    ["ViewManager", "gvViewManager", "LAMYNUS-MATRIXTOOLS-008"]
         .iter()
         .any(|n| n.eq_ignore_ascii_case(input))
 }

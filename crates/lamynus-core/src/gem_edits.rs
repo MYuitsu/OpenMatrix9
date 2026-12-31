@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Gem instance edits and reports (`OM9-L2-04-13`).
+//! Gem instance edits and reports (`LAMYNUS-L2-04-13`).
 //!
 //! This owner turns typed attribute changes into new gem records, copies attributes between
 //! stones, keeps a versioned gem-style store, aggregates count/weight reports, builds the

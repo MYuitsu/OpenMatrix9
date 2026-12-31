@@ -12,7 +12,7 @@ does not establish that every reported outside-area failure has the same cause.
 ## Same-source remesh probe
 
 The authored drilled block was generated at deflections 0.2 and 0.1 mm,
-saved to OM9, reopened, and independently re-tessellated from its reopened
+saved to LAMYNUS, reopened, and independently re-tessellated from its reopened
 source at the same deflection and angular setting 0.3. In both fixture runs,
 the vertex arrays, face-indexed triangles and face/edge incidence arrays
 matched exactly. Adding three boundary points and a forged triangle across
@@ -107,7 +107,7 @@ source refinement returns the specific missing-exact-intersection result;
 the source-only `SurfaceSnapJob` also returns no result. This test exercises
 one authored fixture and its headless candidate/worker path, not the desktop.
 
-On Windows with `L:\om9-target`, `-j 2` and the configured OCCT SDK, the new
+On Windows with `L:\lamynus-target`, `-j 2` and the configured OCCT SDK, the new
 test passed. The full `brep_picking_precision` suite reported **21 passed, one
 failed**: `indexed_face_refinement_respects_a_trimmed_through_hole` still
 expects full-face verification to succeed and gets `triangle crosses trim

@@ -1,0 +1,16 @@
+{
+  "l4": "LAMYNUS-L4-02-03-002-03",
+  "role": "IMPLEMENT",
+  "l3": "LAMYNUS-L3-02-03-002",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "implementation": "Near is a clamped segment solve with a finite t; Intersection is an exact 3D segment/segment solve over distinct roots, skipping parallel pairs.",
+  "source_paths": [
+    "crates/lamynus-scene/src/osnap.rs",
+    "crates/lamynus-scene/src/scene.rs"
+  ],
+  "tests": [
+    "lamynus-scene osnap: 11 passed",
+    "lamynus-app osnap UI: 3 passed"
+  ]
+}

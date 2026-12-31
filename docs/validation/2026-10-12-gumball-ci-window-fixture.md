@@ -1,6 +1,6 @@
 # Native CI window fixture — 2026-10-12
 
-The actual [Action38191927264](https://github.com/MYuitsu/OpenMatrix9/actions/runs/38191927264)
+The actual [Action38191927264](https://github.com/MYuitsu/Lamynus/actions/runs/38191927264)
 compiled the plugin and passed Rust, native host and the first seven Gumball cases.
 The first core pixel check then failed. Its live viewport was 359×242, while the
 fixed native FBO image was 1024×768. Local testing used a 747×378 viewport.
@@ -42,7 +42,7 @@ No native source changed and the existing plugin was reused. Version counters an
 the completion-task timestamp are unchanged by this CI fixture repair.
 
 This is local evidence. The exact commit's
-[GitHub Action](https://github.com/MYuitsu/OpenMatrix9/actions/workflows/release-windows.yml)
+[GitHub Action](https://github.com/MYuitsu/Lamynus/actions/workflows/release-windows.yml)
 and its packaged artifacts determine the final stock CI result.
 
 ```json
@@ -62,7 +62,7 @@ and its packaged artifacts determine the final stock CI result.
   "suite_sha256": "eb8e76a4698e17e7ffccf895d6f510bc761af48bf6a3fba3b32858c054b679f1",
   "plugin_sha256": "71f8431d71f6abfb36c45e9fd2a128f1d8f232368e2e5c1faf5dd3a6ff58b987",
   "host_sha256": "7b38c5d5aa2c74f830539c1c5c44cbf6e3e8e157292c718f9ee24ac6d3e12cf6",
-  "actual_failed_action": "https://github.com/MYuitsu/OpenMatrix9/actions/runs/38191927264",
+  "actual_failed_action": "https://github.com/MYuitsu/Lamynus/actions/runs/38191927264",
   "actual_failed_action_fbo_rgb_pixels": [
     2403,
     2534,

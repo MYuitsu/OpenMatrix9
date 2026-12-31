@@ -70,7 +70,7 @@
 
 2026-10-29: Local Pipe now supports differing end radii on one open rail with a sampled smoothstep interpretation; straight, arc, option-route and viewport fixtures are in the Pipe source map.
 
-2026-10-29: Multiple Global station parameter mapping checked with two NURBS/line stations and independent volumes; mixed arc/line Cap=None topology also passes. Mapping remains an OM9 interpretation.
+2026-10-29: Multiple Global station parameter mapping checked with two NURBS/line stations and independent volumes; mixed arc/line Cap=None topology also passes. Mapping remains an LAMYNUS interpretation.
 
 2026-10-29: Multiple Global stations now handle mixed open curve/line batches using a shared normalized parameter; see Pipe source map for approximation and limits.
 
@@ -116,11 +116,11 @@ The cylindrical Boss path now accepts a full circle alone or mixed with a disjoi
 
 ## Boss multiple polygons on a cylindrical face
 
-The cylindrical Boss path accepts multiple disjoint polygon profiles and builds the entire result before one transaction. Each profile uses its positive normal. Kernel fixtures check two disjoint profiles on the same or opposite sides, independent area and topology; overlapping patches and coincident opposite profiles that would make a nonmanifold join are rejected. Controller checks failure without document mutation or Undo entry; simulated viewport checks two selections and one Undo. The rule is an OM9 interpretation; original Matrix direction/overlap semantics, curved profiles, general cylindrical faces, cumulative native peak memory and desktop remain open. Skill synchronized automatically.
+The cylindrical Boss path accepts multiple disjoint polygon profiles and builds the entire result before one transaction. Each profile uses its positive normal. Kernel fixtures check two disjoint profiles on the same or opposite sides, independent area and topology; overlapping patches and coincident opposite profiles that would make a nonmanifold join are rejected. Controller checks failure without document mutation or Undo entry; simulated viewport checks two selections and one Undo. The rule is an LAMYNUS interpretation; original Matrix direction/overlap semantics, curved profiles, general cylindrical faces, cumulative native peak memory and desktop remain open. Skill synchronized automatically.
 
 ## Boss polygon on a cylindrical face
 
-OM9 now supports one polygon inside one complete cylindrical face, with polygon normal perpendicular to the cylinder axis. The chosen direction is the positive polygon normal; reversing polygon order changes direction. This is an OM9 interpretation, not evidence of Matrix's original choice. The OCCT bridge derives a bounded solid carrier from the cylindrical face; Rust validates the profile and uses the carrier to clip extrusion walls before sewing, then publishes one atomic geometry replacement. A radius-5, height-10 cylinder and 2×2 profile match `100*pi + 6*sqrt(24) + 30*asin(0.2)` mm², one shell/five faces, both polygon directions, placed controller, simulated viewport and Undo. Outside, axially out-of-range, axial-normal and already trimmed face fixtures are rejected. General cylindrical trims, multiple profiles, curved profiles, ambiguous direction, spline-converted cylinder, native peak memory/performance, original behavior and desktop remain open. Skill synchronized automatically.
+LAMYNUS now supports one polygon inside one complete cylindrical face, with polygon normal perpendicular to the cylinder axis. The chosen direction is the positive polygon normal; reversing polygon order changes direction. This is an LAMYNUS interpretation, not evidence of Matrix's original choice. The OCCT bridge derives a bounded solid carrier from the cylindrical face; Rust validates the profile and uses the carrier to clip extrusion walls before sewing, then publishes one atomic geometry replacement. A radius-5, height-10 cylinder and 2×2 profile match `100*pi + 6*sqrt(24) + 30*asin(0.2)` mm², one shell/five faces, both polygon directions, placed controller, simulated viewport and Undo. Outside, axially out-of-range, axial-normal and already trimmed face fixtures are rejected. General cylindrical trims, multiple profiles, curved profiles, ambiguous direction, spline-converted cylinder, native peak memory/performance, original behavior and desktop remain open. Skill synchronized automatically.
 
 ## Boss piecewise NURBS near an inclined boundary
 
@@ -196,7 +196,7 @@ Added `editing::trim_surface_by_solid`, using the existing selected OCCT Cut bri
 
 ## Boss source and availability checkpoint
 
-The normalized Boss text requires closed planar profiles extruded normal to their plane toward a surface/polysurface boundary, with that boundary trimmed and joined. Recovered menu registration associates `SolidBoss` with `_Boss`; it does not identify the original solver. OM9 has the palette icon but no Boss handler or boundary-trimming solver. A targeted Rust test verifies Boss, Rib and Slab palette catalog entries are unavailable; an initial UI test setup incorrectly assumed Solid was a toolbar tab and was replaced by the scoped catalog/availability test. Actual sidebar clicking remains untested. See `docs/validation/2026-10-28-solid-boss-source-map.md`; do not treat presence of an icon or plain extrusion as Boss completion.
+The normalized Boss text requires closed planar profiles extruded normal to their plane toward a surface/polysurface boundary, with that boundary trimmed and joined. Recovered menu registration associates `SolidBoss` with `_Boss`; it does not identify the original solver. LAMYNUS has the palette icon but no Boss handler or boundary-trimming solver. A targeted Rust test verifies Boss, Rib and Slab palette catalog entries are unavailable; an initial UI test setup incorrectly assumed Solid was a toolbar tab and was replaced by the scoped catalog/availability test. Actual sidebar clicking remains untested. See `docs/validation/2026-10-28-solid-boss-source-map.md`; do not treat presence of an icon or plain extrusion as Boss completion.
 
 ## Full-circle Pipe under scaled, reflected placement
 
@@ -204,7 +204,7 @@ The user approved recording only the full-circle constant-radius Round rule; rep
 
 ## Pipe Cap=Round on a full circle
 
-Previously constant-radius Round on a full circle was refused as requiring a line. OM9 now treats a closed circular rail as having no ends to cap and produces the same exact closed torus as Flat, including constant Thick. A controller regression first failed and now measures the closed BRep volume and Undo; a simulated viewport fixture selects the circle and checks both thin and Thick volume and Undo. Windows `-j 2`: 37 workflows and 33 simulated viewport tests passed; one native UI fixture ignored. This closed-rail cap interpretation is not established by the Matrix registration or manual; other frames, varying radii, partial arcs and actual desktop remain open. The user approved recording this rule; repository and installed feature-port skills were updated.
+Previously constant-radius Round on a full circle was refused as requiring a line. LAMYNUS now treats a closed circular rail as having no ends to cap and produces the same exact closed torus as Flat, including constant Thick. A controller regression first failed and now measures the closed BRep volume and Undo; a simulated viewport fixture selects the circle and checks both thin and Thick volume and Undo. Windows `-j 2`: 37 workflows and 33 simulated viewport tests passed; one native UI fixture ignored. This closed-rail cap interpretation is not established by the Matrix registration or manual; other frames, varying radii, partial arcs and actual desktop remain open. The user approved recording this rule; repository and installed feature-port skills were updated.
 
 ## Pipe Cap=None on a full circle
 
@@ -224,11 +224,11 @@ Previously the equal-radius validation paired inputs by entry order even though 
 
 ## Pipe Round caps on non-right-angle and spatial chains
 
-Measured the existing constant-radius miter and spherical-cap implementation on 45-degree and 120-degree turns and a three-segment spatial chain, for both thin and Thick Pipe. All six controller cases create one closed BRep with the analytical volume and restore the original document on Undo. Windows `CARGO_TARGET_DIR=L:/om9-target`, `cargo test -j 2 -p om9-app --test solid_workflows`: 31 passed, one native UI fixture ignored. This extends automated geometry coverage, not proof of Matrix's original transition behavior or desktop input. Overlapping, short, self-intersecting and curved rails, other caps and varying radii need separate evidence.
+Measured the existing constant-radius miter and spherical-cap implementation on 45-degree and 120-degree turns and a three-segment spatial chain, for both thin and Thick Pipe. All six controller cases create one closed BRep with the analytical volume and restore the original document on Undo. Windows `CARGO_TARGET_DIR=L:/lamynus-target`, `cargo test -j 2 -p lamynus-app --test solid_workflows`: 31 passed, one native UI fixture ignored. This extends automated geometry coverage, not proof of Matrix's original transition behavior or desktop input. Overlapping, short, self-intersecting and curved rails, other caps and varying radii need separate evidence.
 
 ## Pipe endpoint radius points on bent chains
 
-Radius points at the start and end now use the corresponding first/last segment tangent for the section plane, including Thick. A CMD fixture with axial offsets checks thin and Thick volume; an egui BRep-edge fixture picks endpoint points and checks volume/Undo. The first viewport run failed because projected radii differed by roughly 4e-6 mm. For the branch requiring equal radii, values within the document absolute tolerance are now normalized to the first value; missing document tolerance uses OM9 template 0.001 mm. A measured straight Global chain regression preserves a 0.0005 mm radius difference. This is OM9 behavior, not a recovered original rule. Windows `-j 2`: 30 workflows, 32 viewport, 6 Pipe option and 56 Solid input passed; one native UI fixture ignored. Other CPlanes/orientations, radius-point projection semantics vs native, Diameter points, intermediate points on bends and desktop remain open. Skill update requested, awaiting consent.
+Radius points at the start and end now use the corresponding first/last segment tangent for the section plane, including Thick. A CMD fixture with axial offsets checks thin and Thick volume; an egui BRep-edge fixture picks endpoint points and checks volume/Undo. The first viewport run failed because projected radii differed by roughly 4e-6 mm. For the branch requiring equal radii, values within the document absolute tolerance are now normalized to the first value; missing document tolerance uses LAMYNUS template 0.001 mm. A measured straight Global chain regression preserves a 0.0005 mm radius difference. This is LAMYNUS behavior, not a recovered original rule. Windows `-j 2`: 30 workflows, 32 viewport, 6 Pipe option and 56 Solid input passed; one native UI fixture ignored. Other CPlanes/orientations, radius-point projection semantics vs native, Diameter points, intermediate points on bends and desktop remain open. Skill update requested, awaiting consent.
 
 ## Pipe Round caps on bent constant-radius chains
 
@@ -236,15 +236,15 @@ Straight-segment bent chains with constant radius now accept Round caps, includi
 
 ## Pipe Thick on bent linear chains
 
-For connected straight-segment chains using the OM9 miter transition, Thick now accepts constant inner and outer radii. Flat caps produce a hollow solid by Boolean Difference; None produces two open walls with the inner topology reversed. An egui 90-degree BRep-edge fixture checks closed volume, open area, opposite display-winding signs and document Undo. A controller fixture rejects varying endpoint radii without mutation and retries successfully. Windows `-j 2`: 27 workflows, 30 viewport, 6 Pipe option and 16 kernel creation passed; one native UI fixture ignored. Exact differential normals, acute/complex rails, original miter semantics, Round/variable-radius bends and actual desktop remain open. Skill update requested, awaiting consent.
+For connected straight-segment chains using the LAMYNUS miter transition, Thick now accepts constant inner and outer radii. Flat caps produce a hollow solid by Boolean Difference; None produces two open walls with the inner topology reversed. An egui 90-degree BRep-edge fixture checks closed volume, open area, opposite display-winding signs and document Undo. A controller fixture rejects varying endpoint radii without mutation and retries successfully. Windows `-j 2`: 27 workflows, 30 viewport, 6 Pipe option and 16 kernel creation passed; one native UI fixture ignored. Exact differential normals, acute/complex rails, original miter semantics, Round/variable-radius bends and actual desktop remain open. Skill update requested, awaiting consent.
 
 ## Pipe bent linear ChainEdges
 
-Connected Line/straight BRep-edge chains can now bend. Rust validates selection, joins and reversals; a selected OCCT pipe-shell adapter sweeps a true circle along the polyline with RightCorner (miter) transitions. Constant radius and Flat/None caps are supported; unequal radius, Thick, Round and point/station input on bent chains remain unsupported. A 90-degree kernel fixture checks closed volume, open output and reversal rejection; an egui fixture selects two BRep edges and checks volume, open/closed result and Undo. Controller tests reject unsupported variants atomically. Windows `-j 2`: 16 kernel creation, 26 workflows, 29 viewport and 6 Pipe option passed; one native UI fixture ignored. Miter choice is OM9 interpretation, not verified original solver/default; acute/complex/self-intersecting paths, source topology and actual desktop remain open. Skill update requested, awaiting consent.
+Connected Line/straight BRep-edge chains can now bend. Rust validates selection, joins and reversals; a selected OCCT pipe-shell adapter sweeps a true circle along the polyline with RightCorner (miter) transitions. Constant radius and Flat/None caps are supported; unequal radius, Thick, Round and point/station input on bent chains remain unsupported. A 90-degree kernel fixture checks closed volume, open output and reversal rejection; an egui fixture selects two BRep edges and checks volume, open/closed result and Undo. Controller tests reject unsupported variants atomically. Windows `-j 2`: 16 kernel creation, 26 workflows, 29 viewport and 6 Pipe option passed; one native UI fixture ignored. Miter choice is LAMYNUS interpretation, not verified original solver/default; acute/complex/self-intersecting paths, source topology and actual desktop remain open. Skill update requested, awaiting consent.
 
 ## Pipe chain endpoint and intermediate points
 
-The accepted ChainEdges geometry now supplies the common straight rail to Radius point handling and Global intermediate stations, including mixed root curves and BRep edges. A simulated viewport fixture selects a mixed chain, picks both endpoint radii, supplies a middle station via CMD, and verifies analytical BRep volume, highlight cleanup and document Undo. Windows `-j 2`: 25 workflows, 28 viewport, 6 Pipe option and 56 Solid input passed; one native UI fixture ignored. Projection and C0 station interpolation are OM9 interpretations not verified from the original; only straight collinear chains and non-Thick Global Flat/None stations are supported. Other views, Diameter-by-point, Thick/Round stations, general chains and actual desktop remain open. Skill update requested, awaiting consent.
+The accepted ChainEdges geometry now supplies the common straight rail to Radius point handling and Global intermediate stations, including mixed root curves and BRep edges. A simulated viewport fixture selects a mixed chain, picks both endpoint radii, supplies a middle station via CMD, and verifies analytical BRep volume, highlight cleanup and document Undo. Windows `-j 2`: 25 workflows, 28 viewport, 6 Pipe option and 56 Solid input passed; one native UI fixture ignored. Projection and C0 station interpolation are LAMYNUS interpretations not verified from the original; only straight collinear chains and non-Thick Global Flat/None stations are supported. Other views, Diameter-by-point, Thick/Round stations, general chains and actual desktop remain open. Skill update requested, awaiting consent.
 
 ## Pipe mixed curve/BRep edge chains
 
@@ -260,15 +260,15 @@ The recovered right-click binding now starts a Pipe chain selection session; `_P
 
 ## Pipe Multiple selection
 
-Multiple stages curve selections, then Enter begins shared numeric radius input. A common geometry builder is used by single and Multiple routes; outputs are prepared before one atomic transaction. A later unsupported rail leaves the document untouched. Simulated viewport tests select two rails, Undo/reselect and verify two BReps and one document Undo. Controller tests cover Global, Thick and Round on two straight rails with analytical volumes and a late incompatible curve. The option is exercised via egui keyboard, token and typed-name routes. Windows `-j 2`: 24 workflows, 24 viewport, 5 Pipe option and 56 Solid input tests passed; one native UI fixture ignored. Shared radii are an OM9 interpretation, not established original behavior. Multiple point-based radii, intermediate stations, curved variable rails, native UI and desktop remain open. Skill update requested, awaiting consent.
+Multiple stages curve selections, then Enter begins shared numeric radius input. A common geometry builder is used by single and Multiple routes; outputs are prepared before one atomic transaction. A later unsupported rail leaves the document untouched. Simulated viewport tests select two rails, Undo/reselect and verify two BReps and one document Undo. Controller tests cover Global, Thick and Round on two straight rails with analytical volumes and a late incompatible curve. The option is exercised via egui keyboard, token and typed-name routes. Windows `-j 2`: 24 workflows, 24 viewport, 5 Pipe option and 56 Solid input tests passed; one native UI fixture ignored. Shared radii are an LAMYNUS interpretation, not established original behavior. Multiple point-based radii, intermediate stations, curved variable rails, native UI and desktop remain open. Skill update requested, awaiting consent.
 
 ## Pipe intermediate Global stations on straight rails
 
-After endpoint radii, a point picks an interior station and the next number or point gives its radius; repeated stations are sorted along the rail for commit. Undo drops the pending location or the most recently added station. Position projection to a straight rail is an OM9 interpretation, not original-code proof. Only non-Thick Global with Flat/None is exposed. A Rust station contract and OCCT ruled circular-section loft produce piecewise linear conical sections; these join at C0 and equivalence to original interpolation is not established. Tests check analytical volume for one and two stations, unsorted entry and Undo, invalid endpoints/duplicate stations, egui viewport and CMD. Windows `-j 2`: 15 kernel creation, 21 workflow (plus one later targeted multi-station test), 23 viewport and 4 Pipe option tests passed; one native UI fixture ignored. Curved rails, Thick/Round stations, Local blending, smoothness, native equivalence and actual desktop remain open. Skill update requested, awaiting consent.
+After endpoint radii, a point picks an interior station and the next number or point gives its radius; repeated stations are sorted along the rail for commit. Undo drops the pending location or the most recently added station. Position projection to a straight rail is an LAMYNUS interpretation, not original-code proof. Only non-Thick Global with Flat/None is exposed. A Rust station contract and OCCT ruled circular-section loft produce piecewise linear conical sections; these join at C0 and equivalence to original interpolation is not established. Tests check analytical volume for one and two stations, unsorted entry and Undo, invalid endpoints/duplicate stations, egui viewport and CMD. Windows `-j 2`: 15 kernel creation, 21 workflow (plus one later targeted multi-station test), 23 viewport and 4 Pipe option tests passed; one native UI fixture ignored. Curved rails, Thick/Round stations, Local blending, smoothness, native equivalence and actual desktop remain open. Skill update requested, awaiting consent.
 
 ## Pipe radius by point on straight rail
 
-In Radius mode, viewport world points and comma-separated CMD coordinates enter endpoint radii on a straight Line. OM9 projects the point into the section plane perpendicular to the transformed rail, and uses its distance from the corresponding endpoint axis; this is an implementation interpretation, not a verified native rule. Thick uses the start endpoint for its first two points and the end for its next two, but that branch is not separately tested. Diameter-by-point and non-Line rails explicitly return unsupported. Simulated viewport tests cover either side of a horizontal rail and BRep volume/Undo; a CMD test uses translated geometry, points offset axially and radially, zero radius rejection and BRep volume/Undo. Windows `-j 2`: 20 workflows, 22 viewport, 4 Pipe option and 56 Solid input tests passed; one native UI fixture ignored. Other views/CPlanes, rotations, Thick, point undo, native equivalence and desktop remain open. Skill update requested, awaiting consent.
+In Radius mode, viewport world points and comma-separated CMD coordinates enter endpoint radii on a straight Line. LAMYNUS projects the point into the section plane perpendicular to the transformed rail, and uses its distance from the corresponding endpoint axis; this is an implementation interpretation, not a verified native rule. Thick uses the start endpoint for its first two points and the end for its next two, but that branch is not separately tested. Diameter-by-point and non-Line rails explicitly return unsupported. Simulated viewport tests cover either side of a horizontal rail and BRep volume/Undo; a CMD test uses translated geometry, points offset axially and radially, zero radius rejection and BRep volume/Undo. Windows `-j 2`: 20 workflows, 22 viewport, 4 Pipe option and 56 Solid input tests passed; one native UI fixture ignored. Other views/CPlanes, rotations, Thick, point undo, native equivalence and desktop remain open. Skill update requested, awaiting consent.
 
 ## Pipe default radius stages
 
@@ -304,7 +304,7 @@ Pipe accepts Radius or Diameter mode; values in Diameter mode are converted to r
 
 ## Pipe Cap None and Flat
 
-`Cap=None` creates an open shell and `Cap=Flat` creates a capped solid in the existing constant-radius path and the straight-line Global path. `Cap=Round` returns unsupported. The prior OM9 flat default remains; the original Matrix default has not been established. Eight controller combinations cover menu/CMD, constant/Global and None/Flat, checking BRep closure, length, closed volume and Undo; invalid Round is rejected before retry. Windows `-j 2`: 12 workflows, 21 egui viewport and 56 Solid input passed; one native UI fixture ignored. Cap token clicks/shortcuts, round caps, general Global rails and actual desktop remain unverified. Skill update requested; awaiting consent.
+`Cap=None` creates an open shell and `Cap=Flat` creates a capped solid in the existing constant-radius path and the straight-line Global path. `Cap=Round` returns unsupported. The prior LAMYNUS flat default remains; the original Matrix default has not been established. Eight controller combinations cover menu/CMD, constant/Global and None/Flat, checking BRep closure, length, closed volume and Undo; invalid Round is rejected before retry. Windows `-j 2`: 12 workflows, 21 egui viewport and 56 Solid input passed; one native UI fixture ignored. Cap token clicks/shortcuts, round caps, general Global rails and actual desktop remain unverified. Skill update requested; awaiting consent.
 
 ## Pipe Global straight-rail taper
 
@@ -371,7 +371,7 @@ LinkHandles, commit and Undo. AddHandle option activation was tested via
 simulated keyboard, pointer and typed routes. Windows `-j 2`: 28 kernel,
 56 Solid input, 16 viewport, 9 workflow and 5 Fillet option tests passed; one
 native UI fixture ignored. The original AddHandle default radius is not
-verified: OM9 starts with the active handle radius or last NextRadius. Closed
+verified: LAMYNUS starts with the active handle radius or last NextRadius. Closed
 edges, general curved edges, nonuniform placement, dragging, CopyHandle,
 RemoveHandle, performance and actual desktop UI remain open. The native
 adapter projects and constructs OCCT geometry; Rust owns control state,
@@ -435,7 +435,7 @@ final budget check and test edit, Shell-specific controller, viewport and
 Thickness-route tests were rerun. Native UI, arbitrary topology, instance faces,
 History and source defaults remain open. Skill update requested, not approved.
 
-The M03 Solid owner `OM9-L2-03-18` names 21 L3 bindings. The separate recovered-menu inventory in `docs/analysis/matrix-command-layers.json` has 75 entries in 14 groups: Box 5, Sphere 7, root 15, Ellipsoid 2, Paraboloid 2, Extrude Planar Curve 4, Extrude Surface 4, Extrude Surface to Boundary 4, Fillet Edge 3, Boolean Tools 6, Edges 4, Faces 8, Holes 10, and Solid Edit Tools 1. These are different inventories, not 96 distinct implemented commands. The current standalone palette `Resources/menu/MainMenu.ini` lists 30 icons, including Solid Extrude All, which is not in that recovered-menu enumeration. A menu entry or source inventory is not proof of a working implementation. The reproducible [entry-by-entry source crosswalk](2026-10-28-solid-inventory.md), generated by `tools/audit_solid_inventory.py`, identifies 20 exact L3 icon matches; it does not classify unmatched variants as unsupported or complete.
+The M03 Solid owner `LAMYNUS-L2-03-18` names 21 L3 bindings. The separate recovered-menu inventory in `docs/analysis/matrix-command-layers.json` has 75 entries in 14 groups: Box 5, Sphere 7, root 15, Ellipsoid 2, Paraboloid 2, Extrude Planar Curve 4, Extrude Surface 4, Extrude Surface to Boundary 4, Fillet Edge 3, Boolean Tools 6, Edges 4, Faces 8, Holes 10, and Solid Edit Tools 1. These are different inventories, not 96 distinct implemented commands. The current standalone palette `Resources/menu/MainMenu.ini` lists 30 icons, including Solid Extrude All, which is not in that recovered-menu enumeration. A menu entry or source inventory is not proof of a working implementation. The reproducible [entry-by-entry source crosswalk](2026-10-28-solid-inventory.md), generated by `tools/audit_solid_inventory.py`, identifies 20 exact L3 icon matches; it does not classify unmatched variants as unsupported or complete.
 
 The M03 owner explicitly excludes mechanical Boss, Rib, and Slab; preserve their visible disabled state and do not infer an implementation mandate from the recovered inventory. Other recovered entries and variants need individual owner, UI and runtime review. In particular, the existing 21-binding automated receipt does not establish the remaining recovered entries, their alternate scripts, pointer interaction, parameter options, or human acceptance.
 
@@ -445,13 +445,13 @@ The common positional Solid prompt previously appended the valid prefix of an in
 
 Boolean Difference previously took its operands from `Controller.selection`, a `BTreeSet` ordered by object ID, then subtracted the second BRep from the first. The older symmetric overlapping-box volume assertion could not detect reversal. The command now reads ordered selection, and selection order is maintained across replacement, single picks, additive and toggle selection, removal, pruning and reset. The two-preselected-object slice was tested first; the later grouped-selection slice and its limits are documented below.
 
-Validation on Windows with `CARGO_TARGET_DIR=L:/om9-target` and `-j 2`: `cargo test -p om9-app --lib solid_input_regressions` passed 5/5; `cargo test -p om9-app --lib solid` passed 7/7 (includes the same 5). Public source audit passed with 0 errors. The initial integration-test build failed before running tests because an existing OM9 process held `L:/om9-target/debug/om9.exe`; the process was left running. The tests were moved to a library test module, which avoids rebuilding that executable. Pruning retained the ten newest runs plus 116 older runs referenced by records and removed none. Git blob IDs at validation: `solid.rs` 9c6590f10866b327a0573cc79935278d6e4b71f9; `solid_input_regressions.rs` deb44aa041c397d4812ff80a410a6346c121c81b; `session.rs` 931ff9cc1f4e780c6bdea2ec3e029fea77fa0a14. The tests do not verify Text dispatch failure, post-publication refresh failures, actual UI interaction, or all Solid modes.
+Validation on Windows with `CARGO_TARGET_DIR=L:/lamynus-target` and `-j 2`: `cargo test -p lamynus-app --lib solid_input_regressions` passed 5/5; `cargo test -p lamynus-app --lib solid` passed 7/7 (includes the same 5). Public source audit passed with 0 errors. The initial integration-test build failed before running tests because an existing LAMYNUS process held `L:/lamynus-target/debug/lamynus.exe`; the process was left running. The tests were moved to a library test module, which avoids rebuilding that executable. Pruning retained the ten newest runs plus 116 older runs referenced by records and removed none. Git blob IDs at validation: `solid.rs` 9c6590f10866b327a0573cc79935278d6e4b71f9; `solid_input_regressions.rs` deb44aa041c397d4812ff80a410a6346c121c81b; `session.rs` 931ff9cc1f4e780c6bdea2ec3e029fea77fa0a14. The tests do not verify Text dispatch failure, post-publication refresh failures, actual UI interaction, or all Solid modes.
 
 ## Boolean operand order follow-up
 
 An asymmetric two-box regression first failed with the reversed selection returning 937.5 mm³ instead of 62.5 mm³. With deterministic IDs and the fix, it checks 32 combinations: four selection entry methods, both operand orders, and Difference or Boolean Two Objects through menu dispatch and CMD. The correct measured results are 937.5 mm³ and 62.5 mm³, with Undo/Redo checks. These are controller tests, not pointer-click or GPU evidence. A separate test covers remove/reselect, toggle, clear, replacement and selection revision on reordering.
 
-The previously running OM9 process exited. On Windows with the external target directory and `-j 2`, `cargo test -p om9-app --lib solid_input_regressions` passed 7 tests; the Boolean test includes all 32 combinations. The integration batch `cargo test -p om9-app --test solid_workflows --test solid --test layer_controller --test layer_visible_locked --test matrix_selection_sequence --test acceptance_selection_set` passed 98 tests, with 2 native-UI fixture tests ignored. The former `solid_workflows` failure was a stale fixture submitting three numbers to the Box menu; the fixture now uses the approved default point/point/height interaction and tests Sphere through center/radius points. No product behavior was changed for that fixture. `tools/public_source_audit.py` passed with zero errors; pruning retained the ten newest and 116 cited older runs, removed none. Current Git blob IDs: `solid.rs` 91e43180b97a685c4f3a3bc904ba01d4d6416fe1; `layers.rs` 3c53f4cd0170e7c7787f9764adaaf1006bb24110; `solid_input_regressions.rs` 67adeac4b0c2ab684e3b2724f42264eae181c494; `solid_workflows.rs` aa0664f52e415637e01f62a68dc5c9649d173947.
+The previously running LAMYNUS process exited. On Windows with the external target directory and `-j 2`, `cargo test -p lamynus-app --lib solid_input_regressions` passed 7 tests; the Boolean test includes all 32 combinations. The integration batch `cargo test -p lamynus-app --test solid_workflows --test solid --test layer_controller --test layer_visible_locked --test matrix_selection_sequence --test acceptance_selection_set` passed 98 tests, with 2 native-UI fixture tests ignored. The former `solid_workflows` failure was a stale fixture submitting three numbers to the Box menu; the fixture now uses the approved default point/point/height interaction and tests Sphere through center/radius points. No product behavior was changed for that fixture. `tools/public_source_audit.py` passed with zero errors; pruning retained the ten newest and 116 cited older runs, removed none. Current Git blob IDs: `solid.rs` 91e43180b97a685c4f3a3bc904ba01d4d6416fe1; `layers.rs` 3c53f4cd0170e7c7787f9764adaaf1006bb24110; `solid_input_regressions.rs` 67adeac4b0c2ab684e3b2724f42264eae181c494; `solid_workflows.rs` aa0664f52e415637e01f62a68dc5c9649d173947.
 
 Follow-up selection checks: `layer_select_by_layer` 3 passed, `subobject_selection` 8 passed, and the library test `plugin_selection_is_validated_before_publication_and_applied_after` passed. All 38 `plugin_native` tests were ignored because the native plugin package was not supplied; they are not counted as passes or as external SDK proof.
 
@@ -459,11 +459,11 @@ Next: continue the command-by-command crosswalk of the 75 recovered entries and 
 
 ## Multi-object Boolean Union follow-up
 
-The normalized milestone requires exact union and explicitly allows disconnected results. The historical `OM9-SOLID-003` feature summary also identifies disconnected components, while the bounded recovered menu registration points to the Rhino Boolean Union command. The source address mapping and its limits are in `docs/validation/2026-10-28-solid-union-source-map.md`; neither the registration nor the local regression establishes all original Rhino input semantics.
+The normalized milestone requires exact union and explicitly allows disconnected results. The historical `LAMYNUS-SOLID-003` feature summary also identifies disconnected components, while the bounded recovered menu registration points to the Rhino Boolean Union command. The source address mapping and its limits are in `docs/validation/2026-10-28-solid-union-source-map.md`; neither the registration nor the local regression establishes all original Rhino input semantics.
 
 The earlier standalone owner required exactly two BReps. At this checkpoint Union was extended to accept at least two preselected BReps and fold exact OCCT results before one host transaction; it still deleted the selected inputs. The later Union selection/DeleteInput follow-up below supersedes that input behavior. Boolean Two Objects and other Boolean commands retain their two-object limit. A failing later operation publishes no partial result.
 
-The regression first failed because three BReps were rejected. After the change, `cargo test -j 2 -p om9-app --lib solid_input_regressions` passed 11 tests: among them, three translated boxes through menu and CMD produce one BRep with two closed solids and volume 2500 mm³ (both an initially connected and an initially disconnected operand order), with one transaction and Undo/Redo. Non-BRep and late open-BRep inputs preserve document and Redo; Boolean Two Objects rejects three inputs. The complete Boolean order test from the earlier slice is included in the 11. `cargo test -j 2 -p om9-app --test solid --test solid_workflows` passed 78 tests, with 2 UI fixture tests ignored. A subsequent `cargo test -j 2 -p om9-app --lib boolean_union_` passed 3 tests, including save/open of the compound in `.om9`, where ID, two solids, and volume are checked again. The public-source audit returned zero errors and artifact pruning removed no runs, preserving 116 cited older runs. Windows used `CARGO_TARGET_DIR=L:/om9-target`. Git blob IDs: `solid.rs` d0fc0e08478d0d6b39e9a43eec5f892df1864a07; `solid_input_regressions.rs` 9662fd78a8f6269c6ca9937d6554074636c70e42 for the 11-test run, and 1727a792de9f96f3ea12a5e4188d348817b90540 for the later 3-test run. These are controller and native-kernel tests, not pointer UI or human acceptance.
+The regression first failed because three BReps were rejected. After the change, `cargo test -j 2 -p lamynus-app --lib solid_input_regressions` passed 11 tests: among them, three translated boxes through menu and CMD produce one BRep with two closed solids and volume 2500 mm³ (both an initially connected and an initially disconnected operand order), with one transaction and Undo/Redo. Non-BRep and late open-BRep inputs preserve document and Redo; Boolean Two Objects rejects three inputs. The complete Boolean order test from the earlier slice is included in the 11. `cargo test -j 2 -p lamynus-app --test solid --test solid_workflows` passed 78 tests, with 2 UI fixture tests ignored. A subsequent `cargo test -j 2 -p lamynus-app --lib boolean_union_` passed 3 tests, including save/open of the compound in `.lamx`, where ID, two solids, and volume are checked again. The public-source audit returned zero errors and artifact pruning removed no runs, preserving 116 cited older runs. Windows used `CARGO_TARGET_DIR=L:/lamynus-target`. Git blob IDs: `solid.rs` d0fc0e08478d0d6b39e9a43eec5f892df1864a07; `solid_input_regressions.rs` 9662fd78a8f6269c6ca9937d6554074636c70e42 for the 11-test run, and 1727a792de9f96f3ea12a5e4188d348817b90540 for the later 3-test run. These are controller and native-kernel tests, not pointer UI or human acceptance.
 
 ## Boolean Difference grouped selection
 
@@ -471,13 +471,13 @@ Without exactly two preselected objects, menu and CMD now start a target-selecti
 
 At this checkpoint, exactly two preselected objects still executed immediately; targets were cut independently and cutters were deleted. The later follow-up below replaces those behaviors. Supported input is selected BRep; other geometry categories, History, SDK and human M03-UI remain open. See `docs/validation/2026-10-28-solid-difference-source-map.md` for the bounded menu/decompiler mapping and distinctions.
 
-Windows, `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`: `cargo test -p om9-app --lib difference_` passed 7 tests, covering two targets/two cutters, single preselection, both menu and CMD, invalid/empty input, overlapping target/cutter refusal, pending Undo, Cancel, stale source refusal, late open-BRep failure/retry with existing Redo preserved, atomic Undo/Redo, and the earlier asymmetric operand order regression. The integration batch `cargo test -p om9-app --test solid --test solid_difference_ui --test solid_workflows` passed 80 tests and ignored 2 native-UI fixtures. `command_options_interface` separately passed 9 tests. The new UI test covers viewport selection and overlapping-candidate/stale-popup routing; its Enter submissions call the controller, so physical keyboard input and the real executable remain unverified. `cargo check -p om9-app --no-default-features --lib` failed with ten missing Sphere/Box helper errors; default-feature tests above passed, and no no-OCCT build is claimed. Public-source audit reported zero errors; pruning kept cited runs and removed none. Git blob IDs at validation: `solid.rs` bca1c322b001de69deea5d913727e2ebeacb471d, `session.rs` 79f42306889628310416eef7a7c48fde731bd593, `ui.rs` 3a7e7e1a2b0eb96c5f2e1487d662413b6045055d, `solid_input_regressions.rs` 16154ed680488c14c8fbd3488ffbd01aa1bcf2f5, and `solid_difference_ui.rs` 5251d5a1bcfb5431a4f8b31bec36a8c51ae76f8b.
+Windows, `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`: `cargo test -p lamynus-app --lib difference_` passed 7 tests, covering two targets/two cutters, single preselection, both menu and CMD, invalid/empty input, overlapping target/cutter refusal, pending Undo, Cancel, stale source refusal, late open-BRep failure/retry with existing Redo preserved, atomic Undo/Redo, and the earlier asymmetric operand order regression. The integration batch `cargo test -p lamynus-app --test solid --test solid_difference_ui --test solid_workflows` passed 80 tests and ignored 2 native-UI fixtures. `command_options_interface` separately passed 9 tests. The new UI test covers viewport selection and overlapping-candidate/stale-popup routing; its Enter submissions call the controller, so physical keyboard input and the real executable remain unverified. `cargo check -p lamynus-app --no-default-features --lib` failed with ten missing Sphere/Box helper errors; default-feature tests above passed, and no no-OCCT build is claimed. Public-source audit reported zero errors; pruning kept cited runs and removed none. Git blob IDs at validation: `solid.rs` bca1c322b001de69deea5d913727e2ebeacb471d, `session.rs` 79f42306889628310416eef7a7c48fde731bd593, `ui.rs` 3a7e7e1a2b0eb96c5f2e1487d662413b6045055d, `solid_input_regressions.rs` 16154ed680488c14c8fbd3488ffbd01aa1bcf2f5, and `solid_difference_ui.rs` 5251d5a1bcfb5431a4f8b31bec36a8c51ae76f8b.
 
 ## Difference group fusion and DeleteInput
 
-Difference now always enters target and cutter stages, including when two targets were preselected; Boolean Two Objects retains its separate two-object behavior. It fuses the selected target BReps, fuses the cutter BReps, and computes their difference before one transaction. Targets are replaced; `DeleteInput=No` retains cutters and `DeleteInput=Yes` deletes them. The option resets to No on each run and uses the shared command-option owner, including keyboard, pointer and typed activation. No transaction is created merely by changing it. A direct positional dispatch cannot bypass the stages. The historical engineering record identifies No as an OM9 host decision, not proof of the original Matrix default. The user explicitly approved recording the tested OM9 rule on 2026-10-28; both repository and installed `openmatrix9-feature-port` skill copies were synchronized, without promoting the UI gate.
+Difference now always enters target and cutter stages, including when two targets were preselected; Boolean Two Objects retains its separate two-object behavior. It fuses the selected target BReps, fuses the cutter BReps, and computes their difference before one transaction. Targets are replaced; `DeleteInput=No` retains cutters and `DeleteInput=Yes` deletes them. The option resets to No on each run and uses the shared command-option owner, including keyboard, pointer and typed activation. No transaction is created merely by changing it. A direct positional dispatch cannot bypass the stages. The historical engineering record identifies No as an LAMYNUS host decision, not proof of the original Matrix default. The user explicitly approved recording the tested LAMYNUS rule on 2026-10-28; both repository and installed `lamynus-feature-port` skill copies were synchronized, without promoting the UI gate.
 
-On Windows with `CARGO_TARGET_DIR=L:/om9-target` and `-j 2`, `cargo test -p om9-app --lib difference_` passed 10 tests on the final source. The overlapping two-target/two-cutter case verifies one closed result of 1404 mm³, both DeleteInput values, identity/presence of cutters, one transaction and Undo/Redo. It also tests invalid options, preselection, inline invocation, empty result, stale target and late open-BRep failure with Redo preserved. On the final production source, the viewport/workflow batch passed 10 tests and ignored one native-UI fixture, and the dedicated DeleteInput option test passed through keyboard, pointer and typed routes. Before the last inline-dispatch guard, the broader Solid and option batch passed 90 tests and ignored two native-UI fixtures; these counts overlap the later runs and must not be added. UI tests use egui input simulation, not a human desktop acceptance. Public-source audit passed; artifact pruning retained cited runs. The no-OCCT build error from the prior checkpoint remains unresolved.
+On Windows with `CARGO_TARGET_DIR=L:/lamynus-target` and `-j 2`, `cargo test -p lamynus-app --lib difference_` passed 10 tests on the final source. The overlapping two-target/two-cutter case verifies one closed result of 1404 mm³, both DeleteInput values, identity/presence of cutters, one transaction and Undo/Redo. It also tests invalid options, preselection, inline invocation, empty result, stale target and late open-BRep failure with Redo preserved. On the final production source, the viewport/workflow batch passed 10 tests and ignored one native-UI fixture, and the dedicated DeleteInput option test passed through keyboard, pointer and typed routes. Before the last inline-dispatch guard, the broader Solid and option batch passed 90 tests and ignored two native-UI fixtures; these counts overlap the later runs and must not be added. UI tests use egui input simulation, not a human desktop acceptance. Public-source audit passed; artifact pruning retained cited runs. The no-OCCT build error from the prior checkpoint remains unresolved.
 
 Final source Git blob IDs: `solid.rs` adf807d5bb8a19b514d07ef250ae91e2669291e0, `command_options.rs` 65e1f582ebf6272586d2d9901c32ded7dcf23025, `solid_input_regressions.rs` ee2c7ae86418df1fa4db3faf903edffa137ae472, `solid_difference_ui.rs` 5ef9ffc5f73f1ce848f2c3de0c396cd8b2254351, `solid_workflows.rs` 924726ea1a3f1c25c157c4f7d56f4b84461bceef, and `command_options_interface.rs` 8a37336443747eb866ba90e0e36efd53e3bd60f2. Other Boolean and Solid commands, non-BRep categories, external SDK, History, actual desktop interaction and human M03-UI remain open.
 
@@ -485,17 +485,17 @@ After explicit user approval, the repository and installed skill `SKILL.md` file
 
 ## Boolean Union selection and DeleteInput
 
-Union now starts one BRep-selection stage from menu or CMD; preselected objects remain in that stage. At least two objects and Enter are required. `DeleteInput=No` retains the inputs; `Yes` deletes them, with `No` reset on each run. Undo removes the most recent pending pick, Cancel leaves the document unchanged, and successful fusion publishes one transaction. The shared command-option interface supplies keyboard, pointer and typed activation. Viewport picks use the same owner as CMD, including overlap chooser and command-run validation. Boolean Two Objects keeps its own two-object protocol. The historical OM9 host record supplies the No default; it is not evidence of native Matrix's default.
+Union now starts one BRep-selection stage from menu or CMD; preselected objects remain in that stage. At least two objects and Enter are required. `DeleteInput=No` retains the inputs; `Yes` deletes them, with `No` reset on each run. Undo removes the most recent pending pick, Cancel leaves the document unchanged, and successful fusion publishes one transaction. The shared command-option interface supplies keyboard, pointer and typed activation. Viewport picks use the same owner as CMD, including overlap chooser and command-run validation. Boolean Two Objects keeps its own two-object protocol. The historical LAMYNUS host record supplies the No default; it is not evidence of native Matrix's default.
 
-Windows, `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`: `cargo test -p om9-app --lib solid_input_regressions` passed 22 tests, including five Union tests for menu/CMD, preselection, input retention/deletion, Undo/Cancel, invalid input, late failure/Redo, and a three-BRep compound with archive roundtrip. The integration batch `cargo test -p om9-app --test solid --test solid_workflows --test solid_difference_ui --test command_options_interface` passed 92 tests and ignored 2 native-UI fixtures. The Union option was exercised via keyboard, pointer and typed routes; viewport selection used egui events and controller Enter, not physical keyboard or real desktop acceptance. Public-source audit passed and pruning removed no runs while retaining 116 cited older runs. Git blob IDs: `solid.rs` e42dd1578064e21cda613a5e3fde563c15c5b700, `command_options.rs` db1e14c7f1980d43892c2232bc3863ce3390b30d, `ui.rs` aef003697f78d9f11b8fac572d076bf2abf6e125, `solid_input_regressions.rs` 4c6ff1d58dc5f938c6c837a2ae742834601b905e, `solid_difference_ui.rs` ff1016cc760624f57de70c1c7fe127aa0c3d9c6e, `solid.rs` integration test df5dd736397247fd0b493e7e70ad285daec6e40f, `solid_workflows.rs` f06a441f2a24b0c2a245f74c672baf0b240e24c7, and `command_options_interface.rs` 291284db4e89e83eee4bcd65afe599eb59098492.
+Windows, `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`: `cargo test -p lamynus-app --lib solid_input_regressions` passed 22 tests, including five Union tests for menu/CMD, preselection, input retention/deletion, Undo/Cancel, invalid input, late failure/Redo, and a three-BRep compound with archive roundtrip. The integration batch `cargo test -p lamynus-app --test solid --test solid_workflows --test solid_difference_ui --test command_options_interface` passed 92 tests and ignored 2 native-UI fixtures. The Union option was exercised via keyboard, pointer and typed routes; viewport selection used egui events and controller Enter, not physical keyboard or real desktop acceptance. Public-source audit passed and pruning removed no runs while retaining 116 cited older runs. Git blob IDs: `solid.rs` e42dd1578064e21cda613a5e3fde563c15c5b700, `command_options.rs` db1e14c7f1980d43892c2232bc3863ce3390b30d, `ui.rs` aef003697f78d9f11b8fac572d076bf2abf6e125, `solid_input_regressions.rs` 4c6ff1d58dc5f938c6c837a2ae742834601b905e, `solid_difference_ui.rs` ff1016cc760624f57de70c1c7fe127aa0c3d9c6e, `solid.rs` integration test df5dd736397247fd0b493e7e70ad285daec6e40f, `solid_workflows.rs` f06a441f2a24b0c2a245f74c672baf0b240e24c7, and `command_options_interface.rs` 291284db4e89e83eee4bcd65afe599eb59098492.
 
 The user explicitly approved recording the Union rule on 2026-10-28. Repository and installed skill files matched byte-for-byte: `SKILL.md` SHA-256 `d88c8d75435e08f6d899f352ddb96d7fb067c7a6f383edd9b9413fe248c017c3` and `solid-prompt-contract.md` SHA-256 `612f889c33add5aace4e0e5771ae40432bd007586b6c0286cad6833b56b0be64`. Skill-index pytest passed 9 tests and 7 subtests. This approval and the automated checks do not close actual desktop/human UI, other input categories, History, external SDK, the no-OCCT build or the other Solid commands.
 
 ## Boolean Intersection staged sets and DeleteInput
 
-The standalone BRep slice now stages two ordered input sets via the shared menu, CMD and viewport selection owner. Each set is fused and the common volume is calculated before any transaction. `DeleteInput=No` retains both input sets; `Yes` deletes both. Empty common results and invalid input reject without document changes. Undo and Cancel during selection do not commit. The default comes from the historical OM9 host contract, not the recovered Matrix registration. The user approved recording this exact OM9 behavior in the feature-port skill on 2026-10-28. The bounded registration mapping is in `docs/validation/2026-10-28-solid-intersection-source-map.md`.
+The standalone BRep slice now stages two ordered input sets via the shared menu, CMD and viewport selection owner. Each set is fused and the common volume is calculated before any transaction. `DeleteInput=No` retains both input sets; `Yes` deletes both. Empty common results and invalid input reject without document changes. Undo and Cancel during selection do not commit. The default comes from the historical LAMYNUS host contract, not the recovered Matrix registration. The user approved recording this exact LAMYNUS behavior in the feature-port skill on 2026-10-28. The bounded registration mapping is in `docs/validation/2026-10-28-solid-intersection-source-map.md`.
 
-Windows with `CARGO_TARGET_DIR=L:/om9-target` and `-j 2`: the Solid input regression batch passed 26 tests, including a four-box 700 mm³ two-set intersection for both option values, transaction/Undo/Redo, empty result and late open-BRep failure preserving Redo. The integration batch passed 94 and ignored 2 native-UI fixtures. It covers menu/CMD, keyboard/pointer/typed option activation and egui-simulated viewport picks (Enter supplied through the controller), not real desktop or human acceptance. Public-source audit passed; artifact pruning removed none and retained 116 cited runs. Skill-index pytest passed 9 tests and 7 subtests; skill quick validation passed. Both repository and installed `SKILL.md` files match SHA-256 `0c1e246a19c55edb8dd4733dd9a0695e772b70eaecf6820068f001d4e6d2886a`; both `solid-prompt-contract.md` files match `331422c75a576f8baeaa3c6c20956cbdfbc803f092c284993f3fa3496c9e1192`.
+Windows with `CARGO_TARGET_DIR=L:/lamynus-target` and `-j 2`: the Solid input regression batch passed 26 tests, including a four-box 700 mm³ two-set intersection for both option values, transaction/Undo/Redo, empty result and late open-BRep failure preserving Redo. The integration batch passed 94 and ignored 2 native-UI fixtures. It covers menu/CMD, keyboard/pointer/typed option activation and egui-simulated viewport picks (Enter supplied through the controller), not real desktop or human acceptance. Public-source audit passed; artifact pruning removed none and retained 116 cited runs. Skill-index pytest passed 9 tests and 7 subtests; skill quick validation passed. Both repository and installed `SKILL.md` files match SHA-256 `0c1e246a19c55edb8dd4733dd9a0695e772b70eaecf6820068f001d4e6d2886a`; both `solid-prompt-contract.md` files match `331422c75a576f8baeaa3c6c20956cbdfbc803f092c284993f3fa3496c9e1192`.
 
 Tested source Git blob IDs: `solid.rs` 51c27ce31474fc51bb358caed4eb1bc79aa863bb, `command_options.rs` 94b486e203922cb5cddad64da585950732ba785c, `solid_input_regressions.rs` ce1b99c0d49edb244430c3d2a7570e5b8a1f0640, `solid_difference_ui.rs` 34c14bcfc3dc71574ad69833da4b8ada6125eb9b, `solid_workflows.rs` eb22da59336e514328efaa9d83eaff949f1d7c4a and `command_options_interface.rs` 77eab5833c30d9c0adbd78088e9526d95ae937f7. Other input categories, History, external SDK, real desktop and human M03-UI acceptance remain open. The earlier no-OCCT build failure and the broader reference-check failures remain unclosed; this checkpoint does not complete the Solid menu audit.
 
@@ -506,13 +506,13 @@ the shared Boolean selection owner. It rejects a third newly picked object;
 typed `Undo` removes the last pending selection without a transaction. The
 existing U/D/I behavior remains immediate and deletes inputs. This is an
 intermediate implementation: the local edit contract describes five result
-states, preview cycling and `DeleteInput` with an OM9 No default; these are
+states, preview cycling and `DeleteInput` with an LAMYNUS No default; these are
 not yet implemented in this standalone command. Preselection of more than two
 is still rejected on execution and can be corrected with Undo. The bounded
 registration mapping in `docs/validation/2026-10-28-solid-boolean-two-objects-source-map.md`
 proves the native command association, not its solver or preview.
 
-Windows `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`: 27 Solid input regressions
+Windows `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`: 27 Solid input regressions
 passed; viewport and workflow integration passed 13, with one native-UI fixture
 ignored. The viewport test uses egui pointer simulation and controller-submitted
 operation, measuring a 500 mm³ difference and Undo, not a human desktop gate.
@@ -533,9 +533,9 @@ all five existing operation actions. If one difference is empty, XOR retains
 the other; if both are empty, it rejects without publishing. These results
 still use the preexisting immediate-commit behavior and delete both inputs;
 they are not the required five-state interactive preview or the historical
-OM9 `DeleteInput=No` behavior. Input geometry beyond solid BRep remains open.
+LAMYNUS `DeleteInput=No` behavior. Input geometry beyond solid BRep remains open.
 
-On Windows, `CARGO_TARGET_DIR=L:/om9-target` and `-j 2`: 28 Solid input
+On Windows, `CARGO_TARGET_DIR=L:/lamynus-target` and `-j 2`: 28 Solid input
 regressions passed, including asymmetric overlap, containment, disjoint solids,
 identical solids, and Undo/Redo. The dedicated option test passed for keyboard,
 pointer and typed routes for both new operations; all interaction tests are
@@ -554,7 +554,7 @@ This checkpoint supersedes the immediate-commit limitation in the two preceding
 Boolean Two Objects checkpoints. Two selected BReps produce a temporary
 world-space BRep preview. The five operations can be selected explicitly or
 cycled with Next or a viewport click; Enter confirms one transaction.
-`DeleteInput=No` is the historical OM9 host default and keeps both inputs;
+`DeleteInput=No` is the historical LAMYNUS host default and keeps both inputs;
 `Yes` deletes both. Undo exits preview to selection, Cancel discards it.
 An empty result remains a selectable preview state, can be cycled past, and
 cannot be committed. Captured source stamps prevent cycling or committing a
@@ -563,7 +563,7 @@ temporarily hidden as the historical Edit contract specifies. Non-BRep input,
 dialog parity, exhaustive topology, SDK/History and human desktop UI remain
 open. This is not evidence of the external Rhino solver or native default.
 
-Windows `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`: final-source Solid input
+Windows `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`: final-source Solid input
 regressions 32 passed. They measure all five results, both deletion choices,
 Undo/Redo, stale inputs, cancellation and cycling past an empty intersection.
 Four final-source focused integration tests passed: keyboard/pointer/typed
@@ -599,7 +599,7 @@ frame, gumball and hover overlays are suppressed while the mask is active.
 Undo, Cancel and commit clear the mask by leaving preview; persistent object
 and layer visibility are never changed by this presentation.
 
-Windows `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`: three real GPU viewport
+Windows `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`: three real GPU viewport
 publication tests passed, including a three-object scene with two masked and
 restored, and cancellation while a masked frame is in flight. The scene and
 document hidden attributes stayed unchanged. Solid input regressions: 32
@@ -635,7 +635,7 @@ in `docs/validation/2026-10-28-solid-split-create-source-map.md`. The two
 operations, their options, exact input/output contracts and matching icons
 remain unimplemented; existing sewing APIs are not treated as proof.
 
-Windows `CARGO_TARGET_DIR=L:/om9-target` `-j 2`: one Solid registry test,
+Windows `CARGO_TARGET_DIR=L:/lamynus-target` `-j 2`: one Solid registry test,
 14 chrome integration tests and 9 workflow tests passed; one native-UI fixture
 was ignored. The chrome tests use egui pointer simulation, not a real desktop
 or human UI review. Public-source audit and scoped diff check passed; pruning
@@ -653,11 +653,11 @@ into a validated compound, and extracts individual closed positive-volume
 solid pieces by compound-local index. Safe Rust checks input topology, returned
 piece counts and conservation of target volume; C++ only owns the synchronous
 OCCT API call and snapshot bridge. This capability is not a full Boolean Split
-command and is not exposed as an OM9 SDK operation. Multi-set and same-object
+command and is not exposed as an LAMYNUS SDK operation. Multi-set and same-object
 selection, separate document outputs, DeleteInput, undo, UI, open-surface
 inputs and Create Solid remain open.
 
-Windows `CARGO_TARGET_DIR=L:/om9-target` `-j 2`: 13 kernel editing tests
+Windows `CARGO_TARGET_DIR=L:/lamynus-target` `-j 2`: 13 kernel editing tests
 passed on the changed bridge, including overlap volumes 500/500 mm³, contained
 volumes 64/936 mm³, disjoint and identical cases 1000 mm³, invalid face input,
 and out-of-range piece index. Each extracted result was measured as one closed
@@ -686,7 +686,7 @@ document identity, DeleteInput or transaction. Surface-only and mixed input,
 general topology, large-input performance and complete peak-memory accounting
 of native intermediate shapes remain unverified.
 
-Windows `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`: the final-source kernel
+Windows `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`: the final-source kernel
 editing batch passed 15 tests. Overlapping target boxes also used as cutters
 produce three unique 500 mm³ solids in either selection order; repeated inputs
 do not duplicate a cell. Two independent cutters produce five 200 mm³ solids in
@@ -706,7 +706,7 @@ starts the same session from menu or `BooleanSplit` CMD, without inventing
 an L3 identifier. It collects targets then cutters, allows the same object in
 both sets, partitions and deduplicates pieces, and inserts each piece as a
 separate BRep in one transaction. `DeleteInput=No` retains both sets; Yes
-deletes each unique input once. No is the existing OM9 Boolean host choice,
+deletes each unique input once. No is the existing LAMYNUS Boolean host choice,
 not a recovered Matrix default. Pending Undo/Cancel do not publish; stale
 targets and invalid open cutters reject atomically. The user approved recording
 this BRep rule. F6 registration, surface-only BReps, compounds, mesh, general
@@ -720,7 +720,7 @@ symbol was inspected alongside the authored Boolean Two Objects and Intersection
 icons at 24px on dark gray; this is not an original-icon comparison or human
 recognition signoff.
 
-Windows `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`: Solid input regressions
+Windows `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`: Solid input regressions
 35 passed, including same-object sets, No/Yes, distinct 500 mm³ pieces at
 world x=0/5/10, one transaction, Undo/Redo, stale/open failure and pending
 Undo/Cancel. Integration: chrome 15, simulated viewport 6 and workflows 9
@@ -753,14 +753,14 @@ The earlier disabled-only checkpoint is superseded for BRep inputs. The
 original `SolidCreateSolid` key now starts one selection stage via menu or
 `CreateSolid` CMD; Enter constructs bounded regions and publishes separate
 solid BReps in one transaction. DeleteInput No retains inputs, Yes deletes
-them. No is an OM9 host choice, not a proved Matrix default. No bounded region
+them. No is an LAMYNUS host choice, not a proved Matrix default. No bounded region
 is a visible refusal with no mutation; pending Undo/Cancel do not publish.
 Safe Rust validates source faces, retained inputs, result count and closed
 positive-volume output. The selected C++ adapter only calls OCCT 8.0.1
 `BOPAlgo_MakerVolume` and returns snapshots; native exceptions are caught
 at the ABI and no document ownership crosses it.
 
-Windows `CARGO_TARGET_DIR=L:/om9-target` `-j 2`: kernel editing 16 passed,
+Windows `CARGO_TARGET_DIR=L:/lamynus-target` `-j 2`: kernel editing 16 passed,
 including three regions from 12 intersecting faces, empty open-face outcome and
 output-limit refusal. Solid input regressions 37 passed: both DeleteInput
 values, world-positioned 500 mm³ results, one transaction, Undo/Redo, open
@@ -802,7 +802,7 @@ and existing Redo intact, and the pending selection can be corrected. The
 bounded registration mapping is in `2026-10-28-solid-cap-source-map.md`;
 registration alone does not establish the external solver or defaults.
 
-Windows `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`: Solid input regressions 39,
+Windows `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`: Solid input regressions 39,
 chrome 15, simulated viewport 8, Solid 70 and workflows 9 passed; one Solid and
 one workflow native-UI fixture ignored. The two Cap regressions were rerun
 after adding a Cancel/Redo assertion and passed. The viewport test exercises
@@ -835,7 +835,7 @@ intersection work and intermediate peak memory are not bounded by the output
 snapshot budget.
 
 Red-before-fix: the two-loop box failed with “naked edges do not form one
-wire”. Windows `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`: kernel L2-01-10
+wire”. Windows `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`: kernel L2-01-10
 18 passed, including two open box ends (1000 mm³), a cylinder with a circular
 boundary (250π mm³), nested coplanar ring refusal and the earlier nonplanar
 negative. App Cap regressions 3 passed, including two loops through CMD and
@@ -860,7 +860,7 @@ tolerance and quadratic native intersection cost need further validation;
 native intermediate allocations are not bounded by the output budget.
 
 Red-before-fix: an open hollow cylinder was rejected as overlapping boundary
-regions. Windows `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`: kernel L2-01-10
+regions. Windows `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`: kernel L2-01-10
 18 passed, including an annular cap preserving volume 210π mm³ and no naked
 edges; app Cap 4 passed, including CMD, one transaction and Undo for the
 annular cap. Simulated viewport 8 and workflows 9 passed, one native UI
@@ -887,7 +887,7 @@ nor history; exception handling and bounded snapshot output remain unchanged.
 
 Red-before-fix: a stepped shell with a planar bottom opening and a nonplanar
 upper loop returned “naked loop is not planar”. Windows
-`CARGO_TARGET_DIR=L:/om9-target`, `-j 2`: kernel L2-01-10 20 passed,
+`CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`: kernel L2-01-10 20 passed,
 including the mixed shell, a planar face with two holes and 920 mm³ closed
 volume, and the all-nonplanar refusal. App Cap 5 passed, including mixed-shell
 CMD, one transaction and Undo. Simulated viewport 8 and workflows 9 passed;
@@ -911,7 +911,7 @@ remove-face use existing bounded OCCT APIs; Rust owns the document mutation.
 Source mapping and limits are in `2026-10-28-solid-extract-source-map.md`.
 
 Red-before-fix: the source stayed closed after extraction. Windows
-`CARGO_TARGET_DIR=L:/om9-target`, `-j 2`: Extract regressions 3 passed,
+`CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`: Extract regressions 3 passed,
 including default separation, Copy=Yes, placement, Undo/Redo and invalid
 index preserving Redo. Solid suite 70 passed and one ignored; workflows 9
 passed and one native UI fixture ignored. The workflow now measures the
@@ -930,12 +930,12 @@ Git blobs: `solid.rs` 76f1959d0aee9517bc3bcc67226d4d28d11e8582,
 The numeric session now exposes Copy and OutputLayer Current/Input through
 the shared command option handler; the result layer is tested against distinct
 current and source layers. The original icon's alternate starts Copy=Yes.
-Current is an OM9 initial choice and is not proved to be Matrix's default.
+Current is an LAMYNUS initial choice and is not proved to be Matrix's default.
 An egui right-click on an empty document starts the variant, but an expanded
 fixture with a preselected box did not start the command; this remains an
 explicit ignored regression, not a passed UI gate.
 
-Windows `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`: Solid input regressions
+Windows `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`: Solid input regressions
 46 passed; chrome 16 passed and one known preselection issue ignored; Copy and
 OutputLayer option activation passed via keyboard, pointer and typed routes;
 workflows 9 passed with one native UI fixture ignored. Viewport face picking,
@@ -965,7 +965,7 @@ verified. A second click currently replaces the one face; instances and
 ambiguous overlapping picks remain unhandled, as does multi-face extraction.
 The numeric-index and option paths remain available.
 
-Windows `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`: simulated viewport 10,
+Windows `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`: simulated viewport 10,
 chrome 17, Solid input regressions 46 and the three-route shared option test
 passed; workflows 9 passed with one native UI fixture ignored. Following the
 final source/selection guard, viewport 10 and workflows 9 were rerun. Actual
@@ -991,7 +991,7 @@ Rust validates and budgets source indices and owns document/transaction state;
 the limited OCCT adapter builds the remainder using indices in original
 topology and rejects invalid resulting shells. Native intermediate allocation
 peaks and general disconnected remainders are not proved. Windows
-`CARGO_TARGET_DIR=L:/om9-target`, `-j 2`: kernel L2-01-10 21 passed;
+`CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`: kernel L2-01-10 21 passed;
 app Extract 6, viewport 11, chrome 17 and workflows 9 passed, with one
 native UI fixture ignored. Three selected faces from two translated boxes,
 both Copy states, output positions, Undo/Redo, all-face replacement and
@@ -1005,7 +1005,7 @@ Git blobs: `editing.rs` 1d12f294da1b26c28acc4a561e830cf3b6cf1bd0,
 `solid_difference_ui.rs` 97517ea43e0dbe5a17ffe0b3af96d1b2f08bd765.
 
 The user approved recording the multi-face Extract Surface rule on 2026-10-28.
-Repository and installed `openmatrix9-feature-port` copies were synchronized:
+Repository and installed `lamynus-feature-port` copies were synchronized:
 `SKILL.md` SHA-256
 `c6811c9a95fe6f6514c69cd811da457b96444ed6a4e1411cf539adfbc21a8e6b`,
 `references/solid-prompt-contract.md` SHA-256
@@ -1025,7 +1025,7 @@ being added to the staged selection. An Extract command started from CMD now
 advances its run identity so a popup from a cancelled run is not reused.
 
 Red-before-fix: two overlapping boxes produced no choice. Windows
-`CARGO_TARGET_DIR=L:/om9-target`, `-j 2`: viewport 12, ordinary selection
+`CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`: viewport 12, ordinary selection
 sequence 2, disambiguation 5, chrome 17, Extract regressions 6 and a shared
 option route test passed. The two-box test exercises selecting one specific
 source, source preservation, Undo and rejection after command restart or
@@ -1045,7 +1045,7 @@ selected surface. The previous multi-face session ignored Ctrl on an already
 selected face. It now removes that face, without a document transaction,
 including when the source is chosen through the overlap popup. The pending
 selection order remains available for Undo; an unselected face is refused.
-Windows `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`: viewport 12, selection
+Windows `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`: viewport 12, selection
 sequence 2, general disambiguation 5 and Extract regressions 6 passed; three
 viewport Extract tests were rerun after adding the stale-selection guard. The
 overlap test uses the controller-facing chooser method; native popup clicks
@@ -1071,7 +1071,7 @@ stamps and selection are checked; overlapping root edge hits are refused.
 The old direct numeric two-argument path still commits immediately. The app
 does not assert a recovered default radius.
 
-Windows `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`: Solid input regressions
+Windows `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`: Solid input regressions
 49, viewport 13, workflow 9 and the NextRadius keyboard/pointer draft test
 passed; one native workflow fixture ignored. The tests measure a two-edge
 closed result, placement-aware preview, no transaction until commit,
@@ -1098,7 +1098,7 @@ inside one automatically propagated tangent contour; a dedicated tangent
 fixture is still needed to validate that branch. Native intermediate
 allocation peaks remain unmeasured.
 
-Windows `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`: kernel L2-01-10 22 and
+Windows `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`: kernel L2-01-10 22 and
 Solid input regressions 50 passed. The new invalid-preview test separately
 passed after the batch, confirming failure retains document and Redo. The
 simulated viewport picked two translated-box edges at radii 1 and 2 mm and
@@ -1126,7 +1126,7 @@ still rejects open shells; both app staged and numeric paths now call the
 per-edge adapter.
 
 Red-before-fix: an open box shell's shared vertical edge was rejected as
-requiring a solid. Windows `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`:
+requiring a solid. Windows `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`:
 kernel L2-01-10 23, simulated viewport 13 and workflows 9 passed, with one
 native UI fixture ignored; the dedicated app test passed both staged and
 numeric paths with Undo. The open result remains a shell, has an added face
@@ -1151,7 +1151,7 @@ recompute or resource check fails, the old radius and preview remain. Enter
 commits and Cancel drops the preview. The existing OCCT per-edge operation is
 unchanged; Rust owns handle state, checks and atomic publication.
 
-Windows `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`: viewport 13, Solid input
+Windows `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`: viewport 13, Solid input
 regressions 52, workflows 9 and NextRadius keyboard/pointer draft passed; one
 native workflow fixture ignored. The simulated viewport clicks a handle,
 changes 1 to 1.5 mm, measures preview and committed BRep volume, and verifies
@@ -1178,7 +1178,7 @@ limited OCCT bridge reads the oriented endpoints and constructs a linear
 fillet on one-edge contours; variable values on multi-edge tangent contours
 are refused. Native intermediate peak memory remains unmeasured.
 
-Windows `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`: kernel L2-01-10 24,
+Windows `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`: kernel L2-01-10 24,
 Solid input regressions 52, viewport 13, workflows 9 and the NextRadius option
 test passed; one native UI fixture ignored. A dedicated kernel test compares
 the two endpoint-radius orders with constant-radius results and cuts near both
@@ -1212,7 +1212,7 @@ that the original command's movable closed-edge handle has been reproduced.
 ### Fillet ShowRadius (2026-10-28)
 
 The documented ShowRadius option now controls radius text at preview handles;
-the handle itself remains drawn and selectable. OM9 starts at Yes to preserve
+the handle itself remains drawn and selectable. LAMYNUS starts at Yes to preserve
 its previous display, not as a claim about the original default. Selection and
 preview stages use the shared option interface. Keyboard, pointer and typed
 option activation passed simulated UI checks; a cylinder preview test checked
@@ -1239,7 +1239,7 @@ multi-edge variable tangent contours remain unsupported. Skill update requested.
 
 In preview, `LinkHandles=Yes` makes a selected handle's CurrentRadius update
 all existing handles through the same atomic rebuild as SetAll; `No` edits
-only the selected endpoint. OM9 starts at No to preserve its prior behavior;
+only the selected endpoint. LAMYNUS starts at No to preserve its prior behavior;
 the original default is unknown. A two-edge box fixture checked linked volume,
 independent editing after unlink, failed rebuild rollback, commit and Undo.
 Simulated keyboard, pointer and typed routes were checked for LinkHandles and

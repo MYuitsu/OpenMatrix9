@@ -43,7 +43,7 @@ impl Controller {
         if self.ring_rail_history_pending() { return "Ring Rail: updating dependent features (Esc to cancel)".into(); }
         if self.ring_rail_confirmation_pending() { return "You already have a Ring Rail. Replace it? Yes / No / Cancel".into(); }
         // A session whose context is gone asks for nothing: the prompt and the
-        // phase machine must never disagree (OM9-L3-01-02-004 N5).
+        // phase machine must never disagree (LAMYNUS-L3-01-02-004 N5).
         if self.ring_rail_is_open() { return "Ring Rail: ".into(); }
         if !self.is_running() {
             return "Command: ".to_owned();
@@ -92,31 +92,31 @@ impl Controller {
         }
         if self.solid_pipe_needs_curve() {
             match self.solid_pending.as_ref().map(|p| p.feature) {
-                Some("OM9-SOLID-009") => return "Select closed planar curve".into(),
-                Some("OM9-SOLID-010") if self.selected().is_empty() => return "Select closed planar curves".into(),
-                Some("OM9-SOLID-010") => return "Select more curves or enter height".into(),
+                Some("LAMYNUS-SOLID-009") => return "Select closed planar curve".into(),
+                Some("LAMYNUS-SOLID-010") if self.selected().is_empty() => return "Select closed planar curves".into(),
+                Some("LAMYNUS-SOLID-010") => return "Select more curves or enter height".into(),
                 _ => {}
             }
             if let Some(pending) = self.solid_pending.as_ref()
-                && matches!(pending.feature, "OM9-SOLID-021" | "SolidRibDevelopment")
+                && matches!(pending.feature, "LAMYNUS-SOLID-021" | "SolidRibDevelopment")
             {
                 return pending.prompt().to_owned();
             }
             if self.solid_pending.as_ref().is_some_and(|p| {
                 matches!(
                     p.feature,
-                    "OM9-SOLID-020"
-                        | "OM9-SOLID-016"
-                        | "OM9-SOLID-019"
-                        | "OM9-SOLID-017"
-                        | "OM9-SOLID-018"
-                ) || (p.feature == "OM9-SOLID-013" && p.ellipsoid_around)
-                    || (p.feature == "OM9-SOLID-015" && p.torus_around)
+                    "LAMYNUS-SOLID-020"
+                        | "LAMYNUS-SOLID-016"
+                        | "LAMYNUS-SOLID-019"
+                        | "LAMYNUS-SOLID-017"
+                        | "LAMYNUS-SOLID-018"
+                ) || (p.feature == "LAMYNUS-SOLID-013" && p.ellipsoid_around)
+                    || (p.feature == "LAMYNUS-SOLID-015" && p.torus_around)
             }) {
                 return if self.solid_pending.as_ref().is_some_and(|p| {
                     matches!(
                         p.feature,
-                        "OM9-SOLID-020" | "OM9-SOLID-016" | "OM9-SOLID-019" | "OM9-SOLID-017"
+                        "LAMYNUS-SOLID-020" | "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-019" | "LAMYNUS-SOLID-017"
                     ) && p.cone_base_points == 6
                 }) {
                     "Select tangent curve"

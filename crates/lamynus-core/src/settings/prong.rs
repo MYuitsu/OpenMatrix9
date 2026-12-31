@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Prongs (`OM9-L3-04-15-001/002/003/009`): Prong Builder on a gem line, the single-prong
+//! Prongs (`LAMYNUS-L3-04-15-001/002/003/009`): Prong Builder on a gem line, the single-prong
 //! editor, Prong on Surface, and the row end/prong-spacing controls.
 //!
 //! The mode table is data, not code paths, so the documented Matrix styles stay auditable:
@@ -421,7 +421,7 @@ pub enum ProngPosition {
     Even,
 }
 
-/// End-prong layout of `OM9-L3-04-15-009`.
+/// End-prong layout of `LAMYNUS-L3-04-15-009`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum EndMode {
     /// Use the end count of the selected prong style.
@@ -1056,7 +1056,7 @@ pub fn build_prong_set_with_blend(row: &GemRow, params: &ProngParams, blend: boo
     })
 }
 
-/// A single-prong edit (`OM9-L3-04-15-002`). Every field is optional: an edit changes only the
+/// A single-prong edit (`LAMYNUS-L3-04-15-002`). Every field is optional: an edit changes only the
 /// values the operator touched.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct ProngEdit {
@@ -1330,7 +1330,7 @@ impl SurfaceProngParams {
     }
 }
 
-/// Place and build one prong on a surface at a picked UV (`OM9-L3-04-15-003`).
+/// Place and build one prong on a surface at a picked UV (`LAMYNUS-L3-04-15-003`).
 ///
 /// The frame follows the surface normal, so a prong on a curved face points along the local
 /// normal instead of world Z. An out-of-domain UV, a singular normal or a bad height is a typed

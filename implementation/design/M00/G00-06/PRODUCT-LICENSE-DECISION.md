@@ -1,6 +1,6 @@
 # Quyết định license sản phẩm Lamynus
 
-Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `OM9-M00-L4-06-01-04`
+Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `LAMYNUS-M00-L4-06-01-04`
 
 ## Quyết định
 

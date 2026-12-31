@@ -38,7 +38,7 @@
     }
   ],
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-perf-sdk\\bin\\OpenMatrix9Gui.pyd",
+  "module": "H:\\FreeCAD-src\\build\\lamynus-perf-sdk\\bin\\LamynusGui.pyd",
   "cases": [
     [
       {
@@ -640,4 +640,4 @@
     ]
   ]
 }
-Artifacts: H:\FreeCAD-src\build\om9-perf-dev\build\modeling_workers_smoke-1\3deb94fae0f5467588682963ef7e11c1
+Artifacts: H:\FreeCAD-src\build\lamynus-perf-dev\build\modeling_workers_smoke-1\3deb94fae0f5467588682963ef7e11c1

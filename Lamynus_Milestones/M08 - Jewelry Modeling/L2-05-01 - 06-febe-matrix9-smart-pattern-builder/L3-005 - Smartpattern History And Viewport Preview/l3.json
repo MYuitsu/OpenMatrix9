@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-05-01-005",
+  "id": "LAMYNUS-L3-05-01-005",
   "milestone": "M08",
-  "parent_l2_id": "OM9-L2-05-01",
+  "parent_l2_id": "LAMYNUS-L2-05-01",
   "title": "Smartpattern History And Viewport Preview",
   "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
   "target_implementation_milestone": "M08",
@@ -10,12 +10,12 @@
   "source_original_path": "specs/08-ms08-advanced-jewelry-modeling/06-febe-matrix9-smart-pattern-builder/005-febe-smartpattern-history-and-viewport-preview/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-05-01-005",
+    "l3_id": "LAMYNUS-L3-05-01-005",
     "capability_id": "cap.05-01.smartpattern-history-and-viewport-preview",
-    "stable_owner_key": "OM9-L2-05-01/smartpattern-history-and-viewport-preview",
+    "stable_owner_key": "LAMYNUS-L2-05-01/smartpattern-history-and-viewport-preview",
     "title": "Smartpattern History And Viewport Preview",
     "slug": "smartpattern-history-and-viewport-preview",
-    "module_id": "OM9-L2-05-01",
+    "module_id": "LAMYNUS-L2-05-01",
     "module_path": "specs/08-ms08-advanced-jewelry-modeling/06-febe-matrix9-smart-pattern-builder/",
     "l3_path": "specs/08-ms08-advanced-jewelry-modeling/06-febe-matrix9-smart-pattern-builder/005-febe-smartpattern-history-and-viewport-preview/",
     "tag": "febe",
@@ -30,8 +30,8 @@
     "parent_scope": "Smart Pattern trên surface: phân phối chi tiết trang sức, group/mesh, attraction và preview.",
     "parent_exclusions": "Không xây lại Array/Orient geometry core.",
     "depends_on_module_ids": [
-      "OM9-L2-02-05",
-      "OM9-L2-03-11"
+      "LAMYNUS-L2-02-05",
+      "LAMYNUS-L2-03-11"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -86,40 +86,40 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-05-01-005-01",
+      "id": "LAMYNUS-L4-05-01-005-01",
       "file": "M08 - Jewelry Modeling/L2-05-01 - 06-febe-matrix9-smart-pattern-builder/L3-005 - Smartpattern History And Viewport Preview/L4-01 - Source And Interface Contract/l4.json",
       "title": "Source And Interface Contract — Smartpattern History And Viewport Preview",
       "role": "CONTRACT_FIXTURE",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-05-01-005-02",
+      "id": "LAMYNUS-L4-05-01-005-02",
       "file": "M08 - Jewelry Modeling/L2-05-01 - 06-febe-matrix9-smart-pattern-builder/L3-005 - Smartpattern History And Viewport Preview/L4-02 - Owner Operation Or Dispatch/l4.json",
       "title": "Owner Operation Or Dispatch — Smartpattern History And Viewport Preview",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-05-01-005-01",
-        "OM9-L4-05-01-002-02",
-        "OM9-L4-05-01-003-02",
-        "OM9-L4-05-01-004-02"
+        "LAMYNUS-L4-05-01-005-01",
+        "LAMYNUS-L4-05-01-002-02",
+        "LAMYNUS-L4-05-01-003-02",
+        "LAMYNUS-L4-05-01-004-02"
       ]
     },
     {
-      "id": "OM9-L4-05-01-005-03",
+      "id": "LAMYNUS-L4-05-01-005-03",
       "file": "M08 - Jewelry Modeling/L2-05-01 - 06-febe-matrix9-smart-pattern-builder/L3-005 - Smartpattern History And Viewport Preview/L4-03 - Transaction And UI Acceptance/l4.json",
       "title": "Transaction And UI Acceptance — Smartpattern History And Viewport Preview",
       "role": "ACCEPTANCE",
       "depends_on_l4_ids": [
-        "OM9-L4-05-01-005-02"
+        "LAMYNUS-L4-05-01-005-02"
       ]
     },
     {
-      "id": "OM9-L4-05-01-005-04",
+      "id": "LAMYNUS-L4-05-01-005-04",
       "file": "M08 - Jewelry Modeling/L2-05-01 - 06-febe-matrix9-smart-pattern-builder/L3-005 - Smartpattern History And Viewport Preview/L4-04 - Adversarial History Regression/l4.json",
       "title": "Adversarial History Regression — Smartpattern History And Viewport Preview",
       "role": "ADVERSARIAL",
       "depends_on_l4_ids": [
-        "OM9-L4-05-01-005-03"
+        "LAMYNUS-L4-05-01-005-03"
       ]
     }
   ],

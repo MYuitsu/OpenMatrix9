@@ -1,13 +1,13 @@
 {
   "level": "L2",
-  "id": "OM9-L2-04-08",
+  "id": "LAMYNUS-L2-04-08",
   "milestone": "M08",
   "title": "05-febe-matrix-advanced-deformation-ux",
   "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
   "scope": "Bend/Twist/Taper/CageEdit/SoftMove dùng thiết kế đường nét trang sức",
   "source_original_path": "specs/08-ms08-advanced-jewelry-modeling/05-febe-matrix-advanced-deformation-ux/module.json",
   "definition": {
-    "module_id": "OM9-L2-04-08",
+    "module_id": "LAMYNUS-L2-04-08",
     "milestone_id": "M08",
     "module_path": "specs/08-ms08-advanced-jewelry-modeling/05-febe-matrix-advanced-deformation-ux/",
     "tag": "febe",
@@ -31,8 +31,8 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-02-05",
-      "OM9-L2-02-06"
+      "LAMYNUS-L2-02-05",
+      "LAMYNUS-L2-02-06"
     ],
     "downstream_contracts": [],
     "early_slices": [],
@@ -46,42 +46,42 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-04-08-001",
+      "id": "LAMYNUS-L3-04-08-001",
       "file": "M08 - Jewelry Modeling/L2-04-08 - 05-febe-matrix-advanced-deformation-ux/L3-001 - Bend Deformation Command/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-08-002",
+      "id": "LAMYNUS-L3-04-08-002",
       "file": "M08 - Jewelry Modeling/L2-04-08 - 05-febe-matrix-advanced-deformation-ux/L3-002 - Stretch And Taper Deformation/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-08-003",
+      "id": "LAMYNUS-L3-04-08-003",
       "file": "M08 - Jewelry Modeling/L2-04-08 - 05-febe-matrix-advanced-deformation-ux/L3-003 - Twist And Maelstrom Deformation/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-08-004",
+      "id": "LAMYNUS-L3-04-08-004",
       "file": "M08 - Jewelry Modeling/L2-04-08 - 05-febe-matrix-advanced-deformation-ux/L3-004 - Shear And Softmove Deformation/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-08-005",
+      "id": "LAMYNUS-L3-04-08-005",
       "file": "M08 - Jewelry Modeling/L2-04-08 - 05-febe-matrix-advanced-deformation-ux/L3-005 - Cage Edit And Release Command/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-08-006",
+      "id": "LAMYNUS-L3-04-08-006",
       "file": "M08 - Jewelry Modeling/L2-04-08 - 05-febe-matrix-advanced-deformation-ux/L3-006 - Move Uvn And Setpoints/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-08-007",
+      "id": "LAMYNUS-L3-04-08-007",
       "file": "M08 - Jewelry Modeling/L2-04-08 - 05-febe-matrix-advanced-deformation-ux/L3-007 - Symmetry And Live Mirror/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-08-008",
+      "id": "LAMYNUS-L3-04-08-008",
       "file": "M08 - Jewelry Modeling/L2-04-08 - 05-febe-matrix-advanced-deformation-ux/L3-008 - Deformation Preview And Undo/l3.json",
       "target_implementation_milestone": "M08"
     }
@@ -92,7 +92,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-04-08",
+    "delivery_owner": "LAMYNUS-L2-04-08",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M08",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -113,14 +113,14 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-04-08-001",
-      "OM9-L3-04-08-002",
-      "OM9-L3-04-08-003",
-      "OM9-L3-04-08-004",
-      "OM9-L3-04-08-005",
-      "OM9-L3-04-08-006",
-      "OM9-L3-04-08-007",
-      "OM9-L3-04-08-008"
+      "LAMYNUS-L3-04-08-001",
+      "LAMYNUS-L3-04-08-002",
+      "LAMYNUS-L3-04-08-003",
+      "LAMYNUS-L3-04-08-004",
+      "LAMYNUS-L3-04-08-005",
+      "LAMYNUS-L3-04-08-006",
+      "LAMYNUS-L3-04-08-007",
+      "LAMYNUS-L3-04-08-008"
     ]
   }
 }

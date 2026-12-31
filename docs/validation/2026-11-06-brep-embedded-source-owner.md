@@ -4,11 +4,11 @@ The existing `BrepSource` value groups the shared immutable source string, sourc
 
 The B-rep serializer explicitly writes the original four v4 fields in their original order; its regression compares the complete JSON bytes against a legacy-layout fixture. Deserialization keeps the v4 display/topology fallback. No new file version or native bridge was added.
 
-Windows worktree, `CARGO_TARGET_DIR=L:\om9-target`, `-j 2`:
+Windows worktree, `CARGO_TARGET_DIR=L:\lamynus-target`, `-j 2`:
 
-- `cargo test -p om9-core --lib brep -j 2`: 23 passed, including shared source and display accounting across document, capture and Undo, independent allocations, bounded refusal and v4 bytes.
+- `cargo test -p lamynus-core --lib brep -j 2`: 23 passed, including shared source and display accounting across document, capture and Undo, independent allocations, bounded refusal and v4 bytes.
 - Archive tests `brep_source_admission`, `document_snapshot`, `project_codec_acceptance`: 1, 11 and 8 passed respectively, including v4 B-rep roundtrip and failure admission.
-- `cargo test -p om9-kernel --lib brep::topology_capture::tests -j 2`: 9 passed, 3 ignored; `cargo test -p om9-app --lib topology_owner_tests -j 2`: 32 passed, 2 ignored. These latter tests still exercise the experimental remesh path.
-- `cargo test -p om9-app --test solid solid_sphere -j 2`: 54 passed, covering controller, menu/CMD and geometry fixtures. Public-source audit and `git diff --check` passed; existing warnings remain.
+- `cargo test -p lamynus-kernel --lib brep::topology_capture::tests -j 2`: 9 passed, 3 ignored; `cargo test -p lamynus-app --lib topology_owner_tests -j 2`: 32 passed, 2 ignored. These latter tests still exercise the experimental remesh path.
+- `cargo test -p lamynus-app --test solid solid_sphere -j 2`: 54 passed, covering controller, menu/CMD and geometry fixtures. Public-source audit and `git diff --check` passed; existing warnings remain.
 
-This does not release display from document or history, prove source/topology native binding for v4, integrate the ShapeSet owner into production, measure native peak, or validate desktop interaction. The Sphere source/cache/Undo gates remain open; no open OM9 session was changed.
+This does not release display from document or history, prove source/topology native binding for v4, integrate the ShapeSet owner into production, measure native peak, or validate desktop interaction. The Sphere source/cache/Undo gates remain open; no open LAMYNUS session was changed.

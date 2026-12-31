@@ -67,4 +67,4 @@ Different-source document metadata policy and shared standard/menu/CMD preservat
 - `tests/native/three_dm_merge.cpp` SHA256 `bca809a0e3fa9cd4ca57ef97ac9bf07ec8276f97c7c55f2d19963d2ae35b6e08`
 - `tests/three_dm_definition_copy_smoke.FCMacro` SHA256 `3ca7508b17e22822cd00741cb9a31cfc1273427822bb4a1125630f3100b18bd7`
 - `docs/development/3dm-structural-blocks.md` SHA256 `cbe97bac9634e5d787ef41cb4ac4ae83b456347686dd2f59f1d97531ea8d224f`
-- Isolated `bin/OpenMatrix9Gui.pyd` SHA256 `7092d9a45b29dc5cdc627ffa087023b1c77589c1acc935050e96d9afabd580bd`
+- Isolated `bin/LamynusGui.pyd` SHA256 `7092d9a45b29dc5cdc627ffa087023b1c77589c1acc935050e96d9afabd580bd`

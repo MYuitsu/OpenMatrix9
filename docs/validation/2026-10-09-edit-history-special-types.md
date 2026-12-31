@@ -19,7 +19,7 @@ establish full Matrix/Rhino compatibility or publication readiness.
 | Surface command routing regression | 97/97 | [Report](../../build/surface_commands_smoke-1/007a7bd4878d4d2982dcdd9e12be9a7b/results.json). |
 
 Native History/special/3DM reports identify the actual SDK
-H:/FreeCAD-src/build/relWithDebInfo/bin/OpenMatrix9Gui.pyd.
+H:/FreeCAD-src/build/relWithDebInfo/bin/LamynusGui.pyd.
 Cold restore starts with the namespace module absent and verifies its load,
 native links and subsequent descendant updates. Earlier isolated-module
 and partially failing reports are superseded by the final SDK reports above.
@@ -77,4 +77,4 @@ current geometry; ordinary Edit snapshots break affected recorded links.
 
 See [native Edit contract](../features/edit-native-contract.md),
 [native History contract](../features/history-native-contract.md) and
-[live ledger](../openmatrix9-progress.json) for ownership, lifecycle and limits.
+[live ledger](../lamynus-progress.json) for ownership, lifecycle and limits.

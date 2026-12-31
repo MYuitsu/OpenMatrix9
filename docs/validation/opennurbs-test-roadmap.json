@@ -787,7 +787,7 @@
     "scenario_count": 15,
     "successful_curve_scenarios": 14,
     "expected_refusals": 1,
-    "scope": "Active viewport outline of an authored tilted patch, including overlapping and disjoint translated copies. Native Rhino 5 and OM9 matched curve counts and geometric paths or the singular refusal.",
+    "scope": "Active viewport outline of an authored tilted patch, including overlapping and disjoint translated copies. Native Rhino 5 and LAMYNUS matched curve counts and geometric paths or the singular refusal.",
     "prepared_pending_batches": 1,
     "pending_batch_ids": [
       "modeling-public-rhino5-generated-exchange"
@@ -814,7 +814,7 @@
     "fixture_count": 1,
     "executions": 2,
     "passed_fixtures": 1,
-    "scope": "A generated openNURBS sphere payload restored from OM9 v7 supports two geometric Surface Snap trials, one in Wireframe and one in Shaded, at the same analytic point. Save As and reopen preserve the source and committed Line. The first run reached Save As and hit the 60-second test deadline. The final save took 82.0 seconds and passed with a longer test deadline.",
+    "scope": "A generated openNURBS sphere payload restored from LAMYNUS v7 supports two geometric Surface Snap trials, one in Wireframe and one in Shaded, at the same analytic point. Save As and reopen preserve the source and committed Line. The first run reached Save As and hit the 60-second test deadline. The final save took 82.0 seconds and passed with a longer test deadline.",
     "prepared_pending_batches": 1,
     "pending_batch_ids": ["modeling-public-rhino5-generated-exchange"],
     "pending_batch_fixture_count": 4,
@@ -849,7 +849,7 @@
     "fixture_count": 2,
     "passed": 2,
     "validation_retries": 2,
-    "scope": "One new version-50 export and inspection of both three-Line archives verify exact endpoints, units and opposite native iterator orders. OM9 import recovers all three Lines per fixture. Initial assertions were updated for standard exchange notices. Matrix9 runtime point acceptance remains unmeasured.",
+    "scope": "One new version-50 export and inspection of both three-Line archives verify exact endpoints, units and opposite native iterator orders. LAMYNUS import recovers all three Lines per fixture. Initial assertions were updated for standard exchange notices. Matrix9 runtime point acceptance remains unmeasured.",
     "prepared_pending_batches": 1,
     "pending_batch_ids": ["modeling-public-rhino5-generated-exchange"],
     "pending_batch_fixture_count": 4,
@@ -969,7 +969,7 @@
     "fixture_count": 2,
     "passed_roundtrip": 1,
     "expected_safe_refusals": 1,
-    "scope": "Actual om9.exe without exchange env override exported and imported an app-authored Box through its sibling adapter; reopened report preserved display bounds 2x3x4 and topology counts 8/12/6. Built-in four-object fixture was refused because its cloud contains unsupported hidden=true.",
+    "scope": "Actual lamynus.exe without exchange env override exported and imported an app-authored Box through its sibling adapter; reopened report preserved display bounds 2x3x4 and topology counts 8/12/6. Built-in four-object fixture was refused because its cloud contains unsupported hidden=true.",
     "remaining": "Independent exact geometry, Rhino interchange, visible desktop and native peak unverified.",
     "prepared_pending_batches": 1,
     "pending_batch_ids": [
@@ -1034,7 +1034,7 @@
     "unique_fixtures": 1,
     "final_fixtures_passed": 1,
     "final_import_modes_passed": 2,
-    "scope": "One project-authored quarter-cylinder imported, placed into a two-level block with two affine instances, exported to 3DM and imported as editable and opaque B-rep. Distinct sampled curves, arc/line endpoints, OM9 save/reopen and one Undo/Redo passed.",
+    "scope": "One project-authored quarter-cylinder imported, placed into a two-level block with two affine instances, exported to 3DM and imported as editable and opaque B-rep. Distinct sampled curves, arc/line endpoints, LAMYNUS save/reopen and one Undo/Redo passed.",
     "remaining": "General curved sources, third-party files, desktop, physical OOM and native peak remain unverified.",
     "prepared_pending_batches": 1,
     "pending_batch_ids": [
@@ -1068,7 +1068,7 @@
     "unique_fixtures": 1,
     "final_fixtures_passed": 1,
     "final_import_modes_passed": 2,
-    "scope": "Authored 3DM two-level block with two affine box instances imported as EditableStrict and RetainOpaque, source type confirmed, OM9 roundtrip, 24 analytic world-space edges and one Undo/Redo passed.",
+    "scope": "Authored 3DM two-level block with two affine box instances imported as EditableStrict and RetainOpaque, source type confirmed, LAMYNUS roundtrip, 24 analytic world-space edges and one Undo/Redo passed.",
     "remaining": "Third-party blocks, curved nested sources, desktop, physical OOM and native peak remain unverified.",
     "prepared_pending_batches": 1,
     "pending_batch_ids": [
@@ -1169,7 +1169,7 @@
     "unique_scenarios": 2,
     "final_scenarios_passed": 2,
     "initial_failure": "Imported root moved into definition without remapping retained binding; rejected by document validation. Corrected by copying geometry into a new document.",
-    "scope": "One authored quarter-cylinder 3DM imported as NativeBrep, copied into nested OM9 block; two instances, sampled arcs and lines, composed affine placements and Undo/Redo passed. A generated corrupt NativeBrep following mesh is refused with Redo intact.",
+    "scope": "One authored quarter-cylinder 3DM imported as NativeBrep, copied into nested LAMYNUS block; two instances, sampled arcs and lines, composed affine placements and Undo/Redo passed. A generated corrupt NativeBrep following mesh is refused with Redo intact.",
     "remaining": "Not a 3DM block import, third-party input, desktop, physical OOM or native peak.",
     "prepared_pending_batches": 1,
     "pending_batch_ids": [
@@ -1273,7 +1273,7 @@
     "unique_fixtures": 7,
     "passed": 7,
     "failed": 0,
-    "scope": "Two project-authored openNURBS 3DM cylinder files were imported as opaque NativeBrep, saved/reopened in OM9 and processed by ExtractWireframe. A quarter-cylinder yielded two arcs and two side edges; a capped cylinder yielded two circles and one seam. Sampled radius, height and quadrant plus Undo/Redo passed. Both individual runs and the combined run passed.",
+    "scope": "Two project-authored openNURBS 3DM cylinder files were imported as opaque NativeBrep, saved/reopened in LAMYNUS and processed by ExtractWireframe. A quarter-cylinder yielded two arcs and two side edges; a capped cylinder yielded two circles and one seam. Sampled radius, height and quadrant plus Undo/Redo passed. Both individual runs and the combined run passed.",
     "remaining": "These are generated fixtures, not third-party drawings or independent Rhino acceptance. General topology, native peak, physical OOM and desktop remain unverified. Plan A remains open; debug native adapter compatibility remains open.",
     "prepared_pending_batches": 1,
     "pending_batch_ids": [
@@ -1333,7 +1333,7 @@
     "safe_refusal_fixtures": 1,
     "earlier_failed_attempts": 3,
     "earlier_failure": "One debug adapter rejected the packet schema. Two later mixed-fixture attempts used inappropriate ray/placement test oracles; source volume and world bounds corrected the oracle.",
-    "scope": "A 28x28 planar trimmed surface with a hole and metadata over 16 KiB now fits the separate default 128 KiB trim limit. Tested insertion and Undo/Redo, OM9 save/open, scene picking and incremental update, ExtractWireframe and isocurve after reopen, STL and real 3DM export/reimport. Other names and extension limits remain separate; managed-pressure refusal preserves document/Redo in the wireframe fixture.",
+    "scope": "A 28x28 planar trimmed surface with a hole and metadata over 16 KiB now fits the separate default 128 KiB trim limit. Tested insertion and Undo/Redo, LAMYNUS save/open, scene picking and incremental update, ExtractWireframe and isocurve after reopen, STL and real 3DM export/reimport. Other names and extension limits remain separate; managed-pressure refusal preserves document/Redo in the wireframe fixture.",
     "remaining": "Older builds can reject files with trim metadata over 16 KiB. Arbitrary trim topology, physical OOM, native peak, independent Rhino and desktop remain open. The debug native adapter still rejects the packet schema; Plan A remains open.",
     "prepared_pending_batches": 1,
     "pending_batch_ids": [
@@ -1394,7 +1394,7 @@
   "updated_at": "2026-11-06T12:10:53+07:00",
   "standalone_measure_integrity_regression_20261106": {
     "status": "passed_existing_regression",
-    "batch": "om9-app measure source integrity regression",
+    "batch": "lamynus-app measure source integrity regression",
     "attempts": 1,
     "suite_tests_passed": 8,
     "generated_3dm_positive_fixtures": 1,
@@ -1992,14 +1992,14 @@
   "current_display_checkpoint": {
     "runtime_reports": 8,
     "runtime_checks": 105,
-    "binary": "H:/FreeCAD-src/build/om9-cad-wire-sdk/bin/OpenMatrix9Gui.pyd",
+    "binary": "H:/FreeCAD-src/build/lamynus-cad-wire-sdk/bin/LamynusGui.pyd",
     "evidence": "docs/validation/cad-wireframe-20261008/summary.json",
     "older_geometry_checkpoint_not_rerun": true
   },
   "current_performance_checkpoint": {
     "runtime_reports": 12,
     "runtime_checks": 151,
-    "binary": "H:/FreeCAD-src/build/om9-import-fast-sdk/bin/OpenMatrix9Gui.pyd",
+    "binary": "H:/FreeCAD-src/build/lamynus-import-fast-sdk/bin/LamynusGui.pyd",
     "evidence": "docs/validation/import-fast-20261008/summary.json",
     "whole_geometry_matrix_not_rerun": true,
     "native_targeted_suites": 7
@@ -2160,7 +2160,7 @@
     "status": "passed_scoped",
     "workspace_tests": 375,
     "focused_subset": 15,
-    "cold_om9_processes": 1,
+    "cold_lamynus_processes": 1,
     "evidence": "docs/validation/2026-10-14-owned-layer-primitives.json",
     "full_feature_acceptance": false
   },
@@ -2172,7 +2172,7 @@
     "workspace_tests": 394,
     "workspace_ignored_sdk": 24,
     "focused_subset": 34,
-    "cold_om9_processes": 4,
+    "cold_lamynus_processes": 4,
     "separate_native_tests": 8,
     "separate_native_jobs": 18,
     "full_feature_acceptance": false
@@ -2184,7 +2184,7 @@
     "workspace_tests": 414,
     "workspace_ignored_sdk": 24,
     "focused_subset": 37,
-    "cold_om9_processes": 4,
+    "cold_lamynus_processes": 4,
     "native_layers_checks": 13,
     "native_viewport_regression_checks": 6,
     "full_feature_acceptance": false,
@@ -2197,7 +2197,7 @@
     "workspace_tests": 439,
     "workspace_ignored_sdk": 24,
     "focused_subset": 61,
-    "cold_om9_processes": 5,
+    "cold_lamynus_processes": 5,
     "native_dialog_checks": 10,
     "native_layers_regression_checks": 13,
     "native_viewport_regression_checks": 6,
@@ -2211,7 +2211,7 @@
     "workspace_tests": 458,
     "workspace_ignored_sdk": 24,
     "focused_subset": 80,
-    "cold_om9_processes": 7,
+    "cold_lamynus_processes": 7,
     "new_file_cold_processes": 2,
     "file_controller_tests": 17,
     "file_ui_connected": false,
@@ -2224,7 +2224,7 @@
     "new_sdk_jobs": 0
   },
   "owned_file_ui_checkpoint": {
-    "scope": "native_om9_common_file_ui_and_real_windows_cancel",
+    "scope": "native_lamynus_common_file_ui_and_real_windows_cancel",
     "receipt": "../docs/validation/2026-10-14-owned-file-ui.json",
     "report": "../docs/validation/2026-10-14-owned-file-ui.md",
     "workspace_tests": 475,
@@ -2239,7 +2239,7 @@
       13,
       6
     ],
-    "cold_om9_processes": 7,
+    "cold_lamynus_processes": 7,
     "file_ui_connected": true,
     "real_os_path_selection_verified": false,
     "full_feature_acceptance": false,
@@ -2272,7 +2272,7 @@
       13,
       6
     ],
-    "cold_om9_processes": 7,
+    "cold_lamynus_processes": 7,
     "typed_native_hresult_errors": true,
     "save_options_unit_verified": true,
     "full_native_overwrite_interaction_verified": false,
@@ -2304,7 +2304,7 @@
       13,
       6
     ],
-    "cold_om9_processes": 7,
+    "cold_lamynus_processes": 7,
     "native_successful_save_shutdown_verified": false,
     "native_discard_widget_shutdown_verified": false,
     "full_feature_acceptance": false,
@@ -2333,7 +2333,7 @@
       13,
       6
     ],
-    "cold_job_owned_om9_processes": 7,
+    "cold_job_owned_lamynus_processes": 7,
     "additional_bounded_inspect_children": 2,
     "full_feature_acceptance": false,
     "new_sdk_geometry_jobs": 0

@@ -9,7 +9,7 @@ Repeated selection checks the cumulative point limit before modifying the
 pending input. The native adapter checks shape validity and vertex count;
 count equality does not prove persistent topology-ID provenance.
 
-With OCCT 8.0.1, target `L:\om9-target` and `-j 2`, the focused app test
+With OCCT 8.0.1, target `L:\lamynus-target` and `-j 2`, the focused app test
 `solid_fit_source` passed 3 tests: an independent 4×5×6 box at two display
 deflections, translated world-space fit and Undo, a placed authored point,
 and point-limit refusal without commit. The source vertex test also works
@@ -27,7 +27,7 @@ the fit; it does not assert original Matrix9 behavior.
 
 ## NativeBrep mixed selection gap (2026-11-13)
 
-The ignored regression sphere_fit_selection_includes_native_brep_vertices creates one box as a NativeBrep from an OM9-authored B-rep and four authored points, selects all five and requests FitPoints selection data. The box carries translation [10, -3, 7]. Expected are four points plus eight source vertices with that placement; the current function returns only the four points because its match ignores Geometry::NativeBrep. The focused ignored test failed as expected: 4 versus 12. This is a controller selection-data reproducer, not a saved/reopened document, a completed Sphere operation, independent third-party file or desktop test. If other supported selected objects provide enough points, the partial list can proceed into the existing fit flow; the resulting wrong sphere was not separately measured here. No product behavior changed. The proposed source-vertex support and refusal behavior await user decision.
+The ignored regression sphere_fit_selection_includes_native_brep_vertices creates one box as a NativeBrep from an LAMYNUS-authored B-rep and four authored points, selects all five and requests FitPoints selection data. The box carries translation [10, -3, 7]. Expected are four points plus eight source vertices with that placement; the current function returns only the four points because its match ignores Geometry::NativeBrep. The focused ignored test failed as expected: 4 versus 12. This is a controller selection-data reproducer, not a saved/reopened document, a completed Sphere operation, independent third-party file or desktop test. If other supported selected objects provide enough points, the partial list can proceed into the existing fit flow; the resulting wrong sphere was not separately measured here. No product behavior changed. The proposed source-vertex support and refusal behavior await user decision.
 
 A follow-up temporary controller diagnostic used four unit-sphere points and a NativeBrep box translated to start at x=10. Sphere, FitPoints, Selection and Enter committed a sphere whose maximum x bound was below 2, consistent with fitting only the four points; the selected box was omitted. This establishes that the incomplete list can reach a committed product result in this authored fixture. The diagnostic assertion was removed after execution because it described incorrect behavior; the ignored regression above remains. No saved/reopened, third-party file or desktop path was tested.
 
@@ -54,4 +54,4 @@ The same saved/reopened translated NativeBrep box and four points were then exer
 
 ### Actual executable with reopened NativeBrep
 
-A separate om9 executable process opened an authored saved document containing a translated NativeBrep box and four points, selected the inputs through its MCP command interface, ran Sphere FitPoints Selection, undid and redid the result, and saved it. The independently reopened output retained each source entity and had a sphere with the analytic center and radius; process state counts were 5, 6, 5 and 6 at the relevant stages. The focused test and the full MCP stdio group passed: 10 passed, one unrelated manual desktop inspection ignored. This exercises the actual debug executable and command interface, not a physical menu click, displayed viewport, real memory pressure or third-party 3DM.
+A separate lamynus executable process opened an authored saved document containing a translated NativeBrep box and four points, selected the inputs through its MCP command interface, ran Sphere FitPoints Selection, undid and redid the result, and saved it. The independently reopened output retained each source entity and had a sphere with the analytic center and radius; process state counts were 5, 6, 5 and 6 at the relevant stages. The focused test and the full MCP stdio group passed: 10 passed, one unrelated manual desktop inspection ignored. This exercises the actual debug executable and command interface, not a physical menu click, displayed viewport, real memory pressure or third-party 3DM.

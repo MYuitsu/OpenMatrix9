@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-01-04-006",
+  "id": "LAMYNUS-L3-01-04-006",
   "milestone": "M04",
-  "parent_l2_id": "OM9-L2-01-04",
+  "parent_l2_id": "LAMYNUS-L2-01-04",
   "title": "Builder Preview Vs Committed Features",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -46,12 +46,12 @@
   "source_original_path": "specs/04-ms04-builder-history-ring/01-be-associative-dependency-rebuild/006-be-builder-preview-vs-committed-features/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-01-04-006",
+    "l3_id": "LAMYNUS-L3-01-04-006",
     "capability_id": "cap.01-04.builder-preview-vs-committed-features",
-    "stable_owner_key": "OM9-L2-01-04/builder-preview-vs-committed-features",
+    "stable_owner_key": "LAMYNUS-L2-01-04/builder-preview-vs-committed-features",
     "title": "Builder Preview Vs Committed Features",
     "slug": "builder-preview-vs-committed-features",
-    "module_id": "OM9-L2-01-04",
+    "module_id": "LAMYNUS-L2-01-04",
     "module_path": "specs/04-ms04-builder-history-ring/01-be-associative-dependency-rebuild/",
     "l3_path": "specs/04-ms04-builder-history-ring/01-be-associative-dependency-rebuild/006-be-builder-preview-vs-committed-features/",
     "tag": "be",
@@ -66,9 +66,9 @@
     "parent_scope": "DAG/history tối thiểu cho rail/profile/gems/settings/cutters, dirty propagation, rollback, stable semantic references.",
     "parent_exclusions": "Không có mechanical feature timeline; chỉ history xây trang sức.",
     "depends_on_module_ids": [
-      "OM9-L2-01-02",
-      "OM9-L2-01-03",
-      "OM9-L2-01-05"
+      "LAMYNUS-L2-01-02",
+      "LAMYNUS-L2-01-03",
+      "LAMYNUS-L2-01-05"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [
@@ -135,70 +135,70 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-01-04-006-01",
+      "id": "LAMYNUS-L4-01-04-006-01",
       "file": "M04 - Builder and History/L2-01-04 - 01-be-associative-dependency-rebuild/L3-006 - Builder Preview Vs Committed Features/L4-01 - Source Map/l4.json",
       "title": "Source Map — Builder Preview Vs Committed Features",
       "role": "SOURCE_MAP",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-01-04-006-02",
+      "id": "LAMYNUS-L4-01-04-006-02",
       "file": "M04 - Builder and History/L2-01-04 - 01-be-associative-dependency-rebuild/L3-006 - Builder Preview Vs Committed Features/L4-02 - API Contract And Fixtures/l4.json",
       "title": "API Contract And Fixtures — Builder Preview Vs Committed Features",
       "role": "API_FIXTURE",
       "depends_on_l4_ids": [
-        "OM9-L4-01-04-006-01",
-        "OM9-L4-01-04-001-06"
+        "LAMYNUS-L4-01-04-006-01",
+        "LAMYNUS-L4-01-04-001-06"
       ]
     },
     {
-      "id": "OM9-L4-01-04-006-03",
+      "id": "LAMYNUS-L4-01-04-006-03",
       "file": "M04 - Builder and History/L2-01-04 - 01-be-associative-dependency-rebuild/L3-006 - Builder Preview Vs Committed Features/L4-03 - Implementation/l4.json",
       "title": "Implementation — Builder Preview Vs Committed Features",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-01-04-006-02",
-        "OM9-L4-01-04-001-06"
+        "LAMYNUS-L4-01-04-006-02",
+        "LAMYNUS-L4-01-04-001-06"
       ]
     },
     {
-      "id": "OM9-L4-01-04-006-04",
+      "id": "LAMYNUS-L4-01-04-006-04",
       "file": "M04 - Builder and History/L2-01-04 - 01-be-associative-dependency-rebuild/L3-006 - Builder Preview Vs Committed Features/L4-04 - Integration/l4.json",
       "title": "Integration — Builder Preview Vs Committed Features",
       "role": "INTEGRATE",
       "depends_on_l4_ids": [
-        "OM9-L4-01-04-006-03",
-        "OM9-L4-01-04-001-06"
+        "LAMYNUS-L4-01-04-006-03",
+        "LAMYNUS-L4-01-04-001-06"
       ]
     },
     {
-      "id": "OM9-L4-01-04-006-05",
+      "id": "LAMYNUS-L4-01-04-006-05",
       "file": "M04 - Builder and History/L2-01-04 - 01-be-associative-dependency-rebuild/L3-006 - Builder Preview Vs Committed Features/L4-05 - Regression Tests/l4.json",
       "title": "Regression Tests — Builder Preview Vs Committed Features",
       "role": "REGRESSION",
       "depends_on_l4_ids": [
-        "OM9-L4-01-04-006-04",
-        "OM9-L4-01-04-001-06"
+        "LAMYNUS-L4-01-04-006-04",
+        "LAMYNUS-L4-01-04-001-06"
       ]
     },
     {
-      "id": "OM9-L4-01-04-006-07",
+      "id": "LAMYNUS-L4-01-04-006-07",
       "file": "M04 - Builder and History/L2-01-04 - 01-be-associative-dependency-rebuild/L3-006 - Builder Preview Vs Committed Features/L4-07 - Adversarial And Recovery Tests/l4.json",
       "title": "Adversarial And Recovery Tests — Builder Preview Vs Committed Features",
       "role": "ADVERSARIAL",
       "depends_on_l4_ids": [
-        "OM9-L4-01-04-006-05",
-        "OM9-L4-01-04-001-06"
+        "LAMYNUS-L4-01-04-006-05",
+        "LAMYNUS-L4-01-04-001-06"
       ]
     },
     {
-      "id": "OM9-L4-01-04-006-06",
+      "id": "LAMYNUS-L4-01-04-006-06",
       "file": "M04 - Builder and History/L2-01-04 - 01-be-associative-dependency-rebuild/L3-006 - Builder Preview Vs Committed Features/L4-06 - Acceptance And Evidence/l4.json",
       "title": "Acceptance And Evidence — Builder Preview Vs Committed Features",
       "role": "ACCEPT",
       "depends_on_l4_ids": [
-        "OM9-L4-01-04-006-07",
-        "OM9-L4-01-04-001-06"
+        "LAMYNUS-L4-01-04-006-07",
+        "LAMYNUS-L4-01-04-001-06"
       ]
     }
   ],
@@ -211,7 +211,7 @@
     "l4_count": 7,
     "l4_verified_count": 0,
     "required_prior_l3_acceptance_ids": [
-      "OM9-L3-01-04-001"
+      "LAMYNUS-L3-01-04-001"
     ],
     "positive_fixture": {
       "input": "preview rail diameter 18->19->20 without Apply",
@@ -225,12 +225,12 @@
     "special_manual_flags": []
   },
   "task_ids": [
-    "OM9-L4-01-04-006-01",
-    "OM9-L4-01-04-006-02",
-    "OM9-L4-01-04-006-03",
-    "OM9-L4-01-04-006-04",
-    "OM9-L4-01-04-006-05",
-    "OM9-L4-01-04-006-07",
-    "OM9-L4-01-04-006-06"
+    "LAMYNUS-L4-01-04-006-01",
+    "LAMYNUS-L4-01-04-006-02",
+    "LAMYNUS-L4-01-04-006-03",
+    "LAMYNUS-L4-01-04-006-04",
+    "LAMYNUS-L4-01-04-006-05",
+    "LAMYNUS-L4-01-04-006-07",
+    "LAMYNUS-L4-01-04-006-06"
   ]
 }

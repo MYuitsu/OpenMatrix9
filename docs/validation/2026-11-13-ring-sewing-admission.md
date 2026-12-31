@@ -2,7 +2,7 @@
 
 2026-11-13. The selected sewing adapter has an admitted Rust entry point covering temporary index/coordinate tables and the copied B-Rep snapshot payload, with the caller's admission or cancellation error preserved. The caller accounts its input points/quads and inline receipt separately. Table sizes are overflow-checked, allocation is fallible, and actual capacities are checked; their live bytes are subtracted from the snapshot limit while they coexist. The existing `sewed_solid_with_volume` and ring-family producer use this path. The producer also checks its fixed section-table estimate and subtracts actual live section/quad capacities from the snapshot budget.
 
-With `CARGO_TARGET_DIR=L:\om9-target`, OCCT 8.0.1 runtime, `3dm-brep`, and `-j 2`:
+With `CARGO_TARGET_DIR=L:\lamynus-target`, OCCT 8.0.1 runtime, `3dm-brep`, and `-j 2`:
 
 - Kernel `--test ring_family_brep`: 6 passed. The admitted fixture checks staging and snapshot checkpoints, final retained bytes, cancellation before allocation and during snapshot admission, and a table-budget refusal before allocation. The remaining fixtures cover four ring families, open input, source-based volume and a snapshot-limit refusal.
 - App `--test ring_family_panel`: 5 passed on the producer path. Kernel lib: 33 passed, 3 ignored; it printed `File was not written with this version of the topology` after its success summary. Workspace check passed with two existing warnings.

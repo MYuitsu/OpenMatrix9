@@ -1,13 +1,13 @@
 {
   "level": "L2",
-  "id": "OM9-L2-09-03",
+  "id": "LAMYNUS-L2-09-03",
   "milestone": "AFTER",
   "title": "03-be-tsplines-legacy-topology-tjunction-parity",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "T-spline topological model including T-junctions.",
   "source_original_path": "specs/90-after/04-organic-clayoo-tsplines-after/03-be-tsplines-legacy-topology-tjunction-parity/module.json",
   "definition": {
-    "module_id": "OM9-L2-09-03",
+    "module_id": "LAMYNUS-L2-09-03",
     "milestone_id": "AFTER",
     "module_path": "specs/90-after/04-organic-clayoo-tsplines-after/03-be-tsplines-legacy-topology-tjunction-parity/",
     "tag": "be",
@@ -43,37 +43,37 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-09-03-001",
+      "id": "LAMYNUS-L3-09-03-001",
       "file": "AFTER - Post-Release Extensions/L2-09-03 - 03-be-tsplines-legacy-topology-tjunction-parity/L3-001 - T-Spline Control Mesh Topology/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-09-03-002",
+      "id": "LAMYNUS-L3-09-03-002",
       "file": "AFTER - Post-Release Extensions/L2-09-03 - 03-be-tsplines-legacy-topology-tjunction-parity/L3-002 - T-Spline Tjunction And Extraordinary Points/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-09-03-003",
+      "id": "LAMYNUS-L3-09-03-003",
       "file": "AFTER - Post-Release Extensions/L2-09-03 - 03-be-tsplines-legacy-topology-tjunction-parity/L3-003 - T-Spline Insert Edges And Points/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-09-03-004",
+      "id": "LAMYNUS-L3-09-03-004",
       "file": "AFTER - Post-Release Extensions/L2-09-03 - 03-be-tsplines-legacy-topology-tjunction-parity/L3-004 - T-Spline Subdivide And Unweld Weld/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-09-03-005",
+      "id": "LAMYNUS-L3-09-03-005",
       "file": "AFTER - Post-Release Extensions/L2-09-03 - 03-be-tsplines-legacy-topology-tjunction-parity/L3-005 - T-Spline Bridge Append Fill And Extrude/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-09-03-006",
+      "id": "LAMYNUS-L3-09-03-006",
       "file": "AFTER - Post-Release Extensions/L2-09-03 - 03-be-tsplines-legacy-topology-tjunction-parity/L3-006 - T-Spline Crease Weight And Smoothness/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-09-03-007",
+      "id": "LAMYNUS-L3-09-03-007",
       "file": "AFTER - Post-Release Extensions/L2-09-03 - 03-be-tsplines-legacy-topology-tjunction-parity/L3-007 - T-Spline Topology Geometry Regression/l3.json",
       "target_implementation_milestone": "AFTER"
     }
@@ -82,7 +82,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-09-03",
+    "delivery_owner": "LAMYNUS-L2-09-03",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "AFTER",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -103,47 +103,47 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-09-03-001",
-      "OM9-L3-09-03-002",
-      "OM9-L3-09-03-003",
-      "OM9-L3-09-03-004",
-      "OM9-L3-09-03-005",
-      "OM9-L3-09-03-006",
-      "OM9-L3-09-03-007"
+      "LAMYNUS-L3-09-03-001",
+      "LAMYNUS-L3-09-03-002",
+      "LAMYNUS-L3-09-03-003",
+      "LAMYNUS-L3-09-03-004",
+      "LAMYNUS-L3-09-03-005",
+      "LAMYNUS-L3-09-03-006",
+      "LAMYNUS-L3-09-03-007"
     ],
     "deferred_execution": [
       {
-        "l3_id": "OM9-L3-09-03-001",
+        "l3_id": "LAMYNUS-L3-09-03-001",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-09-03-002",
+        "l3_id": "LAMYNUS-L3-09-03-002",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-09-03-003",
+        "l3_id": "LAMYNUS-L3-09-03-003",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-09-03-004",
+        "l3_id": "LAMYNUS-L3-09-03-004",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-09-03-005",
+        "l3_id": "LAMYNUS-L3-09-03-005",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-09-03-006",
+        "l3_id": "LAMYNUS-L3-09-03-006",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-09-03-007",
+        "l3_id": "LAMYNUS-L3-09-03-007",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       }

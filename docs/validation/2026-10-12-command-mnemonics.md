@@ -69,12 +69,12 @@ native geometry/Undo/Redo, plus common CMD–Builder, clipboard/IME and regressi
 | `surface_history_smoke.FCMacro` | 65 |
 | `rhino_core_native_rebuild_binding_smoke.FCMacro` | 47 |
 
-Plugin `C:\Users\nguye\AppData\Local\Temp\om9-mnemonic-runtime-20261012\bin\OpenMatrix9Gui.pyd`, SHA-256 `b988fb1eef2bbd765cb27d99b9e441b340ee14c2fa49405cb132390d2382bec9`.
-Loaded App `C:\Users\nguye\.codex\om9-native-tests\atomic-host-app-python200-20261012\FreeCADApp.dll`, SHA-256 `ba0cc05965df7bd7b2d2e3d3d7f0833423d30d5fcdc62b41d57729a873752bc2`.
+Plugin `C:\Users\nguye\AppData\Local\Temp\lamynus-mnemonic-runtime-20261012\bin\LamynusGui.pyd`, SHA-256 `b988fb1eef2bbd765cb27d99b9e441b340ee14c2fa49405cb132390d2382bec9`.
+Loaded App `C:\Users\nguye\.codex\lamynus-native-tests\atomic-host-app-python200-20261012\FreeCADApp.dll`, SHA-256 `ba0cc05965df7bd7b2d2e3d3d7f0833423d30d5fcdc62b41d57729a873752bc2`.
 Loaded Gui `H:\FreeCAD-src\build\camera-close-host-green2-20261011\FreeCADGui.dll`, SHA-256 `8819fc482151dfef1964d7d3071ebd67ab3137a5a9d660b99a708ce13c395677`.
-Artifacts/runner/selection manifest under `C:\Users\nguye\AppData\Local\Temp\om9-box-usability-validation-20261012`; consolidated final proof
+Artifacts/runner/selection manifest under `C:\Users\nguye\AppData\Local\Temp\lamynus-box-usability-validation-20261012`; consolidated final proof
 `mnemonic-final-summary.json`. Runtime/profile on C preserves old user windows.
-Only standalone OpenMatrix9Gui/shared cache/SDK was built; no root FreeCAD
+Only standalone LamynusGui/shared cache/SDK was built; no root FreeCAD
 build, shared DLL replacement or complete runtime copy. Existing source-bound
 App200 DLL/import/build receipt was reused with its captured190 source rows,
 never refreshed to disguise stale code. Candidate hashes are not a full
@@ -86,6 +86,6 @@ staging/commit/push or skill business-rule write. Prior review fixes remain.
 Exact native source/module fingerprints, scoped formatting, source audit,
 local documentation links and owned manifest/feature records are verified.
 
-Native manual window reopened and confirmed ready/visible/focused: PID50076, document `OM9BoxUsabilityTest`, label `OM9 Box — Phím tắt đã sửa`, zero objects and exact first Box prompt, same tested plugin SHA `b988fb1eef2bbd765cb27d99b9e441b340ee14c2fa49405cb132390d2382bec9`. Start used an actual icon click without forcing CMD focus. Proof/screenshots: `manual03/manual-ready.json`, `manual-command.png`, `manual-window.png`. Old windows/models retained. Six owned manifest rows, Box JSON/YAML and 422 relative local links verified; scoped formatting/whitespace/source audit pass. The user explicitly confirmed closing the manual window after it opened; the launcher reported exit 0. This was a user closure, not an application failure. Task complete within the supported slice.
+Native manual window reopened and confirmed ready/visible/focused: PID50076, document `LamynusBoxUsabilityTest`, label `LAMYNUS Box — Phím tắt đã sửa`, zero objects and exact first Box prompt, same tested plugin SHA `b988fb1eef2bbd765cb27d99b9e441b340ee14c2fa49405cb132390d2382bec9`. Start used an actual icon click without forcing CMD focus. Proof/screenshots: `manual03/manual-ready.json`, `manual-command.png`, `manual-window.png`. Old windows/models retained. Six owned manifest rows, Box JSON/YAML and 422 relative local links verified; scoped formatting/whitespace/source audit pass. The user explicitly confirmed closing the manual window after it opened; the launcher reported exit 0. This was a user closure, not an application failure. Task complete within the supported slice.
 
 Later extension: [common root and suboption mnemonics across current commands](2026-10-12-common-command-mnemonics.md). Earlier counts/runtime remain historical evidence.

@@ -103,8 +103,8 @@ impl RingCutterTool {
             return Some(tool);
         }
         match feature {
-            "OM9-CUTTER-008" => Some(Self::CutToFingerRail),
-            "OM9-TOOLS-041" => Some(Self::BooleanBuilder),
+            "LAMYNUS-CUTTER-008" => Some(Self::CutToFingerRail),
+            "LAMYNUS-TOOLS-041" => Some(Self::BooleanBuilder),
             _ => None,
         }
     }

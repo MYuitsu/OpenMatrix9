@@ -1010,7 +1010,7 @@ fn sphere_variant_icons_start_the_recovered_modes() {
         click(&mut app, &context, solid);
         frame(&mut app, &context, vec![]);
         solid_icon(&mut app, &context, 0, name, false);
-        assert_eq!(app.controller.active_feature(), Some("OM9-SOLID-014"));
+        assert_eq!(app.controller.active_feature(), Some("LAMYNUS-SOLID-014"));
         assert!(
             app.controller.prompt().starts_with(prompt),
             "{}",
@@ -1033,7 +1033,7 @@ fn box_variant_icons_start_the_recovered_modes() {
         click(&mut app, &context, solid);
         frame(&mut app, &context, vec![]);
         solid_icon(&mut app, &context, 0, name, false);
-        assert_eq!(app.controller.active_feature(), Some("OM9-SOLID-012"));
+        assert_eq!(app.controller.active_feature(), Some("LAMYNUS-SOLID-012"));
         assert!(
             app.controller.prompt().starts_with(prompt),
             "{}",
@@ -1055,7 +1055,7 @@ fn multi_pipe_menu_icon_starts_multiple_selection() {
     click(&mut app, &context, solid);
     frame(&mut app, &context, vec![]);
     solid_icon(&mut app, &context, 0, "SolidGVDMultiPipe", false);
-    assert_eq!(app.controller.active_feature(), Some("OM9-SOLID-011"));
+    assert_eq!(app.controller.active_feature(), Some("LAMYNUS-SOLID-011"));
     assert_eq!(app.controller.prompt(), "Select curves for Pipe (Enter when done)");
     assert_eq!(app.controller.coordinator().undo_len(), 0);
 }
@@ -1091,7 +1091,7 @@ fn truncated_cone_right_click_starts_two_point_variant() {
     click(&mut app, &context, solid);
     frame(&mut app, &context, vec![]);
     solid_icon(&mut app, &context, 0, "SolidTruncatedCone", true);
-    assert_eq!(app.controller.active_feature(), Some("OM9-SOLID-020"));
+    assert_eq!(app.controller.active_feature(), Some("LAMYNUS-SOLID-020"));
     assert_eq!(app.controller.prompt(), "First diameter endpoint");
     assert_eq!(app.controller.coordinator().undo_len(), 0);
 }
@@ -1103,7 +1103,7 @@ fn ellipsoid_right_click_starts_diameter_variant() {
     click(&mut app, &context, solid);
     frame(&mut app, &context, vec![]);
     solid_icon(&mut app, &context, 0, "SolidEllipsoidFromCenter", true);
-    assert_eq!(app.controller.active_feature(), Some("OM9-SOLID-013"));
+    assert_eq!(app.controller.active_feature(), Some("LAMYNUS-SOLID-013"));
     assert_eq!(app.controller.prompt(), "First end of first axis");
     assert_eq!(app.controller.coordinator().undo_len(), 0);
 }
@@ -1115,7 +1115,7 @@ fn torus_right_click_starts_two_point_variant() {
     click(&mut app, &context, solid);
     frame(&mut app, &context, vec![]);
     solid_icon(&mut app, &context, 0, "SolidTorus", true);
-    assert_eq!(app.controller.active_feature(), Some("OM9-SOLID-015"));
+    assert_eq!(app.controller.active_feature(), Some("LAMYNUS-SOLID-015"));
     assert_eq!(app.controller.prompt(), "First diameter endpoint");
     assert_eq!(app.controller.coordinator().undo_len(), 0);
 }
@@ -1127,7 +1127,7 @@ fn cone_right_click_starts_two_point_variant() {
     click(&mut app, &context, solid);
     frame(&mut app, &context, vec![]);
     solid_icon(&mut app, &context, 0, "SolidCone", true);
-    assert_eq!(app.controller.active_feature(), Some("OM9-SOLID-019"));
+    assert_eq!(app.controller.active_feature(), Some("LAMYNUS-SOLID-019"));
     assert_eq!(app.controller.prompt(), "First diameter endpoint");
     assert_eq!(app.controller.coordinator().undo_len(), 0);
 }
@@ -1139,7 +1139,7 @@ fn pyramid_right_click_starts_five_point_star() {
     click(&mut app, &context, solid);
     frame(&mut app, &context, vec![]);
     solid_icon(&mut app, &context, 0, "SolidPyramid", true);
-    assert_eq!(app.controller.active_feature(), Some("OM9-SOLID-018"));
+    assert_eq!(app.controller.active_feature(), Some("LAMYNUS-SOLID-018"));
     app.controller.accept_world_point([0., 0., 0.]).unwrap();
     app.controller.submit("5").unwrap();
     assert_eq!(app.controller.prompt(), "Second star radius or point (Automatic)");
@@ -1162,7 +1162,7 @@ fn tube_right_click_starts_two_point_variant() {
     click(&mut app, &context, solid);
     frame(&mut app, &context, vec![]);
     solid_icon(&mut app, &context, 0, "SolidTube", true);
-    assert_eq!(app.controller.active_feature(), Some("OM9-SOLID-017"));
+    assert_eq!(app.controller.active_feature(), Some("LAMYNUS-SOLID-017"));
     assert_eq!(app.controller.prompt(), "First diameter endpoint");
     assert_eq!(app.controller.coordinator().undo_len(), 0);
 }
@@ -1174,7 +1174,7 @@ fn cylinder_right_click_starts_two_point_variant() {
     click(&mut app, &context, solid);
     frame(&mut app, &context, vec![]);
     solid_icon(&mut app, &context, 0, "SolidCylinder", true);
-    assert_eq!(app.controller.active_feature(), Some("OM9-SOLID-016"));
+    assert_eq!(app.controller.active_feature(), Some("LAMYNUS-SOLID-016"));
     assert_eq!(app.controller.prompt(), "First diameter endpoint");
 }
 
@@ -1185,7 +1185,7 @@ fn pipe_right_click_starts_chain_variant() {
     click(&mut app, &context, solid);
     frame(&mut app, &context, vec![]);
     solid_icon(&mut app, &context, 0, "SolidPipe", true);
-    assert_eq!(app.controller.active_feature(), Some("OM9-SOLID-011"));
+    assert_eq!(app.controller.active_feature(), Some("LAMYNUS-SOLID-011"));
     assert!(app.controller.prompt().contains("connected curve segments"));
     assert_eq!(app.controller.coordinator().undo_len(), 0);
 }
@@ -1200,7 +1200,7 @@ fn extract_surface_right_click_starts_copy_variant() {
     frame(&mut app, &context, vec![]);
     frame(&mut app, &context, vec![]);
     solid_icon(&mut app, &context, 0, "SolidExtractSurface", true);
-    assert_eq!(app.controller.active_feature(), Some("OM9-SOLID-006"));
+    assert_eq!(app.controller.active_feature(), Some("LAMYNUS-SOLID-006"));
     let copy = app
         .controller
         .command_options()
@@ -1225,7 +1225,7 @@ fn extract_surface_right_click_with_preselection() {
     let solid = app.main_category_rect(2).unwrap().center();
     click(&mut app, &context, solid);
     solid_icon(&mut app, &context, history_count, "SolidExtractSurface", true);
-    assert_eq!(app.controller.active_feature(), Some("OM9-SOLID-006"));
+    assert_eq!(app.controller.active_feature(), Some("LAMYNUS-SOLID-006"));
     let copy = app
         .controller
         .command_options()
@@ -1560,7 +1560,7 @@ fn box_typed_stages_match_the_matrix_command_log() {
     }
     let text = app.transcript.text();
     // Matrix logs the command and one prompt+value line per input; no feature-id line.
-    assert!(!text.contains("[OM9-"), "{text}");
+    assert!(!text.contains("[LAMYNUS-"), "{text}");
     assert!(text.contains("Command: box\n"), "{text}");
     assert!(
         text.contains("First corner of base ( Diagonal 3Point Vertical Center ): 0\n"),

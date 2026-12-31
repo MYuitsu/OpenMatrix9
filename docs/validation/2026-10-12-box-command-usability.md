@@ -119,7 +119,7 @@ controls, clipboard/IME/AltGr, Solid modes, Curve and Surface regressions pass.
 | `surface_history_smoke.FCMacro` | 65 |
 | `rhino_core_native_rebuild_binding_smoke.FCMacro` | 47 |
 
-Reports/profiles/screenshots are preserved under `C:/Users/nguye/AppData/Local/Temp/om9-box-usability-validation-20261012`.
+Reports/profiles/screenshots are preserved under `C:/Users/nguye/AppData/Local/Temp/lamynus-box-usability-validation-20261012`.
 `final01/native-summary.json` is consolidated as `final-native-summary.json`.
 Earlier green and RED runs are preserved separately. Fixture source fingerprints
 are checked against current owned source; actual loaded module hash/path and
@@ -127,9 +127,9 @@ process exits are checked independently. A native exit0 alone is not success.
 
 ## Build provenance and limits
 
-Only standalone OpenMatrix9Gui was built using the existing cache
-`H:/FreeCAD-src/build/openmatrix9-history-cage`, script
-`H:/FreeCAD-src/build/build-om9-plugin.ps1` and single shared SDK
+Only standalone LamynusGui was built using the existing cache
+`H:/FreeCAD-src/build/lamynus-history-cage`, script
+`H:/FreeCAD-src/build/build-lamynus-plugin.ps1` and single shared SDK
 `H:/FreeCAD-src/build/relWithDebInfo`. Runtime, Rust output and native profiles
 remain separate on C. No root FreeCAD build or complete runtime copy.
 
@@ -143,8 +143,8 @@ Repository validator confirmed them before build. No shared DLL was replaced.
 This is candidate source/output evidence, not an exhaustive compiler-dependency
 certificate. Standard unextended-host deployment is not claimed.
 
-- Plugin `C:/Users/nguye/AppData/Local/Temp/om9-box-usability-runtime-20261012/bin/OpenMatrix9Gui.pyd`, SHA-256 `fd35db61d111d07885beffecb657bbc7de34f529d9d1fcafe034508be640b9c9`.
-- Loaded App `C:/Users/nguye/.codex/om9-native-tests/atomic-host-app-refresh191-20261012/FreeCADApp.dll`, SHA-256 `59062ad677b3c64f90c90c71ea6e2ad89de583fcd2b932a9e93e5e956ff0d219`.
+- Plugin `C:/Users/nguye/AppData/Local/Temp/lamynus-box-usability-runtime-20261012/bin/LamynusGui.pyd`, SHA-256 `fd35db61d111d07885beffecb657bbc7de34f529d9d1fcafe034508be640b9c9`.
+- Loaded App `C:/Users/nguye/.codex/lamynus-native-tests/atomic-host-app-refresh191-20261012/FreeCADApp.dll`, SHA-256 `59062ad677b3c64f90c90c71ea6e2ad89de583fcd2b932a9e93e5e956ff0d219`.
 - Loaded Gui `H:/FreeCAD-src/build/camera-close-host-green2-20261011/FreeCADGui.dll`, SHA-256 `8819fc482151dfef1964d7d3071ebd67ab3137a5a9d660b99a708ce13c395677`.
 - Existing App selection/runner: `selected-app.json`, `run-compatible.ps1` and
   `atomic-host-app-refresh191-20261012.manifest.json` under the artifact directory.
@@ -155,6 +155,6 @@ with its own native profile. Scoped formatting/whitespace, source audit, local
 links, feature JSON/YAML and owned manifest checks are recorded at completion.
 This repairs approved behavior; no new skill business rule is being saved.
 
-Native manual window reopened and confirmed ready/visible/focused: PID70512, document `OM9BoxUsabilityTest`, label `OM9 Box — CMD đã sửa`, zero objects and exact first Box prompt, same tested plugin SHA `fd35db61d111d07885beffecb657bbc7de34f529d9d1fcafe034508be640b9c9`. Start used an actual icon click without forcing CMD focus. Proof/screenshots: `manual01/manual-ready.json`, `manual-command.png`, `manual-window.png`. Old windows/models retained. Six owned manifest rows, Box JSON/YAML and 407 relative local links verified; scoped formatting/whitespace/source audit pass. Task complete within supported slice; native manual window remains open.
+Native manual window reopened and confirmed ready/visible/focused: PID70512, document `LamynusBoxUsabilityTest`, label `LAMYNUS Box — CMD đã sửa`, zero objects and exact first Box prompt, same tested plugin SHA `fd35db61d111d07885beffecb657bbc7de34f529d9d1fcafe034508be640b9c9`. Start used an actual icon click without forcing CMD focus. Proof/screenshots: `manual01/manual-ready.json`, `manual-command.png`, `manual-window.png`. Old windows/models retained. Six owned manifest rows, Box JSON/YAML and 407 relative local links verified; scoped formatting/whitespace/source audit pass. Task complete within supported slice; native manual window remains open.
 
 Later user correction: only a single declared shortcut character is underlined; full-name click remains. See [current mnemonic evidence](2026-10-12-command-mnemonics.md). Earlier runtime hashes/results above are preserved as historical evidence.

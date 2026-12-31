@@ -13,7 +13,7 @@ def enter(console,text):
 def run():
  try:
   Gui.activateWorkbench('LamynusWorkbench');QtWidgets.QApplication.processEvents();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
-  cases=[('Line',['BothSides=Yes','0,0,0','10,0,0'],2,20.,'OM9-CURVE-002'),('Polyline',['0,0,0','3,0,0','3,4,0','Close'],3,12.,'OM9-CURVE-001'),('Rectangle',['0,0,0','4,3,0'],2,14.,'OM9-CURVE-004'),('Circle',['3Point','1,0,0','0,1,0','-1,0,0'],3,2*math.pi,'OM9-CURVE-005'),('Ellipse',['1,2,3','6,2,3','1,5,3'],3,None,'OM9-CURVE-006'),('InterpCrv',['Degree=1','0,0,0','3,0,0','3,4,0',''],3,7.,'OM9-CURVE-003')]
+  cases=[('Line',['BothSides=Yes','0,0,0','10,0,0'],2,20.,'LAMYNUS-CURVE-002'),('Polyline',['0,0,0','3,0,0','3,4,0','Close'],3,12.,'LAMYNUS-CURVE-001'),('Rectangle',['0,0,0','4,3,0'],2,14.,'LAMYNUS-CURVE-004'),('Circle',['3Point','1,0,0','0,1,0','-1,0,0'],3,2*math.pi,'LAMYNUS-CURVE-005'),('Ellipse',['1,2,3','6,2,3','1,5,3'],3,None,'LAMYNUS-CURVE-006'),('InterpCrv',['Degree=1','0,0,0','3,0,0','3,4,0',''],3,7.,'LAMYNUS-CURVE-003')]
   for command,texts,count,length,fid in cases:
    doc=App.newDocument('CurveConstruction'+command);doc.UndoMode=1;OM.setUnitContext(doc.Name,1.,1.,.01,.001,.01);before=doc.UndoCount
    enter(console,command)

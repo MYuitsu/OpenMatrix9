@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-10-02-005",
+  "id": "LAMYNUS-L3-10-02-005",
   "milestone": "AFTER",
-  "parent_l2_id": "OM9-L2-10-02",
+  "parent_l2_id": "LAMYNUS-L2-10-02",
   "title": "Mesh Repair Before After Report",
   "runtime_implementation": {
     "mesh_mouse_20261230": {
@@ -20,12 +20,12 @@
   "source_original_path": "specs/90-after/05-jewelry-finishing-after/02-febe-advanced-jewelry-mesh-repair/005-febe-mesh-repair-before-after-report/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-10-02-005",
+    "l3_id": "LAMYNUS-L3-10-02-005",
     "capability_id": "cap.10-02.mesh-repair-before-after-report",
-    "stable_owner_key": "OM9-L2-10-02/mesh-repair-before-after-report",
+    "stable_owner_key": "LAMYNUS-L2-10-02/mesh-repair-before-after-report",
     "title": "Mesh Repair Before After Report",
     "slug": "mesh-repair-before-after-report",
-    "module_id": "OM9-L2-10-02",
+    "module_id": "LAMYNUS-L2-10-02",
     "module_path": "specs/90-after/05-jewelry-finishing-after/02-febe-advanced-jewelry-mesh-repair/",
     "l3_path": "specs/90-after/05-jewelry-finishing-after/02-febe-advanced-jewelry-mesh-repair/005-febe-mesh-repair-before-after-report/",
     "tag": "febe",

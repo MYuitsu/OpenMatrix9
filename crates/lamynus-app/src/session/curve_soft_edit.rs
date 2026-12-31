@@ -1,10 +1,10 @@
-//! Curve Soft Edit (`CurveSoftEdit`, OM9-CURVE-055): move one edit point.
+//! Curve Soft Edit (`CurveSoftEdit`, LAMYNUS-CURVE-055): move one edit point.
 
 use lamynus_core::geometry::{Curve, Geometry, Point3};
 
 use super::{Controller, Error};
 
-pub const CURVE_SOFT_EDIT: &str = "OM9-CURVE-055";
+pub const CURVE_SOFT_EDIT: &str = "LAMYNUS-CURVE-055";
 
 #[derive(Debug, Clone)]
 pub struct CurveSoftEditPending {

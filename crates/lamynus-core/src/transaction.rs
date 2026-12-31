@@ -353,7 +353,7 @@ pub enum Mutation {
         source: SourceStamp,
         extensions: std::collections::BTreeMap<String, crate::model::Extension>,
     },
-    /// Rename one object (OM9-L3-03-14-007). The label is document state, so it
+    /// Rename one object (LAMYNUS-L3-03-14-007). The label is document state, so it
     /// goes through a transaction like every other attribute and Undo restores it.
     Label {
         source: SourceStamp,
@@ -370,7 +370,7 @@ pub enum Mutation {
         page_unit: Unit,
     },
     /// Sets the document tolerance policy without touching `context_revision`, so
-    /// existing stamps and Clean recipes stay valid (OM9-L3-01-08-003).
+    /// existing stamps and Clean recipes stay valid (LAMYNUS-L3-01-08-003).
     Tolerance {
         document: DocumentId,
         expected_revision: u64,

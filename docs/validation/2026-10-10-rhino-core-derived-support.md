@@ -24,7 +24,7 @@ finite vs unbounded domains, UV offsets, inner one/two-axis trims, topology
 reversal, exact source BRep/Undo/Redo and snapshots after replacement/close.
 Finite-difference normals and sampled checks do not certify global error bounds,
 offset regularity or conversion parameter maps. SDK headers establish native
-parameter convention; this is OM9 metadata evidence, not Rhino semantic parity.
+parameter convention; this is LAMYNUS metadata evidence, not Rhino semantic parity.
 
 Rust validates a bounded16-node root-to-leaf chain before owning the typed leaf.
 The native bridge uses fixed node storage and existing checked basis readers.

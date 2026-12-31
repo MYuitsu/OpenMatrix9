@@ -57,7 +57,7 @@ def main(exe):
             restored = tool("lamynus_redo")["state"]
             assert restored["objects_total"] == 1 and restored["objects"][0]["id"] == object_id
             tool("lamynus_undo")
-            tool("lamynus_dispatch", feature="OM9-SOLID-014", origin="menu")
+            tool("lamynus_dispatch", feature="LAMYNUS-SOLID-014", origin="menu")
             tool("lamynus_point", point=[3, 7, 0])
             point_created = tool("lamynus_point", point=[8, 7, 0])["state"]
             assert point_created["objects_total"] == 1

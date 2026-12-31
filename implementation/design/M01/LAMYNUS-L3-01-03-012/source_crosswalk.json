@@ -1,0 +1,51 @@
+{
+  "schema": "lamynus.m01.source_crosswalk.v1",
+  "task_id": "LAMYNUS-L4-01-03-012-01",
+  "l3_id": "LAMYNUS-L3-01-03-012",
+  "l3_title": "Document Snapshot And Restore",
+  "owner_module_id": "LAMYNUS-L2-01-03",
+  "milestone": "M01",
+  "stage": "E01",
+  "gate": "AUTO_ONLY",
+  "goal": "whole-scene vs selected-object snapshot boundaries",
+  "positive_oracle": "Restore tái tạo đúng ID và bit hình học; Undo reset về mốc snapshot; scene dựng lại.",
+  "negative_oracle": "Snapshot tài liệu khác/bị sửa/version lạ bị từ chối; restore khi đang chạy lệnh là Busy.",
+  "reuse_decision": "ADD",
+  "method": "No QymCAD or OCCT source is copied for this L3. The document model, its records, the transaction mutations and the tests are Lamynus-owned Rust; the audit below names the exact existing Lamynus symbols this L3 extends, so REUSE vs ADD is checkable against the checkout without an upstream fork. The planning record's QymCAD anchors belong to other modules (viewport/render); they are not used here.",
+  "verified_utc": "2026-10-17",
+  "existing_lamynus_symbols": [
+    {
+      "path": "crates/lamynus-archive/src/snapshot.rs",
+      "symbols": [
+        "DocumentSnapshot",
+        "capture",
+        "restore",
+        "to_json/from_json",
+        "unhex"
+      ],
+      "decision": "ADD"
+    },
+    {
+      "path": "crates/lamynus-app/src/session/contract.rs",
+      "symbols": [
+        "Controller::capture_snapshot",
+        "Controller::restore_snapshot",
+        "SnapshotOutcome"
+      ],
+      "decision": "ADD"
+    },
+    {
+      "path": "crates/lamynus-archive/src/lib.rs",
+      "symbols": [
+        "pub mod snapshot"
+      ],
+      "decision": "EXTEND"
+    }
+  ],
+  "lamynus_owner": "crates/lamynus-archive/src/snapshot.rs, crates/lamynus-app/src/session/contract.rs",
+  "runtime_tests": [
+    "cargo test -p lamynus-archive --test document_snapshot -> 4 passed",
+    "cargo test -p lamynus-app --test document_contract l3_012 -> 3 passed"
+  ],
+  "notes": "ADD a snapshot envelope over the existing container codec; no second codec"
+}

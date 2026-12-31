@@ -13,7 +13,7 @@ inventory = json.loads((ROOT / "docs/analysis/matrix-command-layers.json").read_
 solid = next(menu for menu in inventory["menus"] if menu["name"] == "Solid")
 bindings = (ROOT / "crates/lamynus-app/src/solid_menu.rs").read_text(encoding="utf-8")
 rows = re.findall(
-    r'row\(\s*"(OM9-L3-03-18-\d+)",\s*"[^"]*",\s*"[^"]*",\s*"([^"]+)"',
+    r'row\(\s*"(LAMYNUS-L3-03-18-\d+)",\s*"[^"]*",\s*"[^"]*",\s*"([^"]+)"',
     bindings,
 )
 owners = {icon: owner for owner, icon in rows}

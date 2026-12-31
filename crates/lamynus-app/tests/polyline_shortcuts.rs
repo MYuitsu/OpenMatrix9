@@ -34,7 +34,7 @@ fn underlined_polyline_shortcut_toggles_without_writing_to_draft() {
     let mut app = MatrixApp::new(Document::new("shortcuts")).unwrap();
     let ctx = egui::Context::default();
     app.controller
-        .dispatch("OM9-CURVE-001", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-CURVE-001", InvocationOrigin::Menu)
         .unwrap();
     frame(&mut app, &ctx, Vec::new());
     frame(&mut app, &ctx, vec![key(Key::P), Event::Text("P".into())]);

@@ -1,6 +1,6 @@
 {
   "level": "L1",
-  "id": "OM9-M07",
+  "id": "LAMYNUS-M07",
   "milestone": "M07",
   "title": "Cutters và kiểm tra chế tạo",
   "planning_state": "L1_L4_SPECIFIED_NOT_IMPLEMENTED",
@@ -10,15 +10,15 @@
   "l4_count": 65,
   "modules": [
     {
-      "id": "OM9-L2-04-16",
+      "id": "LAMYNUS-L2-04-16",
       "file": "M07 - Cutters/L2-04-16 - 01-febe-single-gem-seat-cutter-workflows/L2.json"
     },
     {
-      "id": "OM9-L2-04-17",
+      "id": "LAMYNUS-L2-04-17",
       "file": "M07 - Cutters/L2-04-17 - 02-febe-channel-microprong-brightcut-cutters/L2.json"
     },
     {
-      "id": "OM9-L2-04-18",
+      "id": "LAMYNUS-L2-04-18",
       "file": "M07 - Cutters/L2-04-18 - 03-febe-ring-finger-plane-quad-cutters/L2.json"
     }
   ],
@@ -40,9 +40,9 @@
     "qymcad_reviewed_revision": "746a17f127897e921a57118b6caad08968602bf5"
   },
   "placement_records": [
-    "placements/OM9-01-12-008"
+    "placements/LAMYNUS-01-12-008"
   ],
-  "cross_milestone_note": "M01 owns OM9-L2-01-12 and OM9-L3-01-12-008, including their ids; M07 executes the delegated STL export queue as four L4 placement records under placements/OM9-01-12-008. M07's own L4 count is 65; the tree holds 69 because those four are hosted here.",
+  "cross_milestone_note": "M01 owns LAMYNUS-L2-01-12 and LAMYNUS-L3-01-12-008, including their ids; M07 executes the delegated STL export queue as four L4 placement records under placements/LAMYNUS-01-12-008. M07's own L4 count is 65; the tree holds 69 because those four are hosted here.",
   "depends_on_milestones": [
     "M03"
   ],
@@ -51,7 +51,7 @@
     "M01": 4
   },
   "delegated_l3_from_milestone": {
-    "OM9-L3-01-12-008": "M01"
+    "LAMYNUS-L3-01-12-008": "M01"
   },
   "sdk_integration_plan": {
     "recorded_at": "2026-10-21",
@@ -59,11 +59,11 @@
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_MILESTONE_AND_OWNERS",
-    "responsibility": "Cutter generation/apply, manufacturing checks và STL có SDK service cùng implementation. L3 STL OM9-L3-01-12-008 giữ owner gốc M01 nhưng thực thi ở M07; không nhân bản owner.",
+    "responsibility": "Cutter generation/apply, manufacturing checks và STL có SDK service cùng implementation. L3 STL LAMYNUS-L3-01-12-008 giữ owner gốc M01 nhưng thực thi ở M07; không nhân bản owner.",
     "owner_ids": [
-      "OM9-L2-04-16",
-      "OM9-L2-04-17",
-      "OM9-L2-04-18"
+      "LAMYNUS-L2-04-16",
+      "LAMYNUS-L2-04-17",
+      "LAMYNUS-L2-04-18"
     ],
     "already_implemented_rule": "Add the missing public SDK contract/adapter/proof to the existing owner backlog; preserve validated core evidence and reuse its implementation.",
     "not_yet_implemented_rule": "Deliver shared Rust service and SDK adapter/proof together inside the same canonical L3/L2 milestone owner; do not defer SDK to a separate delivery track.",
@@ -71,8 +71,8 @@
     "completion_rule": "SDK-eligible feature delivery includes public DTO/wrapper, host dispatch/capability, shared service, atomicity/limits and external plugin evidence for each advertised target, alongside the existing owner acceptance contract.",
     "delegated_existing_owner": [
       {
-        "l3_id": "OM9-L3-01-12-008",
-        "owner_l2": "OM9-L2-01-12",
+        "l3_id": "LAMYNUS-L3-01-12-008",
+        "owner_l2": "LAMYNUS-L2-01-12",
         "execution_milestone": "M07",
         "owner_unchanged": true
       }

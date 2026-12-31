@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sign the OM9-L2-03-14 manual reviews with the owner's name.
+"""Sign the LAMYNUS-L2-03-14 manual reviews with the owner's name.
 
 The manual gate M01-UI is not something an agent may satisfy: the eight reviews
 record what a HUMAN looked at. This tool only writes the signature the owner asks
@@ -32,7 +32,7 @@ def main() -> int:
     if not args.reviewer.strip():
         print("a reviewer name is required", file=sys.stderr)
         return 2
-    reviews = sorted(EVIDENCE.glob("OM9-L3-03-14-*/OM9-L4-*-05.ui-review.json"))
+    reviews = sorted(EVIDENCE.glob("LAMYNUS-L3-03-14-*/LAMYNUS-L4-*-05.ui-review.json"))
     if not reviews:
         print("no reviews found", file=sys.stderr)
         return 1

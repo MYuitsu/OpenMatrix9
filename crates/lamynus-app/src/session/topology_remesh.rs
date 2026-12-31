@@ -887,7 +887,7 @@ impl Controller {
     pub(super) fn commit_dupedge_source_geometries(&mut self,
         items: Vec<(&'static str, lamynus_core::geometry::Geometry, lamynus_core::geometry::Transform)>) -> Result<()> {
         let Some(backup) = self.dupedge_scene_backup.take() else {
-            return self.commit_placed_geometries("OM9-CURVE-040", "DupEdge", items.into_iter());
+            return self.commit_placed_geometries("LAMYNUS-CURVE-040", "DupEdge", items.into_iter());
         };
         let current = self.scene.as_ref().ok_or(Error::Missing("DupEdge source-view scene"))?;
         if current.publication_id() != backup.preview_publication || current.epoch != self.coordinator.epoch()
@@ -898,7 +898,7 @@ impl Controller {
         let original_publication = backup.scene.publication_id();
         let preview = self.scene.replace(backup.scene).expect("validated source-view scene");
         let preview_owner = std::mem::replace(&mut *self.scene_buffer_owner.lock().unwrap_or_else(|e| e.into_inner()), backup.owner);
-        let result = self.commit_placed_geometries("OM9-CURVE-040", "DupEdge", items.into_iter());
+        let result = self.commit_placed_geometries("LAMYNUS-CURVE-040", "DupEdge", items.into_iter());
         let original_still_current = self.scene.as_ref().is_some_and(|scene|
             scene.publication_id() == original_publication && scene.epoch == self.coordinator.epoch()
                 && std::ptr::eq(scene.document.as_ref(), self.document()));

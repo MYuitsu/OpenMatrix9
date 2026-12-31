@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `OM9-L3-02-02-002/003`: CPlane presets are reachable through the viewport menu.
+//! `LAMYNUS-L3-02-02-002/003`: CPlane presets are reachable through the viewport menu.
 use lamynus_app::session::Controller;
 use lamynus_app::viewport_menu::MenuAction;
 use lamynus_core::{budget::Limits, model::Document};

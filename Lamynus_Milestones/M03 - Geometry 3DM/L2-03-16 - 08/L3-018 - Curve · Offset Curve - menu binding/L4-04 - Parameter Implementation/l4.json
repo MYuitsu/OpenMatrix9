@@ -1,9 +1,9 @@
 {
   "level": "L4",
-  "id": "OM9-L4-03-16-018-04",
+  "id": "LAMYNUS-L4-03-16-018-04",
   "milestone": "M03",
-  "parent_l3_id": "OM9-L3-03-16-018",
-  "owner_l2_id": "OM9-L2-03-16",
+  "parent_l3_id": "LAMYNUS-L3-03-16-018",
+  "owner_l2_id": "LAMYNUS-L2-03-16",
   "title": "Parameter Implementation — Curve · Offset Curve — menu binding",
   "task_role": "PARAMETER_IMPLEMENTATION",
   "planning_state": "NOT_STARTED",
@@ -15,13 +15,13 @@
   "preconditions": {
     "milestone": "M03 prior gates and existing menu-binding L4 verified",
     "required_l4_verified_ids": [
-      "OM9-L4-03-16-018-01",
-      "OM9-L4-03-16-018-02",
-      "OM9-L4-03-16-018-03"
+      "LAMYNUS-L4-03-16-018-01",
+      "LAMYNUS-L4-03-16-018-02",
+      "LAMYNUS-L4-03-16-018-03"
     ],
     "technical_environment": "Real Lamynus fork, pinned QymCAD audit checkout, Rust/OCCT toolchain, test fixtures",
     "owners": [
-      "OM9-L3-02-04-006"
+      "LAMYNUS-L3-02-04-006"
     ],
     "unresolved_owner_policy": "Verify owner function signatures and tests before integration"
   },
@@ -106,7 +106,7 @@
         "script": "! _Offset",
         "alt_script": "! _Offset _T",
         "alt_label": "Offset Through Point",
-        "covered_by_l3": "OM9-L3-03-16-018",
+        "covered_by_l3": "LAMYNUS-L3-03-16-018",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -136,7 +136,7 @@
         "script": "! _OffsetCrvOnSrf",
         "alt_script": "! _OffsetCrvOnSrf _Pause _Pause _T",
         "alt_label": "Offset Curve on Surface Through Point",
-        "covered_by_l3": "OM9-L3-03-16-019",
+        "covered_by_l3": "LAMYNUS-L3-03-16-019",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -166,7 +166,7 @@
         "script": "! _OffsetNormal",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-16-056",
+        "covered_by_l3": "LAMYNUS-L3-03-16-056",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -195,7 +195,7 @@
     "missing": [
       "input:selected curve/surface with fixed direction and offset 1mm: type/default/range"
     ],
-    "implementation_l4": "OM9-L4-03-16-018-04"
+    "implementation_l4": "LAMYNUS-L4-03-16-018-04"
   },
   "work_plan": {
     "steps": [
@@ -228,8 +228,8 @@
     "commands_not_executed": true
   },
   "acceptance": {
-    "positive_fixture_id": "OM9-L3-03-16-018-PARAM-POSITIVE",
-    "negative_fixture_id": "OM9-L3-03-16-018-PARAM-NEGATIVE",
+    "positive_fixture_id": "LAMYNUS-L3-03-16-018-PARAM-POSITIVE",
+    "negative_fixture_id": "LAMYNUS-L3-03-16-018-PARAM-NEGATIVE",
     "required_receipts": [
       "parameter_schema",
       "inline_option_schema",
@@ -237,8 +237,8 @@
       "keyboard_and_click_fixtures",
       "command_dispatch"
     ],
-    "required_artifact_after_execution": "implementation/M03/OM9-L3-03-16-018/command_inline_contract.json",
-    "required_evidence_after_execution": "implementation/evidence/M03/OM9-L4-03-16-018-04.json",
+    "required_artifact_after_execution": "implementation/M03/LAMYNUS-L3-03-16-018/command_inline_contract.json",
+    "required_evidence_after_execution": "implementation/evidence/M03/LAMYNUS-L4-03-16-018-04.json",
     "expected_observable": "Every inline option has typed value/activation/availability metadata and keyboard/click routes through Controller::submit.",
     "negative_observable": "Invalid, stale, hidden or conflicting inline input is refused with a visible reason, draft/focus preserved and no document mutation.",
     "gate": "EXECUTION_REQUIRED",
@@ -329,8 +329,8 @@
       "license approval pending",
       "unverified previous-gate approval"
     ],
-    "output_location_after_execution": "implementation/M03/OM9-L3-03-16-018/01_dispatch_contract.json",
-    "evidence_location_after_execution": "implementation/evidence/M03/OM9-L4-03-16-018-01.json",
+    "output_location_after_execution": "implementation/M03/LAMYNUS-L3-03-16-018/01_dispatch_contract.json",
+    "evidence_location_after_execution": "implementation/evidence/M03/LAMYNUS-L4-03-16-018-01.json",
     "not_executed": true,
     "ui_owner_policy": {
       "enabled_only_with_verified_backend": true,
@@ -441,7 +441,7 @@
         "path": "Matrix/MatrixData/MatrixPoint.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "MatrixData family",
-        "role_for_this_task": "M03 OM9-L2-03-16 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-03-16 reference source",
         "source_role": "typed Rhino object data wrappers",
         "detail": "Typed Matrix data wrappers: MatrixPoint, MatrixCurve, MatrixSurface, MatrixProfile, MatrixBoolean, MatrixDouble(Length/Angle/PointOnCrv), MatrixGemInstance(List), MatrixGemBlock(List), MatrixList - i.e. the Matrix9 view of Rhino-like object types.",
         "observed_identifiers": [
@@ -470,7 +470,7 @@
         "path": "Matrix90/modMenuControls.bas",
         "root": "ref/matrix/vb6-lite",
         "unit": "modMenuControls",
-        "role_for_this_task": "M03 OM9-L2-03-16 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-03-16 reference source",
         "source_role": "command availability and menu state",
         "detail": "Menu/control state module that enables or greys icon slots for the current selection and feature readiness.",
         "observed_identifiers": [
@@ -577,7 +577,7 @@
     "role": "IMPLEMENT",
     "role_label_on_record": "PARAMETER_IMPLEMENTATION",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-03-16",
+    "owner_boundary": "LAMYNUS-L2-03-16",
     "goal": "Implement command-inline parameters for Curve · Offset Curve (Offset Curve)",
     "algorithm_on_record": "None",
     "proposed_signature_on_record": "",
@@ -585,7 +585,7 @@
     "not_runtime_evidence": true,
     "must_not_be_reported_as_implemented": true,
     "reference_note": "adapt the pinned algorithm, do not copy it; licence scope comes from M00",
-    "sketch": "// Parameter Implementation — Curve · Offset Curve — menu binding\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n///\n/// Owner: OM9-L2-03-16\n/// Positive fixture: valid input from the fixture\n/// Negative fixture: invalid, empty or degenerate input\n///\n/// Algorithm notes carried from the planning record:\n//   1. None\npub fn lamynus_l4_03_16_018_04(/* typed inputs from the contract */) -> Result</* Output */, Error> {\n    // TODO(OM9-L4-03-16-018-04): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"OM9-L4-03-16-018-04 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: valid input from the fixture\n    #[test]\n    fn positive_om9_l4_03_16_018_04() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: measured positive oracle\n        unimplemented!()\n    }\n\n    // Negative: invalid, empty or degenerate input\n    #[test]\n    fn negative_om9_l4_03_16_018_04() {\n        // Oracle: typed error with unchanged state\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}"
+    "sketch": "// Parameter Implementation — Curve · Offset Curve — menu binding\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n///\n/// Owner: LAMYNUS-L2-03-16\n/// Positive fixture: valid input from the fixture\n/// Negative fixture: invalid, empty or degenerate input\n///\n/// Algorithm notes carried from the planning record:\n//   1. None\npub fn lamynus_l4_03_16_018_04(/* typed inputs from the contract */) -> Result</* Output */, Error> {\n    // TODO(LAMYNUS-L4-03-16-018-04): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"LAMYNUS-L4-03-16-018-04 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: valid input from the fixture\n    #[test]\n    fn positive_lamynus_l4_03_16_018_04() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: measured positive oracle\n        unimplemented!()\n    }\n\n    // Negative: invalid, empty or degenerate input\n    #[test]\n    fn negative_lamynus_l4_03_16_018_04() {\n        // Oracle: typed error with unchanged state\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}"
   },
   "implementation_sample_guide": "## Code mẫu / thuật toán mẫu (sketch, không phải bằng chứng)\n\n**Trạng thái:** `author_skeleton_untrusted` — code mẫu để bắt đầu, KHÔNG phải bằng chứng và không được báo cáo là đã triển khai.\n\n**Vai trò được sinh mẫu:** `IMPLEMENT` x1.\n\n### Quy tắc dùng code mẫu\n\n- Mẫu chỉ nêu tên những thứ đã có trong chính bản ghi này (API đề xuất / `implementation_algorithm` / `source_paths`) hoặc thư viện chuẩn Rust — không có symbol bịa.\n- `unimplemented!()` là cố ý: mẫu là khung, không chạy được và không chứng minh hành vi nào.\n- Code tham chiếu từ QymCAD (revision đã khóa) và từ Matrix9 phải **đọc rồi ADAPT**, không copy nguyên văn; phạm vi license lấy từ M00.\n- Oracle dương/âm trong mẫu lấy từ bản ghi; điều kiện PASS vẫn là command receipt exit 0 cộng oracle đo được từ lần chạy thật.\n\n> Không thay placeholder bằng số liệu suy đoán. Không xóa cảnh báo này để biến mẫu thành bằng chứng.\n"
 }

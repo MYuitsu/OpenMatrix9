@@ -53,9 +53,9 @@ fn surface_command_identity_and_options_are_explicit() {
         Some(Kind::Sweep2)
     );
     assert_eq!(Kind::from_name("loft"), Some(Kind::Loft));
-    assert_eq!(Kind::Sweep1.feature_id(), "OM9-SURFACE-001");
-    assert_eq!(Kind::Sweep2.feature_id(), "OM9-SURFACE-003");
-    assert_eq!(Kind::Loft.feature_id(), "OM9-SURFACE-009");
+    assert_eq!(Kind::Sweep1.feature_id(), "LAMYNUS-SURFACE-001");
+    assert_eq!(Kind::Sweep2.feature_id(), "LAMYNUS-SURFACE-003");
+    assert_eq!(Kind::Loft.feature_id(), "LAMYNUS-SURFACE-009");
     assert!(Kind::Sweep1.options_valid(0, false));
     assert!(!Kind::Sweep1.options_valid(1, false));
     assert!(Kind::Loft.options_valid(1, true));

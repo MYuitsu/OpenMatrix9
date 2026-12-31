@@ -1,6 +1,6 @@
 # Rectangle native validation — 2026-10-09
 
-Scope: [OM9-CURVE-004](../features/OM9-CURVE-004.md), sharp Rectangle supported
+Scope: [LAMYNUS-CURVE-004](../features/LAMYNUS-CURVE-004.md), sharp Rectangle supported
 slice. Rounded Arc/Conic remains unsupported.
 
 ## Evidence
@@ -36,8 +36,8 @@ hover check deterministic when the smoke window has no OS focus.
 
 ## Build and runtime
 
-- Source `H:/FreeCAD-src/Mod/OpenMatrix9`.
-- CMake build `H:/FreeCAD-src/build/openmatrix9-final`.
+- Source `H:/FreeCAD-src/Mod/Lamynus`.
+- CMake build `H:/FreeCAD-src/build/lamynus-final`.
 - Matching SDK `H:/FreeCAD-src/build/relWithDebInfo`, MSVC2022 and Qt6/OCCT8
   dependencies under `H:/FreeCAD-src/.pixi/envs/default/Library`.
 - Built native module into the existing isolated runtime output directory.

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Contract tests for OM9-L3-03-14-004 (Select All Objects By Layer), driven by
-//! `implementation/fixtures/M01/OM9-L3-03-14-004/`.
+//! Contract tests for LAMYNUS-L3-03-14-004 (Select All Objects By Layer), driven by
+//! `implementation/fixtures/M01/LAMYNUS-L3-03-14-004/`.
 use lamynus_app::layer_command::{LayerChoice, LayerProperty};
 use lamynus_app::session::{Controller, InvocationOrigin, LINE};
 use lamynus_core::budget::Limits;
@@ -11,7 +11,7 @@ use std::path::Path;
 
 fn fixture(name: &str) -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../implementation/fixtures/M01/OM9-L3-03-14-004")
+        .join("../../implementation/fixtures/M01/LAMYNUS-L3-03-14-004")
         .join(name);
     serde_json::from_slice(&std::fs::read(&path).expect("fixture readable")).expect("fixture JSON")
 }
@@ -191,6 +191,6 @@ fn fixture_design_pair_is_present() {
         let _ = fixture(name);
     }
     let api = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../implementation/design/M01/OM9-L3-03-14-004/api.md");
+        .join("../../implementation/design/M01/LAMYNUS-L3-03-14-004/api.md");
     assert!(api.exists(), "{}", api.display());
 }

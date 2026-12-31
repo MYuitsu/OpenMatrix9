@@ -63,7 +63,7 @@ fn decode(c:&BTreeMap<String,Json>)->Result<(Request,Vec<[f64;3]>),u32>{
   point_constraint:boolean(field(c,"point_constraint")?)?,constraint_types:types.iter().map(boolean).collect::<Result<Vec<_>,_>>()?,
   first:array(field(c,"first")?)?,axes:axes(field(c,"axes")?)?,frame_origin:array(field(c,"frame_origin")?)?,frame_axes:axes(field(c,"frame_axes")?)?,circle,output:Some(array(field(c,"output")?)?)};
  operation_capability(OperationId::ConstructSolid,RepresentationKind::Point,OperationOptions::NativeSolid(request.clone())).map_err(|_|2u32)?;
- if text(field(c,"feature_id")?)?!=if kind==Kind::Box{"OM9-SOLID-012"}else{"OM9-SOLID-014"}{return Err(1);}
+ if text(field(c,"feature_id")?)?!=if kind==Kind::Box{"LAMYNUS-SOLID-012"}else{"LAMYNUS-SOLID-014"}{return Err(1);}
  Ok((request,accepted))
 }
 pub(crate) fn validate_output(snapshot:&BTreeMap<String,Json>,validation:&BTreeMap<String,Json>)->Result<(),u32>{

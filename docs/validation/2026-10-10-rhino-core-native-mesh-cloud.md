@@ -44,8 +44,8 @@ process-wide or worker aggregate memory certificate.
   copy. Existing valid archive Mesh/PointCloud adapters remain reachable.
 - All six focused archive/block CTests pass: CurveOnSurfaceArchive,
   NativeInputTree, NativeTransform, Preservation, Archive and Blocks. The
-  positive `OM9ThreeDmExplodeTest` integration passes.
-- `build/build-om9-plugin.ps1` rebuilt only `OpenMatrix9Gui` against the shared
+  positive `LamynusThreeDmExplodeTest` integration passes.
+- `build/build-lamynus-plugin.ps1` rebuilt only `LamynusGui` against the shared
   FreeCAD SDK. A fresh shared-host run at
   `H:/FreeCAD-src/build/native-input-tree-mesh-cloud-current-plugin-20261010`
   loaded the current plugin and passed **21/21** checks with process exit code

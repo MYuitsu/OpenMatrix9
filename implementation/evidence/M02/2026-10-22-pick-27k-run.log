@@ -1,5 +1,5 @@
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
-     Running tests\pick_27k.rs (L:/om9-target\debug\deps\pick_27k-6ed897b0de92dd34.exe)
+     Running tests\pick_27k.rs (L:/lamynus-target\debug\deps\pick_27k-6ed897b0de92dd34.exe)
 
 running 1 test
 27k pick average 580.62 ms over 27000 objects

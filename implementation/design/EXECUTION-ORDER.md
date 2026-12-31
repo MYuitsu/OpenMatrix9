@@ -15,9 +15,9 @@ Ngày: 2026-10-17 · Nguồn số liệu: `MILESTONE_DASHBOARD.md` (sinh từ c�
 | | |
 | --- | --- |
 | Milestone đang làm | **M00** — Feasibility, QymCAD source, OCCT, legal |
-| L2 đang làm | **OM9-L2-02 — OCCT** |
-| L3 đang làm | **OM9-L3-02-01 — Toolchain and C ABI bridge proof** |
-| L4 đang làm | **OM9-M00-L4-02-01-04** — ✅ xong bằng harness `native/occt-rust-proof` (4 test + binary JSON); **M00 không có code sản phẩm** |
+| L2 đang làm | **LAMYNUS-L2-02 — OCCT** |
+| L3 đang làm | **LAMYNUS-L3-02-01 — Toolchain and C ABI bridge proof** |
+| L4 đang làm | **LAMYNUS-M00-L4-02-01-04** — ✅ xong bằng harness `native/occt-rust-proof` (4 test + binary JSON); **M00 không có code sản phẩm** |
 | Đã xong trong L3 này | L4-01 audit `build.rs`/ABI (✅), L4-02 compile reference bridge (✅ chạy thật, kết quả âm tính), L4-03 C ABI ownership + ngoại lệ (✅ probe 8.0.1), L4-04 proof từ Rust (✅ 4 test) |
 | Trạng thái dashboard | **4/4 L4 có bằng chứng, WIP** — chưa ký review (M00 có human approval protocol; không tự ký) |
 | Việc kế tiếp | **Ký review cho L3-01..03** để đóng G00-02, rồi sang G00-03 (UI/GPU feasibility) |
@@ -55,5 +55,5 @@ Tổng: **791 L3** — 38 ✅ / 5 🟡 / 748 ⬜.
 
 - `MILESTONE_DASHBOARD.md`: trạng thái từng L3 theo bằng chứng (`python tools/lamynus_milestone_dashboard.py`).
 - `docs/lamynus-progress.json`: nhật ký từng phiên (id, bằng chứng, điều chưa chắc, việc kế tiếp).
-- `implementation/design/M00/OM9-L2-02/*`: hồ sơ gate OCCT (proof, upgrade gate, offset curve Rust).
+- `implementation/design/M00/LAMYNUS-L2-02/*`: hồ sơ gate OCCT (proof, upgrade gate, offset curve Rust).
 - Bất biến: khi nâng OCCT → chạy `implementation/tools/occt_upgrade_gate.py` trước khi làm bất cứ việc gì khác.

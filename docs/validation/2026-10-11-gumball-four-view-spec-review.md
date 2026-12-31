@@ -1,12 +1,12 @@
 # Gumball — đối chiếu ảnh/PDF và revision ba spec lõi
 
-Ngày 2026-10-11. Phạm vi: cập nhật yêu cầu `OM9-INFO-020/021/022`, không
+Ngày 2026-10-11. Phạm vi: cập nhật yêu cầu `LAMYNUS-INFO-020/021/022`, không
 triển khai lại plugin, không nâng trạng thái từ `partially_implemented`.
 
 ## Nguồn đã đọc
 
 - Ảnh bốn viewport do người dùng cung cấp, được xác nhận là Rhino 5/Matrix,
-  không phải ảnh OM9. SHA256:
+  không phải ảnh LAMYNUS. SHA256:
   `4722a3aee52bbce1b0e99b88afaacd46e3547a04ed2878a714a4363ffb03fd19`.
 - Bản trích `matrix8_book_1 Copy.pdf`: chỉ 3 trang PDF, tương ứng trang in
   35–37. Đã extract text và render/view đủ ba trang. SHA256:
@@ -18,20 +18,20 @@ triển khai lại plugin, không nâng trạng thái từ `partially_implemente
   đọc ngày 2026-10-11 để kiểm tra modifiers, alignment, menu và preferences.
 
 Private images/PDF/rendered manual pages được giữ ngoài source public. Các
-spec chỉ chứa behavioral summaries và lựa chọn OM9, không chứa artwork.
+spec chỉ chứa behavioral summaries và lựa chọn LAMYNUS, không chứa artwork.
 
 ## Phân biệt evidence và lựa chọn
 
 Ảnh thể hiện cùng Gumball trong bốn view, arrows/arcs thanh, Scale squares
 trên biên âm selection và dotted leaders, plane indicator hai màu có cross,
 origin nhỏ và menu vòng trắng dưới-trái có đuôi chấm. Ảnh dùng RGB axes;
-PDF dùng X đỏ/Y cyan hoặc xanh lam/Z vàng. OM9 lấy ảnh làm chuẩn màu và
+PDF dùng X đỏ/Y cyan hoặc xanh lam/Z vàng. LAMYNUS lấy ảnh làm chuẩn màu và
 hình thức, lấy PDF làm chuẩn thao tác lõi.
 
 Ảnh không chứng minh thuật toán bounds cho mọi object, default alignment,
 hover, Osnap hay pixel settings của Rhino. Shared Rust frame/session, phép
 tính extents theo frame, fallback cho pivot ngoài bounds và profile logical
-px ở spec020 là lựa chọn OM9 để kết quả đo được. Default Off/CPlane đã duyệt
+px ở spec020 là lựa chọn LAMYNUS để kết quả đo được. Default Off/CPlane đã duyệt
 được giữ; World dùng cho fixture so ảnh. Không đổi workspace background,
 selection color, camera ordering hoặc đưa Smart MSR/Clayoo vào ba spec này.
 
@@ -46,7 +46,7 @@ trước đó, với profile/document riêng. Không rebuild FreeCAD hoặc plug
   `98EEF899354A8AA84CFA2934E6E1A3C8558C7E6FFF3B89C347C06731F06018A8`.
 - Artifact cohort trong workspace FreeCAD:
   `build/shared-host-tests/gumball-reference-compare-20261011`.
-  `results.json`, `shared-host-launch.json` và `om9-four-views.png` là native
+  `results.json`, `shared-host-launch.json` và `lamynus-four-views.png` là native
   observations; ảnh ghép render cả bốn scenes ở cùng trạng thái, không lần
   lượt activate view để tạo cảm giác có bốn overlays.
 - 5/5 checks của probe đạt, actual host exit0: tồn tại bốn views, Command

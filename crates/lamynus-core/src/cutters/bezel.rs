@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Bezel Cutter Builder (`gvBezelCutter`, `OM9-L3-04-16-004`, manual book 2 pages 286-288).
+//! Bezel Cutter Builder (`gvBezelCutter`, `LAMYNUS-L3-04-16-004`, manual book 2 pages 286-288).
 //!
 //! The Cutters chapter describes the same `gvBezelCutter` command the Settings chapter does,
 //! but with the *dimensional* controls: Height and Length in millimetres from the stone centre,

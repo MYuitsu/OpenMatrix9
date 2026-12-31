@@ -6,11 +6,11 @@ It now reads the source in OCCT, applies the entity affine transform and uses
 same world bounds, so an existing placement is considered. In builds without
 OCCT, B-rep bounds are refused instead of presenting display bounds as exact.
 
-With OCCT 8.0.1, `CARGO_TARGET_DIR=L:\om9-target` and `-j 2`,
-`cargo test --locked -p om9-app --test measure --test utilities` passed 8 + 6
+With OCCT 8.0.1, `CARGO_TARGET_DIR=L:\lamynus-target` and `-j 2`,
+`cargo test --locked -p lamynus-app --test measure --test utilities` passed 8 + 6
 tests. An independently calculated affine sphere fixture compares the bounds
 at display deflections 0.4 and 0.01 mm, and a translated sphere fixture checks
-centering and Undo. `cargo check --locked -p om9-app --no-default-features`
+centering and Undo. `cargo check --locked -p lamynus-app --no-default-features`
 passed with existing warnings.
 
 Source bounds validation now checks the source and topology rather than

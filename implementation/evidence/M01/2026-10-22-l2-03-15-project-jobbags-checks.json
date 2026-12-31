@@ -1,25 +1,25 @@
 {
-  "schema": "om9.m01.checks.v1",
+  "schema": "lamynus.m01.checks.v1",
   "work_item": "m01-l2-03-15-project-jobbags-2026-10-22",
   "date": "2026-10-22",
-  "target": "standalone Rust OM9",
-  "milestone": "OM9-L2-03-15",
+  "target": "standalone Rust LAMYNUS",
+  "milestone": "LAMYNUS-L2-03-15",
   "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
   "summary": "Implemented the missing Project Manager/Job Bag surface (rows, three slots, capture/restore, Master snapshot, notes/metadata, dock placement) on top of the existing file lifecycle and 3DM adapter.",
   "implementation": {
-    "project_manager": "crates/om9-app/src/project_manager.rs",
-    "controller_bridge": "crates/om9-app/src/session/jobbag.rs",
-    "projects_ui": "crates/om9-app/src/ui/chrome.rs",
-    "app_state": "crates/om9-app/src/ui.rs",
+    "project_manager": "crates/lamynus-app/src/project_manager.rs",
+    "controller_bridge": "crates/lamynus-app/src/session/jobbag.rs",
+    "projects_ui": "crates/lamynus-app/src/ui/chrome.rs",
+    "app_state": "crates/lamynus-app/src/ui.rs",
     "tests": [
-      "crates/om9-app/tests/project_manager_ui.rs",
-      "crates/om9-app/src/project_manager.rs",
-      "crates/om9-app/tests/file_lifecycle.rs",
-      "crates/om9-app/tests/file_widgets.rs",
-      "crates/om9-app/tests/panel_ops.rs",
-      "crates/om9-app/tests/shell_docking.rs"
+      "crates/lamynus-app/tests/project_manager_ui.rs",
+      "crates/lamynus-app/src/project_manager.rs",
+      "crates/lamynus-app/tests/file_lifecycle.rs",
+      "crates/lamynus-app/tests/file_widgets.rs",
+      "crates/lamynus-app/tests/panel_ops.rs",
+      "crates/lamynus-app/tests/shell_docking.rs"
     ],
-    "project_state": "crates/om9-app/src/session/project_state.rs"
+    "project_state": "crates/lamynus-app/src/session/project_state.rs"
   },
   "checks": {
     "project_manager_lib": "8 passed",
@@ -49,7 +49,7 @@
     "No human sign-off is claimed."
   ],
   "persistence": {
-    "format": "opaque om9.project-manager.v1 archive resource",
+    "format": "opaque lamynus.project-manager.v1 archive resource",
     "round_trip": "save/reopen test passed",
     "master_restore": "atomic live Controller replacement; failure leaves current document intact"
   }

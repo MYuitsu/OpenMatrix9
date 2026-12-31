@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Shell docking evidence for plan module OM9-L2-01-01 (L3-002/003/004/005/007/008).
+//! Shell docking evidence for plan module LAMYNUS-L2-01-01 (L3-002/003/004/005/007/008).
 //!
 //! The Lamynus default puts Main Menu before Icon History. The remaining sections
 //! follow the original docking contract for Display, Snaps, Info & Settings, Layers and Projects, builders open in

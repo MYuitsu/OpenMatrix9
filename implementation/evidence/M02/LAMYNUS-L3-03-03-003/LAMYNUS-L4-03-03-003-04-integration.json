@@ -1,0 +1,12 @@
+{
+  "l4": "LAMYNUS-L4-03-03-003-04",
+  "role": "INTEGRATE",
+  "l3": "LAMYNUS-L3-03-03-003",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "detail": "Choosing a row calls the shared select_objects path; a stale epoch refuses the whole choice.",
+  "tests": [
+    "lamynus-app pick_disambiguation: 5 passed",
+    "lamynus-app matrix_selection_sequence: 2 passed"
+  ]
+}

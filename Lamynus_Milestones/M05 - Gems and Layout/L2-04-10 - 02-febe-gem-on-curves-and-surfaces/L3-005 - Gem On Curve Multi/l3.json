@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-04-10-005",
+  "id": "LAMYNUS-L3-04-10-005",
   "milestone": "M05",
-  "parent_l2_id": "OM9-L2-04-10",
+  "parent_l2_id": "LAMYNUS-L2-04-10",
   "title": "Gem On Curve Multi",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -55,12 +55,12 @@
   "source_original_path": "specs/05-ms05-gems-and-layout/02-febe-gem-on-curves-and-surfaces/005-febe-gem-on-curve-multi/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-10-005",
+    "l3_id": "LAMYNUS-L3-04-10-005",
     "capability_id": "cap.04-10.gem-on-curve-multi",
-    "stable_owner_key": "OM9-L2-04-10/gem-on-curve-multi",
+    "stable_owner_key": "LAMYNUS-L2-04-10/gem-on-curve-multi",
     "title": "Gem On Curve Multi",
     "slug": "gem-on-curve-multi",
-    "module_id": "OM9-L2-04-10",
+    "module_id": "LAMYNUS-L2-04-10",
     "module_path": "specs/05-ms05-gems-and-layout/02-febe-gem-on-curves-and-surfaces/",
     "l3_path": "specs/05-ms05-gems-and-layout/02-febe-gem-on-curves-and-surfaces/005-febe-gem-on-curve-multi/",
     "tag": "febe",
@@ -75,14 +75,14 @@
     "parent_scope": "Gems on Curve/Surface, spacing, orientation, history",
     "parent_exclusions": "Dùng arc-length / surface evaluator chung.",
     "depends_on_module_ids": [
-      "OM9-L2-04-09",
-      "OM9-L2-02-04",
-      "OM9-L2-02-05",
-      "OM9-L2-01-04"
+      "LAMYNUS-L2-04-09",
+      "LAMYNUS-L2-02-04",
+      "LAMYNUS-L2-02-05",
+      "LAMYNUS-L2-01-04"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-01-11",
-      "OM9-L2-04-09"
+      "LAMYNUS-L2-01-11",
+      "LAMYNUS-L2-04-09"
     ],
     "downstream_consumers": [
       "gem-placement-curves-surfaces"
@@ -145,38 +145,38 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-10-005-01",
+      "id": "LAMYNUS-L4-10-005-01",
       "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-005 - Gem On Curve Multi/L4-01 - Source Map/l4.json",
       "title": "Source Map — Gem On Curve Multi",
       "role": "SOURCE_MAP",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-10-005-02",
+      "id": "LAMYNUS-L4-10-005-02",
       "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-005 - Gem On Curve Multi/L4-02 - Implementation/l4.json",
       "title": "Implementation — Gem On Curve Multi",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-10-005-01",
-        "OM9-L4-10-001-02"
+        "LAMYNUS-L4-10-005-01",
+        "LAMYNUS-L4-10-001-02"
       ]
     },
     {
-      "id": "OM9-L4-10-005-03",
+      "id": "LAMYNUS-L4-10-005-03",
       "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-005 - Gem On Curve Multi/L4-03 - UI Integration And Acceptance/l4.json",
       "title": "UI Integration And Acceptance — Gem On Curve Multi",
       "role": "WIRE_UI",
       "depends_on_l4_ids": [
-        "OM9-L4-10-005-02",
-        "OM9-L4-10-001-03"
+        "LAMYNUS-L4-10-005-02",
+        "LAMYNUS-L4-10-001-03"
       ]
     }
   ],
   "l4_status": "PLANNED_NOT_EXECUTED",
   "task_ids": [
-    "OM9-L4-10-005-01",
-    "OM9-L4-10-005-02",
-    "OM9-L4-10-005-03"
+    "LAMYNUS-L4-10-005-01",
+    "LAMYNUS-L4-10-005-02",
+    "LAMYNUS-L4-10-005-03"
   ],
   "runtime_implementation": {
     "three_route_replay_20261230": {
@@ -196,9 +196,9 @@
     },
     "command": "BuilderGemOnCrvMulti / gvGemOnCrvMulti",
     "evidence": [
-      "implementation/evidence/M05/OM9-L3-04-10-005/observed.json",
-      "implementation/evidence/M05/OM9-L3-04-10-005/source_crosswalk.json",
-      "implementation/evidence/M05/OM9-L3-04-10-005/api.md"
+      "implementation/evidence/M05/LAMYNUS-L3-04-10-005/observed.json",
+      "implementation/evidence/M05/LAMYNUS-L3-04-10-005/source_crosswalk.json",
+      "implementation/evidence/M05/LAMYNUS-L3-04-10-005/api.md"
     ],
     "manual_gate": "M05-UI",
     "tests": [

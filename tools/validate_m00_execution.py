@@ -23,7 +23,7 @@ import m00_common as m00
 def self_test() -> int:
     """A validator that cannot reject a forged record is worthless; prove each rejection."""
     good = {
-        "task_id": "OM9-M00-L4-01-01-02",
+        "task_id": "LAMYNUS-M00-L4-01-01-02",
         "source_sha": m00.QYMCAD_SHA,
         "status": "PASS",
         "actual_execution": True,

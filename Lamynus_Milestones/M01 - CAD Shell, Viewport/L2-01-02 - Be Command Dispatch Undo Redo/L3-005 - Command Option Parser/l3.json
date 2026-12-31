@@ -1,6 +1,6 @@
 {
   "level": "L3",
-  "id": "OM9-L3-01-02-005",
+  "id": "LAMYNUS-L3-01-02-005",
   "runtime_implementation": {
     "command_options_crate_2026_11_02": {
       "status": "REFACTOR_PARTIAL_VALIDATION",
@@ -9,16 +9,16 @@
     }
   },
   "milestone": "M01",
-  "parent_l2_id": "OM9-L2-01-02",
+  "parent_l2_id": "LAMYNUS-L2-01-02",
   "title": "Command Option Parser",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-01-02-005",
+    "l3_id": "LAMYNUS-L3-01-02-005",
     "capability_id": "cap.01-02.command-option-parser",
-    "stable_owner_key": "OM9-L2-01-02/command-option-parser",
+    "stable_owner_key": "LAMYNUS-L2-01-02/command-option-parser",
     "title": "Command Option Parser",
     "slug": "command-option-parser",
-    "module_id": "OM9-L2-01-02",
+    "module_id": "LAMYNUS-L2-01-02",
     "tag": "be",
     "implementation_role": "backend_framework",
     "milestone_id": "M01",
@@ -91,9 +91,9 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-01-02-005",
-    "module_id": "OM9-L2-01-02",
-    "owner_key": "OM9-L2-01-02/command-option-parser",
+    "l3_id": "LAMYNUS-L3-01-02-005",
+    "module_id": "LAMYNUS-L2-01-02",
+    "owner_key": "LAMYNUS-L2-01-02/command-option-parser",
     "title": "Command Option Parser",
     "goal_from_canonical": "parse flags and numeric option values at runtime",
     "execution_stage": "E01",
@@ -159,10 +159,10 @@
     "reuse_approval_condition": "Audit local checkout at pinned SHA, compile/tests, M00 human legal approval; do not infer ready from static GitHub read.",
     "implementation_owner_policy": "One owning L2, UI modules dispatch only. No source code changes in vendor-research/ unless approved fork.",
     "l4_task_ids": [
-      "OM9-L4-01-02-005-01",
-      "OM9-L4-01-02-005-02",
-      "OM9-L4-01-02-005-03",
-      "OM9-L4-01-02-005-05"
+      "LAMYNUS-L4-01-02-005-01",
+      "LAMYNUS-L4-01-02-005-02",
+      "LAMYNUS-L4-01-02-005-03",
+      "LAMYNUS-L4-01-02-005-05"
     ],
     "objectives": [
       "Define typed seam + explicitly testable oracle",
@@ -172,26 +172,26 @@
     ]
   },
   "task_ids": [
-    "OM9-L4-01-02-005-01",
-    "OM9-L4-01-02-005-02",
-    "OM9-L4-01-02-005-03",
-    "OM9-L4-01-02-005-05"
+    "LAMYNUS-L4-01-02-005-01",
+    "LAMYNUS-L4-01-02-005-02",
+    "LAMYNUS-L4-01-02-005-03",
+    "LAMYNUS-L4-01-02-005-05"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-01-02-005-01",
+      "id": "LAMYNUS-L4-01-02-005-01",
       "file": "M01 - CAD Shell, Viewport/L2-01-02 - Be Command Dispatch Undo Redo/L3-005 - Command Option Parser/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-01-02-005-02",
+      "id": "LAMYNUS-L4-01-02-005-02",
       "file": "M01 - CAD Shell, Viewport/L2-01-02 - Be Command Dispatch Undo Redo/L3-005 - Command Option Parser/L4-02 - API Contract and Test Design/l4.json"
     },
     {
-      "id": "OM9-L4-01-02-005-03",
+      "id": "LAMYNUS-L4-01-02-005-03",
       "file": "M01 - CAD Shell, Viewport/L2-01-02 - Be Command Dispatch Undo Redo/L3-005 - Command Option Parser/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-01-02-005-05",
+      "id": "LAMYNUS-L4-01-02-005-05",
       "file": "M01 - CAD Shell, Viewport/L2-01-02 - Be Command Dispatch Undo Redo/L3-005 - Command Option Parser/L4-05 - Acceptance Test/l4.json"
     }
   ],

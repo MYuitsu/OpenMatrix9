@@ -7,8 +7,8 @@ instead of restating it.
 ## Replay command
 
 ```
-OM9_GPU_SPHERE=1 OM9_UI_AUDIT_SELECTION=1 OM9_UI_AUDIT_WINDOW=1280x800 \
-  L:/om9-target/release/om9.exe --ui-audit <artifact dir>
+LAMYNUS_GPU_SPHERE=1 LAMYNUS_UI_AUDIT_SELECTION=1 LAMYNUS_UI_AUDIT_WINDOW=1280x800 \
+  L:/lamynus-target/release/lamynus.exe --ui-audit <artifact dir>
 ```
 
 Result: **12 PASS, 0 FAILED** of 12 checks.
@@ -46,7 +46,7 @@ rotated curve, which is the behaviour the review attributes to the clip. I inspe
 ## Defect found while verifying
 
 `cargo clippy --workspace --all-targets -- -D warnings` failed with four non-exhaustive `Geometry` matches in
-`om9-exchange` after `Geometry::Brep` was added. Fixed: `inspection` validates the `Brep` JSON leaf and labels it
+`lamynus-exchange` after `Geometry::Brep` was added. Fixed: `inspection` validates the `Brep` JSON leaf and labels it
 `ON_Brep`; `retained_cold` refuses cold BRep export with a typed `Unsupported` error (instead of inventing a class
 UUID) and uses `display.points` for the hull. Workspace clippy with warnings denied now passes.
 

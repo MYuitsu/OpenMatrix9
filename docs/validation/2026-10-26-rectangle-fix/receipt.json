@@ -1,25 +1,25 @@
 {
   "batch": "RECTANGLE-SIGNED-CORNERS-CMD-FIX-20261026",
   "recorded_at_utc": "2026-10-26T13:42:06.840550+00:00",
-  "target": "standalone Rust OM9 Windows x64, default features, GPU",
+  "target": "standalone Rust LAMYNUS Windows x64, default features, GPU",
   "head": "71852257e59f4117c3b3bfca73f047ac546f76c2",
   "checkout_dirty": true,
   "source_sha256": {
-    "crates/om9-app/src/session/rect.rs": "d67298a0feda8685d5149f7b68b986d8ffff1f9e0fc7b6449a9576e2be475e06",
-    "crates/om9-app/tests/rectangle_regressions.rs": "6ca7d3b4b5305e2ae4022ef49b7b76198ead427e52745a2a14997d8d9db6f568",
-    "crates/om9-app/src/session.rs": "cb00b8dc4a66e39baed6d6da0ac01238d0f6ca8bbbefa35c408fda8e6e9005d0",
-    "crates/om9-core/src/coords.rs": "151fe8cc89ba5887333cd52d41e25e82ffe881544b2bc3a3c29b9e86090e477c",
-    "crates/om9-app/src/ui.rs": "a5f711ed75ad67c5979a493e980951e91ca0abe951639bcb61ca9a203d5dd851"
+    "crates/lamynus-app/src/session/rect.rs": "d67298a0feda8685d5149f7b68b986d8ffff1f9e0fc7b6449a9576e2be475e06",
+    "crates/lamynus-app/tests/rectangle_regressions.rs": "6ca7d3b4b5305e2ae4022ef49b7b76198ead427e52745a2a14997d8d9db6f568",
+    "crates/lamynus-app/src/session.rs": "cb00b8dc4a66e39baed6d6da0ac01238d0f6ca8bbbefa35c408fda8e6e9005d0",
+    "crates/lamynus-core/src/coords.rs": "151fe8cc89ba5887333cd52d41e25e82ffe881544b2bc3a3c29b9e86090e477c",
+    "crates/lamynus-app/src/ui.rs": "a5f711ed75ad67c5979a493e980951e91ca0abe951639bcb61ca9a203d5dd851"
   },
   "shared_session_file_unchanged_by_this_task": true,
   "binary_sha256": "5ea01881bb3528343be972731ea4f0e20597f02cf9700d70d67b72ef5d0137ce",
   "runtime_launch": {
     "pid": 2952,
-    "executable": "H:\\OpenMatrix9\\build\\standalone-validation\\ui-artifacts\\rectangle-fix-20261026\\om9.exe",
+    "executable": "H:\\Lamynus\\build\\standalone-validation\\ui-artifacts\\rectangle-fix-20261026\\lamynus.exe",
     "sha256": "5ea01881bb3528343be972731ea4f0e20597f02cf9700d70d67b72ef5d0137ce",
     "launched_at_utc": "2026-10-26T13:32:17.914950+00:00",
-    "isolated_layout": "H:\\OpenMatrix9\\build\\standalone-validation\\ui-artifacts\\rectangle-fix-20261026\\ui-layout.json",
-    "runtime_dll_directory": "L:/om9-target/debug",
+    "isolated_layout": "H:\\Lamynus\\build\\standalone-validation\\ui-artifacts\\rectangle-fix-20261026\\ui-layout.json",
+    "runtime_dll_directory": "L:/lamynus-target/debug",
     "initial_staged_launch": "Loader exit 0xC0000135 with only SDK bin on PATH; reused existing debug runtime DLL directory, no native code change."
   },
   "rust_source_newer_than_binary": [],

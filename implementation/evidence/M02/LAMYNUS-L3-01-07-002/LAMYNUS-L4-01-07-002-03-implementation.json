@@ -1,0 +1,19 @@
+{
+  "l4": "LAMYNUS-L4-01-07-002-03",
+  "role": "IMPLEMENT",
+  "l3": "LAMYNUS-L3-01-07-002",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "implementation": "Persistent ObjectId selection set with deterministic ordering and explicit permission/stale/budget errors.",
+  "source_paths": [
+    "crates/lamynus-app/src/session/layers.rs",
+    "crates/lamynus-core/src/selection.rs",
+    "crates/lamynus-sdk/src/lib.rs",
+    "crates/lamynus-app/src/ui.rs"
+  ],
+  "tests": [
+    "lamynus-app acceptance_selection_set: 6 passed",
+    "lamynus-core selection_state: 7 passed",
+    "lamynus-app selection_overlay: 8 passed"
+  ]
+}

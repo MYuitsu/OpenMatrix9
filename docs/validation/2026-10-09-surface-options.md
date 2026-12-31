@@ -5,7 +5,7 @@ constraints, Refit, Slash and associative History were subsequently implemented
 and verified; the [advanced validation record](2026-10-09-surface-constraints-history.md)
 supersedes this record's remaining-option list and records the current module.
 
-Feature IDs: OM9-SURFACE-001, OM9-SURFACE-003, OM9-SURFACE-009.
+Feature IDs: LAMYNUS-SURFACE-001, LAMYNUS-SURFACE-003, LAMYNUS-SURFACE-009.
 User chose additional options for Sweep 1, Sweep 2 and Loft and requested
 verified work be synchronized into spec_v1. Full features remain partial.
 
@@ -31,25 +31,25 @@ commercial code or PDF was copied into native runtime resources.
   interpolation including periodic/rational inputs, and bounded Developable pairs.
 
 Detailed host algorithms, defaults, bounds and remaining options:
-[Sweep 1](../features/OM9-SURFACE-001.md),
-[Sweep 2](../features/OM9-SURFACE-003.md),
-[Loft](../features/OM9-SURFACE-009.md).
+[Sweep 1](../features/LAMYNUS-SURFACE-001.md),
+[Sweep 2](../features/LAMYNUS-SURFACE-003.md),
+[Loft](../features/LAMYNUS-SURFACE-009.md).
 
 ## Build and runtime
 
 Windows MSVC x64, Ninja RelWithDebInfo, Qt6/OpenCascade from
 `H:/FreeCAD-src/.pixi/envs/default/Library`, matching FreeCAD SDK/executable
 `H:/FreeCAD-src/build/relWithDebInfo`. Fresh isolated build:
-`H:/FreeCAD-src/build/om9-surface-options`.
+`H:/FreeCAD-src/build/lamynus-surface-options`.
 
 Configure includes `FREECAD_SOURCE_DIR`, `FREECAD_SDK_BUILD`,
 `FREECAD_DEPENDENCY_PREFIX`, `CMAKE_PREFIX_PATH`,
-`OPENMATRIX9_RUNTIME_OUTPUT_DIR=H:/FreeCAD-src/build/om9-surface-options/bin`;
+`LAMYNUS_RUNTIME_OUTPUT_DIR=H:/FreeCAD-src/build/lamynus-surface-options/bin`;
 reuse the existing OpenNURBS source checkout. Native target
-`cmake --build ... --target OpenMatrix9Gui --parallel 4` completed successfully.
+`cmake --build ... --target LamynusGui --parallel 4` completed successfully.
 OCCT compatibility headers produce deprecation warnings.
 
-Module: `build/om9-surface-options/bin/OpenMatrix9Gui.pyd`.
+Module: `build/lamynus-surface-options/bin/LamynusGui.pyd`.
 SHA256: `654cec419f4de353fede0af259d9eec143c1123dfe0f141b1f4613a07545e8bb`.
 Both macros record and assert this module's actual import path. The isolated
 build does not replace a module already loaded in the user's FreeCAD process.
@@ -57,13 +57,13 @@ build does not replace a module already loaded in the user's FreeCAD process.
 From `H:/FreeCAD-src`, run:
 
 ```powershell
-rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File Mod/OpenMatrix9/tests/run_menu_smoke.ps1 -FreeCADExe H:/FreeCAD-src/build/relWithDebInfo/bin/FreeCAD.exe -DependencyPrefix H:/FreeCAD-src/.pixi/envs/default/Library -Macro surface_options_smoke.FCMacro -NativeModuleDirectory H:/FreeCAD-src/build/om9-surface-options/bin -TimeoutSeconds 120
+rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File Mod/Lamynus/tests/run_menu_smoke.ps1 -FreeCADExe H:/FreeCAD-src/build/relWithDebInfo/bin/FreeCAD.exe -DependencyPrefix H:/FreeCAD-src/.pixi/envs/default/Library -Macro surface_options_smoke.FCMacro -NativeModuleDirectory H:/FreeCAD-src/build/lamynus-surface-options/bin -TimeoutSeconds 120
 ```
 
 Replace Macro with `surface_commands_smoke.FCMacro` for regression.
 Processes use private profiles/documents and exit 0.
 
-| Check | Result / local artifact under Mod/OpenMatrix9 |
+| Check | Result / local artifact under Mod/Lamynus |
 |---|---|
 | New option geometry/lifecycle | **180/180 passed**, `build/surface_options_smoke-1/f48fabdcc6bb4b979a8928a6c4d6dd09/results.json` |
 | Existing surface regression + module assertion | **97/97 passed**, `build/surface_commands_smoke-1/9ab468916424424d9bfbfe05cc05e655/results.json` |

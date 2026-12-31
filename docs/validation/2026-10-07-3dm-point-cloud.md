@@ -19,9 +19,9 @@ The pinned modern ON_PointCloud writer emits chunk1.2, including m_V, even with 
 
 Coin derives PointSet coordinates and per-point color/transparency from current data. Native alpha0 is opaque and255 transparent. Local hidden flags and point size persist as FreeCAD display properties; openNURBS does not serialize runtime hidden indices in3DM. Hiding changes display only, and export retains all points. Exact Rhino rasterization, normal/intensity visualization, large-data performance/memory and streaming remain unverified. The512MiB serialization cap is a supported safety limit, not proof that very large datasets are efficient. PointCloud children inside affine retained compound previews and geometry-only PointCloud editing/export remain pending. Nonfinite dormant plane data and arbitrary legacy holder upgrades are not covered by this slice.
 
-No class/category is marked fully supported from these fixtures. Remaining annotation/text/dimension/hatch/page/clipping geometry, linked/external resources, appearance/components/document/history/reference/version and legacy adapters remain pending, together with actual Rhino5 acceptance, final whole-package review and public integration. The full openNURBS goal stays active. Authoritative development source is build/om9-dev; the runtime is isolated in build/3dm-preservation-sdk.
+No class/category is marked fully supported from these fixtures. Remaining annotation/text/dimension/hatch/page/clipping geometry, linked/external resources, appearance/components/document/history/reference/version and legacy adapters remain pending, together with actual Rhino5 acceptance, final whole-package review and public integration. The full openNURBS goal stays active. Authoritative development source is build/lamynus-dev; the runtime is isolated in build/3dm-preservation-sdk.
 
-Spec01-core extension, README, support matrix, scoped coverage and progress ledger are synchronized. IMPLEMENTATION_STATUS.md is absent in the referenced Spec v1 package; FEATURES.json/yaml do not contain this user-authorized OM9-FILE-012 extension. Their source catalog rows are unchanged. No reusable skill or business rule is modified.
+Spec01-core extension, README, support matrix, scoped coverage and progress ledger are synchronized. IMPLEMENTATION_STATUS.md is absent in the referenced Spec v1 package; FEATURES.json/yaml do not contain this user-authorized LAMYNUS-FILE-012 extension. Their source catalog rows are unchanged. No reusable skill or business rule is modified.
 
 ## Reproduction
 
@@ -72,7 +72,7 @@ Spec01-core extension, README, support matrix, scoped coverage and progress ledg
 |merge_bridge|8/8|`build/three_dm_merge_bridge_smoke-1/0b9a426261884cd198147aad137060e6/results.json`|
 |geometry|33/33|`build/three_dm_smoke-1/9be7ee2cdfdf4107b697627b51c6ad5e/results.json`|
 
-Additional viewport smoke:2/2, final owned process0; the active viewport contains the current Coin PointSet. Rendered `H:\FreeCAD-src\build\om9-dev\build\three_dm_point_cloud_display_smoke-1\e127d249cc6f4065a1ec68c443d1f856\native-point-cloud.png` was inspected: distinct red/green/blue/black current point markers are visible. Exact Rhino appearance remains unverified.
+Additional viewport smoke:2/2, final owned process0; the active viewport contains the current Coin PointSet. Rendered `H:\FreeCAD-src\build\lamynus-dev\build\three_dm_point_cloud_display_smoke-1\e127d249cc6f4065a1ec68c443d1f856\native-point-cloud.png` was inspected: distinct red/green/blue/black current point markers are visible. Exact Rhino appearance remains unverified.
 
 Checkpoint: `H:\FreeCAD-src\build\checkpoints\point-cloud-20261007-042655.zip`; every archived file is independently SHA256 verified.
 
@@ -100,12 +100,12 @@ Checkpoint: `H:\FreeCAD-src\build\checkpoints\point-cloud-20261007-042655.zip`; 
 - `tests/three_dm_point_cloud_display_smoke.FCMacro` SHA256 `5a05b2e6e773cde013cb26438f50e9f5baac6d4fef8c2b3c755745667919072c`
 - `docs/3dm-coverage.json` SHA256 `4977541f278b5d26cdf13ade9c4974e03708ce2dcc133cf1f3b2149c0a7d1a4e`
 - `docs/development/3dm-structural-blocks.md` SHA256 `1cb0778950b9adcedddeb18ed6110676a21fa66ac052e269842db1590746caa3`
-- `docs/features/OM9-FILE-012.md` SHA256 `f5b9dea4dbd1e5ee022945f06566a51b90641a7162cbe4d54861db50ea1c873f`
+- `docs/features/LAMYNUS-FILE-012.md` SHA256 `f5b9dea4dbd1e5ee022945f06566a51b90641a7162cbe4d54861db50ea1c873f`
 - `docs/features/3dm-support-matrix.md` SHA256 `110ad5d9664e5526cf01aa2b539db777ff1091348f314e46a50adad508b5bf86`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-file-012-rhino5-3dm-exchange.md` SHA256 `fd57fb8c3633fb982b7636696444c21e426a6399dd31fac4b07df033d671127b`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/MANIFEST.json` SHA256 `6d6dfb5561e210a5d1278939eaf46ae0f56f3f2d18a4ffeb0e7b1b9c4dbd8d75`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/specs/01-core/lamynus-file-012-rhino5-3dm-exchange.md` SHA256 `fd57fb8c3633fb982b7636696444c21e426a6399dd31fac4b07df033d671127b`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/MANIFEST.json` SHA256 `6d6dfb5561e210a5d1278939eaf46ae0f56f3f2d18a4ffeb0e7b1b9c4dbd8d75`
 - `docs/superpowers/specs/2026-10-06-full-opennurbs-design.md` SHA256 `0ce38801b6e7b2c824089c15fac39c5d0df6e1dffa0831e77aa3681a1345c56d`
 - `docs/superpowers/plans/2026-10-06-3dm-merge-blocks.md` SHA256 `80f64695019c09586cda38c566ccfe890f3ee47601415340a33a8cbac71d1ffc`
 - `docs/superpowers/plans/2026-10-07-3dm-point-cloud.md` SHA256 `e8e73478f7a4803993f2f65b42852d4baf0b95bb2dcee6b2a165e1aabc4340bb`
 - `README.md` SHA256 `d25868e1628d9be726330117d49fbb1fdb1fd05bafb5436934900bcc567cba04`
-- Isolated `OpenMatrix9Gui.pyd` SHA256 `1a667cca2e119536008799674de0505dae2e9e94939015f8fbcea9707e08f09c`
+- Isolated `LamynusGui.pyd` SHA256 `1a667cca2e119536008799674de0505dae2e9e94939015f8fbcea9707e08f09c`

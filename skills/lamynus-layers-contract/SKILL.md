@@ -9,7 +9,7 @@ description: Use when implementing, reviewing or resuming the Lamynus Layers pan
 
 Đọc [đích milestone và giao diện Matrix9](../lamynus-workflow/references/milestones-target.md) trước lựa chọn kiến trúc, spec hoặc runtime. Nguồn nền tảng `Lamynus_Milestones/M01 - CAD Shell, Viewport`; QymCAD chỉ cho code mẫu/routine, giao diện giữ Matrix9 như mô tả hiện tại.
 
-Áp dụng cho **OM9-LAYER-001**. Người dùng đồng ý lưu thành skill mới ngày 2026-10-11: “có lưu trong skill mới”. Các quy tắc dưới đây là hợp đồng Lamynus đã kiểm chứng; không chứng nhận toàn bộ Matrix/Rhino.
+Áp dụng cho **LAMYNUS-LAYER-001**. Người dùng đồng ý lưu thành skill mới ngày 2026-10-11: “có lưu trong skill mới”. Các quy tắc dưới đây là hợp đồng Lamynus đã kiểm chứng; không chứng nhận toàn bộ Matrix/Rhino.
 
 ## Thao tác panel
 

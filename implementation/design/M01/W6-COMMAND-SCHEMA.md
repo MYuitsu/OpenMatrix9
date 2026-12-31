@@ -1,12 +1,12 @@
-# W6 — port schema option + completion (thuộc M01 `OM9-L2-01-02`)
+# W6 — port schema option + completion (thuộc M01 `LAMYNUS-L2-01-02`)
 
-**Vị trí milestone:** M01 – CAD Shell, Viewport, L2 `OM9-L2-01-02` (Be Command Dispatch Undo Redo).
+**Vị trí milestone:** M01 – CAD Shell, Viewport, L2 `LAMYNUS-L2-01-02` (Be Command Dispatch Undo Redo).
 
 | Phần W6 | L3 trong M01 | Trạng thái |
 | --- | --- | --- |
-| Schema option có kiểu (domain/default/required) | `OM9-L3-01-02-005` Command Option Parser | L3 đã nghiệm thu trước ở mức *parser*; schema là phần **mở rộng phạm vi**, không tự đổi trạng thái L3 |
-| Schema gắn với descriptor | `OM9-L3-01-02-002` Typed Command Descriptor | `Operation.options` hiện chỉ là `Vec<String>`; kernel này là nửa dữ liệu để nối |
-| Completion tên lệnh / tên option / value choice | `OM9-L3-01-02-009` Command Repeat And Dispatch | kernel xếp hạng + cắt theo limit |
+| Schema option có kiểu (domain/default/required) | `LAMYNUS-L3-01-02-005` Command Option Parser | L3 đã nghiệm thu trước ở mức *parser*; schema là phần **mở rộng phạm vi**, không tự đổi trạng thái L3 |
+| Schema gắn với descriptor | `LAMYNUS-L3-01-02-002` Typed Command Descriptor | `Operation.options` hiện chỉ là `Vec<String>`; kernel này là nửa dữ liệu để nối |
+| Completion tên lệnh / tên option / value choice | `LAMYNUS-L3-01-02-009` Command Repeat And Dispatch | kernel xếp hạng + cắt theo limit |
 
 ## Đã port
 
@@ -54,5 +54,5 @@ Ba quyết định thiết kế:
 
 ## Ghi chú phạm vi
 
-W6 phục vụ M01 `OM9-L2-01-02`; các L3 ở đó đã được nghiệm thu ở mức hiện tại, nên W6 **không** đổi trạng
+W6 phục vụ M01 `LAMYNUS-L2-01-02`; các L3 ở đó đã được nghiệm thu ở mức hiện tại, nên W6 **không** đổi trạng
 thái L3 nào — nó bổ sung nửa dữ liệu (schema + completion) để lần mở rộng L3 sau có sẵn.

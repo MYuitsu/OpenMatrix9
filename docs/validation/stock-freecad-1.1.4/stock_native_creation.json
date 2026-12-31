@@ -81,11 +81,11 @@
     "name": "NativeBox001",
     "logical_id": "NativeBox001",
     "anchor": "NativeBox001",
-    "layer": "om9-preset-5",
+    "layer": "lamynus-preset-5",
     "rows": [
       {
         "id": "NativeBox",
-        "layer_id": "om9-preset-7",
+        "layer_id": "lamynus-preset-7",
         "locked": false,
         "visible": true,
         "color_source": "ByLayer",
@@ -97,7 +97,7 @@
       },
       {
         "id": "NativeBox001",
-        "layer_id": "om9-preset-5",
+        "layer_id": "lamynus-preset-5",
         "locked": false,
         "visible": true,
         "color_source": "ByLayer",
@@ -119,6 +119,6 @@
     }
   },
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-stock-freecad-1.1\\runtime\\Mod\\OpenMatrix9\\bin\\OpenMatrix9Gui.pyd",
+  "module": "H:\\FreeCAD-src\\build\\lamynus-stock-freecad-1.1\\runtime\\Mod\\Lamynus\\bin\\LamynusGui.pyd",
   "scope": "native feature/copy/actual Part UI creation and Undo; general mutation guards and receive still pending"
 }

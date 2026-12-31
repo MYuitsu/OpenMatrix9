@@ -1,5 +1,7 @@
 # Kiểm thử mã nguồn Lamynus trên Windows x64
 
+Bản ghi này thuộc [lần tích hợp đầu tiên](https://github.com/MYuitsu/Lamynus/commit/7d2802815dffe8e42be9ab7dd270d4cd445bea3f). Xem [mã định danh và kết quả hiện tại](2026-12-31-lamynus-identifiers.md) để dùng bản mới.
+
 Ngày 31/12/2026. Chủ dự án duyệt công bố toàn bộ bản phát triển cùng [ba tệp icon Gold](../../Resources/branding/README.md) và xác nhận quyền phân phối. Bản kiểm tra này dùng cấu hình phát triển. Các gói đã gắn thẻ trước đó giữ nguyên.
 
 ## Tên và dữ liệu
@@ -7,7 +9,7 @@ Ngày 31/12/2026. Chủ dự án duyệt công bố toàn bộ bản phát tri�
 - Cả 34 gói trong [Cargo workspace](../../Cargo.toml) dùng tiền tố `lamynus-`. Thư mục mã, SDK, thư viện native, add-on, công cụ dòng lệnh và CI dùng tên tương ứng. Lệnh MCP dùng `lamynus_` và biến môi trường dùng `LAMYNUS_`.
 - Thư mục thiết lập của bản dựng từ mã là `.lamynus/settings/`. Thiết lập cục bộ và bộ mẫu riêng không thuộc kho công khai.
 - Dự án dùng `.lamx` cùng chữ ký `4c 41 4d 58 0d 0a 1a 0a`. Mẫu dùng `.lamstyle`, danh mục dùng `.lamproject` và plugin dùng `.lamplugin`.
-- Giữ mã định danh lệnh và mã yêu cầu cố định để menu, CMD, F6, MCP và hồ sơ kiểm thử cùng tra được một lệnh. Tên cũ có thể xuất hiện trong thông báo bản quyền, chứng cứ lịch sử và phép thử từ chối dữ liệu cũ.
+- Ở lần tích hợp đầu tiên, các lệnh vẫn dùng mã gốc. Lần cập nhật kế tiếp đã chuyển cả danh mục và mã yêu cầu sang tiền tố LAMYNUS-.
 - Đã kiểm tra SHA-256 của 7.901 tệp tham khảo riêng trước và sau khi đổi tên thư mục kế hoạch. Cả 7.901 tệp khớp và đều nằm ngoài cây công khai. Danh mục Rhino 5 giữ thông tin ghi công tác giả và liên kết tới PDF của nhà phát hành.
 
 ## Kết quả

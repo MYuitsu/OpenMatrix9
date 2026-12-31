@@ -1,4 +1,4 @@
-# OM9-VIEWPORT-001 / RH5-VIEW / RH5-DISPLAY: native titles and per-view modes.
+# LAMYNUS-VIEWPORT-001 / RH5-VIEW / RH5-DISPLAY: native titles and per-view modes.
 import os,json,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui

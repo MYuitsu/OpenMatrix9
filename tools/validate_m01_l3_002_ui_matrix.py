@@ -1,4 +1,4 @@
-"""Real-window size matrix launcher for OM9-L3-01-01-002 (closeout item 2).
+"""Real-window size matrix launcher for LAMYNUS-L3-01-01-002 (closeout item 2).
 
 SIMULATED/AUTOMATED evidence. It does NOT replace the human M01-UI sign-off.
 

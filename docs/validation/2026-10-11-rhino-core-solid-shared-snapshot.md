@@ -30,11 +30,11 @@ order; no native owner or raw pointer is shared into the result.
 - Full Rust **826 passed /0 failed /0 ignored**, including10 focused SolidResult
   tests. Indexed-sharing RED9/10 → GREEN10/10 is synthetic schema/ABI evidence,
   separate from the real native large-source witness.
-- Standalone OpenMatrix9Gui build exited0. The shared SDK binaries are unchanged.
+- Standalone LamynusGui build exited0. The shared SDK binaries are unchanged.
 - A distinct cold process begins with no model and opens five warm FCStd files;
   exact result bytes, construction/units and independently reconstructed CAD
-  master volumes survive. Bootstrap imports OM9 first; this does not certify
-  opening without OM9. A second warm/cold pair independently verifies54 alternating selected references with two distinct full source snapshots,56 numeric points, stable indices/ranges, exact saved result bytes and complete1000-vertex masters; both12/12, distinct host exits0.
+  master volumes survive. Bootstrap imports LAMYNUS first; this does not certify
+  opening without LAMYNUS. A second warm/cold pair independently verifies54 alternating selected references with two distinct full source snapshots,56 numeric points, stable indices/ranges, exact saved result bytes and complete1000-vertex masters; both12/12, distinct host exits0.
 - Independent source review found no actionable indexing/ownership findings.
 
 ## Environment and excluded evidence
@@ -71,7 +71,7 @@ and output duplication before accepting new source batches.
 - Global conversion/deviation bounds, parameter/topology maps, native source channels and unknown attributes remain unproven; closed valid native Solid is not their certificate.
 - Current Windows QPA startup remains unresolved. Offscreen native/CMD/Qt-key/callback/FCStd tests are valid only for their scopes; actual mouse, OpenGL rendering and viewport acceptance remain required. Prior Runtime35 graphics tests are historical, not Runtime39 reruns.
 - Current Runtime39 distinct-source native witness is RED3/5 with actual host exit0 and no fixture exception:55 selected vertex batches are accepted, the56th hits the byte budget, but input Undo then Enter cannot construct the54-reference result (UnsupportedRepresentation ConstructSolid). Shared identical-source and two-source indexed cold tests do not close aggregate parser/result admission. Capture actual failing packet and reconcile request nodes/output duplication/retention before accepting batches; preserve full data and expectations.
-- Cold evidence covers five named recipes and a54-reference/two-source indexed result in two distinct cold processes. Bootstrap imports OM9 first. Unsignalled native root-frame mutation and actual Solid preview leases still need dedicated evidence.
+- Cold evidence covers five named recipes and a54-reference/two-source indexed result in two distinct cold processes. Bootstrap imports LAMYNUS first. Unsignalled native root-frame mutation and actual Solid preview leases still need dedicated evidence.
 - Existing CurveController/CurveGeometry commands must gain the common result path by reusing existing Line/Polyline/curve solvers. Source presence and alias dispatch do not close the enabled-consumer contract.
 - Production deployment/ABI acceptance remains pending. Tests use an isolated App19/camera-guard GUI host with the single shared SDK; no FreeCAD root build or full runtime copy was performed.
 

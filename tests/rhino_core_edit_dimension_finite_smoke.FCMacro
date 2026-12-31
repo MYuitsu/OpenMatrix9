@@ -34,7 +34,7 @@ def run():
    check(case+' fixture contains a nonfinite native line coordinate',math.isnan(observed) if case=='nan' else math.isinf(observed))
    Gui.Selection.clearSelection();Gui.Selection.addSelection(source);console.clear();enter('Explode');enter();enter()
    report.setdefault('native_input',[]).append({'case':case,'nonfinite_node_attached':view_node.findChild(node)>=0,'transcript':console.toPlainText()})
-   check(case+' rejects all staged outputs',not any(getattr(o,'LamynusFeatureId','')=='OM9-TOP11-005' for o in d.Objects))
+   check(case+' rejects all staged outputs',not any(getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOP11-005' for o in d.Objects))
    check(case+' retains source geometry and native Undo/Redo',state(d,source_name)==baseline)
    check(case+' reports nonfinite error with operation and source',all(s in console.toPlainText() for s in ['NonFiniteGeometry','Explode',source_name]))
    enter('Cancel');d.redo();witness=d.getObject(source_name);check(case+' retains executable Redo',witness is not None and witness.Label=='Redo witness');App.closeDocument(d.Name);events()

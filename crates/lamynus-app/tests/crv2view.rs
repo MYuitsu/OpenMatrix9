@@ -40,7 +40,7 @@ fn crv2view_combines_two_projection_curves() {
     assert!((max_z - 10.0).abs() < 0.5, "{max_z}");
 }
 
-/// `Curve 2 Views with History` (OM9-L3-03-16-014): the builder row runs the same
+/// `Curve 2 Views with History` (LAMYNUS-L3-03-16-014): the builder row runs the same
 /// two-view construction, records one history recipe with both view curves as inputs,
 /// and replays that recipe onto the same output.
 #[test]
@@ -50,11 +50,11 @@ fn crv2view_history_records_one_replayable_recipe() {
     c.select_objects(&ids).unwrap();
     assert_eq!(
         Controller::resolve_alias("Curve 2 Views with History"),
-        Some("OM9-CURVE-014")
+        Some("LAMYNUS-CURVE-014")
     );
     assert_eq!(
         Controller::resolve_alias("Crv2ViewHistory"),
-        Some("OM9-CURVE-014")
+        Some("LAMYNUS-CURVE-014")
     );
     c.submit("Curve 2 Views with History").unwrap();
     c.submit("").unwrap();

@@ -50,8 +50,8 @@
                 ],
     "imported_geometry_count":  52,
     "ok":  true,
-    "module":  "H:\\FreeCAD-src\\build\\om9-cad-wire-sdk\\bin\\OpenMatrix9Gui.pyd",
+    "module":  "H:\\FreeCAD-src\\build\\lamynus-cad-wire-sdk\\bin\\LamynusGui.pyd",
     "source_sha256":  "5cdd84533c2dca20ef441fcbe2f1edd0226cc3ab02805caa4af60ef3dbba9997"
 }
-Artifacts: H:\FreeCAD-src\build\om9-dev\build\three_dm_native_action_crash_smoke-1\aa1b382955ff40d1a38721470a90c9b8
+Artifacts: H:\FreeCAD-src\build\lamynus-dev\build\three_dm_native_action_crash_smoke-1\aa1b382955ff40d1a38721470a90c9b8
 

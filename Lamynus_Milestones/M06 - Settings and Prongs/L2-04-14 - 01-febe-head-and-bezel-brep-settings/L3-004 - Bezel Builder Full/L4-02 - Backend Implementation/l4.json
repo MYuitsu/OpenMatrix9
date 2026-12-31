@@ -1,8 +1,8 @@
 {
   "schema_version": "lamynus.m06.l4.v1",
-  "task_id": "OM9-L4-14-004-02",
-  "parent_l3_id": "OM9-L3-04-14-004",
-  "owner_module_id": "OM9-L2-04-14",
+  "task_id": "LAMYNUS-L4-14-004-02",
+  "parent_l3_id": "LAMYNUS-L3-04-14-004",
+  "owner_module_id": "LAMYNUS-L2-04-14",
   "capability_id": "cap.04-14.bezel-builder-full",
   "milestone_id": "M06",
   "execution_stage": "E11",
@@ -69,13 +69,13 @@
     "OCCT version/tolerance/unit contract từ G00 (chưa xác định)"
   ],
   "outputs": [
-    "implementation/evidence/M06/OM9-L3-04-14-004/geometry-and-unit-test.json"
+    "implementation/evidence/M06/LAMYNUS-L3-04-14-004/geometry-and-unit-test.json"
   ],
   "preconditions": [
     "Không code khi G00/E10 chưa PASS và chưa chốt ABI/toolchain. Chỉ làm source inspection/spec nếu chưa đủ gate.",
     "Audit source checkout local, license, active branch SHA, dependency API; không dựa vào giả định code tồn tại.",
     "Không có phụ thuộc runtime từ 90-after, không đưa T-Spline/Clayoo vào mainline.",
-    "Chỉ thay implementation của OM9-L2-04-14 hoặc seam trong owner thật được xác nhận; cross-owner phải tạo contract/handoff."
+    "Chỉ thay implementation của LAMYNUS-L2-04-14 hoặc seam trong owner thật được xác nhận; cross-owner phải tạo contract/handoff."
   ],
   "implementation_scope": "Triển khai một đơn vị tính toán/domain cho capability với OCCT qua bridge của dự án; test geometry/logic, đầu vào xấu và lỗi nguyên tử. Không chứa menu/F6 hay renderer.",
   "feature_parameters": "top/base thickness, dome height, bezel angle/height, scale, placement, seat angle/length",
@@ -101,9 +101,9 @@
     "cancel or invalid input: no partial entities, no stale GPU preview"
   ],
   "depends_on_task_ids": [
-    "OM9-M06-L4-14-004-01",
-    "OM9-M06-L4-14-008-02",
-    "OM9-M06-L4-14-009-01"
+    "LAMYNUS-M06-L4-14-004-01",
+    "LAMYNUS-M06-L4-14-008-02",
+    "LAMYNUS-M06-L4-14-009-01"
   ],
   "external_depends_on": [
     "G00_PASS",
@@ -118,9 +118,9 @@
     "unit/geometry tests and golden fixture loaders"
   ],
   "fixture_ids": [
-    "OM9-M06-FX-14-004-VALID",
-    "OM9-M06-FX-14-004-INVALID",
-    "OM9-M06-FX-14-004-UPDATE"
+    "LAMYNUS-M06-FX-14-004-VALID",
+    "LAMYNUS-M06-FX-14-004-INVALID",
+    "LAMYNUS-M06-FX-14-004-UPDATE"
   ],
   "fixture_status": "PLANNED_ONLY_NOT_MATERIALIZED",
   "steps": [
@@ -144,7 +144,7 @@
   ],
   "release_evidence": [
     {
-      "path": "implementation/evidence/M06/OM9-L3-04-14-004/geometry-and-unit-test.json",
+      "path": "implementation/evidence/M06/LAMYNUS-L3-04-14-004/geometry-and-unit-test.json",
       "status": "NOT_CREATED",
       "requires": "source SHA, toolchain, fixture provenance, exact commands, exit code, actual vs expected, reviewer"
     }
@@ -163,16 +163,16 @@
   "execution_batch_policy": "ONE_READY_L4_PER_AGENT_ITERATION",
   "design_contract_reference": "planning/M06/M06_IMPLEMENTATION_CONTRACT.md",
   "gate_checklist_reference": "planning/M06/M06_GATE_CHECKLIST.md",
-  "id": "OM9-L4-14-004-02",
+  "id": "LAMYNUS-L4-14-004-02",
   "level": "L4",
   "task_role": "IMPLEMENT",
-  "overlay_task_id": "OM9-M06-L4-14-004-02",
+  "overlay_task_id": "LAMYNUS-M06-L4-14-004-02",
   "overlay_work_kind": "BE",
-  "owner_l2_id": "OM9-L2-04-14",
+  "owner_l2_id": "LAMYNUS-L2-04-14",
   "depends_on_l4_ids": [
-    "OM9-L4-14-004-01",
-    "OM9-L4-14-008-02",
-    "OM9-L4-14-009-01"
+    "LAMYNUS-L4-14-004-01",
+    "LAMYNUS-L4-14-008-02",
+    "LAMYNUS-L4-14-009-01"
   ],
   "reference_policy": "Planning-only record: no build, runtime or geometry evidence is claimed. Anchor supplements are added by tools/apply_matrix_ref_supplements.py.",
   "reference_supplements": {
@@ -397,7 +397,7 @@
     "role": "IMPLEMENT",
     "role_label_on_record": "IMPLEMENT",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-04-14",
+    "owner_boundary": "LAMYNUS-L2-04-14",
     "goal": "Full Bezel: hiện thực lõi không giao diện. bezel/seat NURBS/BRep khép kín, không đâm xuyên quá mức vào gem, theo hình girdle",
     "algorithm_on_record": "bezel/seat NURBS/BRep khép kín, không đâm xuyên quá mức vào gem, theo hình girdle. finite coordinates, legal units and tolerance inherited from signed G00 fixture, not invented here. OCCT Check/IsValid on every BRep result; expected intentionally-open result must be explicitly typed. No silent detach of gem/setting feature, stable IDs across recompute and persistence. None. Sách 2 trang in 475–477, Bezel Builder / Bezel Mode. Nếu L3 chỉ có parent_l2_range: đây là chỉ mục tra cứu bổ sung, không khẳng định manual có heading độc lập.",
     "proposed_signature_on_record": "",
@@ -405,7 +405,7 @@
     "not_runtime_evidence": true,
     "must_not_be_reported_as_implemented": true,
     "reference_note": "adapt the pinned algorithm, do not copy it; licence scope comes from M00",
-    "sketch": "// Bezel Builder Full — Hiện thực lõi không giao diện\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n///\n/// Owner: OM9-L2-04-14\n/// Positive fixture: VALID: kiểm mặt cắt tại seat, thickness positivity, BRep validity và mm conversion\n/// Negative fixture: invalid, empty or degenerate input\n///\n/// Algorithm notes carried from the planning record:\n//   1. bezel/seat NURBS/BRep khép kín, không đâm xuyên quá mức vào gem, theo hình girdle. finite coordinates, legal units and tolerance inherited from signed G00 fixture, not invented here. OCCT Check/IsValid on every BRep result\n//   2. expected intentionally-open result must be explicitly typed. No silent detach of gem/setting feature, stable IDs across recompute and persistence. None. Sách 2 trang in 475–477, Bezel Builder / Bezel Mode. Nếu L3 chỉ có parent_l2_range: đây là chỉ mục tra cứu bổ sung, không khẳng định manual có heading độc lập\n//   3. --- bước thuật toán domain đã trích (phải đo lại hằng số trước khi dùng) ---\n//   4. D1. Bezel: dựng bốn rail offset từ đường bao đá theo GirdleSpacing, TopThickness, SeatAngle và BottomThickness; dựng thành ngoài bằng cách quay và scale profile theo chiều cao; dựng mặt trên bằng cung nếu Fillet khác 0.\n//   5. D2. Lắp và join; yêu cầu đúng một brep.\npub fn lamynus_l4_14_004_02(/* typed inputs from the contract */) -> Result</* Output */, Error> {\n    // TODO(OM9-L4-14-004-02): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"OM9-L4-14-004-02 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: VALID: kiểm mặt cắt tại seat, thickness positivity, BRep validity và mm conversion\n    #[test]\n    fn positive_om9_l4_14_004_02() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: VALID: kiểm mặt cắt tại seat, thickness positivity, BRep validity và mm conversion\n        unimplemented!()\n    }\n\n    // Negative: invalid, empty or degenerate input\n    #[test]\n    fn negative_om9_l4_14_004_02() {\n        // Oracle: top thickness bằng 0; seat vướng pavilion; gem không hỗ trợ; fillet thất bại\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}",
+    "sketch": "// Bezel Builder Full — Hiện thực lõi không giao diện\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n///\n/// Owner: LAMYNUS-L2-04-14\n/// Positive fixture: VALID: kiểm mặt cắt tại seat, thickness positivity, BRep validity và mm conversion\n/// Negative fixture: invalid, empty or degenerate input\n///\n/// Algorithm notes carried from the planning record:\n//   1. bezel/seat NURBS/BRep khép kín, không đâm xuyên quá mức vào gem, theo hình girdle. finite coordinates, legal units and tolerance inherited from signed G00 fixture, not invented here. OCCT Check/IsValid on every BRep result\n//   2. expected intentionally-open result must be explicitly typed. No silent detach of gem/setting feature, stable IDs across recompute and persistence. None. Sách 2 trang in 475–477, Bezel Builder / Bezel Mode. Nếu L3 chỉ có parent_l2_range: đây là chỉ mục tra cứu bổ sung, không khẳng định manual có heading độc lập\n//   3. --- bước thuật toán domain đã trích (phải đo lại hằng số trước khi dùng) ---\n//   4. D1. Bezel: dựng bốn rail offset từ đường bao đá theo GirdleSpacing, TopThickness, SeatAngle và BottomThickness; dựng thành ngoài bằng cách quay và scale profile theo chiều cao; dựng mặt trên bằng cung nếu Fillet khác 0.\n//   5. D2. Lắp và join; yêu cầu đúng một brep.\npub fn lamynus_l4_14_004_02(/* typed inputs from the contract */) -> Result</* Output */, Error> {\n    // TODO(LAMYNUS-L4-14-004-02): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"LAMYNUS-L4-14-004-02 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: VALID: kiểm mặt cắt tại seat, thickness positivity, BRep validity và mm conversion\n    #[test]\n    fn positive_lamynus_l4_14_004_02() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: VALID: kiểm mặt cắt tại seat, thickness positivity, BRep validity và mm conversion\n        unimplemented!()\n    }\n\n    // Negative: invalid, empty or degenerate input\n    #[test]\n    fn negative_lamynus_l4_14_004_02() {\n        // Oracle: top thickness bằng 0; seat vướng pavilion; gem không hỗ trợ; fillet thất bại\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}",
     "domain_algorithm_reference": {
       "note_id": "algo.cluster.halo.bezel",
       "stage": "5/6. Halo, cluster, channel và bezel",

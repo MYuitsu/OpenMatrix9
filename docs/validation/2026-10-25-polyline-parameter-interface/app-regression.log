@@ -269,16 +269,16 @@ test underlined_polyline_shortcut_toggles_without_writing_to_draft ... ok
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
 
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 28.02s
-     Running unittests src\lib.rs (L:/om9-target\debug\deps\om9_app-394fd906d65bc36f.exe)
-     Running tests\command_options_and_repeat.rs (L:/om9-target\debug\deps\command_options_and_repeat-9994e2c968ed23bd.exe)
-     Running tests\command_shortcuts.rs (L:/om9-target\debug\deps\command_shortcuts-4f0d0c635134895d.exe)
-     Running tests\command_tokens.rs (L:/om9-target\debug\deps\command_tokens-af9e3befc9344a2c.exe)
-     Running tests\command_transcript.rs (L:/om9-target\debug\deps\command_transcript-40e166007ef7d7c3.exe)
-     Running tests\pinned_command.rs (L:/om9-target\debug\deps\pinned_command-1feeae4113cdbad3.exe)
-     Running tests\polyline.rs (L:/om9-target\debug\deps\polyline-fadd109f467f2674.exe)
-     Running tests\polyline_command.rs (L:/om9-target\debug\deps\polyline_command-1839892d03ee8873.exe)
-     Running tests\polyline_mode_regression.rs (L:/om9-target\debug\deps\polyline_mode_regression-013d8b1a62203727.exe)
-     Running tests\polyline_options_interface.rs (L:/om9-target\debug\deps\polyline_options_interface-10d3c0a086430b9d.exe)
-     Running tests\polyline_shortcuts.rs (L:/om9-target\debug\deps\polyline_shortcuts-d05bee2cca931d56.exe)
+     Running unittests src\lib.rs (L:/lamynus-target\debug\deps\lamynus_app-394fd906d65bc36f.exe)
+     Running tests\command_options_and_repeat.rs (L:/lamynus-target\debug\deps\command_options_and_repeat-9994e2c968ed23bd.exe)
+     Running tests\command_shortcuts.rs (L:/lamynus-target\debug\deps\command_shortcuts-4f0d0c635134895d.exe)
+     Running tests\command_tokens.rs (L:/lamynus-target\debug\deps\command_tokens-af9e3befc9344a2c.exe)
+     Running tests\command_transcript.rs (L:/lamynus-target\debug\deps\command_transcript-40e166007ef7d7c3.exe)
+     Running tests\pinned_command.rs (L:/lamynus-target\debug\deps\pinned_command-1feeae4113cdbad3.exe)
+     Running tests\polyline.rs (L:/lamynus-target\debug\deps\polyline-fadd109f467f2674.exe)
+     Running tests\polyline_command.rs (L:/lamynus-target\debug\deps\polyline_command-1839892d03ee8873.exe)
+     Running tests\polyline_mode_regression.rs (L:/lamynus-target\debug\deps\polyline_mode_regression-013d8b1a62203727.exe)
+     Running tests\polyline_options_interface.rs (L:/lamynus-target\debug\deps\polyline_options_interface-10d3c0a086430b9d.exe)
+     Running tests\polyline_shortcuts.rs (L:/lamynus-target\debug\deps\polyline_shortcuts-d05bee2cca931d56.exe)

@@ -1,6 +1,6 @@
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 7.80s
-     Running tests\chrome_actions.rs (L:/om9-target\debug\deps\chrome_actions-4c6a554bb0ecde97.exe)
+     Running tests\chrome_actions.rs (L:/lamynus-target\debug\deps\chrome_actions-4c6a554bb0ecde97.exe)
 
 running 13 tests
 test every_reference_menu_has_its_full_icon_list ... ok
@@ -19,7 +19,7 @@ test snaps_are_noninvoking_even_where_the_old_sidebar_displayed_point_and_line .
 
 test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.37s
 
-     Running tests\viewport_title_menu.rs (L:/om9-target\debug\deps\viewport_title_menu-d1a4e6b40c2c2db6.exe)
+     Running tests\viewport_title_menu.rs (L:/lamynus-target\debug\deps\viewport_title_menu-d1a4e6b40c2c2db6.exe)
 
 running 17 tests
 test fresh_layout_clock_with_copied_view_states_cannot_reset_menu_authority ... ok

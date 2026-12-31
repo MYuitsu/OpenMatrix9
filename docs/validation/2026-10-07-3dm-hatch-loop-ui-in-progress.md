@@ -1,6 +1,6 @@
 > Historical WIP evidence, superseded by [docs/validation/2026-10-07-3dm-hatch-loop-ui.md](2026-10-07-3dm-hatch-loop-ui.md). Deleted-item driver root cause, corrected model-based UI104 and full GUI1344/native20 are recorded there.
 
-# OM9-FILE-012 — ordinary Hatch loop UI, in progress
+# LAMYNUS-FILE-012 — ordinary Hatch loop UI, in progress
 
 This continues step4 of the approved full Hatch plan. It is not a completed UI
 or class-wide compatibility claim. The full128 registered classes,16 component

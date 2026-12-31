@@ -50,7 +50,7 @@ def run():
         Gui.runCommand('LAMYNUS_SurfaceLoft');settle();enter()
         d=dialog('LamynusSurfaceOptions');check('imported profiles open native Loft options',d is not None)
         d.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).click();settle()
-        loft=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-SURFACE-009')
+        loft=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-SURFACE-009')
         report['loft']=measure(loft.Shape,out/'loft.brep')
         check('rational Loft analytic cylinder area',loft.Shape.isValid() and len(loft.Shape.Faces)>0 and abs(report['loft']['area']-48*math.pi)<1e-5)
         name=loft.Name;before=len(doc.UndoNames);doc.undo();check('Loft Undo removes output',doc.getObject(name) is None)
@@ -66,20 +66,20 @@ def run():
         rail=feature(doc,'Rail',Part.makeLine(App.Vector(0,0,0),App.Vector(0,0,8)))
         rail_path=out/'rail.3dm';ThreeDm.export_file(str(rail_path),[rail],modeling=True);doc.removeObject(rail.Name);rail=ThreeDm.import_file(str(rail_path),doc,mode='modeling')[0]
         select([rail,profiles[0]]);enter('Sweep1');enter();accept('LamynusSurfaceOptions')
-        sweep=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-SURFACE-001')
+        sweep=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-SURFACE-001')
         check('imported rational Sweep1 analytic cylinder area',sweep.Shape.isValid() and abs(measure(sweep.Shape,out/'sweep.brep')['area']-48*math.pi)<1e-5)
         parent=doc.addObject('App::Part','Parent');parent.Placement=App.Placement(App.Vector(20,30,40),App.Rotation(App.Vector(0,0,1),90))
         lines=[feature(doc,'Nested',Part.makeLine(App.Vector(0,0,z),App.Vector(4,0,z))) for z in [0,5]]
         for o in lines:parent.addObject(o)
         doc.recompute();select(lines);enter('Loft');enter();accept('LamynusSurfaceOptions')
-        nested=[o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-SURFACE-009'][-1]
+        nested=[o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-SURFACE-009'][-1]
         check('nested parent placement applied once',nested.Shape.isValid() and (nested.Shape.CenterOfMass-App.Vector(20,32,42.5)).Length<1e-6 and abs(nested.Shape.Area-20)<1e-6)
         select(lines);enter('Loft');enter();d=dialog('LamynusSurfaceOptions');count=len(doc.Objects)
         parent.Placement.Base=App.Vector(21,30,40);doc.recompute();enter('OK')
         check('ancestor placement invalidates surface request',len(doc.Objects)==count and d.isVisible());enter('Cancel')
         solid=feature(doc,'SolidA',Part.makeBox(10,10,10));cutter=feature(doc,'SolidB',Part.makeBox(10,10,10,App.Vector(5,0,0)))
         d=difference(doc,solid,cutter);accept('LamynusEditOptions')
-        cut=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-SOLID-001')
+        cut=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-SOLID-001')
         check('CMD Difference closed solid analytic material',cut.Shape.isValid() and abs(cut.Shape.Volume-500)<1e-6 and doc.getObject('SolidA') is None and doc.getObject('SolidB') is not None)
         cutname=cut.Name;doc.undo();check('Difference Undo restores current input',doc.getObject('SolidA') is not None and doc.getObject(cutname) is None)
         doc.redo();check('Difference Redo restores material',abs(doc.getObject(cutname).Shape.Volume-500)<1e-6)
@@ -95,18 +95,18 @@ def run():
         check('open face rejected from closed-solid Boolean',dialog('LamynusEditOptions') is None and doc.getObject(face.Name) is not None);enter('Cancel')
         box=Part.makeBox(10,10,10);faces=[feature(doc,'JoinFace',box.Faces[i]) for i in [0,2]]
         select(faces);enter('Join');enter();accept('LamynusEditOptions')
-        joined=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-TOP11-008')
+        joined=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOP11-008')
         check('face Join native open shell',joined.Shape.isValid() and joined.Shape.ShapeType=='Shell' and len(joined.Shape.Faces)==2 and abs(joined.Shape.Area-200)<1e-6)
         select([joined]);enter('Explode');enter();accept('LamynusEditOptions')
-        pieces=[o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-TOP11-005']
+        pieces=[o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOP11-005']
         check('polysurface Explode native faces',len(pieces)==2 and all(o.Shape.ShapeType=='Face' and o.Shape.isValid() and abs(o.Shape.Area-100)<1e-6 for o in pieces))
         holed=ThreeDm.import_file('H:/FreeCAD-src/build/lamynus-phase3-native/modeling-brep-fixtures/planar-hole.3dm',doc,mode='modeling')[0]
         cross=feature(doc,'TrimCutter',Part.makePlane(10,10,App.Vector(5,0,-5),App.Vector(1,0,0),App.Vector(0,1,0)))
         select([holed,cross]);enter('Trim');enter();d=dialog('LamynusEditOptions');check('holed face Trim opens preview',d is not None)
         enter(holed.Name+'@1,1,0');accept('LamynusEditOptions')
-        regions=[o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-TOP11-010' and o.Shape.BoundBox.ZLength<1e-6]
+        regions=[o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOP11-010' and o.Shape.BoundBox.ZLength<1e-6]
         check('holed face Trim retains intended complement region',len(regions)==1 and regions[0].Shape.isValid() and abs(regions[0].Shape.Area-42)<1e-6 and regions[0].Shape.BoundBox.XMin>=5-1e-7)
-        for command,identity,volume in [('BooleanUnion','OM9-SOLID-003',1500),('BooleanIntersection','OM9-SOLID-002',500),('Boolean2Objects','OM9-SOLID-004',1500)]:
+        for command,identity,volume in [('BooleanUnion','LAMYNUS-SOLID-003',1500),('BooleanIntersection','LAMYNUS-SOLID-002',500),('Boolean2Objects','LAMYNUS-SOLID-004',1500)]:
             a=feature(doc,'BooleanA',Part.makeBox(10,10,10));b=feature(doc,'BooleanB',Part.makeBox(10,10,10,App.Vector(5,0,0)))
             select([a] if command=='BooleanIntersection' else [a,b]);enter(command);enter()
             if command=='BooleanIntersection':enter(b.Name);enter()
@@ -118,7 +118,7 @@ def run():
         profile_path=out/'sweep2-section.3dm';ThreeDm.export_file(str(profile_path),[r1,r2,profile],modeling=True)
         r1,r2,imported=ThreeDm.import_file(str(profile_path),doc,mode='modeling')
         select([r1,r2,imported]);enter('Sweep2');enter();accept('LamynusSurfaceOptions')
-        swept=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-SURFACE-003')
+        swept=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-SURFACE-003')
         check('imported Sweep2 analytic plane',swept.Shape.isValid() and abs(swept.Shape.Area-20)<1e-5)
         import hashlib
         report['exchange_cases']=[]

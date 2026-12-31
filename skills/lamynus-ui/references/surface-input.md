@@ -28,7 +28,7 @@ Người dùng duyệt ngày 27/12/2026. Áp dụng khi thêm, sửa hoặc ki�
 
 ## Tra thao tác từng lệnh
 
-Số ô theo gói Matrix. Cột lệnh dùng tên gọi của gói, kèm tên trong danh mục Lamynus nếu khác. `OM9-L2-03-17` có 38 mục gồm 36 ô chung và hai lệnh History. Các ô 16, 30, 35 và 40 bổ sung cho gói. Đối chiếu mã lệnh và nguồn gọi trước khi xử lý tên trùng giữa các menu. Trong bảng, **xác nhận** luôn cho phép Enter hoặc nhấp phải trong vùng vẽ.
+Số ô theo gói Matrix. Cột lệnh dùng tên gọi của gói, kèm tên trong danh mục Lamynus nếu khác. `LAMYNUS-L2-03-17` có 38 mục gồm 36 ô chung và hai lệnh History. Các ô 16, 30, 35 và 40 bổ sung cho gói. Đối chiếu mã lệnh và nguồn gọi trước khi xử lý tên trùng giữa các menu. Trong bảng, **xác nhận** luôn cho phép Enter hoặc nhấp phải trong vùng vẽ.
 
 | Ô | Lệnh | Thao tác cần giữ |
 |---|---|---|

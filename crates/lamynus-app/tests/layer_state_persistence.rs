@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Contract tests for OM9-L3-03-14-008 (Layer State Persistence Visual Check),
-//! driven by `implementation/fixtures/M01/OM9-L3-03-14-008/`.
+//! Contract tests for LAMYNUS-L3-03-14-008 (Layer State Persistence Visual Check),
+//! driven by `implementation/fixtures/M01/LAMYNUS-L3-03-14-008/`.
 use lamynus_app::layer_command::{LayerChoice, LayerProperty};
 use lamynus_app::session::{Controller, InvocationOrigin, LINE};
 use lamynus_archive::Archive;
@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 
 fn fixture(name: &str) -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../implementation/fixtures/M01/OM9-L3-03-14-008")
+        .join("../../implementation/fixtures/M01/LAMYNUS-L3-03-14-008")
         .join(name);
     serde_json::from_slice(&std::fs::read(&path).expect("fixture readable")).expect("fixture JSON")
 }

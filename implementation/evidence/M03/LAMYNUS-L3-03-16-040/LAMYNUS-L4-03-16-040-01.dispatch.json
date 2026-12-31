@@ -1,0 +1,24 @@
+{
+  "schema": "lamynus.m03.l2-03-16.l4.receipt.v1",
+  "task_id": "LAMYNUS-L4-03-16-040-01",
+  "role": "DISPATCH_CONTRACT",
+  "l3": "LAMYNUS-L3-03-16-040",
+  "date": "2026-10-26",
+  "status": "DISPATCH_CONTRACT_READY",
+  "command_id": "LAMYNUS-CURVE-039",
+  "source_command": "Duplicate Border",
+  "menu_icon": "CurveCurveFromObjectsDuplicateBorder",
+  "owner_candidate": "LAMYNUS-L3-02-04-010",
+  "binding_state": "IMPLEMENTED",
+  "disabled_reason": "",
+  "artifact_paths": [
+    "implementation/design/M03/LAMYNUS-L3-03-16-040/dispatch_contract.json",
+    "implementation/design/M03/LAMYNUS-L3-03-16-040/dispatch_contract.md"
+  ],
+  "artifact_sha256": {
+    "implementation/design/M03/LAMYNUS-L3-03-16-040/dispatch_contract.json": "391c42b046b5b5f027d7cd47e2700b1ada7b9b1b755977f1c06fd120aa9b5173",
+    "implementation/design/M03/LAMYNUS-L3-03-16-040/dispatch_contract.md": "d3f635cdc8ad9f6f06fc1c20a798b7e2ae68482d603ac44e3d05c61b3754b0a3"
+  },
+  "reviewer": "document review only; not a runtime feature claim",
+  "documented_script": "DupBorder"
+}

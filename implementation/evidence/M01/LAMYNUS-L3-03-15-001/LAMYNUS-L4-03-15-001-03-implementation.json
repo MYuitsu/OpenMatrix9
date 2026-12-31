@@ -1,0 +1,12 @@
+{
+  "l4": "LAMYNUS-L4-03-15-001-03",
+  "l3": "LAMYNUS-L3-03-15-001",
+  "date": "2026-10-22",
+  "status": "IMPLEMENTED_AND_TESTED",
+  "source_paths": [
+    "crates/lamynus-app/src/file_lifecycle.rs",
+    "crates/lamynus-app/src/session/files.rs"
+  ],
+  "tests": "file_lifecycle 20 passed; file_widgets 21 passed",
+  "oracle": "file lifecycle New/Open/Save/Save As + cancel/failure preserves document"
+}

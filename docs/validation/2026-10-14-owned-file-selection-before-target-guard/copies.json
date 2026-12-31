@@ -31,12 +31,12 @@
       "copy": "build\\standalone-validation\\ui-artifacts\\owned-file-selection-before-target-guard\\2026-10-14-owned-file-selection-startup\\workspace.png"
     },
     {
-      "original": "build/standalone-validation/ui-artifacts/2026-10-14-owned-file-selection-success/alternate.om9",
-      "copy": "build\\standalone-validation\\ui-artifacts\\owned-file-selection-before-target-guard\\2026-10-14-owned-file-selection-success\\alternate.om9"
+      "original": "build/standalone-validation/ui-artifacts/2026-10-14-owned-file-selection-success/alternate.lamx",
+      "copy": "build\\standalone-validation\\ui-artifacts\\owned-file-selection-before-target-guard\\2026-10-14-owned-file-selection-success\\alternate.lamx"
     },
     {
-      "original": "build/standalone-validation/ui-artifacts/2026-10-14-owned-file-selection-success/selected.om9",
-      "copy": "build\\standalone-validation\\ui-artifacts\\owned-file-selection-before-target-guard\\2026-10-14-owned-file-selection-success\\selected.om9"
+      "original": "build/standalone-validation/ui-artifacts/2026-10-14-owned-file-selection-success/selected.lamx",
+      "copy": "build\\standalone-validation\\ui-artifacts\\owned-file-selection-before-target-guard\\2026-10-14-owned-file-selection-success\\selected.lamx"
     },
     {
       "original": "build/standalone-validation/ui-artifacts/2026-10-14-owned-file-selection-success/workspace.png",
@@ -80,8 +80,8 @@
     }
   ],
   "binary_copy": {
-    "original": "standalone\\target\\release\\om9.exe",
-    "copy": "build\\standalone-validation\\native-bin-history\\owned-file-selection-before-target-guard\\om9.exe",
+    "original": "standalone\\target\\release\\lamynus.exe",
+    "copy": "build\\standalone-validation\\native-bin-history\\owned-file-selection-before-target-guard\\lamynus.exe",
     "sha256": "c867378b20d36e2d30531157382625a6472a4e2bc900a277d67db790857de614"
   }
 }

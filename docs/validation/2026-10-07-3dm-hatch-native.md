@@ -10,7 +10,7 @@ Unit normalization scales PatternScale as well as boundary coordinates; the pinn
 
 Selected table writes can compact a custom pattern index while preserving its UUID. Hatch raw geometry digest uses a clone with only nonnegative custom PatternIndex normalized to0. All other native bytes remain compared; pattern UUID dependency and complete pattern semantic fields are independently verified. Negative built-in indices remain exact. Every hatch is cloned consistently for digest serialization, including index0, so native userdata copy counts are compared on the same basis and temporary Rhino5 basepoint userdata cannot mutate the source object. No generic native-payload comparison was removed.
 
-FreeCAD retains hatch as an explicit source-backed FeaturePython with OM9BlockMemberPlacement. Native export preserves the current placement and physical parent once. Undo/Redo, independent top-level copies, embedded source/pattern persistence after external deletion and FCStd reopen pass in mm/cm. Hatch has no invented CAD Shape or float display/editing authority.
+FreeCAD retains hatch as an explicit source-backed FeaturePython with LamynusBlockMemberPlacement. Native export preserves the current placement and physical parent once. Undo/Redo, independent top-level copies, embedded source/pattern persistence after external deletion and FCStd reopen pass in mm/cm. Hatch has no invented CAD Shape or float display/editing authority.
 
 ## Evidence and fixes
 
@@ -26,7 +26,7 @@ FreeCAD retains hatch as an explicit source-backed FeaturePython with OM9BlockMe
 
 Hatch display, current plane/basepoint/rotation/scale/loop/pattern editing, general affine pattern transformation, reflected/anisotropic physical proxies, native block/canonical/shared member coverage, explicit legacy adapters, built-in/solid/gradient compatibility, corrupt-reference/native-reader repair audit and child-loop userdata/reference handling remain required. Named tested hatches use custom line patterns and two rational circles; do not claim all hatch geometries/styles from them. Broad resource/style/document/history/reference/version coverage, actual Rhino5 application acceptance, final comprehensive review and public integration remain pending. Full openNURBS stays in_progress.
 
-The verified module is in build/3dm-preservation-sdk; development source is build/om9-dev. Public source was not integrated. No reusable skill/business rule was changed. README, Spec01-core extension, support matrix, coverage and ledger reflect this scoped evidence.
+The verified module is in build/3dm-preservation-sdk; development source is build/lamynus-dev. Public source was not integrated. No reusable skill/business rule was changed. README, Spec01-core extension, support matrix, coverage and ledger reflect this scoped evidence.
 
 ## Reproduction
 
@@ -104,12 +104,12 @@ Checkpoint: `H:\FreeCAD-src\build\checkpoints\hatch-native-20261007-052710.zip`;
 - `tests/three_dm_hatch_smoke.FCMacro` SHA256 `3438b2983235467aacd90c14596d71fbb66ff37abf750a022fc61d53df06a8fc`
 - `docs/3dm-coverage.json` SHA256 `7e2a0ce6321e252392e9c6fc275f1fc51e7c3eff58a433e7f55b346cbd63520c`
 - `README.md` SHA256 `a23f4a5183897d1ce354e2f58b6f960d7663bc61ec1af250e480bf1d96f9ade4`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/MANIFEST.json` SHA256 `7eff255e0fe059c4c2fa197b4521d35a4e3609628371f9b348af0e37c829baec`
-- `docs/features/OM9-FILE-012.md` SHA256 `0b1085281f5ceae8f39d168941a0b3d94f6d8c7fc2dc60ac5fe5d6659fa62d36`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/MANIFEST.json` SHA256 `7eff255e0fe059c4c2fa197b4521d35a4e3609628371f9b348af0e37c829baec`
+- `docs/features/LAMYNUS-FILE-012.md` SHA256 `0b1085281f5ceae8f39d168941a0b3d94f6d8c7fc2dc60ac5fe5d6659fa62d36`
 - `docs/features/3dm-support-matrix.md` SHA256 `5438835131b024024cbb4cb6bf333ce071bb6de672e1bcc20ff44224bd54a14c`
 - `docs/development/3dm-structural-blocks.md` SHA256 `18a80e9f2f2b2ec912e77b5eb86744f4c56fd924cdb8b283d7d2f98c764c6c1a`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-file-012-rhino5-3dm-exchange.md` SHA256 `779c15727241f8452beb064cc512ffbf546dae679f17a9b3e7103103e51fd730`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/specs/01-core/lamynus-file-012-rhino5-3dm-exchange.md` SHA256 `779c15727241f8452beb064cc512ffbf546dae679f17a9b3e7103103e51fd730`
 - `docs/superpowers/specs/2026-10-06-full-opennurbs-design.md` SHA256 `c86d9e9bfa18c3489af37dbad9800d1924bbb20da956f1351b5418f1b8cb7f55`
 - `docs/superpowers/plans/2026-10-06-3dm-merge-blocks.md` SHA256 `7d9597c62a00f08a297fa51c9c37b85d49de33a999c17acc50dbaffd85cba172`
 - `docs/superpowers/plans/2026-10-07-3dm-hatch-native.md` SHA256 `f72019c24a77d67c948b8c0408c9909bb73a888240d695be67fca782abd90910`
-- Isolated `OpenMatrix9Gui.pyd` SHA256 `ac5566ecf02d3e7d116440edbbe311a5dcff366ca7c7747f7ae32af0a222860d`
+- Isolated `LamynusGui.pyd` SHA256 `ac5566ecf02d3e7d116440edbbe311a5dcff366ca7c7747f7ae32af0a222860d`

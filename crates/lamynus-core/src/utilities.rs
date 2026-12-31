@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Portable utilities for OM9-L2-03-19: bounds, NURBS mesh generation and a
+//! Portable utilities for LAMYNUS-L2-03-19: bounds, NURBS mesh generation and a
 //! basic mesh reduction. Exact B-Rep health stays in the OCCT kernel.
 use crate::{
     Error, Result,

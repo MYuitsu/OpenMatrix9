@@ -16,7 +16,7 @@ bootstrap/fixture/property glue only.
 **Tech Stack:** Safe Rust/value ABI, FreeCAD/OCCT/openNURBS, native and fresh-host
 FCStd/working V5 fixtures. No solver or native dependency is replaced.
 
-**Spec:** `OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`,
+**Spec:** `Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`,
 ordered segment contract and T05. Baseline `04d64cc`; reuse audit:
 `H:/FreeCAD-src/build/p0-next-polycurve-reuse.md`. All P0 remains in progress.
 

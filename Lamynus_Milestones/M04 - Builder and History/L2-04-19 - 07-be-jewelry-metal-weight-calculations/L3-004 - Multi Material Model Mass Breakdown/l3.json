@@ -5,9 +5,9 @@
     "scope": "All-density comparison and object/layer/parent material breakdown passed scoped fixtures; document/material bindings reload in reconstructed-document tests. Actual BRep archive reopen and wider instance/layer coverage remain open."
   },
   "level": "L3",
-  "id": "OM9-L3-04-19-004",
+  "id": "LAMYNUS-L3-04-19-004",
   "milestone": "M04",
-  "parent_l2_id": "OM9-L2-04-19",
+  "parent_l2_id": "LAMYNUS-L2-04-19",
   "title": "Multi Material Model Mass Breakdown",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -60,12 +60,12 @@
   "source_original_path": "specs/04-ms04-builder-history-ring/07-be-jewelry-metal-weight-calculations/004-be-multi-material-model-mass-breakdown/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-19-004",
+    "l3_id": "LAMYNUS-L3-04-19-004",
     "capability_id": "cap.04-19.multi-material-model-mass-breakdown",
-    "stable_owner_key": "OM9-L2-04-19/multi-material-model-mass-breakdown",
+    "stable_owner_key": "LAMYNUS-L2-04-19/multi-material-model-mass-breakdown",
     "title": "Multi Material Model Mass Breakdown",
     "slug": "multi-material-model-mass-breakdown",
-    "module_id": "OM9-L2-04-19",
+    "module_id": "LAMYNUS-L2-04-19",
     "module_path": "specs/04-ms04-builder-history-ring/07-be-jewelry-metal-weight-calculations/",
     "l3_path": "specs/04-ms04-builder-history-ring/07-be-jewelry-metal-weight-calculations/004-be-multi-material-model-mass-breakdown/",
     "tag": "be",
@@ -80,8 +80,8 @@
     "parent_scope": "Tính thể tích, vật liệu, trọng lượng kim loại trang sức",
     "parent_exclusions": "Không yêu cầu offline render hay báo giá vendor.",
     "depends_on_module_ids": [
-      "OM9-L2-01-05",
-      "OM9-L2-04-03"
+      "LAMYNUS-L2-01-05",
+      "LAMYNUS-L2-04-03"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -133,70 +133,70 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-04-19-004-01",
+      "id": "LAMYNUS-L4-04-19-004-01",
       "file": "M04 - Builder and History/L2-04-19 - 07-be-jewelry-metal-weight-calculations/L3-004 - Multi Material Model Mass Breakdown/L4-01 - Source Map/l4.json",
       "title": "Source Map — Multi Material Model Mass Breakdown",
       "role": "SOURCE_MAP",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-04-19-004-02",
+      "id": "LAMYNUS-L4-04-19-004-02",
       "file": "M04 - Builder and History/L2-04-19 - 07-be-jewelry-metal-weight-calculations/L3-004 - Multi Material Model Mass Breakdown/L4-02 - API Contract And Fixtures/l4.json",
       "title": "API Contract And Fixtures — Multi Material Model Mass Breakdown",
       "role": "API_FIXTURE",
       "depends_on_l4_ids": [
-        "OM9-L4-04-19-004-01",
-        "OM9-L4-04-19-003-06"
+        "LAMYNUS-L4-04-19-004-01",
+        "LAMYNUS-L4-04-19-003-06"
       ]
     },
     {
-      "id": "OM9-L4-04-19-004-03",
+      "id": "LAMYNUS-L4-04-19-004-03",
       "file": "M04 - Builder and History/L2-04-19 - 07-be-jewelry-metal-weight-calculations/L3-004 - Multi Material Model Mass Breakdown/L4-03 - Implementation/l4.json",
       "title": "Implementation — Multi Material Model Mass Breakdown",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-04-19-004-02",
-        "OM9-L4-04-19-003-06"
+        "LAMYNUS-L4-04-19-004-02",
+        "LAMYNUS-L4-04-19-003-06"
       ]
     },
     {
-      "id": "OM9-L4-04-19-004-04",
+      "id": "LAMYNUS-L4-04-19-004-04",
       "file": "M04 - Builder and History/L2-04-19 - 07-be-jewelry-metal-weight-calculations/L3-004 - Multi Material Model Mass Breakdown/L4-04 - Integration/l4.json",
       "title": "Integration — Multi Material Model Mass Breakdown",
       "role": "INTEGRATE",
       "depends_on_l4_ids": [
-        "OM9-L4-04-19-004-03",
-        "OM9-L4-04-19-003-06"
+        "LAMYNUS-L4-04-19-004-03",
+        "LAMYNUS-L4-04-19-003-06"
       ]
     },
     {
-      "id": "OM9-L4-04-19-004-05",
+      "id": "LAMYNUS-L4-04-19-004-05",
       "file": "M04 - Builder and History/L2-04-19 - 07-be-jewelry-metal-weight-calculations/L3-004 - Multi Material Model Mass Breakdown/L4-05 - Regression Tests/l4.json",
       "title": "Regression Tests — Multi Material Model Mass Breakdown",
       "role": "REGRESSION",
       "depends_on_l4_ids": [
-        "OM9-L4-04-19-004-04",
-        "OM9-L4-04-19-003-06"
+        "LAMYNUS-L4-04-19-004-04",
+        "LAMYNUS-L4-04-19-003-06"
       ]
     },
     {
-      "id": "OM9-L4-04-19-004-07",
+      "id": "LAMYNUS-L4-04-19-004-07",
       "file": "M04 - Builder and History/L2-04-19 - 07-be-jewelry-metal-weight-calculations/L3-004 - Multi Material Model Mass Breakdown/L4-07 - Adversarial And Recovery Tests/l4.json",
       "title": "Adversarial And Recovery Tests — Multi Material Model Mass Breakdown",
       "role": "ADVERSARIAL",
       "depends_on_l4_ids": [
-        "OM9-L4-04-19-004-05",
-        "OM9-L4-04-19-003-06"
+        "LAMYNUS-L4-04-19-004-05",
+        "LAMYNUS-L4-04-19-003-06"
       ]
     },
     {
-      "id": "OM9-L4-04-19-004-06",
+      "id": "LAMYNUS-L4-04-19-004-06",
       "file": "M04 - Builder and History/L2-04-19 - 07-be-jewelry-metal-weight-calculations/L3-004 - Multi Material Model Mass Breakdown/L4-06 - Acceptance And Evidence/l4.json",
       "title": "Acceptance And Evidence — Multi Material Model Mass Breakdown",
       "role": "ACCEPT",
       "depends_on_l4_ids": [
-        "OM9-L4-04-19-004-07",
-        "OM9-L4-04-19-003-06"
+        "LAMYNUS-L4-04-19-004-07",
+        "LAMYNUS-L4-04-19-003-06"
       ]
     }
   ],
@@ -209,7 +209,7 @@
     "l4_count": 7,
     "l4_verified_count": 0,
     "required_prior_l3_acceptance_ids": [
-      "OM9-L3-04-19-003"
+      "LAMYNUS-L3-04-19-003"
     ],
     "positive_fixture": {
       "input": "body A 100 mm3 density 10; body B 200 mm3 density 8",
@@ -223,12 +223,12 @@
     "special_manual_flags": []
   },
   "task_ids": [
-    "OM9-L4-04-19-004-01",
-    "OM9-L4-04-19-004-02",
-    "OM9-L4-04-19-004-03",
-    "OM9-L4-04-19-004-04",
-    "OM9-L4-04-19-004-05",
-    "OM9-L4-04-19-004-07",
-    "OM9-L4-04-19-004-06"
+    "LAMYNUS-L4-04-19-004-01",
+    "LAMYNUS-L4-04-19-004-02",
+    "LAMYNUS-L4-04-19-004-03",
+    "LAMYNUS-L4-04-19-004-04",
+    "LAMYNUS-L4-04-19-004-05",
+    "LAMYNUS-L4-04-19-004-07",
+    "LAMYNUS-L4-04-19-004-06"
   ]
 }

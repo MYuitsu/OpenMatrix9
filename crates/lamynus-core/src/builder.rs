@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Builder session for the ring rail / rail profile / rail sweep chain (`OM9-L2-03-11`,
-//! `OM9-L2-04-02`).
+//! Builder session for the ring rail / rail profile / rail sweep chain (`LAMYNUS-L2-03-11`,
+//! `LAMYNUS-L2-04-02`).
 //!
 //! The UI layer owns geometry input and painting; this module owns the state a builder panel
 //! and its viewport handles share:
@@ -84,7 +84,7 @@ impl BuilderKind {
             Self::AwardRing => "Award Ring",
         }
     }
-    /// The ring builder family of this mode, if it is one (`OM9-L2-04-03`).
+    /// The ring builder family of this mode, if it is one (`LAMYNUS-L2-04-03`).
     pub fn ring_family(self) -> Option<crate::ring_builder::RingBuilderKind> {
         match self {
             Self::EternityBand => Some(crate::ring_builder::RingBuilderKind::Eternity),
@@ -128,7 +128,7 @@ impl BuilderKind {
             .find(|kind| kind.tag().eq_ignore_ascii_case(tag.trim()))
     }
     /// Whether this mode builds a ring. A gem/setting style is never offered here
-    /// (`OM9-L3-03-12-005`).
+    /// (`LAMYNUS-L3-03-12-005`).
     pub fn is_ring_builder(self) -> bool {
         matches!(
             self,
@@ -234,7 +234,7 @@ impl BuilderField {
     }
     /// Snap a value to this field's step. A slider therefore lands on exactly 2.5 mm
     /// instead of 2.5000000000000004, so the panel text, the typed model value and the
-    /// preview read the same number (`OM9-L3-03-11-003`).
+    /// preview read the same number (`LAMYNUS-L3-03-11-003`).
     pub fn quantize(&self, value: f64) -> Option<f64> {
         if !value.is_finite() {
             return None;
@@ -405,7 +405,7 @@ pub struct BuilderSession {
     removed_presets: BTreeSet<&'static str>,
     /// Monotonic edit counter. The panel captures it when it paints a widget and hands it
     /// back with the edit, so a panel event that raced a viewport drag is refused instead
-    /// of overwriting the newer value (`OM9-L3-03-11-006`).
+    /// of overwriting the newer value (`LAMYNUS-L3-03-11-006`).
     revision: u64,
 }
 
@@ -647,7 +647,7 @@ impl BuilderSession {
         self.output
     }
     /// Reuse the identity of an existing feature when the editor is reopened from its
-    /// recorded recipe (`OM9-L3-03-13-005`): Apply then updates that object and recipe
+    /// recorded recipe (`LAMYNUS-L3-03-13-005`): Apply then updates that object and recipe
     /// instead of inserting a second one.
     pub fn adopt_history(&mut self, output: ObjectId, recipe: HistoryId) {
         self.output = output;
@@ -741,7 +741,7 @@ impl BuilderSession {
 
     /// Whether every input the builder reads is editable. A locked layer or a locked
     /// object makes the session read-only, so the panel hides its handles and a drag is
-    /// refused instead of silently moving a locked input (`OM9-L3-03-11-005`).
+    /// refused instead of silently moving a locked input (`LAMYNUS-L3-03-11-005`).
     pub fn editable(&self, document: &Document) -> bool {
         document.entities.get(&self.output).is_none_or(|entity|
             document.permissions_for_entity(entity, false).is_ok_and(|permissions| permissions.editable))
@@ -891,7 +891,7 @@ impl BuilderSession {
     }
     /// Apply a value only if no other edit happened since the caller painted the widget.
     /// A queued panel event that races a newer viewport drag is refused instead of
-    /// overwriting the value the user just saw (`OM9-L3-03-11-006`).
+    /// overwriting the value the user just saw (`LAMYNUS-L3-03-11-006`).
     pub fn set_field_at(&mut self, name: &str, value: Value, expected_revision: u64) -> Result<()> {
         if expected_revision != self.revision {
             return Err(Error::Stale("builder field"));
@@ -1145,7 +1145,7 @@ impl BuilderSession {
             .map(|set| set.subshapes)
             .unwrap_or_default();
         // A read-only input (locked layer or locked object) paints no handle: the builder
-        // must not offer a drag that the document would refuse (`OM9-L3-03-11-005`).
+        // must not offer a drag that the document would refuse (`LAMYNUS-L3-03-11-005`).
         let handles = if self.editable(document) {
             self.handles(&output.geometry, document)?
         } else {
@@ -1749,7 +1749,7 @@ impl BuilderSession {
 /// The panel fields of one ring builder mode, in the order the panel paints them.
 ///
 /// The defaults come from [`crate::ring_builder::RingParams`], so the panel, the recipe
-/// parameters and the producer read one definition of the family (`OM9-L2-04-03`).
+/// parameters and the producer read one definition of the family (`LAMYNUS-L2-04-03`).
 fn ring_fields(kind: BuilderKind) -> Result<Vec<BuilderField>> {
     use crate::units::LengthMm;
     let family = kind

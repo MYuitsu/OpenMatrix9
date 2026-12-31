@@ -1,6 +1,6 @@
-# OM9-M05-L4-11-003-02 — Baguette Channel Layout
+# LAMYNUS-M05-L4-11-003-02 — Baguette Channel Layout
 
-**Stage:** E10 (M05) | **Owner:** `OM9-L2-04-11` | **Parent:** `OM9-L3-04-11-003` | **Phase:** `DOMAIN_IMPLEMENTATION`.
+**Stage:** E10 (M05) | **Owner:** `LAMYNUS-L2-04-11` | **Parent:** `LAMYNUS-L3-04-11-003` | **Phase:** `DOMAIN_IMPLEMENTATION`.
 
 **Trạng thái:** `PLANNED_BLOCKED_G00_E09`. Đây là **kế hoạch**, không phải code hay test đã chạy.
 
@@ -39,7 +39,7 @@ baguette line within channel or ring segment.
 
 ## Phụ thuộc task trong M05
 
-`OM9-M05-L4-11-003-01`, `OM9-M05-L4-09-005-02`, `OM9-M05-L4-10-004-02`
+`LAMYNUS-M05-L4-11-003-01`, `LAMYNUS-M05-L4-09-005-02`, `LAMYNUS-M05-L4-10-004-02`
 
 ## Hướng dẫn test tay
 

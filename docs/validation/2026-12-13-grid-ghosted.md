@@ -1,4 +1,4 @@
-# F7 and Ghosted in standalone OM9
+# F7 and Ghosted in standalone LAMYNUS
 
 ## Reference checks
 
@@ -6,18 +6,18 @@ The Matrix 9.0 addendum has no separate F7, Show Grid or Ghosted entry. The unde
 
 ## Behavior and scope
 
-Previously F7 had no handler. The Ghosted entry and the Display dial were unavailable, and the sidebar always read Shaded. Now plain F7 masks the construction grid and its axes for the active view. A second press restores the display mode's own grid settings. The world axis indicator, snap step and Grid Snap stay independent. Display → Show Grid and the OM9 command ShowGrid affect all views. When visibility differs, the first click restores all views. This mixed-state rule is an OM9 choice.
+Previously F7 had no handler. The Ghosted entry and the Display dial were unavailable, and the sidebar always read Shaded. Now plain F7 masks the construction grid and its axes for the active view. A second press restores the display mode's own grid settings. The world axis indicator, snap step and Grid Snap stay independent. Display → Show Grid and the LAMYNUS command ShowGrid affect all views. When visibility differs, the first click restores all views. This mixed-state rule is an LAMYNUS choice.
 
-The viewport title menu, Display dial, dropdown and CMD route Ghosted, Shaded and Wireframe through the same captured view action. The Display toolbar also routes Ghosted there. Each mode has its own grid preferences. The scene pass applies 0.28 opacity per face to the existing color alpha and draws wires without solid occlusion. This value is an OM9 choice. Blending uses approximate object-centre depth ordering within GPU buffer chunks. Intersecting surfaces and heavy overlap can still show ordering artifacts. The model and Undo journal do not change. No new native interface or geometry work is required.
+The viewport title menu, Display dial, dropdown and CMD route Ghosted, Shaded and Wireframe through the same captured view action. The Display toolbar also routes Ghosted there. Each mode has its own grid preferences. The scene pass applies 0.28 opacity per face to the existing color alpha and draws wires without solid occlusion. This value is an LAMYNUS choice. Blending uses approximate object-centre depth ordering within GPU buffer chunks. Intersecting surfaces and heavy overlap can still show ordering artifacts. The model and Undo journal do not change. No new native interface or geometry work is required.
 
 ## Reproduction and results
 
 Windows, checkout based on d5eb3cadc, default OCCT features, debug profile, runtime DLLs from target/release on PATH. Use the existing target directory.
 
 ```powershell
-rtk proxy python tools/cargo_logged.py build -j 2 -p om9-app --bin om9
-rtk proxy python tools/cargo_logged.py test -j 2 -p om9-app --test viewport_title_menu --test options_ui --test viewport_layout --no-fail-fast -- --nocapture
-rtk proxy python tools/cargo_logged.py test -j 2 -p om9-render --test retained_navigation --test instance_snapshot_lifetime --no-fail-fast -- --nocapture
+rtk proxy python tools/cargo_logged.py build -j 2 -p lamynus-app --bin lamynus
+rtk proxy python tools/cargo_logged.py test -j 2 -p lamynus-app --test viewport_title_menu --test options_ui --test viewport_layout --no-fail-fast -- --nocapture
+rtk proxy python tools/cargo_logged.py test -j 2 -p lamynus-render --test retained_navigation --test instance_snapshot_lifetime --no-fail-fast -- --nocapture
 ```
 
 Build passed. The debug executable SHA-256 was 4D15EEA14343377CEE78B304CBF5BE97C7AEA442CC15E0B627E4B8BCD098E399. The integration run passed 22 viewport menu, 2 options and 3 layout tests. Logs are cargo-20261213-094152-886081-26380.log and cargo-20261213-093956-102120-34096.log in build/logs.

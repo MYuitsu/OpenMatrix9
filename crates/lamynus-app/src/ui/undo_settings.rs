@@ -129,7 +129,7 @@ impl MatrixApp {
         match result {
             Ok(())=>{
                 let clear=matches!(&self.memory_recovery_target,Some(MemoryRecoveryTarget::IsocurveStart {draft,..})
-                    if self.transcript.draft()==draft && (draft.trim().eq_ignore_ascii_case("ExtractIsocurve") || draft.trim().eq_ignore_ascii_case("OM9-CURVE-019")));
+                    if self.transcript.draft()==draft && (draft.trim().eq_ignore_ascii_case("ExtractIsocurve") || draft.trim().eq_ignore_ascii_case("LAMYNUS-CURVE-019")));
                 let message=format!("ExtractIsocurve started after removing {} oldest Undo step(s).",self.memory_recovery_removed);
                 self.transcript.append_history(&message);self.status.info(&message);self.append_running_prompt();
                 if clear {self.transcript.set_draft("");}
@@ -187,7 +187,7 @@ impl MatrixApp {
         match result {
             Ok(())=>{
                 let clear=matches!(&self.memory_recovery_target,Some(MemoryRecoveryTarget::DupEdge {draft,..})
-                    if self.transcript.draft()==draft && (draft.trim().eq_ignore_ascii_case("DupEdge") || draft.trim().eq_ignore_ascii_case("OM9-CURVE-040")));
+                    if self.transcript.draft()==draft && (draft.trim().eq_ignore_ascii_case("DupEdge") || draft.trim().eq_ignore_ascii_case("LAMYNUS-CURVE-040")));
                 let message=format!("DupEdge source view ready; select the edge again (after removing {} oldest Undo step(s))",self.memory_recovery_removed);
                 let prior=self.status.message().strip_prefix("DupEdge source view unavailable: ").unwrap_or(self.status.message());
                 if matches!(prior,"budget exceeded: bytes" | "budget exceeded: managed memory" | "budget exceeded: managed RAM"
@@ -476,7 +476,7 @@ impl MatrixApp {
                     return Ok(true);
                 }
                 if let MemoryRecoveryTarget::IsocurveStart { draft, .. } = &target {
-                    if draft.trim().eq_ignore_ascii_case("ExtractIsocurve") || draft.trim().eq_ignore_ascii_case("OM9-CURVE-019") {
+                    if draft.trim().eq_ignore_ascii_case("ExtractIsocurve") || draft.trim().eq_ignore_ascii_case("LAMYNUS-CURVE-019") {
                         self.transcript.record_command(draft);
                     } else { self.transcript.append_history("Command: ExtractIsocurve"); }
                     self.append_running_prompt();
@@ -522,10 +522,10 @@ impl MatrixApp {
         let starting_isocurve = matches!(self.memory_recovery_target, Some(MemoryRecoveryTarget::IsocurveStart { .. }));
         let loading_sphere_selection = matches!(self.memory_recovery_target, Some(MemoryRecoveryTarget::SphereSelection { .. }));
         let clear_isocurve_draft = matches!(&self.memory_recovery_target, Some(MemoryRecoveryTarget::IsocurveStart { draft, .. })
-            if self.transcript.draft() == draft && (draft.trim().eq_ignore_ascii_case("ExtractIsocurve") || draft.trim().eq_ignore_ascii_case("OM9-CURVE-019")));
+            if self.transcript.draft() == draft && (draft.trim().eq_ignore_ascii_case("ExtractIsocurve") || draft.trim().eq_ignore_ascii_case("LAMYNUS-CURVE-019")));
         let clear_solid_draft = matches!(&self.memory_recovery_target, Some(MemoryRecoveryTarget::DirectSolid { input, .. } | MemoryRecoveryTarget::Sphere { input, .. } | MemoryRecoveryTarget::SphereSelection { input, .. } | MemoryRecoveryTarget::Box { input, .. }) if self.transcript.draft() == input.as_str());
         let clear_dupedge_draft = matches!(&self.memory_recovery_target, Some(MemoryRecoveryTarget::DupEdge { draft, input, .. })
-            if !input.is_empty() && self.transcript.draft()==draft && (draft.trim().eq_ignore_ascii_case("DupEdge") || draft.trim().eq_ignore_ascii_case("OM9-CURVE-040")));
+            if !input.is_empty() && self.transcript.draft()==draft && (draft.trim().eq_ignore_ascii_case("DupEdge") || draft.trim().eq_ignore_ascii_case("LAMYNUS-CURVE-040")));
         let modal = super::theme::modal(ctx, egui::Id::new("memory-recovery")).show(ctx, |ui| {
                 ui.heading("Not enough memory");
                 ui.label("The operation could not be completed because memory is limited.");
@@ -909,7 +909,7 @@ mod tests {
             let mut app=fixtures.app(doc).unwrap();app.controller.submit("Point").unwrap();app.controller.submit("1,2,3").unwrap();app.controller.undo().unwrap();
             app.controller.select_objects(&[id]).unwrap();let before=app.controller.document().clone();
             let pressure=app.controller.coordinator().reserve_remaining_external_memory_with_held(MemoryClass::Kernel,None,app.controller.scene_cache_usage().unwrap()).unwrap();
-            if menu {app.invoke("OM9-CURVE-040",InvocationOrigin::Menu);} else {app.transcript.set_draft("DupEdge");app.submit_draft();}
+            if menu {app.invoke("LAMYNUS-CURVE-040",InvocationOrigin::Menu);} else {app.transcript.set_draft("DupEdge");app.submit_draft();}
             assert!(app.memory_recovery_open,"{}",app.status_line());assert!(app.controller.dupedge_needs_pick());
             assert_eq!(app.controller.coordinator().redo_len(),1);assert_eq!(app.controller.document(),&before);drop(pressure);
             assert_eq!(app.retry_after_undo_recovery().unwrap(),0);assert!(app.controller.dupedge_source_view_pending());
@@ -1062,7 +1062,7 @@ mod tests {
             let mut app=MatrixApp::new(doc).unwrap();app.controller.submit("Point").unwrap();app.controller.submit("30,30,30").unwrap();app.controller.undo().unwrap();
             app.controller.select_objects(&[id]).unwrap();let before=app.controller.document().clone();
             let pressure=app.controller.coordinator().reserve_remaining_external_memory_with_held(MemoryClass::Kernel,None,app.controller.scene_cache_usage().unwrap()).unwrap();
-            if menu {app.invoke("OM9-CURVE-039",InvocationOrigin::Menu);} else {app.transcript.set_draft("DupBorder");app.submit_draft();}
+            if menu {app.invoke("LAMYNUS-CURVE-039",InvocationOrigin::Menu);} else {app.transcript.set_draft("DupBorder");app.submit_draft();}
             assert!(app.memory_recovery_open,"{}",app.status_line());assert_eq!(app.controller.document(),&before);assert_eq!(app.controller.coordinator().redo_len(),1);
             let ctx=egui::Context::default();let frame=|app:&mut MatrixApp,events| {let mut out=ctx.run_ui(egui::RawInput {
                 screen_rect:Some(Rect::from_min_size(egui::Pos2::ZERO,Vec2::new(900.,600.))),focused:true,events,..Default::default()},|ui|app.memory_recovery_ui(ui.ctx()));out.textures_delta.clear();};
@@ -1088,7 +1088,7 @@ mod tests {
             let mut app=MatrixApp::new(doc).unwrap();app.controller.submit("Point").unwrap();app.controller.submit("1,2,3").unwrap();
             app.controller.undo().unwrap();app.controller.select_objects(&ids).unwrap();let before=app.controller.document().clone();
             let pressure=app.controller.coordinator().reserve_remaining_external_memory_with_held(MemoryClass::Kernel,None,app.controller.scene_cache_usage().unwrap()).unwrap();
-            if menu {app.invoke("OM9-CURVE-039",InvocationOrigin::Menu);} else {app.transcript.set_draft("DupBorder");app.submit_draft();}
+            if menu {app.invoke("LAMYNUS-CURVE-039",InvocationOrigin::Menu);} else {app.transcript.set_draft("DupBorder");app.submit_draft();}
             assert!(app.memory_recovery_open);assert_eq!(app.controller.document(),&before);assert_eq!(app.controller.coordinator().redo_len(),1);
             drop(pressure);assert_eq!(app.retry_after_undo_recovery().unwrap(),0);
             assert_eq!(app.controller.document().entities.values().filter(|e|e.label=="DupBorder").count(),8);
@@ -1210,7 +1210,7 @@ mod tests {
         let segment=shape.display().segments[0];let edge=shape.display().edges[segment[2] as usize];
         let a=shape.display().points[segment[0] as usize];let b=shape.display().points[segment[1] as usize];
         let point=std::array::from_fn(|i|(a[i]+b[i])*0.5);
-        for input in ["DupEdge","OM9-CURVE-040","menu"] {
+        for input in ["DupEdge","LAMYNUS-CURVE-040","menu"] {
             let mut fixtures = crate::session::TestBreps::default();
             let entity=Entity::new("box",fixtures.body(shape.clone()),None);let id=entity.id;
             let mut doc=Document::with_template_tolerance("dupedge preselection retry");doc.entities.insert(id,entity);
@@ -1222,10 +1222,10 @@ mod tests {
             app.controller.dupedge_pick_with_point(reference,point,0.1,&camera,viewport,projected.screen,7.,projected.depth).unwrap();
             let before=app.controller.document().clone();let pressure=app.controller.coordinator().reserve_remaining_external_memory_with_held(
                 MemoryClass::Kernel,None,app.controller.scene_cache_usage().unwrap()).unwrap();
-            if input=="menu" {app.invoke("OM9-CURVE-040",InvocationOrigin::Menu);} else {app.transcript.set_draft(input);app.submit_draft();}
+            if input=="menu" {app.invoke("LAMYNUS-CURVE-040",InvocationOrigin::Menu);} else {app.transcript.set_draft(input);app.submit_draft();}
             assert!(app.memory_recovery_open,"input={input}: {}",app.status_line());assert_eq!(app.controller.document(),&before);
             assert_eq!(app.controller.coordinator().redo_len(),1);drop(pressure);
-            if input=="OM9-CURVE-040" {
+            if input=="LAMYNUS-CURVE-040" {
                 let ctx=egui::Context::default();let frame=|app:&mut MatrixApp,events| {
                     let mut output=ctx.run_ui(egui::RawInput {screen_rect:Some(Rect::from_min_size(egui::Pos2::ZERO,Vec2::new(900.,600.))),focused:true,events,..Default::default()},
                         |ui|app.memory_recovery_ui(ui.ctx()));output.textures_delta.clear();};
@@ -1378,7 +1378,7 @@ mod tests {
             app.controller.submit("Point").unwrap();app.controller.submit("1,2,3").unwrap();app.controller.undo().unwrap();app.controller.select_objects(&[id]).unwrap();let before=app.controller.document().clone();
             let mut pressure=app.controller.coordinator().reserve_remaining_external_memory_with_held(MemoryClass::Kernel,None,app.controller.scene_cache_usage().unwrap()).unwrap();
             pressure.shrink_to(pressure.bytes()-1024).unwrap();
-            if menu {app.invoke("OM9-CURVE-039",InvocationOrigin::Menu);} else {app.transcript.set_draft("DupBorder");app.submit_draft();}
+            if menu {app.invoke("LAMYNUS-CURVE-039",InvocationOrigin::Menu);} else {app.transcript.set_draft("DupBorder");app.submit_draft();}
             assert!(app.memory_recovery_open);assert_eq!(app.controller.document(),&before);assert_eq!(app.controller.coordinator().redo_len(),1);
             drop(pressure);assert_eq!(app.retry_after_undo_recovery().unwrap(),0);
             assert_eq!(app.controller.document().entities.values().filter(|e|e.label=="DupBorder").count(),2);
@@ -1448,7 +1448,7 @@ mod tests {
         app.controller.select_objects(&[id]).unwrap(); let before = app.controller.document().clone();
         let pressure = app.controller.coordinator().reserve_remaining_external_memory_with_held(
             MemoryClass::Kernel, None, app.controller.scene_cache_usage().unwrap()).unwrap();
-        app.invoke("OM9-CURVE-054", InvocationOrigin::Menu);
+        app.invoke("LAMYNUS-CURVE-054", InvocationOrigin::Menu);
         assert!(app.memory_recovery_open);
         assert_eq!(app.controller.document(), &before);
         drop(pressure);
@@ -1500,7 +1500,7 @@ mod tests {
         app.controller.select_objects(&ids).unwrap(); let before = app.controller.document().clone();
         let pressure = app.controller.coordinator().reserve_remaining_external_memory_with_held(
             MemoryClass::Kernel, None, app.controller.scene_cache_usage().unwrap()).unwrap();
-        app.invoke("OM9-CURVE-054", InvocationOrigin::Menu);
+        app.invoke("LAMYNUS-CURVE-054", InvocationOrigin::Menu);
         assert!(app.memory_recovery_open); assert_eq!(app.controller.document(), &before);
         drop(pressure); assert_eq!(app.retry_after_undo_recovery().unwrap(), 0);
         assert_eq!(app.controller.document().entities.values().filter(|e| e.label == "ExtractWire").count(), 27);
@@ -1542,7 +1542,7 @@ mod tests {
             for point in ["1,0,0","2,0,0"] {app.controller.submit("Point").unwrap();app.controller.submit(point).unwrap();}
             app.controller.undo().unwrap();app.controller.select_objects(&[id]).unwrap();let before=app.controller.document().clone();
             let pressure=app.controller.coordinator().reserve_remaining_external_memory_with_held(MemoryClass::Kernel,None,app.controller.scene_cache_usage().unwrap()).unwrap();
-            if menu {app.invoke("OM9-CURVE-019",InvocationOrigin::Menu);} else {app.transcript.set_draft("ExtractIsocurve");app.submit_draft();}
+            if menu {app.invoke("LAMYNUS-CURVE-019",InvocationOrigin::Menu);} else {app.transcript.set_draft("ExtractIsocurve");app.submit_draft();}
             assert!(app.memory_recovery_open);assert!(app.controller.isocurve_recovery_key().is_none());
             assert_eq!(app.controller.document(),&before);assert_eq!(app.controller.coordinator().redo_len(),1);
             drop(pressure);assert_eq!(app.retry_after_undo_recovery().unwrap(),0);
@@ -1804,7 +1804,7 @@ mod tests {
         let mut doc=Document::with_template_tolerance("native wire recovery");doc.entities.insert(id,entity);let mut app=fixtures.app(doc).unwrap();
         app.controller.submit("Point").unwrap();app.controller.submit("1,2,3").unwrap();app.controller.select_objects(&[id]).unwrap();
         let before=app.controller.document().clone();let pressure=app.controller.coordinator().reserve_remaining_external_memory_with_held(MemoryClass::Kernel,None,app.controller.scene_cache_usage().unwrap()).unwrap();
-        app.invoke("OM9-CURVE-054",InvocationOrigin::Menu);assert!(app.memory_recovery_open);assert_eq!(app.controller.document(),&before);
+        app.invoke("LAMYNUS-CURVE-054",InvocationOrigin::Menu);assert!(app.memory_recovery_open);assert_eq!(app.controller.document(),&before);
         drop(pressure);assert_eq!(app.retry_after_undo_recovery().unwrap(),0);
         assert_eq!(app.controller.document().entities.values().filter(|e|e.label=="ExtractWire").count(),24);
         app.controller.undo().unwrap();assert_eq!(app.controller.document(),&before);

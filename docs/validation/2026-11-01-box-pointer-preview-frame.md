@@ -9,19 +9,19 @@ changes during an active command, a repaint also updates viewports that were
 already painted in that UI frame. Selection, document data and command geometry
 are unchanged.
 
-With default OCCT features, `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`:
+With default OCCT features, `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`:
 
-- `cargo test -p om9-app --lib box_preview_uses_the_current_pointer`: one
+- `cargo test -p lamynus-app --lib box_preview_uses_the_current_pointer`: one
   simulated egui test passed. Looking Down and Perspective pointer-move events
   produce the four green Box base-preview edges for the current hover in the
   same UI frame. This is not a desktop input or frame-time benchmark.
-- `cargo test -p om9-app --lib box_base_preview_tests`: three passed.
-- `cargo test -p om9-app --test command_options_interface`: 74 passed.
-- `cargo build -p om9-app --bin om9` succeeded for the debug executable,
+- `cargo test -p lamynus-app --lib box_base_preview_tests`: three passed.
+- `cargo test -p lamynus-app --test command_options_interface`: 74 passed.
+- `cargo build -p lamynus-app --bin lamynus` succeeded for the debug executable,
   SHA-256 `e31909a6a6d9ecc40d13067ee5a9071df8c42d117ed957876684bc065a97efb3`.
 
-At inspection the user's running instance was `L:/om9-target/release/om9.exe`,
-PID 31636, displaying `manual-test.om9 *`. It was left running and untouched.
+At inspection the user's running instance was `L:/lamynus-target/release/lamynus.exe`,
+PID 31636, displaying `manual-test.lamx *`. It was left running and untouched.
 The new debug executable was not launched over that unsaved session. No desktop
 pointer capture, release rebuild, latency benchmark or proof that all perceived
 slowness is resolved is claimed.

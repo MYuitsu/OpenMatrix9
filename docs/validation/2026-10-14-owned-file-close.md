@@ -13,7 +13,7 @@ implicitly cancel that other operation or queue a new shutdown decision.
 
 Discard approves shutdown without replacing the document, clearing its draft,
 changing geometry/selection/views or publishing Undo. Save approves only after
-the supported `.om9` archive is accepted; first Save uses the native chooser,
+the supported `.lamx` archive is accepted; first Save uses the native chooser,
 known-path Save retains the path. Failed output and canceled chooser keep the
 window and prior state. `CloseReady` retains the captured operation token until
 native shutdown and is revalidated before every Close command/close event.
@@ -55,7 +55,7 @@ synthetic input. Fresh passing evidence retains its own source/binary hashes.
 
 Format, warning-strict all-target Clippy, workspace, release build and five
 native replays pass sequentially with Cargo `-j2`. Layers regressions pass
-10 modal plus13 other checks, viewport-menu6 checks; seven bounded cold OM9
+10 modal plus13 other checks, viewport-menu6 checks; seven bounded cold LAMYNUS
 children exit with zero active processes. Receipt hashes bind source, executable
 and immutable per-replay screenshots. Independent read-only review found no
 Important/Critical defect in the product close flow; reviewers ran no build,

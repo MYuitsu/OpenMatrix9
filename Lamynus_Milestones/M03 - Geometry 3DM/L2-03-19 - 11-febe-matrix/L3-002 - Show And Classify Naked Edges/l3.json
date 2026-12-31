@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-19-002",
+  "id": "LAMYNUS-L3-03-19-002",
   "milestone": "M03",
-  "parent_l2_id": "OM9-L2-03-19",
+  "parent_l2_id": "LAMYNUS-L2-03-19",
   "title": "Show And Classify Naked Edges",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -29,7 +29,7 @@
     "missing": [
       "domain inputs: type/default/range/unit/prompt"
     ],
-    "implementation_l4": "OM9-L4-03-19-002-06"
+    "implementation_l4": "LAMYNUS-L4-03-19-002-06"
   },
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "target_implementation_milestone": "M03",
@@ -37,12 +37,12 @@
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/11-febe-matrix-utilities-and-mesh-health/002-febe-show-and-classify-naked-edges/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-03-19-002",
+    "l3_id": "LAMYNUS-L3-03-19-002",
     "capability_id": "cap.03-19.show-and-classify-naked-edges",
-    "stable_owner_key": "OM9-L2-03-19/show-and-classify-naked-edges",
+    "stable_owner_key": "LAMYNUS-L2-03-19/show-and-classify-naked-edges",
     "title": "Show And Classify Naked Edges",
     "slug": "show-and-classify-naked-edges",
-    "module_id": "OM9-L2-03-19",
+    "module_id": "LAMYNUS-L2-03-19",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/11-febe-matrix-utilities-and-mesh-health/",
     "l3_path": "specs/03-ms03-curve-surface-solid-3dm/11-febe-matrix-utilities-and-mesh-health/002-febe-show-and-classify-naked-edges/",
     "tag": "febe",
@@ -57,8 +57,8 @@
     "parent_scope": "Check/ShowEdges/validity, mesh inspection, model health",
     "parent_exclusions": "Advanced mesh repair/export supports nằm ở 10 After.",
     "depends_on_module_ids": [
-      "OM9-L2-01-10",
-      "OM9-L2-03-07"
+      "LAMYNUS-L2-01-10",
+      "LAMYNUS-L2-03-07"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -114,70 +114,70 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-03-19-002-01",
+      "id": "LAMYNUS-L4-03-19-002-01",
       "title": "Source Map — Show And Classify Naked Edges",
       "file": "M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-002 - Show And Classify Naked Edges/L4-01 - Source Map/l4.json",
       "role": "SOURCE_MAP",
       "depends_on_task_ids": []
     },
     {
-      "id": "OM9-L4-03-19-002-02",
+      "id": "LAMYNUS-L4-03-19-002-02",
       "title": "Contract Fixture — Show And Classify Naked Edges",
       "file": "M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-002 - Show And Classify Naked Edges/L4-02 - API Contract and Fixture/l4.json",
       "role": "CONTRACT_FIXTURE",
       "depends_on_task_ids": [
-        "OM9-L4-03-19-002-01"
+        "LAMYNUS-L4-03-19-002-01"
       ]
     },
     {
-      "id": "OM9-L4-03-19-002-03",
+      "id": "LAMYNUS-L4-03-19-002-03",
       "title": "Implement — Show And Classify Naked Edges",
       "file": "M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-002 - Show And Classify Naked Edges/L4-03 - Geometry Implementation/l4.json",
       "role": "IMPLEMENT",
       "depends_on_task_ids": [
-        "OM9-L4-03-19-002-02"
+        "LAMYNUS-L4-03-19-002-02"
       ]
     },
     {
-      "id": "OM9-L4-03-19-002-04",
+      "id": "LAMYNUS-L4-03-19-002-04",
       "title": "Regression — Show And Classify Naked Edges",
       "file": "M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-002 - Show And Classify Naked Edges/L4-04 - Geometry Regression/l4.json",
       "role": "REGRESSION",
       "depends_on_task_ids": [
-        "OM9-L4-03-19-002-03"
+        "LAMYNUS-L4-03-19-002-03"
       ]
     },
     {
-      "id": "OM9-L4-03-19-002-05",
+      "id": "LAMYNUS-L4-03-19-002-05",
       "title": "Acceptance — Show And Classify Naked Edges",
       "file": "M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-002 - Show And Classify Naked Edges/L4-05 - Acceptance and Evidence/l4.json",
       "role": "ACCEPTANCE",
       "depends_on_task_ids": [
-        "OM9-L4-03-19-002-04"
+        "LAMYNUS-L4-03-19-002-04"
       ]
     },
     {
-      "id": "OM9-L4-03-19-002-06",
+      "id": "LAMYNUS-L4-03-19-002-06",
       "title": "Parameter Implementation — Show And Classify Naked Edges",
       "file": "M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-002 - Show And Classify Naked Edges/L4-06 - Parameter Implementation/l4.json",
       "role": "PARAMETER_IMPLEMENTATION",
       "depends_on_task_ids": [
-        "OM9-L4-03-19-002-01",
-        "OM9-L4-03-19-002-02",
-        "OM9-L4-03-19-002-03",
-        "OM9-L4-03-19-002-04",
-        "OM9-L4-03-19-002-05"
+        "LAMYNUS-L4-03-19-002-01",
+        "LAMYNUS-L4-03-19-002-02",
+        "LAMYNUS-L4-03-19-002-03",
+        "LAMYNUS-L4-03-19-002-04",
+        "LAMYNUS-L4-03-19-002-05"
       ]
     }
   ],
   "l4_status": "PLANNED_EXECUTION_NOT_STARTED",
   "task_ids": [
-    "OM9-L4-03-19-002-01",
-    "OM9-L4-03-19-002-02",
-    "OM9-L4-03-19-002-03",
-    "OM9-L4-03-19-002-04",
-    "OM9-L4-03-19-002-05",
-    "OM9-L4-03-19-002-06"
+    "LAMYNUS-L4-03-19-002-01",
+    "LAMYNUS-L4-03-19-002-02",
+    "LAMYNUS-L4-03-19-002-03",
+    "LAMYNUS-L4-03-19-002-04",
+    "LAMYNUS-L4-03-19-002-05",
+    "LAMYNUS-L4-03-19-002-06"
   ],
   "m03_luna_execution_contract": {
     "target_implementation_milestone": "M03",
@@ -214,7 +214,7 @@
       "Check object validity, naked edges và invalid topology trên true BRep; report panel không có quyền tự sửa geometry."
     ],
     "fixture_design": {
-      "case_id": "OM9-L3-03-19-002-GOLDEN",
+      "case_id": "LAMYNUS-L3-03-19-002-GOLDEN",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "input": {
         "command": "Show And Classify Naked Edges",
@@ -240,10 +240,10 @@
       "manual_preview": true
     },
     "golden_test_design": {
-      "fixture_id": "OM9-L3-03-19-002-POSITIVE",
+      "fixture_id": "LAMYNUS-L3-03-19-002-POSITIVE",
       "input": "box shell with one face removed",
       "positive_assertions": "free boundary edges reported and highlighted by stable IDs",
-      "negative_fixture_id": "OM9-L3-03-19-002-NEGATIVE",
+      "negative_fixture_id": "LAMYNUS-L3-03-19-002-NEGATIVE",
       "negative_assertions": "fully closed solid incorrectly reported naked due to mesh seam",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "rust_test_name_to_create": "m03_03_19_002"
@@ -279,8 +279,8 @@
       "proposed_command_unrunnable_until_test_registered": "cargo test -p qymcad m03_03_19_002 -- --exact",
       "test_registration_state": "PLANNED_TEST_NOT_PRESENT",
       "register_test_in_existing_crate_first": true,
-      "expected_positive_fixture_ref": "OM9-L3-03-19-002-POSITIVE",
-      "expected_negative_fixture_ref": "OM9-L3-03-19-002-NEGATIVE",
+      "expected_positive_fixture_ref": "LAMYNUS-L3-03-19-002-POSITIVE",
+      "expected_negative_fixture_ref": "LAMYNUS-L3-03-19-002-NEGATIVE",
       "source_golden_input_from_parent": "box shell with one face removed",
       "parent_golden_positive_oracle": "free boundary edges reported and highlighted by stable IDs",
       "parent_golden_negative_oracle": "fully closed solid incorrectly reported naked due to mesh seam",
@@ -342,7 +342,7 @@
       "evidence": "docs/validation/2026-12-30-menu-mouse.md",
       "manual_gate_promoted": false
     },
-    "OM9-L3-03-19-002_2026_10_23": {
+    "LAMYNUS-L3-03-19-002_2026_10_23": {
       "date": "2026-10-23",
       "state": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
       "l4_verified": 5,

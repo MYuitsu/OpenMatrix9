@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! The property editor in the Edit menu (OM9-L3-03-14-007): one toggle is one
+//! The property editor in the Edit menu (LAMYNUS-L3-03-14-007): one toggle is one
 //! transaction, applied through MatrixApp::edit_selected_property.
 use eframe::egui::{self, Event, Modifiers, Pos2, Rect, Vec2};
 use lamynus_app::ui::MatrixApp;

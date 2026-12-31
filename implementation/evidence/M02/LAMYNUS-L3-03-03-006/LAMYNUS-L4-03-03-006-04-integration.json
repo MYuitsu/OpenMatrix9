@@ -1,0 +1,12 @@
+{
+  "l4": "LAMYNUS-L4-03-03-006-04",
+  "role": "INTEGRATE",
+  "l3": "LAMYNUS-L3-03-03-006",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "detail": "The command parser does not replace the gizmo; a malformed/empty/NaN input keeps it active and writes nothing.",
+  "tests": [
+    "lamynus-app gumball_numeric: 6 passed",
+    "lamynus-core gumball: 15 passed"
+  ]
+}

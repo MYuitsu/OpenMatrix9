@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L2-01-03 document scene entity contract.
+//! LAMYNUS-L2-01-03 document scene entity contract.
 //!
 //! Every test here names the L3 oracle it proves:
 //! - L3-001 stable EntityId/FeatureId allocation and lifetime

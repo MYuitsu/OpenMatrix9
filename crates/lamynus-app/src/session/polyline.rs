@@ -7,7 +7,7 @@ use lamynus_core::{
     budget::Limits,
     geometry::{Curve, Geometry, Point3},
 };
-pub const POLYLINE: &str = "OM9-CURVE-001";
+pub const POLYLINE: &str = "LAMYNUS-CURVE-001";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum PolylineMode {

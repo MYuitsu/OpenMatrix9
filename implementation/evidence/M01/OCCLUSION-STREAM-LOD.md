@@ -78,7 +78,7 @@ dispatch/uniform này. Test occlusion đang `#[ignore]` đúng lý do.
 
 ## Vòng 3: pyramid dựng bằng render pass — **đã chạy, đã chứng minh đọc đúng depth**
 
-Thay compute bằng **render pass vào texture R32Float nhiều layer** (`crates/om9-render/src/pyramid.rs`):
+Thay compute bằng **render pass vào texture R32Float nhiều layer** (`crates/lamynus-render/src/pyramid.rs`):
 - Level 0: full-screen triangle, fragment `textureLoad(depth_texture, xy)` → ghi layer 0.
 - Level k ≥ 1: cùng full-screen triangle, viewport = kích thước mức, fragment lấy max 2×2 từ **layer k−1**
   (bind riêng layer nguồn để tránh alias với layer đang ghi).
@@ -130,7 +130,7 @@ panic. Việc đúng là **chunked pool** (nhiều buffer, tổng ≤ budget) �
 
 ### App
 
-`OM9_GPU_CLUSTER=1` + `OM9_GPU_OCCLUSION=1` + `OM9_GPU_STREAM_MB=N` bật cả ba đường trong viewport.
+`LAMYNUS_GPU_CLUSTER=1` + `LAMYNUS_GPU_OCCLUSION=1` + `LAMYNUS_GPU_STREAM_MB=N` bật cả ba đường trong viewport.
 
 ### Trạng thái mục tiêu
 

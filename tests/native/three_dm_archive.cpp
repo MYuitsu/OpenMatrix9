@@ -63,5 +63,5 @@ int main(){try{ON::Begin();auto root=std::filesystem::temp_directory_path()/"lam
     ONX_Model mixedModel;mixedModel.AddModelComponent(defaultLayer);auto mixedRef=mixedModel.AddModelGeometryComponent(&mixed,&flatAttributes);ON_UuidToString(mixedRef.ModelComponent()->Id(),unknownUuid);
     rejected=false;try{writeModelRhino5(mixedModel,protectedPath);}catch(const ExchangeError& error){auto message=std::string(error.what());rejected=message.find("resolve BRep solid orientation")!=std::string::npos&&message.find(unknownUuid)!=std::string::npos;}
     require(rejected,"Unresolved mixed winding reports classification and source UUID");std::ifstream finalProtectedInput(protectedPath,std::ios::binary);require(std::string(std::istreambuf_iterator<char>(finalProtectedInput),{})=="unchanged target","All sign guard refusals leave target unchanged");
-    std::cout<<"OM9-FILE-012 archive PASS; fixtures "<<root<<'\n';return 0;
+    std::cout<<"LAMYNUS-FILE-012 archive PASS; fixtures "<<root<<'\n';return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

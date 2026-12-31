@@ -1,9 +1,9 @@
 {
   "level": "L4",
-  "id": "OM9-L4-03-19-001-07",
+  "id": "LAMYNUS-L4-03-19-001-07",
   "milestone": "M03",
-  "parent_l3_id": "OM9-L3-03-19-001",
-  "owner_l2_id": "OM9-L2-03-19",
+  "parent_l3_id": "LAMYNUS-L3-03-19-001",
+  "owner_l2_id": "LAMYNUS-L2-03-19",
   "title": "Parameter Implementation — Check Object Validity And Bad Objects",
   "task_role": "PARAMETER_IMPLEMENTATION",
   "planning_state": "NOT_STARTED",
@@ -15,12 +15,12 @@
   "preconditions": {
     "milestone": "M03 prior gates and existing menu-binding L4 verified",
     "required_l4_verified_ids": [
-      "OM9-L4-03-19-001-01",
-      "OM9-L4-03-19-001-02",
-      "OM9-L4-03-19-001-03",
-      "OM9-L4-03-19-001-04",
-      "OM9-L4-03-19-001-05",
-      "OM9-L4-03-19-001-06"
+      "LAMYNUS-L4-03-19-001-01",
+      "LAMYNUS-L4-03-19-001-02",
+      "LAMYNUS-L4-03-19-001-03",
+      "LAMYNUS-L4-03-19-001-04",
+      "LAMYNUS-L4-03-19-001-05",
+      "LAMYNUS-L4-03-19-001-06"
     ],
     "technical_environment": "Real Lamynus fork, pinned QymCAD audit checkout, Rust/OCCT toolchain, test fixtures",
     "owners": [],
@@ -82,7 +82,7 @@
     "missing": [
       "domain inputs: type/default/range/unit/prompt"
     ],
-    "implementation_l4": "OM9-L4-03-19-001-07"
+    "implementation_l4": "LAMYNUS-L4-03-19-001-07"
   },
   "work_plan": {
     "steps": [
@@ -115,8 +115,8 @@
     "commands_not_executed": true
   },
   "acceptance": {
-    "positive_fixture_id": "OM9-L3-03-19-001-PARAM-POSITIVE",
-    "negative_fixture_id": "OM9-L3-03-19-001-PARAM-NEGATIVE",
+    "positive_fixture_id": "LAMYNUS-L3-03-19-001-PARAM-POSITIVE",
+    "negative_fixture_id": "LAMYNUS-L3-03-19-001-PARAM-NEGATIVE",
     "required_receipts": [
       "parameter_schema",
       "inline_option_schema",
@@ -124,8 +124,8 @@
       "keyboard_and_click_fixtures",
       "command_dispatch"
     ],
-    "required_artifact_after_execution": "implementation/M03/OM9-L3-03-19-001/command_inline_contract.json",
-    "required_evidence_after_execution": "implementation/evidence/M03/OM9-L4-03-19-001-07.json",
+    "required_artifact_after_execution": "implementation/M03/LAMYNUS-L3-03-19-001/command_inline_contract.json",
+    "required_evidence_after_execution": "implementation/evidence/M03/LAMYNUS-L4-03-19-001-07.json",
     "expected_observable": "Every inline option has typed value/activation/availability metadata and keyboard/click routes through Controller::submit.",
     "negative_observable": "Invalid, stale, hidden or conflicting inline input is refused with a visible reason, draft/focus preserved and no document mutation.",
     "gate": "EXECUTION_REQUIRED",
@@ -216,8 +216,8 @@
       "license approval pending",
       "unverified previous-gate approval"
     ],
-    "output_location_after_execution": "implementation/M03/OM9-L3-03-19-001/01_source_map.json",
-    "evidence_location_after_execution": "implementation/evidence/M03/OM9-L4-03-19-001-01.json",
+    "output_location_after_execution": "implementation/M03/LAMYNUS-L3-03-19-001/01_source_map.json",
+    "evidence_location_after_execution": "implementation/evidence/M03/LAMYNUS-L4-03-19-001-01.json",
     "not_executed": true,
     "ui_owner_policy": {
       "enabled_only_with_verified_backend": true,
@@ -365,7 +365,7 @@
         "path": "Matrix/Utilities/Helpers/NetfabbHelper.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "NetfabbHelper",
-        "role_for_this_task": "M03 OM9-L2-03-19 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-03-19 reference source",
         "source_role": "mesh repair/health backend",
         "detail": "Mesh repair/health backend (NetfabbHelper, NetFabError, MeshRepairCommand) that backs mesh-from-NURBS, mesh reduce and health reporting; the VB6 surfaces are frmBuilderMeshReducer and frmBuilderObjectChecker.",
         "observed_identifiers": [
@@ -385,7 +385,7 @@
         "path": "Matrix/Commands/SelDupCommand.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "SelDupCommand",
-        "role_for_this_task": "M03 OM9-L2-03-19 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-03-19 reference source",
         "source_role": "duplicate/utility selection command",
         "detail": "Managed SelDup plus the mesh/health command family (MeshRepairCommand, ObjectActionsViewCommand) used by the utilities menu and object-health reporting.",
         "observed_identifiers": [
@@ -403,7 +403,7 @@
         "path": "Matrix90/frmDebugLog.frm",
         "root": "ref/matrix/vb6-lite",
         "unit": "frmDebugLog",
-        "role_for_this_task": "M03 OM9-L2-03-19 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-03-19 reference source",
         "source_role": "diagnostic surface",
         "detail": "Diagnostic log window referenced when a Matrix action reports a nonfatal failure.",
         "observed_identifiers": [
@@ -552,7 +552,7 @@
     "role": "IMPLEMENT",
     "role_label_on_record": "PARAMETER_IMPLEMENTATION",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-03-19",
+    "owner_boundary": "LAMYNUS-L2-03-19",
     "goal": "Implement domain command-inline parameters for Check Object Validity And Bad Objects",
     "algorithm_on_record": "None",
     "proposed_signature_on_record": "",
@@ -560,7 +560,7 @@
     "not_runtime_evidence": true,
     "must_not_be_reported_as_implemented": true,
     "reference_note": "adapt the pinned algorithm, do not copy it; licence scope comes from M00",
-    "sketch": "// Parameter Implementation — Check Object Validity And Bad Objects\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n///\n/// Owner: OM9-L2-03-19\n/// Positive fixture: valid input from the fixture\n/// Negative fixture: invalid, empty or degenerate input\n///\n/// Algorithm notes carried from the planning record:\n//   1. None\npub fn lamynus_l4_03_19_001_07(/* typed inputs from the contract */) -> Result</* Output */, Error> {\n    // TODO(OM9-L4-03-19-001-07): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"OM9-L4-03-19-001-07 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: valid input from the fixture\n    #[test]\n    fn positive_om9_l4_03_19_001_07() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: measured positive oracle\n        unimplemented!()\n    }\n\n    // Negative: invalid, empty or degenerate input\n    #[test]\n    fn negative_om9_l4_03_19_001_07() {\n        // Oracle: typed error with unchanged state\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}"
+    "sketch": "// Parameter Implementation — Check Object Validity And Bad Objects\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n///\n/// Owner: LAMYNUS-L2-03-19\n/// Positive fixture: valid input from the fixture\n/// Negative fixture: invalid, empty or degenerate input\n///\n/// Algorithm notes carried from the planning record:\n//   1. None\npub fn lamynus_l4_03_19_001_07(/* typed inputs from the contract */) -> Result</* Output */, Error> {\n    // TODO(LAMYNUS-L4-03-19-001-07): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"LAMYNUS-L4-03-19-001-07 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: valid input from the fixture\n    #[test]\n    fn positive_lamynus_l4_03_19_001_07() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: measured positive oracle\n        unimplemented!()\n    }\n\n    // Negative: invalid, empty or degenerate input\n    #[test]\n    fn negative_lamynus_l4_03_19_001_07() {\n        // Oracle: typed error with unchanged state\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}"
   },
   "implementation_sample_guide": "## Code mẫu / thuật toán mẫu (sketch, không phải bằng chứng)\n\n**Trạng thái:** `author_skeleton_untrusted` — code mẫu để bắt đầu, KHÔNG phải bằng chứng và không được báo cáo là đã triển khai.\n\n**Vai trò được sinh mẫu:** `IMPLEMENT` x1.\n\n### Quy tắc dùng code mẫu\n\n- Mẫu chỉ nêu tên những thứ đã có trong chính bản ghi này (API đề xuất / `implementation_algorithm` / `source_paths`) hoặc thư viện chuẩn Rust — không có symbol bịa.\n- `unimplemented!()` là cố ý: mẫu là khung, không chạy được và không chứng minh hành vi nào.\n- Code tham chiếu từ QymCAD (revision đã khóa) và từ Matrix9 phải **đọc rồi ADAPT**, không copy nguyên văn; phạm vi license lấy từ M00.\n- Oracle dương/âm trong mẫu lấy từ bản ghi; điều kiện PASS vẫn là command receipt exit 0 cộng oracle đo được từ lần chạy thật.\n\n> Không thay placeholder bằng số liệu suy đoán. Không xóa cảnh báo này để biến mẫu thành bằng chứng.\n"
 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L2-01-12 acceptance: the native project codec saves and reopens a complete
+//! LAMYNUS-L2-01-12 acceptance: the native project codec saves and reopens a complete
 //! document (layers, entities, B-Rep payload, instance, group, feature, history
 //! placeholder and an embedded jobbag reference) and refuses every damaged bundle
 //! before a document is published.

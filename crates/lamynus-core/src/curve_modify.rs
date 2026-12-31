@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Curve modification kernel (OM9-L2-02-04): offset, line fillet/chamfer, blend with
+//! Curve modification kernel (LAMYNUS-L2-02-04): offset, line fillet/chamfer, blend with
 //! G0/G1/G2 continuity and continuity matching.
 //!
 //! The arithmetic is safe Rust over the portable records. The offset evaluator is the

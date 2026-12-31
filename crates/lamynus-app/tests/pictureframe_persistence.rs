@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `OM9-L3-03-06-005`: reference images survive project save/reload.
+//! `LAMYNUS-L3-03-06-005`: reference images survive project save/reload.
 use eframe::egui;
 use lamynus_app::ui::MatrixApp;
 use lamynus_core::model::Document;

@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-04-01-036",
+  "id": "LAMYNUS-L3-04-01-036",
   "milestone": "M03",
-  "parent_l2_id": "OM9-L2-04-01",
+  "parent_l2_id": "LAMYNUS-L2-04-01",
   "title": "Transform · Maelstrom — menu binding",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -35,7 +35,7 @@
     },
     "domain_inputs": [
       {
-        "raw": "Selection context + typed command arguments for Transform · Maelstrom — menu binding; dispatch to owner OM9-L2-04-08 (feature 003), not a duplicate math engine.",
+        "raw": "Selection context + typed command arguments for Transform · Maelstrom — menu binding; dispatch to owner LAMYNUS-L2-04-08 (feature 003), not a duplicate math engine.",
         "type": "UNRESOLVED",
         "unit": "mm",
         "default": null,
@@ -164,7 +164,7 @@
         "script": "! _Rotate3D _Pause _Pause _Pause _Copy=No",
         "alt_script": "! _Rotate3D _Pause _Pause _Pause _Copy=Yes",
         "alt_label": "Rotate 3-D Copy",
-        "covered_by_l3": "OM9-L3-04-01-007",
+        "covered_by_l3": "LAMYNUS-L3-04-01-007",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -224,7 +224,7 @@
         "script": "! _Shear",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-034",
+        "covered_by_l3": "LAMYNUS-L3-04-01-034",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -284,7 +284,7 @@
         "script": "! _Symmetry",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-018",
+        "covered_by_l3": "LAMYNUS-L3-04-01-018",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -344,7 +344,7 @@
         "script": "! _SetPt",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-030",
+        "covered_by_l3": "LAMYNUS-L3-04-01-030",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -374,7 +374,7 @@
         "script": "! _ProjectToCPlane",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-010",
+        "covered_by_l3": "LAMYNUS-L3-04-01-010",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -404,7 +404,7 @@
         "script": "! _Twist",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-035",
+        "covered_by_l3": "LAMYNUS-L3-04-01-035",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -434,7 +434,7 @@
         "script": "! _Bend",
         "alt_script": "! _Bend _Pause _Pause _Pause _Symmetric=Yes",
         "alt_label": "Bend Symmetric",
-        "covered_by_l3": "OM9-L3-04-01-008",
+        "covered_by_l3": "LAMYNUS-L3-04-01-008",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -464,7 +464,7 @@
         "script": "! _Taper",
         "alt_script": "! _Taper _Pause _Pause _Pause _Flat=Yes _infinite=Yes",
         "alt_label": "Taper Flat Infinite",
-        "covered_by_l3": "OM9-L3-04-01-033",
+        "covered_by_l3": "LAMYNUS-L3-04-01-033",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -494,7 +494,7 @@
         "script": "! _Stretch",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-032",
+        "covered_by_l3": "LAMYNUS-L3-04-01-032",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -524,7 +524,7 @@
         "script": "! _Maelstrom",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-036",
+        "covered_by_l3": "LAMYNUS-L3-04-01-036",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -554,7 +554,7 @@
         "script": "! _Splop",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-029",
+        "covered_by_l3": "LAMYNUS-L3-04-01-029",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -584,7 +584,7 @@
         "script": "! _Flow _Pause _Stretch=_Yes",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-027",
+        "covered_by_l3": "LAMYNUS-L3-04-01-027",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -614,7 +614,7 @@
         "script": "! _FlowAlongSrf",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-028",
+        "covered_by_l3": "LAMYNUS-L3-04-01-028",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -674,7 +674,7 @@
         "script": "! _MoveUVN",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-039",
+        "covered_by_l3": "LAMYNUS-L3-04-01-039",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -704,7 +704,7 @@
         "script": "! _SoftMove",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-040",
+        "covered_by_l3": "LAMYNUS-L3-04-01-040",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -764,7 +764,7 @@
         "script": "! _SolidPtOn",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-019",
+        "covered_by_l3": "LAMYNUS-L3-04-01-019",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -791,7 +791,7 @@
     ],
     "missing_options": [],
     "missing": [
-      "input:Selection context + typed command arguments for Transform · Maelstrom — menu binding; dispatch to owner OM9-L2-04-08 (feature 003), not a duplicate math engine.: type/default/range",
+      "input:Selection context + typed command arguments for Transform · Maelstrom — menu binding; dispatch to owner LAMYNUS-L2-04-08 (feature 003), not a duplicate math engine.: type/default/range",
       "input:planning/E13.md: type/default/range",
       "input:planning/M00/SOURCE_AUDIT_V012.md: type/default/range",
       "input:planning/M08/LUNA_START_HERE.md: type/default/range"
@@ -804,12 +804,12 @@
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/13-febe-matrix-transform-toolbar-bridges/036-febe-transform-command-maelstrom/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-01-036",
+    "l3_id": "LAMYNUS-L3-04-01-036",
     "capability_id": "cap.04-01.transform-command-maelstrom",
-    "stable_owner_key": "OM9-L2-04-01/transform-command-maelstrom",
+    "stable_owner_key": "LAMYNUS-L2-04-01/transform-command-maelstrom",
     "title": "Transform · Maelstrom — menu binding",
     "slug": "transform-command-maelstrom",
-    "module_id": "OM9-L2-04-01",
+    "module_id": "LAMYNUS-L2-04-01",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/13-febe-matrix-transform-toolbar-bridges/",
     "l3_path": "specs/03-ms03-curve-surface-solid-3dm/13-febe-matrix-transform-toolbar-bridges/036-febe-transform-command-maelstrom/",
     "tag": "febe",
@@ -824,14 +824,14 @@
     "parent_scope": "Matrix Transform menu binds to Rhino/OCCT transforms",
     "parent_exclusions": "Không toán học transform trùng.",
     "depends_on_module_ids": [
-      "OM9-L2-02-06",
-      "OM9-L2-03-07"
+      "LAMYNUS-L2-02-06",
+      "LAMYNUS-L2-03-07"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-02-06",
-      "OM9-L2-01-11",
-      "OM9-L2-04-05",
-      "OM9-L2-04-08"
+      "LAMYNUS-L2-02-06",
+      "LAMYNUS-L2-01-11",
+      "LAMYNUS-L2-04-05",
+      "LAMYNUS-L2-04-08"
     ],
     "downstream_consumers": [],
     "origin_manual_refs": [
@@ -892,20 +892,20 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-04-01-036-01",
+      "id": "LAMYNUS-L4-04-01-036-01",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-036 - Transform · Maelstrom - menu binding/L4-01 - Source And Interface Contract/l4.json",
       "title": "Source And Interface Contract — Transform · Maelstrom",
       "role": "CONTRACT_FIXTURE",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-04-01-036-02",
+      "id": "LAMYNUS-L4-04-01-036-02",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-036 - Transform · Maelstrom - menu binding/L4-02 - Menu Binding Acceptance/l4.json",
       "title": "Menu Binding Acceptance — Transform · Maelstrom",
       "role": "ACCEPTANCE",
       "depends_on_l4_ids": [
-        "OM9-L4-04-01-036-01",
-        "OM9-L4-04-08-003-03"
+        "LAMYNUS-L4-04-01-036-01",
+        "LAMYNUS-L4-04-08-003-03"
       ]
     }
   ],
@@ -916,11 +916,11 @@
     "scope": "No M03 L4 assigned"
   },
   "task_ids": [
-    "OM9-L4-04-01-036-01",
-    "OM9-L4-04-01-036-02"
+    "LAMYNUS-L4-04-01-036-01",
+    "LAMYNUS-L4-04-01-036-02"
   ],
   "runtime_implementation": {
-    "OM9-L3-04-01-036_2026_10_27": {
+    "LAMYNUS-L3-04-01-036_2026_10_27": {
       "date": "2026-10-27",
       "state": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
       "scope": "a twist about the picked axis combined with a radial pull: the cross-section turns by the angle that grows over the span and shrinks by `1 - pull` at the far end, which is the spiral the command is named after.",
@@ -929,16 +929,16 @@
         "crates/lamynus-core/src/curve_ops.rs"
       ],
       "l4_verified": [
-        "OM9-L3-04-01-036-01"
+        "LAMYNUS-L3-04-01-036-01"
       ],
       "tests": {
         "app_transform_menu": "36 passed; 0 failed",
         "core_deform": "7 passed; 0 failed"
       },
       "evidence": [
-        "implementation/design/M03/OM9-L3-04-01-036/README.md",
-        "implementation/fixtures/M03/OM9-L3-04-01-036/positive.json",
-        "implementation/evidence/M03/OM9-L3-04-01-036/OM9-L3-04-01-036-01.json"
+        "implementation/design/M03/LAMYNUS-L3-04-01-036/README.md",
+        "implementation/fixtures/M03/LAMYNUS-L3-04-01-036/positive.json",
+        "implementation/evidence/M03/LAMYNUS-L3-04-01-036/LAMYNUS-L3-04-01-036-01.json"
       ],
       "manual_gate": "M03-UI",
       "milestone_note": "early implementation inside the M03 bridge: the row keeps its M08 owner and its own manual gate, and M08 remains responsible for its acceptance"

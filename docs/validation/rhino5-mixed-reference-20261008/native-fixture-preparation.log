@@ -1,6 +1,6 @@
--- OM9 audited PolyEdgeSegment Read reversed flag repair; original SDK source unchanged
--- OM9 audited CurveOnSurface child Read repair for opennurbsStatic; original SDK source unchanged
--- OM9 audited resource-free Rhino5 RDK3 writer; original SDK source unchanged
+-- LAMYNUS audited PolyEdgeSegment Read reversed flag repair; original SDK source unchanged
+-- LAMYNUS audited CurveOnSurface child Read repair for opennurbsStatic; original SDK source unchanged
+-- LAMYNUS audited resource-free Rhino5 RDK3 writer; original SDK source unchanged
 -- Configuring done (0.1s)
 -- Generating done (0.1s)
 -- Build files have been written to: H:/FreeCAD-src/build/3dm-preserve-native

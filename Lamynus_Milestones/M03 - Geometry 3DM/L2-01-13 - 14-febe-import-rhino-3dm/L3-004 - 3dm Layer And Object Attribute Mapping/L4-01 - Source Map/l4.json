@@ -1,9 +1,9 @@
 {
   "level": "L4",
-  "id": "OM9-L4-01-13-004-01",
+  "id": "LAMYNUS-L4-01-13-004-01",
   "milestone": "M03",
-  "parent_l3_id": "OM9-L3-01-13-004",
-  "owner_l2_id": "OM9-L2-01-13",
+  "parent_l3_id": "LAMYNUS-L3-01-13-004",
+  "owner_l2_id": "LAMYNUS-L2-01-13",
   "title": "Source Map — .3dm Layer And Object Attribute Mapping",
   "task_role": "SOURCE_MAP",
   "planning_state": "NOT_STARTED",
@@ -91,7 +91,7 @@
     ],
     "role_checklist": [
       "Verify QymCAD HEAD equals pinned SHA and inspect the listed source paths and symbols; do not assume the existing function satisfies requirements.",
-      "Compare L3 capability OM9-L3-01-13-004 to real function signatures, callsites and existing tests; record file:line and ownership decision.",
+      "Compare L3 capability LAMYNUS-L3-01-13-004 to real function signatures, callsites and existing tests; record file:line and ownership decision.",
       "Classify REUSE/ADAPT/ADD/BLOCKED with missing behaviors, dependencies and AGPL obligations. Record actual source hash; do not copy without M00 approval."
     ],
     "input_fixture": "2 layers with distinct colors, lock/hidden flags and object UUIDs",
@@ -110,15 +110,15 @@
     "commands_not_executed": true
   },
   "acceptance": {
-    "positive_fixture_id": "OM9-L3-01-13-004-POSITIVE",
-    "negative_fixture_id": "OM9-L3-01-13-004-NEGATIVE",
+    "positive_fixture_id": "LAMYNUS-L3-01-13-004-POSITIVE",
+    "negative_fixture_id": "LAMYNUS-L3-01-13-004-NEGATIVE",
     "required_receipts": [
       "source_sha",
       "symbol_map",
       "reuse_decision"
     ],
-    "required_artifact_after_execution": "implementation/M03/OM9-L3-01-13-004/01_source_map.json",
-    "required_evidence_after_execution": "implementation/evidence/M03/OM9-L4-01-13-004-01.json",
+    "required_artifact_after_execution": "implementation/M03/LAMYNUS-L3-01-13-004/01_source_map.json",
+    "required_evidence_after_execution": "implementation/evidence/M03/LAMYNUS-L4-01-13-004-01.json",
     "expected_observable": "Confirm upstream code and stable responsibility",
     "negative_observable": "Import aborts atomically or skips explicitly with warnings according to policy; no half-created document.",
     "gate": "DOCUMENT_REVIEW_ONLY",
@@ -134,7 +134,7 @@
     "runtime_feature_success_required_for_this_role": false,
     "design_complete_does_not_mark_feature_implemented": true,
     "evidence_schema_at_execution": {
-      "task_id": "OM9-L4-01-13-004-01",
+      "task_id": "LAMYNUS-L4-01-13-004-01",
       "source_revision": "actual checkout sha",
       "artifact_paths": [
         "actual output path(s)"
@@ -236,8 +236,8 @@
       "license approval pending",
       "unverified previous-gate approval"
     ],
-    "output_location_after_execution": "implementation/M03/OM9-L3-01-13-004/01_source_map.json",
-    "evidence_location_after_execution": "implementation/evidence/M03/OM9-L4-01-13-004-01.json",
+    "output_location_after_execution": "implementation/M03/LAMYNUS-L3-01-13-004/01_source_map.json",
+    "evidence_location_after_execution": "implementation/evidence/M03/LAMYNUS-L4-01-13-004-01.json",
     "not_executed": true,
     "binary_fixture_gate": {
       "requires_real_binary_for_runtime_roles": false,
@@ -349,7 +349,7 @@
         "path": "Matrix/Utilities/Helpers/ExportHelper.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "ExportHelper",
-        "role_for_this_task": "M03 OM9-L2-01-13 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-01-13 reference source",
         "source_role": "3dm/format export-import helper",
         "detail": "Export helper plus the file/project entry points (modFileSystem 52 declarations, clsMInterface Import/Export, frmDialogSave, frmMenuProjects) - the Matrix9 path a 3DM import/export task must be compared against.",
         "observed_identifiers": [
@@ -369,7 +369,7 @@
         "path": "Matrix/MatrixData/MatrixPoint.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "MatrixData family",
-        "role_for_this_task": "M03 OM9-L2-01-13 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-01-13 reference source",
         "source_role": "typed Rhino object data wrappers",
         "detail": "Typed Matrix data wrappers: MatrixPoint, MatrixCurve, MatrixSurface, MatrixProfile, MatrixBoolean, MatrixDouble(Length/Angle/PointOnCrv), MatrixGemInstance(List), MatrixGemBlock(List), MatrixList - i.e. the Matrix9 view of Rhino-like object types.",
         "observed_identifiers": [
@@ -398,7 +398,7 @@
         "path": "Matrix90/modFileSystem.bas",
         "root": "ref/matrix/vb6-lite",
         "unit": "modFileSystem",
-        "role_for_this_task": "M03 OM9-L2-01-13 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-01-13 reference source",
         "source_role": "file/project I-O",
         "detail": "File-system and project path module (52 declarations) behind Matrix file actions.",
         "observed_identifiers": [
@@ -574,7 +574,7 @@
     "role": "SOURCE_AUDIT",
     "role_label_on_record": "SOURCE_MAP",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-01-13",
+    "owner_boundary": "LAMYNUS-L2-01-13",
     "goal": "Confirm upstream code and stable responsibility",
     "algorithm_on_record": "None",
     "proposed_signature_on_record": "",

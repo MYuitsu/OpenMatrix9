@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Matrix `Tools > Metal Weights` (`OM9-L2-04-19`).
+//! Matrix `Tools > Metal Weights` (`LAMYNUS-L2-04-19`).
 //!
 //! The command is read-only: it measures the selected closed B-Reps, multiplies each volume
 //! by its material density and reports grams plus pennyweights. The document, selection and
@@ -175,7 +175,7 @@ impl MetalSelectionSummary {
 }
 
 /// Matrix Tools > Metal Weights icon (`BuilderMetalWeights`).
-pub const METAL_WEIGHTS: &str = "OM9-TOOLS-006";
+pub const METAL_WEIGHTS: &str = "LAMYNUS-TOOLS-006";
 /// The same command typed at the Command Line.
 pub const METAL_WEIGHTS_COMMAND: &str = "MetalWeights";
 
@@ -231,7 +231,7 @@ pub fn handles_command(feature: &str) -> bool {
 pub fn parse_command(text: &str) -> Result<Option<MetalCommand>> {
     let trimmed = text.trim();
     let lower = trimmed.to_ascii_lowercase();
-    let Some(alias) = ["buildermetalweights", "gvmetalweights", "metalweights", "metal weights", "om9-tools-006"]
+    let Some(alias) = ["buildermetalweights", "gvmetalweights", "metalweights", "metal weights", "lamynus-tools-006"]
         .into_iter().find(|alias| lower == *alias || lower.strip_prefix(alias).is_some_and(|rest| rest.starts_with(char::is_whitespace)))
     else { return Ok(None) };
     let rest = &trimmed[alias.len()..];

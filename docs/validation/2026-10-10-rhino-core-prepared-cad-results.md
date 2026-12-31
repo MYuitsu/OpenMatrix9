@@ -22,7 +22,7 @@ Rust retains scalar facts and policies, never a Python or native owner pointer.
 Python changes only bind native-generated report strings through host APIs.
 
 Caller-supplied result reports are discarded from the private snapshot. Each
-CAD object stores `OM9GeometryResult`, and a preserved archive owner stores its
+CAD object stores `LamynusGeometryResult`, and a preserved archive owner stores its
 aggregate CAD/preview results in the same transaction. Reports identify the
 operation/input, validation scope and private native-copy ownership. They are
 explicitly **immutable import evidence, not current validity after editing**.
@@ -48,7 +48,7 @@ source geometry/metadata, a single Undo/Redo, warm/cold FCStd persistence and
 existing modeling/preservation import/export behavior. A controlled binding
 fault after the real binder tests typed failure and object rollback.
 
-Only standalone OpenMatrix9Gui was rebuilt against the unchanged shared SDK
+Only standalone LamynusGui was rebuilt against the unchanged shared SDK
 and host, using the existing plugin cache and14 workers. [Review and reproduced
 corrections](../reviews/2026-10-10-prepared-cad-results-review.md). [Machine
 evidence](2026-10-10-rhino-core-prepared-cad-results.json) fingerprints source,

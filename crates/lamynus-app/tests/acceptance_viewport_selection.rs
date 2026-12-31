@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Viewport acceptance oracles for `OM9-L2-01-07`, straight from the Rhino reference text in the M02
+//! Viewport acceptance oracles for `LAMYNUS-L2-01-07`, straight from the Rhino reference text in the M02
 //! folders:
 //!
 //! * "Hold the Shift key while clicking … added to the selection" and "Ctrl … remove" — also "To add
@@ -400,7 +400,7 @@ fn a_picked_subobject_is_drawn_in_the_viewport() {
 
 #[test]
 fn shift_click_adds_and_keeps_an_already_selected_object() {
-    // OM9-L4-03-03-001-01 oracle: "Shift click thêm, Ctrl click toggle selection, plain click replace".
+    // LAMYNUS-L4-03-03-001-01 oracle: "Shift click thêm, Ctrl click toggle selection, plain click replace".
     let context = egui::Context::default();
     let mut app = MatrixApp::new(points_document()).expect("app");
     frames(&mut app, &context, 4);

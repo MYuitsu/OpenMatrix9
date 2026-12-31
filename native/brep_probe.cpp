@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Native kernel capability probe for OM9-L2-01-05.
+//! Native kernel capability probe for LAMYNUS-L2-01-05.
 //!
 //! This program is the *proof* that the pinned openNURBS kernel can do what the seven
 //! kernel-bound L3s need — nothing here touches OCCT, the document, or the app. It prints one

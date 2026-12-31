@@ -1,33 +1,33 @@
 {
-  "schema": "om9.m01.checks.v1",
-  "l2_id": "OM9-L2-01-12",
+  "schema": "lamynus.m01.checks.v1",
+  "l2_id": "LAMYNUS-L2-01-12",
   "date": "2026-10-19",
-  "target": "standalone Rust OM9",
+  "target": "standalone Rust LAMYNUS",
   "repo_head": "b5a15dae9ece3ba4a01e7c26fe60b051c9837e2a",
-  "target_dir": "L:/om9-target",
+  "target_dir": "L:/lamynus-target",
   "parallel_jobs": 2,
   "checks": [
     {
       "name": "archive-all",
-      "command": ["cargo", "test", "-p", "om9-archive", "-j", "2"],
+      "command": ["cargo", "test", "-p", "lamynus-archive", "-j", "2"],
       "exit_code": 0,
       "test_count": 52,
       "log": "build/standalone-validation/ui-artifacts/m01-l2-01-12-20261019/archive-all.log",
       "log_sha256": "b573e3026e00b237c4fd055b030e50833b812f9000eef33c751261340c2055b9",
-      "covers": ["OM9-L3-01-12-001", "OM9-L3-01-12-002", "OM9-L3-01-12-003", "OM9-L3-01-12-004", "OM9-L3-01-12-005", "OM9-L3-01-12-006", "OM9-L3-01-12-007", "OM9-L3-01-12-010"]
+      "covers": ["LAMYNUS-L3-01-12-001", "LAMYNUS-L3-01-12-002", "LAMYNUS-L3-01-12-003", "LAMYNUS-L3-01-12-004", "LAMYNUS-L3-01-12-005", "LAMYNUS-L3-01-12-006", "LAMYNUS-L3-01-12-007", "LAMYNUS-L3-01-12-010"]
     },
     {
       "name": "exchange-all",
-      "command": ["cargo", "test", "-p", "om9-exchange", "-j", "2"],
+      "command": ["cargo", "test", "-p", "lamynus-exchange", "-j", "2"],
       "exit_code": 0,
       "test_count": 97,
       "log": "build/standalone-validation/ui-artifacts/m01-l2-01-12-20261019/exchange-all.log",
       "log_sha256": "b7bb71d585e95d97b5a8e8a9d19a5faa3b0d7a7b760d3c3736864e1b5a5a42c3",
-      "covers": ["OM9-L3-01-12-009"]
+      "covers": ["LAMYNUS-L3-01-12-009"]
     },
     {
       "name": "core-all",
-      "command": ["cargo", "test", "-p", "om9-core", "-j", "2"],
+      "command": ["cargo", "test", "-p", "lamynus-core", "-j", "2"],
       "exit_code": 0,
       "test_count": 374,
       "log": "build/standalone-validation/ui-artifacts/m01-l2-01-12-20261019/core-all.log",
@@ -36,17 +36,17 @@
     },
     {
       "name": "app-project-codec",
-      "command": ["cargo", "test", "-p", "om9-app", "--features", "gpu-sphere", "--test", "file_lifecycle", "--test", "cold_reopen", "--test", "cold_layers", "--test", "brep_selection", "-j", "2"],
+      "command": ["cargo", "test", "-p", "lamynus-app", "--features", "gpu-sphere", "--test", "file_lifecycle", "--test", "cold_reopen", "--test", "cold_layers", "--test", "brep_selection", "-j", "2"],
       "exit_code": 0,
       "test_count": 38,
       "detail": {"file_lifecycle": 20, "cold_reopen": 9, "cold_layers": 4, "brep_selection": 5},
       "log": "build/standalone-validation/ui-artifacts/m01-l2-01-12-20261019/app-project-codec.log",
       "log_sha256": "b1b62100d61d370148b53c460b60a6e8b11f42dd0851518c7b63472e70157b6a",
-      "covers": ["OM9-L3-01-12-002", "OM9-L3-01-12-003", "OM9-L3-01-12-004", "OM9-L3-01-12-005", "OM9-L3-01-12-006", "OM9-L3-01-12-007", "OM9-L3-01-12-010"]
+      "covers": ["LAMYNUS-L3-01-12-002", "LAMYNUS-L3-01-12-003", "LAMYNUS-L3-01-12-004", "LAMYNUS-L3-01-12-005", "LAMYNUS-L3-01-12-006", "LAMYNUS-L3-01-12-007", "LAMYNUS-L3-01-12-010"]
     },
     {
       "name": "clippy-archive-exchange",
-      "command": ["cargo", "clippy", "-p", "om9-archive", "-p", "om9-exchange", "--all-targets", "-j", "2", "--", "-D", "warnings"],
+      "command": ["cargo", "clippy", "-p", "lamynus-archive", "-p", "lamynus-exchange", "--all-targets", "-j", "2", "--", "-D", "warnings"],
       "exit_code": 0,
       "test_count": 0,
       "log": "build/standalone-validation/ui-artifacts/m01-l2-01-12-20261019/clippy-archive-exchange.log",
@@ -54,10 +54,10 @@
     },
     {
       "name": "rustfmt-touched-files",
-      "command": ["rustfmt", "--check", "--edition", "2021", "crates/om9-archive/tests/project_codec_acceptance.rs", "crates/om9-exchange/tests/stl_export_policy.rs", "crates/om9-archive/tests/restore_modules.rs", "crates/om9-app/tests/file_lifecycle.rs"],
+      "command": ["rustfmt", "--check", "--edition", "2021", "crates/lamynus-archive/tests/project_codec_acceptance.rs", "crates/lamynus-exchange/tests/stl_export_policy.rs", "crates/lamynus-archive/tests/restore_modules.rs", "crates/lamynus-app/tests/file_lifecycle.rs"],
       "exit_code": 0,
       "test_count": 0,
-      "note": "Whole-workspace rustfmt is not clean in the existing tree (om9-3dm); this check covers only files touched by this execution."
+      "note": "Whole-workspace rustfmt is not clean in the existing tree (lamynus-3dm); this check covers only files touched by this execution."
     },
     {
       "name": "workspace-all",
@@ -66,8 +66,8 @@
       "test_count": 1184,
       "passed_suites": 168,
       "failed_suites": 2,
-      "failed_targets": ["om9-app --test mesh_fill", "om9-app --test ui_events"],
-      "known_unrelated": "docs/openmatrix9-progress.json:12939 already records these two current-tree failures: they still expect the removed CPU painter and do not exercise the project-codec files. The third failure recorded there (file_lifecycle budget) was fixed by this execution.",
+      "failed_targets": ["lamynus-app --test mesh_fill", "lamynus-app --test ui_events"],
+      "known_unrelated": "docs/lamynus-progress.json:12939 already records these two current-tree failures: they still expect the removed CPU painter and do not exercise the project-codec files. The third failure recorded there (file_lifecycle budget) was fixed by this execution.",
       "log": "build/standalone-validation/ui-artifacts/m01-l2-01-12-20261019/workspace-all.log",
       "log_sha256": "3a2e87f9b3d962d08e2a5b02fb53fc9c5ea28456c6986bdd0975af2fee1f5eea"
     },
@@ -102,15 +102,15 @@
     "public-source-audit": {"exit_code": 1, "result": "pre-existing findings"}
   },
   "new_tests": {
-    "crates/om9-archive/tests/project_codec_acceptance.rs": 7,
-    "crates/om9-exchange/tests/stl_export_policy.rs": 3
+    "crates/lamynus-archive/tests/project_codec_acceptance.rs": 7,
+    "crates/lamynus-exchange/tests/stl_export_policy.rs": 3
   },
   "adjusted_tests": [
-    "crates/om9-archive/tests/restore_modules.rs:198 restore-minimum calibration (product code unchanged)",
-    "crates/om9-app/tests/file_lifecycle.rs:425 budget 10.5 MB -> 11.5 MB after measuring 10,620,014 bytes for the old world (product code unchanged)"
+    "crates/lamynus-archive/tests/restore_modules.rs:198 restore-minimum calibration (product code unchanged)",
+    "crates/lamynus-app/tests/file_lifecycle.rs:425 budget 10.5 MB -> 11.5 MB after measuring 10,620,014 bytes for the old world (product code unchanged)"
   ],
   "l4_verified": 45,
   "l3_done_with_evidence": 9,
-  "l3_deferred_to_m07": ["OM9-L3-01-12-008"],
+  "l3_deferred_to_m07": ["LAMYNUS-L3-01-12-008"],
   "human_approval": null
 }

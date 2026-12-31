@@ -1,10 +1,10 @@
 # Approved Phase 1 clipboard/worker skill update
 
-The user explicitly answered “có cập nhật skill” after the proposed reusable text and verified implementation results were presented. This authorizes recording the Phase 1 two-way Rhino 5 ↔ OM9 clipboard behavior and bounded 60% worker default. No further approval was requested.
+The user explicitly answered “có cập nhật skill” after the proposed reusable text and verified implementation results were presented. This authorizes recording the Phase 1 two-way Rhino 5 ↔ LAMYNUS clipboard behavior and bounded 60% worker default. No further approval was requested.
 
-Updated `skills/openmatrix9-feature-port/SKILL.md` discovery description and conditional 3DM reference link. Added the approved rules to `references/rhino5-3dm-contract.md`: current selected geometry, text shortcuts, one Paste Undo transaction, independent editable objects, `max(1, floor(0.60*N))` available-logical-thread budget bounded by tasks/RAM, CAD/display-mesh classification and metadata-only availability. Actual mesh/cloud Copy still serializes required geometry. The acceptance remains scoped to Phase 1, not full openNURBS.
+Updated `skills/lamynus-feature-port/SKILL.md` discovery description and conditional 3DM reference link. Added the approved rules to `references/rhino5-3dm-contract.md`: current selected geometry, text shortcuts, one Paste Undo transaction, independent editable objects, `max(1, floor(0.60*N))` available-logical-thread budget bounded by tasks/RAM, CAD/display-mesh classification and metadata-only availability. Actual mesh/cloud Copy still serializes required geometry. The acceptance remains scoped to Phase 1, not full openNURBS.
 
-Both changed files were synchronized to `C:/Users/nguye/.codex/skills/openmatrix9-feature-port`. The installed skill's existing progress-synchronization paragraph was preserved in the source copy; the source's existing 3DM/block contract was preserved in the installed copy. UI metadata is unchanged. Original installed files are retained under `H:/FreeCAD-src/build/clipboard-skill-backup-20261009`. No unrelated skills or product code were changed.
+Both changed files were synchronized to `C:/Users/nguye/.codex/skills/lamynus-feature-port`. The installed skill's existing progress-synchronization paragraph was preserved in the source copy; the source's existing 3DM/block contract was preserved in the installed copy. UI metadata is unchanged. Original installed files are retained under `H:/FreeCAD-src/build/clipboard-skill-backup-20261009`. No unrelated skills or product code were changed.
 
 Fresh reference tests:
 

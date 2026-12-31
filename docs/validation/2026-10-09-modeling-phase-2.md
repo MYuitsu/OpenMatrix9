@@ -4,9 +4,9 @@
 
 Snap:64 objects,2048 candidates/object,8192 total; exhausted budget returns incomplete/unpicked and manual/typed input continues. Warm-query p95 measured separately on the recorded24-thread Windows host; cold/edit/camera index rebuild still scans the document once.
 
-Runtime: `H:\FreeCAD-src\build\om9-phase2-sdk`; native module SHA256 `56270dc28aa635445518a61f1b16db48a6dfb1fd899fb0b2d84d7ef1448e61dc`. FreeCAD: `['27', '1', '0', '49113 (Git)', 'git://github.com/MYuitsu/FreeCAD.git main', '2026/10/05 18:20:46', 'main', '0205a6b3b5eb9546760a2aa39391354504f20194']`; Rhino: `5.14.522.8390`.
+Runtime: `H:\FreeCAD-src\build\lamynus-phase2-sdk`; native module SHA256 `56270dc28aa635445518a61f1b16db48a6dfb1fd899fb0b2d84d7ef1448e61dc`. FreeCAD: `['27', '1', '0', '49113 (Git)', 'git://github.com/MYuitsu/FreeCAD.git main', '2026/10/05 18:20:46', 'main', '0205a6b3b5eb9546760a2aa39391354504f20194']`; Rhino: `5.14.522.8390`.
 
-Verification: 24 bound host reports/437 checks; actual Rhino3/3 fixtures/125 checks; native49/49; Rust88/88; Python58/58. Actual Rhino Export Selected → OM9 CV/weight/knot/Rebuild/Join/new curve → current V5 → Rhino Open/SaveAs → FreeCAD reread57 checks. Scale2 actual mouse snap also passes38 checks.
+Verification: 24 bound host reports/437 checks; actual Rhino3/3 fixtures/125 checks; native49/49; Rust88/88; Python58/58. Actual Rhino Export Selected → LAMYNUS CV/weight/knot/Rebuild/Join/new curve → current V5 → Rhino Open/SaveAs → FreeCAD reread57 checks. Scale2 actual mouse snap also passes38 checks.
 
 Final review found one Important branch-loss defect. Real-host RED showed Join/Rebuild accepting a T branch; shared native valence and complete ordered-traversal validation now rejects before mutation. Positive whole-chain Rebuild retains both endpoints, exports and Undo restores the full original. No second reviewer.
 
@@ -21,7 +21,7 @@ Evidence: [summary](modeling-phase-2/summary.json), [requirements](modeling-phas
 ## Rulings (exhaustive)
 
 Ruling: Execute the existing written Phase2 design/plan inline under the explicit request to finish Phase2 — the user authorizes this concrete existing phase and continuation of the previous execution method — cost if wrong: additional local reversible implementation/testing beyond intended scope.
-Ruling: Reuse isolated om9-dev, preserve immutable source snapshot and build a separate om9-phase2-sdk runtime; do not repair its pre-existing broken Git link or commit/push — source isolation is established, Git rev-parse fails before modifications — cost if wrong: no commit-range review; snapshot comparisons and ledger must remain available.
+Ruling: Reuse isolated lamynus-dev, preserve immutable source snapshot and build a separate lamynus-phase2-sdk runtime; do not repair its pre-existing broken Git link or commit/push — source isolation is established, Git rev-parse fails before modifications — cost if wrong: no commit-range review; snapshot comparisons and ledger must remain available.
 Ruling: The Phase1 clipboard extension supersedes the old plan's file-only deferral; preserve two-way clipboard and 60% worker defaults — latest approved user behavior and tested Phase1 take precedence — cost if wrong: expanded regression work.
 Ruling: Compare Undo geometry by complete native basis, not TopoDS identity against Shape.copy — diagnostic proves isEqual(copy) false before any edit, while all basis fields restore exactly — cost if wrong: basis oracle does not certify unrelated topology; selected single-edge validity/domain/orientation and application roundtrip remain separate required checks.
 Ruling: Add scoped native curve Join because the binding Phase2 design/application matrix includes joining imported curves although P2.3 file map omits it — preserve inputs and create one independent connected curve wire in one Undo transaction — cost if wrong: extra reversible command beyond the task list; BRep joining remains Phase3.

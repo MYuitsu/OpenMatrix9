@@ -1,4 +1,4 @@
-"""OM9-SOLID-012/014: actual menu/CMD, native geometry and persistence."""
+"""LAMYNUS-SOLID-012/014: actual menu/CMD, native geometry and persistence."""
 import json, math, os, traceback, sys
 from pathlib import Path
 import FreeCAD as App
@@ -67,7 +67,7 @@ def run():
         area.setActiveSubWindow(subs[3]); events()
         viewer=next(w for w in subs[3].findChildren(QtWidgets.QWidget) if w.metaObject().className()=='Gui::View3DInventorViewer')
         QtWidgets.QApplication.sendEvent(viewer.viewport(),QtGui.QKeyEvent(QtCore.QEvent.KeyPress,QtCore.Qt.Key_F4,QtCore.Qt.NoModifier)); events()
-        enter('2'); enter('3'); enter('4'); o=output(d,'OM9-SOLID-012'); b=o.Shape.BoundBox
+        enter('2'); enter('3'); enter('4'); o=output(d,'LAMYNUS-SOLID-012'); b=o.Shape.BoundBox
         fresh_frame=all(abs(a-e)<1e-7 for a,e in zip((b.XLength,b.YLength,b.ZLength),(2,4,3)))
         result['checks'].append({'name':'F4 captures the newly active Front CPlane','passed':fresh_frame})
         check('both keyboard regressions resolved',clean_input and fresh_frame); App.closeDocument(d.Name)
@@ -79,26 +79,26 @@ def run():
         check('Box menu starts default corner flow','First corner of base' in str(console.property('lamynusPrompt'))); enter('Diagonal')
         enter('1,2,3'); enter('5,8,3')
         check('Box input does not create document objects',len(d.Objects)==0)
-        enter('8'); o=output(d,'OM9-SOLID-012')
+        enter('8'); o=output(d,'LAMYNUS-SOLID-012')
         check('Box analytic volume 4*6*8',abs(o.Shape.Volume-192)<1e-7)
         b=o.Shape.BoundBox; check('Box world position',(b.XMin,b.YMin,b.ZMin,b.XMax,b.YMax,b.ZMax)==(1,2,3,5,8,11))
-        check('Box commit clears scene preview',preview_count()==0); persist(d,o,'OM9-SOLID-012')
+        check('Box commit clears scene preview',preview_count()==0); persist(d,o,'LAMYNUS-SOLID-012')
         d=doc('SolidBoxCMD'); enter('Box'); enter('Center'); enter('0,0'); enter('Length=2'); enter(); enter()
-        o=output(d,'OM9-SOLID-012'); check('CMD Box Enter defaults yield cube',abs(o.Shape.Volume-8)<1e-7); App.closeDocument(d.Name)
+        o=output(d,'LAMYNUS-SOLID-012'); check('CMD Box Enter defaults yield cube',abs(o.Shape.Volume-8)<1e-7); App.closeDocument(d.Name)
         d=doc('SolidBoxNegative'); enter('_Box'); enter('Diagonal'); enter('10,20,30'); enter('6,14,30'); enter('-8')
-        o=output(d,'OM9-SOLID-012'); b=o.Shape.BoundBox
+        o=output(d,'LAMYNUS-SOLID-012'); b=o.Shape.BoundBox
         check('Box negative extents normalize',(b.XMin,b.YMin,b.ZMin,b.XMax,b.YMax,b.ZMax)==(6,14,22,10,20,30)); App.closeDocument(d.Name)
         d=doc('SolidBox3Point'); enter('Box'); enter('3Point'); enter('1,2,3'); enter('1,6,3'); enter('Width=-2'); enter('Height=3')
-        o=output(d,'OM9-SOLID-012'); b=o.Shape.BoundBox
+        o=output(d,'LAMYNUS-SOLID-012'); b=o.Shape.BoundBox
         result['three_point_box']={'volume':o.Shape.Volume,'bounds':(b.XMin,b.YMin,b.ZMin,b.XMax,b.YMax,b.ZMax),'parameters':o.SolidParameters}
         check('3Point native oriented Box',abs(o.Shape.Volume-24)<1e-7 and all(abs(a-e)<1e-7 for a,e in zip((b.XMin,b.YMin,b.ZMin,b.XMax,b.YMax,b.ZMax),(1,2,3,3,6,6)))); App.closeDocument(d.Name)
         d=doc('SolidSphereMenu'); Gui.runCommand('LAMYNUS_SolidSphereCenterRadius'); events(); enter('1,2,3')
-        check('Sphere center creates no objects',len(d.Objects)==0); enter('Radius=2'); o=output(d,'OM9-SOLID-014')
+        check('Sphere center creates no objects',len(d.Objects)==0); enter('Radius=2'); o=output(d,'LAMYNUS-SOLID-014')
         check('Sphere analytic volume',abs(o.Shape.Volume-32*math.pi/3)<1e-7)
         b=o.Shape.BoundBox; result['sphere_bounds']=(b.XMin,b.YMin,b.ZMin,b.XMax,b.YMax,b.ZMax)
         surface=o.Shape.Faces[0].Surface
-        check('Sphere analytic center and radius',abs(surface.Radius-2)<1e-7 and (surface.Center-App.Vector(1,2,3)).Length<1e-7 and (o.Shape.CenterOfMass-App.Vector(1,2,3)).Length<1e-7); persist(d,o,'OM9-SOLID-014')
-        d=doc('SolidSphereCMD'); enter('Sphere'); enter('1,2,3'); enter('1,5,7'); o=output(d,'OM9-SOLID-014')
+        check('Sphere analytic center and radius',abs(surface.Radius-2)<1e-7 and (surface.Center-App.Vector(1,2,3)).Length<1e-7 and (o.Shape.CenterOfMass-App.Vector(1,2,3)).Length<1e-7); persist(d,o,'LAMYNUS-SOLID-014')
+        d=doc('SolidSphereCMD'); enter('Sphere'); enter('1,2,3'); enter('1,5,7'); o=output(d,'LAMYNUS-SOLID-014')
         check('Sphere point radius is 3D distance',abs(o.Shape.Volume-500*math.pi/3)<1e-6); App.closeDocument(d.Name)
         d=doc('SolidInvalid'); settle(); history=history_keys(); enter('Box'); enter('Diagonal'); enter('0,0'); enter('0,2'); check('zero base is editable','Error: ' in console.toPlainText() and 'zero' in console.toPlainText().lower() and str(console.property('lamynusPrompt')).startswith('Other corner of box') and console.toPlainText().endswith('0,2') and len(d.Objects)==0)
         enter('2,3'); enter('Undo'); enter('2,4'); enter('0'); check('zero height creates nothing',len(d.Objects)==0)
@@ -113,12 +113,12 @@ def run():
             QtWidgets.QApplication.sendEvent(console,QtGui.QKeyEvent(QtCore.QEvent.KeyPress,QtCore.Qt.Key_Escape,QtCore.Qt.NoModifier)); events()
             check(command+': Esc at step '+str(len(steps)),len(d.Objects)==0 and preview_count()==0)
         enter('Sphere'); enter('0,0'); App.closeDocument(d.Name); events()
-        d=doc('AfterClose'); enter('Sphere'); enter('0,0'); enter('2'); o=output(d,'OM9-SOLID-014')
+        d=doc('AfterClose'); enter('Sphere'); enter('0,0'); enter('2'); o=output(d,'LAMYNUS-SOLID-014')
         check('document-close cancellation permits next command',abs(o.Shape.Volume-32*math.pi/3)<1e-7)
         enter() # repeat last successful creation
         check('Enter repeat starts Sphere','Center' in str(console.property('lamynusPrompt'))); enter('Cancel')
         Gui.activateWorkbench('PartWorkbench'); events(); Gui.activateWorkbench('LamynusWorkbench'); events()
-        enter('Box'); enter('Diagonal'); enter('0,0'); enter('2,3'); enter('4'); output(d,'OM9-SOLID-012')
+        enter('Box'); enter('Diagonal'); enter('0,0'); enter('2,3'); enter('4'); output(d,'LAMYNUS-SOLID-012')
         App.closeDocument(d.Name)
         # Native mouse projection and unpickable preview at the final input step.
         d=doc('SolidMouse'); window=Gui.getMainWindow(); window.resize(1400,950)
@@ -142,19 +142,19 @@ def run():
         enter('Cancel'); check('Cancel removes mouse preview',preview_count()==0 and len(d.Objects)==0)
         enter('Sphere'); QtTest.QTest.mouseClick(target,QtCore.Qt.LeftButton,pos=p0); settle()
         hover(p1); QtTest.QTest.mouseClick(target,QtCore.Qt.LeftButton,pos=p1); settle()
-        o=output(d,'OM9-SOLID-014'); surface=o.Shape.Faces[0].Surface
+        o=output(d,'LAMYNUS-SOLID-014'); surface=o.Shape.Faces[0].Surface
         check('mouse Sphere equals independent projected center/radius',(surface.Center-a).Length<1e-5 and abs(surface.Radius-wanted)<1e-5)
         check('mouse commit removes preview',preview_count()==0)
         o.Visibility=False
         enter('Box'); enter('Diagonal'); QtTest.QTest.mouseClick(target,QtCore.Qt.LeftButton,pos=p0); settle(); QtTest.QTest.mouseClick(target,QtCore.Qt.LeftButton,pos=p1); settle(); enter('5')
-        o=output(d,'OM9-SOLID-012'); expected=abs((b.x-a.x)*(b.y-a.y)*5)
+        o=output(d,'LAMYNUS-SOLID-012'); expected=abs((b.x-a.x)*(b.y-a.y)*5)
         check('mouse Box base plus CMD height has analytic volume',abs(o.Shape.Volume-expected)<max(1e-5,expected*1e-6))
         # Osnap must use the actual native point, rather than the cursor ray.
         import Part
         snap=d.addObject('Part::Feature','SnapPoint'); snap.Shape=Part.Vertex(a); d.recompute(); settle()
         enter('Osnap P'); enter('Osnap On'); enter('Sphere')
         QtTest.QTest.mouseClick(target,QtCore.Qt.LeftButton,pos=p0+QtCore.QPoint(3,0)); settle(); enter('1')
-        spheres=[o for o in d.Objects if getattr(o,'LamynusFeatureId','')=='OM9-SOLID-014']
+        spheres=[o for o in d.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-SOLID-014']
         check('Sphere mouse point snap preserves exact center',len(spheres)==2 and (spheres[-1].Shape.Faces[0].Surface.Center-a).Length<1e-7)
         check('unrelated snap input retained',snap in d.Objects)
         enter('Osnap Off')
@@ -168,7 +168,7 @@ def run():
         height=(dd*near.dot(normal)-dn*near.dot(ray))/(dd-dn*dn)
         hover(pos); check('Box height preview is scene-only',preview_count()==1 and len(d.Objects)==4)
         QtTest.QTest.mouseClick(target,QtCore.Qt.LeftButton,pos=pos); settle()
-        boxes=[o for o in d.Objects if getattr(o,'LamynusFeatureId','')=='OM9-SOLID-012']
+        boxes=[o for o in d.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-SOLID-012']
         check('mouse Box height matches independent ray/axis constraint',len(boxes)==2 and abs(boxes[-1].Shape.Volume-6*abs(height))<max(1e-5,abs(height)*1e-5))
         check('Box mouse height preview cleared',preview_count()==0)
         Gui.activeDocument().activeView().fitAll(); settle()

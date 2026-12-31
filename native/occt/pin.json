@@ -58,7 +58,7 @@
       "probe": "native/occt_conformance.cpp",
       "tool": "implementation/tools/occt_upgrade_gate.py",
       "rule": "run it against every new OCCT SDK; PATCH_REQUIRED keeps the patched TKG3d, PATCH_NOT_NEEDED drops it and the pin is updated",
-      "evidence": "implementation/evidence/M00/OM9-L2-02/OCCT-CONFORMANCE-8.0.1-{stock,patched}.json",
+      "evidence": "implementation/evidence/M00/LAMYNUS-L2-02/OCCT-CONFORMANCE-8.0.1-{stock,patched}.json",
       "measured_8_0_1": "stock fails ellipse D2 4.166e-01 / D3 9.996e-01 and spline D2 7.180e-01 / D3 1.001e+00; patched passes at 4.5e-09 / 3.4e-08 / 9.6e-09 / 1.6e-05"
     },
     "performance": "The patch changes coefficients only (one term removed, one 1/R^2 factor added); no measurable performance cost. The real cost is maintenance and the LGPL obligation to publish the modified TKG3d source (patch + build script), which is why the removal gate exists."
@@ -76,10 +76,10 @@
     "cxx_standard": "C++17"
   },
   "evidence": {
-    "gate_probe": "implementation/evidence/M00/OM9-L4-02-01-03/occt-probe.json",
-    "gate_probe_log": "implementation/evidence/M00/OM9-L4-02-01-03/occt-probe.log",
-    "qymcad_bridge_incompatibility": "implementation/evidence/M00/OM9-L4-02-01-02/qymcad-kernel-build-against-occt-8.0.1.log",
-    "gate_record": "implementation/design/M00/OM9-L2-02/GATE-L3-01-PROOF.md"
+    "gate_probe": "implementation/evidence/M00/LAMYNUS-L4-02-01-03/occt-probe.json",
+    "gate_probe_log": "implementation/evidence/M00/LAMYNUS-L4-02-01-03/occt-probe.log",
+    "qymcad_bridge_incompatibility": "implementation/evidence/M00/LAMYNUS-L4-02-01-02/qymcad-kernel-build-against-occt-8.0.1.log",
+    "gate_record": "implementation/design/M00/LAMYNUS-L2-02/GATE-L3-01-PROOF.md"
   },
   "performance": {
     "vendor_reported_8_0_1": [

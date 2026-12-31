@@ -33,14 +33,14 @@ original adapter behavior; matching Edit and fit-input regressions are included.
 Functional Rust RED: policy0/5, session5/7, scalar ABI0/2, and original feature
 identity0/1. GREEN is10 focused tests; full Rust **712 tests/100 suites**, actual
 exit0. The feature identity regression reads the authored specs: Polyline is
-OM9-CURVE-001 and Line is OM9-CURVE-002. The initial plan inventory and new policy
+LAMYNUS-CURVE-001 and Line is LAMYNUS-CURVE-002. The initial plan inventory and new policy
 had those two IDs reversed; both are corrected without renaming commands.
 Native RED6/2 failures and early-owner RED36/10 failures both have actual host
 exit0 without fixture errors; preservation checks already passed before repair.
 
 Matching final native acceptance: policy=36, binding=59, curve=27, curve-spline=41, rectangle=37, circle=42, circle-advanced=64, circle-history=53, circle-history-more=89, circle-input=16, ellipse=75, fit-points=45, surface-binding=29, edit-capability=20, prepared-cad=47.
 **680 checks/15 actual host exits0**, plugin SHA256 `e09a657ded7924d0b7c043d48f3b5ab98482a76801a86f720e838b7d622866ff`. Build3 actual
-exit0 uses only OpenMatrix9Gui and the shared SDK/cache/runtime. Earlier Curve2
+exit0 uses only LamynusGui and the shared SDK/cache/runtime. Earlier Curve2
 host checks and build1/build2 are historical, excluded from this final count.
 The installed Python shim failed before audit; the configured project Python
 then completed the public source audit with zero errors.

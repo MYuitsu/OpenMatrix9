@@ -69,7 +69,7 @@ Document/Transaction APIs. This is source evidence, not a tested savepoint desig
 The native API fingerprints are recorded. No FreeCAD core code was modified or
 built. If a native host interface must be added, explain the specific missing
 journal/lifetime contract first and rebuild only necessary matching targets
-against the single shared SDK; an OM9-only change still uses the plugin builder.
+against the single shared SDK; an LAMYNUS-only change still uses the plugin builder.
 
 - The full original RCORE-01 objective remains open: GeometryRef/Snapshot/Result for every enabled consumer; adapters1–7, C01–C12, T01–T11; rational/periodic basis, trims/pcurves/seam occurrences; independent read/edit/retain/export and complete supported attributes.
 - Current GeometryResult is now directly checked across the existing all-mode History fixture: numeric/picked Center, oriented/direction, TwoPoint, ThreePoint radius and live endpoint branches, Vertical, constant Area, whole FitPoints with growing topology, deformable Center/Fit/Around/Tangent, bounded native tangent and fixed-contact point dependencies, parent placement, Lock, deletion/Undo, detach/Undo and command source pruning. Twenty recorded results cold reopen and retain exact bytes; legacy empty-recipe AroundCurve also has paired current native/cold evidence. This is named fixture coverage, not every option/backend/representation or complete historical provenance. Native-plan/source correspondence remains required.

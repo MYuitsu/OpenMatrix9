@@ -27,20 +27,20 @@ third-party drawings and desktop remain unverified.
 
 Two actual `.3dm` files written by separate project-authored openNURBS fixture
 generators were imported with `BrepMode::RetainOpaque`, saved/reopened as
-`.om9`, and processed by ExtractWireframe. A quarter-cylinder face produced two
+`.lamx`, and processed by ExtractWireframe. A quarter-cylinder face produced two
 trimmed circular arcs and two side edges; five sampled points on each matched
 the expected radius, height and quadrant. A capped cylinder produced two
 circles and one seam with the expected radius and height. Both passed Undo/Redo;
 the quarter-cylinder fixture also retained Redo before the edit.
 
 The two individual runs and a combined run all passed. Inputs were the existing
-`L:/om9-target/dupedge-arc.3dm` (SHA-256
+`L:/lamynus-target/dupedge-arc.3dm` (SHA-256
 `bacf2611787e0b652ea3fc9f776b627aa6f779537a4b5c048c0c5ecb5a516125`)
-and `L:/om9-target/dupedge-cylinder.3dm` (SHA-256
+and `L:/lamynus-target/dupedge-cylinder.3dm` (SHA-256
 `5f8646471aa87f7ba8fa9f8336806aa87aa759e7297414e70bda562027ae3b0b`).
 The compatible P1 Release native exchange executable had SHA-256
 `3363dc46cf420db81b44d703efadf5b9885a34834c932de8f28225c033889c9e`.
-Their source generators are `crates/om9-app/tests/fixtures/dupedge-3dm-arc-generator.cpp`
+Their source generators are `crates/lamynus-app/tests/fixtures/dupedge-3dm-arc-generator.cpp`
 and `dupedge-3dm-cylinder-generator.cpp`. These are project-authored synthetic
 fixtures, not arbitrary third-party files or independent Rhino acceptance.
 Desktop and native transient peak remain unverified.
@@ -61,7 +61,7 @@ affine placements, one invalid-payload test, one mixed NativeBrep/mesh test,
 one headless menu-recovery test, and a final full wireframe suite including the
 first three tests. Five distinct scenarios passed:
 
-- a box NativeBrep after `.om9` reopen, with translation or affine placement,
+- a box NativeBrep after `.lamx` reopen, with translation or affine placement,
   produced the twelve correct distinct edges even after the display vertices
   were shifted; CMD and menu routes and one Undo/Redo were checked;
 - a NativeBrep and mesh produced 15 edges in one Undo/Redo transaction;
@@ -72,8 +72,8 @@ first three tests. Five distinct scenarios passed:
 
 The full wireframe suite passed 80 tests with four diagnostic probes ignored;
 DupBorder passed 24 tests; the targeted menu-recovery test passed. These tests
-create the openNURBS payload from an OM9-generated box and save/reopen the
-`.om9` document. They do not establish a real external 3DM import, arbitrary
+create the openNURBS payload from an LAMYNUS-generated box and save/reopen the
+`.lamx` document. They do not establish a real external 3DM import, arbitrary
 native B-rep topology, native temporary peak, actual OS out-of-memory behavior
 or desktop acceptance. An internal allocation failure in the native-to-source
 copy has not been independently injected through the UI, so automatic memory

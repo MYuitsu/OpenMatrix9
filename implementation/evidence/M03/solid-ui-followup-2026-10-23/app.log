@@ -1,11 +1,11 @@
-   Compiling om9-kernel v0.1.0 (H:\OpenMatrix9\crates\om9-kernel)
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-kernel v0.1.0 (H:\Lamynus\crates\lamynus-kernel)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 32.47s
-     Running unittests src\lib.rs (L:/om9-target\debug\deps\om9_app-394fd906d65bc36f.exe)
+     Running unittests src\lib.rs (L:/lamynus-target\debug\deps\lamynus_app-394fd906d65bc36f.exe)
 
 running 176 tests
 
-thread 'command_events::tests::a_panicking_observer_is_contained_and_the_others_still_hear_it' (67568) panicked at crates\om9-app\src\command_events.rs:181:13:
+thread 'command_events::tests::a_panicking_observer_is_contained_and_the_others_still_hear_it' (67568) panicked at crates\lamynus-app\src\command_events.rs:181:13:
 observer exploded
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 test camera_rig::tests::slerp_takes_the_short_arc_and_normalizes ... ok
@@ -171,62 +171,62 @@ test ui::chrome::chrome_tests::sidebar_wrapping_and_toolbar_scrolling_keep_a_240
 test ui::layer_dialog_audit::tests::startup_focus_wait_is_bounded_and_never_fabricates_os_focus ... ok
 test ui::sidebar_palettes::tests::reference_slots_keep_counts_rows_and_group_gaps_at_every_dock_width ... ok
 test ui::tests::dock_receipt_contains_the_left_stack_evidence ... ok
-OM9_ICON_SIZE {"client_points":[1280.0,720.0],"dock_art_pt":21.0,"dock_slot_device_px":24.0,"dock_slot_pt":24.0,"fixed_art_pt":17.21875,"fixed_slot_device_px":20.21875,"fixed_slot_pt":20.21875,"history_slot_pt":24.0,"main_art_pt":20.0,"main_slot_device_px":23.0,"main_slot_pt":23.0,"resolution":[1280.0,720.0],"scale":1.0,"toolbar_art_pt":20.0,"toolbar_slot_device_px":23.0,"toolbar_slot_pt":23.0}
-OM9_SCROLL_GUTTER width=240 ppp=1 content=Some([[2.0 23.0] - [231.0 718.0]]) bar=[[233.0 23.0] - [237.0 718.0]]
+LAMYNUS_ICON_SIZE {"client_points":[1280.0,720.0],"dock_art_pt":21.0,"dock_slot_device_px":24.0,"dock_slot_pt":24.0,"fixed_art_pt":17.21875,"fixed_slot_device_px":20.21875,"fixed_slot_pt":20.21875,"history_slot_pt":24.0,"main_art_pt":20.0,"main_slot_device_px":23.0,"main_slot_pt":23.0,"resolution":[1280.0,720.0],"scale":1.0,"toolbar_art_pt":20.0,"toolbar_slot_device_px":23.0,"toolbar_slot_pt":23.0}
+LAMYNUS_SCROLL_GUTTER width=240 ppp=1 content=Some([[2.0 23.0] - [231.0 718.0]]) bar=[[233.0 23.0] - [237.0 718.0]]
 test ui::layer_dialog_audit::tests::absent_rename_modal_never_receives_synthetic_text_in_cmd ... ok
 test ui::chrome::chrome_tests::a_window_under_1200_points_offers_no_dock_strip_and_floats_instead ... ok
 test ui::chrome::chrome_tests::dragging_a_menu_to_the_right_edge_docks_it_and_shows_the_hidden_dock ... ok
 test ui::sidebar_scroll_audit::sidebar_wheel_scroll_is_retained_on_following_frames ... ok
 test ui::layer_dialog_audit::tests::ordinary_advanced_click_records_acceptance_without_reentrant_context_lock ... ok
-OM9_LIVE_ICON_RESIZE ppp=1 small=[23.0, 23.0, 20.21875, 20.21875, 20.21875] restored=[28.0, 24.0, 21.1875, 21.1875, 21.1875] fullscreen=[32.0, 25.0, 22.6875, 22.6875, 22.6875] returned=[23.0, 23.0, 20.40625, 20.40625, 20.40625]
+LAMYNUS_LIVE_ICON_RESIZE ppp=1 small=[23.0, 23.0, 20.21875, 20.21875, 20.21875] restored=[28.0, 24.0, 21.1875, 21.1875, 21.1875] fullscreen=[32.0, 25.0, 22.6875, 22.6875, 22.6875] returned=[23.0, 23.0, 20.40625, 20.40625, 20.40625]
 test ui::files::tests::real_adapter_error_keeps_file_owner_and_draft_and_requires_explicit_retry ... ok
 test ui::layer_dialog_audit::tests::long_advanced_gesture_is_reported_before_replay_can_edit_cmd ... ok
 test gpu_viewport::selection_colour_tests::the_renderer_paints_the_selection_pink ... ok
-OM9_SCROLL_GUTTER width=240 ppp=1.25 content=Some([[2.0 23.0] - [231.0 718.0]]) bar=[[233.0 23.0] - [237.0 718.0]]
+LAMYNUS_SCROLL_GUTTER width=240 ppp=1.25 content=Some([[2.0 23.0] - [231.0 718.0]]) bar=[[233.0 23.0] - [237.0 718.0]]
 test icons::tests::every_embedded_authored_svg_renders_visible_pixels ... ok
-OM9_LIVE_ICON_RESIZE ppp=1.25 small=[23.0, 23.0, 20.40625, 20.40625, 20.40625] restored=[28.0, 24.0, 21.40625, 21.40625, 21.40625] fullscreen=[32.0, 25.0, 22.6875, 22.6875, 22.6875] returned=[23.0, 23.0, 20.40625, 20.40625, 20.40625]
-OM9_SCROLL_GUTTER width=240 ppp=1.5 content=Some([[2.0 23.0] - [231.4 718.0]]) bar=[[233.4 23.0] - [237.4 718.0]]
+LAMYNUS_LIVE_ICON_RESIZE ppp=1.25 small=[23.0, 23.0, 20.40625, 20.40625, 20.40625] restored=[28.0, 24.0, 21.40625, 21.40625, 21.40625] fullscreen=[32.0, 25.0, 22.6875, 22.6875, 22.6875] returned=[23.0, 23.0, 20.40625, 20.40625, 20.40625]
+LAMYNUS_SCROLL_GUTTER width=240 ppp=1.5 content=Some([[2.0 23.0] - [231.4 718.0]]) bar=[[233.4 23.0] - [237.4 718.0]]
 test interaction_log::tests::records_are_json_lines_with_a_timestamp ... ok
-OM9_LIVE_ICON_RESIZE ppp=1.5 small=[23.0, 23.0, 20.40625, 20.40625, 20.40625] restored=[28.0, 24.0, 21.40625, 21.40625, 21.40625] fullscreen=[32.0, 25.0, 22.6875, 22.6875, 22.6875] returned=[23.0, 23.0, 20.40625, 20.40625, 20.40625]
+LAMYNUS_LIVE_ICON_RESIZE ppp=1.5 small=[23.0, 23.0, 20.40625, 20.40625, 20.40625] restored=[28.0, 24.0, 21.40625, 21.40625, 21.40625] fullscreen=[32.0, 25.0, 22.6875, 22.6875, 22.6875] returned=[23.0, 23.0, 20.40625, 20.40625, 20.40625]
 test ui::icon_size_audit::icons_resize_in_the_same_window_and_restore_without_changing_slots ... ok
-OM9_SCROLL_GUTTER width=360 ppp=1 content=Some([[2.0 23.0] - [351.0 718.0]]) bar=[[353.0 23.0] - [357.0 718.0]]
-OM9_ICON_PAGES 1280x720@1 categories=12 pages=22 tabs=20
-OM9_SCROLL_GUTTER width=360 ppp=1.25 content=Some([[2.0 23.0] - [354.0 718.0]]) bar=[[356.0 23.0] - [360.0 718.0]]
-OM9_SCROLL_GUTTER width=360 ppp=1.5 content=Some([[2.0 23.0] - [354.0 718.0]]) bar=[[356.0 23.0] - [360.0 718.0]]
-OM9_ICON_SIZE {"client_points":[1024.0,576.0],"dock_art_pt":21.0,"dock_slot_device_px":30.0,"dock_slot_pt":24.0,"fixed_art_pt":17.40625,"fixed_slot_device_px":25.5078125,"fixed_slot_pt":20.40625,"history_slot_pt":24.0,"main_art_pt":20.0,"main_slot_device_px":28.75,"main_slot_pt":23.0,"resolution":[1280.0,720.0],"scale":1.25,"toolbar_art_pt":20.0,"toolbar_slot_device_px":28.75,"toolbar_slot_pt":23.0}
-OM9_SCROLL_GUTTER width=460 ppp=1 content=Some([[2.0 23.0] - [451.0 718.0]]) bar=[[453.0 23.0] - [457.0 718.0]]
-OM9_SCROLL_GUTTER width=460 ppp=1.25 content=Some([[2.0 23.0] - [451.0 718.0]]) bar=[[453.0 23.0] - [457.0 718.0]]
-OM9_SCROLL_GUTTER width=460 ppp=1.5 content=Some([[2.0 23.0] - [451.0 718.0]]) bar=[[453.0 23.0] - [457.0 718.0]]
+LAMYNUS_SCROLL_GUTTER width=360 ppp=1 content=Some([[2.0 23.0] - [351.0 718.0]]) bar=[[353.0 23.0] - [357.0 718.0]]
+LAMYNUS_ICON_PAGES 1280x720@1 categories=12 pages=22 tabs=20
+LAMYNUS_SCROLL_GUTTER width=360 ppp=1.25 content=Some([[2.0 23.0] - [354.0 718.0]]) bar=[[356.0 23.0] - [360.0 718.0]]
+LAMYNUS_SCROLL_GUTTER width=360 ppp=1.5 content=Some([[2.0 23.0] - [354.0 718.0]]) bar=[[356.0 23.0] - [360.0 718.0]]
+LAMYNUS_ICON_SIZE {"client_points":[1024.0,576.0],"dock_art_pt":21.0,"dock_slot_device_px":30.0,"dock_slot_pt":24.0,"fixed_art_pt":17.40625,"fixed_slot_device_px":25.5078125,"fixed_slot_pt":20.40625,"history_slot_pt":24.0,"main_art_pt":20.0,"main_slot_device_px":28.75,"main_slot_pt":23.0,"resolution":[1280.0,720.0],"scale":1.25,"toolbar_art_pt":20.0,"toolbar_slot_device_px":28.75,"toolbar_slot_pt":23.0}
+LAMYNUS_SCROLL_GUTTER width=460 ppp=1 content=Some([[2.0 23.0] - [451.0 718.0]]) bar=[[453.0 23.0] - [457.0 718.0]]
+LAMYNUS_SCROLL_GUTTER width=460 ppp=1.25 content=Some([[2.0 23.0] - [451.0 718.0]]) bar=[[453.0 23.0] - [457.0 718.0]]
+LAMYNUS_SCROLL_GUTTER width=460 ppp=1.5 content=Some([[2.0 23.0] - [451.0 718.0]]) bar=[[453.0 23.0] - [457.0 718.0]]
 test ui::sidebar_scroll_audit::slim_sidebar_scrollbar_never_overlays_buttons_at_supported_widths_and_dpi ... ok
-OM9_ICON_PAGES 1280x720@1.25 categories=12 pages=22 tabs=20
-OM9_ICON_SIZE {"client_points":[853.3333129882812,480.0],"dock_art_pt":21.0,"dock_slot_device_px":36.0,"dock_slot_pt":24.0,"fixed_art_pt":17.40625,"fixed_slot_device_px":30.609375,"fixed_slot_pt":20.40625,"history_slot_pt":24.0,"main_art_pt":20.0,"main_slot_device_px":34.5,"main_slot_pt":23.0,"resolution":[1280.0,720.0],"scale":1.5,"toolbar_art_pt":20.0,"toolbar_slot_device_px":34.5,"toolbar_slot_pt":23.0}
-OM9_ICON_PAGES 1280x720@1.5 categories=12 pages=22 tabs=20
-OM9_ICON_SIZE {"client_points":[1366.0,768.0],"dock_art_pt":21.0,"dock_slot_device_px":24.0,"dock_slot_pt":24.0,"fixed_art_pt":17.21875,"fixed_slot_device_px":20.21875,"fixed_slot_pt":20.21875,"history_slot_pt":24.0,"main_art_pt":20.0,"main_slot_device_px":23.0,"main_slot_pt":23.0,"resolution":[1366.0,768.0],"scale":1.0,"toolbar_art_pt":20.0,"toolbar_slot_device_px":23.0,"toolbar_slot_pt":23.0}
-OM9_ICON_PAGES 1366x768@1 categories=12 pages=22 tabs=20
-OM9_ICON_SIZE {"client_points":[1092.800048828125,614.4000244140625],"dock_art_pt":21.0,"dock_slot_device_px":30.0,"dock_slot_pt":24.0,"fixed_art_pt":17.40625,"fixed_slot_device_px":25.5078125,"fixed_slot_pt":20.40625,"history_slot_pt":24.0,"main_art_pt":20.0,"main_slot_device_px":28.75,"main_slot_pt":23.0,"resolution":[1366.0,768.0],"scale":1.25,"toolbar_art_pt":20.0,"toolbar_slot_device_px":28.75,"toolbar_slot_pt":23.0}
-OM9_ICON_PAGES 1366x768@1.25 categories=12 pages=22 tabs=20
-OM9_ICON_SIZE {"client_points":[910.6666870117188,512.0],"dock_art_pt":21.0,"dock_slot_device_px":36.0,"dock_slot_pt":24.0,"fixed_art_pt":17.40625,"fixed_slot_device_px":30.609375,"fixed_slot_pt":20.40625,"history_slot_pt":24.0,"main_art_pt":20.0,"main_slot_device_px":34.5,"main_slot_pt":23.0,"resolution":[1366.0,768.0],"scale":1.5,"toolbar_art_pt":20.0,"toolbar_slot_device_px":34.5,"toolbar_slot_pt":23.0}
-OM9_ICON_PAGES 1366x768@1.5 categories=12 pages=22 tabs=20
-OM9_ICON_SIZE {"client_points":[1920.0,1080.0],"dock_art_pt":31.0,"dock_slot_device_px":34.0,"dock_slot_pt":34.0,"fixed_art_pt":19.6875,"fixed_slot_device_px":22.6875,"fixed_slot_pt":22.6875,"history_slot_pt":34.0,"main_art_pt":22.0,"main_slot_device_px":25.0,"main_slot_pt":25.0,"resolution":[1920.0,1080.0],"scale":1.0,"toolbar_art_pt":29.0,"toolbar_slot_device_px":32.0,"toolbar_slot_pt":32.0}
-OM9_ICON_PAGES 1920x1080@1 categories=12 pages=22 tabs=20
-OM9_ICON_SIZE {"client_points":[1536.0,864.0],"dock_art_pt":24.0,"dock_slot_device_px":33.75,"dock_slot_pt":27.0,"fixed_art_pt":18.125,"fixed_slot_device_px":26.40625,"fixed_slot_pt":21.125,"history_slot_pt":27.0,"main_art_pt":20.0,"main_slot_device_px":28.75,"main_slot_pt":23.0,"resolution":[1920.0,1080.0],"scale":1.25,"toolbar_art_pt":23.0,"toolbar_slot_device_px":32.5,"toolbar_slot_pt":26.0}
-OM9_ICON_PAGES 1920x1080@1.25 categories=12 pages=22 tabs=20
-OM9_ICON_SIZE {"client_points":[1280.0,720.0],"dock_art_pt":21.0,"dock_slot_device_px":36.0,"dock_slot_pt":24.0,"fixed_art_pt":17.40625,"fixed_slot_device_px":30.609375,"fixed_slot_pt":20.40625,"history_slot_pt":24.0,"main_art_pt":20.0,"main_slot_device_px":34.5,"main_slot_pt":23.0,"resolution":[1920.0,1080.0],"scale":1.5,"toolbar_art_pt":20.0,"toolbar_slot_device_px":34.5,"toolbar_slot_pt":23.0}
-OM9_ICON_PAGES 1920x1080@1.5 categories=12 pages=22 tabs=20
-OM9_ICON_SIZE {"client_points":[2560.0,1440.0],"dock_art_pt":31.0,"dock_slot_device_px":34.0,"dock_slot_pt":34.0,"fixed_art_pt":19.6875,"fixed_slot_device_px":22.6875,"fixed_slot_pt":22.6875,"history_slot_pt":34.0,"main_art_pt":22.0,"main_slot_device_px":25.0,"main_slot_pt":25.0,"resolution":[2560.0,1440.0],"scale":1.0,"toolbar_art_pt":29.0,"toolbar_slot_device_px":32.0,"toolbar_slot_pt":32.0}
-OM9_ICON_PAGES 2560x1440@1 categories=12 pages=22 tabs=20
-OM9_ICON_SIZE {"client_points":[2048.0,1152.0],"dock_art_pt":31.0,"dock_slot_device_px":42.5,"dock_slot_pt":34.0,"fixed_art_pt":19.6875,"fixed_slot_device_px":28.359375,"fixed_slot_pt":22.6875,"history_slot_pt":34.0,"main_art_pt":22.0,"main_slot_device_px":31.25,"main_slot_pt":25.0,"resolution":[2560.0,1440.0],"scale":1.25,"toolbar_art_pt":29.0,"toolbar_slot_device_px":40.0,"toolbar_slot_pt":32.0}
-OM9_ICON_PAGES 2560x1440@1.25 categories=12 pages=22 tabs=20
-OM9_ICON_SIZE {"client_points":[1706.6666259765625,960.0],"dock_art_pt":27.0,"dock_slot_device_px":45.0,"dock_slot_pt":30.0,"fixed_art_pt":18.8125,"fixed_slot_device_px":32.71875,"fixed_slot_pt":21.8125,"history_slot_pt":30.0,"main_art_pt":21.0,"main_slot_device_px":36.0,"main_slot_pt":24.0,"resolution":[2560.0,1440.0],"scale":1.5,"toolbar_art_pt":26.0,"toolbar_slot_device_px":43.5,"toolbar_slot_pt":29.0}
-OM9_ICON_PAGES 2560x1440@1.5 categories=12 pages=22 tabs=20
+LAMYNUS_ICON_PAGES 1280x720@1.25 categories=12 pages=22 tabs=20
+LAMYNUS_ICON_SIZE {"client_points":[853.3333129882812,480.0],"dock_art_pt":21.0,"dock_slot_device_px":36.0,"dock_slot_pt":24.0,"fixed_art_pt":17.40625,"fixed_slot_device_px":30.609375,"fixed_slot_pt":20.40625,"history_slot_pt":24.0,"main_art_pt":20.0,"main_slot_device_px":34.5,"main_slot_pt":23.0,"resolution":[1280.0,720.0],"scale":1.5,"toolbar_art_pt":20.0,"toolbar_slot_device_px":34.5,"toolbar_slot_pt":23.0}
+LAMYNUS_ICON_PAGES 1280x720@1.5 categories=12 pages=22 tabs=20
+LAMYNUS_ICON_SIZE {"client_points":[1366.0,768.0],"dock_art_pt":21.0,"dock_slot_device_px":24.0,"dock_slot_pt":24.0,"fixed_art_pt":17.21875,"fixed_slot_device_px":20.21875,"fixed_slot_pt":20.21875,"history_slot_pt":24.0,"main_art_pt":20.0,"main_slot_device_px":23.0,"main_slot_pt":23.0,"resolution":[1366.0,768.0],"scale":1.0,"toolbar_art_pt":20.0,"toolbar_slot_device_px":23.0,"toolbar_slot_pt":23.0}
+LAMYNUS_ICON_PAGES 1366x768@1 categories=12 pages=22 tabs=20
+LAMYNUS_ICON_SIZE {"client_points":[1092.800048828125,614.4000244140625],"dock_art_pt":21.0,"dock_slot_device_px":30.0,"dock_slot_pt":24.0,"fixed_art_pt":17.40625,"fixed_slot_device_px":25.5078125,"fixed_slot_pt":20.40625,"history_slot_pt":24.0,"main_art_pt":20.0,"main_slot_device_px":28.75,"main_slot_pt":23.0,"resolution":[1366.0,768.0],"scale":1.25,"toolbar_art_pt":20.0,"toolbar_slot_device_px":28.75,"toolbar_slot_pt":23.0}
+LAMYNUS_ICON_PAGES 1366x768@1.25 categories=12 pages=22 tabs=20
+LAMYNUS_ICON_SIZE {"client_points":[910.6666870117188,512.0],"dock_art_pt":21.0,"dock_slot_device_px":36.0,"dock_slot_pt":24.0,"fixed_art_pt":17.40625,"fixed_slot_device_px":30.609375,"fixed_slot_pt":20.40625,"history_slot_pt":24.0,"main_art_pt":20.0,"main_slot_device_px":34.5,"main_slot_pt":23.0,"resolution":[1366.0,768.0],"scale":1.5,"toolbar_art_pt":20.0,"toolbar_slot_device_px":34.5,"toolbar_slot_pt":23.0}
+LAMYNUS_ICON_PAGES 1366x768@1.5 categories=12 pages=22 tabs=20
+LAMYNUS_ICON_SIZE {"client_points":[1920.0,1080.0],"dock_art_pt":31.0,"dock_slot_device_px":34.0,"dock_slot_pt":34.0,"fixed_art_pt":19.6875,"fixed_slot_device_px":22.6875,"fixed_slot_pt":22.6875,"history_slot_pt":34.0,"main_art_pt":22.0,"main_slot_device_px":25.0,"main_slot_pt":25.0,"resolution":[1920.0,1080.0],"scale":1.0,"toolbar_art_pt":29.0,"toolbar_slot_device_px":32.0,"toolbar_slot_pt":32.0}
+LAMYNUS_ICON_PAGES 1920x1080@1 categories=12 pages=22 tabs=20
+LAMYNUS_ICON_SIZE {"client_points":[1536.0,864.0],"dock_art_pt":24.0,"dock_slot_device_px":33.75,"dock_slot_pt":27.0,"fixed_art_pt":18.125,"fixed_slot_device_px":26.40625,"fixed_slot_pt":21.125,"history_slot_pt":27.0,"main_art_pt":20.0,"main_slot_device_px":28.75,"main_slot_pt":23.0,"resolution":[1920.0,1080.0],"scale":1.25,"toolbar_art_pt":23.0,"toolbar_slot_device_px":32.5,"toolbar_slot_pt":26.0}
+LAMYNUS_ICON_PAGES 1920x1080@1.25 categories=12 pages=22 tabs=20
+LAMYNUS_ICON_SIZE {"client_points":[1280.0,720.0],"dock_art_pt":21.0,"dock_slot_device_px":36.0,"dock_slot_pt":24.0,"fixed_art_pt":17.40625,"fixed_slot_device_px":30.609375,"fixed_slot_pt":20.40625,"history_slot_pt":24.0,"main_art_pt":20.0,"main_slot_device_px":34.5,"main_slot_pt":23.0,"resolution":[1920.0,1080.0],"scale":1.5,"toolbar_art_pt":20.0,"toolbar_slot_device_px":34.5,"toolbar_slot_pt":23.0}
+LAMYNUS_ICON_PAGES 1920x1080@1.5 categories=12 pages=22 tabs=20
+LAMYNUS_ICON_SIZE {"client_points":[2560.0,1440.0],"dock_art_pt":31.0,"dock_slot_device_px":34.0,"dock_slot_pt":34.0,"fixed_art_pt":19.6875,"fixed_slot_device_px":22.6875,"fixed_slot_pt":22.6875,"history_slot_pt":34.0,"main_art_pt":22.0,"main_slot_device_px":25.0,"main_slot_pt":25.0,"resolution":[2560.0,1440.0],"scale":1.0,"toolbar_art_pt":29.0,"toolbar_slot_device_px":32.0,"toolbar_slot_pt":32.0}
+LAMYNUS_ICON_PAGES 2560x1440@1 categories=12 pages=22 tabs=20
+LAMYNUS_ICON_SIZE {"client_points":[2048.0,1152.0],"dock_art_pt":31.0,"dock_slot_device_px":42.5,"dock_slot_pt":34.0,"fixed_art_pt":19.6875,"fixed_slot_device_px":28.359375,"fixed_slot_pt":22.6875,"history_slot_pt":34.0,"main_art_pt":22.0,"main_slot_device_px":31.25,"main_slot_pt":25.0,"resolution":[2560.0,1440.0],"scale":1.25,"toolbar_art_pt":29.0,"toolbar_slot_device_px":40.0,"toolbar_slot_pt":32.0}
+LAMYNUS_ICON_PAGES 2560x1440@1.25 categories=12 pages=22 tabs=20
+LAMYNUS_ICON_SIZE {"client_points":[1706.6666259765625,960.0],"dock_art_pt":27.0,"dock_slot_device_px":45.0,"dock_slot_pt":30.0,"fixed_art_pt":18.8125,"fixed_slot_device_px":32.71875,"fixed_slot_pt":21.8125,"history_slot_pt":30.0,"main_art_pt":21.0,"main_slot_device_px":36.0,"main_slot_pt":24.0,"resolution":[2560.0,1440.0],"scale":1.5,"toolbar_art_pt":26.0,"toolbar_slot_device_px":43.5,"toolbar_slot_pt":29.0}
+LAMYNUS_ICON_PAGES 2560x1440@1.5 categories=12 pages=22 tabs=20
 test ui::icon_size_audit::icon_size_audit_all_categories_at_common_resolutions_and_scales ... ok
 
 test result: ok. 176 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.03s
 
-     Running tests\solid.rs (L:/om9-target\debug\deps\solid-f32a980bab19fb30.exe)
+     Running tests\solid.rs (L:/lamynus-target\debug\deps\solid-f32a980bab19fb30.exe)
 
 running 8 tests
-test solid_ellipsoid_native_ui_saved_fixture ... ignored, requires an ellipsoid .om9 saved by the native UI; set OM9_ELLIPSOID_UI_FIXTURE
+test solid_ellipsoid_native_ui_saved_fixture ... ignored, requires an ellipsoid .lamx saved by the native UI; set LAMYNUS_ELLIPSOID_UI_FIXTURE
 solid_Box_volume=6000.000000
 solid_extrude_volume=500.000000
 solid_text_volume=2.912109
@@ -241,7 +241,7 @@ solid_Sphere_volume=523.598776
 test solid_extrude_pipe_extract_and_fillet_dispatch ... ok
 solid_Ellipsoid_volume=100.530965
 solid_Torus_volume=98.696044
-ellipsoid_menu_cmd_undo_redo_om9=PASS
+ellipsoid_menu_cmd_undo_redo_lamynus=PASS
 test solid_ellipsoid_menu_cmd_undo_and_archive_roundtrip ... ok
 solid_Cylinder_volume=125.663706
 solid_Cone_volume=56.548668
@@ -250,29 +250,29 @@ test solid_primitives_are_menu_bound_and_closed ... ok
 
 test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 15.74s
 
-     Running tests\solid_workflows.rs (L:/om9-target\debug\deps\solid_workflows-398d44b418c911f2.exe)
+     Running tests\solid_workflows.rs (L:/lamynus-target\debug\deps\solid_workflows-398d44b418c911f2.exe)
 
 running 8 tests
 test invalid_topology_indices_do_not_edit_edge_or_face_zero ... ok
-menu_measured OM9-SOLID-012 volume=24.000000000000
+menu_measured LAMYNUS-SOLID-012 volume=24.000000000000
 test circle_extrusion_preserves_exact_geometry ... ok
 test text_menu_has_content_height_retry_and_cancel ... ok
 test extrude_all_is_one_atomic_transaction ... ok
-menu_measured OM9-SOLID-001 volume=500
-menu_measured OM9-SOLID-002 volume=500
+menu_measured LAMYNUS-SOLID-001 volume=500
+menu_measured LAMYNUS-SOLID-002 volume=500
 menu_measured Pipe Extract Fillet Shell Cap=PASS
 test pipe_extract_fillet_shell_and_cap_have_measured_menu_results ... ok
-menu_measured OM9-SOLID-003 volume=1500
+menu_measured LAMYNUS-SOLID-003 volume=1500
 test immediate_boolean_menu_actions_have_measured_results ... ok
 test boolean_two_objects_menu_has_operation_prompt ... ok
-menu_measured OM9-SOLID-013 volume=100.530964914873
-menu_measured OM9-SOLID-014 volume=113.097335529233
-menu_measured OM9-SOLID-015 volume=98.696044010894
-menu_measured OM9-SOLID-016 volume=141.371669411541
-menu_measured OM9-SOLID-017 volume=78.539816339745
-menu_measured OM9-SOLID-018 volume=30.000000000000
-menu_measured OM9-SOLID-019 volume=47.123889803847
-menu_measured OM9-SOLID-020 volume=68.067840827779
+menu_measured LAMYNUS-SOLID-013 volume=100.530964914873
+menu_measured LAMYNUS-SOLID-014 volume=113.097335529233
+menu_measured LAMYNUS-SOLID-015 volume=98.696044010894
+menu_measured LAMYNUS-SOLID-016 volume=141.371669411541
+menu_measured LAMYNUS-SOLID-017 volume=78.539816339745
+menu_measured LAMYNUS-SOLID-018 volume=30.000000000000
+menu_measured LAMYNUS-SOLID-019 volume=47.123889803847
+menu_measured LAMYNUS-SOLID-020 volume=68.067840827779
 test remaining_primitive_menu_prompts_produce_analytic_volumes ... ok
 
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.04s

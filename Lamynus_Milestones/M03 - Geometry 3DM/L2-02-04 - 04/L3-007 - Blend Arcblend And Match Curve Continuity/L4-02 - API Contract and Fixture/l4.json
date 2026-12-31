@@ -1,9 +1,9 @@
 {
   "level": "L4",
-  "id": "OM9-L4-02-04-007-02",
+  "id": "LAMYNUS-L4-02-04-007-02",
   "milestone": "M03",
-  "parent_l3_id": "OM9-L3-02-04-007",
-  "owner_l2_id": "OM9-L2-02-04",
+  "parent_l3_id": "LAMYNUS-L3-02-04-007",
+  "owner_l2_id": "LAMYNUS-L2-02-04",
   "title": "Contract Fixture — Blend Arcblend And Match Curve Continuity",
   "task_role": "CONTRACT_FIXTURE",
   "planning_state": "NOT_STARTED",
@@ -32,7 +32,7 @@
   "preconditions": {
     "milestone": "M00,M01,M02 approved and passing actual tests; previous M03 mini-gates approved",
     "required_l4_verified_ids": [
-      "OM9-L4-02-04-007-01"
+      "LAMYNUS-L4-02-04-007-01"
     ],
     "technical_environment": "Real Lamynus fork, pinned QymCAD audit checkout, Rust/OCCT toolchain, test fixtures",
     "owners": [],
@@ -96,15 +96,15 @@
     "fixture_schema_path": "m03_luna_execution_contract.golden_test_design"
   },
   "acceptance": {
-    "positive_fixture_id": "OM9-L3-02-04-007-POSITIVE",
-    "negative_fixture_id": "OM9-L3-02-04-007-NEGATIVE",
+    "positive_fixture_id": "LAMYNUS-L3-02-04-007-POSITIVE",
+    "negative_fixture_id": "LAMYNUS-L3-02-04-007-NEGATIVE",
     "required_receipts": [
       "api_contract",
       "fixture_spec",
       "test_registration_plan"
     ],
-    "required_artifact_after_execution": "implementation/M03/OM9-L3-02-04-007/02_contract_fixture.json",
-    "required_evidence_after_execution": "implementation/evidence/M03/OM9-L4-02-04-007-02.json",
+    "required_artifact_after_execution": "implementation/M03/LAMYNUS-L3-02-04-007/02_contract_fixture.json",
+    "required_evidence_after_execution": "implementation/evidence/M03/LAMYNUS-L4-02-04-007-02.json",
     "expected_observable": "Define typed API and executable positive/negative fixture",
     "negative_observable": "Explicit domain error; document IDs, BRep cache, selection and undo journal unchanged",
     "gate": "DOCUMENT_REVIEW_ONLY",
@@ -120,7 +120,7 @@
     "runtime_feature_success_required_for_this_role": false,
     "design_complete_does_not_mark_feature_implemented": true,
     "evidence_schema_at_execution": {
-      "task_id": "OM9-L4-02-04-007-02",
+      "task_id": "LAMYNUS-L4-02-04-007-02",
       "source_revision": "actual checkout sha",
       "artifact_paths": [
         "actual output path(s)"
@@ -218,8 +218,8 @@
       "license approval pending",
       "unverified previous-gate approval"
     ],
-    "output_location_after_execution": "implementation/M03/OM9-L3-02-04-007/02_contract_fixture.json",
-    "evidence_location_after_execution": "implementation/evidence/M03/OM9-L4-02-04-007-02.json",
+    "output_location_after_execution": "implementation/M03/LAMYNUS-L3-02-04-007/02_contract_fixture.json",
+    "evidence_location_after_execution": "implementation/evidence/M03/LAMYNUS-L4-02-04-007-02.json",
     "not_executed": true,
     "ui_owner_policy": {
       "enabled_only_with_verified_backend": true,
@@ -330,7 +330,7 @@
         "path": "Matrix/MatrixData/MatrixPoint.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "MatrixData family",
-        "role_for_this_task": "M03 OM9-L2-02-04 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-02-04 reference source",
         "source_role": "typed Rhino object data wrappers",
         "detail": "Typed Matrix data wrappers: MatrixPoint, MatrixCurve, MatrixSurface, MatrixProfile, MatrixBoolean, MatrixDouble(Length/Angle/PointOnCrv), MatrixGemInstance(List), MatrixGemBlock(List), MatrixList - i.e. the Matrix9 view of Rhino-like object types.",
         "observed_identifiers": [
@@ -359,7 +359,7 @@
         "path": "Matrix/MatrixBuilder",
         "root": "ref/matrix/decompiled-ui",
         "unit": "MatrixBuilder/* family",
-        "role_for_this_task": "M03 OM9-L2-02-04 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-02-04 reference source",
         "source_role": "managed builder family",
         "detail": "Managed builder family under Matrix/MatrixBuilder: CSHalo (HaloBuilder, StylePicker), CylinderBuilder, FourRailProfile (FourRailProfileBuilder/Command), GemCountOnCurve, GemListOnCurve, GemOnCurveAdvanced, GemOnCurveMulti, ImageTrace, Panelling (PanelBuilder), Rope (RopeBuilder), TextureCreator (TextureBuilder), TSplineBezel, TSplineSignet, TSplineTubeFromCurves, TSplineUnderBezel, UnderGallery - each with a matching *Command entry point.",
         "observed_identifiers": [
@@ -538,7 +538,7 @@
     "role": "CONTRACT_TEST",
     "role_label_on_record": "CONTRACT_FIXTURE",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-02-04",
+    "owner_boundary": "LAMYNUS-L2-02-04",
     "goal": "Define typed API and executable positive/negative fixture",
     "algorithm_on_record": "None",
     "proposed_signature_on_record": "",
@@ -546,7 +546,7 @@
     "not_runtime_evidence": true,
     "must_not_be_reported_as_implemented": true,
     "reference_note": "the fixture is authored data; upstream code is read, never executed as proof",
-    "sketch": "// Contract Fixture — Blend Arcblend And Match Curve Continuity\n// ROLE: CONTRACT_TEST - freeze the contract, then write a test that fails first.\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n// Owner: OM9-L2-02-04\n//\n// 1. Freeze the typed signature and the error enum in the owner crate.\n// 2. Write the fixture harness for the L3 fixture:\n//      input:  valid input from the fixture\n//      expect: measured positive oracle\n//      negative input: invalid, empty or degenerate input\n//      negative expect: typed error with unchanged state\n// 3. Run it: it must fail for the right reason (missing behaviour), not a compile accident.\n// 4. Only then hand the frozen type to the IMPLEMENT task of the same L3.\n\n#[test]\nfn lamynus_l4_02_04_007_02_contract_is_red_first() {\n    // Arrange: build the fixture input from authored data, not from the implementation.\n    // Act: call the frozen entry point.\n    // Assert: expected == actual for the positive fixture, and a typed error for the negative one.\n    // Record the failing output as the RED receipt for this task.\n    unimplemented!()\n}",
+    "sketch": "// Contract Fixture — Blend Arcblend And Match Curve Continuity\n// ROLE: CONTRACT_TEST - freeze the contract, then write a test that fails first.\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n// Owner: LAMYNUS-L2-02-04\n//\n// 1. Freeze the typed signature and the error enum in the owner crate.\n// 2. Write the fixture harness for the L3 fixture:\n//      input:  valid input from the fixture\n//      expect: measured positive oracle\n//      negative input: invalid, empty or degenerate input\n//      negative expect: typed error with unchanged state\n// 3. Run it: it must fail for the right reason (missing behaviour), not a compile accident.\n// 4. Only then hand the frozen type to the IMPLEMENT task of the same L3.\n\n#[test]\nfn lamynus_l4_02_04_007_02_contract_is_red_first() {\n    // Arrange: build the fixture input from authored data, not from the implementation.\n    // Act: call the frozen entry point.\n    // Assert: expected == actual for the positive fixture, and a typed error for the negative one.\n    // Record the failing output as the RED receipt for this task.\n    unimplemented!()\n}",
     "domain_algorithm_reference": {
       "note_id": "algo.rail.profile.body",
       "stage": "1/2. Vành, profile bốn rail và thân",

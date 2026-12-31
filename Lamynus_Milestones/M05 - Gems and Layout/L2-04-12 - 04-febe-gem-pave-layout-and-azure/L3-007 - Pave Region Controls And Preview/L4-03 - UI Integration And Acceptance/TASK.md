@@ -1,6 +1,6 @@
-# OM9-M05-L4-12-007-03 — Pave Region Controls And Preview
+# LAMYNUS-M05-L4-12-007-03 — Pave Region Controls And Preview
 
-**Stage:** E10 (M05) | **Owner:** `OM9-L2-04-12` | **Parent:** `OM9-L3-04-12-007` | **Phase:** `UI_INTEGRATION_AND_ACCEPTANCE`.
+**Stage:** E10 (M05) | **Owner:** `LAMYNUS-L2-04-12` | **Parent:** `LAMYNUS-L3-04-12-007` | **Phase:** `UI_INTEGRATION_AND_ACCEPTANCE`.
 
 **Trạng thái:** `PLANNED_BLOCKED_G00_E09`. Đây là **kế hoạch**, không phải code hay test đã chạy.
 
@@ -39,7 +39,7 @@ density, border and gap interactive editing.
 
 ## Phụ thuộc task trong M05
 
-`OM9-M05-L4-12-007-02`, `OM9-M05-L4-12-001-03`, `OM9-M05-L4-12-002-03`
+`LAMYNUS-M05-L4-12-007-02`, `LAMYNUS-M05-L4-12-001-03`, `LAMYNUS-M05-L4-12-002-03`
 
 ## Hướng dẫn test tay
 

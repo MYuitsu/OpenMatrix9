@@ -36,7 +36,7 @@ fn app() -> (MatrixApp, egui::Context) {
     let mut app = MatrixApp::new(Document::new("Mode regression")).unwrap();
     let ctx = egui::Context::default();
     app.controller
-        .dispatch("OM9-CURVE-001", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-CURVE-001", InvocationOrigin::Menu)
         .unwrap();
     app.transcript.set_prompt(&app.controller.prompt());
     for _ in 0..3 {
@@ -158,7 +158,7 @@ fn menu_and_cmd_build_the_same_line_arc_line_with_one_undo() {
     for menu in [false, true] {
         let mut c = Controller::new(Document::new("arc"), Limits::default()).unwrap();
         if menu {
-            c.dispatch("OM9-CURVE-001", InvocationOrigin::Menu).unwrap();
+            c.dispatch("LAMYNUS-CURVE-001", InvocationOrigin::Menu).unwrap();
         } else {
             c.submit("Polyline").unwrap();
         }

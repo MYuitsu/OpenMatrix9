@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Document contract host: selection, change notification and snapshots
-//! (OM9-L3-01-03-010, -011, -012).
+//! (LAMYNUS-L3-01-03-010, -011, -012).
 //!
 //! Observers receive an owned, ordered `ChangeBatch` after the document is
 //! final. They never receive the controller, so a callback cannot start a
@@ -32,7 +32,7 @@ pub enum SnapshotOutcome {
     Restored,
 }
 
-/// The document/scene seam a docking layout reads (`OM9-L2-01-03`).
+/// The document/scene seam a docking layout reads (`LAMYNUS-L2-01-03`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct DocumentSceneState {
     pub document: lamynus_core::identity::DocumentId,
@@ -70,7 +70,7 @@ impl super::Controller {
     pub fn validate_selection(&self, state: &SelectionState) -> Result<()> {
         state.validate(self.document())
     }
-    /// Drop selected objects that no longer exist (OM9-L3-01-03-010). Returns
+    /// Drop selected objects that no longer exist (LAMYNUS-L3-01-03-010). Returns
     /// true when the selection changed, which is the caller's redraw signal.
     pub fn prune_selection(&mut self) -> bool {
         let document = &self.coordinator.world().documents[&self.document];

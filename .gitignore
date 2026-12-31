@@ -5,9 +5,8 @@
 /cargo-target/
 /target/
 /.lamynus/
-/.om9/
-/gem-styles.om9s
-/gem-styles.lamstyle
+/.*/settings/
+/gem-styles.*
 /.superpowers/
 
 # Python caches
@@ -40,8 +39,7 @@ Thumbs.db
 # Locally converted vendor styles retain their original provenance and rights.
 /Resources/user-converted-styles/
 /Matrix90_Codex_Guide_MD/
-/docs/openmatrix9-reference-locations.json
-/docs/lamynus-reference-locations.json
+/docs/*-reference-locations.json
 # Local index of what the private reference archive holds; describes private inputs.
 /docs/private-reference-index.md
 # Derived analysis of the private reference trees (signature/type inventories etc.):
@@ -78,3 +76,7 @@ Thumbs.db
 !/ref/rhino5/README.md
 !/ref/rhino5/SOURCES.json
 !/ref/rhino5/CORE_REFERENCE_INDEX.json
+
+# Local compiled Rhino probes stay outside the source tree.
+/tests/bin/**/*.rhp
+/tests/bin/*.rhp

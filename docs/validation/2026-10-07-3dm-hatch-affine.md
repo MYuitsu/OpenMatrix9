@@ -54,7 +54,7 @@ viewport display are not yet implemented.
   analytical fixture now provides an explicit style/current-style ID. Auditing
   and exposing native reader repair of incomplete real documents remains required;
   no assertion was filtered to hide a random generated hatch pattern identity.
-- RED host test found promoted retained proxies omitted OM9BlockMemberPlacement:
+- RED host test found promoted retained proxies omitted LamynusBlockMemberPlacement:
   a12mm Z displacement was lost under scale4. The baseline retained branch now
   composes that explicit placement exactly once; selected/new/copied routes agree.
 - Final native15/15 exit0,36.07s, includes both user ring files and independent
@@ -75,7 +75,7 @@ need broader numerical/performance validation. Other geometry, annotations,
 style/resource/component/document/history/version categories, final comprehensive
 review and public integration remain pending. Full openNURBS is in_progress.
 
-The verified runtime is build/3dm-preservation-sdk; source is build/om9-dev.
+The verified runtime is build/3dm-preservation-sdk; source is build/lamynus-dev.
 Public source was not integrated. No reusable skill/business rule was changed.
 Earlier dated affine guards/pending notes are superseded only by this named native
 and host evidence; all untested class/category requirements stay open.
@@ -160,13 +160,13 @@ Checkpoint: `H:\FreeCAD-src\build\checkpoints\hatch-affine-20261007-054327.zip`;
 - `tests/three_dm_hatch_affine_smoke.FCMacro` SHA256 `ad464109fd652682bc7b60faa428a4f02df8c1e02f2584c602b95b5654dd2e8c`
 - `docs/3dm-coverage.json` SHA256 `b0ac76309500fce503b837911ff351a2f276cb367e874801c274585c0f29ab35`
 - `README.md` SHA256 `f153f95b85869cbae3e9dfced8f176c7aade0374ce3fd0f299290df1f88e46ec`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/MANIFEST.json` SHA256 `a8b360f053963c660e21cfe2623a15f0afd2b5403de32038b3f05818142c049f`
-- `docs/features/OM9-FILE-012.md` SHA256 `af383f4c9e41d451bd2ab6e09cddaf5d532601a02029c106f0be81f6753ed96b`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/MANIFEST.json` SHA256 `a8b360f053963c660e21cfe2623a15f0afd2b5403de32038b3f05818142c049f`
+- `docs/features/LAMYNUS-FILE-012.md` SHA256 `af383f4c9e41d451bd2ab6e09cddaf5d532601a02029c106f0be81f6753ed96b`
 - `docs/features/3dm-support-matrix.md` SHA256 `272fb0d52d725020f23d293dd75d25cd8cd43a3866e0beb9105cf02e849bdf2e`
 - `docs/development/3dm-structural-blocks.md` SHA256 `309a3522fc90be82cf93100a06981275fa8c1c689daef4a5fe2b08e341715f4e`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-file-012-rhino5-3dm-exchange.md` SHA256 `ebd467300b8f99b87e534b84462216f3af47a155fef46517fd9f2e7f5e719fb1`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/specs/01-core/lamynus-file-012-rhino5-3dm-exchange.md` SHA256 `ebd467300b8f99b87e534b84462216f3af47a155fef46517fd9f2e7f5e719fb1`
 - `docs/superpowers/specs/2026-10-06-full-opennurbs-design.md` SHA256 `c2fed9ebe22589de03021b2c17e5d21baf8c9ffedee9ee18c139c34f65e0c77b`
 - `docs/superpowers/plans/2026-10-06-3dm-merge-blocks.md` SHA256 `4f405c12492ae598b8245b090a5f555460ae0e7e19e2891142a4aed83ac5d0bc`
 - `docs/superpowers/plans/2026-10-07-3dm-hatch-native.md` SHA256 `18c9d7cb5e5e709c91b39b9f3e916714d63efa6b188ed4bad690a9230207f0bb`
 - `docs/superpowers/plans/2026-10-07-3dm-hatch-affine.md` SHA256 `48334a228279bdd8e00e7fdc378370def7062a43b149ca9de935d7009e00a1f7`
-- Isolated `OpenMatrix9Gui.pyd` SHA256 `33bc696d98ea9852d6af8c032b91224d1029be82353f6eb7d82b02c0bf320767`
+- Isolated `LamynusGui.pyd` SHA256 `33bc696d98ea9852d6af8c032b91224d1029be82353f6eb7d82b02c0bf320767`

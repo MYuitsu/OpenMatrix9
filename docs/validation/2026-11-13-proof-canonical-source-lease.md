@@ -4,7 +4,7 @@ Follow-up: the remesh path subsequently gained a scoped source-only rebind; see 
 
 2026-11-13. When a topology proof is adopted, it now retains an accounted immutable source/topology lease, without retaining the document or its display. The remesh worker's normal proof capture reuses that same lease. A different lease must match the complete source bytes and topology IDs as well as the existing fingerprint and account checks; proof deduplication and rebind likewise compare exact source/topology content. Leases sharing both immutable canonical allocations take a constant-time path, even when their lease handles differ. The initial native descriptor attestation and existing full display checks remain in force: exact source equality alone is not a native attestation.
 
-On Windows with `CARGO_TARGET_DIR=L:\om9-target`, OCCT 8.0.1 runtime and `-j 2`:
+On Windows with `CARGO_TARGET_DIR=L:\lamynus-target`, OCCT 8.0.1 runtime and `-j 2`:
 
 - App `--lib topology_ -- --test-threads=2`: 160 passed, 6 ignored. The new fixture confirms repeated worker captures share the attested source lease, rejects another root, and shows that keeping only the proof preserves source but not document display; releasing the final proof releases that source. The batch includes remesh, history, cache reclamation, stale and cancellation paths.
 - Core lib: 386 passed, 1 ignored; the fixture also checks independent lease handles sharing the same canonical allocations.

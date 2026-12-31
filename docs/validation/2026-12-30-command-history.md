@@ -75,7 +75,7 @@ Windows từng khóa tệp Solid Workflows trong `cargo-20261230-065258-086071-5
 
 Lần đầu Windows từ chối sao chép DLL đang biên dịch sau hai ca đầu trong `menu-history-dll-20261230-070119.log`. Sau khi xuất lại trong `cargo-20261230-070150-438372-16368.log`, **17/17** bài qua với DLL cài tạm trong thư mục thử nghiệm. Xem `menu-history-dll-20261230-070305.log`, gồm tạo hình, History, bắt điểm End, Enter, Metal Weights, Setting và biến thể Transform. Mã SHA-256 của DLL là `9CD537DFAF96148F3804B7B70D4FF7F4214E797A5C2674434527C3BBFCF16661`. Không thay gói trong phiên làm việc của người dùng.
 
-Sau tất cả các lượt Cargo test, biên dịch lại `target/debug/om9.exe` với dấu xác thực hai worker, `cargo-20261230-070424-940227-16896.log`. Biên dịch thành công, còn cảnh báo. SHA-256 là `285C9904A791F03CA1C7421024755E28D9A766BDDBDDA696D2CC850954DF1152`. Đã tạo tệp mẫu bằng `--create-fixture`, đọc lại bằng `--audit` với mã thoát 0 và chạy công cụ dọn các lượt kiểm cũ trong `menu-final-20261230-070620.log`. Công cụ không xóa lượt nào.
+Sau tất cả các lượt Cargo test, biên dịch lại `target/debug/lamynus.exe` với dấu xác thực hai worker, `cargo-20261230-070424-940227-16896.log`. Biên dịch thành công, còn cảnh báo. SHA-256 là `285C9904A791F03CA1C7421024755E28D9A766BDDBDDA696D2CC850954DF1152`. Đã tạo tệp mẫu bằng `--create-fixture`, đọc lại bằng `--audit` với mã thoát 0 và chạy công cụ dọn các lượt kiểm cũ trong `menu-final-20261230-070620.log`. Công cụ không xóa lượt nào.
 
 ## Đối chiếu tài liệu
 

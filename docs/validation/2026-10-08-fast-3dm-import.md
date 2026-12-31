@@ -52,16 +52,16 @@ trước vẫn có phạm vi lịch sử, không được gọi là nghiệm thu
 ## Dùng bản nhanh
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File H:\FreeCAD-src\build\launch-om9-import-fast.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File H:\FreeCAD-src\build\launch-lamynus-import-fast.ps1
 ```
 
-Runtime `H:/FreeCAD-src/build/om9-import-fast-sdk`; launcher mở profile riêng
+Runtime `H:/FreeCAD-src/build/lamynus-import-fast-sdk`; launcher mở profile riêng
 và nhẫn người dùng. Cửa sổ cũ vẫn tải binary cũ, cần dùng cửa sổ bản nhanh.
 Helper phải nằm cạnh FreeCAD executable và được build/install cùng module.
 
 Đường Geometry only vẫn chạy tuần tự. Preserve có ít hơn8 record trong mỗi
 nhóm, file lớn hơn16 MiB hoặc máy chỉ có1 worker chạy tuần tự để hạn chế chi
-phí đọc lại/memory. `OM9_3DM_WORKERS=1` dùng làm oracle tuần tự; tối đa4.
+phí đọc lại/memory. `LAMYNUS_3DM_WORKERS=1` dùng làm oracle tuần tự; tối đa4.
 Thời gian dựng Wireframe/binding vẫn cần vài giây và nằm trong số liệu trên.
 Giới hạn Wireframe đã công bố vẫn giữ nguyên.
 

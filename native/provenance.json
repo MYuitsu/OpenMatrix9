@@ -227,9 +227,9 @@
       "abi": "C++17; used only through a C++ bridge compiled by cc/CMake in the probe; no pointer crosses into Rust yet",
       "runtime_status": "pin verified, gate probe green, patched TKG3d rebuilt",
       "evidence": [
-        "implementation/evidence/M00/OM9-L4-02-01-03/occt-probe.json",
-        "implementation/evidence/M00/OM9-L4-02-01-03/occt-probe.log",
-        "implementation/evidence/M00/OM9-L4-02-01-02/qymcad-kernel-build-against-occt-8.0.1.log"
+        "implementation/evidence/M00/LAMYNUS-L4-02-01-03/occt-probe.json",
+        "implementation/evidence/M00/LAMYNUS-L4-02-01-03/occt-probe.log",
+        "implementation/evidence/M00/LAMYNUS-L4-02-01-02/qymcad-kernel-build-against-occt-8.0.1.log"
       ],
       "limitations": [
         "The Lamynus Rust bridge (crates/lamynus-kernel) does not exist yet; the gate probe is native C++ only.",

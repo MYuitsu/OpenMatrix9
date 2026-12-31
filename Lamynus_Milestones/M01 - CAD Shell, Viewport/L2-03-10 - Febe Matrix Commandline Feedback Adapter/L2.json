@@ -1,12 +1,12 @@
 {
   "level": "L2",
-  "id": "OM9-L2-03-10",
+  "id": "LAMYNUS-L2-03-10",
   "milestone": "M01",
   "title": "Febe Matrix Commandline Feedback Adapter",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "Command Line kiểu Rhino/Matrix, prompt, options/history",
   "definition": {
-    "module_id": "OM9-L2-03-10",
+    "module_id": "LAMYNUS-L2-03-10",
     "milestone_id": "M01",
     "tag": "febe",
     "delivery": "mainline",
@@ -40,8 +40,8 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-01-02",
-      "OM9-L2-03-07"
+      "LAMYNUS-L2-01-02",
+      "LAMYNUS-L2-03-07"
     ],
     "downstream_contracts": [],
     "early_slices": [],
@@ -51,27 +51,27 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-03-10-001",
+      "id": "LAMYNUS-L3-03-10-001",
       "file": "M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-001 - Commandline Entry And Submit/l3.json"
     },
     {
-      "id": "OM9-L3-03-10-002",
+      "id": "LAMYNUS-L3-03-10-002",
       "file": "M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-002 - Interactive Command Prompts/l3.json"
     },
     {
-      "id": "OM9-L3-03-10-003",
+      "id": "LAMYNUS-L3-03-10-003",
       "file": "M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-003 - Command Options Clickable Tokens/l3.json"
     },
     {
-      "id": "OM9-L3-03-10-004",
+      "id": "LAMYNUS-L3-03-10-004",
       "file": "M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-004 - Numeric And Coordinate Feedback/l3.json"
     },
     {
-      "id": "OM9-L3-03-10-005",
+      "id": "LAMYNUS-L3-03-10-005",
       "file": "M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-005 - Command History Readable Panel/l3.json"
     },
     {
-      "id": "OM9-L3-03-10-006",
+      "id": "LAMYNUS-L3-03-10-006",
       "file": "M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-006 - Commandline Escape Repeat Shortcuts/l3.json"
     }
   ],
@@ -87,7 +87,7 @@
     "target": "standalone Rust Lamynus",
     "scope": "Command-line entry/submit, interactive prompts, clickable option tokens, numeric/coordinate validation, readable history and Escape/repeat shortcuts.",
     "evidence": [
-      "implementation/design/M01/OM9-L2-03-10/README.md",
+      "implementation/design/M01/LAMYNUS-L2-03-10/README.md",
       "implementation/evidence/M01/2026-10-22-l2-03-10-commandline-feedback.json",
       "crates/lamynus-app/src/transcript.rs",
       "crates/lamynus-app/src/ui.rs",
@@ -230,7 +230,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-03-10",
+    "delivery_owner": "LAMYNUS-L2-03-10",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M01",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -251,12 +251,12 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-03-10-001",
-      "OM9-L3-03-10-002",
-      "OM9-L3-03-10-003",
-      "OM9-L3-03-10-004",
-      "OM9-L3-03-10-005",
-      "OM9-L3-03-10-006"
+      "LAMYNUS-L3-03-10-001",
+      "LAMYNUS-L3-03-10-002",
+      "LAMYNUS-L3-03-10-003",
+      "LAMYNUS-L3-03-10-004",
+      "LAMYNUS-L3-03-10-005",
+      "LAMYNUS-L3-03-10-006"
     ]
   }
 }

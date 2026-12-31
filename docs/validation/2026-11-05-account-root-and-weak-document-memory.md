@@ -26,7 +26,7 @@ Implementation trung gian còn tính expired validation proof ngay trước khi 
 
 ## Kiểm chứng
 
-Windows x64, Cargo default features, `CARGO_TARGET_DIR=E:\om9-surface-snap-validation`, `-j 2`, dev debug=0/incremental=0. OCCT 8.0.1 SDK/TBB/jemalloc như các lượt trước; không build/chạy phiên desktop OM9 mới.
+Windows x64, Cargo default features, `CARGO_TARGET_DIR=E:\lamynus-surface-snap-validation`, `-j 2`, dev debug=0/incremental=0. OCCT 8.0.1 SDK/TBB/jemalloc như các lượt trước; không build/chạy phiên desktop LAMYNUS mới.
 
 Ba regression mới: hai empty World/account setups và một canonical Document fixture (không geometry payload); không gọi ba tests là ba measurement batches CAD. Toàn bộ fixture count của các suites hồi quy chưa được kiểm kê nên không suy số model từ tổng test.
 
@@ -51,7 +51,7 @@ Kết quả cuối trên production source không đổi giữa hai lượt:
 | Picking/Gumball/overlay | 47 / 1 | 19,93 |
 | STL integration qua adapter cấu hình | 60 / 0 | 114,91 |
 
-Fingerprint SHA-256 `ebbefa6b709c1291988ec15d1f0924afb9dea69c5316e5ad6df176c0e4ee62b2`: UTF-8 `crates/om9-core/src/transaction.rs` + NUL + raw file bytes. Đây là source scope của thay đổi lượt này, không phải Git commit hoặc fingerprint toàn workspace. Các native/runtime assumptions giữ nguyên như trên.
+Fingerprint SHA-256 `ebbefa6b709c1291988ec15d1f0924afb9dea69c5316e5ad6df176c0e4ee62b2`: UTF-8 `crates/lamynus-core/src/transaction.rs` + NUL + raw file bytes. Đây là source scope của thay đổi lượt này, không phải Git commit hoặc fingerprint toàn workspace. Các native/runtime assumptions giữ nguyên như trên.
 
 Plan/alias, README, live ledger và runtime owner M01 L2-01-02/03/06 được đồng bộ theo bằng chứng. `tools/public_source_audit.py` exit 0: 15.182 source files, 594 icon bindings, 593 SVG, errors rỗng. JSON, fingerprint, summaries và 46 local Markdown links đã kiểm tra. `git diff --check` không lỗi whitespace trong scope (chỉ cảnh báo CRLF/LF sẵn có). Prune qua `tools/prune_build_artifacts.py --apply` sau xác minh đích trong checkout: xóa 4 run không còn được dẫn, giữ 10 mới nhất mỗi root và các run được hồ sơ dẫn, không xóa target ngoài checkout. Không chạy lại Rust sau thay đổi chỉ ở hồ sơ; không nâng R1/P1–P5 thành hoàn thành.
 

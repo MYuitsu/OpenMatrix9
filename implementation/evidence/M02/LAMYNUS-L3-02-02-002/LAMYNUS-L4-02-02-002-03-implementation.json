@@ -1,0 +1,19 @@
+{
+  "l4": "LAMYNUS-L4-02-02-002-03",
+  "role": "IMPLEMENT",
+  "l3": "LAMYNUS-L3-02-02-002",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "implementation": "CPlanePreset defines Top (X,Y), Front (X,Z) and Right (Y,Z) with a right-handed x-cross-y normal; Workspace::new uses the same presets.",
+  "source_paths": [
+    "crates/lamynus-scene/src/camera.rs",
+    "crates/lamynus-scene/src/workspace.rs",
+    "crates/lamynus-app/src/viewport_menu.rs",
+    "crates/lamynus-app/src/session.rs"
+  ],
+  "tests": [
+    "lamynus-scene cplane_presets: 6 passed",
+    "lamynus-app cplane_menu: 1 passed",
+    "lamynus-app viewport_title_menu: 17 passed"
+  ]
+}

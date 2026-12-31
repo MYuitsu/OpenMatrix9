@@ -8,7 +8,7 @@
 
 **Tech Stack:** Rust 2024, C++/Qt6/FreeCAD/OCCT, Python only for host acceptance macros and evidence tooling.
 
-**Spec:** `OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/README.md`, chapters 01–05, P0 portions of 06–07, 09–10. P1/P2 tools remain outside this request.
+**Spec:** `Lamynus_Codex_Spec_v1/specs/00-rhino-core/README.md`, chapters 01–05, P0 portions of 06–07, 09–10. P1/P2 tools remain outside this request.
 
 ## Global constraints
 
@@ -30,7 +30,7 @@
 
 ## Task 1: Units and document context (primary worker)
 
-Files: new `rust/src/units.rs`, `rust/tests/units.rs`, `Gui/CoreUnits.{h,cpp}`; registration in `lib.rs`, `Gui/CMakeLists.txt`, `Gui/AppOpenMatrix9Gui.cpp`; narrow `CurveController` integration.
+Files: new `rust/src/units.rs`, `rust/tests/units.rs`, `Gui/CoreUnits.{h,cpp}`; registration in `lib.rs`, `Gui/CMakeLists.txt`, `Gui/AppLamynusGui.cpp`; narrow `CurveController` integration.
 
 - [x] Test dimension exponents, mm/inch, angle independence, invalid/custom units, overflow and both unit-change modes.
 - [x] Implement versioned context validation and explicit length parsing in Rust. Native metadata serialization must validate before opening a transaction.
@@ -86,6 +86,6 @@ Files: history/retained archive Rust/native modules and focused acceptance macro
 - User confirmed **only P0** on 2026-10-09. Existing specs are the design authority and implementation is already authorized.
 - Initial full Rust baseline: **256 passed across 41 suites**, exit 0.
 - Ruling: work in the current nested checkout to preserve the substantial uncommitted baseline and configured SDK; do not reset or copy only HEAD to a worktree.
-- The obsolete route points to `ref/matrix9`; actual spec package is `OpenMatrix9_Codex_Spec_v1` and is used throughout.
+- The obsolete route points to `ref/matrix9`; actual spec package is `Lamynus_Codex_Spec_v1` and is used throughout.
 
 - Completed checkboxes cover this bounded implementation plan only; entire P0 remains open as enumerated in the validation report. Native test/build details are authoritative there.

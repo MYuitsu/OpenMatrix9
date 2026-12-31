@@ -295,7 +295,7 @@ void CoreRebuild::options(){
 }
 void CoreRebuild::bindOptions(){
     using D=CommandOptionDefinition;
-    if(!state->optionBridge.openFeature("OM9-CURVE-009",{
+    if(!state->optionBridge.openFeature("LAMYNUS-CURVE-009",{
         D::number("PointCount",2.,256.,true,state->count->value()).alias("P"),D::number("Degree",1.,11.,true,state->degree->value()).alias("D"),
         D::toggle("DeleteInput",state->remove->isChecked()).alias("I"),D::action("Preview").alias("V")
     },{{"PointCount","Degree","PointCount must be greater than Degree"}}))throw std::runtime_error("Cannot register Rebuild options");

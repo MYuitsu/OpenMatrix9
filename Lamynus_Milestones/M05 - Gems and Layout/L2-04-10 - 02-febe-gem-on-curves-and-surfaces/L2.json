@@ -1,13 +1,13 @@
 {
   "level": "L2",
-  "id": "OM9-L2-04-10",
+  "id": "LAMYNUS-L2-04-10",
   "milestone": "M05",
   "title": "02-febe-gem-on-curves-and-surfaces",
   "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
   "scope": "Gems on Curve/Surface, spacing, orientation, history",
   "source_original_path": "specs/05-ms05-gems-and-layout/02-febe-gem-on-curves-and-surfaces/module.json",
   "definition": {
-    "module_id": "OM9-L2-04-10",
+    "module_id": "LAMYNUS-L2-04-10",
     "milestone_id": "M05",
     "module_path": "specs/05-ms05-gems-and-layout/02-febe-gem-on-curves-and-surfaces/",
     "tag": "febe",
@@ -31,10 +31,10 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-04-09",
-      "OM9-L2-02-04",
-      "OM9-L2-02-05",
-      "OM9-L2-01-04"
+      "LAMYNUS-L2-04-09",
+      "LAMYNUS-L2-02-04",
+      "LAMYNUS-L2-02-05",
+      "LAMYNUS-L2-01-04"
     ],
     "downstream_contracts": [
       "gem-placement-curves-surfaces"
@@ -50,57 +50,57 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-04-10-001",
+      "id": "LAMYNUS-L3-04-10-001",
       "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-001 - Gem On Curve Basic/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-10-002",
+      "id": "LAMYNUS-L3-04-10-002",
       "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-002 - Gem On Curve Advanced/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-10-003",
+      "id": "LAMYNUS-L3-04-10-003",
       "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-003 - Gem Count On Curve/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-10-004",
+      "id": "LAMYNUS-L3-04-10-004",
       "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-004 - Gem List On Curve/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-10-005",
+      "id": "LAMYNUS-L3-04-10-005",
       "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-005 - Gem On Curve Multi/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-10-006",
+      "id": "LAMYNUS-L3-04-10-006",
       "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-006 - Gem Profile Curve And Guides/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-10-007",
+      "id": "LAMYNUS-L3-04-10-007",
       "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-007 - Gem On Surface/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-10-008",
+      "id": "LAMYNUS-L3-04-10-008",
       "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-008 - Gem Follow Underlying Curve/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-10-009",
+      "id": "LAMYNUS-L3-04-10-009",
       "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-009 - Gem Flow Placement/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-10-010",
+      "id": "LAMYNUS-L3-04-10-010",
       "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-010 - Gem Splop On Surface/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-10-011",
+      "id": "LAMYNUS-L3-04-10-011",
       "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-011 - Gem To Curve Surface History Links/l3.json",
       "target_implementation_milestone": "M05"
     }
@@ -111,7 +111,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-04-10",
+    "delivery_owner": "LAMYNUS-L2-04-10",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M05",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -132,17 +132,17 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-04-10-001",
-      "OM9-L3-04-10-002",
-      "OM9-L3-04-10-003",
-      "OM9-L3-04-10-004",
-      "OM9-L3-04-10-005",
-      "OM9-L3-04-10-006",
-      "OM9-L3-04-10-007",
-      "OM9-L3-04-10-008",
-      "OM9-L3-04-10-009",
-      "OM9-L3-04-10-010",
-      "OM9-L3-04-10-011"
+      "LAMYNUS-L3-04-10-001",
+      "LAMYNUS-L3-04-10-002",
+      "LAMYNUS-L3-04-10-003",
+      "LAMYNUS-L3-04-10-004",
+      "LAMYNUS-L3-04-10-005",
+      "LAMYNUS-L3-04-10-006",
+      "LAMYNUS-L3-04-10-007",
+      "LAMYNUS-L3-04-10-008",
+      "LAMYNUS-L3-04-10-009",
+      "LAMYNUS-L3-04-10-010",
+      "LAMYNUS-L3-04-10-011"
     ]
   },
   "runtime_implementation": {
@@ -161,41 +161,41 @@
       ]
     },
     "evidence": [
-      "implementation/evidence/M05/OM9-L2-04-10/observed.json",
-      "implementation/evidence/M05/OM9-L2-04-10/README.md",
-      "implementation/evidence/M05/OM9-L2-04-10/core-gem-placement.log",
-      "implementation/evidence/M05/OM9-L2-04-10/app-gem-placement.log",
-      "implementation/evidence/M05/OM9-L2-04-10/workspace-check.log"
+      "implementation/evidence/M05/LAMYNUS-L2-04-10/observed.json",
+      "implementation/evidence/M05/LAMYNUS-L2-04-10/README.md",
+      "implementation/evidence/M05/LAMYNUS-L2-04-10/core-gem-placement.log",
+      "implementation/evidence/M05/LAMYNUS-L2-04-10/app-gem-placement.log",
+      "implementation/evidence/M05/LAMYNUS-L2-04-10/workspace-check.log"
     ],
     "notes": "Placement trả dữ liệu thuần; apply là một transaction. Link lamynus.gem.placement lưu source/arc/station/uv/revision và có trạng thái ACTIVE/CONFLICT. Không copy asset Matrix. 11 L3 đều còn gate M05-UI.",
     "l3_coverage": {
-      "OM9-L3-04-10-001": "automated_verified_manual_gate_open",
-      "OM9-L3-04-10-002": "automated_verified_manual_gate_open",
-      "OM9-L3-04-10-003": "automated_verified_manual_gate_open",
-      "OM9-L3-04-10-004": "automated_verified_manual_gate_open",
-      "OM9-L3-04-10-005": "automated_verified_manual_gate_open",
-      "OM9-L3-04-10-006": "automated_verified_manual_gate_open",
-      "OM9-L3-04-10-007": "automated_verified_manual_gate_open",
-      "OM9-L3-04-10-008": "automated_verified_manual_gate_open",
-      "OM9-L3-04-10-009": "automated_verified_manual_gate_open",
-      "OM9-L3-04-10-010": "automated_verified_manual_gate_open",
-      "OM9-L3-04-10-011": "automated_verified_manual_gate_open"
+      "LAMYNUS-L3-04-10-001": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-10-002": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-10-003": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-10-004": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-10-005": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-10-006": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-10-007": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-10-008": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-10-009": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-10-010": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-10-011": "automated_verified_manual_gate_open"
     },
     "l4": {
       "planned": 33,
       "artifacts": 33,
       "receipts": [
-        "OM9-L4-10-001-03",
-        "OM9-L4-10-002-03",
-        "OM9-L4-10-003-03",
-        "OM9-L4-10-004-03",
-        "OM9-L4-10-005-03",
-        "OM9-L4-10-006-03",
-        "OM9-L4-10-007-03",
-        "OM9-L4-10-008-03",
-        "OM9-L4-10-009-03",
-        "OM9-L4-10-010-03",
-        "OM9-L4-10-011-03"
+        "LAMYNUS-L4-10-001-03",
+        "LAMYNUS-L4-10-002-03",
+        "LAMYNUS-L4-10-003-03",
+        "LAMYNUS-L4-10-004-03",
+        "LAMYNUS-L4-10-005-03",
+        "LAMYNUS-L4-10-006-03",
+        "LAMYNUS-L4-10-007-03",
+        "LAMYNUS-L4-10-008-03",
+        "LAMYNUS-L4-10-009-03",
+        "LAMYNUS-L4-10-010-03",
+        "LAMYNUS-L4-10-011-03"
       ]
     },
     "tests": [

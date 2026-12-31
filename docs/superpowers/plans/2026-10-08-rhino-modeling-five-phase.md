@@ -1,8 +1,8 @@
-# Rhino → OpenMatrix9: lộ trình 5 phase
+# Rhino → Lamynus: lộ trình 5 phase
 
 Ngày:2026-10-08. Phase1 implementation/native/FreeCAD verified; application acceptance pending Rhino5. Phase2–5 chưa triển khai. Actual application gate bắt buộc ở từng phase theo yêu cầu mới của user.
 [Thiết kế chung](../specs/2026-10-08-rhino-modeling-five-phase-design.md).
-Source lập kế hoạch: H:/FreeCAD-src/build/om9-dev.
+Source lập kế hoạch: H:/FreeCAD-src/build/lamynus-dev.
 
 ## Quyết định của người dùng
 
@@ -32,7 +32,7 @@ Tổng16 task kế hoạch. Con số này không phải số prepared test batch
 Future native/host/Rhino batch count: unknown cho tới khi fixture matrix được liệt kê.
 
 P1.1–P1.3 đã chạy và có proof mới; gate ứng dụngPhase1 còn mở. TasksPhase2–5 chưa chạy. Existing proof không thay actual application evidence mới của từng phase.
-Gộp source chọn lọc từ Mod/OpenMatrix9 vào dev ở P2/P3; nghiệm thu lại trên binary đồng nhất, không ghép kết quả của nhiều runtime.
+Gộp source chọn lọc từ Mod/Lamynus vào dev ở P2/P3; nghiệm thu lại trên binary đồng nhất, không ghép kết quả của nhiều runtime.
 Không đổi execution ledger8 packages của full-exchange cũ. Scope mới có requirements/evidence riêng; làm measurement thật mới cập nhật ledger.
 
 ## Superpowers execution contract
@@ -48,8 +48,8 @@ Dùng matching MSVC Developer shell. Xác minh FREECAD_SDK_BUILD, ABI/Qt/Python 
 Ví dụ configure module từ source dev (chạy khi execution đã bắt đầu):
 
 ~~~powershell
-rtk proxy cmake -S H:/FreeCAD-src/build/om9-dev -B H:/FreeCAD-src/build/om9-modeling-module -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DFREECAD_SOURCE_DIR=H:/FreeCAD-src -DFREECAD_SDK_BUILD=H:/FreeCAD-src/build/relWithDebInfo -DFREECAD_DEPENDENCY_PREFIX=H:/FreeCAD-src/.pixi/envs/default/Library -DOPENMATRIX9_RUNTIME_ROOT=H:/FreeCAD-src/build/om9-modeling-sdk -DFETCHCONTENT_SOURCE_DIR_OM9_OPENNURBS=H:/FreeCAD-src/build/dependencies/opennurbs
-rtk proxy cmake --build H:/FreeCAD-src/build/om9-modeling-module --target OpenMatrix9Gui --parallel 4
+rtk proxy cmake -S H:/FreeCAD-src/build/lamynus-dev -B H:/FreeCAD-src/build/lamynus-modeling-module -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DFREECAD_SOURCE_DIR=H:/FreeCAD-src -DFREECAD_SDK_BUILD=H:/FreeCAD-src/build/relWithDebInfo -DFREECAD_DEPENDENCY_PREFIX=H:/FreeCAD-src/.pixi/envs/default/Library -DLAMYNUS_RUNTIME_ROOT=H:/FreeCAD-src/build/lamynus-modeling-sdk -DFETCHCONTENT_SOURCE_DIR_LAMYNUS_OPENNURBS=H:/FreeCAD-src/build/dependencies/opennurbs
+rtk proxy cmake --build H:/FreeCAD-src/build/lamynus-modeling-module --target LamynusGui --parallel 4
 ~~~
 
 Runtime root phải được stage đầy đủ matching FreeCAD exe/DLL/modules/scripts/helper trước khi chạy; standalone build riêng module không tự tạo full runtime.

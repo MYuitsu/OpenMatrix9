@@ -1,6 +1,6 @@
 # Options tree and detail pages — 2026-11-19
 
-The modal opens through the RhinoOptions icon, the Options and RhinoOptions commands, and File Properties or DocumentProperties. UndoSettings opens General. The two reference branches share a scrollable tree and individual detail panels. Options and the viewport title menu share the 34-mode catalog. The reference illustrates the tree. The OM9 dialog uses its own styles.
+The modal opens through the RhinoOptions icon, the Options and RhinoOptions commands, and File Properties or DocumentProperties. UndoSettings opens General. The two reference branches share a scrollable tree and individual detail panels. Options and the viewport title menu share the 34-mode catalog. The reference illustrates the tree. The LAMYNUS dialog uses its own styles.
 
 - Profile settings are wheel Zoom Scale, single-click viewport maximize, and separate grid line and axis visibility for Wireframe and Shaded. The default zoom scale of 0.9 produces a span factor of 0.81 for a single notch. The GPU overlay and displayed-frame comparisons include grid visibility.
 - The settings use the existing owners for grid snap, Ortho, Planar, Project, object snaps, Smart Track, Gumball, and current dimension defaults. The dimension defaults apply to new annotations in the session. The Units page reads the current document's units and tolerances. General uses the previous language and Undo controls.

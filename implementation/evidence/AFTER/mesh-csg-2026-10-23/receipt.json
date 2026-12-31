@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created_at_utc": "2026-10-23T12:29:38.852714+00:00",
-  "target": "Windows x64 standalone om9-core; safe Rust; no native changes",
+  "target": "Windows x64 standalone lamynus-core; safe Rust; no native changes",
   "status": "validated_bounded_kernel_slice",
   "tests": {
     "focused": {
@@ -25,22 +25,22 @@
   },
   "commands": [
     {
-      "command": "cargo test -p om9-core -j 2",
+      "command": "cargo test -p lamynus-core -j 2",
       "exit_code": 0,
       "log": "core-regression.log"
     },
     {
-      "command": "cargo test -p om9-core -j 2 --test mesh_csg --test utilities -- --nocapture",
+      "command": "cargo test -p lamynus-core -j 2 --test mesh_csg --test utilities -- --nocapture",
       "exit_code": 0,
       "log": "focused.log"
     },
     {
-      "command": "cargo test -p om9-app -j 2 --test utilities",
+      "command": "cargo test -p lamynus-app -j 2 --test utilities",
       "exit_code": 0,
       "log": "app-utilities.log"
     },
     {
-      "command": "cargo clippy -p om9-core -p om9-app -j 2 --lib --test utilities --test mesh_csg -- -D warnings",
+      "command": "cargo clippy -p lamynus-core -p lamynus-app -j 2 --lib --test utilities --test mesh_csg -- -D warnings",
       "exit_code": 0,
       "log": "clippy.log"
     },
@@ -69,7 +69,7 @@
       "command": "git diff --check",
       "exit_code": 1,
       "log": "diff-check.log",
-      "scope_note": "Whitespace in untouched crates/om9-app/Cargo.toml; scoped changes pass."
+      "scope_note": "Whitespace in untouched crates/lamynus-app/Cargo.toml; scoped changes pass."
     },
     {
       "command": "python tools/prune_build_artifacts.py --apply",
@@ -78,25 +78,25 @@
     }
   ],
   "environment": {
-    "CARGO_TARGET_DIR": "L:/om9-target",
+    "CARGO_TARGET_DIR": "L:/lamynus-target",
     "jobs": 2,
     "toolchain_log": "toolchain.log",
     "working_tree": "Pre-existing multi-session uncommitted changes retained; no commit or staging."
   },
   "source_sha256": {
-    "crates/om9-core/src/mesh_csg.rs": "545e3d85ede2935bf481ca25de8be8cd173546b77f80cb4bdfe885e5cf5936fd",
-    "crates/om9-core/src/mesh_repair.rs": "4598cdc0ca1040ba87b7748ab47357cb3bff866fa836a9491656694c0f5f9a23",
-    "crates/om9-core/src/lib.rs": "b7d8acb7afe6f0c44a03b39b4afd7a0b2b786b269cf7efcd11e05df092212e04",
-    "crates/om9-core/tests/mesh_csg.rs": "5c3185903e34d34a92c75467ea56f1043c4a8eed755cab49da451bab69849950",
-    "crates/om9-core/tests/utilities.rs": "6aad650ad1e5e43e72c585da72a29f49a92b3a8303bbe753ff26c772f124bf90",
-    "crates/om9-app/tests/utilities.rs": "468b3e21f5b970caa75d2687796033c775f9a9d6dbb68aa76eaf6ba0875c2cfb"
+    "crates/lamynus-core/src/mesh_csg.rs": "545e3d85ede2935bf481ca25de8be8cd173546b77f80cb4bdfe885e5cf5936fd",
+    "crates/lamynus-core/src/mesh_repair.rs": "4598cdc0ca1040ba87b7748ab47357cb3bff866fa836a9491656694c0f5f9a23",
+    "crates/lamynus-core/src/lib.rs": "b7d8acb7afe6f0c44a03b39b4afd7a0b2b786b269cf7efcd11e05df092212e04",
+    "crates/lamynus-core/tests/mesh_csg.rs": "5c3185903e34d34a92c75467ea56f1043c4a8eed755cab49da451bab69849950",
+    "crates/lamynus-core/tests/utilities.rs": "6aad650ad1e5e43e72c585da72a29f49a92b3a8303bbe753ff26c772f124bf90",
+    "crates/lamynus-app/tests/utilities.rs": "468b3e21f5b970caa75d2687796033c775f9a9d6dbb68aa76eaf6ba0875c2cfb"
   },
   "milestone_views": [
-    "OM9_Milestones/ZAFTER - Extensions/L1.json",
-    "OM9_Milestones/ZAFTER - Extensions/L2-10-02 - 02-febe-advanced-jewelry-mesh-repair/L2.json",
-    "OM9_Milestones/ZAFTER - Extensions/L2-10-02 - 02-febe-advanced-jewelry-mesh-repair/L3-002 - Mesh Manifold And Hole Repair/l3.json",
-    "OM9_Milestones/M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L2.json",
-    "OM9_Milestones/M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-006 - Mesh Reduce Basic/l3.json"
+    "LAMYNUS_Milestones/ZAFTER - Extensions/L1.json",
+    "LAMYNUS_Milestones/ZAFTER - Extensions/L2-10-02 - 02-febe-advanced-jewelry-mesh-repair/L2.json",
+    "LAMYNUS_Milestones/ZAFTER - Extensions/L2-10-02 - 02-febe-advanced-jewelry-mesh-repair/L3-002 - Mesh Manifold And Hole Repair/l3.json",
+    "LAMYNUS_Milestones/M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L2.json",
+    "LAMYNUS_Milestones/M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-006 - Mesh Reduce Basic/l3.json"
   ],
   "limitations": [
     "Bounded f64 kernel, not exact predicates or manufacturing certification.",

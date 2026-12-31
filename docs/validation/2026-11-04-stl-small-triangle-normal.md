@@ -2,7 +2,7 @@
 
 The binary STL writer's normal calculation treated every triangle whose cross-product magnitude was at most `1e-30` as degenerate. That fixed area floor rejected some finite triangles even when their encoded `f32` vertices were distinct and met the requested quantization tolerance. The writer now computes the normal length with `hypot` and refuses zero or non-finite magnitude; the existing encoded-triangle collapse, orientation and quantization checks remain in place.
 
-A direct writer fixture uses a right triangle with `1e-16` model-unit sides and a `1e-20` output-unit quantization limit. It checks the actual 134-byte binary STL, +Z normal and distinct encoded vertex coordinates. The zero-area control remains rejected. This is an encoder fixture near the origin, not an assertion that the entire OM9 UI/kernel pipeline accepts that feature size or a certification of STL source deviation, manifoldness or manufacturing suitability.
+A direct writer fixture uses a right triangle with `1e-16` model-unit sides and a `1e-20` output-unit quantization limit. It checks the actual 134-byte binary STL, +Z normal and distinct encoded vertex coordinates. The zero-area control remains rejected. This is an encoder fixture near the origin, not an assertion that the entire LAMYNUS UI/kernel pipeline accepts that feature size or a certification of STL source deviation, manifoldness or manufacturing suitability.
 
 On E: with `-j 2`, all 40 exchange unit tests and all 52 app STL export integration tests passed. Public-source audit passed. The unrelated parallel GPU publication suite remained live without a terminal result.
 

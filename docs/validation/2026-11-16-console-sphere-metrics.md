@@ -1,6 +1,6 @@
 # Physical-console sphere measurements — 2026-11-16
 
-**Stopped after user-reported unresponsiveness and enlargement of the whole OM9
+**Stopped after user-reported unresponsiveness and enlargement of the whole LAMYNUS
 window around 480 spheres.** Only the owned disposable benchmark process tree
 was terminated. High 512 and both 768 runs were not started. The large-scene
 Light/High matrix and manual performance acceptance remain incomplete.
@@ -123,7 +123,7 @@ This is phase instrumentation, not a complete sampled call-stack profile.
 
 ## Whole-window enlargement
 
-The user clarified that the **whole OM9 window**, not a viewport, enlarged.
+The user clarified that the **whole LAMYNUS window**, not a viewport, enlarged.
 Win32 sampling started during creation: 1060 visible main-window samples show
 1600×1000 clients, with none minimized or cloaked. The window was not foreground
 for much of creation, and throughout the orbit measurement windows. Visible does
@@ -136,7 +136,7 @@ fields were added after stopping; no values are claimed for this attempt.**
 
 ## Validation and next action
 
-Release passed with `CARGO_TARGET_DIR=L:/om9-target`, `-j 2` (8m35s).
+Release passed with `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2` (8m35s).
 **39 focused checks passed**: 30 GPU publication, one smooth-normal/exact-source,
 eight Undo memory. `atomic_transactions` remains blocked by five existing
 `NativeBrepSource`/`CanonicalBrep` fixture type errors; no full-suite pass claimed.
@@ -144,7 +144,7 @@ Public-source audit passed (16106 source files, no errors). Artifact pruning ran
 zero removals; the newest ten and older evidence referenced by records are retained.
 
 Tools: `benchmark_sphere_console.py`, `analyze_sphere_console.py`,
-`om9_window_metrics.py` under `tools/`. `--include-incomplete` extracts diagnostic
+`lamynus_window_metrics.py` under `tools/`. `--include-incomplete` extracts diagnostic
 performance with an explicit interrupted status, without bypassing source/history
 acceptance. Samples after performance-end are excluded from resource comparisons.
 Audit-wide phases can include final verification; command-only summaries exclude

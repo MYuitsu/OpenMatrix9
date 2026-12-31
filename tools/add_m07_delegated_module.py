@@ -25,8 +25,8 @@ M07 = ROOT / "Lamynus_Milestones" / "M07 - Cutters"
 PATCH = ROOT / "build" / "m07-incoming" / "Lamynus" / "specs"
 L2_SRC = (PATCH / "01-ms01-workbench-shell" /
           "05-be-native-project-codec-stl-export")
-L2_ID = "OM9-L2-01-12"
-L3_ID = "OM9-L3-01-12-008"
+L2_ID = "LAMYNUS-L2-01-12"
+L3_ID = "LAMYNUS-L3-01-12-008"
 L2_DIRNAME = "L2-01-12 - Be Native Project Codec Stl Export"
 L3_DIRNAME = "L3-008 - STL Tessellation Export Codec"
 MANIFEST_OUT = ROOT / "build" / "m07-module-add-manifest.json"

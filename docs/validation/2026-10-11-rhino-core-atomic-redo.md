@@ -34,7 +34,7 @@ Full Rust: **808 passed**, exit0. Producer54/Rust218 and native source/DLL input
 fingerprints remain equal to their selected build/test captures.
 
 The additive App API/source change required rebuilding only `FreeCADApp` in the
-shared SDK; OM9 used the standalone `OpenMatrix9Gui` plugin build and existing
+shared SDK; LAMYNUS used the standalone `LamynusGui` plugin build and existing
 cache. No independent FreeCAD build or full runtime copy was created.
 Source audit: 2529 files, 511
 bindings, 510 SVGs, no errors.

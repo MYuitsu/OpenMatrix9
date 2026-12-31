@@ -20,7 +20,7 @@ def run():
         hole=d.addObject('Part::Feature','HoleSeed');hole.Shape=Part.Face([outer,inner])
         cyl=d.addObject('Part::Feature','CylinderSeed');cyl.Shape=Part.makeCylinder(2,5,App.Vector(125,0,0)).Faces[0]
         d.recompute();raw=json.dumps(dict(schema=1,evaluator='lamynus.affine-template',version=1,settings={},scale=[2,1,1]))
-        record=OM.createBuilderRecord(gem,'OM9-SETTING-001',raw,[circle,hole,cyl])
+        record=OM.createBuilderRecord(gem,'LAMYNUS-SETTING-001',raw,[circle,hole,cyl])
         children=[d.getObject(n) for n in record.OutputNames]
         for index,child in enumerate(children):
             r=evidence(child);conversion=r.get('conversion_reports',[{}])[0];tm=r.get('topology_map') or {}

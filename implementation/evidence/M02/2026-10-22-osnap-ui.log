@@ -1,5 +1,5 @@
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
-     Running tests\osnap_ui.rs (L:/om9-target\debug\deps\osnap_ui-a4bace3b8de5dcd6.exe)
+     Running tests\osnap_ui.rs (L:/lamynus-target\debug\deps\osnap_ui-a4bace3b8de5dcd6.exe)
 
 running 3 tests
 test disabling_end_removes_the_marker_from_the_next_frame ... ok

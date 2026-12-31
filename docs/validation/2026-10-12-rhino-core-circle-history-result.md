@@ -32,7 +32,7 @@ The candidate inventory contains1442 inputs and was captured before build.
 Relevant Curve/History sources match. Full inventory comparison remains false:
 parallel Gumball code and the roundtrip test changed. This does not establish an
 exact compiled-input certificate. The single shared FreeCAD SDK was reused;
-only the standalone OM9 plugin was built.
+only the standalone LAMYNUS plugin was built.
 
 - The full original RCORE-01 objective remains open: GeometryRef/Snapshot/Result for every enabled consumer; adapters1–7, C01–C12, T01–T11; rational/periodic basis, trims/pcurves/seam occurrences; independent read/edit/retain/export and complete supported attributes.
 - Circle History result coverage is the named Center/native vertex, AroundCurve/native path, cloud/mesh FitPoints, selected Box Vertex and deformable Center fixtures. All stored modes, legacy native replay, native tangent-plan/source correspondence and complete historical accepted-input provenance still require evidence; retained original construction is provenance, not proof of every resolved dependency.

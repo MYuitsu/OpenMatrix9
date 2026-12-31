@@ -18,7 +18,7 @@
   "chapters": [
     {
       "id": "RCORE-01",
-      "source": "OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md",
+      "source": "Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md",
       "source_sha256_at_inventory": "5ce3a341ac35660af2ffec764660d0573b6b7a2fb3beb799e7174a8d6ead3835",
       "scope": "all_contracts",
       "status": "in_progress",
@@ -178,7 +178,7 @@
     },
     {
       "id": "RCORE-02",
-      "source": "OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/02-units-tolerances.md",
+      "source": "Lamynus_Codex_Spec_v1/specs/00-rhino-core/02-units-tolerances.md",
       "source_sha256_at_inventory": "ff5ce94953cb88cd7ad0ef62c3557810d87c5d426286d48183dabb1d8c2918ae",
       "scope": "all_contracts",
       "status": "in_progress",
@@ -297,7 +297,7 @@
         },
         {
           "id": "RCORE-02.T11",
-          "spec_requirement": "RCORE-02.T11 | Đặt angular tolerance theo degrees rồi đọc radians và đổi ngược | Một giá trị vật lý nhất quán, sai số theo numeric bound; absolute/relative không đổi; thử thêm NaN/âm với policy OM9 riêng",
+          "spec_requirement": "RCORE-02.T11 | Đặt angular tolerance theo degrees rồi đọc radians và đổi ngược | Một giá trị vật lý nhất quán, sai số theo numeric bound; absolute/relative không đổi; thử thêm NaN/âm với policy LAMYNUS riêng",
           "priority": "P0",
           "status": "not_fully_verified",
           "complete_evidence": []
@@ -311,7 +311,7 @@
         },
         {
           "id": "RCORE-02.T13",
-          "spec_requirement": "RCORE-02.T13 | Rhino reference: property unit setter so với adjust scale true/false, model/page độc lập | Đo geometry, tolerance, annotation và Undo trước-sau để xác nhận coverage native; chưa coi bất kỳ nhánh nào tương đương kế hoạch OM9 chỉ từ chữ ký API",
+          "spec_requirement": "RCORE-02.T13 | Rhino reference: property unit setter so với adjust scale true/false, model/page độc lập | Đo geometry, tolerance, annotation và Undo trước-sau để xác nhận coverage native; chưa coi bất kỳ nhánh nào tương đương kế hoạch LAMYNUS chỉ từ chữ ký API",
           "priority": "P0",
           "status": "not_fully_verified",
           "complete_evidence": []
@@ -320,7 +320,7 @@
     },
     {
       "id": "RCORE-03",
-      "source": "OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/03-coordinates-cplanes.md",
+      "source": "Lamynus_Codex_Spec_v1/specs/00-rhino-core/03-coordinates-cplanes.md",
       "source_sha256_at_inventory": "a6dee21ea36027855c36214816cc6484210c92239f7d39d62f29fbb3ea9e84d2",
       "scope": "all_contracts",
       "status": "in_progress",
@@ -474,7 +474,7 @@
     },
     {
       "id": "RCORE-04",
-      "source": "OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/04-command-engine.md",
+      "source": "Lamynus_Codex_Spec_v1/specs/00-rhino-core/04-command-engine.md",
       "source_sha256_at_inventory": "01e359ed04a51110ff55b3bc9e6c43fc1511b06e3dea79c17e26329df15c0e7b",
       "scope": "all_contracts",
       "status": "in_progress",
@@ -609,7 +609,7 @@
     },
     {
       "id": "RCORE-05",
-      "source": "OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/05-picking-snapping.md",
+      "source": "Lamynus_Codex_Spec_v1/specs/00-rhino-core/05-picking-snapping.md",
       "source_sha256_at_inventory": "45060baeb92ed0d8e0974219e1ef9683dd30664bc1e2e47b7d08e22fb3299ba6",
       "scope": "all_contracts",
       "status": "in_progress",
@@ -730,7 +730,7 @@
     },
     {
       "id": "RCORE-06",
-      "source": "OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/06-selection-organization-blocks.md",
+      "source": "Lamynus_Codex_Spec_v1/specs/00-rhino-core/06-selection-organization-blocks.md",
       "source_sha256_at_inventory": "097e36db4968f3c8ca5cbffb3322635366a538c34160664fb7427fa19521858b",
       "scope": "P0_contracts_as_defined_in_chapter_and_audit",
       "status": "in_progress",
@@ -738,7 +738,7 @@
       "fixtures": [
         {
           "id": "RCORE-06.T11",
-          "spec_requirement": "RCORE-06.T11 | Tập preselect gồm đúng/sai type: so ignoreUnacceptable true/false và pre/post enabled; ghi getter result và tập thực sự thao tác, UI không đổi tập âm thầm ngoài policy OM9",
+          "spec_requirement": "RCORE-06.T11 | Tập preselect gồm đúng/sai type: so ignoreUnacceptable true/false và pre/post enabled; ghi getter result và tập thực sự thao tác, UI không đổi tập âm thầm ngoài policy LAMYNUS",
           "priority": "mixed_scope_see_audit",
           "status": "not_fully_verified",
           "complete_evidence": []
@@ -845,7 +845,7 @@
     },
     {
       "id": "RCORE-07",
-      "source": "OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/07-nurbs-editing-modeling.md",
+      "source": "Lamynus_Codex_Spec_v1/specs/00-rhino-core/07-nurbs-editing-modeling.md",
       "source_sha256_at_inventory": "92971dd63398490a409af672f23af8e28ea7cdbdd436f5b626c2770344f170c1",
       "scope": "P0_contracts_as_defined_in_chapter_and_audit",
       "status": "in_progress",
@@ -930,7 +930,7 @@
         },
         {
           "id": "RCORE-07.T12",
-          "spec_requirement": "RCORE-07.T12 | Curve domain [2,7], surface U/V domain khác nhau, reverse theo từng overload | Reference kỳ vọng theo API doc là [-7,-2] cho chiều reverse; đo locus/tangent và identity source/result; OM9 giữ mapping đúng trong History và không phụ thuộc index CV cũ",
+          "spec_requirement": "RCORE-07.T12 | Curve domain [2,7], surface U/V domain khác nhau, reverse theo từng overload | Reference kỳ vọng theo API doc là [-7,-2] cho chiều reverse; đo locus/tangent và identity source/result; LAMYNUS giữ mapping đúng trong History và không phụ thuộc index CV cũ",
           "priority": "mixed_scope_see_audit",
           "status": "not_fully_verified",
           "complete_evidence": []
@@ -953,7 +953,7 @@
     },
     {
       "id": "RCORE-09",
-      "source": "OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/09-history-dependencies.md",
+      "source": "Lamynus_Codex_Spec_v1/specs/00-rhino-core/09-history-dependencies.md",
       "source_sha256_at_inventory": "a23567fb8fd5f6289006fac0e87939e56d353e90b810b883b556b31a9e95cac2",
       "scope": "all_contracts",
       "status": "in_progress",
@@ -989,7 +989,7 @@
         },
         {
           "id": "RCORE-09.T05",
-          "spec_requirement": "RCORE-09.T05 — child lock/clear | Khóa child, thử sửa geometry; Clear rồi sửa. | Khóa chặn mutation; Clear theo policy OM9 giữ shape và Undo phục hồi links.",
+          "spec_requirement": "RCORE-09.T05 — child lock/clear | Khóa child, thử sửa geometry; Clear rồi sửa. | Khóa chặn mutation; Clear theo policy LAMYNUS giữ shape và Undo phục hồi links.",
           "priority": "P0",
           "status": "not_fully_verified",
           "complete_evidence": []
@@ -1010,7 +1010,7 @@
         },
         {
           "id": "RCORE-09.T08",
-          "spec_requirement": "RCORE-09.T08 — cold persistence | Save FCStd, đóng tiến trình, mở khi OM9 chưa active. | Schema/IDs/units/options phục hồi; recompute đúng hoặc báo module thiếu rõ ràng.",
+          "spec_requirement": "RCORE-09.T08 — cold persistence | Save FCStd, đóng tiến trình, mở khi LAMYNUS chưa active. | Schema/IDs/units/options phục hồi; recompute đúng hoặc báo module thiếu rõ ràng.",
           "priority": "P0",
           "status": "not_fully_verified",
           "complete_evidence": []
@@ -1031,7 +1031,7 @@
         },
         {
           "id": "RCORE-09.T11",
-          "spec_requirement": "RCORE-09.T11 — Update Off policy | Sửa parent khi Update Off rồi bật lại và gọi manual update. | Kiểm policy dirty giữ lại của OM9; phân biệt với nhánh Rhino xóa pending queue khi Update tắt.",
+          "spec_requirement": "RCORE-09.T11 — Update Off policy | Sửa parent khi Update Off rồi bật lại và gọi manual update. | Kiểm policy dirty giữ lại của LAMYNUS; phân biệt với nhánh Rhino xóa pending queue khi Update tắt.",
           "priority": "P0",
           "status": "not_fully_verified",
           "complete_evidence": []
@@ -1047,7 +1047,7 @@
     },
     {
       "id": "RCORE-10",
-      "source": "OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/10-persistence-3dm-clipboard.md",
+      "source": "Lamynus_Codex_Spec_v1/specs/00-rhino-core/10-persistence-3dm-clipboard.md",
       "source_sha256_at_inventory": "d2bbce036154bd6bd86af67858a2d8dcb796aa01ebf36777518436f1c02ba238",
       "scope": "all_contracts",
       "status": "in_progress",
@@ -1090,7 +1090,7 @@
         },
         {
           "id": "RCORE-10.T06",
-          "spec_requirement": "RCORE-10.T06 — paste hai chiều | Rhino 5→OM9 và OM9→Rhino 5 trên supported types. | Đúng selection/current shape/placement/units; ghi kết quả riêng từng chiều và format.",
+          "spec_requirement": "RCORE-10.T06 — paste hai chiều | Rhino 5→LAMYNUS và LAMYNUS→Rhino 5 trên supported types. | Đúng selection/current shape/placement/units; ghi kết quả riêng từng chiều và format.",
           "priority": "P0",
           "status": "not_fully_verified",
           "complete_evidence": []

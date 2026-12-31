@@ -4,9 +4,9 @@ The Isocurve option previously accepted only typed NURBS surfaces. It now also a
 
 For a picked world point, the synchronous OCCT adapter finds a unique closest interior point on the trimmed face, obtains its UV parameters, constructs exact underlying-surface isocurves, and splits the face while checking result validity and total area. Rust extracts the resulting faces, restores the original placement, preserves source attributes and commits all replacements in one transaction. Typed points must satisfy document tolerance; viewport triangle hits use projection onto the face. The OCCT adapter is a native exception for face topology and geometric operations; it retains no document state and returns owned snapshots, not native handles.
 
-Windows x64, OCCT 8.0.1, `CARGO_TARGET_DIR=L:\om9-target`, `-j 2`:
+Windows x64, OCCT 8.0.1, `CARGO_TARGET_DIR=L:\lamynus-target`, `-j 2`:
 
-- The new BRep option regression failed before implementation and passes afterward for U, V and Both on a translated face, including invalid off-surface input, four independently checked region areas, `.om9` save/open and Undo/Redo. A nonuniformly scaled/translated face gives the expected local region areas and placement.
+- The new BRep option regression failed before implementation and passes afterward for U, V and Both on a translated face, including invalid off-surface input, four independently checked region areas, `.lamx` save/open and Undo/Redo. A nonuniformly scaled/translated face gives the expected local region areas and placement.
 - A trimmed face with a circular hole preserves total area; picking in the hole is refused. A cylindrical face split along a circumferential isocurve produces two exact-area halves. Multi-face and multiple target selections do not advertise Isocurve.
 - Two simulated egui viewport tests pass for typed and BRep faces. The Top11/options/BRep/snapshot suites passed 121 tests before the final extra placement/availability fixtures; seven Isocurve fixtures and the availability fixture subsequently passed. No-default Top11/options/snapshot: 68 passed. Kernel `--features 3dm-brep --test l2_01_10`: 69 passed.
 

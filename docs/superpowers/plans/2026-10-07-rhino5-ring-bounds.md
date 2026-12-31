@@ -8,7 +8,7 @@
 
 **Tech Stack:** openNURBS, OCCT, Rhino 5 RhinoCommon/IronPython, Python report analysis.
 
-**Spec:** `ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-file-012-rhino5-3dm-exchange.md`.
+**Spec:** `ref/matrix9/Lamynus_Codex_Spec_v1/specs/01-core/lamynus-file-012-rhino5-3dm-exchange.md`.
 
 ## Global constraints
 

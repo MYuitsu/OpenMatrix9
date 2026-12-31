@@ -54,39 +54,39 @@ def bead(x,y,r=4):
 
 
 SETTINGS_ICONS = {
- 'BuilderHead': ('Head Builder','Create a basket or half-bezel head around an existing stone','OM9-SETTING-001',
+ 'BuilderHead': ('Head Builder','Create a basket or half-bezel head around an existing stone','LAMYNUS-SETTING-001',
      gem(16,10,9)+ellipse(16,24,7,4)
      +path('M5 7 L10 25 M27 7 L22 25 M16 16 V28 M5 7 V4 M27 7 V4',PINK,width=2.8)
      +path('M8 18 Q16 22 24 18',LIGHT,width=1.7)),
- 'BuilderBezel': ('Bezel Builder','Create a bezel around an existing gem','OM9-SETTING-002',
+ 'BuilderBezel': ('Bezel Builder','Create a bezel around an existing gem','LAMYNUS-SETTING-002',
      face('M4 11 V24 Q14 31 25 24 V11 Z')+ellipse(14.5,11,10.5,6,PINK)
      +gem(14.5,9,7)+path('M4 15 Q14.5 22 25 15',LIGHT,width=1.6)+clock()),
  'ClayooCreationClayooBezel': SUBD_ICONS['ClayooCreationClayooBezel'],
- 'BuilderPullToRail': ('Pull Object to Rail','Pull a head or other object to meet the finger rail','OM9-SETTING-005',
+ 'BuilderPullToRail': ('Pull Object to Rail','Pull a head or other object to meet the finger rail','LAMYNUS-SETTING-005',
      ellipse(15,24,12,5,WHITE,width=1.8)+gem(15,8,8)
      +path('M6 7 L9 23 M24 7 L21 23 M9 23 Q15 27 21 23',PINK,width=2.8)
      +arrow('M28 10 V21','M25 18 L28 21 L30 18')),
- 'BuilderBezelCutter': ('Scallop Bezel','Create scalloped bezel designs with shaped cutters','OM9-SETTING-006',
+ 'BuilderBezelCutter': ('Scallop Bezel','Create scalloped bezel designs with shaped cutters','LAMYNUS-SETTING-006',
      face('M4 10 Q8 19 12 10 Q16 19 20 10 Q24 19 28 10 L24 25 Q16 31 8 25 Z',ORANGE,ORANGE,.16,2.6)
      +path('M4 10 V5 M12 10 V4 M20 10 V4 M28 10 V5 M8 25 Q16 21 24 25',ORANGE_LIGHT,width=2)
      +path('M7 9 L9 15 M15 9 L17 15 M23 9 L25 15',WHITE,width=1.5)),
- 'BuilderProngAdder': ('Prong Builder','Add prongs to a line of gems','OM9-SETTING-007',
+ 'BuilderProngAdder': ('Prong Builder','Add prongs to a line of gems','LAMYNUS-SETTING-007',
      gem(9,17,5.5)+gem(23,17,5.5)
      +prong(4.5,15,12,3)+prong(16,15,12,3)+prong(27.5,15,12,3)),
- 'BuilderProngEditor': ('Prong Editor','Edit an individual prong using control handles','OM9-SETTING-008',
+ 'BuilderProngEditor': ('Prong Editor','Edit an individual prong using control handles','LAMYNUS-SETTING-008',
      prong(14,16,20,9)+points((14,4),(14,28),color=WHITE)
      +arrow('M22 14 H29','M26 11 L29 14 L26 17')
      +face('M24 22 H28 V26 H24 Z',WHITE,WHITE,.3,1.5)),
- 'BuilderProngOnSurface': ('Prong on Surface','Place individual prongs on a selected surface','OM9-SETTING-009',
+ 'BuilderProngOnSurface': ('Prong on Surface','Place individual prongs on a selected surface','LAMYNUS-SETTING-009',
      patch()+prong(16,14,16,7)),
- 'BuilderBeadOnSurface': ('Bead on Surface','Place beads or objects on a selected surface','OM9-SETTING-010',
+ 'BuilderBeadOnSurface': ('Bead on Surface','Place beads or objects on a selected surface','LAMYNUS-SETTING-010',
      patch()+bead(16,16,7)),
- 'BuilderMetalPiece': ('Metal from Gems','Create a history-enabled metal piece around a line or loop of gems','OM9-SETTING-011',
+ 'BuilderMetalPiece': ('Metal from Gems','Create a history-enabled metal piece around a line or loop of gems','LAMYNUS-SETTING-011',
      face('M3 7 H29 V23 L23 29 H3 Z')+path('M3 23 H23 L29 17 M23 23 V29',LIGHT,width=1.6)
      +gem(9,13,5)+gem(22,13,5)+clock()),
- 'BuilderBeadOnCrv': ('Bead on Curve / Milgrain','Set beads along a curve to create milgrain','OM9-SETTING-012',
+ 'BuilderBeadOnCrv': ('Bead on Curve / Milgrain','Set beads along a curve to create milgrain','LAMYNUS-SETTING-012',
      path('M3 27 Q13 13 29 5',WHITE,width=1.8)+bead(6,24,3.5)+bead(13,17,3.5)+bead(21,11,3.5)+bead(28,6,2.5)),
- 'BuilderChannelBorderCurve': ('Channel Border Curve','Create an offset border curve around a group of gem curves','OM9-SETTING-013',
+ 'BuilderChannelBorderCurve': ('Channel Border Curve','Create an offset border curve around a group of gem curves','LAMYNUS-SETTING-013',
      path('M7 5 Q16 1 25 5 L27 25 Q16 31 5 25 Z',PINK,width=2.6)
      +ellipse(16,10,5,3,WHITE,width=1.5)+ellipse(16,21,5,3,WHITE,width=1.5)
      +points((7,5),(27,25),color=LIGHT,radius=1.9)),

@@ -1,6 +1,6 @@
-# OM9-M05-L4-10-003-03 — Gem Count On Curve
+# LAMYNUS-M05-L4-10-003-03 — Gem Count On Curve
 
-**Stage:** E10 (M05) | **Owner:** `OM9-L2-04-10` | **Parent:** `OM9-L3-04-10-003` | **Phase:** `UI_INTEGRATION_AND_ACCEPTANCE`.
+**Stage:** E10 (M05) | **Owner:** `LAMYNUS-L2-04-10` | **Parent:** `LAMYNUS-L3-04-10-003` | **Phase:** `UI_INTEGRATION_AND_ACCEPTANCE`.
 
 **Trạng thái:** `PLANNED_BLOCKED_G00_E09`. Đây là **kế hoạch**, không phải code hay test đã chạy.
 
@@ -39,7 +39,7 @@ count stones fitting a given length and spacing.
 
 ## Phụ thuộc task trong M05
 
-`OM9-M05-L4-10-003-02`, `OM9-M05-L4-10-001-03`
+`LAMYNUS-M05-L4-10-003-02`, `LAMYNUS-M05-L4-10-001-03`
 
 ## Hướng dẫn test tay
 

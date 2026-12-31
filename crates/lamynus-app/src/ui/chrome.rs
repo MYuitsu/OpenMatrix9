@@ -150,7 +150,7 @@ impl MatrixApp {
                         }
                     }
                     "Tools" => {
-                        // Super Select (OM9-L3-03-14-006): typed filters, the manual's tool.
+                        // Super Select (LAMYNUS-L3-03-14-006): typed filters, the manual's tool.
                         for (label, key, filter) in [
                             ("Super Select: Gems", "super-gems", crate::superselect::SelectFilter::Gems),
                             ("Super Select: Bad geometry", "super-bad", crate::superselect::SelectFilter::BadGeometry),
@@ -201,13 +201,13 @@ impl MatrixApp {
                             self.addons_ui.install_request = true;
                             ui.close();
                         }
-                        // Four Rail Profile (OM9-TOOLS-004): tag profiles with the
+                        // Four Rail Profile (LAMYNUS-TOOLS-004): tag profiles with the
                         // four selected rails so Sweep 4 can resolve them later.
                         if ui
                             .button(if vi { "Mặt cắt 4 ray" } else { "Four Rail Profile" })
                             .clicked()
                         {
-                            self.invoke("OM9-TOOLS-004", InvocationOrigin::Menu);
+                            self.invoke("LAMYNUS-TOOLS-004", InvocationOrigin::Menu);
                             ui.close();
                         }
                         if ui
@@ -304,7 +304,7 @@ impl MatrixApp {
                                 if let Some(kind) = kind { self.invoke(kind.feature_id(), InvocationOrigin::Menu); }
                                 else { match action {
                                     1 | 6 => self.invoke(icon, InvocationOrigin::Menu),
-                                    2 => self.invoke("OM9-FILE-001", InvocationOrigin::Menu),
+                                    2 => self.invoke("LAMYNUS-FILE-001", InvocationOrigin::Menu),
                                     3 => ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close),
                                     4 => self.three_dm_request = Some(true),
                                     5 => self.invoke("DocumentProperties", InvocationOrigin::Menu),
@@ -350,7 +350,7 @@ impl MatrixApp {
                             self.request_history_ui(ui.ctx(), true);
                             ui.close();
                         }
-                        // The property editor (OM9-L3-03-14-007): the six editable
+                        // The property editor (LAMYNUS-L3-03-14-007): the six editable
                         // fields for the single selected object, applied through the
                         // adapter so each toggle is one transaction.
                         let selected: Vec<_> = self.controller.selected().iter().copied().collect();
@@ -1007,7 +1007,7 @@ impl MatrixApp {
                 // icon was first drawn for).
                 label
             } else if enabled {
-                if actual == "OM9-FILE-001" {
+                if actual == "LAMYNUS-FILE-001" {
                     if vi {
                         "Xuất STL vật đang chọn…".to_owned()
                     } else {
@@ -1593,7 +1593,7 @@ impl MatrixApp {
             );
         }
         // A read-only session paints its values but no enabled edit control, so a typed edit
-        // cannot even be attempted (`OM9-L3-03-11-005`).
+        // cannot even be attempted (`LAMYNUS-L3-03-11-005`).
         let editable = self.controller.builder_editable();
         let linked_profile = self.controller.builder().is_some_and(|builder|
             builder.kind() == lamynus_core::builder::BuilderKind::RailProfile
@@ -1677,7 +1677,7 @@ impl MatrixApp {
                     ui.label(field.label);
                     if response.changed() {
                         // A panel edit is refused if a handle drag already moved the same
-                        // field since this widget was painted (`OM9-L3-03-11-006`).
+                        // field since this widget was painted (`LAMYNUS-L3-03-11-006`).
                         let editing = lamynus_core::request::Value::Quantity {
                             value,
                             dimension: field.dimension,
@@ -1696,7 +1696,7 @@ impl MatrixApp {
                     }
                     // A slider moves in whole steps of the field's own step, so 2.0 -> 2.5
                     // lands on 2.5 mm in the widget, the model and the preview
-                    // (`OM9-L3-03-11-003`).
+                    // (`LAMYNUS-L3-03-11-003`).
                     if let (Some(ratio), Some(_step)) = (field.ratio, field.step) {
                         let span = (field.max - field.min).max(1.0e-9);
                         let mut ratio = ratio;
@@ -1760,7 +1760,7 @@ impl MatrixApp {
         });
     }
 
-    /// The Matrix History report (`OM9-L3-03-13-003`, `-004`, `-005`): the recorded
+    /// The Matrix History report (`LAMYNUS-L3-03-13-003`, `-004`, `-005`): the recorded
     /// features, their state, the broken rows, and per-row Edit/Clear actions.
     pub(super) fn history_panel_ui(&mut self, ui: &mut egui::Ui) {
         if !self.history_window {
@@ -1839,7 +1839,7 @@ impl MatrixApp {
         }
     }
 
-    /// The builder style browser (`OM9-L3-03-12-002` … `-006`).
+    /// The builder style browser (`LAMYNUS-L3-03-12-002` … `-006`).
     ///
     /// One row per style: a thumbnail (or its placeholder), the name, an Apply that loads the
     /// parameters into the preview only, and a save field that snapshots the current session
@@ -2340,7 +2340,7 @@ impl MatrixApp {
         let message_text = format!("{}: {message}", kind.label());
         // The line shows the current state; hovering it shows the recent ones, so
         // a diagnostic the user did not read at the moment it appeared is not lost
-        // (OM9-L3-01-01-007: status_tail).
+        // (LAMYNUS-L3-01-01-007: status_tail).
         let hover_text = {
             let tail = self.status.tail();
             let mut text = message_text.clone();
@@ -2659,19 +2659,19 @@ pub(super) fn toolbar_palette(tab: &str) -> &'static [&'static str] {
     }
 }
 fn feature_category(f: &Feature) -> &str {
-    if f.id.starts_with("OM9-CURVE-") {
+    if f.id.starts_with("LAMYNUS-CURVE-") {
         "Curve"
-    } else if f.id.starts_with("OM9-SURFACE-") {
+    } else if f.id.starts_with("LAMYNUS-SURFACE-") {
         "Surface"
-    } else if f.id.starts_with("OM9-SOLID-") {
+    } else if f.id.starts_with("LAMYNUS-SOLID-") {
         "Solid"
-    } else if f.id.starts_with("OM9-TRANSFORM-") {
+    } else if f.id.starts_with("LAMYNUS-TRANSFORM-") {
         "Transform"
-    } else if f.id.starts_with("OM9-MESH-") {
+    } else if f.id.starts_with("LAMYNUS-MESH-") {
         "Mesh"
-    } else if f.id.starts_with("OM9-RENDER-") {
+    } else if f.id.starts_with("LAMYNUS-RENDER-") {
         "Render"
-    } else if f.id.starts_with("OM9-INFO-") {
+    } else if f.id.starts_with("LAMYNUS-INFO-") {
         "Analyze"
     } else {
         "Tools"
@@ -3512,11 +3512,11 @@ mod chrome_tests {
         );
         assert_eq!(
             crate::icons::feature_for("Emboss Resources"),
-            Some("OM9-EMBOSS-014")
+            Some("LAMYNUS-EMBOSS-014")
         );
         assert_eq!(
             crate::icons::feature_for("Emboss Decimator"),
-            Some("OM9-EMBOSS-015")
+            Some("LAMYNUS-EMBOSS-015")
         );
         assert_eq!(
             toolbar_palette("Sculpt"),

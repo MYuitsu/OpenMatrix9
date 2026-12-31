@@ -1,0 +1,31 @@
+task: LAMYNUS-L4-03-14-005-03 (implementation) Matrix Object Info Overlay
+
+== RED ==
+API-level and stated as such: no ObjectInfo model existed, so no earlier behaviour could fail. The fixture J1 encodes the negative oracle ('an unavailable measurement is never a zero size') and I3/I4 hold it for a mesh and a native B-rep without a payload.
+
+== GREEN ==
+
+running 2 tests
+test j1_to_j4_an_unavailable_measurement_is_never_a_zero ... ok
+test i1_to_i5_the_info_is_sourced_from_the_model ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling lamynus-core v0.1.0 (H:\Lamynus\crates\lamynus-core)
+   Compiling lamynus-native-owner v0.1.0 (H:\Lamynus\crates\lamynus-native-owner)
+   Compiling lamynus-archive v0.1.0 (H:\Lamynus\crates\lamynus-archive)
+   Compiling lamynus-scene v0.1.0 (H:\Lamynus\crates\lamynus-scene)
+   Compiling lamynus-exchange v0.1.0 (H:\Lamynus\crates\lamynus-exchange)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.04s
+     Running tests\object_info_overlay.rs (L:\lamynus-target\debug\deps\object_info_overlay-d882034764d99f79.exe)
+
+== cargo fmt --check: exit 0 ==
+== cargo clippy: exit 0 ==
+lamynus-native-owner v0.1.0 (H:\Lamynus\crates\lamynus-native-owner)
+    Checking lamynus-scene v0.1.0 (H:\Lamynus\crates\lamynus-scene)
+    Checking lamynus-archive v0.1.0 (H:\Lamynus\crates\lamynus-archive)
+    Checking lamynus-exchange v0.1.0 (H:\Lamynus\crates\lamynus-exchange)
+    Checking lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.12s
+

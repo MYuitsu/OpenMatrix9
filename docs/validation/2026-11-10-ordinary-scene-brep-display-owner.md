@@ -17,7 +17,7 @@ lease until the clone was dropped. Scene tests passed 34 unit, 13 snap, 4
 metadata, 6 shared-instance and 5 surface-broad-phase cases. App tests passed
 20 B-rep precision, 2 Sphere/Gumball including unattested-v4 fallback, 48
 topology-owner with 2 ignored, 13 scene-memory and 1 GPU offscreen case.
-Builds used `CARGO_TARGET_DIR=L:/om9-target` and `-j 2`.
+Builds used `CARGO_TARGET_DIR=L:/lamynus-target` and `-j 2`.
 
 This removes a redundant scene-object owner; it does not evict the display
 from a live document or its Undo history. A complete scene snapshot still owns

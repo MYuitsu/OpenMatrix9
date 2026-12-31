@@ -1,10 +1,10 @@
-//! FitCrv command (`Refit to Tolerance`, OM9-CURVE-010).
+//! FitCrv command (`Refit to Tolerance`, LAMYNUS-CURVE-010).
 
 use lamynus_core::geometry::{Curve, Geometry, Point3};
 
 use super::{Controller, Error};
 
-pub const FIT: &str = "OM9-CURVE-010";
+pub const FIT: &str = "LAMYNUS-CURVE-010";
 
 #[derive(Debug, Clone)]
 pub struct FitPending {

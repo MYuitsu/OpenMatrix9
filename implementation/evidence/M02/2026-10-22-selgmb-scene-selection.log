@@ -1,7 +1,7 @@
     Blocking waiting for file lock on build directory
-   Compiling om9-scene v0.1.0 (H:\OpenMatrix9\crates\om9-scene)
+   Compiling lamynus-scene v0.1.0 (H:\Lamynus\crates\lamynus-scene)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 46.06s
-     Running tests\selection_regressions.rs (L:/om9-target\debug\deps\selection_regressions-11e62a65f62ff07f.exe)
+     Running tests\selection_regressions.rs (L:/lamynus-target\debug\deps\selection_regressions-11e62a65f62ff07f.exe)
 
 running 7 tests
 test hidden_and_locked_primitives_are_excluded_from_both_band_modes ... ok

@@ -40,7 +40,7 @@ rejection, source and executable Redo preservation, valid active planes, segment
 owner budgets and archive correspondence. Eight second-process checks rebuild
 mesh/cloud from owned snapshots and verify exact FCStd report bytes. The3701
 prior CAD, metadata, modeling/preservation, topology/reference/support and cold
-module checks share this plugin. Only standalone OpenMatrix9Gui was built using
+module checks share this plugin. Only standalone LamynusGui was built using
 the shared SDK/cache and14 workers; the shared host hash remains unchanged.
 
 Meaningful RED: the original native plugin failed48/51 ownership/schema checks;

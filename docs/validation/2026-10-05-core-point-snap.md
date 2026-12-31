@@ -1,6 +1,6 @@
 # Point Snap and shared point-input validation
 
-Status: partial. Reference: local `specs/01-core/om9-snap-007-point-snap.md`; no PDF reread.
+Status: partial. Reference: local `specs/01-core/lamynus-snap-007-point-snap.md`; no PDF reread.
 
 Original `Osnap P` uses Rust bit 8, independently of master bit 1, End bit 2 and Mid bit 4. Menu, CMD and the Point sidebar button share the same state and persisted preference. Sidebar check state is refreshed without re-entering commands. Existing encoded states remain valid.
 

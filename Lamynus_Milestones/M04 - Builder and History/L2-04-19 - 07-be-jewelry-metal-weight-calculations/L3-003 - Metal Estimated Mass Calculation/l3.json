@@ -12,9 +12,9 @@
     "scope": "Per-density grams and DWT tested on two BRep boxes; full builder, worker and material workflows remain open."
   },
   "level": "L3",
-  "id": "OM9-L3-04-19-003",
+  "id": "LAMYNUS-L3-04-19-003",
   "milestone": "M04",
-  "parent_l2_id": "OM9-L2-04-19",
+  "parent_l2_id": "LAMYNUS-L2-04-19",
   "title": "Metal Estimated Mass Calculation",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -67,12 +67,12 @@
   "source_original_path": "specs/04-ms04-builder-history-ring/07-be-jewelry-metal-weight-calculations/003-be-metal-estimated-mass-calculation/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-19-003",
+    "l3_id": "LAMYNUS-L3-04-19-003",
     "capability_id": "cap.04-19.metal-estimated-mass-calculation",
-    "stable_owner_key": "OM9-L2-04-19/metal-estimated-mass-calculation",
+    "stable_owner_key": "LAMYNUS-L2-04-19/metal-estimated-mass-calculation",
     "title": "Metal Estimated Mass Calculation",
     "slug": "metal-estimated-mass-calculation",
-    "module_id": "OM9-L2-04-19",
+    "module_id": "LAMYNUS-L2-04-19",
     "module_path": "specs/04-ms04-builder-history-ring/07-be-jewelry-metal-weight-calculations/",
     "l3_path": "specs/04-ms04-builder-history-ring/07-be-jewelry-metal-weight-calculations/003-be-metal-estimated-mass-calculation/",
     "tag": "be",
@@ -87,8 +87,8 @@
     "parent_scope": "Tính thể tích, vật liệu, trọng lượng kim loại trang sức",
     "parent_exclusions": "Không yêu cầu offline render hay báo giá vendor.",
     "depends_on_module_ids": [
-      "OM9-L2-01-05",
-      "OM9-L2-04-03"
+      "LAMYNUS-L2-01-05",
+      "LAMYNUS-L2-04-03"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -140,65 +140,65 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-04-19-003-01",
+      "id": "LAMYNUS-L4-04-19-003-01",
       "file": "M04 - Builder and History/L2-04-19 - 07-be-jewelry-metal-weight-calculations/L3-003 - Metal Estimated Mass Calculation/L4-01 - Source Map/l4.json",
       "title": "Source Map — Metal Estimated Mass Calculation",
       "role": "SOURCE_MAP",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-04-19-003-02",
+      "id": "LAMYNUS-L4-04-19-003-02",
       "file": "M04 - Builder and History/L2-04-19 - 07-be-jewelry-metal-weight-calculations/L3-003 - Metal Estimated Mass Calculation/L4-02 - API Contract And Fixtures/l4.json",
       "title": "API Contract And Fixtures — Metal Estimated Mass Calculation",
       "role": "API_FIXTURE",
       "depends_on_l4_ids": [
-        "OM9-L4-04-19-003-01",
-        "OM9-L4-04-19-001-06",
-        "OM9-L4-04-19-002-06"
+        "LAMYNUS-L4-04-19-003-01",
+        "LAMYNUS-L4-04-19-001-06",
+        "LAMYNUS-L4-04-19-002-06"
       ]
     },
     {
-      "id": "OM9-L4-04-19-003-03",
+      "id": "LAMYNUS-L4-04-19-003-03",
       "file": "M04 - Builder and History/L2-04-19 - 07-be-jewelry-metal-weight-calculations/L3-003 - Metal Estimated Mass Calculation/L4-03 - Implementation/l4.json",
       "title": "Implementation — Metal Estimated Mass Calculation",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-04-19-003-02",
-        "OM9-L4-04-19-001-06",
-        "OM9-L4-04-19-002-06"
+        "LAMYNUS-L4-04-19-003-02",
+        "LAMYNUS-L4-04-19-001-06",
+        "LAMYNUS-L4-04-19-002-06"
       ]
     },
     {
-      "id": "OM9-L4-04-19-003-04",
+      "id": "LAMYNUS-L4-04-19-003-04",
       "file": "M04 - Builder and History/L2-04-19 - 07-be-jewelry-metal-weight-calculations/L3-003 - Metal Estimated Mass Calculation/L4-04 - Integration/l4.json",
       "title": "Integration — Metal Estimated Mass Calculation",
       "role": "INTEGRATE",
       "depends_on_l4_ids": [
-        "OM9-L4-04-19-003-03",
-        "OM9-L4-04-19-001-06",
-        "OM9-L4-04-19-002-06"
+        "LAMYNUS-L4-04-19-003-03",
+        "LAMYNUS-L4-04-19-001-06",
+        "LAMYNUS-L4-04-19-002-06"
       ]
     },
     {
-      "id": "OM9-L4-04-19-003-05",
+      "id": "LAMYNUS-L4-04-19-003-05",
       "file": "M04 - Builder and History/L2-04-19 - 07-be-jewelry-metal-weight-calculations/L3-003 - Metal Estimated Mass Calculation/L4-05 - Regression Tests/l4.json",
       "title": "Regression Tests — Metal Estimated Mass Calculation",
       "role": "REGRESSION",
       "depends_on_l4_ids": [
-        "OM9-L4-04-19-003-04",
-        "OM9-L4-04-19-001-06",
-        "OM9-L4-04-19-002-06"
+        "LAMYNUS-L4-04-19-003-04",
+        "LAMYNUS-L4-04-19-001-06",
+        "LAMYNUS-L4-04-19-002-06"
       ]
     },
     {
-      "id": "OM9-L4-04-19-003-06",
+      "id": "LAMYNUS-L4-04-19-003-06",
       "file": "M04 - Builder and History/L2-04-19 - 07-be-jewelry-metal-weight-calculations/L3-003 - Metal Estimated Mass Calculation/L4-06 - Acceptance And Evidence/l4.json",
       "title": "Acceptance And Evidence — Metal Estimated Mass Calculation",
       "role": "ACCEPT",
       "depends_on_l4_ids": [
-        "OM9-L4-04-19-003-05",
-        "OM9-L4-04-19-001-06",
-        "OM9-L4-04-19-002-06"
+        "LAMYNUS-L4-04-19-003-05",
+        "LAMYNUS-L4-04-19-001-06",
+        "LAMYNUS-L4-04-19-002-06"
       ]
     }
   ],
@@ -211,8 +211,8 @@
     "l4_count": 6,
     "l4_verified_count": 0,
     "required_prior_l3_acceptance_ids": [
-      "OM9-L3-04-19-001",
-      "OM9-L3-04-19-002"
+      "LAMYNUS-L3-04-19-001",
+      "LAMYNUS-L3-04-19-002"
     ],
     "positive_fixture": {
       "input": "volume=100 mm^3, density=10.0 g/cm^3",
@@ -226,11 +226,11 @@
     "special_manual_flags": []
   },
   "task_ids": [
-    "OM9-L4-04-19-003-01",
-    "OM9-L4-04-19-003-02",
-    "OM9-L4-04-19-003-03",
-    "OM9-L4-04-19-003-04",
-    "OM9-L4-04-19-003-05",
-    "OM9-L4-04-19-003-06"
+    "LAMYNUS-L4-04-19-003-01",
+    "LAMYNUS-L4-04-19-003-02",
+    "LAMYNUS-L4-04-19-003-03",
+    "LAMYNUS-L4-04-19-003-04",
+    "LAMYNUS-L4-04-19-003-05",
+    "LAMYNUS-L4-04-19-003-06"
   ]
 }

@@ -13,7 +13,7 @@ passed. It covers a source geometry edit with its child geometry, recipe and res
 in one transaction; a placement edit; a forged generation and a wrong typed input;
 one Undo/Redo; and preserved Redo after a refused request. The 4 `history_mutation`,
 7 `history_replay`, 25 `associative_rebuild`, and 2 default-build host Join History
-tests passed with `CARGO_TARGET_DIR=L:/om9-target` and `-j 2`.
+tests passed with `CARGO_TARGET_DIR=L:/lamynus-target` and `-j 2`.
 
 The broader `atomic_transactions` test target did not compile: five existing test
 fixtures use old `Brep`/`NativeBrep` types where the current geometry enum expects

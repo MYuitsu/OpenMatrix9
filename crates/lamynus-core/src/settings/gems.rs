@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! The ordered gem row shared by every setting command (`OM9-L3-04-15-001` input contract).
+//! The ordered gem row shared by every setting command (`LAMYNUS-L3-04-15-001` input contract).
 //!
 //! The parent module exclusion is explicit: *"Phải dùng chung input gems và output geometry."*
 //! Prong Builder, Metal from Gems, Channel Border, Pull to Rail and the mass report therefore
@@ -24,7 +24,7 @@ pub enum RowShape {
 /// One round gem of a row.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct GemStone {
-    /// Stable identity from the gem layout owner (`OM9-L2-04-10`); never re-derived here.
+    /// Stable identity from the gem layout owner (`LAMYNUS-L2-04-10`); never re-derived here.
     pub id: String,
     /// Girdle centre, in mm.
     pub center: Point3,

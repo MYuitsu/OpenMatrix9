@@ -1,6 +1,6 @@
-   Compiling om9-addon-setting-tools v0.1.0 (H:\OpenMatrix9\addons\setting_tools)
+   Compiling lamynus-addon-setting-tools v0.1.0 (H:\Lamynus\addons\setting_tools)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 3.40s
-     Running unittests src\lib.rs (L:/om9-target\debug\deps\om9_setting_tools-49e03e69bc71d64b.exe)
+     Running unittests src\lib.rs (L:/lamynus-target\debug\deps\lamynus_setting_tools-49e03e69bc71d64b.exe)
 
 running 1 test
 test tests::boolean_builder_cuts_and_checks ... ok

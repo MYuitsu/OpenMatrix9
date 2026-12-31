@@ -45,9 +45,9 @@ by available dock width; a window already at a size cap cannot grow indefinitely
 - The first two native launcher attempts selected an untitled helper window;
   they are failed harness attempts, not successful application evidence. The
   launcher now selects only a titled, visible window with a usable client area.
-- Cargo's normal integration command hit an existing running `om9.exe` lock.
+- Cargo's normal integration command hit an existing running `lamynus.exe` lock.
   The freshly linked integration executable was run directly and passed all
-  eight tests. A separate `om9-responsive-icons.exe` was built successfully.
+  eight tests. A separate `lamynus-responsive-icons.exe` was built successfully.
 - Full public-source audit still flags 11,740 existing tree findings. No image
   artwork/font/private reference assets were added.
 

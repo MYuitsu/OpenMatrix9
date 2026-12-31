@@ -1,17 +1,17 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-14-007",
+  "id": "LAMYNUS-L3-03-14-007",
   "milestone": "M01",
-  "parent_l2_id": "OM9-L2-03-14",
+  "parent_l2_id": "LAMYNUS-L2-03-14",
   "title": "Object Property Editor Adapter",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-03-14-007",
+    "l3_id": "LAMYNUS-L3-03-14-007",
     "capability_id": "cap.03-14.object-property-editor-adapter",
-    "stable_owner_key": "OM9-L2-03-14/object-property-editor-adapter",
+    "stable_owner_key": "LAMYNUS-L2-03-14/object-property-editor-adapter",
     "title": "Object Property Editor Adapter",
     "slug": "object-property-editor-adapter",
-    "module_id": "OM9-L2-03-14",
+    "module_id": "LAMYNUS-L2-03-14",
     "tag": "febe",
     "implementation_role": "ui_command_adapter",
     "milestone_id": "M01",
@@ -23,12 +23,12 @@
     "parent_scope": "Layers palette, Object Info, SuperSelect cần modeling",
     "parent_exclusions": "Layer data owner thuộc CAD Base.",
     "depends_on_module_ids": [
-      "OM9-L2-01-03",
-      "OM9-L2-01-01"
+      "LAMYNUS-L2-01-03",
+      "LAMYNUS-L2-01-01"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-01-03",
-      "OM9-L2-01-07"
+      "LAMYNUS-L2-01-03",
+      "LAMYNUS-L2-01-07"
     ],
     "downstream_consumers": [
       "matrix-layer-palette"
@@ -93,9 +93,9 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-03-14-007",
-    "module_id": "OM9-L2-03-14",
-    "owner_key": "OM9-L2-03-14/object-property-editor-adapter",
+    "l3_id": "LAMYNUS-L3-03-14-007",
+    "module_id": "LAMYNUS-L2-03-14",
+    "owner_key": "LAMYNUS-L2-03-14/object-property-editor-adapter",
     "title": "Object Property Editor Adapter",
     "goal_from_canonical": "expose relevant document attributes without duplicating model",
     "execution_stage": "E02",
@@ -168,10 +168,10 @@
     "reuse_approval_condition": "Audit local checkout at pinned SHA, compile/tests, M00 human legal approval; do not infer ready from static GitHub read.",
     "implementation_owner_policy": "One owning L2, UI modules dispatch only. No source code changes in vendor-research/ unless approved fork.",
     "l4_task_ids": [
-      "OM9-L4-03-14-007-01",
-      "OM9-L4-03-14-007-02",
-      "OM9-L4-03-14-007-03",
-      "OM9-L4-03-14-007-05"
+      "LAMYNUS-L4-03-14-007-01",
+      "LAMYNUS-L4-03-14-007-02",
+      "LAMYNUS-L4-03-14-007-03",
+      "LAMYNUS-L4-03-14-007-05"
     ],
     "objectives": [
       "Define typed seam + explicitly testable oracle",
@@ -181,26 +181,26 @@
     ]
   },
   "task_ids": [
-    "OM9-L4-03-14-007-01",
-    "OM9-L4-03-14-007-02",
-    "OM9-L4-03-14-007-03",
-    "OM9-L4-03-14-007-05"
+    "LAMYNUS-L4-03-14-007-01",
+    "LAMYNUS-L4-03-14-007-02",
+    "LAMYNUS-L4-03-14-007-03",
+    "LAMYNUS-L4-03-14-007-05"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-03-14-007-01",
+      "id": "LAMYNUS-L4-03-14-007-01",
       "file": "M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/L3-007 - Object Property Editor Adapter/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-03-14-007-02",
+      "id": "LAMYNUS-L4-03-14-007-02",
       "file": "M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/L3-007 - Object Property Editor Adapter/L4-02 - API Contract and Test Design/l4.json"
     },
     {
-      "id": "OM9-L4-03-14-007-03",
+      "id": "LAMYNUS-L4-03-14-007-03",
       "file": "M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/L3-007 - Object Property Editor Adapter/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-03-14-007-05",
+      "id": "LAMYNUS-L4-03-14-007-05",
       "file": "M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/L3-007 - Object Property Editor Adapter/L4-05 - Acceptance Test/l4.json"
     }
   ]

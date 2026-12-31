@@ -3,17 +3,17 @@ use lamynus_rust::builder_history::{affine_plan, compatible_shapes, validate_rec
 #[test]
 fn feature_identity_requires_exact_lamynus_format() {
     use lamynus_rust::builder_history::valid_feature_id;
-    for id in ["OM9-SETTING-001", "OM9-CUTTER-001", "OM9-HISTORY-001"] {
+    for id in ["LAMYNUS-SETTING-001", "LAMYNUS-CUTTER-001", "LAMYNUS-HISTORY-001"] {
         assert!(valid_feature_id(id));
     }
     for id in [
         "",
         "builder",
         "Lamynus-setting-001",
-        "OM9-SETTING-000",
-        "OM9-SETTING-1",
-        "OM9-SETTING-001\n",
-        "OM9--001",
+        "LAMYNUS-SETTING-000",
+        "LAMYNUS-SETTING-1",
+        "LAMYNUS-SETTING-001\n",
+        "LAMYNUS--001",
     ] {
         assert!(!valid_feature_id(id));
     }

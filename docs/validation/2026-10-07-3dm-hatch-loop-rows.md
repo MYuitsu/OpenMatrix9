@@ -1,8 +1,8 @@
-# OM9-FILE-012 — native Hatch structural row controls
+# LAMYNUS-FILE-012 — native Hatch structural row controls
 
 The approved Hatch plan now has explicit duplicate/remove controls for detached
 NURBS CV/knots, Polyline points/parameters and PolyCurve segments/parameters.
-This is an OpenMatrix9 raw-field editing choice, not a claim of automatic shape
+This is an Lamynus raw-field editing choice, not a claim of automatic shape
 preserving knot insertion, complete native type editing or full openNURBS.
 
 ## Behavior and authority

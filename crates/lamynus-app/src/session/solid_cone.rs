@@ -8,7 +8,7 @@ use super::*;
 impl Controller {
     pub fn solid_cone_input_plane(&self) -> Option<super::CPlane> {
         let pending = self.solid_pending.as_ref()?;
-        if pending.feature == "OM9-SOLID-015" {
+        if pending.feature == "LAMYNUS-SOLID-015" {
             return pending
                 .cone_plane
                 .as_deref()?
@@ -16,7 +16,7 @@ impl Controller {
                 .with_origin(*pending.points.first()?)
                 .ok();
         }
-        if pending.feature == "OM9-SOLID-013" {
+        if pending.feature == "LAMYNUS-SOLID-013" {
             return pending
                 .cone_plane
                 .as_deref()?
@@ -24,12 +24,12 @@ impl Controller {
                 .with_origin(pending.ellipsoid_center())
                 .ok();
         }
-        if pending.feature == "OM9-SOLID-018" {
+        if pending.feature == "LAMYNUS-SOLID-018" {
             return pending.cone_plane.as_deref().map(|f| f.plane);
         }
         if matches!(
             pending.feature,
-            "OM9-SOLID-020" | "OM9-SOLID-016" | "OM9-SOLID-019" | "OM9-SOLID-017"
+            "LAMYNUS-SOLID-020" | "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-019" | "LAMYNUS-SOLID-017"
         ) {
             return pending.cone_plane.as_deref().map(|f| f.plane);
         }
@@ -379,11 +379,11 @@ impl Controller {
             .filter(|p| {
                 ((matches!(
                     p.feature,
-                    "OM9-SOLID-020" | "OM9-SOLID-016" | "OM9-SOLID-019" | "OM9-SOLID-017"
+                    "LAMYNUS-SOLID-020" | "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-019" | "LAMYNUS-SOLID-017"
                 ) && p.cone_base_points == 5)
-                    || (p.feature == "OM9-SOLID-018" && p.pyramid_around)
-                    || (p.feature == "OM9-SOLID-013" && p.ellipsoid_around)
-                    || (p.feature == "OM9-SOLID-015" && p.torus_around))
+                    || (p.feature == "LAMYNUS-SOLID-018" && p.pyramid_around)
+                    || (p.feature == "LAMYNUS-SOLID-013" && p.ellipsoid_around)
+                    || (p.feature == "LAMYNUS-SOLID-015" && p.torus_around))
                     && p.points.is_empty()
             })
             .ok_or(Error::Missing("AroundCurve center stage"))?;
@@ -520,7 +520,7 @@ impl Controller {
         if !self.solid_pending.as_ref().is_some_and(|p| {
             matches!(
                 p.feature,
-                "OM9-SOLID-020" | "OM9-SOLID-016" | "OM9-SOLID-019" | "OM9-SOLID-017"
+                "LAMYNUS-SOLID-020" | "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-019" | "LAMYNUS-SOLID-017"
             ) && p.cone_base_points == 6
                 && p.points.is_empty()
         }) {
@@ -722,7 +722,7 @@ impl Controller {
         if self.solid_pending.as_ref().is_some_and(|p| {
             matches!(
                 p.feature,
-                "OM9-SOLID-020" | "OM9-SOLID-016" | "OM9-SOLID-019" | "OM9-SOLID-017"
+                "LAMYNUS-SOLID-020" | "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-019" | "LAMYNUS-SOLID-017"
             ) && matches!(p.cone_base_points, 5 | 6)
                 && p.points.is_empty()
         }) {
@@ -836,9 +836,9 @@ impl Controller {
             .ok_or(Error::Missing("Truncated Cone session"))?;
         if !((matches!(
             pending.feature,
-            "OM9-SOLID-020" | "OM9-SOLID-016" | "OM9-SOLID-019" | "OM9-SOLID-017"
+            "LAMYNUS-SOLID-020" | "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-019" | "LAMYNUS-SOLID-017"
         ) && pending.cone_base_points == 3)
-            || (pending.feature == "OM9-SOLID-015" && pending.torus_three_point))
+            || (pending.feature == "LAMYNUS-SOLID-015" && pending.torus_three_point))
             || pending.points.len() != 2
             || !pending.values.is_empty()
         {
@@ -906,12 +906,12 @@ impl Controller {
             value
         };
         let height_stage = pending.values.len()
-            == if pending.feature == "OM9-SOLID-017" {
+            == if pending.feature == "LAMYNUS-SOLID-017" {
                 2
             } else {
                 1
             };
-        let thickness_stage = pending.feature == "OM9-SOLID-017"
+        let thickness_stage = pending.feature == "LAMYNUS-SOLID-017"
             && pending.values.len() == 1
             && pending.cone_flags.wall_thickness();
         let value = if typed && pending.cone_diameter && !height_stage && !thickness_stage {
@@ -938,14 +938,14 @@ impl Controller {
         } else {
             value
         };
-        if pending.feature == "OM9-SOLID-017"
+        if pending.feature == "LAMYNUS-SOLID-017"
             && pending.values.len() == 1
             && (pending.values[0] - value).abs() <= 1e-9
         {
             self.solid_pending = Some(pending);
             return Err(Error::Invalid("tube radii must differ"));
         }
-        if pending.feature == "OM9-SOLID-017" && pending.values.len() == 2 {
+        if pending.feature == "LAMYNUS-SOLID-017" && pending.values.len() == 2 {
             if let Some(stamp) = pending.cone_plane.as_deref().and_then(|f| f.around_source) {
                 if self.document().stamp(stamp.object).ok() != Some(stamp) {
                     self.solid_pending = Some(pending);
@@ -976,7 +976,7 @@ impl Controller {
             }
             return result;
         }
-        if matches!(pending.feature, "OM9-SOLID-016" | "OM9-SOLID-019") && pending.values.len() == 1
+        if matches!(pending.feature, "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-019") && pending.values.len() == 1
         {
             if let Some(stamp) = pending.cone_plane.as_deref().and_then(|f| f.around_source) {
                 if self.document().stamp(stamp.object).ok() != Some(stamp) {
@@ -990,7 +990,7 @@ impl Controller {
                 pending.cone_plane.as_deref().expect("cylinder frame").plane,
                 pending.values[0],
                 value,
-                if pending.feature == "OM9-SOLID-019" {
+                if pending.feature == "LAMYNUS-SOLID-019" {
                     0.
                 } else {
                     pending.values[0]
@@ -1042,7 +1042,7 @@ impl Controller {
             self.cancel();
             return Some(Ok(()));
         }
-        if pending.feature == "OM9-SOLID-017"
+        if pending.feature == "LAMYNUS-SOLID-017"
             && (input.eq_ignore_ascii_case("bothsides")
                 || input.to_ascii_lowercase().starts_with("bothsides="))
         {
@@ -1060,7 +1060,7 @@ impl Controller {
             self.solid_pending = Some(pending);
             return Some(Ok(()));
         }
-        if pending.feature == "OM9-SOLID-017"
+        if pending.feature == "LAMYNUS-SOLID-017"
             && input.to_ascii_lowercase().starts_with("wallthickness")
         {
             if pending.values.len() != 1 {
@@ -1093,7 +1093,7 @@ impl Controller {
             || input.eq_ignore_ascii_case("solid=yes")
             || input.eq_ignore_ascii_case("solid=no")
         {
-            if pending.feature == "OM9-SOLID-017" {
+            if pending.feature == "LAMYNUS-SOLID-017" {
                 self.solid_pending = Some(pending);
                 return Some(Err(Error::Unsupported("Tube is a closed solid")));
             }
@@ -1111,7 +1111,7 @@ impl Controller {
             return Some(Err(Error::Invalid("Solid must be Yes or No")));
         }
         if input.eq_ignore_ascii_case("undo") {
-            if pending.feature == "OM9-SOLID-017"
+            if pending.feature == "LAMYNUS-SOLID-017"
                 && pending.values.len() == 1
                 && pending.cone_flags.wall_thickness()
             {
@@ -1290,13 +1290,13 @@ impl Controller {
         if pending.cone_base_points == 0
             && pending.points.is_empty()
             && input.split_whitespace().count()
-                == if matches!(pending.feature, "OM9-SOLID-016" | "OM9-SOLID-019") {
+                == if matches!(pending.feature, "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-019") {
                     2
                 } else {
                     3
                 }
         {
-            if matches!(pending.feature, "OM9-SOLID-016" | "OM9-SOLID-019")
+            if matches!(pending.feature, "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-019")
                 && !pending.cone_flags.solid()
             {
                 self.solid_pending = Some(pending);
@@ -1304,7 +1304,7 @@ impl Controller {
                     "pick center before creating an open surface",
                 )));
             }
-            if pending.feature == "OM9-SOLID-017" && pending.cone_flags.both_sides() {
+            if pending.feature == "LAMYNUS-SOLID-017" && pending.cone_flags.both_sides() {
                 self.solid_pending = Some(pending);
                 return Some(Err(Error::Missing(
                     "pick center before creating a BothSides tube",

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created_at_utc": "2026-10-23T13:06:21.443991+00:00",
-  "target": "Windows x64 safe Rust standalone om9-core",
+  "target": "Windows x64 safe Rust standalone lamynus-core",
   "status": "VALIDATED_CURVED16K_ORIGINAL_TOLERANCE",
   "tests": {
     "core_regression": {
@@ -60,25 +60,25 @@
   "root_cause": "Infinite-plane distance divided by eight falsely failed the minimum probe guard; actual finite-triangle normal clearance remains adequate.",
   "fix": "Bound both normal probes by one quarter of actual finite-triangle hit distance; keep geometric tolerances and minimum probe unchanged.",
   "source_sha256": {
-    "crates/om9-core/src/mesh_csg.rs": "2d05c4327df974a5a50cc79555619a9818da4bc5bfb02d37f4f440bb47ac9934",
-    "crates/om9-core/src/mesh_csg/spatial.rs": "97811123ec0f59eb045b3ca85e32de7fd5a657d25697babbc580ab8778f7b230",
-    "crates/om9-core/tests/mesh_csg.rs": "4dceacaf3e36ed817f45f63ba3054860b3e8ef036deaeec5b50d5d3685a52645"
+    "crates/lamynus-core/src/mesh_csg.rs": "2d05c4327df974a5a50cc79555619a9818da4bc5bfb02d37f4f440bb47ac9934",
+    "crates/lamynus-core/src/mesh_csg/spatial.rs": "97811123ec0f59eb045b3ca85e32de7fd5a657d25697babbc580ab8778f7b230",
+    "crates/lamynus-core/tests/mesh_csg.rs": "4dceacaf3e36ed817f45f63ba3054860b3e8ef036deaeec5b50d5d3685a52645"
   },
   "milestone_views": [
-    "OM9_Milestones/ZAFTER - Extensions/L1.json",
-    "OM9_Milestones/ZAFTER - Extensions/L2-10-02 - 02-febe-advanced-jewelry-mesh-repair/L2.json",
-    "OM9_Milestones/ZAFTER - Extensions/L2-10-02 - 02-febe-advanced-jewelry-mesh-repair/L3-002 - Mesh Manifold And Hole Repair/l3.json",
-    "OM9_Milestones/M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L2.json",
-    "OM9_Milestones/M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-006 - Mesh Reduce Basic/l3.json"
+    "LAMYNUS_Milestones/ZAFTER - Extensions/L1.json",
+    "LAMYNUS_Milestones/ZAFTER - Extensions/L2-10-02 - 02-febe-advanced-jewelry-mesh-repair/L2.json",
+    "LAMYNUS_Milestones/ZAFTER - Extensions/L2-10-02 - 02-febe-advanced-jewelry-mesh-repair/L3-002 - Mesh Manifold And Hole Repair/l3.json",
+    "LAMYNUS_Milestones/M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L2.json",
+    "LAMYNUS_Milestones/M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-006 - Mesh Reduce Basic/l3.json"
   ],
   "limitations": [
     "Bounded f64 kernel and closed oriented triangle input remain; no arbitrary production-mesh or exact-predicate certification.",
     "Genuinely inadequate clearance, ambiguity, unsupported topology and exhausted budgets still fail explicitly.",
     "New UI/SDK workflow, open-mesh repair and macOS remain outside this fix.",
-    "Combined app/core Clippy failed on unrelated needless_return in crates/om9-app/src/session/solid.rs:596; core Clippy passes."
+    "Combined app/core Clippy failed on unrelated needless_return in crates/lamynus-app/src/session/solid.rs:596; core Clippy passes."
   ],
   "environment": {
-    "CARGO_TARGET_DIR": "L:/om9-target",
+    "CARGO_TARGET_DIR": "L:/lamynus-target",
     "jobs": 2,
     "toolchain": "toolchain.log",
     "hardware_ref": "../mesh-csg-scaling-2026-10-23/hardware.json",
@@ -86,27 +86,27 @@
   },
   "commands": [
     {
-      "command": "cargo test -p om9-core -j 2",
+      "command": "cargo test -p lamynus-core -j 2",
       "exit_code": 0,
       "log": "core-regression.log"
     },
     {
-      "command": "cargo test -p om9-app -j 2 --test utilities",
+      "command": "cargo test -p lamynus-app -j 2 --test utilities",
       "exit_code": 0,
       "log": "app-utilities.log"
     },
     {
-      "command": "cargo test -p om9-core -j 2 --release --test mesh_csg -- --include-ignored --nocapture --test-threads=1",
+      "command": "cargo test -p lamynus-core -j 2 --release --test mesh_csg -- --include-ignored --nocapture --test-threads=1",
       "exit_code": 0,
       "log": "release-geometry.log"
     },
     {
-      "command": "cargo clippy -p om9-core -j 2 --lib --tests -- -D warnings",
+      "command": "cargo clippy -p lamynus-core -j 2 --lib --tests -- -D warnings",
       "exit_code": 0,
       "log": "core-clippy.log"
     },
     {
-      "command": "cargo clippy -p om9-core -p om9-app -j 2 --lib --test mesh_csg --test utilities -- -D warnings",
+      "command": "cargo clippy -p lamynus-core -p lamynus-app -j 2 --lib --test mesh_csg --test utilities -- -D warnings",
       "exit_code": 1,
       "log": "clippy.log",
       "note": "Unrelated app needless_return; no file changed to hide it."

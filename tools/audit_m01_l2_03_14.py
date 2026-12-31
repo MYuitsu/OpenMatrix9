@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Integrity audit for OM9-L2-03-14: every declared artefact exists.
+"""Integrity audit for LAMYNUS-L2-03-14: every declared artefact exists.
 
 The eight L3 records each declare design files, fixtures, an evidence review and
 the artefacts that review cites. This tool checks that all of it is on disk (so a
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-L3S = [f"OM9-L3-03-14-{n:03d}" for n in range(1, 9)]
+L3S = [f"LAMYNUS-L3-03-14-{n:03d}" for n in range(1, 9)]
 PREFIXES = [Path(""), Path("crates/lamynus-app"), Path("implementation/evidence/M01")]
 
 

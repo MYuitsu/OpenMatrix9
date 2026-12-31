@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-02-04-011",
+  "id": "LAMYNUS-L3-02-04-011",
   "milestone": "M03",
-  "parent_l2_id": "OM9-L2-02-04",
+  "parent_l2_id": "LAMYNUS-L2-02-04",
   "title": "Curve Seams Directions And Divisions",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -46,12 +46,12 @@
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/04-febe-freeform-curve-modeling/011-febe-curve-seams-directions-and-divisions/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-02-04-011",
+    "l3_id": "LAMYNUS-L3-02-04-011",
     "capability_id": "cap.02-04.curve-seams-directions-and-divisions",
-    "stable_owner_key": "OM9-L2-02-04/curve-seams-directions-and-divisions",
+    "stable_owner_key": "LAMYNUS-L2-02-04/curve-seams-directions-and-divisions",
     "title": "Curve Seams Directions And Divisions",
     "slug": "curve-seams-directions-and-divisions",
-    "module_id": "OM9-L2-02-04",
+    "module_id": "LAMYNUS-L2-02-04",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/04-febe-freeform-curve-modeling/",
     "l3_path": "specs/03-ms03-curve-surface-solid-3dm/04-febe-freeform-curve-modeling/011-febe-curve-seams-directions-and-divisions/",
     "tag": "febe",
@@ -66,9 +66,9 @@
     "parent_scope": "Line/Polyline/InterpCurve/Circle/Arc/Offset/Fillet/Blend/Rebuild/Match và point edit, G0/G1/G2 theo scope Curve cần cho Matrix.",
     "parent_exclusions": "OCCT xử lý hình học, 03 chỉ đưa icon/menu.",
     "depends_on_module_ids": [
-      "OM9-L2-01-09",
-      "OM9-L2-01-07",
-      "OM9-L2-02-02"
+      "LAMYNUS-L2-01-09",
+      "LAMYNUS-L2-01-07",
+      "LAMYNUS-L2-02-02"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [
@@ -139,56 +139,56 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-02-04-011-01",
+      "id": "LAMYNUS-L4-02-04-011-01",
       "title": "Source Map — Curve Seams Directions And Divisions",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-011 - Curve Seams Directions And Divisions/L4-01 - Source Map/l4.json",
       "role": "SOURCE_MAP",
       "depends_on_task_ids": []
     },
     {
-      "id": "OM9-L4-02-04-011-02",
+      "id": "LAMYNUS-L4-02-04-011-02",
       "title": "Contract Fixture — Curve Seams Directions And Divisions",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-011 - Curve Seams Directions And Divisions/L4-02 - API Contract and Fixture/l4.json",
       "role": "CONTRACT_FIXTURE",
       "depends_on_task_ids": [
-        "OM9-L4-02-04-011-01"
+        "LAMYNUS-L4-02-04-011-01"
       ]
     },
     {
-      "id": "OM9-L4-02-04-011-03",
+      "id": "LAMYNUS-L4-02-04-011-03",
       "title": "Implement — Curve Seams Directions And Divisions",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-011 - Curve Seams Directions And Divisions/L4-03 - Geometry Implementation/l4.json",
       "role": "IMPLEMENT",
       "depends_on_task_ids": [
-        "OM9-L4-02-04-011-02"
+        "LAMYNUS-L4-02-04-011-02"
       ]
     },
     {
-      "id": "OM9-L4-02-04-011-04",
+      "id": "LAMYNUS-L4-02-04-011-04",
       "title": "Regression — Curve Seams Directions And Divisions",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-011 - Curve Seams Directions And Divisions/L4-04 - Geometry Regression/l4.json",
       "role": "REGRESSION",
       "depends_on_task_ids": [
-        "OM9-L4-02-04-011-03"
+        "LAMYNUS-L4-02-04-011-03"
       ]
     },
     {
-      "id": "OM9-L4-02-04-011-05",
+      "id": "LAMYNUS-L4-02-04-011-05",
       "title": "Acceptance — Curve Seams Directions And Divisions",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-011 - Curve Seams Directions And Divisions/L4-05 - Acceptance and Evidence/l4.json",
       "role": "ACCEPTANCE",
       "depends_on_task_ids": [
-        "OM9-L4-02-04-011-04"
+        "LAMYNUS-L4-02-04-011-04"
       ]
     }
   ],
   "l4_status": "PLANNED_EXECUTION_NOT_STARTED",
   "task_ids": [
-    "OM9-L4-02-04-011-01",
-    "OM9-L4-02-04-011-02",
-    "OM9-L4-02-04-011-03",
-    "OM9-L4-02-04-011-04",
-    "OM9-L4-02-04-011-05"
+    "LAMYNUS-L4-02-04-011-01",
+    "LAMYNUS-L4-02-04-011-02",
+    "LAMYNUS-L4-02-04-011-03",
+    "LAMYNUS-L4-02-04-011-04",
+    "LAMYNUS-L4-02-04-011-05"
   ],
   "m03_luna_execution_contract": {
     "target_implementation_milestone": "M03",
@@ -225,7 +225,7 @@
       "Test endpoints/tangents, projection/intersection/tolerance, serialization và undo; không claim G2 nếu chỉ G1 trên viewport."
     ],
     "fixture_design": {
-      "case_id": "OM9-L3-02-04-011-GOLDEN",
+      "case_id": "LAMYNUS-L3-02-04-011-GOLDEN",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "input": {
         "command": "Curve Seams Directions And Divisions",
@@ -252,10 +252,10 @@
       "manual_preview": true
     },
     "golden_test_design": {
-      "fixture_id": "OM9-L3-02-04-011-POSITIVE",
+      "fixture_id": "LAMYNUS-L3-02-04-011-POSITIVE",
       "input": "closed circle with seam at known point, divide into 4 samples",
       "positive_assertions": "start seam moves without changing geometric locus, 4 equal arc length divisions",
-      "negative_fixture_id": "OM9-L3-02-04-011-NEGATIVE",
+      "negative_fixture_id": "LAMYNUS-L3-02-04-011-NEGATIVE",
       "negative_assertions": "nonclosed curve seam change, zero division count",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "rust_test_name_to_create": "m03_02_04_011"
@@ -304,8 +304,8 @@
       "proposed_command_unrunnable_until_test_registered": "cargo test -p qymcad m03_02_04_011 -- --exact",
       "test_registration_state": "PLANNED_TEST_NOT_PRESENT",
       "register_test_in_existing_crate_first": true,
-      "expected_positive_fixture_ref": "OM9-L3-02-04-011-POSITIVE",
-      "expected_negative_fixture_ref": "OM9-L3-02-04-011-NEGATIVE",
+      "expected_positive_fixture_ref": "LAMYNUS-L3-02-04-011-POSITIVE",
+      "expected_negative_fixture_ref": "LAMYNUS-L3-02-04-011-NEGATIVE",
       "source_golden_input_from_parent": "closed circle with seam at known point, divide into 4 samples",
       "parent_golden_positive_oracle": "start seam moves without changing geometric locus, 4 equal arc length divisions",
       "parent_golden_negative_oracle": "nonclosed curve seam change, zero division count",
@@ -362,14 +362,14 @@
       "test": "crates/lamynus-core/tests/l2_02_04.rs"
     },
     "evidence": [
-      "implementation/design/M03/OM9-L3-02-04-011/api.md",
-      "implementation/design/M03/OM9-L3-02-04-011/source_crosswalk.json",
-      "implementation/fixtures/M03/OM9-L3-02-04-011/positive.json",
-      "implementation/fixtures/M03/OM9-L3-02-04-011/negative.json",
-      "implementation/evidence/M03/OM9-L3-02-04-011/OM9-L4-02-04-011-03.focused-test.log",
-      "implementation/evidence/M03/OM9-L3-02-04-011/OM9-L4-02-04-011-04.regression.log",
-      "implementation/evidence/M03/OM9-L3-02-04-011/OM9-L4-02-04-011-05.ui-review.json",
-      "implementation/evidence/M03/OM9-L3-02-04-011/OM9-L4-02-04-011-05.acceptance.md"
+      "implementation/design/M03/LAMYNUS-L3-02-04-011/api.md",
+      "implementation/design/M03/LAMYNUS-L3-02-04-011/source_crosswalk.json",
+      "implementation/fixtures/M03/LAMYNUS-L3-02-04-011/positive.json",
+      "implementation/fixtures/M03/LAMYNUS-L3-02-04-011/negative.json",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-011/LAMYNUS-L4-02-04-011-03.focused-test.log",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-011/LAMYNUS-L4-02-04-011-04.regression.log",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-011/LAMYNUS-L4-02-04-011-05.ui-review.json",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-011/LAMYNUS-L4-02-04-011-05.acceptance.md"
     ],
     "tests": [
       "m03_02_04_011: passed",
@@ -391,10 +391,10 @@
       "date": "2026-10-22",
       "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
       "manual_gate": "M03-UI",
-      "design": "implementation/design/M03/OM9-L3-02-04-011/api.md",
+      "design": "implementation/design/M03/LAMYNUS-L3-02-04-011/api.md",
       "fixtures": [
-        "implementation/fixtures/M03/OM9-L3-02-04-011/positive.json",
-        "implementation/fixtures/M03/OM9-L3-02-04-011/negative.json"
+        "implementation/fixtures/M03/LAMYNUS-L3-02-04-011/positive.json",
+        "implementation/fixtures/M03/LAMYNUS-L3-02-04-011/negative.json"
       ],
       "measured": {
         "square_length_mm": 40.0,
@@ -402,11 +402,11 @@
       }
     },
     "l4_evidence": {
-      "OM9-L4-02-04-011-01": "1/1",
-      "OM9-L4-02-04-011-02": "1/1",
-      "OM9-L4-02-04-011-03": "1/1",
-      "OM9-L4-02-04-011-04": "1/1",
-      "OM9-L4-02-04-011-05": "1/1"
+      "LAMYNUS-L4-02-04-011-01": "1/1",
+      "LAMYNUS-L4-02-04-011-02": "1/1",
+      "LAMYNUS-L4-02-04-011-03": "1/1",
+      "LAMYNUS-L4-02-04-011-04": "1/1",
+      "LAMYNUS-L4-02-04-011-05": "1/1"
     }
   }
 }

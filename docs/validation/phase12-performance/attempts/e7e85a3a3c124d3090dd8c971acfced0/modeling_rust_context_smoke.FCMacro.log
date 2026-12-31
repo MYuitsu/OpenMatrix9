@@ -22,6 +22,6 @@
     }
   ],
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-perf-sdk\\bin\\OpenMatrix9Gui.pyd"
+  "module": "H:\\FreeCAD-src\\build\\lamynus-perf-sdk\\bin\\LamynusGui.pyd"
 }
-Artifacts: H:\FreeCAD-src\build\om9-perf-dev\build\modeling_rust_context_smoke-1\36ca732f366847e3a8fb70380f03882e
+Artifacts: H:\FreeCAD-src\build\lamynus-perf-dev\build\modeling_rust_context_smoke-1\36ca732f366847e3a8fb70380f03882e

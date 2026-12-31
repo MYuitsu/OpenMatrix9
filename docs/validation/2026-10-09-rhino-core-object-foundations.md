@@ -21,7 +21,7 @@ remain supported. Built-in labels/Visibility and display changes keep identity s
 
 The [implementation contract](../features/rhino-core-object-snapshots.md) records
 ownership, native-language exceptions and diagnostics API boundaries. This is an
-OM9 lifecycle decision implementing the written RCORE contract, not an inferred
+LAMYNUS lifecycle decision implementing the written RCORE contract, not an inferred
 Rhino internal API. No command was enabled or solver tolerance changed.
 
 ## Verification

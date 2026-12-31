@@ -12,122 +12,122 @@
   ],
   "source_fingerprints": [
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\Gui\\NativeFitPoints.cpp",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\Gui\\NativeFitPoints.cpp",
       "bytes": 9923,
       "sha256": "c4006e6e406e76d3c4079c9010851980d141f315ff2b26cf054b41cc772c29af"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\Gui\\NativeFitPoints.h",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\Gui\\NativeFitPoints.h",
       "bytes": 440,
       "sha256": "4ec4e3af5f79d64205b53fd70a38553eff9d93b552b8e47a1211391a533d4e6c"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\Gui\\SolidReferences.cpp",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\Gui\\SolidReferences.cpp",
       "bytes": 17965,
       "sha256": "706cf658fe1a859a54e40f81943a1e5f6dd2081bfe712f03a979c692f4b84875"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\Gui\\SolidReferences.h",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\Gui\\SolidReferences.h",
       "bytes": 1311,
       "sha256": "c8a5149aa44026125fbbf51b1df748e160ce0a7bdf9804b3f3bbc8fd55d08f4c"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\Gui\\SolidController.cpp",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\Gui\\SolidController.cpp",
       "bytes": 22505,
       "sha256": "c75bdd799c2afe54d66e2f15d02e1f269855fa2509b54d6ff40e285de78cb3ad"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\Gui\\CurveCircle.cpp",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\Gui\\CurveCircle.cpp",
       "bytes": 13111,
       "sha256": "1d23136968e2966dcc718f1aff05031d532d88c73b2b54024967c98be8a3d90d"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\Gui\\CircleHistoryAdapter.cpp",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\Gui\\CircleHistoryAdapter.cpp",
       "bytes": 11795,
       "sha256": "4356b48844ce5cec967cc06f8153d366dcf9135b7819aa43a1b17a94f6191a43"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\Gui\\CircleHistoryAdapter.h",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\Gui\\CircleHistoryAdapter.h",
       "bytes": 1638,
       "sha256": "8df5a65dadc0c650eac060072e449ab029d1c4f7ec08765697ac784da8e31a96"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\Gui\\CMakeLists.txt",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\Gui\\CMakeLists.txt",
       "bytes": 8478,
       "sha256": "653c4a8828bfbfacda0ec2411ef5b78c0bf422e123cd431ca95bed02c32f68b1"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\rust\\src\\fit_point_input.rs",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\rust\\src\\fit_point_input.rs",
       "bytes": 875,
       "sha256": "2540abad49d69fa282b6c32c2d9fd827535ec111885bc2d3f370198a951a2d92"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\rust\\tests\\fit_point_input.rs",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\rust\\tests\\fit_point_input.rs",
       "bytes": 1131,
       "sha256": "e11bb82ae47f96c98522e4f7c5b07a7e0c58d48c5a70787f8027b0b310076540"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\rust\\src\\lib.rs",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\rust\\src\\lib.rs",
       "bytes": 2030,
       "sha256": "afac19b6dfd4a1957b9e78f0f0fce547d660f5433e36dbac6654c6ff9974ea96"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\rust\\src\\circle.rs",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\rust\\src\\circle.rs",
       "bytes": 18407,
       "sha256": "dc8afd817591fd458b0f1359859ded4f9f8710e87ba91f066b478d8e9de95272"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\rust\\src\\circle_fit.rs",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\rust\\src\\circle_fit.rs",
       "bytes": 4618,
       "sha256": "8c5691a59d52701e1199f861be88f1635fe5b724f84aab0d1ab1d12a2d7a1868"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\rust\\src\\curve.rs",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\rust\\src\\curve.rs",
       "bytes": 60524,
       "sha256": "76d2da323ebb276505a1dbbd807b2cdb8dc1dfcd6a01715eb42e7cd7470a3fe8"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\rust\\src\\curve_ffi.rs",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\rust\\src\\curve_ffi.rs",
       "bytes": 21790,
       "sha256": "7a903b437d3f368d225e1979ea27d1614e55c63a321eb22f988af38ac286c51f"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\rust\\src\\solid.rs",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\rust\\src\\solid.rs",
       "bytes": 38240,
       "sha256": "723e3b358f85951909ca5c3e79256caa2c4523bfb95145139d153f10e68440d9"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\tests\\rhino_core_fit_point_input_smoke.FCMacro",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\tests\\rhino_core_fit_point_input_smoke.FCMacro",
       "bytes": 9787,
       "sha256": "f0c70f13e903b786b73daf1e5d5a05ea7e2c5fa5b93e9c0b31e924b61c389cfe"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\tests\\circle_advanced_smoke.FCMacro",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\tests\\circle_advanced_smoke.FCMacro",
       "bytes": 15764,
       "sha256": "568beb4f1262ef7466fda3184a62277b00035731872c615a5a896244147e8652"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\tests\\circle_spatial_history_smoke.FCMacro",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\tests\\circle_spatial_history_smoke.FCMacro",
       "bytes": 12104,
       "sha256": "c0db098d3099ff5942b146e9598481603bd7aba55113a45d5f43a179da79e684"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\tests\\circle_history_more_smoke.FCMacro",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\tests\\circle_history_more_smoke.FCMacro",
       "bytes": 15279,
       "sha256": "2401edaf0f4474336a774a7a99351172e912262e30a79954108edaf5f5265ba1"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\tests\\circle_input_context_smoke.FCMacro",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\tests\\circle_input_context_smoke.FCMacro",
       "bytes": 5542,
       "sha256": "0858f9ceeae318b03b4285432f67148255779236f64e33643609e2f1823cd71d"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\tests\\solid_options_smoke.FCMacro",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\tests\\solid_options_smoke.FCMacro",
       "bytes": 19138,
       "sha256": "63f953de35ee83ca697146cefa6d8bee40945f91271f8107ebf1854c6dd219a5"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\tests\\solid_commands_smoke.FCMacro",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\tests\\solid_commands_smoke.FCMacro",
       "bytes": 15258,
       "sha256": "273902531613dcb19b5b14258525cc87819675b44bfdcd2fac68a318bd1fed1b"
     }
@@ -141,10 +141,10 @@
         "launch": {
           "host": "H:\\FreeCAD-src\\build\\relWithDebInfo\\bin\\FreeCAD.exe",
           "host_sha256": "98EEF899354A8AA84CFA2934E6E1A3C8558C7E6FFF3B89C347C06731F06018A8",
-          "plugin": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "plugin": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "plugin_sha256": "D5744C8BBBCEB78F04EC70A57504E25703B4E50D52CC743502D9D997B0DFED0E",
           "pid": 36228,
-          "module_root": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\Mod\\OpenMatrix9",
+          "module_root": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\Mod\\Lamynus",
           "output": "H:/FreeCAD-src/build/fit-point-input-native-green6-20261011",
           "exit_code": 0
         },
@@ -182,10 +182,10 @@
         "launch": {
           "host": "H:\\FreeCAD-src\\build\\relWithDebInfo\\bin\\FreeCAD.exe",
           "host_sha256": "98EEF899354A8AA84CFA2934E6E1A3C8558C7E6FFF3B89C347C06731F06018A8",
-          "plugin": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "plugin": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "plugin_sha256": "D5744C8BBBCEB78F04EC70A57504E25703B4E50D52CC743502D9D997B0DFED0E",
           "pid": 77184,
-          "module_root": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\Mod\\OpenMatrix9",
+          "module_root": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\Mod\\Lamynus",
           "output": "H:/FreeCAD-src/build/fit-point-circle-advanced-fitinput1-20261011",
           "exit_code": 0
         },
@@ -223,10 +223,10 @@
         "launch": {
           "host": "H:\\FreeCAD-src\\build\\relWithDebInfo\\bin\\FreeCAD.exe",
           "host_sha256": "98EEF899354A8AA84CFA2934E6E1A3C8558C7E6FFF3B89C347C06731F06018A8",
-          "plugin": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "plugin": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "plugin_sha256": "D5744C8BBBCEB78F04EC70A57504E25703B4E50D52CC743502D9D997B0DFED0E",
           "pid": 74120,
-          "module_root": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\Mod\\OpenMatrix9",
+          "module_root": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\Mod\\Lamynus",
           "output": "H:/FreeCAD-src/build/fit-point-circle-history-fitinput2-20261011",
           "exit_code": 0
         },
@@ -264,10 +264,10 @@
         "launch": {
           "host": "H:\\FreeCAD-src\\build\\relWithDebInfo\\bin\\FreeCAD.exe",
           "host_sha256": "98EEF899354A8AA84CFA2934E6E1A3C8558C7E6FFF3B89C347C06731F06018A8",
-          "plugin": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "plugin": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "plugin_sha256": "D5744C8BBBCEB78F04EC70A57504E25703B4E50D52CC743502D9D997B0DFED0E",
           "pid": 61620,
-          "module_root": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\Mod\\OpenMatrix9",
+          "module_root": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\Mod\\Lamynus",
           "output": "H:/FreeCAD-src/build/fit-point-circle-history-more-fitinput2-20261011",
           "exit_code": 0
         },
@@ -305,10 +305,10 @@
         "launch": {
           "host": "H:\\FreeCAD-src\\build\\relWithDebInfo\\bin\\FreeCAD.exe",
           "host_sha256": "98EEF899354A8AA84CFA2934E6E1A3C8558C7E6FFF3B89C347C06731F06018A8",
-          "plugin": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "plugin": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "plugin_sha256": "D5744C8BBBCEB78F04EC70A57504E25703B4E50D52CC743502D9D997B0DFED0E",
           "pid": 32276,
-          "module_root": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\Mod\\OpenMatrix9",
+          "module_root": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\Mod\\Lamynus",
           "output": "H:/FreeCAD-src/build/fit-point-circle-input-context-fitinput2-20261011",
           "exit_code": 0
         },
@@ -346,10 +346,10 @@
         "launch": {
           "host": "H:\\FreeCAD-src\\build\\relWithDebInfo\\bin\\FreeCAD.exe",
           "host_sha256": "98EEF899354A8AA84CFA2934E6E1A3C8558C7E6FFF3B89C347C06731F06018A8",
-          "plugin": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "plugin": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "plugin_sha256": "D5744C8BBBCEB78F04EC70A57504E25703B4E50D52CC743502D9D997B0DFED0E",
           "pid": 74476,
-          "module_root": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\Mod\\OpenMatrix9",
+          "module_root": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\Mod\\Lamynus",
           "output": "H:/FreeCAD-src/build/fit-point-solid-options-fitinput2-20261011",
           "exit_code": 0
         },
@@ -387,10 +387,10 @@
         "launch": {
           "host": "H:\\FreeCAD-src\\build\\relWithDebInfo\\bin\\FreeCAD.exe",
           "host_sha256": "98EEF899354A8AA84CFA2934E6E1A3C8558C7E6FFF3B89C347C06731F06018A8",
-          "plugin": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "plugin": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "plugin_sha256": "D5744C8BBBCEB78F04EC70A57504E25703B4E50D52CC743502D9D997B0DFED0E",
           "pid": 61912,
-          "module_root": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\Mod\\OpenMatrix9",
+          "module_root": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\Mod\\Lamynus",
           "output": "H:/FreeCAD-src/build/fit-point-solid-commands-fitinput2-20261011",
           "exit_code": 0
         },
@@ -484,69 +484,69 @@
       "sha256": "15bf9286efd441e11423bc60cf99dd3165d173f54603b17d894a492d825a7d57"
     },
     {
-      "path": "H:\\FreeCAD-src\\build\\run-om9-plugin.ps1",
+      "path": "H:\\FreeCAD-src\\build\\run-lamynus-plugin.ps1",
       "bytes": 5632,
       "sha256": "32c9fcd34f6beb2770b4440f0bf3766fd51af49b817b21434c858d4b4a6ab020"
     }
   ],
   "documentation_fingerprints": [
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\README.md",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\README.md",
       "bytes": 98614,
       "sha256": "94c790a829cc93602990e1b69a56c154401b7e0e802765a1d402c9f6431133c0"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\OpenMatrix9_Codex_Spec_v1\\IMPLEMENTATION_STATUS.md",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\Lamynus_Codex_Spec_v1\\IMPLEMENTATION_STATUS.md",
       "bytes": 39304,
       "sha256": "df0058027dbd369d8a8171e9f20445aa9499a606444df603ec4189ed79face23"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\OpenMatrix9_Codex_Spec_v1\\specs\\00-rhino-core\\README.md",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\Lamynus_Codex_Spec_v1\\specs\\00-rhino-core\\README.md",
       "bytes": 42955,
       "sha256": "9d3efc94bd326a6d809a6412ac0cb8599bf89928b2caf02b91080e7e47bdf038"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\OpenMatrix9_Codex_Spec_v1\\specs\\00-rhino-core\\01-object-model-kernel.md",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\Lamynus_Codex_Spec_v1\\specs\\00-rhino-core\\01-object-model-kernel.md",
       "bytes": 50138,
       "sha256": "bd0cd0657c61248cdabb044a6b2ed1f92a01ed5ddc26d19fe5232e2406595ee9"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\docs\\features\\RCORE-01.md",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\docs\\features\\RCORE-01.md",
       "bytes": 13521,
       "sha256": "b40c407261d210f30f4ab65d78fa72b2475625b604cb4679d021a0b5709da286"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\OpenMatrix9_Codex_Spec_v1\\specs\\02-curve\\om9-curve-005-circle.md",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\Lamynus_Codex_Spec_v1\\specs\\02-curve\\lamynus-curve-005-circle.md",
       "bytes": 25987,
       "sha256": "a3d0e3be958953545066dcaf4a8fc0b7326a6121a70a46378e765d43b319661f"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\OpenMatrix9_Codex_Spec_v1\\specs\\04-solid\\om9-solid-014-sphere.md",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\Lamynus_Codex_Spec_v1\\specs\\04-solid\\lamynus-solid-014-sphere.md",
       "bytes": 14774,
       "sha256": "67f950b6e4204285dcdd0cc550ec0ce3363528841de7bb11727beb78358e6bdc"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\docs\\validation\\2026-10-11-rhino-core-fit-point-input.md",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\docs\\validation\\2026-10-11-rhino-core-fit-point-input.md",
       "bytes": 4618,
       "sha256": "cb00478e06cd0476ee8b20abc3def1f2846a65a97f9db976a92fb45a953dfa32"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\docs\\superpowers\\plans\\2026-10-10-rcore01-native-construction-capabilities.md",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\docs\\superpowers\\plans\\2026-10-10-rcore01-native-construction-capabilities.md",
       "bytes": 18647,
       "sha256": "7c09d695224bf1e4b64b4a2afec28f9e51a92f20093a4607cf0ee82414694eb0"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\docs\\openmatrix9-progress.json",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\docs\\lamynus-progress.json",
       "bytes": 225321,
       "sha256": "b09e639e2883758952528f88aa6e89405a8656f6e85b75f3cacc9e2858cad6af"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\OpenMatrix9_Codex_Spec_v1\\specs\\00-rhino-core\\CAPABILITY_LOOKUP.json",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\Lamynus_Codex_Spec_v1\\specs\\00-rhino-core\\CAPABILITY_LOOKUP.json",
       "bytes": 93935,
       "sha256": "d2dd529d9702e9af652386445b8b562c7a3e7262a74abd4cb5fd08514d7a7f2e"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\OpenMatrix9_Codex_Spec_v1\\MANIFEST.json",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\Lamynus_Codex_Spec_v1\\MANIFEST.json",
       "bytes": 116501,
       "sha256": "d840a9a99b33879d421f4b6e4f36695097696cf9696cb693341a8a063da2b725"
     }

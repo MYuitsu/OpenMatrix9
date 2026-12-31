@@ -6,73 +6,73 @@
   "scope": "Ellipse FromFoci MarkFoci auxiliary owned ConstructCurve results, paired publication/persistence; full RCORE-01 retained",
   "production_sources": [
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/curve_result.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/curve_result.rs",
       "bytes": 11313,
       "sha256": "d2df8b9d0df39d95d27793ea2cc5e1a996f54df13e0137a30b0098bdc5177206"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/curve_result_tests.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/curve_result_tests.rs",
       "bytes": 10140,
       "sha256": "3ceb564eec8eb1a3fab9c44163e4f8065e6ec3bb8db0e2c4058cdfc1e55fc60c"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/prepared_result.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/prepared_result.rs",
       "bytes": 22828,
       "sha256": "64a96f19758531e7029de087440f9b63c9eaa86396b510eaa0fbc3e02c0a4640"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CurveGeometry.h",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CurveGeometry.h",
       "bytes": 1466,
       "sha256": "73022c7337f09ac0530300fc57da50acf01cf9c047dfbd24c1384773e8aca913"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CurveGeometry.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CurveGeometry.cpp",
       "bytes": 8237,
       "sha256": "ffa1b6810f070ebb359fb0696aead84b4e1e4f2708073feb005d12a24ed8fa41"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CurveEllipse.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CurveEllipse.cpp",
       "bytes": 14110,
       "sha256": "ffc193d757219f82df35b2cba92784406a34fc105cf322b8e5affba2f887d5aa"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CoreCurvePublication.h",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CoreCurvePublication.h",
       "bytes": 1521,
       "sha256": "195085ccde5e5a9cd756c482c4d769904f68e6b3589dba4a5114ea684133058f"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CoreCurvePublication.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CoreCurvePublication.cpp",
       "bytes": 11625,
       "sha256": "c3adef5005a9f23c03f1b10212c0d3e0cd2a9ace058c00dc416385e279326391"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CurveController.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CurveController.cpp",
       "bytes": 39023,
       "sha256": "14e4adf33f036e6580c2a0e6a6798b180386e35d08c9041df7da6aa1fdf3125d"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/curve_ffi.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/curve_ffi.rs",
       "bytes": 26513,
       "sha256": "4e018b2db9011e1186964e86a38a8e148f61244d0eb003c3a3b7287d98ba92c0"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/tests/rhino_core_curve_focus_result_smoke.FCMacro",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/tests/rhino_core_curve_focus_result_smoke.FCMacro",
       "bytes": 4609,
       "sha256": "c71e266e756d32b853c814ada710ff3687c33fb9dfafb960354b9101399c0cbb"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/tests/rhino_core_curve_focus_result_cold_smoke.FCMacro",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/tests/rhino_core_curve_focus_result_cold_smoke.FCMacro",
       "bytes": 2226,
       "sha256": "6c045eb8b063267426e61102b83e71628af8727173ae1959c244d44b1379feb2"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/tests/rhino_core_curve_focus_callback_smoke.FCMacro",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/tests/rhino_core_curve_focus_callback_smoke.FCMacro",
       "bytes": 5533,
       "sha256": "0b34fb59fddb11e21f5784f6b64ad33a24bcfde08353f135fc11b5648d87181a"
     }
   ],
   "plugin": {
-    "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+    "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
     "bytes": 16429056,
     "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
   },
@@ -87,12 +87,12 @@
     "sha256": "8819fc482151dfef1964d7d3071ebd67ab3137a5a9d660b99a708ce13c395677"
   },
   "host_executable": {
-    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
     "bytes": 743424,
     "sha256": "edacc467a1bbf247b7339496ea3e7a6fd81d73dd0dca1e33647aa3a6abd351da"
   },
   "probe": {
-    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/OM9PublicationFault.pyd",
+    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/LamynusPublicationFault.pyd",
     "bytes": 50688,
     "sha256": "9ddd7dea35932a00ea8fecbc96e0d5bd4f71b114589eac1520205ad638aa1530"
   },
@@ -126,17 +126,17 @@
       "passed": 54,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 56100,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-green57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -196,17 +196,17 @@
       "passed": 33,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 39228,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-native-green57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -266,17 +266,17 @@
       "passed": 58,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 1228,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-cold57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -336,17 +336,17 @@
       "passed": 12,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 12872,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-capture-error-green57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -406,17 +406,17 @@
       "passed": 18,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 48840,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-source-green57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -476,17 +476,17 @@
       "passed": 21,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 41552,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-source-cold57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -546,17 +546,17 @@
       "passed": 24,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 81924,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-accepted57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -616,17 +616,17 @@
       "passed": 13,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 72800,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-accepted-cold57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -686,17 +686,17 @@
       "passed": 42,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 8976,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-construction57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -756,17 +756,17 @@
       "passed": 19,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 77504,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-construction-cold57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -826,17 +826,17 @@
       "passed": 26,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 34852,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-basis57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -896,17 +896,17 @@
       "passed": 27,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 46172,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-basis-cold57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -966,17 +966,17 @@
       "passed": 59,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 52820,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-binding57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -1036,17 +1036,17 @@
       "passed": 36,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 57472,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-policy57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -1106,17 +1106,17 @@
       "passed": 33,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 4808,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-circle-history57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -1176,17 +1176,17 @@
       "passed": 16,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 53092,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-circle-context57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -1246,17 +1246,17 @@
       "passed": 61,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 4128,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-solid57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -1316,17 +1316,17 @@
       "passed": 110,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 45744,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-edit57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -1388,17 +1388,17 @@
       "passed": 120,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 52040,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-callback-green57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -1458,17 +1458,17 @@
       "passed": 60,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 52020,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-replacement-callback-green57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -1528,17 +1528,17 @@
       "passed": 210,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 83644,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-callback-green57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -1598,17 +1598,17 @@
       "passed": 60,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 34812,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-source-callback-green57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -1668,17 +1668,17 @@
       "passed": 210,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 53948,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-layer-callback-green57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -1738,17 +1738,17 @@
       "passed": 50,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 16976,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-hidden-layer-green57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -1810,17 +1810,17 @@
       "passed": 30,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 79340,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-result-green57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -1880,17 +1880,17 @@
       "passed": 12,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 25064,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-result-cold57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -1950,17 +1950,17 @@
       "passed": 130,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "3C5BDE061106464FC764071A2CD5AD692CFEF6106FC712939DBB72AABA73F032",
         "pid": 34056,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-focus-runtime57-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-callback-green57-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-focus-runtime57-20261012/bin/LamynusGui.pyd",
         "bytes": 16429056,
         "sha256": "3c5bde061106464fc764071a2cd5ad692cfef6106fc712939dbb72aaba73f032"
       },
@@ -2506,17 +2506,17 @@
         "[10.0, 20.0, 30.0] FCStd retains all exact result bytes"
       ],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 50008,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-focus-result-red56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -2633,12 +2633,12 @@
   "curve_inputs_match_at_record": true,
   "inventory_scope": "Expanded selected source/resources/tests, not an exact compiler dependency certificate. Initial helper used sha257 and capture failed; corrected inventory was captured after build began, not a prebuild certificate. No Curve production edits after corrected capture. Gumball edits and two uncompiled test fixtures changed later.",
   "independent_review": {
-    "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/reviews/2026-10-12-curve-focus-result-review.md",
+    "path": "H:/FreeCAD-src/Mod/Lamynus/docs/reviews/2026-10-12-curve-focus-result-review.md",
     "bytes": 2787,
     "sha256": "d6b6bf88022d7b6b6fa2b1529a4fee13b8f4fa62d21a3b3c936756a545928b53"
   },
   "prior_checkpoint": {
-    "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/validation/2026-10-12-rhino-core-curve-booking.json",
+    "path": "H:/FreeCAD-src/Mod/Lamynus/docs/validation/2026-10-12-rhino-core-curve-booking.json",
     "bytes": 120524,
     "sha256": "b3b99d8e08aca9ecc77e577eaa5c54f0bf9f7179db2efb10e1125211983679a0"
   },

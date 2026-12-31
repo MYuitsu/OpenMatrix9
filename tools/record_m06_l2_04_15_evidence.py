@@ -1,4 +1,4 @@
-"""Record the `OM9-L2-04-15` setting-parts evidence from real command runs.
+"""Record the `LAMYNUS-L2-04-15` setting-parts evidence from real command runs.
 
 The script does not invent results: every receipt below references a command it ran itself,
 with the exit code, the wall-clock duration and the saved log. The design and fixture files are
@@ -51,7 +51,7 @@ SOURCES = [
 ]
 
 TASKS = {
-    "OM9-L3-04-15-001": {
+    "LAMYNUS-L3-04-15-001": {
         "title": "Prong Builder Gem Line",
         "feature": "BuilderProngAdder",
         "aliases": ["ProngBuilder", "Prong Builder", "ProngAdder"],
@@ -107,7 +107,7 @@ TASKS = {
             "tests/settings_family.rs::six_prongs_0_builds_on_a_tight_row_and_merges_only_a_shared_point",
         ],
     },
-    "OM9-L3-04-15-002": {
+    "LAMYNUS-L3-04-15-002": {
         "title": "Prong Editor Selected",
         "feature": "BuilderProngEditor",
         "aliases": ["ProngEditor", "Prong Editor"],
@@ -137,7 +137,7 @@ TASKS = {
             "tests/settings_family.rs::the_editor_changes_one_prong_and_leaves_its_neighbours_alone",
         ],
     },
-    "OM9-L3-04-15-003": {
+    "LAMYNUS-L3-04-15-003": {
         "title": "Prong On Surface",
         "feature": "BuilderProngOnSurface",
         "aliases": ["ProngOnSurface", "Prong On Surface"],
@@ -164,7 +164,7 @@ TASKS = {
             "tests/settings_family.rs::a_surface_prong_uses_the_surface_normal_and_the_shared_drop",
         ],
     },
-    "OM9-L3-04-15-004": {
+    "LAMYNUS-L3-04-15-004": {
         "title": "Metal Piece From Gems",
         "feature": "BuilderMetalPiece",
         "aliases": ["MetalPiece", "Metal Piece"],
@@ -207,7 +207,7 @@ TASKS = {
             "tests/settings_family.rs::an_unsupported_metal_mode_is_a_typed_refusal_not_a_different_body",
         ],
     },
-    "OM9-L3-04-15-005": {
+    "LAMYNUS-L3-04-15-005": {
         "title": "Channel Border Curve",
         "feature": "BuilderChannelBorderCurve",
         "aliases": ["ChannelBorder", "Channel Border"],
@@ -234,7 +234,7 @@ TASKS = {
             "tests/settings_family.rs::one_row_drives_every_setting_part",
         ],
     },
-    "OM9-L3-04-15-006": {
+    "LAMYNUS-L3-04-15-006": {
         "title": "Bead On Curve Milgrain",
         "feature": "BuilderBeadOnCrv",
         "aliases": ["BeadOnCurve", "BeadOnCrv", "Milgrain"],
@@ -267,7 +267,7 @@ TASKS = {
             "tests/settings_family.rs::one_row_drives_every_setting_part",
         ],
     },
-    "OM9-L3-04-15-007": {
+    "LAMYNUS-L3-04-15-007": {
         "title": "Bead On Surface",
         "feature": "BuilderBeadOnSurface",
         "aliases": ["BeadOnSurface", "Bead On Surface"],
@@ -293,7 +293,7 @@ TASKS = {
             "tests/settings_family.rs::one_row_drives_every_setting_part",
         ],
     },
-    "OM9-L3-04-15-008": {
+    "LAMYNUS-L3-04-15-008": {
         "title": "Pull Object To Rail Setting",
         "feature": "BuilderPullToRail",
         "aliases": ["PullToRail", "Pull To Rail"],
@@ -324,7 +324,7 @@ TASKS = {
             "tests/settings_family.rs::one_row_drives_every_setting_part",
         ],
     },
-    "OM9-L3-04-15-009": {
+    "LAMYNUS-L3-04-15-009": {
         "title": "Setting Row End Modes And Prong Spacing",
         "feature": None,
         "aliases": [],
@@ -356,7 +356,7 @@ TASKS = {
             "tests/settings_family.rs::row_end_modes_and_prong_spacing_change_the_placement_only",
         ],
     },
-    "OM9-L3-04-15-010": {
+    "LAMYNUS-L3-04-15-010": {
         "title": "Settings Associative Edit And Mass",
         "feature": "SettingsMass",
         "aliases": [],
@@ -520,7 +520,7 @@ def main() -> int:
         return 2
 
     head = git_head()
-    logs = EVIDENCE / "OM9-L3-04-15-001" / "logs"
+    logs = EVIDENCE / "LAMYNUS-L3-04-15-001" / "logs"
     results: dict[str, dict] = {}
     if not args.skip_tests:
         for name, argv in COMMANDS:
@@ -657,10 +657,10 @@ def main() -> int:
         )
 
     write_json(
-        EVIDENCE / "OM9-L3-04-15-001" / "summary.json",
+        EVIDENCE / "LAMYNUS-L3-04-15-001" / "summary.json",
         {
             "schema": "lamynus.recording_summary.v1",
-            "module": "OM9-L2-04-15",
+            "module": "LAMYNUS-L2-04-15",
             "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "host": {"system": platform.system(), "release": platform.release(), "machine": platform.machine()},
             "git_head": head,

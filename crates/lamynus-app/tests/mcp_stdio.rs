@@ -51,7 +51,7 @@ fn id_of(reply: &Value) -> u64 {
 fn direction_menu_id_resolves_to_the_same_preset_as_dir() {
     let replies = run(
         tool(1, "lamynus_new", json!({}))
-            + &tool(2, "lamynus_dispatch", json!({"feature": "OM9-UTIL-001", "origin": "menu"}))
+            + &tool(2, "lamynus_dispatch", json!({"feature": "LAMYNUS-UTIL-001", "origin": "menu"}))
             + &tool(3, "lamynus_state", json!({})),
     );
     assert_eq!(replies.len(), 3);
@@ -522,7 +522,7 @@ fn a_client_can_build_read_undo_save_and_reopen_without_a_screenshot() {
         "lamynus_open",
         json!({"path": project.display().to_string()}),
     );
-    input += &tool(11, "lamynus_dispatch", json!({"feature": "OM9-CURVE-005"}));
+    input += &tool(11, "lamynus_dispatch", json!({"feature": "LAMYNUS-CURVE-005"}));
     input += &tool(12, "lamynus_command", json!({"text": "Cancel"}));
     input += &request(13, "no/such/method", json!({}));
 
@@ -601,7 +601,7 @@ fn a_client_can_build_read_undo_save_and_reopen_without_a_screenshot() {
     let menu = ok(by_id[&11]);
     assert_eq!(menu["result"]["ok"], true, "{menu}");
     assert_eq!(menu["state"]["command"]["running"], true);
-    assert_eq!(menu["state"]["command"]["feature"], "OM9-CURVE-005");
+    assert_eq!(menu["state"]["command"]["feature"], "LAMYNUS-CURVE-005");
 
     let cancelled = ok(by_id[&12]);
     assert_eq!(cancelled["state"]["command"]["running"], false);

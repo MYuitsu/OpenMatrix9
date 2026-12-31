@@ -1,0 +1,11 @@
+{
+  "schema": "lamynus.m01.fixture.v1",
+  "l3": "LAMYNUS-L3-01-08-005",
+  "l4": "LAMYNUS-L4-01-08-005-02",
+  "title": "Builder Parameter Range Validation",
+  "case": "lamynus-l3-01-08-005-positive",
+  "positive_oracle": "Domain Number chỉ nhận Quantity cùng chiều, trong [min,max], đúng bước.",
+  "runtime_tests": [
+    "cargo test -p lamynus-core --test units_parameters l3_005"
+  ]
+}

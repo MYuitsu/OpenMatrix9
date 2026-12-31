@@ -1,6 +1,6 @@
-# OM9-M05-L4-09-007-03 — Gem Asset Properties And Layer Defaults
+# LAMYNUS-M05-L4-09-007-03 — Gem Asset Properties And Layer Defaults
 
-**Stage:** E10 (M05) | **Owner:** `OM9-L2-04-09` | **Parent:** `OM9-L3-04-09-007` | **Phase:** `UI_INTEGRATION_AND_ACCEPTANCE`.
+**Stage:** E10 (M05) | **Owner:** `LAMYNUS-L2-04-09` | **Parent:** `LAMYNUS-L3-04-09-007` | **Phase:** `UI_INTEGRATION_AND_ACCEPTANCE`.
 
 **Trạng thái:** `PLANNED_BLOCKED_G00_E09`. Đây là **kế hoạch**, không phải code hay test đã chạy.
 
@@ -39,7 +39,7 @@ gem defaults, layer routing and named attributes.
 
 ## Phụ thuộc task trong M05
 
-`OM9-M05-L4-09-007-02`, `OM9-M05-L4-09-006-03`
+`LAMYNUS-M05-L4-09-007-02`, `LAMYNUS-M05-L4-09-006-03`
 
 ## Hướng dẫn test tay
 

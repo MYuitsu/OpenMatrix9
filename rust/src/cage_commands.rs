@@ -34,9 +34,9 @@ pub enum Kind {
 pub fn kind(name: &str) -> Kind {
     let n = name.to_ascii_lowercase();
     match n.strip_prefix("lamynus_").unwrap_or(&n) {
-        "cage" | "om9-transform-041" | "transformcageeditingcreatecage" => Kind::Create,
-        "cageedit" | "om9-transform-020" | "transformcageeditingcageedit" => Kind::Capture,
-        "releasefromcage" | "om9-transform-022" => Kind::Release,
+        "cage" | "lamynus-transform-041" | "transformcageeditingcreatecage" => Kind::Create,
+        "cageedit" | "lamynus-transform-020" | "transformcageeditingcageedit" => Kind::Capture,
+        "releasefromcage" | "lamynus-transform-022" => Kind::Release,
         _ => Kind::None,
     }
 }

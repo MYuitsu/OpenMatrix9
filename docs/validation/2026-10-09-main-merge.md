@@ -20,7 +20,7 @@ manifest; it adds no geometry solver or portable business logic.
 
 ## Verification
 
-- Matching FreeCAD SDK build of `OpenMatrix9Gui`: exit 0. SDK: `build/relWithDebInfo`; dependencies: `.pixi/envs/default/Library`; private runtime: `build/reusable-history-runtime/bin`.
+- Matching FreeCAD SDK build of `LamynusGui`: exit 0. SDK: `build/relWithDebInfo`; dependencies: `.pixi/envs/default/Library`; private runtime: `build/reusable-history-runtime/bin`.
 - Full Rust tests: **334 passed**, 50 test-result suites; Clippy all targets: exit 0 with **66 warning diagnostic lines** (not a warning-free result).
 - Python tooling: **49 passed, 1 skipped**, 50 tests run; exit 0.
 - Eight standalone native kernel suites rebuilt and passed: geometry, archive, modeling exchange, PointCloud geometry, merge, blocks, inventory and preservation.

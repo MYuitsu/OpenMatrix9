@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Floating windows of the pavé/azure/prong/sphere/springs builders (`OM9-L2-04-12`).
+//! Floating windows of the pavé/azure/prong/sphere/springs builders (`LAMYNUS-L2-04-12`).
 //!
 //! The window edits the preview session only. Apply commits one transaction through
 //! `Controller::gem_pave_apply`; Cancel drops the session.

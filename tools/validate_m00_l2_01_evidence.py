@@ -4,7 +4,7 @@
 The M00 package (`Lamynus_Milestones/M00 .../L1.json`) declares an execution-evidence schema
 `lamynus.m00.evidence.v013` and its runbook references `tools/validate_m00_execution.py`. That tool is
 not present in this checkout, so this is a deliberately narrow substitute for one gate only
-(`OM9-M00-L2-01`, gate `G00-01`). It checks structure and honesty markers, not scientific truth.
+(`LAMYNUS-M00-L2-01`, gate `G00-01`). It checks structure and honesty markers, not scientific truth.
 
 It refuses to accept a PASS record, because no execution evidence for this gate exists.
 
@@ -27,7 +27,7 @@ STATUSES = {
     "NOT_RUN", "PASS", "FAIL", "BLOCKED_SOURCE", "BLOCKED_DEPENDENCY",
     "BLOCKED_ENV", "BLOCKED_FIXTURE", "BLOCKED_APPROVAL", "NOT_TARGETED",
 }
-EXPECTED_TASKS = [f"OM9-M00-L4-01-{block:02d}-{index:02d}" for block in (1, 2, 3) for index in (1, 2, 3, 4)]
+EXPECTED_TASKS = [f"LAMYNUS-M00-L4-01-{block:02d}-{index:02d}" for block in (1, 2, 3) for index in (1, 2, 3, 4)]
 HEX64 = re.compile(r"^[a-f0-9]{64}$")
 
 
@@ -54,8 +54,8 @@ def check(path: Path) -> tuple[list[str], str | None, str | None]:
             problems.append("actual_execution=true without a probe_result")
         if not [a for a in (data.get("artifacts") or []) if a.get("sha256")]:
             problems.append("actual_execution=true without any digested artifact")
-    if not re.match(r"^OM9-M00-L4-\d{2}-\d{2}-\d{2}$", str(data.get("task_id", ""))):
-        problems.append("task_id does not match ^OM9-M00-L4-\\d{2}-\\d{2}-\\d{2}$")
+    if not re.match(r"^LAMYNUS-M00-L4-\d{2}-\d{2}-\d{2}$", str(data.get("task_id", ""))):
+        problems.append("task_id does not match ^LAMYNUS-M00-L4-\\d{2}-\\d{2}-\\d{2}$")
 
     review = data.get("review") or {}
     if review.get("decision") not in ("PENDING", "APPROVED", "REJECTED"):

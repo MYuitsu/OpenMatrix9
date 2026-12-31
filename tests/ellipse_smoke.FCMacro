@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-# OM9-CURVE-006: actual native geometry, menu/mouse, transaction and layer checks.
+# LAMYNUS-CURVE-006: actual native geometry, menu/mouse, transaction and layer checks.
 import json, math, os, sys, traceback
 from pathlib import Path
 import FreeCAD as App, FreeCADGui as Gui, Part
@@ -20,7 +20,7 @@ def enter(text):
     (out/'progress.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
     field.setFocus();field.setText(text);QtTest.QTest.keyClick(field,QtCore.Qt.Key_Return);settle()
 def outputs(document,role='Ellipse'):
-    return [o for o in document.Objects if 'LamynusFeatureId' in o.PropertiesList and o.LamynusFeatureId=='OM9-CURVE-006' and o.LamynusRole==role]
+    return [o for o in document.Objects if 'LamynusFeatureId' in o.PropertiesList and o.LamynusFeatureId=='LAMYNUS-CURVE-006' and o.LamynusRole==role]
 def ellipse(*inputs,menu=False):
     old={o.Name for o in outputs(doc)}
     if menu:window.findChild(QtGui.QAction,'Ellipse').trigger();settle()
@@ -113,7 +113,7 @@ def run():
         # Native edge and center picks on a bounded elevated path.
         mousepath=feature('MousePath',Part.makeLine(App.Vector(30,35,5),App.Vector(40,35,5)));view.fitAll();settle();enter('Ellipse');enter('AroundCurve');target,pos=screen((35,35,5));QtTest.QTest.mouseClick(target,QtCore.Qt.LeftButton,pos=pos);settle();check('Mouse selects native AroundCurve edge','OnCurve' in command_prompt(window).text());QtTest.QTest.mouseClick(target,QtCore.Qt.LeftButton,pos=pos);settle();enter('5');enter('3');c=outputs(doc)[-1].Shape.Edges[0].Curve;check('Mouse center stays on exact elevated edge',abs(c.Center.y-35)<1e-6 and abs(c.Center.z-5)<1e-6 and abs(c.Axis.x)>0.999999)
         count=len(doc.Objects);enter('Ellipse');enter('0,0');other=App.newDocument('EllipseOther');settle();enter('5');check('Document switch cancels Ellipse',len(doc.Objects)==count and not other.Objects);App.closeDocument(other.Name);Gui.setActiveDocument(doc.Name);settle()
-        group_name=g.Name;saved={o.Name:(o.LamynusRole,o.Shape.copy()) for o in doc.Objects if 'LamynusFeatureId' in o.PropertiesList and o.LamynusFeatureId=='OM9-CURVE-006'};file=out/'ellipses.FCStd';doc.saveAs(str(file));App.closeDocument(doc.Name);doc=App.openDocument(str(file));settle()
+        group_name=g.Name;saved={o.Name:(o.LamynusRole,o.Shape.copy()) for o in doc.Objects if 'LamynusFeatureId' in o.PropertiesList and o.LamynusFeatureId=='LAMYNUS-CURVE-006'};file=out/'ellipses.FCStd';doc.saveAs(str(file));App.closeDocument(doc.Name);doc=App.openDocument(str(file));settle()
         check('FCStd restores ellipse/foci identities and geometry',all(doc.getObject(n) is not None and doc.getObject(n).LamynusRole==role and doc.getObject(n).Shape.isValid() and abs(doc.getObject(n).Shape.Length-shape.Length)<1e-6 for n,(role,shape) in saved.items()))
         group=doc.getObject(group_name);check('FCStd restores layer membership',all(doc.getObject(n) in group.Group for n in names))
         window.grab().save(str(out/'ellipse-runtime.png'));result['ok']=True

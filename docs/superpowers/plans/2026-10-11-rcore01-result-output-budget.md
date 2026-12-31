@@ -6,16 +6,16 @@
 
 **Architecture:** Reuse `prepared_result::encode_owned` for common result serialization. Safe Rust validates the owned tree before writing it; the existing bounded writer still enforces the byte limit. C++ and existing native solvers remain unchanged.
 
-**Tech Stack:** Rust, existing Json tree/parser/writer, standalone OpenMatrix9Gui and shared FreeCAD SDK.
+**Tech Stack:** Rust, existing Json tree/parser/writer, standalone LamynusGui and shared FreeCAD SDK.
 
-**Spec:** `OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md` — bounded allocation/traversal and complete owned GeometryResult. This task does not close the rest of the chapter.
+**Spec:** `Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md` — bounded allocation/traversal and complete owned GeometryResult. This task does not close the rest of the chapter.
 
 ## Global Constraints
 
 - Keep 16MiB result bytes, 1million JSON nodes and parser depth64; no limit increases.
 - A resource overflow returns InvalidBasis2 before output publication or buffer copy.
 - Preserve full snapshots, input identities, units and conversion uncertainty.
-- Build only the standalone plugin using `build/build-om9-plugin.ps1` and the existing SDK/cache.
+- Build only the standalone plugin using `build/build-lamynus-plugin.ps1` and the existing SDK/cache.
 - Preserve Runtime41 frozen producer inputs and native receipts as historical proof after further source changes.
 
 ## Review Focus

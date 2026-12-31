@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 
 fn fixture(name: &str) -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../implementation/fixtures/M01/OM9-L3-01-01-003")
+        .join("../../implementation/fixtures/M01/LAMYNUS-L3-01-01-003")
         .join(name);
     serde_json::from_slice(&std::fs::read(&path).expect("fixture readable")).expect("fixture JSON")
 }

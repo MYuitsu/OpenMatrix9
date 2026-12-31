@@ -1,6 +1,6 @@
 # Viewport motion, materials and closure inspection · 2026-12-29
 
-The standalone viewport keeps Light and High at native pixel size and 4× MSAA during normal navigation. Previously Light requested Q2 on every drag, scaled each dimension to 70% and used one sample. The scheduler starts at 60 Hz and can reduce its rate to 30 or 24 Hz under sustained load. CPU and GPU work retain a one-period budget. Frame arrival times must span at least one and a half periods to count as skipped refreshes. This avoids downshifting on small alternating early and late VSync intervals. Fixed 24, 30 and 60 Hz settings remain available through `OM9_FRAME_HZ`. The displayed grid uses screen-space triangle strips with filtered one-pixel coverage, near clipping and depth testing. It retains its finite CPlane coordinates and snap behavior. Light now requests 0.03 mm linear and 0.35 rad angular deflection when generating display meshes, formerly 0.10 mm and 0.50 rad. High remains at 0.01 mm and 0.30 rad. This changes display tessellation only. Angular speed and exact CAD tolerances remain unchanged. Existing display caches and imported meshes do not gain detail automatically. To refresh a supported BRep, switch to High detail and let remeshing finish. Return to Light if desired.
+The standalone viewport keeps Light and High at native pixel size and 4× MSAA during normal navigation. Previously Light requested Q2 on every drag, scaled each dimension to 70% and used one sample. The scheduler starts at 60 Hz and can reduce its rate to 30 or 24 Hz under sustained load. CPU and GPU work retain a one-period budget. Frame arrival times must span at least one and a half periods to count as skipped refreshes. This avoids downshifting on small alternating early and late VSync intervals. Fixed 24, 30 and 60 Hz settings remain available through `LAMYNUS_FRAME_HZ`. The displayed grid uses screen-space triangle strips with filtered one-pixel coverage, near clipping and depth testing. It retains its finite CPlane coordinates and snap behavior. Light now requests 0.03 mm linear and 0.35 rad angular deflection when generating display meshes, formerly 0.10 mm and 0.50 rad. High remains at 0.01 mm and 0.30 rad. This changes display tessellation only. Angular speed and exact CAD tolerances remain unchanged. Existing display caches and imported meshes do not gain detail automatically. To refresh a supported BRep, switch to High detail and let remeshing finish. Return to Light if desired.
 
 ## Using the modes
 
@@ -17,7 +17,7 @@ Choose the active view's title menu or Display dropdown. The commands below rout
 | Render View | RenderView, Rendered | GPU preview during navigation, OptiX soft shadows when still and supported |
 | False Object | FalseObject | Red for surfaces or non-solid results, teal for closed solids, amber when classification is unavailable |
 
-Material and diagnostic views retain actual curves and selected wires while omitting unselected surface guides. Opaque modes use the same snap occlusion policy as Shaded. The geometry, selection sources and Undo history remain independent of mode. Transparency uses an approximation and overlapping transparent faces can show ordering artifacts. These are OM9 materials, with no claim of reference renderer parity.
+Material and diagnostic views retain actual curves and selected wires while omitting unselected surface guides. Opaque modes use the same snap occlusion policy as Shaded. The geometry, selection sources and Undo history remain independent of mode. Transparency uses an approximation and overlapping transparent faces can show ordering artifacts. These are LAMYNUS materials, with no claim of reference renderer parity.
 
 ## False Object
 
@@ -25,7 +25,7 @@ The presentation worker uses the document's leaf entity and revision. NURBS surf
 
 ## GPU boundary and reproduction
 
-The Windows x64 build uses [NVIDIA OptiX headers](https://github.com/NVIDIA/optix-dev/tree/v9.0.0) from `OPTIX_ROOT/include` or `%LOCALAPPDATA%/OM9-SDKs/optix-dev-9.0.0/include` and `CUDA_PATH` when installed. This run used the external SDK checkout at tag v9.0.0, commit fff65c2a7c592f1ea5f1661ad7d2381cf965f9bd, CUDA 13.0.88 and NVIDIA driver 621.40. No SDK headers or libraries were copied into the repository. Without the SDK the GPU material preview stays available. The viewport reports whether OptiX shadows are active or why preview is being used.
+The Windows x64 build uses [NVIDIA OptiX headers](https://github.com/NVIDIA/optix-dev/tree/v9.0.0) from `OPTIX_ROOT/include` or `%LOCALAPPDATA%/LAMYNUS-SDKs/optix-dev-9.0.0/include` and `CUDA_PATH` when installed. This run used the external SDK checkout at tag v9.0.0, commit fff65c2a7c592f1ea5f1661ad7d2381cf965f9bd, CUDA 13.0.88 and NVIDIA driver 621.40. No SDK headers or libraries were copied into the repository. Without the SDK the GPU material preview stays available. The viewport reports whether OptiX shadows are active or why preview is being used.
 
 Safe Rust owns the queue, snapshot, transform and camera conversion, size bounds, cancellation of queued stale work, GPU upload and publication. The native exception is the CUDA driver and OptiX API bridge in `native/optix`, including device programs compiled to PTX by nvcc. It uses the first CUDA device. The synchronous C ABI accepts contiguous triangle triples and 15 camera floats, returns a one-byte-per-pixel visibility map or an error, retains no Rust pointers and releases native GPU resources in the adapter. Driver code and FFI remain outside Rust's safety guarantees. The OptiX worker uses primary intersections and 16 visibility rays toward a finite light, with raster shading and antialiasing in wgpu. This is hybrid rendering. Indirect illumination, refraction and offline path tracing are outside this pass. The current limits are two million display triangles and 16,777,216 pixels per job. Oversize scenes, edits in progress and missing device support keep a GPU preview. Shadows only apply to the corresponding immutable scene, camera, preview, mode and target size.
 
@@ -34,12 +34,12 @@ Safe Rust owns the queue, snapshot, transform and camera conversion, size bounds
 Windows checkout based on `5205a43d4`, default OCCT features, existing target directory. Debug tests used `RUST_MIN_STACK=33554432` after the default test stack overflowed during surface snap refinement. The initial Windows bridge link needed the additional Advapi32 import for NVIDIA's loader.
 
 ```powershell
-rtk proxy python tools/cargo_logged.py test -j 2 -p om9-render --lib shadow_moves -- --ignored --nocapture
-rtk proxy python tools/cargo_logged.py test -j 2 -p om9-app --test viewport_title_menu --test viewport_detail --test navigation_deadlines --test gpu_navigation_publication -- --test-threads=1 --nocapture
-rtk proxy python tools/cargo_logged.py build --locked --release -p om9-app --config profile.release.package.om9-app.codegen-units=128 --bin om9 -j 2
+rtk proxy python tools/cargo_logged.py test -j 2 -p lamynus-render --lib shadow_moves -- --ignored --nocapture
+rtk proxy python tools/cargo_logged.py test -j 2 -p lamynus-app --test viewport_title_menu --test viewport_detail --test navigation_deadlines --test gpu_navigation_publication -- --test-threads=1 --nocapture
+rtk proxy python tools/cargo_logged.py build --locked --release -p lamynus-app --config profile.release.package.lamynus-app.codegen-units=128 --bin lamynus -j 2
 ```
 
-- The OptiX blocker test measured 1,598 shadow pixels at 128 × 128. The unobstructed plane was fully lit. The GPU navigation suite ran with `OM9_REQUIRE_OPTIX=1` to assert actual activation on this machine.
+- The OptiX blocker test measured 1,598 shadow pixels at 128 × 128. The unobstructed plane was fully lit. The GPU navigation suite ran with `LAMYNUS_REQUIRE_OPTIX=1` to assert actual activation on this machine.
 - The UI test exercises dropdown and command input, renders overlapping objects and checks a neighboring viewport. The closure fixture samples the colors of a NURBS patch, an uncapped OCCT pipe with measured naked edges, an open triangle mesh and a closed OCCT sphere. Reproducible local images are in `build/logs/viewport-*.png`.
 - Physical mouse feel, display scan-out, large jewelry assemblies, multiple GPUs and imported 3DM closure cases still need manual review.
 
@@ -62,7 +62,7 @@ The public source audit passed. Its 11 Python unit tests expect a different file
 
 ### Native pointer replay
 
-The benchmark uses the normal frame clock with `OM9_FRAME_HZ` unset, Vulkan on RTX 3060, Light, Shaded, the four-pane layout and the Perspective camera. Set `OM9_SPHERE_BOOLEAN_AUDIT=light`, `OM9_SPHERE_BOOLEAN_AUDIT_PAIRS=1`, `OM9_SPHERE_BOOLEAN_AUDIT_POINTER=1`, `OM9_SPHERE_BOOLEAN_AUDIT_DISPLAY=shaded`, `OM9_STARTUP_DIALOG=0` and `OM9_INTERACTION_LOG` to a fresh JSONL file. Start the release binary with an empty document and use `tools.benchmark_sphere_viewport.analyze` on the log. Report steady fresh published camera frames per second. An idle redraw was needed to end the old replay after movement finished. The opt-in harness now requests its next redraw during the UI pass. Earlier incomplete probes were excluded.
+The benchmark uses the normal frame clock with `LAMYNUS_FRAME_HZ` unset, Vulkan on RTX 3060, Light, Shaded, the four-pane layout and the Perspective camera. Set `LAMYNUS_SPHERE_BOOLEAN_AUDIT=light`, `LAMYNUS_SPHERE_BOOLEAN_AUDIT_PAIRS=1`, `LAMYNUS_SPHERE_BOOLEAN_AUDIT_POINTER=1`, `LAMYNUS_SPHERE_BOOLEAN_AUDIT_DISPLAY=shaded`, `LAMYNUS_STARTUP_DIALOG=0` and `LAMYNUS_INTERACTION_LOG` to a fresh JSONL file. Start the release binary with an empty document and use `tools.benchmark_sphere_viewport.analyze` on the log. Report steady fresh published camera frames per second. An idle redraw was needed to end the old replay after movement finished. The opt-in harness now requests its next redraw during the UI pass. Earlier incomplete probes were excluded.
 
 | Native motion measurement | Previous release | Updated release |
 | --- | ---: | ---: |

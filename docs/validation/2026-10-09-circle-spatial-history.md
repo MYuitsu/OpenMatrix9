@@ -1,7 +1,7 @@
 # Circle spatial tangent / AroundCurve History — 2026-10-09
 
-Feature `OM9-CURVE-005` remains `partially_implemented` /
-`validated_supported_slice`. [Current scope](../features/OM9-CURVE-005.md).
+Feature `LAMYNUS-CURVE-005` remains `partially_implemented` /
+`validated_supported_slice`. [Current scope](../features/LAMYNUS-CURVE-005.md).
 Source reread: Matrix8 Book1 PDF138–140 (printed128–130), Circle through its
 continuation before Ellipse. Host choices are recorded separately from source.
 
@@ -16,9 +16,9 @@ Historical result counts below do not establish validation of that revision.
 
 Matching MSVC2022/Qt6/OpenCascade8 native module builds and runs successfully.
 All reports below have `ok=true`, every check passed, and runner process exit0.
-Selected `OpenMatrix9Gui.__file__` is explicitly verified in each test.
+Selected `LamynusGui.__file__` is explicitly verified in each test.
 SDK executable: `H:/FreeCAD-src/build/relWithDebInfo/bin/FreeCAD.exe`.
-Module: `H:/OpenMatrix9-private-backups/20261006-140212-public-prep/isolated-runtime/bin/OpenMatrix9Gui.pyd`; final SHA256 `abe3dd064817eeb02e430fefbc04a57524f1ecd3ce0924913da8b88d0c4ad440`.
+Module: `H:/Lamynus-private-backups/20261006-140212-public-prep/isolated-runtime/bin/LamynusGui.pyd`; final SHA256 `abe3dd064817eeb02e430fefbc04a57524f1ecd3ce0924913da8b88d0c4ad440`.
 
 | Suite | Checks | Report relative to module root |
 |---|---:|---|
@@ -39,7 +39,7 @@ straight and curved source edits, parent translation/rotation, source replacemen
 rejection, Record/Update pause/resume, Lock and locked source deletion, child-edit
 detach, creation/parent/source Undo/Redo, invalid source recovery and FCStd.
 Cold restore autoloads the native type and updates its parent without activating
-OpenMatrix9. Curve regression totals211 checks, shared History/Surface regression
+Lamynus. Curve regression totals211 checks, shared History/Surface regression
 totals148 checks. Defaults remain snapshot.
 
 ## Ownership, corrections and checks

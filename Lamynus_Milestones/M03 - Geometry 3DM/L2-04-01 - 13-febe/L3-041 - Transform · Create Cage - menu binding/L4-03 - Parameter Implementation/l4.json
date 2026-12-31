@@ -1,9 +1,9 @@
 {
   "level": "L4",
-  "id": "OM9-L4-04-01-041-03",
+  "id": "LAMYNUS-L4-04-01-041-03",
   "milestone": "M03",
-  "parent_l3_id": "OM9-L3-04-01-041",
-  "owner_l2_id": "OM9-L2-04-01",
+  "parent_l3_id": "LAMYNUS-L3-04-01-041",
+  "owner_l2_id": "LAMYNUS-L2-04-01",
   "title": "Parameter Implementation — Transform · Create Cage — menu binding",
   "task_role": "PARAMETER_IMPLEMENTATION",
   "planning_state": "NOT_STARTED",
@@ -15,8 +15,8 @@
   "preconditions": {
     "milestone": "M03 prior gates and existing menu-binding L4 verified",
     "required_l4_verified_ids": [
-      "OM9-L4-04-01-041-01",
-      "OM9-L4-04-01-041-02"
+      "LAMYNUS-L4-04-01-041-01",
+      "LAMYNUS-L4-04-01-041-02"
     ],
     "technical_environment": "Real Lamynus fork, pinned QymCAD audit checkout, Rust/OCCT toolchain, test fixtures",
     "owners": [],
@@ -58,7 +58,7 @@
     },
     "domain_inputs": [
       {
-        "raw": "Selection context + typed command arguments for Transform · Create Cage — menu binding; dispatch to owner OM9-L2-04-08 (feature 005), not a duplicate math engine.",
+        "raw": "Selection context + typed command arguments for Transform · Create Cage — menu binding; dispatch to owner LAMYNUS-L2-04-08 (feature 005), not a duplicate math engine.",
         "type": "UNRESOLVED",
         "unit": "mm",
         "default": null,
@@ -97,7 +97,7 @@
         "script": "! _Cage",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-041",
+        "covered_by_l3": "LAMYNUS-L3-04-01-041",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -127,7 +127,7 @@
         "script": "! _CageEdit",
         "alt_script": "! _CageEdit _Pause _B _W",
         "alt_label": "Cage Edit Bounding Box",
-        "covered_by_l3": "OM9-L3-04-01-020",
+        "covered_by_l3": "LAMYNUS-L3-04-01-020",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -157,7 +157,7 @@
         "script": "! _ReleaseFromCage",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-021",
+        "covered_by_l3": "LAMYNUS-L3-04-01-021",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -184,12 +184,12 @@
     ],
     "missing_options": [],
     "missing": [
-      "input:Selection context + typed command arguments for Transform · Create Cage — menu binding; dispatch to owner OM9-L2-04-08 (feature 005), not a duplicate math engine.: type/default/range",
+      "input:Selection context + typed command arguments for Transform · Create Cage — menu binding; dispatch to owner LAMYNUS-L2-04-08 (feature 005), not a duplicate math engine.: type/default/range",
       "input:planning/E13.md: type/default/range",
       "input:planning/M00/SOURCE_AUDIT_V012.md: type/default/range",
       "input:planning/M08/LUNA_START_HERE.md: type/default/range"
     ],
-    "implementation_l4": "OM9-L4-04-01-041-03"
+    "implementation_l4": "LAMYNUS-L4-04-01-041-03"
   },
   "work_plan": {
     "steps": [
@@ -207,7 +207,7 @@
       "Do not activate hidden options; keep unsupported options visible and disabled with an explicit reason.",
       "Remove the legacy per-command button row after the inline path is migrated; do not run both paths."
     ],
-    "input_fixture": "Selection context + typed command arguments for Transform · Create Cage — menu binding; dispatch to owner OM9-L2-04-08 (feature 005), not a duplicate math engine.; planning/E13.md; planning/M00/SOURCE_AUDIT_V012.md; planning/M08/LUNA_START_HERE.md",
+    "input_fixture": "Selection context + typed command arguments for Transform · Create Cage — menu binding; dispatch to owner LAMYNUS-L2-04-08 (feature 005), not a duplicate math engine.; planning/E13.md; planning/M00/SOURCE_AUDIT_V012.md; planning/M08/LUNA_START_HERE.md",
     "expected_positive": "Each listed inline option accepts keyboard/click input, updates owner state and produces the documented observable result.",
     "expected_negative": "Invalid, stale, hidden or unsupported inline input is rejected with a visible reason, draft/focus preserved and no document mutation.",
     "required_technical_decisions": [
@@ -222,8 +222,8 @@
     "commands_not_executed": true
   },
   "acceptance": {
-    "positive_fixture_id": "OM9-L3-04-01-041-PARAM-POSITIVE",
-    "negative_fixture_id": "OM9-L3-04-01-041-PARAM-NEGATIVE",
+    "positive_fixture_id": "LAMYNUS-L3-04-01-041-PARAM-POSITIVE",
+    "negative_fixture_id": "LAMYNUS-L3-04-01-041-PARAM-NEGATIVE",
     "required_receipts": [
       "parameter_schema",
       "inline_option_schema",
@@ -231,8 +231,8 @@
       "keyboard_and_click_fixtures",
       "command_dispatch"
     ],
-    "required_artifact_after_execution": "implementation/M03/OM9-L3-04-01-041/command_inline_contract.json",
-    "required_evidence_after_execution": "implementation/evidence/M03/OM9-L4-04-01-041-03.json",
+    "required_artifact_after_execution": "implementation/M03/LAMYNUS-L3-04-01-041/command_inline_contract.json",
+    "required_evidence_after_execution": "implementation/evidence/M03/LAMYNUS-L4-04-01-041-03.json",
     "expected_observable": "Every inline option has typed value/activation/availability metadata and keyboard/click routes through Controller::submit.",
     "negative_observable": "Invalid, stale, hidden or conflicting inline input is refused with a visible reason, draft/focus preserved and no document mutation.",
     "gate": "EXECUTION_REQUIRED",
@@ -275,7 +275,7 @@
     "role": "IMPLEMENT",
     "role_label_on_record": "PARAMETER_IMPLEMENTATION",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-04-01",
+    "owner_boundary": "LAMYNUS-L2-04-01",
     "goal": "Implement command-inline parameters for Transform · Cage Editing (Create Cage)",
     "algorithm_on_record": "None",
     "proposed_signature_on_record": "",
@@ -283,7 +283,7 @@
     "not_runtime_evidence": true,
     "must_not_be_reported_as_implemented": true,
     "reference_note": "adapt the pinned algorithm, do not copy it; licence scope comes from M00",
-    "sketch": "// Parameter Implementation — Transform · Create Cage — menu binding\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n///\n/// Owner: OM9-L2-04-01\n/// Positive fixture: valid input from the fixture\n/// Negative fixture: invalid, empty or degenerate input\n///\n/// Algorithm notes carried from the planning record:\n//   1. None\npub fn lamynus_l4_04_01_041_03(/* typed inputs from the contract */) -> Result</* Output */, Error> {\n    // TODO(OM9-L4-04-01-041-03): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"OM9-L4-04-01-041-03 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: valid input from the fixture\n    #[test]\n    fn positive_om9_l4_04_01_041_03() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: measured positive oracle\n        unimplemented!()\n    }\n\n    // Negative: invalid, empty or degenerate input\n    #[test]\n    fn negative_om9_l4_04_01_041_03() {\n        // Oracle: typed error with unchanged state\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}"
+    "sketch": "// Parameter Implementation — Transform · Create Cage — menu binding\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n///\n/// Owner: LAMYNUS-L2-04-01\n/// Positive fixture: valid input from the fixture\n/// Negative fixture: invalid, empty or degenerate input\n///\n/// Algorithm notes carried from the planning record:\n//   1. None\npub fn lamynus_l4_04_01_041_03(/* typed inputs from the contract */) -> Result</* Output */, Error> {\n    // TODO(LAMYNUS-L4-04-01-041-03): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"LAMYNUS-L4-04-01-041-03 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: valid input from the fixture\n    #[test]\n    fn positive_lamynus_l4_04_01_041_03() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: measured positive oracle\n        unimplemented!()\n    }\n\n    // Negative: invalid, empty or degenerate input\n    #[test]\n    fn negative_lamynus_l4_04_01_041_03() {\n        // Oracle: typed error with unchanged state\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}"
   },
   "implementation_sample_guide": "## Code mẫu / thuật toán mẫu (sketch, không phải bằng chứng)\n\n**Trạng thái:** `author_skeleton_untrusted` — code mẫu để bắt đầu, KHÔNG phải bằng chứng và không được báo cáo là đã triển khai.\n\n**Vai trò được sinh mẫu:** `IMPLEMENT` x1.\n\n### Quy tắc dùng code mẫu\n\n- Mẫu chỉ nêu tên những thứ đã có trong chính bản ghi này (API đề xuất / `implementation_algorithm` / `source_paths`) hoặc thư viện chuẩn Rust — không có symbol bịa.\n- `unimplemented!()` là cố ý: mẫu là khung, không chạy được và không chứng minh hành vi nào.\n- Code tham chiếu từ QymCAD (revision đã khóa) và từ Matrix9 phải **đọc rồi ADAPT**, không copy nguyên văn; phạm vi license lấy từ M00.\n- Oracle dương/âm trong mẫu lấy từ bản ghi; điều kiện PASS vẫn là command receipt exit 0 cộng oracle đo được từ lần chạy thật.\n\n> Không thay placeholder bằng số liệu suy đoán. Không xóa cảnh báo này để biến mẫu thành bằng chứng.\n"
 }

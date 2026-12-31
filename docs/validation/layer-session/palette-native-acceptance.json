@@ -2,9 +2,9 @@
   "version": 1,
   "application_accepted": true,
   "native_transfer_scope_accepted": true,
-  "undo_scope": "om9_only",
-  "scope": "Two-app candidate API gate: selected Matrix point/curve + three OM9 session objects; full palettes, empty/nested layers, colors, locks/visibility/current, OM9 receiving Undo/Redo, injected rollback and cleanup. This does not close full layer-session Tasks1-5 or deploy primary OM9 UI.",
-  "original_report": "H:\\FreeCAD-src\\build\\matrix-om9-handoff\\7c9f839b33e348cba0aca6235b387f42\\handoff-results.json",
+  "undo_scope": "lamynus_only",
+  "scope": "Two-app candidate API gate: selected Matrix point/curve + three LAMYNUS session objects; full palettes, empty/nested layers, colors, locks/visibility/current, LAMYNUS receiving Undo/Redo, injected rollback and cleanup. This does not close full layer-session Tasks1-5 or deploy primary LAMYNUS UI.",
+  "original_report": "H:\\FreeCAD-src\\build\\matrix-lamynus-handoff\\7c9f839b33e348cba0aca6235b387f42\\handoff-results.json",
   "original_report_sha256": "efe6f1cbf39287abfdf0226128853af39754ec983acababed8662cf484fbb3b1",
   "original_report_preserved": true,
   "original_terminal_summary": false,
@@ -30,33 +30,33 @@
       "passed": true
     },
     {
-      "name": "OM9 Paste adds the two Matrix objects",
+      "name": "LAMYNUS Paste adds the two Matrix objects",
       "passed": true
     },
     {
       "details": [],
-      "name": "Matrix -> OM9 geometry/full palette/locks/active match",
+      "name": "Matrix -> LAMYNUS geometry/full palette/locks/active match",
       "passed": true
     },
     {
-      "name": "one OM9 Undo restores destination state and removes paste",
+      "name": "one LAMYNUS Undo restores destination state and removes paste",
       "passed": true
     },
     {
-      "name": "one OM9 Redo restores geometry and layer state",
+      "name": "one LAMYNUS Redo restores geometry and layer state",
       "passed": true
     },
     {
-      "name": "OM9 public Copy Session publishes current models/full palette",
+      "name": "LAMYNUS public Copy Session publishes current models/full palette",
       "passed": true
     },
     {
-      "details": "Traceback (most recent call last):\n  File \"C:\\Users\\nguye\\.codex\\worktrees\\layer-session-handoff\\FreeCAD-src\\Mod\\OpenMatrix9\\tests\\rhino5_matrix_layer_receive.py\", line 14, in <module>\n    bridge.receive(Rhino.RhinoDoc.ActiveDoc,os.environ.get('OM9_MATRIX_LAYER_RECEIVE_FAULT',''))\n  File \"C:\\Users\\nguye\\.codex\\worktrees\\layer-session-handoff\\FreeCAD-src\\Mod\\OpenMatrix9\\tests\\rhino5_matrix_layer_bridge.py\", line 31, in receive\n    pair=call('NativeClipboard','Capture')\n  File \"C:\\Users\\nguye\\.codex\\worktrees\\layer-session-handoff\\FreeCAD-src\\Mod\\OpenMatrix9\\tests\\rhino5_matrix_layer_bridge.py\", line 24, in call\n    if assembly is None:load()\nRuntimeError: System.InvalidOperationException: Injected layer failure\r\n   at OM9LayerTransfer.RhinoLayerAdapter.Receive(RhinoDoc doc, Byte[] geometry, Byte[] metadata, String fault)\n",
+      "details": "Traceback (most recent call last):\n  File \"C:\\Users\\nguye\\.codex\\worktrees\\layer-session-handoff\\FreeCAD-src\\Mod\\Lamynus\\tests\\rhino5_matrix_layer_receive.py\", line 14, in <module>\n    bridge.receive(Rhino.RhinoDoc.ActiveDoc,os.environ.get('LAMYNUS_MATRIX_LAYER_RECEIVE_FAULT',''))\n  File \"C:\\Users\\nguye\\.codex\\worktrees\\layer-session-handoff\\FreeCAD-src\\Mod\\Lamynus\\tests\\rhino5_matrix_layer_bridge.py\", line 31, in receive\n    pair=call('NativeClipboard','Capture')\n  File \"C:\\Users\\nguye\\.codex\\worktrees\\layer-session-handoff\\FreeCAD-src\\Mod\\Lamynus\\tests\\rhino5_matrix_layer_bridge.py\", line 24, in call\n    if assembly is None:load()\nRuntimeError: System.InvalidOperationException: Injected layer failure\r\n   at LamynusLayerTransfer.RhinoLayerAdapter.Receive(RhinoDoc doc, Byte[] geometry, Byte[] metadata, String fault)\n",
       "name": "Matrix injected after-layer restores exact before state",
       "passed": true
     },
     {
-      "details": "Traceback (most recent call last):\n  File \"C:\\Users\\nguye\\.codex\\worktrees\\layer-session-handoff\\FreeCAD-src\\Mod\\OpenMatrix9\\tests\\rhino5_matrix_layer_receive.py\", line 14, in <module>\n    bridge.receive(Rhino.RhinoDoc.ActiveDoc,os.environ.get('OM9_MATRIX_LAYER_RECEIVE_FAULT',''))\n  File \"C:\\Users\\nguye\\.codex\\worktrees\\layer-session-handoff\\FreeCAD-src\\Mod\\OpenMatrix9\\tests\\rhino5_matrix_layer_bridge.py\", line 31, in receive\n    pair=call('NativeClipboard','Capture')\n  File \"C:\\Users\\nguye\\.codex\\worktrees\\layer-session-handoff\\FreeCAD-src\\Mod\\OpenMatrix9\\tests\\rhino5_matrix_layer_bridge.py\", line 24, in call\n    if assembly is None:load()\nRuntimeError: System.InvalidOperationException: Injected geometry failure\r\n   at OM9LayerTransfer.RhinoLayerAdapter.Receive(RhinoDoc doc, Byte[] geometry, Byte[] metadata, String fault)\n",
+      "details": "Traceback (most recent call last):\n  File \"C:\\Users\\nguye\\.codex\\worktrees\\layer-session-handoff\\FreeCAD-src\\Mod\\Lamynus\\tests\\rhino5_matrix_layer_receive.py\", line 14, in <module>\n    bridge.receive(Rhino.RhinoDoc.ActiveDoc,os.environ.get('LAMYNUS_MATRIX_LAYER_RECEIVE_FAULT',''))\n  File \"C:\\Users\\nguye\\.codex\\worktrees\\layer-session-handoff\\FreeCAD-src\\Mod\\Lamynus\\tests\\rhino5_matrix_layer_bridge.py\", line 31, in receive\n    pair=call('NativeClipboard','Capture')\n  File \"C:\\Users\\nguye\\.codex\\worktrees\\layer-session-handoff\\FreeCAD-src\\Mod\\Lamynus\\tests\\rhino5_matrix_layer_bridge.py\", line 24, in call\n    if assembly is None:load()\nRuntimeError: System.InvalidOperationException: Injected geometry failure\r\n   at LamynusLayerTransfer.RhinoLayerAdapter.Receive(RhinoDoc doc, Byte[] geometry, Byte[] metadata, String fault)\n",
       "name": "Matrix injected after-geometry restores exact before state",
       "passed": true
     },
@@ -79,7 +79,7 @@
               "Handoff Detail"
             ],
             "locked": false,
-            "name": "OM9 Curve",
+            "name": "LAMYNUS Curve",
             "rgb": [
               221,
               31,
@@ -102,7 +102,7 @@
               "Metal 01"
             ],
             "locked": false,
-            "name": "OM9 Ring",
+            "name": "LAMYNUS Ring",
             "rgb": [
               1,
               2,
@@ -125,7 +125,7 @@
               "Metal 01"
             ],
             "locked": true,
-            "name": "OM9 Locked Hidden",
+            "name": "LAMYNUS Locked Hidden",
             "rgb": [
               1,
               2,
@@ -138,12 +138,12 @@
         "before_count": 2,
         "returned": true
       },
-      "name": "Matrix native Paste adds the three OM9 objects",
+      "name": "Matrix native Paste adds the three LAMYNUS objects",
       "passed": true
     },
     {
       "details": [],
-      "name": "OM9 -> Matrix geometry/full palette/locks/active match",
+      "name": "LAMYNUS -> Matrix geometry/full palette/locks/active match",
       "passed": true
     },
     {
@@ -151,19 +151,19 @@
       "passed": true
     },
     {
-      "name": "owned OM9 companion finished",
+      "name": "owned LAMYNUS companion finished",
       "passed": true
     }
   ],
   "directions": {
-    "matrix_to_om9": {
+    "matrix_to_lamynus": {
       "copy": true,
       "paste": true,
       "redo": true,
       "transfer": true,
       "undo": true
     },
-    "om9_to_matrix": {
+    "lamynus_to_matrix": {
       "copy": true,
       "paste": true,
       "paste_observation": {
@@ -184,7 +184,7 @@
               "Handoff Detail"
             ],
             "locked": false,
-            "name": "OM9 Curve",
+            "name": "LAMYNUS Curve",
             "rgb": [
               221,
               31,
@@ -207,7 +207,7 @@
               "Metal 01"
             ],
             "locked": false,
-            "name": "OM9 Ring",
+            "name": "LAMYNUS Ring",
             "rgb": [
               1,
               2,
@@ -230,7 +230,7 @@
               "Metal 01"
             ],
             "locked": true,
-            "name": "OM9 Locked Hidden",
+            "name": "LAMYNUS Locked Hidden",
             "rgb": [
               1,
               2,
@@ -247,21 +247,21 @@
     }
   },
   "runtime": {
-    "runtime": "H:\\FreeCAD-src\\build\\om9-layer-edits\\bridge\\rhino5\\runtime",
+    "runtime": "H:\\FreeCAD-src\\build\\lamynus-layer-edits\\bridge\\rhino5\\runtime",
     "workers": 14,
     "source_sha256": "65c89d77627d6001377ab25718e9a6391cc294e58a169bb2a34c9232700406fa",
-    "adapter": "OM9LayerTransfer_65c89d77627d.dll",
+    "adapter": "LamynusLayerTransfer_65c89d77627d.dll",
     "version": 1,
     "rust_sha256": "ac54f27f946507c26b88681f556193bd7556a8da4251b3c3fcc951580d94086b",
     "adapter_sha256": "7f0fa83268e259b3d7a5bd00d533e98921c231c3b78ffd03dd0597d0e7797080",
     "application_accepted": false,
-    "rust": "om9_rhino_layer_ac54f27f9465.dll"
+    "rust": "lamynus_rhino_layer_ac54f27f9465.dll"
   },
   "evaluator_sha256": "81bfc5ab82fb91899eb405a763f552843483515e87d820b5b7ea0143d6074e8a",
   "verified_checks": 16,
   "matrix_undo_tested": false,
   "new_native_run": false,
-  "summary_fix": "Fresh source-based test module per run instead of cached imports. Installed Rhino5 IronPython reproduced false FAIL with old cached criteria, current acceptance PASS and rejection of a real OM9 Undo failure.",
-  "ironpython_proof": "H:\\FreeCAD-src\\build\\om9-layer-edits\\docs\\validation\\layer-session\\matrix-rust-palette-ironpython-cache.log",
-  "next_action": "Continue OM9 product UI deployment and remaining original transfer/lifecycle/retained/performance tasks. No repeat of this five-fixture native gate required for the summary-only fix."
+  "summary_fix": "Fresh source-based test module per run instead of cached imports. Installed Rhino5 IronPython reproduced false FAIL with old cached criteria, current acceptance PASS and rejection of a real LAMYNUS Undo failure.",
+  "ironpython_proof": "H:\\FreeCAD-src\\build\\lamynus-layer-edits\\docs\\validation\\layer-session\\matrix-rust-palette-ironpython-cache.log",
+  "next_action": "Continue LAMYNUS product UI deployment and remaining original transfer/lifecycle/retained/performance tasks. No repeat of this five-fixture native gate required for the summary-only fix."
 }

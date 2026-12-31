@@ -12,7 +12,7 @@ fn source(role:&str,index:usize,begin:usize,end:usize)->String{
  format!(r#"{{"document":"1","object":"2","generation":"3","revision":"18446744073709551615","epoch":"4","document_uid":"uid","object_name":"Source","subelement":"Edge1","unit_context_snapshot":"","world":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],"ancestors":[],"role":"{role}","role_index":{index},"point_begin":{begin},"point_end":{end},"snapshot_frame":"document_world"}}"#)
 }
 fn request(recipe:&str,refs:&str,snapshots:&str)->String{
- let id=if recipe.contains("OM9-SOLID-012"){"OM9-SOLID-012"}else{"OM9-SOLID-014"};
+ let id=if recipe.contains("LAMYNUS-SOLID-012"){"LAMYNUS-SOLID-012"}else{"LAMYNUS-SOLID-014"};
  let output=snapshot(2,r#"{"schema_version":1,"availability":"not_applicable_constructed_output"}"#,true);
  format!(r#"{{"snapshot":{output},"validation":{{"native_valid":true,"valid_solid":true,"closed":true}},"input_identity":{{"document_name":"fixture","name":"Solid"}},"operation_context":{{"schema_version":1,"operation":"ConstructSolid","feature_id":"{id}","construction":{recipe},"source_refs":[{refs}],"source_snapshots":[{snapshots}],"output_parent_to_world":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],"attribute_role":"source_evidence_in_input_snapshots_output_attributes_unavailable"}}}}"#)
 }

@@ -1,4 +1,4 @@
-// OM9-SOLID-012 / OM9-SOLID-014: fixtures have independent analytic answers.
+// LAMYNUS-SOLID-012 / LAMYNUS-SOLID-014: fixtures have independent analytic answers.
 use lamynus_rust::solid::{Effect, Kind, Session};
 
 fn step(s: &mut Session, text: &str) {

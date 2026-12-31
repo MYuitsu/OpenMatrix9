@@ -1,10 +1,10 @@
-//! Angle Isocurve (`AngleIsocurve`, OM9-CURVE-044).
+//! Angle Isocurve (`AngleIsocurve`, LAMYNUS-CURVE-044).
 
 use lamynus_core::geometry::Geometry;
 
 use super::{Controller, Error};
 
-pub const ANGLE_ISOCURVE: &str = "OM9-CURVE-044";
+pub const ANGLE_ISOCURVE: &str = "LAMYNUS-CURVE-044";
 
 #[derive(Debug, Clone)]
 pub struct AngleIsocurvePending {

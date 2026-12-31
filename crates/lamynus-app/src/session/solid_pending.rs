@@ -431,7 +431,7 @@ impl SolidPending {
         let dot = |axis: [f64; 3]| (0..3).map(|i| delta[i] * axis[i]).sum::<f64>();
         Ok(
             if self.values.len()
-                == if self.feature == "OM9-SOLID-017" {
+                == if self.feature == "LAMYNUS-SOLID-017" {
                     2
                 } else {
                     1
@@ -593,13 +593,13 @@ impl SolidPending {
         let mut usage = lamynus_core::budget::Usage::array::<f64>(self.values.capacity())?;
         if matches!(
             self.feature,
-            "OM9-SOLID-020"
-                | "OM9-SOLID-013"
-                | "OM9-SOLID-015"
-                | "OM9-SOLID-016"
-                | "OM9-SOLID-017"
-                | "OM9-SOLID-018"
-                | "OM9-SOLID-019"
+            "LAMYNUS-SOLID-020"
+                | "LAMYNUS-SOLID-013"
+                | "LAMYNUS-SOLID-015"
+                | "LAMYNUS-SOLID-016"
+                | "LAMYNUS-SOLID-017"
+                | "LAMYNUS-SOLID-018"
+                | "LAMYNUS-SOLID-019"
         ) {
             usage.bytes = usage
                 .bytes
@@ -742,29 +742,29 @@ impl SolidPending {
             "SolidSlab" => &["Offset distance", "Height"],
             "SolidBooleanSplit" => &["Select first set (Enter to continue)"],
             "SolidCreateSolid" => &["Select intersecting B-Rep surfaces (Enter to execute)"],
-            "OM9-SOLID-021" => &["Select closed planar curves (Enter to continue)"],
-            "OM9-SOLID-005" => &["Select surfaces or polysurfaces to cap (Enter to execute)"],
-            "OM9-SOLID-001" => &["Select objects to subtract from (Enter to continue)"],
-            "OM9-SOLID-002" => &["Select first set (Enter to continue)"],
-            "OM9-SOLID-003" => &["Select solids to union (Enter to execute)"],
-            "OM9-SOLID-004" => &[
+            "LAMYNUS-SOLID-021" => &["Select closed planar curves (Enter to continue)"],
+            "LAMYNUS-SOLID-005" => &["Select surfaces or polysurfaces to cap (Enter to execute)"],
+            "LAMYNUS-SOLID-001" => &["Select objects to subtract from (Enter to continue)"],
+            "LAMYNUS-SOLID-002" => &["Select first set (Enter to continue)"],
+            "LAMYNUS-SOLID-003" => &["Select solids to union (Enter to execute)"],
+            "LAMYNUS-SOLID-004" => &[
                 "Select two B-Rep solids; Operation (U=Union D=Difference R=ReverseDifference I=Intersection X=InversionIntersection)",
             ],
-            "OM9-SOLID-008" => &["Text", "Height"],
-            "OM9-SOLID-012" => &["Width", "Depth", "Height"],
-            "OM9-SOLID-013" => &["X radius", "Y radius", "Z radius"],
-            "OM9-SOLID-014" => &["Radius"],
-            "OM9-SOLID-015" => &["Ring radius", "Tube radius"],
-            "OM9-SOLID-016" => &["Radius", "Height"],
-            "OM9-SOLID-017" => &["Outer radius", "Inner radius", "Height"],
-            "OM9-SOLID-018" => &["Sides", "Base radius", "Height"],
-            "OM9-SOLID-019" => &["Bottom radius", "Height"],
-            "OM9-SOLID-020" => &["Bottom radius", "Top radius", "Height"],
-            "OM9-SOLID-009" | "OM9-SOLID-010" => &["Height"],
-            "OM9-SOLID-011" => &["Radius"],
-            "OM9-SOLID-029" => &["Select faces to remove (Enter to continue)"],
-            "OM9-SOLID-007" => &["Select edges and set NextRadius (Enter to preview)"],
-            "OM9-SOLID-006" => &["Select face or enter face index (Enter to execute)"],
+            "LAMYNUS-SOLID-008" => &["Text", "Height"],
+            "LAMYNUS-SOLID-012" => &["Width", "Depth", "Height"],
+            "LAMYNUS-SOLID-013" => &["X radius", "Y radius", "Z radius"],
+            "LAMYNUS-SOLID-014" => &["Radius"],
+            "LAMYNUS-SOLID-015" => &["Ring radius", "Tube radius"],
+            "LAMYNUS-SOLID-016" => &["Radius", "Height"],
+            "LAMYNUS-SOLID-017" => &["Outer radius", "Inner radius", "Height"],
+            "LAMYNUS-SOLID-018" => &["Sides", "Base radius", "Height"],
+            "LAMYNUS-SOLID-019" => &["Bottom radius", "Height"],
+            "LAMYNUS-SOLID-020" => &["Bottom radius", "Top radius", "Height"],
+            "LAMYNUS-SOLID-009" | "LAMYNUS-SOLID-010" => &["Height"],
+            "LAMYNUS-SOLID-011" => &["Radius"],
+            "LAMYNUS-SOLID-029" => &["Select faces to remove (Enter to continue)"],
+            "LAMYNUS-SOLID-007" => &["Select edges and set NextRadius (Enter to preview)"],
+            "LAMYNUS-SOLID-006" => &["Select face or enter face index (Enter to execute)"],
             _ => return None,
         };
         Some(Self {
@@ -849,7 +849,7 @@ impl SolidPending {
     }
     pub fn box_pending() -> Self {
         Self {
-            feature: "OM9-SOLID-012",
+            feature: "LAMYNUS-SOLID-012",
             slab_source: None,
             #[cfg(feature = "occt-brep")]
             rib_sources: Vec::new(),
@@ -934,7 +934,7 @@ impl SolidPending {
     }
     pub fn sphere_pending() -> Self {
         Self {
-            feature: "OM9-SOLID-014",
+            feature: "LAMYNUS-SOLID-014",
             slab_source: None,
             #[cfg(feature = "occt-brep")]
             rib_sources: Vec::new(),
@@ -1034,7 +1034,7 @@ impl SolidPending {
                 "Slab offset distance or through point"
             };
         }
-        if self.feature == "OM9-SOLID-018" {
+        if self.feature == "LAMYNUS-SOLID-018" {
             return if self.points.is_empty() {
                 if self.pyramid_around {
                     "Pick center on curve or OnCurve="
@@ -1057,7 +1057,7 @@ impl SolidPending {
                 "Apex height or point"
             };
         }
-        if self.feature == "OM9-SOLID-017" {
+        if self.feature == "LAMYNUS-SOLID-017" {
             if self.cone_base_points == 6 && self.values.is_empty() {
                 return if self.points.is_empty() {
                     "Pick tangent location or OnCurve="
@@ -1102,7 +1102,7 @@ impl SolidPending {
                 _ => "Height or point",
             };
         }
-        if matches!(self.feature, "OM9-SOLID-016" | "OM9-SOLID-019") {
+        if matches!(self.feature, "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-019") {
             if self.cone_base_points == 6 && self.values.is_empty() {
                 return if self.points.is_empty() {
                     "Pick tangent location or OnCurve="
@@ -1139,7 +1139,7 @@ impl SolidPending {
                 };
             }
             return match (self.points.is_empty(), self.values.len()) {
-                (true, _) if self.feature == "OM9-SOLID-019" => {
+                (true, _) if self.feature == "LAMYNUS-SOLID-019" => {
                     "Center of cone (or enter radius and height)"
                 }
                 (true, _) => "Center of cylinder (or enter radius and height)",
@@ -1148,7 +1148,7 @@ impl SolidPending {
                 _ => "Height or point",
             };
         }
-        if self.feature == "OM9-SOLID-015" && self.values.is_empty() {
+        if self.feature == "LAMYNUS-SOLID-015" && self.values.is_empty() {
             if self.torus_around && self.points.is_empty() {
                 return "Pick center on curve or OnCurve=";
             }
@@ -1174,7 +1174,7 @@ impl SolidPending {
                 _ => "Tube radius or point",
             };
         }
-        if self.feature == "OM9-SOLID-013" && self.values.is_empty() {
+        if self.feature == "LAMYNUS-SOLID-013" && self.values.is_empty() {
             if self.ellipsoid_around && self.points.is_empty() {
                 return "Pick center on curve or OnCurve=";
             }
@@ -1208,7 +1208,7 @@ impl SolidPending {
                 _ => "End of third axis",
             };
         }
-        if self.feature == "OM9-SOLID-020" {
+        if self.feature == "LAMYNUS-SOLID-020" {
             if self.cone_base_points == 5 && self.points.is_empty() {
                 return "Pick center on curve or OnCurve=";
             }
@@ -1255,21 +1255,21 @@ impl SolidPending {
                 }
             };
         }
-        if self.feature == "OM9-SOLID-011" && self.pipe_multiple_selecting {
+        if self.feature == "LAMYNUS-SOLID-011" && self.pipe_multiple_selecting {
             return if self.pipe_chain {
                 "Select connected curve segments (Enter when done)"
             } else {
                 "Select curves for Pipe (Enter when done)"
             };
         }
-        if self.feature == "OM9-SOLID-011" && self.pipe_station_position.is_some() {
+        if self.feature == "LAMYNUS-SOLID-011" && self.pipe_station_position.is_some() {
             return if self.pipe_diameter {
                 "Intermediate diameter"
             } else {
                 "Intermediate radius"
             };
         }
-        if self.feature == "OM9-SOLID-011" && self.pipe_thick {
+        if self.feature == "LAMYNUS-SOLID-011" && self.pipe_thick {
             return match (self.values.len(), self.pipe_diameter) {
                 (0, false) => "First start radius",
                 (0, true) => "First start diameter",
@@ -1282,7 +1282,7 @@ impl SolidPending {
                 _ => "Press Enter to create thick Pipe (intermediate radii unavailable)",
             };
         }
-        if self.feature == "OM9-SOLID-011" && self.pipe_global {
+        if self.feature == "LAMYNUS-SOLID-011" && self.pipe_global {
             return match (self.values.len(), self.pipe_diameter) {
                 (0, false) => "Start radius (Global)",
                 (0, true) => "Start diameter (Global)",
@@ -1291,7 +1291,7 @@ impl SolidPending {
                 _ => "Pick next radius location or Enter to create Pipe",
             };
         }
-        if self.feature == "OM9-SOLID-011" {
+        if self.feature == "LAMYNUS-SOLID-011" {
             return match (self.values.len(), self.pipe_diameter) {
                 (0, false) => "Start radius",
                 (0, true) => "Start diameter",
@@ -1300,10 +1300,10 @@ impl SolidPending {
                 _ => "Pick next radius location or Enter to create Pipe",
             };
         }
-        if self.feature == "OM9-SOLID-029" && self.shell_select_done {
+        if self.feature == "LAMYNUS-SOLID-029" && self.shell_select_done {
             return "Enter shell thickness";
         }
-        if self.feature == "OM9-SOLID-007" && self.fillet_preview.is_some() {
+        if self.feature == "LAMYNUS-SOLID-007" && self.fillet_preview.is_some() {
             if self.fillet_copy_phase == 1 {
                 return "Select a fillet handle to copy";
             }
@@ -1322,7 +1322,7 @@ impl SolidPending {
                 "Select a fillet handle or Enter to accept"
             };
         }
-        if self.feature == "OM9-SOLID-021" {
+        if self.feature == "LAMYNUS-SOLID-021" {
             return if self.difference_targets.is_some() {
                 "Select planar boundary surface"
             } else {
@@ -1336,7 +1336,7 @@ impl SolidPending {
                 "Select first set (Enter to continue)"
             };
         }
-        if self.feature == "OM9-SOLID-004" && self.boolean_two_preview.is_some() {
+        if self.feature == "LAMYNUS-SOLID-004" && self.boolean_two_preview.is_some() {
             if self
                 .boolean_two_preview
                 .as_ref()
@@ -1346,14 +1346,14 @@ impl SolidPending {
             }
             return "Boolean preview: choose operation or Next; Enter accepts";
         }
-        if self.feature == "OM9-SOLID-002" {
+        if self.feature == "LAMYNUS-SOLID-002" {
             return if self.difference_targets.is_some() {
                 "Select second set (Enter to execute)"
             } else {
                 "Select first set (Enter to continue)"
             };
         }
-        if self.feature == "OM9-SOLID-001" {
+        if self.feature == "LAMYNUS-SOLID-001" {
             return if self.difference_targets.is_some() {
                 "Select objects to subtract (Enter to execute)"
             } else {
@@ -1434,7 +1434,7 @@ impl SolidPending {
                 _ => "Radius. Pick a point or enter a positive value",
             };
         }
-        if self.feature == "OM9-SOLID-008" && self.text.is_some() {
+        if self.feature == "LAMYNUS-SOLID-008" && self.text.is_some() {
             return "Height";
         }
         self.labels

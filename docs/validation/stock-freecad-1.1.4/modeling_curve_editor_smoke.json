@@ -90,6 +90,6 @@
     ]
   },
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-stock-freecad-1.1\\runtime\\Mod\\OpenMatrix9\\bin\\OpenMatrix9Gui.pyd",
-  "exported": "H:\\FreeCAD-src\\build\\om9-stock-freecad-1.1\\verification\\modeling_curve_editor_smoke-86b92ce66eee4c17be4a5ad2551ef256\\edited-curve-v5.3dm"
+  "module": "H:\\FreeCAD-src\\build\\lamynus-stock-freecad-1.1\\runtime\\Mod\\Lamynus\\bin\\LamynusGui.pyd",
+  "exported": "H:\\FreeCAD-src\\build\\lamynus-stock-freecad-1.1\\verification\\modeling_curve_editor_smoke-86b92ce66eee4c17be4a5ad2551ef256\\edited-curve-v5.3dm"
 }

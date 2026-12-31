@@ -1,7 +1,7 @@
 {
   "date": "2026-10-23",
-  "feature": "OM9-L3-03-18-014",
-  "target": "standalone Windows OM9 native winit/wgpu window",
+  "feature": "LAMYNUS-L3-03-18-014",
+  "target": "standalone Windows LAMYNUS native winit/wgpu window",
   "status": "AGENT_OBSERVED_HUMAN_REVIEW_PENDING",
   "runtime_receipt": "native-runtime.json",
   "observed": {

@@ -4,12 +4,11 @@
 inflate/*.deflate  + inflate/index.toml (độ dài + sha256 dữ liệu gốc)  — sinh bằng zlib để kiểm bộ inflate tự viết
 packages/good/*.zip, packages/bad/*.zip + packages/expect.toml (chuỗi lỗi mong đợi)
 
-    python3 tools/gen_fixtures.py <repo_lamynus_addon_root>
+    python3 tools/addons/gen_fixtures.py
 """
 import hashlib
 import io
 import random
-import shutil
 import struct
 import sys
 import warnings
@@ -17,8 +16,8 @@ import zipfile
 import zlib
 from pathlib import Path
 
-ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
-sys.path.insert(0, str(ROOT / "tools"))
+ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parents[2]).resolve()
+sys.path.insert(0, str(ROOT / "tools/addons"))
 import lamynus_addon as P  # noqa: E402
 
 FIX = ROOT / "crates/lamynus-addons/tests/fixtures"
@@ -26,8 +25,7 @@ FIX = ROOT / "crates/lamynus-addons/tests/fixtures"
 
 def inflate_fixtures():
     out = FIX / "inflate"
-    shutil.rmtree(out, ignore_errors=True)
-    out.mkdir(parents=True)
+    out.mkdir(parents=True, exist_ok=True)
     rnd = random.Random(20261022)
     text = ("Rải đá tròn đều theo đường cong; khe thực g' = L/n - d. " * 900).encode()
     data = {
@@ -82,12 +80,11 @@ def info(name, data, mode=None):
 
 def package_fixtures():
     out = FIX / "packages"
-    shutil.rmtree(out, ignore_errors=True)
-    (out / "good").mkdir(parents=True)
-    (out / "bad").mkdir(parents=True)
-    cat = P.load_catalog(Path("/tmp/Lamynus/Resources/menu/layout.json")) if Path("/tmp/Lamynus").exists() else None
-    gem = P.cmd_build(ROOT / "examples/gem_on_curve", out / "good/gem_on_curve.zip", cat)
-    P.cmd_build(ROOT / "examples/ring_sizes", out / "good/ring_sizes.zip", cat)
+    (out / "good").mkdir(parents=True, exist_ok=True)
+    (out / "bad").mkdir(parents=True, exist_ok=True)
+    cat = P.load_catalog(ROOT / "Resources/menu/layout.json")
+    gem = P.cmd_build(FIX / "examples/gem_on_curve", out / "good/gem_on_curve.zip", cat)
+    P.cmd_build(ROOT / "addons/ring_sizes", out / "good/ring_sizes.zip", cat)
     src = zipfile.ZipFile(gem)
     files = {n: src.read(n) for n in src.namelist()}
     man = files["lamynus_addon.toml"].decode()

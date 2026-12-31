@@ -1,17 +1,17 @@
 # Rà soát việc còn lại và RAM — 2026-11-05
 
-Theo yêu cầu cập nhật plan: bỏ việc đã xong khỏi checklist triển khai, bổ sung điểm RAM chưa hợp lý. Lần này chỉ sửa tài liệu và đối chiếu code/log hiện có; không sửa Rust/native, chạy lại test runtime hoặc thao tác phiên OM9. Không nâng trạng thái milestone từ việc viết plan.
+Theo yêu cầu cập nhật plan: bỏ việc đã xong khỏi checklist triển khai, bổ sung điểm RAM chưa hợp lý. Lần này chỉ sửa tài liệu và đối chiếu code/log hiện có; không sửa Rust/native, chạy lại test runtime hoặc thao tác phiên LAMYNUS. Không nâng trạng thái milestone từ việc viết plan.
 
 ## Phạm vi đã đối chiếu
 
 - [Plan chính thức](../../implementation/design/M01/viewport-export-separation-20261102/PLAN.md), alias, live ledger, bằng chứng Undo, owners, shared peer và bỏ scene high-water.
-- `crates/om9-core/src/budget/memory.rs`: managed 60%, physical Available reserve `max(256 MiB, 10% RAM tổng)`, Windows commit reserve 256 MiB; pending và allocated tách biệt.
-- `crates/om9-core/src/transaction.rs::constrain_managed_ram`: ceiling hiện không tăng, giữ mức nhỏ nhất đã quan sát. Đây không phải cơ chế tự refresh tăng/giảm hoàn chỉnh.
-- `crates/om9-core/src/transaction/undo_memory.rs`: default minimum 1, quota 1024 MiB, configuration clamp 50% RAM, inventory 100 MiB; `trim_undo_memory_with_reservations` giữ minimum ngay khi vượt quota mềm.
-- `crates/om9-app/src/session/layers.rs::auxiliary_usage`: root/subselection có owner được loại khỏi auxiliary, nhưng workspace/recent/repeat/pending solid/layer dialog/contract data vẫn được kiểm kê tại caller. `session/stl.rs` vẫn giữ `caller_held_at_capture` cho phần chưa registered.
+- `crates/lamynus-core/src/budget/memory.rs`: managed 60%, physical Available reserve `max(256 MiB, 10% RAM tổng)`, Windows commit reserve 256 MiB; pending và allocated tách biệt.
+- `crates/lamynus-core/src/transaction.rs::constrain_managed_ram`: ceiling hiện không tăng, giữ mức nhỏ nhất đã quan sát. Đây không phải cơ chế tự refresh tăng/giảm hoàn chỉnh.
+- `crates/lamynus-core/src/transaction/undo_memory.rs`: default minimum 1, quota 1024 MiB, configuration clamp 50% RAM, inventory 100 MiB; `trim_undo_memory_with_reservations` giữ minimum ngay khi vượt quota mềm.
+- `crates/lamynus-app/src/session/layers.rs::auxiliary_usage`: root/subselection có owner được loại khỏi auxiliary, nhưng workspace/recent/repeat/pending solid/layer dialog/contract data vẫn được kiểm kê tại caller. `session/stl.rs` vẫn giữ `caller_held_at_capture` cho phần chưa registered.
 - `file_lifecycle.rs`, `session/files.rs` và test Open/presentation ở `gpu_viewport.rs`: FileState owner đang sửa, không đồng nghĩa đã đạt mọi hồi quy.
 
-Không duyệt lại decompile hoặc tài liệu Blender/Rhino trực tuyến trong lượt này: yêu cầu là cập nhật tiến độ và chính sách RAM của OM9 theo code thực tế. Các báo cáo tham khảo cũ được giữ nguyên và không được xem là trạng thái runtime hiện hành.
+Không duyệt lại decompile hoặc tài liệu Blender/Rhino trực tuyến trong lượt này: yêu cầu là cập nhật tiến độ và chính sách RAM của LAMYNUS theo code thực tế. Các báo cáo tham khảo cũ được giữ nguyên và không được xem là trạng thái runtime hiện hành.
 
 ## Giữ việc đã xong ngoài checklist
 

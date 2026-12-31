@@ -1,0 +1,16 @@
+$ cargo check --workspace --all-targets -j 2
+# exit code: 0
+# captured: 2026-10-28T04:06:49Z
+# target dir: H:\Lamynus\cargo-target
+
+    Checking lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
+    Checking lamynus-3dm v0.1.0 (H:\Lamynus\crates\lamynus-3dm)
+    Checking lamynus-plugin-host v0.1.0 (H:\Lamynus\crates\lamynus-plugin-host)
+    Checking lamynus-render v0.1.0 (H:\Lamynus\crates\lamynus-render)
+    Checking lamynus-exchange v0.1.0 (H:\Lamynus\crates\lamynus-exchange)
+    Checking lamynus-kernel v0.1.0 (H:\Lamynus\crates\lamynus-kernel)
+    Checking lamynus-archive v0.1.0 (H:\Lamynus\crates\lamynus-archive)
+    Checking lamynus-native-owner v0.1.0 (H:\Lamynus\crates\lamynus-native-owner)
+    Checking lamynus-scene v0.1.0 (H:\Lamynus\crates\lamynus-scene)
+    Checking lamynus-core v0.1.0 (H:\Lamynus\crates\lamynus-core)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 40.55s

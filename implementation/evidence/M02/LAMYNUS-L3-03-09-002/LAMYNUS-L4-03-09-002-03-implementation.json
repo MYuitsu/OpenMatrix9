@@ -1,0 +1,12 @@
+{
+  "l4": "LAMYNUS-L4-03-09-002-03",
+  "role": "IMPLEMENT",
+  "l3": "LAMYNUS-L3-03-09-002",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "detail": "An empty selection gets General actions from the existing command registry (Line, Point, Zoom Extents/Selected, Home, Center) without duplicates.",
+  "tests": [
+    "lamynus-app f6 unit: 7 passed",
+    "lamynus-app f6_context: 2 passed"
+  ]
+}

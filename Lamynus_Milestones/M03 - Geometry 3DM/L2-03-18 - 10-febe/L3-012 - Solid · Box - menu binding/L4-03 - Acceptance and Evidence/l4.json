@@ -1,9 +1,9 @@
 {
   "level": "L4",
-  "id": "OM9-L4-03-18-012-03",
+  "id": "LAMYNUS-L4-03-18-012-03",
   "milestone": "M03",
-  "parent_l3_id": "OM9-L3-03-18-012",
-  "owner_l2_id": "OM9-L2-03-18",
+  "parent_l3_id": "LAMYNUS-L3-03-18-012",
+  "owner_l2_id": "LAMYNUS-L2-03-18",
   "title": "Acceptance — Solid · Box — menu binding",
   "task_role": "ACCEPTANCE",
   "planning_state": "IMPLEMENTED",
@@ -29,17 +29,17 @@
     "option_count": 5,
     "missing_option_count": 4,
     "domain_input_count": 1,
-    "implementation_l4": "OM9-L4-03-18-012-04"
+    "implementation_l4": "LAMYNUS-L4-03-18-012-04"
   },
   "parent_l3_file": "M03 - Geometry 3DM/L2-03-18 - 10-febe/L3-012 - Solid · Box - menu binding/l3.json",
   "preconditions": {
     "milestone": "M00,M01,M02 approved and passing actual tests; previous M03 mini-gates approved",
     "required_l4_verified_ids": [
-      "OM9-L4-03-18-012-02"
+      "LAMYNUS-L4-03-18-012-02"
     ],
     "technical_environment": "Real Lamynus fork, pinned QymCAD audit checkout, Rust/OCCT toolchain, test fixtures",
     "owners": [
-      "OM9-L3-01-09-001"
+      "LAMYNUS-L3-01-09-001"
     ],
     "unresolved_owner_policy": "Verify owner function signatures and tests before integration"
   },
@@ -92,7 +92,7 @@
       "Matrix menu item chỉ dispatch qua qymcad/src/command_catalog.rs / command bus; không tạo một kernel thao tác song song.",
       "Dùng cùng command descriptor, typed options và selection giữa menu, command line và toolbar; kiểm tra disable state khi backend vắng mặt.",
       "Nếu không có owner L3 xác minh được, trạng thái BLOCKED_OWNER, không coi một menu item render thành PASS.",
-      "Ứng viên owner L3: OM9-L3-01-09-001; phải kiểm chứng API và test trước khi bật menu."
+      "Ứng viên owner L3: LAMYNUS-L3-01-09-001; phải kiểm chứng API và test trước khi bật menu."
     ],
     "suggested_commands": [
       "cargo test -p <verified_crate> <registered_test_name> -- --exact"
@@ -102,16 +102,16 @@
     "focused_test_command_status": "PLANNED_NOT_REGISTERED_NOT_RUN"
   },
   "acceptance": {
-    "positive_fixture_id": "OM9-L3-03-18-012-POSITIVE",
-    "negative_fixture_id": "OM9-L3-03-18-012-NEGATIVE",
+    "positive_fixture_id": "LAMYNUS-L3-03-18-012-POSITIVE",
+    "negative_fixture_id": "LAMYNUS-L3-03-18-012-NEGATIVE",
     "required_receipts": [
       "accept_positive",
       "accept_negative",
       "scope_evidence",
       "human_approval_if_applicable"
     ],
-    "required_artifact_after_execution": "implementation/M03/OM9-L3-03-18-012/03_acceptance.json",
-    "required_evidence_after_execution": "implementation/evidence/M03/OM9-L4-03-18-012-03.json",
+    "required_artifact_after_execution": "implementation/M03/LAMYNUS-L3-03-18-012/03_acceptance.json",
+    "required_evidence_after_execution": "implementation/evidence/M03/LAMYNUS-L4-03-18-012-03.json",
     "expected_observable": "Menu and command line resolve to one stable command ID; the owner service executes `Box` exactly once, with correct document delta and undo. No local geometry kernel inside UI adapter.",
     "negative_observable": "User-visible error/disabled reason, no successful no-op, no document mutation; does not pass simply because menu renders.",
     "gate": "HUMAN_REVIEW_REQUIRED",
@@ -127,7 +127,7 @@
     "runtime_feature_success_required_for_this_role": true,
     "design_complete_does_not_mark_feature_implemented": true,
     "evidence_schema_at_execution": {
-      "task_id": "OM9-L4-03-18-012-03",
+      "task_id": "LAMYNUS-L4-03-18-012-03",
       "source_revision": "actual checkout sha",
       "artifact_paths": [
         "actual output path(s)"
@@ -222,8 +222,8 @@
       "license approval pending",
       "unverified previous-gate approval"
     ],
-    "output_location_after_execution": "implementation/M03/OM9-L3-03-18-012/03_acceptance.json",
-    "evidence_location_after_execution": "implementation/evidence/M03/OM9-L4-03-18-012-03.json",
+    "output_location_after_execution": "implementation/M03/LAMYNUS-L3-03-18-012/03_acceptance.json",
+    "evidence_location_after_execution": "implementation/evidence/M03/LAMYNUS-L4-03-18-012-03.json",
     "not_executed": true,
     "ui_owner_policy": {
       "enabled_only_with_verified_backend": true,
@@ -333,7 +333,7 @@
         "path": "Matrix/MatrixData/MatrixPoint.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "MatrixData family",
-        "role_for_this_task": "M03 OM9-L2-03-18 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-03-18 reference source",
         "source_role": "typed Rhino object data wrappers",
         "detail": "Typed Matrix data wrappers: MatrixPoint, MatrixCurve, MatrixSurface, MatrixProfile, MatrixBoolean, MatrixDouble(Length/Angle/PointOnCrv), MatrixGemInstance(List), MatrixGemBlock(List), MatrixList - i.e. the Matrix9 view of Rhino-like object types.",
         "observed_identifiers": [
@@ -362,7 +362,7 @@
         "path": "Matrix/Utilities/Helpers/ExportHelper.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "ExportHelper",
-        "role_for_this_task": "M03 OM9-L2-03-18 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-03-18 reference source",
         "source_role": "3dm/format export-import helper",
         "detail": "Export helper plus the file/project entry points (modFileSystem 52 declarations, clsMInterface Import/Export, frmDialogSave, frmMenuProjects) - the Matrix9 path a 3DM import/export task must be compared against.",
         "observed_identifiers": [
@@ -473,7 +473,7 @@
     "role": "ACCEPTANCE",
     "role_label_on_record": "ACCEPTANCE",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-03-18",
+    "owner_boundary": "LAMYNUS-L2-03-18",
     "goal": "Verify two UI entrypoints, undo and disabled cases",
     "algorithm_on_record": "None",
     "proposed_signature_on_record": "",
@@ -489,9 +489,9 @@
     "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
     "reason": null,
     "evidence": [
-      "implementation/evidence/M03/OM9-L3-03-18-012/OM9-L4-03-18-012-03.focused.log",
-      "implementation/evidence/M03/OM9-L3-03-18-012/OM9-L4-03-18-012-03.acceptance.md",
-      "implementation/evidence/M03/OM9-L3-03-18-012/OM9-L4-03-18-012-03.ui-review.json"
+      "implementation/evidence/M03/LAMYNUS-L3-03-18-012/LAMYNUS-L4-03-18-012-03.focused.log",
+      "implementation/evidence/M03/LAMYNUS-L3-03-18-012/LAMYNUS-L4-03-18-012-03.acceptance.md",
+      "implementation/evidence/M03/LAMYNUS-L3-03-18-012/LAMYNUS-L4-03-18-012-03.ui-review.json"
     ],
     "test": "Box 10 20 30",
     "manual_gate": "M03-UI"

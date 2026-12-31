@@ -1,0 +1,24 @@
+{
+  "schema": "lamynus.m03.l2-03-16.l4.receipt.v1",
+  "task_id": "LAMYNUS-L4-03-16-037-01",
+  "role": "DISPATCH_CONTRACT",
+  "l3": "LAMYNUS-L3-03-16-037",
+  "date": "2026-10-26",
+  "status": "DISPATCH_CONTRACT_READY",
+  "command_id": "LAMYNUS-CURVE-037",
+  "source_command": "Curve Boolean",
+  "menu_icon": "CurveCurveEditToolsCurveBoolean",
+  "owner_candidate": "LAMYNUS-L3-01-10-001",
+  "binding_state": "IMPLEMENTED",
+  "disabled_reason": "",
+  "artifact_paths": [
+    "implementation/design/M03/LAMYNUS-L3-03-16-037/dispatch_contract.json",
+    "implementation/design/M03/LAMYNUS-L3-03-16-037/dispatch_contract.md"
+  ],
+  "artifact_sha256": {
+    "implementation/design/M03/LAMYNUS-L3-03-16-037/dispatch_contract.json": "59535dd59f5070bf1cb0ee6033ba924b08d6eb4b33da9a230ad7b9fede3d997b",
+    "implementation/design/M03/LAMYNUS-L3-03-16-037/dispatch_contract.md": "41e25744c62d12f4d4989dd05f228f3ed1a9d079eb1e6a943e33c27a5615f345"
+  },
+  "reviewer": "document review only; not a runtime feature claim",
+  "documented_script": "CurveBoolean"
+}

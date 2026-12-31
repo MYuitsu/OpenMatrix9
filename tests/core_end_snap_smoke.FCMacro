@@ -1,4 +1,4 @@
-# OM9-SNAP-002: initial native endpoint snap evidence, not full topology coverage.
+# LAMYNUS-SNAP-002: initial native endpoint snap evidence, not full topology coverage.
 import os,json,traceback
 from pathlib import Path
 import sys
@@ -21,7 +21,7 @@ def run():
         Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('EndSnapTest');doc.UndoMode=1;settle()
         line=doc.addObject('Part::Feature','Guide');line.Shape=Part.makeLine(App.Vector(0,0,10),App.Vector(10,0,10));doc.recompute();settle()
         window=Gui.getMainWindow();window.show();window.resize(1500,1000);settle();field=command_input(window);prompt=command_prompt(window);action=window.findChild(QtGui.QAction,'Osnap E')
-        check('OM9-SNAP-002 original End Snap command is checkable',action is not None and action.isEnabled() and action.isCheckable())
+        check('LAMYNUS-SNAP-002 original End Snap command is checkable',action is not None and action.isEnabled() and action.isCheckable())
         cmd('Osnap E');settle()
         result['end_mode_after_cmd']={'saved_state':App.ParamGet('User parameter:BaseApp/Preferences/Mod/Lamynus/Osnap').GetInt('State',-1),'checked':action.isChecked(),'prompt':prompt.text()}
         check('CMD turns End Snap mode on',action.isChecked());cmd('Osnap On')
@@ -40,7 +40,7 @@ def run():
         cmd('Angle');cmd('0,0,0');QtTest.QTest.mouseClick(viewer,QtCore.Qt.LeftButton,pos=nearEnd);settle();cmd('0,0,0');cmd('10,0,0')
         check('Angle mouse input uses spatial endpoint shared with Distance',prompt.text().startswith('Angle: 90'))
         mid_action=window.findChild(QtGui.QAction,'Osnap M')
-        check('OM9-SNAP-003 original Mid command is checkable',mid_action is not None and mid_action.isCheckable())
+        check('LAMYNUS-SNAP-003 original Mid command is checkable',mid_action is not None and mid_action.isCheckable())
         cmd('Osnap E');cmd('Osnap M');line.Shape=Part.makeLine(App.Vector(-10,0,10),App.Vector(10,0,10));doc.recompute();settle()
         cmd('Distance');cmd('0,0,0');QtTest.QTest.mouseClick(viewer,QtCore.Qt.LeftButton,pos=nearEnd);settle()
         check('Mid-only mouse snaps to exact spatial line midpoint',mid_action.isChecked() and not action.isChecked() and prompt.text()=='Distance: 10 mm')
@@ -58,13 +58,13 @@ def run():
         QtTest.QTest.mouseClick(mid_button,QtCore.Qt.LeftButton,pos=mid_button.rect().center());settle();check('Mid sidebar mouse restores shared mode',mid_button.isChecked() and mid_action.isChecked())
         line.Shape=Part.makeCircle(10,App.Vector(0,-10,10),App.Vector(0,0,1),0,180);doc.recompute();settle()
         cmd('Distance');cmd('0,0,0');QtTest.QTest.mouseClick(viewer,QtCore.Qt.LeftButton,pos=nearEnd);settle()
-        check('OM9-SNAP-003 curved midpoint follows half arc length',prompt.text().startswith('Distance: ') and abs(float(prompt.text().split()[1])-10)<1e-9)
+        check('LAMYNUS-SNAP-003 curved midpoint follows half arc length',prompt.text().startswith('Distance: ') and abs(float(prompt.text().split()[1])-10)<1e-9)
         line.Shape=Part.makePlane(20,10,App.Vector(-10,0,10));doc.recompute();settle()
         cmd('Distance');cmd('0,0,0');QtTest.QTest.mouseClick(viewer,QtCore.Qt.LeftButton,pos=nearEnd);settle()
-        check('OM9-SNAP-003 native surface edge midpoint is eligible',prompt.text()=='Distance: 10 mm')
+        check('LAMYNUS-SNAP-003 native surface edge midpoint is eligible',prompt.text()=='Distance: 10 mm')
         line.Shape=Part.makePlane(100,100,App.Vector(-50,-50,10));doc.recompute();settle()
         cmd('Distance');cmd('0,0,0');QtTest.QTest.mouseClick(viewer,QtCore.Qt.LeftButton,pos=nearEnd);settle()
-        check('OM9-SNAP-003 surface interior midpoint is eligible',prompt.text()=='Distance: 10 mm')
+        check('LAMYNUS-SNAP-003 surface interior midpoint is eligible',prompt.text()=='Distance: 10 mm')
         hole=Part.Face(Part.Wire(Part.makeCircle(20,App.Vector(0,0,10))));line.Shape=line.Shape.cut(hole);doc.recompute();settle()
         cmd('Distance');cmd('0,0,0');QtTest.QTest.mouseClick(viewer,QtCore.Qt.LeftButton,pos=nearEnd);settle()
         check('trimmed face hole excludes surface midpoint',prompt.text().startswith('Distance: ') and float(prompt.text().split()[1])<5)
@@ -74,7 +74,7 @@ def run():
         line.Shape=surface.toShape();doc.recompute();settle()
         native_center=surface.value(0.5,0.5)
         cmd('Distance');cmd('0,0,0');QtTest.QTest.mouseClick(viewer,QtCore.Qt.LeftButton,pos=nearEnd);settle()
-        check('OM9-SNAP-003 curved surface midpoint matches native UV evaluation',(native_center-App.Vector(0,0,10)).Length<1e-9 and prompt.text().startswith('Distance: ') and abs(float(prompt.text().split()[1])-native_center.Length)<1e-9)
+        check('LAMYNUS-SNAP-003 curved surface midpoint matches native UV evaluation',(native_center-App.Vector(0,0,10)).Length<1e-9 and prompt.text().startswith('Distance: ') and abs(float(prompt.text().split()[1])-native_center.Length)<1e-9)
         mid_action.trigger();settle();check('Mid menu shares CMD state',not mid_action.isChecked())
         cmd('Osnap E');line.Shape=Part.makeLine(App.Vector(0,0,10),App.Vector(10,0,10));doc.recompute();settle()
         line.Placement.Base=App.Vector(0,0,10);doc.recompute();settle()

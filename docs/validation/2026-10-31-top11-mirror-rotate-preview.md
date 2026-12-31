@@ -4,7 +4,7 @@ The Top11 preview owner previously supported only Copy and Move, leaving Mirror 
 
 The four-direction fixture first failed because Mirror preview returned no wire; it passes for Mirror and Rotate, toolbar and CMD controller routes, and Copy=Yes/No. It checks independent expected world coordinates as well as preview against the committed point. Other fixtures cover a three-point mirror plane, a tilted CPlane rotation, a numeric rotation draft, and Undo/Redo. A headless egui frame verifies the preview dot enters the UI paint output for both commands; this synthetic fixture does not prove native input, GPU presentation or a desktop manual gate.
 
-Windows x64, `CARGO_TARGET_DIR=L:\om9-target-top11-nested`, cargo `-j 2`, runtime DLL path `L:\om9-target\debug\deps`: 144 Top11, 84 Top11 BRep and 3 command snapshot integration tests passed with default features; 144 Top11 tests passed without default features. The egui preview-paint test passed with default features. Public source audit passed. No openNURBS measurement batch was performed.
+Windows x64, `CARGO_TARGET_DIR=L:\lamynus-target-top11-nested`, cargo `-j 2`, runtime DLL path `L:\lamynus-target\debug\deps`: 144 Top11, 84 Top11 BRep and 3 command snapshot integration tests passed with default features; 144 Top11 tests passed without default features. The egui preview-paint test passed with default features. Public source audit passed. No openNURBS measurement batch was performed.
 
 Evidence is limited to these fixtures; additional geometry and display cases, physical mouse/keyboard behavior, GPU presentation, and the complete Top11 desktop acceptance remain open.
 

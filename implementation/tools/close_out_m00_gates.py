@@ -106,28 +106,28 @@ Ngoài MVP: block/nested instance transform, trim đầy đủ sang OCCT, materi
     )
     (FIXTURES / g).mkdir(parents=True, exist_ok=True)
     (FIXTURES / g / "positive.json").write_text(
-        json.dumps({"schema": "lamynus.fixture.v1", "l3_id": "OM9-M00-L3-04-02", "cases": [
+        json.dumps({"schema": "lamynus.fixture.v1", "l3_id": "LAMYNUS-M00-L3-04-02", "cases": [
             {"id": "M00-FX-04-02-POS-01", "check": "roundtrip", "input": {"fixture": "g00-04-fixture.3dm"},
              "expected": {"archive_version": 50, "objects": ["Point", "Line", "NurbsCurve", "Mesh", "Cloud"]}},
         ]}, indent=2) + "\n", encoding="utf-8")
     (FIXTURES / g / "negative.json").write_text(
-        json.dumps({"schema": "lamynus.fixture.v1", "l3_id": "OM9-M00-L3-04-02", "cases": [
+        json.dumps({"schema": "lamynus.fixture.v1", "l3_id": "LAMYNUS-M00-L3-04-02", "cases": [
             {"id": "M00-FX-04-02-NEG-01", "check": "corrupt_archive", "input": {"bytes": 512},
              "expected": {"exit_code": 1, "crash": False}},
         ]}, indent=2) + "\n", encoding="utf-8")
     for l4, title, body in [
-        ("OM9-M00-L4-04-02-01", "3DM fixture from a permitted source",
+        ("LAMYNUS-M00-L4-04-02-01", "3DM fixture from a permitted source",
          ["Nguồn: openNURBS pin `eb92af3b…` (license đi kèm). Fixture ghi bằng `lamynus-opennurbs-probe --write-fixture`.",
           f"Đo: `{three_dm_fixture.stat().st_size}` B, `archive_version 50`, 5 object."] if three_dm_fixture.exists() else ["Chưa ghi fixture."]),
-        ("OM9-M00-L4-04-02-02", "Independent 3DM decode",
+        ("LAMYNUS-M00-L4-04-02-02", "Independent 3DM decode",
          ["`lamynus-opennurbs-probe --inspect` đọc file trong tiến trình riêng và in JSON.",
           "Kết quả trùng khớp tuyệt đối với JSON của bước ghi (xem GATE-CLOSEOUT.md)."]),
-        ("OM9-M00-L4-04-03-01", "Corrupt / unsupported archive",
+        ("LAMYNUS-M00-L4-04-03-01", "Corrupt / unsupported archive",
          ["File 512 byte rác: probe thoát với mã 1 và thông điệp `native archive read`, không crash.",
           f"Đo: `corrupt_fixture` tồn tại = {corrupt_fixture.exists()}."]),
-        ("OM9-M00-L4-04-03-02", "Partial success report design",
+        ("LAMYNUS-M00-L4-04-03-02", "Partial success report design",
          ["Thiết kế ở `design/M00/G00-04/api.md` §3: mỗi object hỏng có `{index, name, reason}`, phần còn lại vẫn import."]),
-        ("OM9-M00-L4-04-03-03", "MVP 3DM scope",
+        ("LAMYNUS-M00-L4-04-03-03", "MVP 3DM scope",
          ["Chốt ở `design/M00/G00-04/api.md` §4: trong MVP point/curve/mesh/cloud/layer/đơn vị; block, trim đầy đủ, material ngoài MVP."]),
     ]:
         evidence(g, l4, title, body)
@@ -180,20 +180,20 @@ Ngoài MVP: block/nested instance transform, trim đầy đủ sang OCCT, materi
     )
     (FIXTURES / g).mkdir(parents=True, exist_ok=True)
     (FIXTURES / g / "positive.json").write_text(
-        json.dumps({"schema": "lamynus.fixture.v1", "l3_id": "OM9-M00-L3-05-02", "cases": [
+        json.dumps({"schema": "lamynus.fixture.v1", "l3_id": "LAMYNUS-M00-L3-05-02", "cases": [
             {"id": "M00-FX-05-02-POS-01", "check": "stale_then_recompute", "expected": {"states": ["Dirty", "Clean"]}},
         ]}, indent=2) + "\n", encoding="utf-8")
     (FIXTURES / g / "negative.json").write_text(
-        json.dumps({"schema": "lamynus.fixture.v1", "l3_id": "OM9-M00-L3-05-02", "cases": [
+        json.dumps({"schema": "lamynus.fixture.v1", "l3_id": "LAMYNUS-M00-L3-05-02", "cases": [
             {"id": "M00-FX-05-02-NEG-01", "check": "failed_recipe_keeps_last_geometry", "expected": {"state": "Failed", "data_lost": False}},
         ]}, indent=2) + "\n", encoding="utf-8")
-    evidence(g, "OM9-M00-L4-05-01-01", "QymCAD naming rules",
+    evidence(g, "LAMYNUS-M00-L4-05-01-01", "QymCAD naming rules",
              ["Đọc `naming.rs`: quy tắc 1 mảnh split theo face cha, 2 seam theo hàng xóm, 3 còn lại theo vị trí, 4 cạnh theo cặp face.",
               "`NameMint` thuộc document ⇒ cùng document cho cùng tên mỗi lần rebuild."])
-    evidence(g, "OM9-M00-L4-05-02-01", "Named reference through rebuild",
+    evidence(g, "LAMYNUS-M00-L4-05-02-01", "Named reference through rebuild",
              ["`cargo test -p lamynus-core --test history_ops --test history_replay` chạy trong tiến trình đóng gate.",
               *history_lines])
-    evidence(g, "OM9-M00-L4-05-02-04", "MVP history support and fallback",
+    evidence(g, "LAMYNUS-M00-L4-05-02-04", "MVP history support and fallback",
              ["Quyết định: MVP rebuild theo thứ tự + stale/failed/unresolved; fallback giữ hình học cuối (api.md §3)."])
 
     # ---------------------------------------------------------------- G00-06 — license
@@ -254,19 +254,19 @@ Ngoài MVP: block/nested instance transform, trim đầy đủ sang OCCT, materi
     )
     (FIXTURES / g).mkdir(parents=True, exist_ok=True)
     (FIXTURES / g / "positive.json").write_text(
-        json.dumps({"schema": "lamynus.fixture.v1", "l3_id": "OM9-M00-L3-06-02", "cases": [
+        json.dumps({"schema": "lamynus.fixture.v1", "l3_id": "LAMYNUS-M00-L3-06-02", "cases": [
             {"id": "M00-FX-06-02-POS-01", "check": "notices_present", "expected": {"occt": True, "opennurbs": True}},
         ]}, indent=2) + "\n", encoding="utf-8")
     (FIXTURES / g / "negative.json").write_text(
-        json.dumps({"schema": "lamynus.fixture.v1", "l3_id": "OM9-M00-L3-06-02", "cases": [
+        json.dumps({"schema": "lamynus.fixture.v1", "l3_id": "LAMYNUS-M00-L3-06-02", "cases": [
             {"id": "M00-FX-06-02-NEG-01", "check": "agpl_in_rust_tree", "expected": {"present": False}},
         ]}, indent=2) + "\n", encoding="utf-8")
-    evidence(g, "OM9-M00-L4-06-01-02", "OCCT LGPL and dynamic link",
+    evidence(g, "LAMYNUS-M00-L4-06-01-02", "OCCT LGPL and dynamic link",
              ["SDK: `LICENSE_LGPL_21.txt` + `OCCT_LGPL_EXCEPTION.txt`; link động.",
               "Phần sửa: `tools/patches/occt-8.0.1-offset-d3.patch`, build `tools/build_occt_offset_d3.py`, receipt ghi sha256."])
-    evidence(g, "OM9-M00-L4-06-01-03", "Cargo SPDX audit",
+    evidence(g, "LAMYNUS-M00-L4-06-01-03", "Cargo SPDX audit",
              ["`cargo metadata` (345 package): MIT 71, MIT OR Apache-2.0 167, Apache-2.0 OR MIT 30, Zlib OR Apache-2.0 OR MIT 10, Apache-2.0 8, …; LGPL-2.1-or-later 6 (workspace members); không có GPL/AGPL."])
-    evidence(g, "OM9-M00-L4-06-02-02", "Third-party notices and source offer",
+    evidence(g, "LAMYNUS-M00-L4-06-02-02", "Third-party notices and source offer",
              ["`design/M00/G00-06/THIRD-PARTY-NOTICES-M00.md`: OCCT modified component + source offer, openNURBS notice, QymCAD reference-only."])
 
     # ---------------------------------------------------------------- G00-07 — reproducible
@@ -318,25 +318,25 @@ Ngoài MVP: block/nested instance transform, trim đầy đủ sang OCCT, materi
     )
     (FIXTURES / g).mkdir(parents=True, exist_ok=True)
     (FIXTURES / g / "positive.json").write_text(
-        json.dumps({"schema": "lamynus.fixture.v1", "l3_id": "OM9-M00-L3-07-03", "cases": [
+        json.dumps({"schema": "lamynus.fixture.v1", "l3_id": "LAMYNUS-M00-L3-07-03", "cases": [
             {"id": "M00-FX-07-03-POS-01", "check": "digests", "expected": {"verified": bool(digests_ok)}},
             {"id": "M00-FX-07-03-POS-02", "check": "audit_tree", "expected": {"findings": 0}},
         ]}, indent=2) + "\n", encoding="utf-8")
     (FIXTURES / g / "negative.json").write_text(
-        json.dumps({"schema": "lamynus.fixture.v1", "l3_id": "OM9-M00-L3-07-03", "cases": [
+        json.dumps({"schema": "lamynus.fixture.v1", "l3_id": "LAMYNUS-M00-L3-07-03", "cases": [
             {"id": "M00-FX-07-03-NEG-01", "check": "m00_protocol_tools", "expected": {"present": False, "tools": ["validate_m00_v013.py", "next_m00_task.py", "validate_m00_execution.py"]}},
         ]}, indent=2) + "\n", encoding="utf-8")
-    evidence(g, "OM9-M00-L4-07-01-01", "Windows MSVC and OCCT baseline",
+    evidence(g, "LAMYNUS-M00-L4-07-01-01", "Windows MSVC and OCCT baseline",
              ["MSVC 14.44.35207, CMake 4.x, VS2022 x64; OCCT 8.0.1 pin (L4 nêu 7.8.1 là bản cũ, đã thay bằng pin).",
               f"`fetch_occt.py --verify-only`: {'OK' if digests_ok else 'FAIL'}"])
-    evidence(g, "OM9-M00-L4-07-01-04", "Windows support matrix and fallback",
+    evidence(g, "LAMYNUS-M00-L4-07-01-04", "Windows support matrix and fallback",
              ["Win10/11 x64 + MSVC; GPU rời (đo RTX 3060/Vulkan) hoặc fallback WARP (Microsoft Basic Render Driver, 6,9 ms/khung 640×360)."])
-    evidence(g, "OM9-M00-L4-07-02-03", "Binary asset versioning",
+    evidence(g, "LAMYNUS-M00-L4-07-02-03", "Binary asset versioning",
              ["OCCT: tag + commit + 3 digest; openNURBS: commit + license file; fetch tool verify SHA-256 trước khi dùng."])
-    evidence(g, "OM9-M00-L4-07-03-01", "Test command matrix",
+    evidence(g, "LAMYNUS-M00-L4-07-03-01", "Test command matrix",
              ["Workspace: `cargo test -p lamynus-core` (44 suite, 374 test, 0 fail); harness: `cargo test --manifest-path native/occt-rust-proof` (12 test).",
               "Ghi chú: `-j 2` bắt buộc trên máy này."])
-    evidence(g, "OM9-M00-L4-07-03-03", "M00 metadata validators",
+    evidence(g, "LAMYNUS-M00-L4-07-03-03", "M00 metadata validators",
              ["`audit_milestone_tree.py`: 0 findings; `lamynus_milestone_dashboard.py`: chạy được.",
               "Thiếu: `tools/validate_m00_v013.py`, `tools/next_m00_task.py`, `tools/validate_m00_execution.py`."])
 

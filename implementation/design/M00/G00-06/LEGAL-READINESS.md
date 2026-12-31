@@ -1,6 +1,6 @@
 # Legal readiness — ký gate
 
-Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `OM9-M00-L4-06-02-04`
+Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `LAMYNUS-M00-L4-06-02-04`
 
 | Hạng mục | Trạng thái |
 | --- | --- |

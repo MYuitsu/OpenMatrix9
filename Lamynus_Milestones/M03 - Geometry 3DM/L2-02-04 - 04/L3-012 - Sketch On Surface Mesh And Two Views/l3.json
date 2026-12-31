@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-02-04-012",
+  "id": "LAMYNUS-L3-02-04-012",
   "milestone": "M03",
-  "parent_l2_id": "OM9-L2-02-04",
+  "parent_l2_id": "LAMYNUS-L2-02-04",
   "title": "Sketch On Surface Mesh And Two Views",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -46,12 +46,12 @@
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/04-febe-freeform-curve-modeling/012-febe-sketch-on-surface-mesh-and-two-views/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-02-04-012",
+    "l3_id": "LAMYNUS-L3-02-04-012",
     "capability_id": "cap.02-04.sketch-on-surface-mesh-and-two-views",
-    "stable_owner_key": "OM9-L2-02-04/sketch-on-surface-mesh-and-two-views",
+    "stable_owner_key": "LAMYNUS-L2-02-04/sketch-on-surface-mesh-and-two-views",
     "title": "Sketch On Surface Mesh And Two Views",
     "slug": "sketch-on-surface-mesh-and-two-views",
-    "module_id": "OM9-L2-02-04",
+    "module_id": "LAMYNUS-L2-02-04",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/04-febe-freeform-curve-modeling/",
     "l3_path": "specs/03-ms03-curve-surface-solid-3dm/04-febe-freeform-curve-modeling/012-febe-sketch-on-surface-mesh-and-two-views/",
     "tag": "febe",
@@ -66,9 +66,9 @@
     "parent_scope": "Line/Polyline/InterpCurve/Circle/Arc/Offset/Fillet/Blend/Rebuild/Match và point edit, G0/G1/G2 theo scope Curve cần cho Matrix.",
     "parent_exclusions": "OCCT xử lý hình học, 03 chỉ đưa icon/menu.",
     "depends_on_module_ids": [
-      "OM9-L2-01-09",
-      "OM9-L2-01-07",
-      "OM9-L2-02-02"
+      "LAMYNUS-L2-01-09",
+      "LAMYNUS-L2-01-07",
+      "LAMYNUS-L2-02-02"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [
@@ -139,56 +139,56 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-02-04-012-01",
+      "id": "LAMYNUS-L4-02-04-012-01",
       "title": "Source Map — Sketch On Surface Mesh And Two Views",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-012 - Sketch On Surface Mesh And Two Views/L4-01 - Source Map/l4.json",
       "role": "SOURCE_MAP",
       "depends_on_task_ids": []
     },
     {
-      "id": "OM9-L4-02-04-012-02",
+      "id": "LAMYNUS-L4-02-04-012-02",
       "title": "Contract Fixture — Sketch On Surface Mesh And Two Views",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-012 - Sketch On Surface Mesh And Two Views/L4-02 - API Contract and Fixture/l4.json",
       "role": "CONTRACT_FIXTURE",
       "depends_on_task_ids": [
-        "OM9-L4-02-04-012-01"
+        "LAMYNUS-L4-02-04-012-01"
       ]
     },
     {
-      "id": "OM9-L4-02-04-012-03",
+      "id": "LAMYNUS-L4-02-04-012-03",
       "title": "Implement — Sketch On Surface Mesh And Two Views",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-012 - Sketch On Surface Mesh And Two Views/L4-03 - Geometry Implementation/l4.json",
       "role": "IMPLEMENT",
       "depends_on_task_ids": [
-        "OM9-L4-02-04-012-02"
+        "LAMYNUS-L4-02-04-012-02"
       ]
     },
     {
-      "id": "OM9-L4-02-04-012-04",
+      "id": "LAMYNUS-L4-02-04-012-04",
       "title": "Regression — Sketch On Surface Mesh And Two Views",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-012 - Sketch On Surface Mesh And Two Views/L4-04 - Geometry Regression/l4.json",
       "role": "REGRESSION",
       "depends_on_task_ids": [
-        "OM9-L4-02-04-012-03"
+        "LAMYNUS-L4-02-04-012-03"
       ]
     },
     {
-      "id": "OM9-L4-02-04-012-05",
+      "id": "LAMYNUS-L4-02-04-012-05",
       "title": "Acceptance — Sketch On Surface Mesh And Two Views",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-012 - Sketch On Surface Mesh And Two Views/L4-05 - Acceptance and Evidence/l4.json",
       "role": "ACCEPTANCE",
       "depends_on_task_ids": [
-        "OM9-L4-02-04-012-04"
+        "LAMYNUS-L4-02-04-012-04"
       ]
     }
   ],
   "l4_status": "PLANNED_EXECUTION_NOT_STARTED",
   "task_ids": [
-    "OM9-L4-02-04-012-01",
-    "OM9-L4-02-04-012-02",
-    "OM9-L4-02-04-012-03",
-    "OM9-L4-02-04-012-04",
-    "OM9-L4-02-04-012-05"
+    "LAMYNUS-L4-02-04-012-01",
+    "LAMYNUS-L4-02-04-012-02",
+    "LAMYNUS-L4-02-04-012-03",
+    "LAMYNUS-L4-02-04-012-04",
+    "LAMYNUS-L4-02-04-012-05"
   ],
   "m03_luna_execution_contract": {
     "target_implementation_milestone": "M03",
@@ -225,7 +225,7 @@
       "Test endpoints/tangents, projection/intersection/tolerance, serialization và undo; không claim G2 nếu chỉ G1 trên viewport."
     ],
     "fixture_design": {
-      "case_id": "OM9-L3-02-04-012-GOLDEN",
+      "case_id": "LAMYNUS-L3-02-04-012-GOLDEN",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "input": {
         "command": "Sketch On Surface Mesh And Two Views",
@@ -252,10 +252,10 @@
       "manual_preview": true
     },
     "golden_test_design": {
-      "fixture_id": "OM9-L3-02-04-012-POSITIVE",
+      "fixture_id": "LAMYNUS-L3-02-04-012-POSITIVE",
       "input": "planar surface and selected 2D point with known UV mapping",
       "positive_assertions": "mapped world point correct; preserve surface attachment refs",
-      "negative_fixture_id": "OM9-L3-02-04-012-NEGATIVE",
+      "negative_fixture_id": "LAMYNUS-L3-02-04-012-NEGATIVE",
       "negative_assertions": "mesh face pretended exact NURBS or UV outside domain",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "rust_test_name_to_create": "m03_02_04_012"
@@ -304,8 +304,8 @@
       "proposed_command_unrunnable_until_test_registered": "cargo test -p qymcad m03_02_04_012 -- --exact",
       "test_registration_state": "PLANNED_TEST_NOT_PRESENT",
       "register_test_in_existing_crate_first": true,
-      "expected_positive_fixture_ref": "OM9-L3-02-04-012-POSITIVE",
-      "expected_negative_fixture_ref": "OM9-L3-02-04-012-NEGATIVE",
+      "expected_positive_fixture_ref": "LAMYNUS-L3-02-04-012-POSITIVE",
+      "expected_negative_fixture_ref": "LAMYNUS-L3-02-04-012-NEGATIVE",
       "source_golden_input_from_parent": "planar surface and selected 2D point with known UV mapping",
       "parent_golden_positive_oracle": "mapped world point correct; preserve surface attachment refs",
       "parent_golden_negative_oracle": "mesh face pretended exact NURBS or UV outside domain",
@@ -361,14 +361,14 @@
       "test": "crates/lamynus-core/tests/l2_02_04.rs"
     },
     "evidence": [
-      "implementation/design/M03/OM9-L3-02-04-012/api.md",
-      "implementation/design/M03/OM9-L3-02-04-012/source_crosswalk.json",
-      "implementation/fixtures/M03/OM9-L3-02-04-012/positive.json",
-      "implementation/fixtures/M03/OM9-L3-02-04-012/negative.json",
-      "implementation/evidence/M03/OM9-L3-02-04-012/OM9-L4-02-04-012-03.focused-test.log",
-      "implementation/evidence/M03/OM9-L3-02-04-012/OM9-L4-02-04-012-04.regression.log",
-      "implementation/evidence/M03/OM9-L3-02-04-012/OM9-L4-02-04-012-05.ui-review.json",
-      "implementation/evidence/M03/OM9-L3-02-04-012/OM9-L4-02-04-012-05.acceptance.md"
+      "implementation/design/M03/LAMYNUS-L3-02-04-012/api.md",
+      "implementation/design/M03/LAMYNUS-L3-02-04-012/source_crosswalk.json",
+      "implementation/fixtures/M03/LAMYNUS-L3-02-04-012/positive.json",
+      "implementation/fixtures/M03/LAMYNUS-L3-02-04-012/negative.json",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-012/LAMYNUS-L4-02-04-012-03.focused-test.log",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-012/LAMYNUS-L4-02-04-012-04.regression.log",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-012/LAMYNUS-L4-02-04-012-05.ui-review.json",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-012/LAMYNUS-L4-02-04-012-05.acceptance.md"
     ],
     "tests": [
       "m03_02_04_012: passed",
@@ -390,10 +390,10 @@
       "date": "2026-10-22",
       "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
       "manual_gate": "M03-UI",
-      "design": "implementation/design/M03/OM9-L3-02-04-012/api.md",
+      "design": "implementation/design/M03/LAMYNUS-L3-02-04-012/api.md",
       "fixtures": [
-        "implementation/fixtures/M03/OM9-L3-02-04-012/positive.json",
-        "implementation/fixtures/M03/OM9-L3-02-04-012/negative.json"
+        "implementation/fixtures/M03/LAMYNUS-L3-02-04-012/positive.json",
+        "implementation/fixtures/M03/LAMYNUS-L3-02-04-012/negative.json"
       ],
       "measured": {
         "surface_sketch_start": "[1.0, 2.0, 0.0]",
@@ -401,11 +401,11 @@
       }
     },
     "l4_evidence": {
-      "OM9-L4-02-04-012-01": "1/1",
-      "OM9-L4-02-04-012-02": "1/1",
-      "OM9-L4-02-04-012-03": "1/1",
-      "OM9-L4-02-04-012-04": "1/1",
-      "OM9-L4-02-04-012-05": "1/1"
+      "LAMYNUS-L4-02-04-012-01": "1/1",
+      "LAMYNUS-L4-02-04-012-02": "1/1",
+      "LAMYNUS-L4-02-04-012-03": "1/1",
+      "LAMYNUS-L4-02-04-012-04": "1/1",
+      "LAMYNUS-L4-02-04-012-05": "1/1"
     }
   }
 }

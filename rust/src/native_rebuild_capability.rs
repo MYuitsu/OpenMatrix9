@@ -45,5 +45,5 @@ pub(crate) fn policy(operation:OperationId,input:RepresentationKind,r:&Request)
     }
     Ok((Backend::OcctEdit,&[OperationConstraint::ValidateSourceStamp,
         OperationConstraint::ValidateNativeInput,OperationConstraint::PrivateOwnedInput,
-        OperationConstraint::ReportConversionFacts],"OM9-CURVE-009"))
+        OperationConstraint::ReportConversionFacts],"LAMYNUS-CURVE-009"))
 }

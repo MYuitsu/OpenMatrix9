@@ -1,4 +1,4 @@
-"""Reflect the recorded `OM9-L2-04-14` implementation in the M06 milestone records.
+"""Reflect the recorded `LAMYNUS-L2-04-14` implementation in the M06 milestone records.
 
 The dashboard derives status from evidence, so this script only aligns the planning records with
 what the evidence already says: implemented, automated evidence recorded, the M06-UI manual gate
@@ -22,47 +22,47 @@ LEDGER = ROOT / "docs" / "lamynus-progress.json"
 DATE = "2026-10-27"
 
 FEATURES = {
-    "OM9-L3-04-14-001": (
+    "LAMYNUS-L3-04-14-001": (
         "Head Builder Basket",
         "BuilderHead",
         "Mode/Prongs/Profile/ProfileSave/Rails/Height/Drop/SeatDepth + four edit levels; basket prongs and gallery rails on the gem girdle",
     ),
-    "OM9-L3-04-14-002": (
+    "LAMYNUS-L3-04-14-002": (
         "Head Builder Half Bezel Mode",
         "BuilderHead",
         "Mode=HalfBezel with Span/Position/Thickness/BezelHeight/SeatAngle",
     ),
-    "OM9-L3-04-14-003": (
+    "LAMYNUS-L3-04-14-003": (
         "Head Builder Prong Rail Level Edit",
         "BuilderHead",
         "Level=1..4 with Prong=/Rail=/Size=/RailDrop=/RailSize=/RailOffset=",
     ),
-    "OM9-L3-04-14-004": (
+    "LAMYNUS-L3-04-14-004": (
         "Bezel Builder Full",
         "BuilderBezel",
         "Mode=Bezel with Profile/ProfileSave/Height/Top/Base/Dome/Angle/Seat/SeatDepth/SeatLength/Placement/Scale/Chamfer/Shear/Boolean",
     ),
-    "OM9-L3-04-14-005": (
+    "LAMYNUS-L3-04-14-005": (
         "Bezel Builder Under Bezel And Gallery",
         "BuilderBezel",
         "Mode=UnderBezel and Mode=GalleryRail over the same section builder",
     ),
-    "OM9-L3-04-14-006": (
+    "LAMYNUS-L3-04-14-006": (
         "Scallop Bezel Builder",
         "BuilderBezelCutter",
         "Profile/ProfileSave/Count/Angle/Offset/Depth; cutters stay out of the metal mass, their cutter volume and the net metal are reported",
     ),
-    "OM9-L3-04-14-007": (
+    "LAMYNUS-L3-04-14-007": (
         "Head Bezel Profile Browser",
         None,
         "Profile=/ProfileSave=/RailProfile= read the typed library, save a user section and sample a Bezier; 5 prong, 4 rail, 4 edge entries",
     ),
-    "OM9-L3-04-14-008": (
+    "LAMYNUS-L3-04-14-008": (
         "Head Bezel Girdle Seat Attachment",
         None,
         "Seats=/SeatAngle=/SeatDepth=: stable seat frames, and Enter cuts the seats into the gem body",
     ),
-    "OM9-L3-04-14-009": (
+    "LAMYNUS-L3-04-14-009": (
         "Head Bezel Geometry Validity And Update",
         None,
         "payload-driven rebuild with measured validity; same gem preserves ids, a new gem replaces them",
@@ -70,40 +70,40 @@ FEATURES = {
 }
 
 LIMITATIONS = {
-    "OM9-L3-04-14-001": [
+    "LAMYNUS-L3-04-14-001": [
         "The default head drop follows the stone (35% of the pavilion depth, capped at 0.9 mm) so the base stays above the culet.",
         "Prong clearance is measured against the inscribed girdle radius; a faceted outline is inscribed in its profile circle.",
         "A selection without a gem object is refused: the builder consumes the gem owner's lamynus.gem record.",
     ],
-    "OM9-L3-04-14-002": [
+    "LAMYNUS-L3-04-14-002": [
         "Half-bezel mode ignores the prong profile (the manual states there are no prong profile options in half-bezel mode) and reports it as prong_profile_ignored.",
         "The band follows the girdle arc between Position and Position+Span; the white rotation handle is UI scope.",
     ],
-    "OM9-L3-04-14-003": [
+    "LAMYNUS-L3-04-14-003": [
         "Level 1/2/3 edit the whole prong or rail set; only Level 4 with Prong=/Rail= edits a single element.",
         "A field outside the level's scope is refused as invalid head edit level field instead of being silently widened.",
     ],
-    "OM9-L3-04-14-004": [
+    "LAMYNUS-L3-04-14-004": [
         "Boolean=On is evaluated in the section frame: the finger rail is a ring on the same girdle, so the groove is the rail section swept along the outline. A non-ring target would need the 3-D CSG owner.",
         "The committed Finger Rail body is an Insert alongside the notched ring; it carries the same lamynus.settings.bezel payload so a rebuild can find it.",
         "The edge profile drives the corner shape only; the section parameters (height/top/base/dome/angle/chamfer) are explicit typed values.",
     ],
-    "OM9-L3-04-14-005": [
+    "LAMYNUS-L3-04-14-005": [
         "Under Bezel shifts the section below the girdle band; Gallery Rail is one ring below it. Both share the closed-ring and Boolean gates.",
     ],
-    "OM9-L3-04-14-006": [
+    "LAMYNUS-L3-04-14-006": [
         "A scallop cutter is the edge profile extruded along the outline tangent; the cut itself is not performed here (the scallop is a separate cutter body).",
         "Cutter bodies never weigh in the metal mass; the report adds their cutter volume and the net metal (a bound on the removed metal) so the numbers are not silently ignored.",
     ],
-    "OM9-L3-04-14-007": [
+    "LAMYNUS-L3-04-14-007": [
         "The library is read-only built-ins plus the session's user list; ProfileSave= keeps a user section and Profile=<name> resolves it. The Bezier control-point editing UI is not part of this owner.",
         "Profile=Bezier:x,y;x,y;... samples a closed cubic Bezier into a typed section; Profiles never insert a scene object, they only shape a builder section.",
     ],
-    "OM9-L3-04-14-008": [
+    "LAMYNUS-L3-04-14-008": [
         "The seat frames are published here; Enter applies the seat cut to the gem body through Mutation::Geometry on the gem owner's entity, so Undo restores both the stone and the head.",
         "The seat cutter is a trapezoid wedge under the girdle; the cut is a mesh CSG difference and refuses a non-closed result.",
     ],
-    "OM9-L3-04-14-009": [
+    "LAMYNUS-L3-04-14-009": [
         "Validity is measured per body (closed, positive volume, unique ids) on the generated mesh; the OCCT B-Rep swap is the kernel adapter's own gate.",
         "A payload without the lamynus.settings.head slot is refused rather than re-derived.",
     ],
@@ -129,7 +129,7 @@ def evidence_counts() -> dict[str, str]:
         / "implementation"
         / "evidence"
         / "M06"
-        / "OM9-L3-04-14-001"
+        / "LAMYNUS-L3-04-14-001"
         / "summary.json"
     )
     counts: dict[str, str] = {}
@@ -224,7 +224,7 @@ def main() -> int:
             "cargo test -p lamynus-core --lib -j 2": counts.get(
                 "cargo test -p lamynus-core --lib -j 2", "not recorded"
             ),
-            "summary": "implementation/evidence/M06/OM9-L3-04-14-001/summary.json",
+            "summary": "implementation/evidence/M06/LAMYNUS-L3-04-14-001/summary.json",
         },
         "manual_gate": {
             "required": True,
@@ -243,14 +243,14 @@ def main() -> int:
     runtime["head_bezel_2026_10_27"] = {
         "date": DATE,
         "status": "implemented_automated_evidence_recorded_ui_review_open",
-        "module": "OM9-L2-04-14",
+        "module": "LAMYNUS-L2-04-14",
         "l3_recorded": 9,
         "manual_gate_promoted": False,
         "manual_gate": "M06-UI",
         "evidence": [
-            "implementation/evidence/M06/OM9-L3-04-14-001/summary.json",
-            "implementation/evidence/M06/OM9-L3-04-14-001/logs/",
-            "implementation/evidence/M06/OM9-L2-04-14-COMPLETION/README.md",
+            "implementation/evidence/M06/LAMYNUS-L3-04-14-001/summary.json",
+            "implementation/evidence/M06/LAMYNUS-L3-04-14-001/logs/",
+            "implementation/evidence/M06/LAMYNUS-L2-04-14-COMPLETION/README.md",
             "implementation/design/M06/",
             "implementation/fixtures/M06/",
         ],
@@ -284,9 +284,9 @@ def main() -> int:
                 "crates/lamynus-app/tests/head_commands.rs",
             ],
             "evidence": [
-                "implementation/evidence/M06/OM9-L3-04-14-001/summary.json",
-                "implementation/evidence/M06/OM9-L3-04-14-001/logs/",
-                "implementation/evidence/M06/OM9-L2-04-14-COMPLETION/README.md",
+                "implementation/evidence/M06/LAMYNUS-L3-04-14-001/summary.json",
+                "implementation/evidence/M06/LAMYNUS-L3-04-14-001/logs/",
+                "implementation/evidence/M06/LAMYNUS-L2-04-14-COMPLETION/README.md",
                 "implementation/design/M06/",
                 "implementation/fixtures/M06/",
             ],

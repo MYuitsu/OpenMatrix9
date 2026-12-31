@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Channel Border Curve (`OM9-L3-04-15-005`): the offset guide curve around a gem group.
+//! Channel Border Curve (`LAMYNUS-L3-04-15-005`): the offset guide curve around a gem group.
 //!
 //! The result is a **curve**, never a solid: the sheet calls it a guide curve and the contract
 //! says "guide curve là curve có topology hợp lệ, không giả vờ là solid". Two open polylines

@@ -1,10 +1,10 @@
 {
   "schema": "lamynus.m04.luna.execution_hardened.l4.v1",
   "level": "L4",
-  "id": "OM9-L4-03-12-005-02",
+  "id": "LAMYNUS-L4-03-12-005-02",
   "milestone": "M04",
-  "parent_l3_id": "OM9-L3-03-12-005",
-  "parent_l2_id": "OM9-L2-03-12",
+  "parent_l3_id": "LAMYNUS-L3-03-12-005",
+  "parent_l2_id": "LAMYNUS-L2-03-12",
   "title": "API Contract And Fixtures — Builder Style Mode And Shape Filter",
   "task_role": "API_FIXTURE",
   "gate": "G04-C",
@@ -14,8 +14,8 @@
   "owner_boundary": "Lamynus builder style schema/store, reusing qymcad-io persistence policy",
   "scope_goal": "choose styles compatible with gem/setting/ring geometry",
   "role_dependencies_verified_ids": [
-    "OM9-L4-03-12-005-01",
-    "OM9-L4-03-12-001-06"
+    "LAMYNUS-L4-03-12-005-01",
+    "LAMYNUS-L4-03-12-001-06"
   ],
   "prerequisites": {
     "prior_milestones": [
@@ -26,8 +26,8 @@
     ],
     "gate_policy": "Must check actual approvals: M04 gate preceding this task, and cross-L3 required receipts; local task SOURCE_MAP audit can begin after sources available, but cannot mark M04 gate PASS.",
     "required_l4_ids": [
-      "OM9-L4-03-12-005-01",
-      "OM9-L4-03-12-001-06"
+      "LAMYNUS-L4-03-12-005-01",
+      "LAMYNUS-L4-03-12-001-06"
     ],
     "exception": "Partial source audit allowed without upstream gate approval; cannot claim implementation accepted."
   },
@@ -135,8 +135,8 @@
   "handoff": {
     "read_l3_file_first": "M04 - Builder and History/L2-03-12 - 03-febe-matrix-builder-styles-and-presets/L3-005 - Builder Style Mode And Shape Filter/l3.json",
     "one_task_per_run": true,
-    "execution_path_pattern": "implementation/M04/OM9-L3-03-12-005/02_api_fixture.json",
-    "evidence_path_pattern": "implementation/evidence/M04/OM9-L4-03-12-005-02.json",
+    "execution_path_pattern": "implementation/M04/LAMYNUS-L3-03-12-005/02_api_fixture.json",
+    "evidence_path_pattern": "implementation/evidence/M04/LAMYNUS-L4-03-12-005-02.json",
     "do_not_edit_planning_to_mark_runtime_pass": true,
     "no_runtime_receipts_bundled": true
   },

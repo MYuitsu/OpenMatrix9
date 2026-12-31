@@ -17,7 +17,7 @@ kernel B-rep 32 passed/3 ignored, picking 20, Sphere/Gumball including v4 2,
 and GPU offscreen 29 passed. The 238 app integration targets compiled excluding
 the unchanged `curve_shape_audit` fixture with missing symbols; all targets of
 other workspace packages compiled. App no-default check, public-source audit
-and diff check passed. Builds used `L:/om9-target` and `-j 2`.
+and diff check passed. Builds used `L:/lamynus-target` and `-j 2`.
 
 The pin's caller is responsible for providing the correct admitted owner; the
 type keeps that supplied owner and display together but cannot independently

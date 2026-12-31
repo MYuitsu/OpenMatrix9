@@ -12,7 +12,7 @@ documents containing larger trim payloads.
 
 The fixture has a payload above 16 KiB and below 128 KiB. It was verified for:
 
-- document insertion with Undo/Redo and `.om9` encode/decode;
+- document insertion with Undo/Redo and `.lamx` encode/decode;
 - scene display and selection on material versus the hole, including an
   incremental scene update compared with a complete rebuild;
 - ExtractWireframe after reopen, eight source-boundary endpoints and one
@@ -81,7 +81,7 @@ test-only extension.
 ### Offscreen GPU plane and cylinder
 
 Two authored 712-edge fixtures (708-edge outer loop and four-edge hole) were
-saved to OM9 and reopened by the headless renderer: one plane and one cylinder.
+saved to LAMYNUS and reopened by the headless renderer: one plane and one cylinder.
 For each, the appropriate orthographic view was rendered on an available GPU
 and compared with an empty-scene render at three small pixel patches. The hole
 and exterior matched the background, while the material patch differed by

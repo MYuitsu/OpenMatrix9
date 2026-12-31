@@ -1,25 +1,25 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Builder styles: versioned parameter snapshots for one builder mode
-//! (`OM9-L2-03-12`).
+//! (`LAMYNUS-L2-03-12`).
 //!
 //! A style is a *declarative record*, not a document object: name, family tags, optional
 //! builder tags, typed parameters and an optional thumbnail resource. Applying a style
 //! answers with the fields it set; it never writes the document, so the preview/apply split
-//! of `OM9-L3-03-12-003` stays with the builder session and the one Apply transaction.
+//! of `LAMYNUS-L3-03-12-003` stays with the builder session and the one Apply transaction.
 //!
 //! Rules carried by this module:
 //!
-//! * `OM9-L3-03-12-001` — `lamynus.builder_style.v1` roundtrip preserves parameter values, their
+//! * `LAMYNUS-L3-03-12-001` — `lamynus.builder_style.v1` roundtrip preserves parameter values, their
 //!   unit (`length_mm`) and their type; an unknown schema or an invalid numeric is refused.
-//! * `OM9-L3-03-12-002` — the library lists entries for the active mode with a thumbnail
+//! * `LAMYNUS-L3-03-12-002` — the library lists entries for the active mode with a thumbnail
 //!   descriptor; a corrupt/missing thumbnail falls back to a placeholder instead of failing.
-//! * `OM9-L3-03-12-003` — a style missing a mandatory input of the mode is refused before it
+//! * `LAMYNUS-L3-03-12-003` — a style missing a mandatory input of the mode is refused before it
 //!   can touch a preview.
-//! * `OM9-L3-03-12-004` — user styles are a separate list from the built-ins; names are
+//! * `LAMYNUS-L3-03-12-004` — user styles are a separate list from the built-ins; names are
 //!   validated and unique, and the built-in list is never rewritten.
-//! * `OM9-L3-03-12-005` — an entry is only enabled for a compatible mode/family; an
+//! * `LAMYNUS-L3-03-12-005` — an entry is only enabled for a compatible mode/family; an
 //!   incompatible style can be listed but not applied.
-//! * `OM9-L3-03-12-006` — declared compatible attributes are copied from a source entity's
+//! * `LAMYNUS-L3-03-12-006` — declared compatible attributes are copied from a source entity's
 //!   extension slots into the style; entity identity is never rewritten.
 use crate::builder::{BuilderKind, BuilderSession};
 use crate::error::{Error, Result};
@@ -312,13 +312,13 @@ impl BuilderStyle {
     }
 
     /// Whether any declared family fits this builder. A gem-only style never fits a ring
-    /// builder (`OM9-L3-03-12-005`).
+    /// builder (`LAMYNUS-L3-03-12-005`).
     pub fn compatible(&self, kind: BuilderKind) -> bool {
         self.family.iter().any(|family| family.matches(kind))
     }
 
     /// The parameters this mode requires but the style does not carry. A rail profile style
-    /// without a profile reference cannot be applied (`OM9-L3-03-12-003`).
+    /// without a profile reference cannot be applied (`LAMYNUS-L3-03-12-003`).
     pub fn missing_required(&self, kind: BuilderKind) -> Vec<&'static str> {
         let mut missing = Vec::new();
         if matches!(
@@ -383,7 +383,7 @@ impl BuilderStyle {
 
     /// Copy the declared compatible attributes of a source entity into this style. Only the
     /// attributes listed here are read; the target entity identity is never written, so
-    /// stable IDs survive (`OM9-L3-03-12-006`).
+    /// stable IDs survive (`LAMYNUS-L3-03-12-006`).
     pub fn match_attributes(&mut self, entity: &Entity) -> Result<Vec<&'static str>> {
         let mut copied = Vec::new();
         let mut declared = false;
@@ -474,7 +474,7 @@ impl StyleApply {
 }
 
 /// A thumbnail for the browser: an icon key and whether the entry fell back to the
-/// placeholder because its resource was missing or corrupt (`OM9-L3-03-12-002`).
+/// placeholder because its resource was missing or corrupt (`LAMYNUS-L3-03-12-002`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StyleThumbnail {
     pub icon: &'static str,
@@ -515,7 +515,7 @@ pub struct StyleEntry<'a> {
 }
 
 /// Built-in styles plus the user's own. The two lists are separate so saving can never
-/// rewrite a default (`OM9-L3-03-12-004`).
+/// rewrite a default (`LAMYNUS-L3-03-12-004`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct StyleLibrary {
     builtins: Vec<BuilderStyle>,

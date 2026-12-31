@@ -14,13 +14,13 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 M00 = ROOT / "Lamynus_Milestones/M00 - Feasibility, Legal"
 EVIDENCE = ROOT / "implementation/evidence/M00"
 QYMCAD_SHA = "746a17f127897e921a57118b6caad08968602bf5"
-L4_ID = re.compile(r"^OM9-M00-L4-\d{2}-\d{2}-\d{2}$")
+L4_ID = re.compile(r"^LAMYNUS-M00-L4-\d{2}-\d{2}-\d{2}$")
 GATE_ORDER = [f"G00-0{index}" for index in range(1, 8)]
 HUMAN_APPROVAL = {
-    "OM9-M00-L4-01-01-01",
-    "OM9-M00-L4-01-03-03",
-    "OM9-M00-L4-06-01-04",
-    "OM9-M00-L4-06-02-04",
+    "LAMYNUS-M00-L4-01-01-01",
+    "LAMYNUS-M00-L4-01-03-03",
+    "LAMYNUS-M00-L4-06-01-04",
+    "LAMYNUS-M00-L4-06-02-04",
 }
 STATUSES = {
     "NOT_RUN",
@@ -115,7 +115,7 @@ def closeout_evidenced() -> dict[str, str]:
             if not line.startswith("| L4-") or "EVIDENCED" not in line:
                 continue
             short = line.split("|")[1].strip()
-            found[f"OM9-M00-{short}"] = gate
+            found[f"LAMYNUS-M00-{short}"] = gate
     return found
 
 

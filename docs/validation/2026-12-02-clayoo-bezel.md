@@ -12,17 +12,17 @@ Trong hệ trục tiết diện của vành, lấy hướng ra ngoài là trục
 
 Bản đối chiếu có SHA-256 `2699D8A9074EEB9E36E651EFF42BEF025A0E1AD674FA2936866EAC79E360BFC0` cho Clay4Rhino và `3A708710331B2E8B6464B9ED1A1763F6016C0D2D89B2A64257FC4CEDA1600793` cho ClayKernel. Đã đọc các phương thức liên quan bằng metadata và decompiler trên bản cài tại máy.
 
-## Hành vi trong OM9
+## Hành vi trong LAMYNUS
 
-- Builder và CMD dùng chung `SeatLength`, `SeatAngle`, `DomeHeight`. Với đá được chọn đầu tiên, OM9 lấy đường chéo hộp bao đường girdle đã lấy mẫu trong hệ thế giới. Giá trị hiển thị và nhập là mm và độ. Khi xác nhận, style trên đá lưu số đo của phiên. Giá trị cho lần mở tiếp theo được quy về kích thước tham chiếu để tránh nhân tỉ lệ hai lần.
+- Builder và CMD dùng chung `SeatLength`, `SeatAngle`, `DomeHeight`. Với đá được chọn đầu tiên, LAMYNUS lấy đường chéo hộp bao đường girdle đã lấy mẫu trong hệ thế giới. Giá trị hiển thị và nhập là mm và độ. Khi xác nhận, style trên đá lưu số đo của phiên. Giá trị cho lần mở tiếp theo được quy về kích thước tham chiếu để tránh nhân tỉ lệ hai lần.
 - Đĩa ở đầu bệ chỉnh đồng thời chiều dài và góc theo hướng kéo. Mũi tên ở đỉnh bo chỉnh riêng độ cao. Nhấp đúp mở các trường số tương ứng. Tiết diện gập qua thành hoặc bệ làm sập đường bao bị từ chối. Preview và commit dùng cùng một hàm dựng.
-- OM9 dựng mesh, nội suy mép bo thành tám đoạn trên mỗi tiết diện. Kết quả hiện tại chưa chứng minh tương đương mặt SubD chỉnh tiếp của Clayoo, đặc biệt ở góc nhọn. Các tham số chiều cao và góc của toàn vành giữ cách diễn giải hiện có của OM9.
+- LAMYNUS dựng mesh, nội suy mép bo thành tám đoạn trên mỗi tiết diện. Kết quả hiện tại chưa chứng minh tương đương mặt SubD chỉnh tiếp của Clayoo, đặc biệt ở góc nhọn. Các tham số chiều cao và góc của toàn vành giữ cách diễn giải hiện có của LAMYNUS.
 
 ## Mốc kiểm chứng
 
 - Đá tròn đường kính 5 mm, Seat Length 0,6 mm. Ở 0° điểm cuối đi vào 0,6 mm. Ở 30° điểm cuối đi vào khoảng 0,519615 mm và hạ 0,3 mm. Ở 90° điểm cuối hạ 0,6 mm. Đo riêng đỉnh bo, hai vai, chiều dài bằng 0, Dome Height bằng 0, tính kín và hình preview so với commit.
 - Đá oval native 6 × 3 mm xoay 90° và tịnh tiến. Fixture kiểm giá trị mở Builder, nhập ba tham số bằng CMD, biên độ và hướng mesh, style đá, Undo và hai đường gọi qua biểu tượng/CMD. Gói native được cài trong hồ sơ kiểm thử tạm.
-- Ca egui kéo đĩa từ bệ dài 0,8 mm ở 0° đến bệ dài 1 mm ở khoảng 53,13°. Kéo mũi tên nâng dome từ 0,25 lên 0,75 mm vẫn giữ cả hai số đo của bệ. Nhấp đúp mũi tên, gõ 0,58 rồi nhấn Enter cập nhật dome và giữ Builder mở. Cancel sau đó giữ nguyên đá ban đầu. Chưa nghiệm thu bằng chuột trên desktop Matrix và OM9. Lần thử gọi ClayKernel ngoài tiến trình Rhino kết thúc với stack overflow trước khi lấy được điểm. Hiện chưa có số đo trên bề mặt xuất thực từ bản gốc.
-- Bước đối chiếu tiếp theo là xuất cùng một vành từ Rhino 5 có Clayoo, với đá oval và bộ tham số trong fixture. Cắt qua hai trục chính, đo vị trí chân bệ, tiếp tuyến và đỉnh bo sau làm mượt rồi so với OM9.
+- Ca egui kéo đĩa từ bệ dài 0,8 mm ở 0° đến bệ dài 1 mm ở khoảng 53,13°. Kéo mũi tên nâng dome từ 0,25 lên 0,75 mm vẫn giữ cả hai số đo của bệ. Nhấp đúp mũi tên, gõ 0,58 rồi nhấn Enter cập nhật dome và giữ Builder mở. Cancel sau đó giữ nguyên đá ban đầu. Chưa nghiệm thu bằng chuột trên desktop Matrix và LAMYNUS. Lần thử gọi ClayKernel ngoài tiến trình Rhino kết thúc với stack overflow trước khi lấy được điểm. Hiện chưa có số đo trên bề mặt xuất thực từ bản gốc.
+- Bước đối chiếu tiếp theo là xuất cùng một vành từ Rhino 5 có Clayoo, với đá oval và bộ tham số trong fixture. Cắt qua hai trục chính, đo vị trí chân bệ, tiếp tuyến và đỉnh bo sau làm mượt rồi so với LAMYNUS.
 
-Trên Windows, 23 ca thư viện Settings/Setting Tools, 3 ca tích hợp Settings và 53 ca hồi quy Settings, Head, Ring Cutters và danh mục đã đạt. Bộ `om9-app --lib` rộng hơn chưa biên dịch được do các fixture BRep hiện dùng lẫn `Brep` và `CanonicalBrep`. Ca giao diện Clayoo chạy qua `MatrixApp::show` trong bộ tích hợp. Kiểm tra nguồn công khai đạt.
+Trên Windows, 23 ca thư viện Settings/Setting Tools, 3 ca tích hợp Settings và 53 ca hồi quy Settings, Head, Ring Cutters và danh mục đã đạt. Bộ `lamynus-app --lib` rộng hơn chưa biên dịch được do các fixture BRep hiện dùng lẫn `Brep` và `CanonicalBrep`. Ca giao diện Clayoo chạy qua `MatrixApp::show` trong bộ tích hợp. Kiểm tra nguồn công khai đạt.

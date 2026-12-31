@@ -1,6 +1,6 @@
 {
   "date": "2026-10-20",
-  "target": "standalone Rust OM9",
+  "target": "standalone Rust LAMYNUS",
   "scope": "Restore the user-supplied Display/Snaps/Info & Settings icon counts, row order, group gaps and auxiliary control positions using existing authored vectors.",
   "reference": {
     "source": "User-attached screenshot of the three sections",
@@ -113,28 +113,28 @@
   "availability": "All three palettes remain non-invoking presentation adapters with unavailable-operation tooltips. No geometry/backend capability enabled.",
   "sources": [
     {
-      "path": "crates/om9-app/src/ui/sidebar_palettes.rs",
+      "path": "crates/lamynus-app/src/ui/sidebar_palettes.rs",
       "sha256": "29dc2dc5fddf2a7cc4807341fff42eae7359c3a59b39158f588ceced4c45f0ae"
     },
     {
-      "path": "crates/om9-app/src/ui/chrome.rs",
+      "path": "crates/lamynus-app/src/ui/chrome.rs",
       "sha256": "ee122ff1ad1a920d6417f83b2d9800607d0fe934fac91c35933a196eb2669aa3"
     },
     {
-      "path": "crates/om9-app/src/ui.rs",
+      "path": "crates/lamynus-app/src/ui.rs",
       "sha256": "4a0ab9ab83c0e89bf5d20f091f4e81c5b39a7cf5710831d74feb7cf5aa4f43ca"
     },
     {
-      "path": "crates/om9-app/src/icons.rs",
+      "path": "crates/lamynus-app/src/icons.rs",
       "sha256": "6be0c00d796ef83a145a10b154520511f032fd9dc36189623b690dfd9e5190f5"
     }
   ],
   "binary": {
-    "path": "L:\\om9-target\\debug\\om9-fixed-sidebar.exe",
+    "path": "L:\\lamynus-target\\debug\\lamynus-fixed-sidebar.exe",
     "sha256": "2bcbd600670e00249f99b1cc3d613a9575c87ccce06ec263f01b25779daedcb9"
   },
   "build": {
-    "command": "cargo rustc -p om9-app --bin om9 --target-dir L:/om9-target -j 2 -- -o L:/om9-target/debug/om9-fixed-sidebar.exe",
+    "command": "cargo rustc -p lamynus-app --bin lamynus --target-dir L:/lamynus-target -j 2 -- -o L:/lamynus-target/debug/lamynus-fixed-sidebar.exe",
     "result": "PASS"
   },
   "tests": {
@@ -148,7 +148,7 @@
       "shell_docking": 10
     },
     "coverage": "Slot tests render 3 sections at 4 widths (12 combinations); asset test rasterizes all embedded base/menu/sidebar vectors. Integration tests cover non-invoking Snaps, layout, reset, persistence and resizing.",
-    "execution": "cargo test --lib sidebar_palettes; cargo test --lib icons::tests (both with --target-dir L:/om9-target -j 2). Fresh integration binaries in L:/om9-target/debug/deps run directly with --test-threads=1 after cargo hit a locked running om9.exe."
+    "execution": "cargo test --lib sidebar_palettes; cargo test --lib icons::tests (both with --target-dir L:/lamynus-target -j 2). Fresh integration binaries in L:/lamynus-target/debug/deps run directly with --test-threads=1 after cargo hit a locked running lamynus.exe."
   },
   "runtime": [
     {

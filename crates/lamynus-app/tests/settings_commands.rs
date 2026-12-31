@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Setting-parts commands (`OM9-L2-04-15`): the icon path stages a preview, the options change
+//! Setting-parts commands (`LAMYNUS-L2-04-15`): the icon path stages a preview, the options change
 //! it, Enter commits through the transaction (Undo restores), and every prong carries the
 //! `lamynus.settings.prong` payload the editor and the settings mass read-out consume.
 use lamynus_app::session::settings_commands::{

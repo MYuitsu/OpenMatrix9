@@ -1,12 +1,12 @@
 {
   "level": "L2",
-  "id": "OM9-L2-03-14",
+  "id": "LAMYNUS-L2-03-14",
   "milestone": "M01",
   "title": "Febe Matrix Layers Objectinfo Superselect",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "Layers palette, Object Info, SuperSelect cần modeling",
   "definition": {
-    "module_id": "OM9-L2-03-14",
+    "module_id": "LAMYNUS-L2-03-14",
     "milestone_id": "M01",
     "tag": "febe",
     "delivery": "mainline",
@@ -40,8 +40,8 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-01-03",
-      "OM9-L2-01-01"
+      "LAMYNUS-L2-01-03",
+      "LAMYNUS-L2-01-01"
     ],
     "downstream_contracts": [
       "matrix-layer-palette"
@@ -56,35 +56,35 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-03-14-001",
+      "id": "LAMYNUS-L3-03-14-001",
       "file": "M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/L3-001 - Matrix Layer Category Palette/l3.json"
     },
     {
-      "id": "OM9-L3-03-14-002",
+      "id": "LAMYNUS-L3-03-14-002",
       "file": "M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/L3-002 - Current Layer And Assignment UI/l3.json"
     },
     {
-      "id": "OM9-L3-03-14-003",
+      "id": "LAMYNUS-L3-03-14-003",
       "file": "M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/L3-003 - Layer Visible And Locked Controls/l3.json"
     },
     {
-      "id": "OM9-L3-03-14-004",
+      "id": "LAMYNUS-L3-03-14-004",
       "file": "M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/L3-004 - Select All Objects By Layer/l3.json"
     },
     {
-      "id": "OM9-L3-03-14-005",
+      "id": "LAMYNUS-L3-03-14-005",
       "file": "M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/L3-005 - Matrix Object Info Overlay/l3.json"
     },
     {
-      "id": "OM9-L3-03-14-006",
+      "id": "LAMYNUS-L3-03-14-006",
       "file": "M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/L3-006 - Superselect By Jewelry Object Type/l3.json"
     },
     {
-      "id": "OM9-L3-03-14-007",
+      "id": "LAMYNUS-L3-03-14-007",
       "file": "M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/L3-007 - Object Property Editor Adapter/l3.json"
     },
     {
-      "id": "OM9-L3-03-14-008",
+      "id": "LAMYNUS-L3-03-14-008",
       "file": "M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/L3-008 - Layer State Persistence Visual Check/l3.json"
     }
   ],
@@ -130,7 +130,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-03-14",
+    "delivery_owner": "LAMYNUS-L2-03-14",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M01",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -151,14 +151,14 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-03-14-001",
-      "OM9-L3-03-14-002",
-      "OM9-L3-03-14-003",
-      "OM9-L3-03-14-004",
-      "OM9-L3-03-14-005",
-      "OM9-L3-03-14-006",
-      "OM9-L3-03-14-007",
-      "OM9-L3-03-14-008"
+      "LAMYNUS-L3-03-14-001",
+      "LAMYNUS-L3-03-14-002",
+      "LAMYNUS-L3-03-14-003",
+      "LAMYNUS-L3-03-14-004",
+      "LAMYNUS-L3-03-14-005",
+      "LAMYNUS-L3-03-14-006",
+      "LAMYNUS-L3-03-14-007",
+      "LAMYNUS-L3-03-14-008"
     ]
   }
 }

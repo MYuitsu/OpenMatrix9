@@ -25,7 +25,7 @@ fn snapshots_expose_typed_values_not_only_labels() {
 
     let mut polyline = Controller::new(Document::new("polyline values"), limits).unwrap();
     polyline
-        .dispatch("OM9-CURVE-001", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-CURVE-001", InvocationOrigin::Menu)
         .unwrap();
     polyline.accept_world_point([0.0, 0.0, 0.0]).unwrap();
     let length = polyline

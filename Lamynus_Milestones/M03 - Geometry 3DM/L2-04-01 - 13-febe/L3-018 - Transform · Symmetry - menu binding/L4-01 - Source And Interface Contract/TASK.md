@@ -1,8 +1,8 @@
 {
   "schema_version": "lamynus.m08.l4.v1",
-  "task_id": "OM9-L4-04-01-018-01",
-  "parent_l3_id": "OM9-L3-04-01-018",
-  "owner_module_id": "OM9-L2-04-01",
+  "task_id": "LAMYNUS-L4-04-01-018-01",
+  "parent_l3_id": "LAMYNUS-L3-04-01-018",
+  "owner_module_id": "LAMYNUS-L2-04-01",
   "parent_capability_id": "cap.04-01.transform-command-symmetry",
   "milestone_id": "M03",
   "target_milestone": "M08",
@@ -48,8 +48,8 @@
   "source_command_verification_status": "INHERITED_FROM_L3_UNCONFIRMED_IN_LOCAL_RUNTIME",
   "purpose": "Bind menu/commandline for documented Transform Tools command “Symmetry”; reuse owning geometry service rather than reimplement its algorithm",
   "owner_rule": "The named command is a GUI/command-line action only. Call the designated implementation owner; do not create a second geometry kernel or duplicate data stores.",
-  "expected_domain_inputs": "Selection context + typed command arguments for Transform · Symmetry — menu binding; dispatch to owner OM9-L2-04-08 (feature 007), not a duplicate math engine.",
-  "expected_behavior_oracle": "Invoke alias/menu/F6 with valid and invalid selection; assert it calls registered OM9-L2-04-08 service once and reports the result.",
+  "expected_domain_inputs": "Selection context + typed command arguments for Transform · Symmetry — menu binding; dispatch to owner LAMYNUS-L2-04-08 (feature 007), not a duplicate math engine.",
+  "expected_behavior_oracle": "Invoke alias/menu/F6 with valid and invalid selection; assert it calls registered LAMYNUS-L2-04-08 service once and reports the result.",
   "high_risk_negative_case": "Unsupported selected type, missing implementation or ambiguous alias: disabled/error without success notification.",
   "inputs": [
     "specs/03-ms03-curve-surface-solid-3dm/13-febe-matrix-transform-toolbar-bridges/018-febe-transform-command-symmetry/l3.json",
@@ -62,15 +62,15 @@
     "planning/M00/SOURCE_AUDIT_V012.md",
     "planning/M08/LUNA_START_HERE.md",
     "Local QymCAD checkout at verified SHA (not included; check actual source)",
-    "Selection context + typed command arguments for Transform · Symmetry — menu binding; dispatch to owner OM9-L2-04-08 (feature 007), not a duplicate math engine."
+    "Selection context + typed command arguments for Transform · Symmetry — menu binding; dispatch to owner LAMYNUS-L2-04-08 (feature 007), not a duplicate math engine."
   ],
   "outputs": [
-    "implementation/evidence/M08/OM9-L4-04-01-018-01/source-audit.md",
-    "implementation/evidence/M08/OM9-L4-04-01-018-01/contract-review.md"
+    "implementation/evidence/M08/LAMYNUS-L4-04-01-018-01/source-audit.md",
+    "implementation/evidence/M08/LAMYNUS-L4-04-01-018-01/contract-review.md"
   ],
   "api_contract_and_callers": [
-    "Canonical owner: OM9-L2-04-01; capability: cap.04-01.transform-command-symmetry; role: ui_command_adapter.",
-    "Dependent owner modules (check actual API after source audit): OM9-L2-01-11, OM9-L2-02-06, OM9-L2-03-07, OM9-L2-04-05, OM9-L2-04-08.",
+    "Canonical owner: LAMYNUS-L2-04-01; capability: cap.04-01.transform-command-symmetry; role: ui_command_adapter.",
+    "Dependent owner modules (check actual API after source audit): LAMYNUS-L2-01-11, LAMYNUS-L2-02-06, LAMYNUS-L2-03-07, LAMYNUS-L2-04-05, LAMYNUS-L2-04-08.",
     "Typed contract MUST include IDs/units/frames/tolerance/transaction/errors, and preview snapshot; specific Rust structs/functions not asserted until local inspection.",
     "Transform menu adapter routes to module owner, never instantiates a parallel OCCT algorithm."
   ],
@@ -78,7 +78,7 @@
     "Read canonical L3/module and exact manual page; record whether source command alias is verified or only a human-readable UI label; do not invent an alias.",
     "PRECHECK: require G00 reviewer/license PASS, E01–E12 PASS, G-MVP signed; inspect local checkout provenance with git rev-parse HEAD, license/AGENTS and Rust/OCCT toolchain.",
     "Record actual source files/types/methods using ripgrep, cargo metadata and call graph; select REUSE/ADAPT/ADD and document ownership. If code is absent, stop with BLOCKED_SOURCE.",
-    "Draft typed request/result/error schema based on Selection context + typed command arguments for Transform · Symmetry — menu binding; dispatch to owner OM9-L2-04-08 (feature 007), not a duplicate math engine.; specify object IDs, units, tolerance, frames, preview-vs-commit boundaries and serialization.",
+    "Draft typed request/result/error schema based on Selection context + typed command arguments for Transform · Symmetry — menu binding; dispatch to owner LAMYNUS-L2-04-08 (feature 007), not a duplicate math engine.; specify object IDs, units, tolerance, frames, preview-vs-commit boundaries and serialization.",
     "Review seam with dependency owner. A source/contract-only preflight may be documented while gate is absent, but cannot report runtime PASS."
   ],
   "preconditions": [
@@ -90,11 +90,11 @@
   ],
   "depends_on_task_ids": [],
   "depends_on_module_ids": [
-    "OM9-L2-01-11",
-    "OM9-L2-02-06",
-    "OM9-L2-03-07",
-    "OM9-L2-04-05",
-    "OM9-L2-04-08"
+    "LAMYNUS-L2-01-11",
+    "LAMYNUS-L2-02-06",
+    "LAMYNUS-L2-03-07",
+    "LAMYNUS-L2-04-05",
+    "LAMYNUS-L2-04-08"
   ],
   "geometry_invariants": [
     "Canonical shapes/curves via Rust domain + OCCT FFI; never treat renderer tessellation or viewport cache as authoritative BRep.",
@@ -104,7 +104,7 @@
     "History dependency directed acyclic graph, serializable stable parameter schema, deterministic recompute, no silent source detach.",
     "MVP golden fixtures and existing M07 STL/cutters must not regress after E13.",
     "Menu/F6 command owns no geometry implementation; verified owner service is sole writer.",
-    "Invoke alias/menu/F6 with valid and invalid selection; assert it calls registered OM9-L2-04-08 service once and reports the result."
+    "Invoke alias/menu/F6 with valid and invalid selection; assert it calls registered LAMYNUS-L2-04-08 service once and reports the result."
   ],
   "error_cases": [
     "Empty/wrong type selection; document locked, missing asset/feature ID, stale reference.",
@@ -117,7 +117,7 @@
     "specs/03-ms03-curve-surface-solid-3dm/13-febe-matrix-transform-toolbar-bridges/018-febe-transform-command-symmetry/l3.json (READ ONLY)",
     "specs/03-ms03-curve-surface-solid-3dm/13-febe-matrix-transform-toolbar-bridges/module.json (READ ONLY)",
     "REAL_SOURCE_FILES_MUST_BE_DISCOVERED_AND_LOGGED_IN_PHASE_01 (no invented crate paths)",
-    "implementation/evidence/M08/OM9-L4-04-01-018-01/*",
+    "implementation/evidence/M08/LAMYNUS-L4-04-01-018-01/*",
     "tests/fixtures/m08/* (proposed only; create in actual implementation workspace after checkout)"
   ],
   "automated_tests": [
@@ -126,7 +126,7 @@
   ],
   "manual_steps_and_expected": [
     "With tested desktop build, select correct geometry for Transform · Symmetry — menu binding; open the documented menu/command/builder (verify actual alias first). Expected: only valid contextual selection enables the action.",
-    "Check result: Invoke alias/menu/F6 with valid and invalid selection; assert it calls registered OM9-L2-04-08 service once and reports the result.. Record numerical/visual actual vs expected (do not use render alone to establish BRep correctness).",
+    "Check result: Invoke alias/menu/F6 with valid and invalid selection; assert it calls registered LAMYNUS-L2-04-08 service once and reports the result.. Record numerical/visual actual vs expected (do not use render alone to establish BRep correctness).",
     "Cancel and compare document state digest; repeat and Commit exactly once, Undo/Redo and Save/Open. Expected: history/IDs/materials/units retained.",
     "Try failure: Unsupported selected type, missing implementation or ambiguous alias: disabled/error without success notification.. Expected: explicit diagnostic and no partial side effects. Log tester, build SHA, GPU, OS, date, screenshot/video and sign-off."
   ],
@@ -140,7 +140,7 @@
     "All declared dependency tasks and external G00/G-MVP gates have actual PASS/reviewer evidence before code is accepted.",
     "Actual source paths/sha, OCCT version, toolchain, commands/exit codes and typed API diff documented.",
     "Deterministic positive and failure tests satisfy the feature-specific oracle and error contract.",
-    "Invoke alias/menu/F6 with valid and invalid selection; assert it calls registered OM9-L2-04-08 service once and reports the result.",
+    "Invoke alias/menu/F6 with valid and invalid selection; assert it calls registered LAMYNUS-L2-04-08 service once and reports the result.",
     "Unsupported selected type, missing implementation or ambiguous alias: disabled/error without success notification.",
     "No silent success, no document corruption, no history cycle, no broken MVP regression.",
     "FEBE requires independent tester evidence before task PASS; reviewer signs separately."

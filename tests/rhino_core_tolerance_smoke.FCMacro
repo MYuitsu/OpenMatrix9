@@ -47,7 +47,7 @@ def begin(name, gap, surface=False, explicit=True, origin=0.0):
     return doc
 
 def output(doc):
-    return next((o for o in doc.Objects if getattr(o, 'LamynusFeatureId', '') == 'OM9-TOP11-008'), None)
+    return next((o for o in doc.Objects if getattr(o, 'LamynusFeatureId', '') == 'LAMYNUS-TOP11-008'), None)
 
 def run():
     global field, LamynusGui

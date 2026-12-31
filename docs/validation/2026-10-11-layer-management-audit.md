@@ -2,7 +2,7 @@
 
 > Đây là audit trước triển khai. Hiện trạng mới: [Layer panel implementation](2026-10-11-layer-panel-implementation.md). Các sai khác và source fingerprints dưới đây giữ làm lịch sử.
 
-Đã có spec **OM9-LAYER-001**. Source có một phần triển khai thực tế nên sửa
+Đã có spec **LAMYNUS-LAYER-001**. Source có một phần triển khai thực tế nên sửa
 trạng thái `not_started` thành `partially_implemented`. Lần này cập nhật tài
 liệu và kiểm tra code; không triển khai thêm hành vi sản phẩm.
 
@@ -14,18 +14,18 @@ liệu và kiểm tra code; không triển khai thêm hành vi sản phẩm.
 - Ảnh panel LAYERS trong yêu cầu: 16 layer cơ bản, Advanced 16 layer, Lights,
   Hide/Show và footer combo cùng `C A L V C`. PDF mô tả nhóm controls chính nhưng
   không giải thích footer này. Không chép ảnh/manual riêng vào repository.
-- [Spec đã cập nhật](../../OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-layer-001-layer-management.md)
+- [Spec đã cập nhật](../../Lamynus_Codex_Spec_v1/specs/01-core/lamynus-layer-001-layer-management.md)
   giữ material-analysis trước đây riêng khỏi các hành vi panel vừa đối chiếu.
 
 ## Ma trận hiện trạng
 
 | Phần trong ảnh/manual | Hiện trạng source | Bằng chứng |
 |---|---|---|
-| 32 tên, màu và thứ tự hàng | Có; bảng tên cố định và hai block/two-column grid. Màu tuyệt đối là OM9 defaults, chưa chứng nhận palette nguồn. | `rust/src/layers.rs:7`, `Gui/MatrixSidebar.cpp:198` |
-| Current layer và highlight | Có per-document `OM9ActiveLayer`, typed index/tên/None; chỉ Circle/Ellipse nhận layer output. Index 0 là legacy root. | `Gui/CoreLayers.cpp:59`, `:143`, `:154`; `Gui/MatrixSidebar.cpp:340`; `Gui/CurveController.cpp:119`; `Gui/CurveEllipse.cpp:145` |
+| 32 tên, màu và thứ tự hàng | Có; bảng tên cố định và hai block/two-column grid. Màu tuyệt đối là LAMYNUS defaults, chưa chứng nhận palette nguồn. | `rust/src/layers.rs:7`, `Gui/MatrixSidebar.cpp:198` |
+| Current layer và highlight | Có per-document `LamynusActiveLayer`, typed index/tên/None; chỉ Circle/Ellipse nhận layer output. Index 0 là legacy root. | `Gui/CoreLayers.cpp:59`, `:143`, `:154`; `Gui/MatrixSidebar.cpp:340`; `Gui/CurveController.cpp:119`; `Gui/CurveEllipse.cpp:145` |
 | In arrow Assign selection | **Sai khác:** code chọn current, chưa chuyển object đang chọn. Manual trang in 45 phân biệt rõ Assign với current. | `Gui/MatrixSidebar.cpp:205`; `Gui/CoreLayers.cpp:143` |
 | Right-click swatch chọn theo layer | Chưa có; swatch chỉ nối clicked với dialog màu. | `Gui/MatrixSidebar.cpp:207` |
-| Lock bảo vệ object cũ | Một phần: cờ lock và output rejection có, selection/Region/edit chung chưa đọc `OM9LayerLocked`. Không đổi Selectable của member. | `Gui/CoreLayers.cpp:165`; `rust/src/layers.rs:106`; global source search cho flag; `Gui/CoreMouse.cpp:115` |
+| Lock bảo vệ object cũ | Một phần: cờ lock và output rejection có, selection/Region/edit chung chưa đọc `LamynusLayerLocked`. Không đổi Selectable của member. | `Gui/CoreLayers.cpp:165`; `rust/src/layers.rs:106`; global source search cho flag; `Gui/CoreMouse.cpp:115` |
 | Visibility từng layer | Có, nhưng toggle ghi Visibility cho mọi member; không giữ object-hidden độc lập layer-off. | `Gui/CoreLayers.cpp:169-175` |
 | Group visibility | Chưa có control dài/handler riêng cho nhóm. | `Gui/MatrixSidebar.cpp:198-221` |
 | Hide/Show trái và phải | Có nút text nhưng disabled; không handler trái/phải. | `Gui/MatrixSidebar.cpp:160`, `:197` |
@@ -43,7 +43,7 @@ liệu và kiểm tra code; không triển khai thêm hành vi sản phẩm.
   không phải nghiệm thu thao tác Qt/native.
 - Đọc lại report `build/circle_layers_smoke-1/04d2073d994748429eafa5eae05e0917/results.json`:
   `ok=true`, **52/52 checks**. Report được tạo trước lần audit này và macro ghi
-  feature `OM9-CURVE-005`; không coi là suite toàn bộ `OM9-LAYER-001` trên binary
+  feature `LAMYNUS-CURVE-005`; không coi là suite toàn bộ `LAMYNUS-LAYER-001` trên binary
   hiện tại. Có cả lớp/layer, current, Undo/Redo, FCStd, imported metadata isolation.
 - `Gui/tests/MatrixSidebarTest.cpp` có layout-count test 32 labels/locks, không
   chứng minh Assign, lock selection hoặc Hide/Show. Không chạy lại Qt/native suites

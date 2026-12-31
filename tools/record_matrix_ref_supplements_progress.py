@@ -26,10 +26,10 @@ SCREENSHOT_ENTRY = {
     "spec_path": "specs/00-rhino-core/MATRIX9_SCREENSHOT_DETAILS_2026-10-14.md",
     "source_ids": ["S1", "S2", "S3", "S4", "S5", "S6"],
     "affected_feature_ids": [
-        "OM9-IFACE-001", "OM9-MAIN-001", "OM9-LAYER-001", "OM9-PROJECT-001",
-        "OM9-PROJECTDB-001", "OM9-VIEWPORT-001", "OM9-INFO-008", "OM9-INFO-010",
-        "OM9-DISPLAY-008", "OM9-DISPLAY-001", "OM9-DISPLAY-002", "OM9-DISPLAY-004",
-        "OM9-DISPLAY-006", "OM9-INFO-004", "OM9-SOLID-012",
+        "LAMYNUS-IFACE-001", "LAMYNUS-MAIN-001", "LAMYNUS-LAYER-001", "LAMYNUS-PROJECT-001",
+        "LAMYNUS-PROJECTDB-001", "LAMYNUS-VIEWPORT-001", "LAMYNUS-INFO-008", "LAMYNUS-INFO-010",
+        "LAMYNUS-DISPLAY-008", "LAMYNUS-DISPLAY-001", "LAMYNUS-DISPLAY-002", "LAMYNUS-DISPLAY-004",
+        "LAMYNUS-DISPLAY-006", "LAMYNUS-INFO-004", "LAMYNUS-SOLID-012",
     ],
     "acceptance_cases": [f"M9IMG-{i:02d}" for i in range(1, 13)],
     "status": "requirements_only_not_runtime_evidence",
@@ -80,7 +80,7 @@ lost (M03 2702 kept, M04 329 kept).
 The M05 overlay ships a flat `planning/M05` layout plus an execution manifest, so
 `tools/merge_m05_overlay.py` places each L4 at
 `<L2>/<L3>/<L4-nn - Role>/l4.json` beside its `TASK.md`, rewrites the overlay id
-`OM9-M05-L4-09-001-01` to the milestone form `OM9-L4-09-001-01` while keeping the
+`LAMYNUS-M05-L4-09-001-01` to the milestone form `LAMYNUS-L4-09-001-01` while keeping the
 overlay id on the record, and fills `children_l4`/`l4_status`/planning state on
 the parents. The M06 patch uses the same shape with its own work-kind labels, and
 is merged by `tools/merge_l4_overlay.py --package m06`. `tools/verify_l4_overlay_merge.py`

@@ -16,7 +16,7 @@ UV origins 0 and ±1,000,000 produce the same station count and world points to
 same-source reselection, Reset, preview transforms, mesh commit and Undo; Auto also saves and reopens
 the shifted-domain result, retaining its start and stones. The full default
 OCCT Pavé panel suite passed 46 tests; the expanded ±origin case passed again
-separately (`L:/om9-gems-desktop-20261128/pave-uv-offset-both-20261129.log`).
+separately (`L:/lamynus-gems-desktop-20261128/pave-uv-offset-both-20261129.log`).
 These checks do not establish arbitrary reparameterizations, curved-surface
 footprint containment, exact trim curves, desktop/GPU or Matrix parity.
 
@@ -27,12 +27,12 @@ can replace a preselected one. The Matrix F6 forms
 `_gvPaveDialog Surface` and `_gvPaveDialog _Surface` keep the picker step
 and use the same controller as the menu and CMD entry points.
 
-Windows MSVC with `CARGO_TARGET_DIR=L:/om9-target` and `-j 2`:
+Windows MSVC with `CARGO_TARGET_DIR=L:/lamynus-target` and `-j 2`:
 
-- `cargo test -p om9-app --no-default-features --test gem_pave_panel`
+- `cargo test -p lamynus-app --no-default-features --test gem_pave_panel`
   passed 16 tests, including select-after-open, source replacement, preview,
   commit and one-step Undo.
-- `cargo test -p om9-app --no-default-features --test f6_context` passed
+- `cargo test -p lamynus-app --no-default-features --test f6_context` passed
   33 tests. The surface picker route covers both original macro spellings and
   rejects an unknown suffix.
 - The public source audit reported 16,330 source files and zero errors.
@@ -59,7 +59,7 @@ This also rejects a hole enclosed by the girdle. Other surfaces currently use
 only the center classification; the affine test uses numerical tolerances and
 does not enforce the requested border distance or certify continuous curves.
 
-With `CARGO_TARGET_DIR=L:/om9-target`, `-j 2` and no default features,
+With `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2` and no default features,
 the application Pavé panel suite passed 18/18 cases. Auto and Manual tests
 use a planar NURBS surface with a rectangular hole and reversed trim, checking
 preview UVs/frames, committed UVs, refresh and Undo; another checks refusal
@@ -98,7 +98,7 @@ tests. A per-root remesh fixture verifies that replacing one shared buffer leave
 the other root's buffer and both picking pins intact. This does not establish GPU
 output or general remesh behavior.
 
-The broader `om9-scene --test instance_admission` run failed four of nine
+The broader `lamynus-scene --test instance_admission` run failed four of nine
 checks: an external CPU-cache reservation was 472 bytes rather than the
 fixtures' expected zero. The same four failures reproduced with the buffer-key
 changes temporarily disabled and the previous tuple key restored. This is a
@@ -109,7 +109,7 @@ its B-rep representation store. The fixture now uses mesh stones for that
 clone-and-change-trim scenario; this exercises trim conflict behavior but is
 not evidence of B-rep archive reopening. The subsequent full OCCT Pavé panel
 suite passed 20/20 in 145.47 seconds with two test threads.
-`om9-scene --lib --no-run` also currently fails to compile its existing unit
+`lamynus-scene --lib --no-run` also currently fails to compile its existing unit
 tests with 20 errors including old `Brep` versus `CanonicalBrep` API usage;
 the successful scene checks above are integration tests, not that unit suite.
 
@@ -117,7 +117,7 @@ On 2026-11-28 Pavé Refresh was changed to use each child's current GemRecord
 specification before testing its footprint against trim; missing child records
 are refused. It captures child source stamps, so Apply refuses changes made
 after Refresh. The existing recipe format is unchanged. Fixtures cover a
-different child size, deletion followed by `.om9` reopen and Refresh, a small
+different child size, deletion followed by `.lamx` reopen and Refresh, a small
 stone near a planar trim boundary, and a child moved after preview. The full
 no-default-feature panel passed 34/34 before the additional trim fixture, which
 also passed separately; the OCCT `refresh` filter passed 4/4 and the added trim

@@ -1,6 +1,6 @@
 //! M00-L2-02 / L3-03 gate probe — geometry numeric invariants.
 //!
-//! Covers the four L4s of `OM9-M00-L3-02-03`:
+//! Covers the four L4s of `LAMYNUS-M00-L3-02-03`:
 //!
 //! * `L4-02-03-01` unit-pinned fixtures: box, sphere and cylinder measured against analytic volume and
 //!   area in millimetres;

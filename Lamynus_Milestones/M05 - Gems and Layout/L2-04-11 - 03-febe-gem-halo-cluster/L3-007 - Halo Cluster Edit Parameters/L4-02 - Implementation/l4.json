@@ -1,9 +1,9 @@
 {
   "schema_version": "lamynus.m05.l4.v1",
-  "task_id": "OM9-L4-11-007-02",
-  "parent_l3_id": "OM9-L3-04-11-007",
+  "task_id": "LAMYNUS-L4-11-007-02",
+  "parent_l3_id": "LAMYNUS-L3-04-11-007",
   "capability_id": "cap.04-11.halo-cluster-edit-parameters",
-  "owner_module_id": "OM9-L2-04-11",
+  "owner_module_id": "LAMYNUS-L2-04-11",
   "l3_path": "specs/05-ms05-gems-and-layout/03-febe-gem-halo-cluster-baguette-layouts/007-febe-halo-cluster-edit-parameters/",
   "milestone_id": "M05",
   "execution_stage": "E10",
@@ -77,8 +77,8 @@
     "No dependencies on specs/90-after and no duplicate M06 settings or M07 cutters"
   ],
   "api_contract_and_callers": [
-    "Owner: OM9-L2-04-11; capability cap.04-11.halo-cluster-edit-parameters",
-    "Module dependency: OM9-L2-04-10"
+    "Owner: LAMYNUS-L2-04-11; capability cap.04-11.halo-cluster-edit-parameters",
+    "Module dependency: LAMYNUS-L2-04-10"
   ],
   "files_expected_to_touch": [
     "TO_DISCOVER_AFTER_LOCAL_AUDIT: do not invent Rust crate paths",
@@ -87,17 +87,17 @@
     "implementation/evidence/M05/11-007/02/"
   ],
   "depends_on_task_ids": [
-    "OM9-M05-L4-11-007-01",
-    "OM9-M05-L4-11-001-02",
-    "OM9-M05-L4-11-002-02"
+    "LAMYNUS-M05-L4-11-007-01",
+    "LAMYNUS-M05-L4-11-001-02",
+    "LAMYNUS-M05-L4-11-002-02"
   ],
   "depends_on_stage_gates": [
     "G00",
     "E09"
   ],
   "depends_on_parent_l3_ids": [
-    "OM9-L3-04-11-001",
-    "OM9-L3-04-11-002"
+    "LAMYNUS-L3-04-11-001",
+    "LAMYNUS-L3-04-11-002"
   ],
   "work_instructions": [
     "Implement ONLY owning domain feature or adapter dispatch, using Rust service + existing OCCT bridge; never copy algorithm into UI",
@@ -192,16 +192,16 @@
     "forbid_fabricated_results": true,
     "human_signoff_required": false
   },
-  "id": "OM9-L4-11-007-02",
+  "id": "LAMYNUS-L4-11-007-02",
   "level": "L4",
   "task_role": "IMPLEMENT",
-  "overlay_task_id": "OM9-M05-L4-11-007-02",
+  "overlay_task_id": "LAMYNUS-M05-L4-11-007-02",
   "overlay_phase": "DOMAIN_IMPLEMENTATION",
-  "owner_l2_id": "OM9-L2-04-11",
+  "owner_l2_id": "LAMYNUS-L2-04-11",
   "depends_on_l4_ids": [
-    "OM9-L4-11-007-01",
-    "OM9-L4-11-001-02",
-    "OM9-L4-11-002-02"
+    "LAMYNUS-L4-11-007-01",
+    "LAMYNUS-L4-11-001-02",
+    "LAMYNUS-L4-11-002-02"
   ],
   "evidence_path": "implementation/evidence/M05/11-007/02",
   "manual_signoff_required": false,
@@ -429,7 +429,7 @@
     "role": "IMPLEMENT",
     "role_label_on_record": "IMPLEMENT",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-04-11",
+    "owner_boundary": "LAMYNUS-L2-04-11",
     "goal": "after creation edits through builder UI and history",
     "algorithm_on_record": "Use document mm and document tolerance; never hard-code arbitrary tolerance as PASS threshold. Gem cut/size metadata and rigid instance transform remain coherent. No naked/invalid BRep when closed geometry is claimed; OCCT validity check if shape is generated. Preview must be ephemeral; Accept is atomic transaction; Undo/Redo reverts exactly. Stable EntityId/GemId/FeatureId/LayerId when mapping is unambiguous; otherwise explicit conflict. Source dependency and style provenance survive save/open without silent detach. No dependencies on specs/90-after and no duplicate M06 settings or M07 cutters. Proposed fixture identifiers; user-independent procedural geometry only; register exact files, SHA, inputs, oracle and tolerances when source/toolchain available. Manual references inherited from canonical L3; if parent_l2_range only, do not present as command-level proof. Reinspect relevant PDF pages before asserting behavior. Implement ONLY owning domain feature or adapter dispatch, using Rust service + existing OCCT bridge; never copy algorithm into UI. Define typed inputs/outputs, domain error cases, transaction semantics, stable IDs and in-module ownership. For pure adapter tasks, call previously implemented service; do NOT create second geometry engine. Unit-test deterministic fixture and adversarial input; integration-test persistence/history and geometric reference. Capture exact cargo/FFI build/test log, numeric differences, source SHA and fixtures; block if geometry oracle unavailable",
     "proposed_signature_on_record": "input: existing halo/cluster feature id with edited parameters; output: atomic regenerated preview and final geometry; error_type: Result<T, DomainError> (illustrative Rust convention; must align with checked-out workspace)",
@@ -437,7 +437,7 @@
     "not_runtime_evidence": true,
     "must_not_be_reported_as_implemented": true,
     "reference_note": "adapt the pinned algorithm, do not copy it; licence scope comes from M00",
-    "sketch": "// Halo Cluster Edit Parameters — Domain Implementation\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n/// Contract on record: input: existing halo/cluster feature id with edited parameters; output: atomic regenerated preview and final geometry; error_type: Result<T, DomainError> (illustrative Rust convention; must align with checked-out workspace)\n///\n/// Owner: OM9-L2-04-11\n/// Positive fixture: Valid fixture for Halo Cluster Edit Parameters: existing halo/cluster feature id with edited parameters => atomic regenerated preview and final geometry\n/// Negative fixture: BLOCKED_G00_E09\n///\n/// Algorithm notes carried from the planning record:\n//   1. Use document mm and document tolerance\n//   2. never hard-code arbitrary tolerance as PASS threshold. Gem cut/size metadata and rigid instance transform remain coherent. No naked/invalid BRep when closed geometry is claimed\n//   3. OCCT validity check if shape is generated. Preview must be ephemeral\n//   4. Accept is atomic transaction\n//   5. Undo/Redo reverts exactly. Stable EntityId/GemId/FeatureId/LayerId when mapping is unambiguous\n//   6. otherwise explicit conflict. Source dependency and style provenance survive save/open without silent detach. No dependencies on specs/90-after and no duplicate M06 settings or M07 cutters. Proposed fixture identifiers\n//   7. user-independent procedural geometry only\n//   8. register exact files, SHA, inputs, oracle and tolerances when source/toolchain available. Manual references inherited from canonical L3\n//   9. if parent_l2_range only, do not present as command-level proof. Reinspect relevant PDF pages before asserting behavior. Implement ONLY owning domain feature or adapter dispatch, using Rust service + existing OCCT bridge\n//   10. never copy algorithm into UI. Define typed inputs/outputs, domain error cases, transaction semantics, stable IDs and in-module ownership. For pure adapter tasks, call previously implemented service\n//   11. do NOT create second geometry engine. Unit-test deterministic fixture and adversarial input\n//   12. integration-test persistence/history and geometric reference. Capture exact cargo/FFI build/test log, numeric differences, source SHA and fixtures\n//   13. block if geometry oracle unavailable\n//   14. --- bước thuật toán domain đã trích (phải đo lại hằng số trước khi dùng) ---\n//   15. D1. Đọc kênh: bề rộng lòng kênh bằng ProfileWidth trừ hai dày tường; đích chọn đá bằng bề rộng lòng trừ hai lần khoảng cách.\n//   16. D2. Halo = ghép ba block trên, dùng CHUNG các handle bề rộng kênh nên số viên đá phụ thuộc bề rộng kênh; chỉ lấy phần tử đầu tiên của dải kim loại.\npub fn lamynus_l4_11_007_02(/* typed inputs from the contract */) -> Result</* Output */, DomainError> {\n    // TODO(OM9-L4-11-007-02): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"OM9-L4-11-007-02 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: Valid fixture for Halo Cluster Edit Parameters: existing halo/cluster feature id with edited parameters => atomic regenerated preview and final geometry\n    #[test]\n    fn positive_om9_l4_11_007_02() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: Valid fixture for Halo Cluster Edit Parameters: existing halo/cluster feature id with edited parameters => atomic regenerated preview and final geometry\n        unimplemented!()\n    }\n\n    // Negative: BLOCKED_G00_E09\n    #[test]\n    fn negative_om9_l4_11_007_02() {\n        // Oracle: stable child ids where correspondence is well-defined, else conflict/replacement report\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}",
+    "sketch": "// Halo Cluster Edit Parameters — Domain Implementation\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n/// Contract on record: input: existing halo/cluster feature id with edited parameters; output: atomic regenerated preview and final geometry; error_type: Result<T, DomainError> (illustrative Rust convention; must align with checked-out workspace)\n///\n/// Owner: LAMYNUS-L2-04-11\n/// Positive fixture: Valid fixture for Halo Cluster Edit Parameters: existing halo/cluster feature id with edited parameters => atomic regenerated preview and final geometry\n/// Negative fixture: BLOCKED_G00_E09\n///\n/// Algorithm notes carried from the planning record:\n//   1. Use document mm and document tolerance\n//   2. never hard-code arbitrary tolerance as PASS threshold. Gem cut/size metadata and rigid instance transform remain coherent. No naked/invalid BRep when closed geometry is claimed\n//   3. OCCT validity check if shape is generated. Preview must be ephemeral\n//   4. Accept is atomic transaction\n//   5. Undo/Redo reverts exactly. Stable EntityId/GemId/FeatureId/LayerId when mapping is unambiguous\n//   6. otherwise explicit conflict. Source dependency and style provenance survive save/open without silent detach. No dependencies on specs/90-after and no duplicate M06 settings or M07 cutters. Proposed fixture identifiers\n//   7. user-independent procedural geometry only\n//   8. register exact files, SHA, inputs, oracle and tolerances when source/toolchain available. Manual references inherited from canonical L3\n//   9. if parent_l2_range only, do not present as command-level proof. Reinspect relevant PDF pages before asserting behavior. Implement ONLY owning domain feature or adapter dispatch, using Rust service + existing OCCT bridge\n//   10. never copy algorithm into UI. Define typed inputs/outputs, domain error cases, transaction semantics, stable IDs and in-module ownership. For pure adapter tasks, call previously implemented service\n//   11. do NOT create second geometry engine. Unit-test deterministic fixture and adversarial input\n//   12. integration-test persistence/history and geometric reference. Capture exact cargo/FFI build/test log, numeric differences, source SHA and fixtures\n//   13. block if geometry oracle unavailable\n//   14. --- bước thuật toán domain đã trích (phải đo lại hằng số trước khi dùng) ---\n//   15. D1. Đọc kênh: bề rộng lòng kênh bằng ProfileWidth trừ hai dày tường; đích chọn đá bằng bề rộng lòng trừ hai lần khoảng cách.\n//   16. D2. Halo = ghép ba block trên, dùng CHUNG các handle bề rộng kênh nên số viên đá phụ thuộc bề rộng kênh; chỉ lấy phần tử đầu tiên của dải kim loại.\npub fn lamynus_l4_11_007_02(/* typed inputs from the contract */) -> Result</* Output */, DomainError> {\n    // TODO(LAMYNUS-L4-11-007-02): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"LAMYNUS-L4-11-007-02 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: Valid fixture for Halo Cluster Edit Parameters: existing halo/cluster feature id with edited parameters => atomic regenerated preview and final geometry\n    #[test]\n    fn positive_lamynus_l4_11_007_02() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: Valid fixture for Halo Cluster Edit Parameters: existing halo/cluster feature id with edited parameters => atomic regenerated preview and final geometry\n        unimplemented!()\n    }\n\n    // Negative: BLOCKED_G00_E09\n    #[test]\n    fn negative_lamynus_l4_11_007_02() {\n        // Oracle: stable child ids where correspondence is well-defined, else conflict/replacement report\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}",
     "domain_algorithm_reference": {
       "note_id": "algo.cluster.halo.bezel",
       "stage": "5/6. Halo, cluster, channel và bezel",

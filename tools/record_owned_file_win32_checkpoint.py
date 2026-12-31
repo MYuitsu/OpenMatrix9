@@ -8,7 +8,7 @@ from record_owned_file_ui_checkpoint import ROOT,PACKAGE,digest,write
 RECEIPT='docs/validation/2026-10-14-owned-file-win32.json'
 REPORT='docs/validation/2026-10-14-owned-file-win32.md'
 MARKER='## Selected Win32 File adapter and replay guards — 2026-10-14'
-IDS=['OM9-FILE-002','OM9-FILE-003','OM9-FILE-005','OM9-FILE-006']
+IDS=['LAMYNUS-FILE-002','LAMYNUS-FILE-003','LAMYNUS-FILE-005','LAMYNUS-FILE-006']
 def append(path,text):
     old=path.read_text(encoding='utf-8')
     if MARKER not in old:path.write_text(old.rstrip()+'\n\n'+text+'\n',encoding='utf-8')

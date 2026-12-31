@@ -133,7 +133,8 @@ fn ffi_rejects_superseded_candidate_and_short_snapshot_buffer() {
 }
 #[test]
 fn arbitrary_command_registers_owned_schema_and_uses_same_engine() {
-    let h = unsafe { lamynus_options_begin(b"OM9-CURVE-CUSTOM".as_ptr(), 16, 1.) };
+    let command = b"LAMYNUS-CURVE-CUSTOM";
+    let h = unsafe { lamynus_options_begin(command.as_ptr(), command.len(), 1.) };
     assert_ne!(h, 0);
     assert!(unsafe {
         lamynus_options_define(
@@ -254,7 +255,8 @@ fn ffi_escape_and_draft_replacement_retire_candidate_tokens() {
 
 #[test]
 fn ffi_registration_rejects_case_only_duplicate_identity() {
-    let h = unsafe { lamynus_options_begin(b"OM9-CUSTOM".as_ptr(), 10, 1.) };
+    let command = b"LAMYNUS-CUSTOM";
+    let h = unsafe { lamynus_options_begin(command.as_ptr(), command.len(), 1.) };
     assert_ne!(h, 0);
     let define = |key: &str| unsafe {
         lamynus_options_define(

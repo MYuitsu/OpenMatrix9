@@ -1,6 +1,6 @@
-# OM9-M05-L4-10-002-01 — Gem On Curve Advanced
+# LAMYNUS-M05-L4-10-002-01 — Gem On Curve Advanced
 
-**Stage:** E10 (M05) | **Owner:** `OM9-L2-04-10` | **Parent:** `OM9-L3-04-10-002` | **Phase:** `SOURCE_AUDIT_CONTRACT`.
+**Stage:** E10 (M05) | **Owner:** `LAMYNUS-L2-04-10` | **Parent:** `LAMYNUS-L3-04-10-002` | **Phase:** `SOURCE_AUDIT_CONTRACT`.
 
 **Trạng thái:** `PLANNED_BLOCKED_G00_E09`. Đây là **kế hoạch**, không phải code hay test đã chạy.
 

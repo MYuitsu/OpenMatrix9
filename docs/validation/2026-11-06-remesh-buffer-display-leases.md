@@ -16,7 +16,7 @@ only after the last buffer clone dropped. Existing snapshot/Undo, pressure and
 stale-publication cases remained green. Scene unit tests passed 34; app
 topology-owner tests passed 42 with 2 ignored; scene metadata and shared
 instance tests passed 4 and 6; the offscreen GPU/picking fixture passed 1.
-Builds used `CARGO_TARGET_DIR=L:/om9-target` and `-j 2`.
+Builds used `CARGO_TARGET_DIR=L:/lamynus-target` and `-j 2`.
 
 These are allocation-accounting and headless/offscreen observations, not a
 measured process or native OCCT peak. The added owner allocations have separate

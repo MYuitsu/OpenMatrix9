@@ -1,5 +1,5 @@
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
-     Running tests\surface_ops.rs (L:\om9-target\debug\deps\surface_ops-2141b94b79e93132.exe)
+     Running tests\surface_ops.rs (L:\lamynus-target\debug\deps\surface_ops-2141b94b79e93132.exe)
 
 running 16 tests
 test m03_02_05_network_refuses_open_or_degenerate_corners ... ok

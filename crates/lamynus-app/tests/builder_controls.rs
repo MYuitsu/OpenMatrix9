@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Builder panel controls through the controller (`OM9-L3-03-11-002`, `-003`, `-005`, `-006`,
+//! Builder panel controls through the controller (`LAMYNUS-L3-03-11-002`, `-003`, `-005`, `-006`,
 //! `-008`, `-009`): mode tabs, sliders, stale panel events, locked inputs and the
 //! Enter/Escape/Reset journal semantics.
 //!

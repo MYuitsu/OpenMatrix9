@@ -3,7 +3,7 @@
 FAIL: test_ui_route_does_not_require_full_ghidra_export (test_skill_reference_index.ReferenceIndexTests.test_ui_route_does_not_require_full_ghidra_export)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "H:\FreeCAD-src\build\om9-dev\tools\tests\test_skill_reference_index.py", line 38, in test_ui_route_does_not_require_full_ghidra_export
+  File "H:\FreeCAD-src\build\lamynus-dev\tools\tests\test_skill_reference_index.py", line 38, in test_ui_route_does_not_require_full_ghidra_export
     self.assertTrue(all(x["exists"] for x in data["read_now"]))
     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: False is not true

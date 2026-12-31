@@ -8,16 +8,16 @@ unselected objects as well as selected ones. Box/sphere guides retain their
 previous scoped recognition and selected on-top behaviour. Face colours,
 document geometry, layer attributes, selection and Undo are not rewritten.
 
-Validation, default OCCT configuration with `CARGO_TARGET_DIR=L:/om9-target` and
+Validation, default OCCT configuration with `CARGO_TARGET_DIR=L:/lamynus-target` and
 `-j 2`:
 
-- `cargo test -p om9-app --lib selection_colour_tests`: three passed; checks
+- `cargo test -p lamynus-app --lib selection_colour_tests`: three passed; checks
   both fixed colour values and renders the magenta tint with a GPU renderer.
-- `cargo test -p om9-app --test gpu_navigation_publication`: six passed,
+- `cargo test -p lamynus-app --test gpu_navigation_publication`: six passed,
   including a mixed point/curve/mesh document with non-green stored attributes,
   a box and a pair of spheres; selection cycles preserve the document.
 
 These results do not establish an actual desktop screenshot or cover every
 possible object representation; GPU depth and box/sphere guide limits are
-recorded in their respective display reports. This is a user-directed OM9 rule,
+recorded in their respective display reports. This is a user-directed LAMYNUS rule,
 not a claim about all original Matrix modes or saved source colours.

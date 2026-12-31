@@ -40,7 +40,7 @@ The first broad run exposed harness errors: wrong module home for the isolated
 executable and rejected temporary-file renames. The corrected bootstrap locates
 modules through the selected shared SDK DLL and uses a workspace temp/profile.
 All additional failures disappear in the corrected broad run. Original reports
-are retained rather than overwritten. Historical OM9 Runtime15 proof used the
+are retained rather than overwritten. Historical LAMYNUS Runtime15 proof used the
 previous App DLL; the newly changed host/plugin pair has not been certified.
 
 Shared SDK `build/relWithDebInfo`, target `FreeCADApp`, workers14; actual core

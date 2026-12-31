@@ -34,9 +34,9 @@ impl Controller {
         }
         if let Some(pending) = self.solid_pending.as_ref() {
             return pending.sphere_mode || pending.box_mode
-                || matches!(pending.feature, "SolidSlab" | "OM9-SOLID-011" | "OM9-SOLID-013"
-                    | "OM9-SOLID-015" | "OM9-SOLID-016" | "OM9-SOLID-017"
-                    | "OM9-SOLID-018" | "OM9-SOLID-019" | "OM9-SOLID-020");
+                || matches!(pending.feature, "SolidSlab" | "LAMYNUS-SOLID-011" | "LAMYNUS-SOLID-013"
+                    | "LAMYNUS-SOLID-015" | "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-017"
+                    | "LAMYNUS-SOLID-018" | "LAMYNUS-SOLID-019" | "LAMYNUS-SOLID-020");
         }
         self.measure_pending.is_some() || self.control_curve_pending.is_some()
             || self.continue_curve_pending.is_some() || self.rect_pending.is_some()
@@ -76,28 +76,28 @@ impl Controller {
         if self
             .solid_pending
             .as_ref()
-            .is_some_and(|pending| pending.feature == "OM9-SOLID-015")
+            .is_some_and(|pending| pending.feature == "LAMYNUS-SOLID-015")
         {
             return self.solid_torus_accept_point(point);
         }
         if self
             .solid_pending
             .as_ref()
-            .is_some_and(|pending| pending.feature == "OM9-SOLID-013")
+            .is_some_and(|pending| pending.feature == "LAMYNUS-SOLID-013")
         {
             return self.solid_ellipsoid_accept_point(point);
         }
         if self
             .solid_pending
             .as_ref()
-            .is_some_and(|pending| pending.feature == "OM9-SOLID-018")
+            .is_some_and(|pending| pending.feature == "LAMYNUS-SOLID-018")
         {
             return self.solid_pyramid_accept_point(point);
         }
         if self.solid_pending.as_ref().is_some_and(|pending| {
             matches!(
                 pending.feature,
-                "OM9-SOLID-020" | "OM9-SOLID-016" | "OM9-SOLID-019" | "OM9-SOLID-017"
+                "LAMYNUS-SOLID-020" | "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-019" | "LAMYNUS-SOLID-017"
             )
         }) {
             return self.solid_cone_accept_point(point);
@@ -105,7 +105,7 @@ impl Controller {
         if self
             .solid_pending
             .as_ref()
-            .is_some_and(|pending| pending.feature == "OM9-SOLID-011")
+            .is_some_and(|pending| pending.feature == "LAMYNUS-SOLID-011")
         {
             return self.solid_pipe_accept_radius_point(point);
         }

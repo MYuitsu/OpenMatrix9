@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Window-level minimum size for plan task OM9-L3-01-01-002 (user decision
+//! Window-level minimum size for plan task LAMYNUS-L3-01-01-002 (user decision
 //! 2026-10-16: the window must not shrink below 1280x720 logical points).
 //!
 //! AUTOMATED/headless: the real `MatrixApp::show` frame runs through egui with

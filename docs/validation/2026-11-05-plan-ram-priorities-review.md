@@ -1,6 +1,6 @@
 # Rút gọn plan và ưu tiên RAM — 2026-11-05
 
-Theo yêu cầu người dùng: bỏ phần đã xong khỏi việc cần triển khai, bổ sung phần RAM chưa hợp lý. Đây là thay đổi tài liệu, không triển khai thêm runtime, không chạy Rust/GPU/release/desktop mới và không thao tác phiên OM9 đang mở. Không đổi nghiệp vụ hoặc skill; không nâng trạng thái hoàn tất milestone.
+Theo yêu cầu người dùng: bỏ phần đã xong khỏi việc cần triển khai, bổ sung phần RAM chưa hợp lý. Đây là thay đổi tài liệu, không triển khai thêm runtime, không chạy Rust/GPU/release/desktop mới và không thao tác phiên LAMYNUS đang mở. Không đổi nghiệp vụ hoặc skill; không nâng trạng thái hoàn tất milestone.
 
 ## Đối chiếu và phần đã bỏ khỏi checklist
 

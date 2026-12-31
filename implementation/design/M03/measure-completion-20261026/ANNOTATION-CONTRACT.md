@@ -1,7 +1,7 @@
 # Authorized model-space annotation owner (2026-10-27)
 
 User explicitly authorized implementing all thirteen remaining Measure catalog commands.
-New owner: OM9-L2-03-21, with L3-001..013 mapping in order to catalog suffixes
+New owner: LAMYNUS-L2-03-21, with L3-001..013 mapping in order to catalog suffixes
 004,006,007,008,009,010,011,012,013,014,015,016,017. These are model-space
 annotations; paper/layout drafting is outside this owner. Original catalog ids/icons remain.
 

@@ -16,7 +16,7 @@ Input `SelectedSubobject::from_hit`/caller clones có thể cấp phát trước
 
 ## Kiểm chứng
 
-Windows x64, default Cargo features, OCCT 8.0.1 SDK/TBB/jemalloc; target `E:\om9-surface-snap-validation`, `-j 2`, dev debug=0/incremental=0. Hai run cuối:
+Windows x64, default Cargo features, OCCT 8.0.1 SDK/TBB/jemalloc; target `E:\lamynus-surface-snap-validation`, `-j 2`, dev debug=0/incremental=0. Hai run cuối:
 
 - `build/standalone-validation/ui-artifacts/subselection-owner-20261105-065126`: core 325, gồm 2 test transfer mới.
 - `build/standalone-validation/ui-artifacts/subselection-owner-20261105-065328`: app/native groups dưới; không chạy lặp core sau khi chỉ thêm app tests.
@@ -47,9 +47,9 @@ Tiếp theo: owner sống cho auxiliary còn lại rồi đối chiếu/bỏ leg
 
 Source fingerprint SHA-256 nối repo path UTF-8, NUL, bytes file theo thứ tự dưới: `2f0f06baf4c205a9f0e57691ba7d228a40bcf83b5b27b86dc19181cd05e539e8` (không phải Git commit/toàn checkout).
 
-- `crates/om9-core/src/transaction.rs`
-- `crates/om9-app/src/session.rs`
-- `crates/om9-app/src/session/layers.rs`
-- `crates/om9-app/src/session/subobjects.rs`
+- `crates/lamynus-core/src/transaction.rs`
+- `crates/lamynus-app/src/session.rs`
+- `crates/lamynus-app/src/session/layers.rs`
+- `crates/lamynus-app/src/session/subobjects.rs`
 
 Public-source audit exit 0: 15.192 source files, 594 icon bindings, 593 SVG, errors rỗng. Fingerprint, terminal summaries, 40 local Markdown links, JSON ledger và 5 owner files đã kiểm; `git diff --check` trong scope đạt. Prune qua tool dự án sau kiểm tra resolved targets trong checkout đã bỏ 1 run không còn được dẫn, giữ 10 mới nhất mỗi root cùng các run được hồ sơ dẫn; không xóa target ngoài checkout. Log `build/standalone-validation/subselection-owner-prune-20261105.log`. Không chạy lại Rust sau thay đổi chỉ ở hồ sơ. [Plan](../../implementation/design/M01/viewport-export-separation-20261102/PLAN.md).

@@ -1,6 +1,6 @@
 # Native viewport · 100,000 round gem instances
 
-Windows, NVIDIA GeForce RTX 3060, Vulkan, Shaded Perspective at 1300 × 888, Light detail, 30 Hz application setting. Each run used a disposable OM9 window with an independent document. The [audit](../../crates/om9-app/src/ui/sphere_boolean_audit/gem_scale.rs) uses 400 × 250 individually selectable roots, each referencing the same 1.50 × 0.93 mm Round Diamond mesh in a definition. Each gem has 302 triangles and 544 display edges. All measured frames reported 100,000 visible occurrences. The mesh pass used one draw call, excluding overlays.
+Windows, NVIDIA GeForce RTX 3060, Vulkan, Shaded Perspective at 1300 × 888, Light detail, 30 Hz application setting. Each run used a disposable LAMYNUS window with an independent document. The [audit](../../crates/lamynus-app/src/ui/sphere_boolean_audit/gem_scale.rs) uses 400 × 250 individually selectable roots, each referencing the same 1.50 × 0.93 mm Round Diamond mesh in a definition. Each gem has 302 triangles and 544 display edges. All measured frames reported 100,000 visible occurrences. The mesh pass used one draw call, excluding overlays.
 
 The audit raises limits for its own controller to 4 GiB, 500,000 objects and 100 million points and nodes. Default document limits are unchanged. This is a render and selection workload, not a test of 100,000 independent cuts, importing a production model, or maximum document capacity.
 
@@ -23,6 +23,6 @@ The shaded pass can reuse one indexed local edge list with per-instance transfor
 
 184 distinct targeted Rust tests passed, one was ignored. The 14 overlapping navigation cases are counted once. The 30-case navigation suite and the gem curve viewport ran serially. No full workspace rerun is claimed for this change.
 
-Build with `python tools/cargo_logged.py build --locked -p om9-app --bin om9 --release -j 2`. Launch a disposable empty session with `OM9_GEM_SCALE_AUDIT=100000`, `OM9_SPHERE_BOOLEAN_AUDIT=light`, `OM9_STARTUP_DIALOG=0`, a separate `OM9_CONFIG_DIR` and a fresh `OM9_INTERACTION_LOG` path. The audit closes its own test window. Local logs under `build/logs` include the four JSONL runs named in the table, `gem-scale-results.json`, `cargo-20261213-225422-269081-39828.log`, `cargo-20261213-225837-441487-40308.log` and `cargo-20261213-225404-900826-38100.log`.
+Build with `python tools/cargo_logged.py build --locked -p lamynus-app --bin lamynus --release -j 2`. Launch a disposable empty session with `LAMYNUS_GEM_SCALE_AUDIT=100000`, `LAMYNUS_SPHERE_BOOLEAN_AUDIT=light`, `LAMYNUS_STARTUP_DIALOG=0`, a separate `LAMYNUS_CONFIG_DIR` and a fresh `LAMYNUS_INTERACTION_LOG` path. The audit closes its own test window. Local logs under `build/logs` include the four JSONL runs named in the table, `gem-scale-results.json`, `cargo-20261213-225422-269081-39828.log`, `cargo-20261213-225837-441487-40308.log` and `cargo-20261213-225404-900826-38100.log`.
 
 Release SHA-256 `415F422D328DA056B8B9F4636CF50229FD6CAFD35E87BE32EDF310386B88D74E`.

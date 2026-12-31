@@ -1,5 +1,5 @@
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
-     Running tests\osnap.rs (L:/om9-target\debug\deps\osnap-02749d3a1d5811da.exe)
+     Running tests\osnap.rs (L:/lamynus-target\debug\deps\osnap-02749d3a1d5811da.exe)
 
 running 11 tests
 test a_point_entity_is_a_point_snap ... ok

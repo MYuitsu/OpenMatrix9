@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-04-03-006",
+  "id": "LAMYNUS-L3-04-03-006",
   "milestone": "M04",
-  "parent_l2_id": "OM9-L2-04-03",
+  "parent_l2_id": "LAMYNUS-L2-04-03",
   "title": "Ring Builder History Updates",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -46,12 +46,12 @@
   "source_original_path": "specs/04-ms04-builder-history-ring/06-febe-jewelry-ring-builder-family/006-febe-ring-builder-history-updates/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-03-006",
+    "l3_id": "LAMYNUS-L3-04-03-006",
     "capability_id": "cap.04-03.ring-builder-history-updates",
-    "stable_owner_key": "OM9-L2-04-03/ring-builder-history-updates",
+    "stable_owner_key": "LAMYNUS-L2-04-03/ring-builder-history-updates",
     "title": "Ring Builder History Updates",
     "slug": "ring-builder-history-updates",
-    "module_id": "OM9-L2-04-03",
+    "module_id": "LAMYNUS-L2-04-03",
     "module_path": "specs/04-ms04-builder-history-ring/06-febe-jewelry-ring-builder-family/",
     "l3_path": "specs/04-ms04-builder-history-ring/06-febe-jewelry-ring-builder-family/006-febe-ring-builder-history-updates/",
     "tag": "febe",
@@ -66,9 +66,9 @@
     "parent_scope": "Eternity/Signet/Raised/Award ring builders theo NURBS",
     "parent_exclusions": "T-Spline Signet builder được hoãn sang 09 organic.",
     "depends_on_module_ids": [
-      "OM9-L2-04-02",
-      "OM9-L2-03-11",
-      "OM9-L2-01-04"
+      "LAMYNUS-L2-04-02",
+      "LAMYNUS-L2-03-11",
+      "LAMYNUS-L2-01-04"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -123,76 +123,76 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-04-03-006-01",
+      "id": "LAMYNUS-L4-04-03-006-01",
       "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-006 - Ring Builder History Updates/L4-01 - Source Map/l4.json",
       "title": "Source Map — Ring Builder History Updates",
       "role": "SOURCE_MAP",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-04-03-006-02",
+      "id": "LAMYNUS-L4-04-03-006-02",
       "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-006 - Ring Builder History Updates/L4-02 - API Contract And Fixtures/l4.json",
       "title": "API Contract And Fixtures — Ring Builder History Updates",
       "role": "API_FIXTURE",
       "depends_on_l4_ids": [
-        "OM9-L4-04-03-006-01",
-        "OM9-L4-04-03-002-06",
-        "OM9-L4-01-04-007-06"
+        "LAMYNUS-L4-04-03-006-01",
+        "LAMYNUS-L4-04-03-002-06",
+        "LAMYNUS-L4-01-04-007-06"
       ]
     },
     {
-      "id": "OM9-L4-04-03-006-03",
+      "id": "LAMYNUS-L4-04-03-006-03",
       "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-006 - Ring Builder History Updates/L4-03 - Implementation/l4.json",
       "title": "Implementation — Ring Builder History Updates",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-04-03-006-02",
-        "OM9-L4-04-03-002-06",
-        "OM9-L4-01-04-007-06"
+        "LAMYNUS-L4-04-03-006-02",
+        "LAMYNUS-L4-04-03-002-06",
+        "LAMYNUS-L4-01-04-007-06"
       ]
     },
     {
-      "id": "OM9-L4-04-03-006-04",
+      "id": "LAMYNUS-L4-04-03-006-04",
       "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-006 - Ring Builder History Updates/L4-04 - Integration/l4.json",
       "title": "Integration — Ring Builder History Updates",
       "role": "INTEGRATE",
       "depends_on_l4_ids": [
-        "OM9-L4-04-03-006-03",
-        "OM9-L4-04-03-002-06",
-        "OM9-L4-01-04-007-06"
+        "LAMYNUS-L4-04-03-006-03",
+        "LAMYNUS-L4-04-03-002-06",
+        "LAMYNUS-L4-01-04-007-06"
       ]
     },
     {
-      "id": "OM9-L4-04-03-006-05",
+      "id": "LAMYNUS-L4-04-03-006-05",
       "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-006 - Ring Builder History Updates/L4-05 - Regression Tests/l4.json",
       "title": "Regression Tests — Ring Builder History Updates",
       "role": "REGRESSION",
       "depends_on_l4_ids": [
-        "OM9-L4-04-03-006-04",
-        "OM9-L4-04-03-002-06",
-        "OM9-L4-01-04-007-06"
+        "LAMYNUS-L4-04-03-006-04",
+        "LAMYNUS-L4-04-03-002-06",
+        "LAMYNUS-L4-01-04-007-06"
       ]
     },
     {
-      "id": "OM9-L4-04-03-006-07",
+      "id": "LAMYNUS-L4-04-03-006-07",
       "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-006 - Ring Builder History Updates/L4-07 - Adversarial And Recovery Tests/l4.json",
       "title": "Adversarial And Recovery Tests — Ring Builder History Updates",
       "role": "ADVERSARIAL",
       "depends_on_l4_ids": [
-        "OM9-L4-04-03-006-05",
-        "OM9-L4-04-03-002-06",
-        "OM9-L4-01-04-007-06"
+        "LAMYNUS-L4-04-03-006-05",
+        "LAMYNUS-L4-04-03-002-06",
+        "LAMYNUS-L4-01-04-007-06"
       ]
     },
     {
-      "id": "OM9-L4-04-03-006-06",
+      "id": "LAMYNUS-L4-04-03-006-06",
       "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-006 - Ring Builder History Updates/L4-06 - Acceptance And Evidence/l4.json",
       "title": "Acceptance And Evidence — Ring Builder History Updates",
       "role": "ACCEPT",
       "depends_on_l4_ids": [
-        "OM9-L4-04-03-006-07",
-        "OM9-L4-04-03-002-06",
-        "OM9-L4-01-04-007-06"
+        "LAMYNUS-L4-04-03-006-07",
+        "LAMYNUS-L4-04-03-002-06",
+        "LAMYNUS-L4-01-04-007-06"
       ]
     }
   ],
@@ -205,8 +205,8 @@
     "l4_count": 7,
     "l4_verified_count": 0,
     "required_prior_l3_acceptance_ids": [
-      "OM9-L3-04-03-002",
-      "OM9-L3-01-04-007"
+      "LAMYNUS-L3-04-03-002",
+      "LAMYNUS-L3-01-04-007"
     ],
     "positive_fixture": {
       "input": "resize signet 18->19 mm by editing rail input",
@@ -220,12 +220,12 @@
     "special_manual_flags": []
   },
   "task_ids": [
-    "OM9-L4-04-03-006-01",
-    "OM9-L4-04-03-006-02",
-    "OM9-L4-04-03-006-03",
-    "OM9-L4-04-03-006-04",
-    "OM9-L4-04-03-006-05",
-    "OM9-L4-04-03-006-07",
-    "OM9-L4-04-03-006-06"
+    "LAMYNUS-L4-04-03-006-01",
+    "LAMYNUS-L4-04-03-006-02",
+    "LAMYNUS-L4-04-03-006-03",
+    "LAMYNUS-L4-04-03-006-04",
+    "LAMYNUS-L4-04-03-006-05",
+    "LAMYNUS-L4-04-03-006-07",
+    "LAMYNUS-L4-04-03-006-06"
   ]
 }

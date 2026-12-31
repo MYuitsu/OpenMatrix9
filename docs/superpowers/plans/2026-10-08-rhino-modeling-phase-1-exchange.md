@@ -14,7 +14,7 @@
 
 ## Global Constraints
 
-- Source thực hiện: H:/FreeCAD-src/build/om9-dev; H:/FreeCAD-src/Mod/OpenMatrix9 chỉ là nguồn tích hợp có đối chiếu, không ghi đè nguyên checkout.
+- Source thực hiện: H:/FreeCAD-src/build/lamynus-dev; H:/FreeCAD-src/Mod/Lamynus chỉ là nguồn tích hợp có đối chiếu, không ghi đè nguyên checkout.
 - openNURBS pin: eb92af3ba1806b0a34a99aba0d3bda83e3d46083; Rhino5/V5 là target baseline hiện tại.
 - Phase 1 ưu tiên Import/Export Selected qua file 3DM; Ctrl+C/Ctrl+V trực tiếp để sau và không chặn nghiệm thu năm phase này.
 - History Rhino/Matrix, materials, textures, lights, rendering và layouts không thuộc workflow dựng tiếp; Undo/Redo FreeCAD, chọn cạnh/mặt và Wireframe/Shaded thuộc phạm vi.
@@ -42,7 +42,7 @@ Không phụ thuộc phase mới trước đó; matching SDK/source preflight b�
 ## Task file map và bước thực hiện
 
 File map dưới đây giữ thiết kế ban đầu. Các file implementation/tests đã được tạo; writer reuse được ghi rõ trong ledger thay vì duplicate writeModelingArchive. Đối chiếu source thực tế và requirements.json.
-Tất cả relative paths lấy H:/FreeCAD-src/build/om9-dev làm root; file tích hợp từ checkout chính được ghi absolute path riêng.
+Tất cả relative paths lấy H:/FreeCAD-src/build/lamynus-dev làm root; file tích hợp từ checkout chính được ghi absolute path riêng.
 
 ### Task P1.1: Runtime thống nhất và báo capability theo object
 
@@ -75,7 +75,7 @@ Tất cả relative paths lấy H:/FreeCAD-src/build/om9-dev làm root; file tí
 **Interfaces:** stage_modeling_selection(objects: list, staging: str) -> dict; writeModelingArchive(const QJsonObject&, const std::filesystem::path&) -> void. ThreeDm.export_file(..., modeling=True) giữ geometry_only=False mặc định của callers cũ.
 
 - [x] **Step 1 — Viết regression cho P1.3.** Các assertions bắt buộc: test_modeling_export_current_and_new_geometry: move imported curve + add native circle; decoded V5 contains current placement and circle exactly, no deleted original. test_failed_export_keeps_existing_destination: target bytes unchanged. Duplicate container/member selection bị báo rõ.
-- [x] **Step 2 — Chạy targeted check trước thay đổi.** Run: `rtk proxy pwsh -NoProfile -File tests/run_modeling_phase.ps1 -Phase 1 -FreeCADExe H:/FreeCAD-src/build/om9-modeling-sdk/bin/FreeCAD.exe -DependencyPrefix H:/FreeCAD-src/.pixi/envs/default/Library`. RED phải gắn với named behavioral assertion hoặc API mới đang thiếu, không phải sai SDK/path. Nếu existing implementation đã đáp ứng, record baseline và reuse; không tạo giả RED.
+- [x] **Step 2 — Chạy targeted check trước thay đổi.** Run: `rtk proxy pwsh -NoProfile -File tests/run_modeling_phase.ps1 -Phase 1 -FreeCADExe H:/FreeCAD-src/build/lamynus-modeling-sdk/bin/FreeCAD.exe -DependencyPrefix H:/FreeCAD-src/.pixi/envs/default/Library`. RED phải gắn với named behavioral assertion hoặc API mới đang thiếu, không phải sai SDK/path. Nếu existing implementation đã đáp ứng, record baseline và reuse; không tạo giả RED.
 - [x] **Step 3 — Implement tối thiểu theo Interfaces.** Build request từ current shape/mesh/cloud, geometry dependencies và basic layers; bỏ history/render theo scope. Stage V5, reread decoded geometry rồi QSaveFile atomic commit; xuất cùng file cho object nhập và object mới.
 - [x] **Step 4 — Chạy lại targeted check và relevant runtime.** Run cùng command ở Step2; PASS = tất cả named assertions đạt, process exit0; runtime có results.json ok=true và source/module hashes matching. Native target phải chạy executable/ctest sau build; compile-only chưa là PASS hành vi.
 - [x] **Step 5 — Review, evidence và scoped integration.** Record task requirement/proof/limits vào docs/validation/modeling-phase-1/requirements.json. Review diff và unresolved cases; chỉ commit files của task nếu execution context cho phép, không stage unrelated changes. Không push.
@@ -91,7 +91,7 @@ P1.1–P1.3 và APP-GATE-P1 đã đạt native/FreeCAD/version/actual Rhino5 tr�
 - [x] Review Focus cases được exercised bởi regression trong các task trên.
 - [x] Báo phạm vi đạt, phạm vi chưa đạt và next action; không chuyển task count thành coverage percentage.
 
-- [x] **APP-GATE-P1:** FreeCAD/OpenMatrix9 + actual Rhino target ứng dụng đều đạt trên runtime của phase; Rhino SaveAs output được FreeCAD reimport; evidence theo [ma trận ứng dụng](../../validation/modeling-application-gates.md).
+- [x] **APP-GATE-P1:** FreeCAD/Lamynus + actual Rhino target ứng dụng đều đạt trên runtime của phase; Rhino SaveAs output được FreeCAD reimport; evidence theo [ma trận ứng dụng](../../validation/modeling-application-gates.md).
 
 ## Handoff
 

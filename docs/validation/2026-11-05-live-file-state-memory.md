@@ -1,6 +1,6 @@
 # FileState: bộ nhớ sống trên account chung — 2026-11-05
 
-Phạm vi R1a.1 trước đây, đã đạt các kiểm tra runtime dưới đây: heap payload của `Controller::FileState` gồm active path, diagnostics và overwrite destination. Dùng reservation CPU hiện có; không thêm dependency/native code, không đổi file format, geometry, dung sai hoặc hành vi Save/Open. Phiên OM9 và bản vẽ đang mở giữ nguyên. Cập nhật kết quả từ log có sẵn ngày 2026-11-05; không chạy lại test khi sửa hồ sơ này.
+Phạm vi R1a.1 trước đây, đã đạt các kiểm tra runtime dưới đây: heap payload của `Controller::FileState` gồm active path, diagnostics và overwrite destination. Dùng reservation CPU hiện có; không thêm dependency/native code, không đổi file format, geometry, dung sai hoặc hành vi Save/Open. Phiên LAMYNUS và bản vẽ đang mở giữ nguyên. Cập nhật kết quả từ log có sẵn ngày 2026-11-05; không chạy lại test khi sửa hồ sơ này.
 
 ## Thiếu sót và thay đổi
 
@@ -26,7 +26,7 @@ Hồi quy cũ có bốn oracle trước đây chỉ cộng scene sau Save/Open. 
 
 ### Cấu hình và log
 
-Windows x64, Cargo default features, OCCT 8.0.1 SDK/TBB/jemalloc, target `E:\om9-surface-snap-validation`, `-j 2`, dev debug=0/incremental=0. Đây là debug/offscreen regression, không là đo release/desktop.
+Windows x64, Cargo default features, OCCT 8.0.1 SDK/TBB/jemalloc, target `E:\lamynus-surface-snap-validation`, `-j 2`, dev debug=0/incremental=0. Đây là debug/offscreen regression, không là đo release/desktop.
 
 - [File owner mới](../../build/standalone-validation/ui-artifacts/file-memory-20261105-073852/file-memory.log): 5 passed, 0 failed.
 - Run `file-memory-20261105-074055`: replacement 8; lifecycle 12 + 20 + 9 passed, 6 ignored; STL unit 63; root 2; subselection 3. [Presentation đỏ được giữ](../../build/standalone-validation/ui-artifacts/file-memory-20261105-074055/presentation.log); run fail-fast này không có các nhóm phía sau.
@@ -42,9 +42,9 @@ Native OCCT pre-copy envelope, UI STL worker, P1/display cache/v5, GPU admission
 
 Source fingerprint SHA-256 nối path UTF-8, NUL và raw bytes theo thứ tự dưới: `6f45eb650b37fa05eaaddce178fb8cbcbac27a31c9abd97739118fc5b1ff84a2`.
 
-- `crates/om9-app/src/file_lifecycle.rs`
-- `crates/om9-app/src/session/files.rs`
-- `crates/om9-app/src/gpu_viewport.rs`
+- `crates/lamynus-app/src/file_lifecycle.rs`
+- `crates/lamynus-app/src/session/files.rs`
+- `crates/lamynus-app/src/gpu_viewport.rs`
 
 Đây là fingerprint ba file của slice, không phải commit hoặc hash toàn checkout. Thay đổi hành vi hạch toán kỹ thuật giữ nghiệp vụ Save/Open; không sửa skill nghiệp vụ. [Checklist chính thức](../../implementation/design/M01/viewport-export-separation-20261102/PLAN.md).
 

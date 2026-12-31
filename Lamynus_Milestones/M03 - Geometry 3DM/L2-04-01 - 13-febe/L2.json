@@ -1,13 +1,13 @@
 {
   "level": "L2",
-  "id": "OM9-L2-04-01",
+  "id": "LAMYNUS-L2-04-01",
   "milestone": "M03",
   "title": "13-febe-matrix-transform-toolbar-bridges",
   "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
   "scope": "Matrix Transform menu binds to Rhino/OCCT transforms",
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/13-febe-matrix-transform-toolbar-bridges/module.json",
   "definition": {
-    "module_id": "OM9-L2-04-01",
+    "module_id": "LAMYNUS-L2-04-01",
     "milestone_id": "M03",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/13-febe-matrix-transform-toolbar-bridges/",
     "tag": "febe",
@@ -31,8 +31,8 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-02-06",
-      "OM9-L2-03-07"
+      "LAMYNUS-L2-02-06",
+      "LAMYNUS-L2-03-07"
     ],
     "downstream_contracts": [],
     "early_slices": [],
@@ -49,212 +49,212 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-04-01-001",
+      "id": "LAMYNUS-L3-04-01-001",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-001 - Transform · Scale 3D - menu binding/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-04-01-002",
+      "id": "LAMYNUS-L3-04-01-002",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-002 - Transform · Scale2D - menu binding/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-04-01-003",
+      "id": "LAMYNUS-L3-04-01-003",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-003 - Transform · Scale1D - menu binding/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-04-01-004",
+      "id": "LAMYNUS-L3-04-01-004",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-004 - Transform · Scale Non-Uniform - menu binding/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-04-01-005",
+      "id": "LAMYNUS-L3-04-01-005",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-005 - Transform · Orient 2 Points - menu binding/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-04-01-006",
+      "id": "LAMYNUS-L3-04-01-006",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-006 - Transform · Orient 3 Points - menu binding/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-04-01-007",
+      "id": "LAMYNUS-L3-04-01-007",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-007 - Transform · Rotate3D - menu binding/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-04-01-008",
+      "id": "LAMYNUS-L3-04-01-008",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-008 - Transform · Bend - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-009",
+      "id": "LAMYNUS-L3-04-01-009",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-009 - Transform · Array Polar - menu binding/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-04-01-010",
+      "id": "LAMYNUS-L3-04-01-010",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-010 - Transform · Project To C-Plane - menu binding/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-04-01-011",
+      "id": "LAMYNUS-L3-04-01-011",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-011 - Transform · Smart Flow - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-012",
+      "id": "LAMYNUS-L3-04-01-012",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-012 - Transform · Smart Flow Rigid - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-013",
+      "id": "LAMYNUS-L3-04-01-013",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-013 - Transform · Smart Flow Break - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-014",
+      "id": "LAMYNUS-L3-04-01-014",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-014 - Transform · Smart Flow Pull Down Curves - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-015",
+      "id": "LAMYNUS-L3-04-01-015",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-015 - Transform · Orient on Surface - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-016",
+      "id": "LAMYNUS-L3-04-01-016",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-016 - Transform · Orient Perpendicular to Curve - menu binding/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-04-01-017",
+      "id": "LAMYNUS-L3-04-01-017",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-017 - Transform · Orient on Curve - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-018",
+      "id": "LAMYNUS-L3-04-01-018",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-018 - Transform · Symmetry - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-019",
+      "id": "LAMYNUS-L3-04-01-019",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-019 - Transform · Solid Points ON - menu binding/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-04-01-020",
+      "id": "LAMYNUS-L3-04-01-020",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-020 - Transform · Cage Edit - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-021",
+      "id": "LAMYNUS-L3-04-01-021",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-021 - Transform · ReleaseFromCage - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-022",
+      "id": "LAMYNUS-L3-04-01-022",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-022 - Transform · Array Along Curve - menu binding/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-04-01-023",
+      "id": "LAMYNUS-L3-04-01-023",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-023 - Transform · Array Linear - menu binding/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-04-01-024",
+      "id": "LAMYNUS-L3-04-01-024",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-024 - Transform · Array Along Surface - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-025",
+      "id": "LAMYNUS-L3-04-01-025",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-025 - Transform · Array Curve on Surface - menu binding/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-04-01-026",
+      "id": "LAMYNUS-L3-04-01-026",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-026 - Transform · Array - menu binding/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-04-01-027",
+      "id": "LAMYNUS-L3-04-01-027",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-027 - Transform · Flow Along Curve - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-028",
+      "id": "LAMYNUS-L3-04-01-028",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-028 - Transform · Flow Along Surface - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-029",
+      "id": "LAMYNUS-L3-04-01-029",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-029 - Transform · Splop - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-030",
+      "id": "LAMYNUS-L3-04-01-030",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-030 - Transform · Set Points - menu binding/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-04-01-031",
+      "id": "LAMYNUS-L3-04-01-031",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-031 - Transform · Scale By Plane - menu binding/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-04-01-032",
+      "id": "LAMYNUS-L3-04-01-032",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-032 - Transform · Stretch - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-033",
+      "id": "LAMYNUS-L3-04-01-033",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-033 - Transform · Taper - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-034",
+      "id": "LAMYNUS-L3-04-01-034",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-034 - Transform · Shear - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-035",
+      "id": "LAMYNUS-L3-04-01-035",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-035 - Transform · Twist - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-036",
+      "id": "LAMYNUS-L3-04-01-036",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-036 - Transform · Maelstrom - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-037",
+      "id": "LAMYNUS-L3-04-01-037",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-037 - Transform · Make Down Facing - menu binding/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-04-01-038",
+      "id": "LAMYNUS-L3-04-01-038",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-038 - Transform · Remap to C-Plane - menu binding/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-04-01-039",
+      "id": "LAMYNUS-L3-04-01-039",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-039 - Transform · MoveUVN - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-040",
+      "id": "LAMYNUS-L3-04-01-040",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-040 - Transform · Soft Move - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-041",
+      "id": "LAMYNUS-L3-04-01-041",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-041 - Transform · Create Cage - menu binding/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-01-042",
+      "id": "LAMYNUS-L3-04-01-042",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-042 - Transform menu action availability/l3.json",
       "target_implementation_milestone": "M03"
     }
@@ -268,7 +268,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-04-01",
+    "delivery_owner": "LAMYNUS-L2-04-01",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M03",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -289,157 +289,157 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-04-01-001",
-      "OM9-L3-04-01-002",
-      "OM9-L3-04-01-003",
-      "OM9-L3-04-01-004",
-      "OM9-L3-04-01-005",
-      "OM9-L3-04-01-006",
-      "OM9-L3-04-01-007",
-      "OM9-L3-04-01-008",
-      "OM9-L3-04-01-009",
-      "OM9-L3-04-01-010",
-      "OM9-L3-04-01-011",
-      "OM9-L3-04-01-012",
-      "OM9-L3-04-01-013",
-      "OM9-L3-04-01-014",
-      "OM9-L3-04-01-015",
-      "OM9-L3-04-01-016",
-      "OM9-L3-04-01-017",
-      "OM9-L3-04-01-018",
-      "OM9-L3-04-01-019",
-      "OM9-L3-04-01-020",
-      "OM9-L3-04-01-021",
-      "OM9-L3-04-01-022",
-      "OM9-L3-04-01-023",
-      "OM9-L3-04-01-024",
-      "OM9-L3-04-01-025",
-      "OM9-L3-04-01-026",
-      "OM9-L3-04-01-027",
-      "OM9-L3-04-01-028",
-      "OM9-L3-04-01-029",
-      "OM9-L3-04-01-030",
-      "OM9-L3-04-01-031",
-      "OM9-L3-04-01-032",
-      "OM9-L3-04-01-033",
-      "OM9-L3-04-01-034",
-      "OM9-L3-04-01-035",
-      "OM9-L3-04-01-036",
-      "OM9-L3-04-01-037",
-      "OM9-L3-04-01-038",
-      "OM9-L3-04-01-039",
-      "OM9-L3-04-01-040",
-      "OM9-L3-04-01-041",
-      "OM9-L3-04-01-042"
+      "LAMYNUS-L3-04-01-001",
+      "LAMYNUS-L3-04-01-002",
+      "LAMYNUS-L3-04-01-003",
+      "LAMYNUS-L3-04-01-004",
+      "LAMYNUS-L3-04-01-005",
+      "LAMYNUS-L3-04-01-006",
+      "LAMYNUS-L3-04-01-007",
+      "LAMYNUS-L3-04-01-008",
+      "LAMYNUS-L3-04-01-009",
+      "LAMYNUS-L3-04-01-010",
+      "LAMYNUS-L3-04-01-011",
+      "LAMYNUS-L3-04-01-012",
+      "LAMYNUS-L3-04-01-013",
+      "LAMYNUS-L3-04-01-014",
+      "LAMYNUS-L3-04-01-015",
+      "LAMYNUS-L3-04-01-016",
+      "LAMYNUS-L3-04-01-017",
+      "LAMYNUS-L3-04-01-018",
+      "LAMYNUS-L3-04-01-019",
+      "LAMYNUS-L3-04-01-020",
+      "LAMYNUS-L3-04-01-021",
+      "LAMYNUS-L3-04-01-022",
+      "LAMYNUS-L3-04-01-023",
+      "LAMYNUS-L3-04-01-024",
+      "LAMYNUS-L3-04-01-025",
+      "LAMYNUS-L3-04-01-026",
+      "LAMYNUS-L3-04-01-027",
+      "LAMYNUS-L3-04-01-028",
+      "LAMYNUS-L3-04-01-029",
+      "LAMYNUS-L3-04-01-030",
+      "LAMYNUS-L3-04-01-031",
+      "LAMYNUS-L3-04-01-032",
+      "LAMYNUS-L3-04-01-033",
+      "LAMYNUS-L3-04-01-034",
+      "LAMYNUS-L3-04-01-035",
+      "LAMYNUS-L3-04-01-036",
+      "LAMYNUS-L3-04-01-037",
+      "LAMYNUS-L3-04-01-038",
+      "LAMYNUS-L3-04-01-039",
+      "LAMYNUS-L3-04-01-040",
+      "LAMYNUS-L3-04-01-041",
+      "LAMYNUS-L3-04-01-042"
     ],
     "deferred_execution": [
       {
-        "l3_id": "OM9-L3-04-01-008",
+        "l3_id": "LAMYNUS-L3-04-01-008",
         "execution_milestone": "M08",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-04-01-011",
+        "l3_id": "LAMYNUS-L3-04-01-011",
         "execution_milestone": "M08",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-04-01-012",
+        "l3_id": "LAMYNUS-L3-04-01-012",
         "execution_milestone": "M08",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-04-01-013",
+        "l3_id": "LAMYNUS-L3-04-01-013",
         "execution_milestone": "M08",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-04-01-014",
+        "l3_id": "LAMYNUS-L3-04-01-014",
         "execution_milestone": "M08",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-04-01-015",
+        "l3_id": "LAMYNUS-L3-04-01-015",
         "execution_milestone": "M08",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-04-01-017",
+        "l3_id": "LAMYNUS-L3-04-01-017",
         "execution_milestone": "M08",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-04-01-018",
+        "l3_id": "LAMYNUS-L3-04-01-018",
         "execution_milestone": "M08",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-04-01-020",
+        "l3_id": "LAMYNUS-L3-04-01-020",
         "execution_milestone": "M08",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-04-01-021",
+        "l3_id": "LAMYNUS-L3-04-01-021",
         "execution_milestone": "M08",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-04-01-024",
+        "l3_id": "LAMYNUS-L3-04-01-024",
         "execution_milestone": "M08",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-04-01-027",
+        "l3_id": "LAMYNUS-L3-04-01-027",
         "execution_milestone": "M08",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-04-01-028",
+        "l3_id": "LAMYNUS-L3-04-01-028",
         "execution_milestone": "M08",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-04-01-029",
+        "l3_id": "LAMYNUS-L3-04-01-029",
         "execution_milestone": "M08",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-04-01-032",
+        "l3_id": "LAMYNUS-L3-04-01-032",
         "execution_milestone": "M08",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-04-01-033",
+        "l3_id": "LAMYNUS-L3-04-01-033",
         "execution_milestone": "M08",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-04-01-034",
+        "l3_id": "LAMYNUS-L3-04-01-034",
         "execution_milestone": "M08",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-04-01-035",
+        "l3_id": "LAMYNUS-L3-04-01-035",
         "execution_milestone": "M08",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-04-01-036",
+        "l3_id": "LAMYNUS-L3-04-01-036",
         "execution_milestone": "M08",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-04-01-039",
+        "l3_id": "LAMYNUS-L3-04-01-039",
         "execution_milestone": "M08",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-04-01-040",
+        "l3_id": "LAMYNUS-L3-04-01-040",
         "execution_milestone": "M08",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-04-01-041",
+        "l3_id": "LAMYNUS-L3-04-01-041",
         "execution_milestone": "M08",
         "owner_unchanged": true
       }
@@ -453,7 +453,7 @@
       "catalogued_transform_rows": 41,
       "l3_with_verified_supported_scope": 39,
       "l3_with_verified_disabled_fallback": 2,
-      "availability_row": "OM9-L3-04-01-042 answers all 41 catalogued rows: 39 run a body; the 2 disabled rows record BLOCKED_OWNER (Solid Points ON needs sub-object grips, Make Down Facing is blocked by its L4-01 owner policy)",
+      "availability_row": "LAMYNUS-L3-04-01-042 answers all 41 catalogued rows: 39 run a body; the 2 disabled rows record BLOCKED_OWNER (Solid Points ON needs sub-object grips, Make Down Facing is blocked by its L4-01 owner policy)",
       "l4_implemented": 40,
       "tests": {
         "app_transform_menu": "50 passed; 0 failed",
@@ -464,29 +464,29 @@
       "commands": "28 verified command bodies: Scale 3D, Scale 2D, Scale 1D, Scale Non-Uniform, Scale By Plane, Orient 2 Points, Orient 3 Points, Orient on Surface, Orient on Curve, Orient Perpendicular to Curve, Symmetry, Bend, Taper, Twist, Shear, Maelstrom, Soft Move, Rotate 3D, Array Polar, Array Linear, Array, Array Along Curve, Array Along Surface, Array Curve on Surface, Stretch, Set Points, Project To C-Plane, Remap to C-Plane",
       "deferred_to_m08": 22,
       "open_scope": [
-        "OM9-L3-04-01-019 Solid Points ON: its contract needs editable subobject grips; the selection model is object-level",
-        "OM9-L3-04-01-037 Make Down Facing: L4-01 records unresolved_owner_policy BLOCKED_OWNER (\"design minimal owner extension without enabling button\")",
-        "the Smart Flow rows record a live link but not a history node: a change of the target surface is recomputed by re-running the row, and M08 owns automatic recompute (OM9-L3-04-05-004)",
+        "LAMYNUS-L3-04-01-019 Solid Points ON: its contract needs editable subobject grips; the selection model is object-level",
+        "LAMYNUS-L3-04-01-037 Make Down Facing: L4-01 records unresolved_owner_policy BLOCKED_OWNER (\"design minimal owner extension without enabling button\")",
+        "the Smart Flow rows record a live link but not a history node: a change of the target surface is recomputed by re-running the row, and M08 owns automatic recompute (LAMYNUS-L3-04-05-004)",
         "M03-UI review of the 39 enabled rows is unsigned (manual gate)"
       ],
       "manual_gate": "M03-UI",
       "authored_key_parity": "Every catalog row carries command_key, the authored MainMenu.ini/icons.rs identifier; one mis-bound icon was fixed and two rows without authored artwork are pinned by the test.",
       "curve_rows": {
         "selection_rule": "a curve row takes its path from the selection: exactly one selected curve is the path and every other selected object is transformed along it, because the shell has no mid-command object pick",
-        "orient_perpendicular": "OM9-TRANSFORM-016 (L3-04-01-016)",
-        "array_along_curve": "OM9-TRANSFORM-021 (L3-04-01-022)",
+        "orient_perpendicular": "LAMYNUS-TRANSFORM-016 (L3-04-01-016)",
+        "array_along_curve": "LAMYNUS-TRANSFORM-021 (L3-04-01-022)",
         "snapping": "Shared closest_point_on_curve; analytic line projection, bounded numeric search for other curves.",
         "spacing": "measured arc length via curve_ops::arc_length and length_between"
       },
       "per_object_commit_fix": "commit_transform_mutations applies one step per object when a row hands in one step per target, so Project To C-Plane drops objects from different heights onto the plane instead of applying the first object's distance to all of them",
       "reference_rows": {
         "selection_rule": "a reference row takes its frame from the selection: exactly one surface (or one path curve) plus the objects to transform, because the shell has no mid-command object pick",
-        "orient_on_surface": "OM9-TRANSFORM-013 (L3-04-01-015)",
-        "orient_on_curve": "OM9-TRANSFORM-017 (L3-04-01-017)",
-        "symmetry": "OM9-TRANSFORM-018 (L3-04-01-018)",
-        "array_along_surface": "OM9-TRANSFORM-023 (L3-04-01-024)",
-        "array_curve_on_surface": "OM9-TRANSFORM-026 (L3-04-01-025)",
-        "stretch": "OM9-TRANSFORM-032 (L3-04-01-032)",
+        "orient_on_surface": "LAMYNUS-TRANSFORM-013 (L3-04-01-015)",
+        "orient_on_curve": "LAMYNUS-TRANSFORM-017 (L3-04-01-017)",
+        "symmetry": "LAMYNUS-TRANSFORM-018 (L3-04-01-018)",
+        "array_along_surface": "LAMYNUS-TRANSFORM-023 (L3-04-01-024)",
+        "array_curve_on_surface": "LAMYNUS-TRANSFORM-026 (L3-04-01-025)",
+        "stretch": "LAMYNUS-TRANSFORM-032 (L3-04-01-032)",
         "switches": "the reference rows ask their switches as 0/1 numbers because the typed contract of the module is points and scalars; check_number indexes the scalar, not the field",
         "mirror": "Symmetry commits an affine reflection of the placement, so every geometry kind mirrors without a geometry-specific mirror routine"
       },
@@ -494,40 +494,40 @@
         "kernel_owner": "crates/lamynus-core/src/deform.rs",
         "deforms": "Bend, Taper, Twist, Shear, Maelstrom, SoftMove",
         "space": "a deform runs in world space and the result is written back into the object's own frame (top11::bake_geometry + top11::inverse_affine), so one Geometry mutation is one Undo entry and the placement is untouched",
-        "bend": "OM9-TRANSFORM-007 (L3-04-01-008)",
-        "taper": "OM9-TRANSFORM-033 (L3-04-01-033)",
-        "shear": "OM9-TRANSFORM-034 (L3-04-01-034)",
-        "twist": "OM9-TRANSFORM-036 (L3-04-01-035)",
-        "maelstrom": "OM9-TRANSFORM-035 (L3-04-01-036)",
-        "soft_move": "OM9-TRANSFORM-040 (L3-04-01-040)",
+        "bend": "LAMYNUS-TRANSFORM-007 (L3-04-01-008)",
+        "taper": "LAMYNUS-TRANSFORM-033 (L3-04-01-033)",
+        "shear": "LAMYNUS-TRANSFORM-034 (L3-04-01-034)",
+        "twist": "LAMYNUS-TRANSFORM-036 (L3-04-01-035)",
+        "maelstrom": "LAMYNUS-TRANSFORM-035 (L3-04-01-036)",
+        "soft_move": "LAMYNUS-TRANSFORM-040 (L3-04-01-040)",
         "sampling": "a nonlinear map turns a straight segment into a curve, so a curve is written as a polycurve of 17 mapped samples; a shear is affine and keeps the line",
         "solid": "a solid is refused with Error::Unsupported(\"deformation of a solid\"): a B-Rep needs a kernel deformer and a display-mesh deformation would misreport the solid"
       },
       "flow_rows": {
-        "flow_along_curve": "OM9-TRANSFORM-027 (L3-04-01-027)",
-        "flow_along_surface": "OM9-TRANSFORM-028 (L3-04-01-028)",
-        "splop": "OM9-TRANSFORM-029 (L3-04-01-029)",
+        "flow_along_curve": "LAMYNUS-TRANSFORM-027 (L3-04-01-027)",
+        "flow_along_surface": "LAMYNUS-TRANSFORM-028 (L3-04-01-028)",
+        "splop": "LAMYNUS-TRANSFORM-029 (L3-04-01-029)",
         "source_frame": "the flow rows take both frames from the selection and name the source by a picked point, because the selection is a set and has no pick order",
         "rigid": "the flow carries sections rigidly with the frame; it does not stretch geometry along the path and it has no twist control"
       },
       "surface_edit_rows": {
-        "move_uvn": "OM9-TRANSFORM-039 (L3-04-01-039)",
+        "move_uvn": "LAMYNUS-TRANSFORM-039 (L3-04-01-039)",
         "frame": "the U tangent, the V tangent and the normal at each pole's Greville parameter, frozen before the edit",
         "selection": "the row edits surfaces only and refuses any other selected object"
       },
       "cage_rows": {
-        "create_cage": "OM9-TRANSFORM-041 (L3-04-01-041)",
-        "cage_edit": "OM9-TRANSFORM-020 (L3-04-01-020)",
-        "release_from_cage": "OM9-TRANSFORM-022 (L3-04-01-021)",
-        "owner": "OM9-L3-04-08-005",
+        "create_cage": "LAMYNUS-TRANSFORM-041 (L3-04-01-041)",
+        "cage_edit": "LAMYNUS-TRANSFORM-020 (L3-04-01-020)",
+        "release_from_cage": "LAMYNUS-TRANSFORM-022 (L3-04-01-021)",
+        "owner": "LAMYNUS-L3-04-08-005",
         "model": "a cage is a mesh box object with the corners it was created with in its lamynus.cage extension; a caged object carries the back pointer to that cage",
         "field": "a point keeps its parameter in the cage before the edit (Cage::invert) and lands on the same parameter after it, so one corner move is one exact trilinear displacement"
       },
       "smart_flow_rows": {
-        "smart_flow": "OM9-TRANSFORM-011 (L3-04-01-011, owner OM9-L3-04-05-002)",
-        "smart_flow_rigid": "OM9-TRANSFORM-012 (L3-04-01-012, owner OM9-L3-04-05-003)",
-        "smart_flow_break": "OM9-TRANSFORM-014 (L3-04-01-013, owner OM9-L3-04-05-005)",
-        "pull_down_curves": "OM9-TRANSFORM-015 (L3-04-01-014, owner OM9-L3-04-05-006)",
+        "smart_flow": "LAMYNUS-TRANSFORM-011 (L3-04-01-011, owner LAMYNUS-L3-04-05-002)",
+        "smart_flow_rigid": "LAMYNUS-TRANSFORM-012 (L3-04-01-012, owner LAMYNUS-L3-04-05-003)",
+        "smart_flow_break": "LAMYNUS-TRANSFORM-014 (L3-04-01-013, owner LAMYNUS-L3-04-05-005)",
+        "pull_down_curves": "LAMYNUS-TRANSFORM-015 (L3-04-01-014, owner LAMYNUS-L3-04-05-006)",
         "link": "the lamynus.flow extension records base, target, rigid flag, revision and the ACTIVE/BROKEN state; Break keeps the geometry, and running a flow row again re-activates the link at the next revision"
       }
     },

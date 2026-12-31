@@ -20,5 +20,5 @@ packages compiled. App no-default check passed. Executed tests: core B-rep 23;
 scene unit 34; kernel topology 14 passed and 3 ignored; app topology remesh 28
 passed and 1 ignored; presentation snapshots 15; B-rep picking 20; Sphere and
 Gumball 2. Public-source audit and `git diff --check` passed. Build target was
-`L:/om9-target`, with `-j 2`. No native/process peak or desktop validation was
+`L:/lamynus-target`, with `-j 2`. No native/process peak or desktop validation was
 performed.

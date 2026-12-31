@@ -40,7 +40,7 @@ def build_canonical_index():
     """id -> (module_id, capability_id, execution_stage, occurrences) for local L3.
 
     A capability may be declared in two milestone trees (M01 and M07 both carry
-    OM9-L3-01-12-008 for the STL tessellation codec); that is allowed only when the
+    LAMYNUS-L3-01-12-008 for the STL tessellation codec); that is allowed only when the
     declarations agree on module, capability and stage.
     """
     index, duplicates = {}, []
@@ -227,10 +227,10 @@ def main():
     for node in graph:
         walk(node)
     check(len(top) == 30, f"topological order covers {len(top)} of 30 tasks")
-    check(graph.get("OM9-M09-L4-GMVP-018")
-          == ["OM9-M09-L4-GMVP-001", "OM9-M09-L4-GMVP-017"],
+    check(graph.get("LAMYNUS-M09-L4-GMVP-018")
+          == ["LAMYNUS-M09-L4-GMVP-001", "LAMYNUS-M09-L4-GMVP-017"],
           "G-MVP signoff dependencies changed")
-    check("OM9-M09-L4-GFULL-010" in graph.get("OM9-M09-L4-GFULL-012", []),
+    check("LAMYNUS-M09-L4-GFULL-010" in graph.get("LAMYNUS-M09-L4-GFULL-012", []),
           "G-FULL signoff no longer depends on the MVP regression task")
 
     with (B / "M09_EXECUTION_MANIFEST.csv").open(encoding="utf-8-sig", newline="") as handle:

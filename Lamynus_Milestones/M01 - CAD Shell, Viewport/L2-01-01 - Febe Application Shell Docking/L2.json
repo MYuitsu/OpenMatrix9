@@ -1,12 +1,12 @@
 {
   "level": "L2",
-  "id": "OM9-L2-01-01",
+  "id": "LAMYNUS-L2-01-01",
   "milestone": "M01",
   "title": "Febe Application Shell Docking",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "Khởi động/đóng ứng dụng, cửa sổ chính, docking cơ bản để bố trí giao diện Matrix.",
   "definition": {
-    "module_id": "OM9-L2-01-01",
+    "module_id": "LAMYNUS-L2-01-01",
     "milestone_id": "M01",
     "tag": "febe",
     "delivery": "mainline",
@@ -40,8 +40,8 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-01-02",
-      "OM9-L2-01-03"
+      "LAMYNUS-L2-01-02",
+      "LAMYNUS-L2-01-03"
     ],
     "downstream_contracts": [],
     "early_slices": [],
@@ -51,41 +51,41 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-01-01-001",
+      "id": "LAMYNUS-L3-01-01-001",
       "file": "M01 - CAD Shell, Viewport/L2-01-01 - Febe Application Shell Docking/L3-001 - Application Startup And Main Window/l3.json"
     },
     {
-      "id": "OM9-L3-01-01-002",
+      "id": "LAMYNUS-L3-01-01-002",
       "file": "M01 - CAD Shell, Viewport/L2-01-01 - Febe Application Shell Docking/L3-002 - Workbench Docking Regions/l3.json"
     },
     {
-      "id": "OM9-L3-01-01-003",
+      "id": "LAMYNUS-L3-01-01-003",
       "file": "M01 - CAD Shell, Viewport/L2-01-01 - Febe Application Shell Docking/L3-003 - Reorder Collapse And Float Panels/l3.json"
     },
     {
-      "id": "OM9-L3-01-01-004",
+      "id": "LAMYNUS-L3-01-01-004",
       "file": "M01 - CAD Shell, Viewport/L2-01-01 - Febe Application Shell Docking/L3-004 - Docking Layout Default Restore/l3.json"
     },
     {
-      "id": "OM9-L3-01-01-005",
+      "id": "LAMYNUS-L3-01-01-005",
       "file": "M01 - CAD Shell, Viewport/L2-01-01 - Febe Application Shell Docking/L3-005 - Docking Layout Persistence/l3.json"
     },
     {
-      "id": "OM9-L3-01-01-006",
+      "id": "LAMYNUS-L3-01-01-006",
       "file": "M01 - CAD Shell, Viewport/L2-01-01 - Febe Application Shell Docking/L3-006 - Active Document Window State/l3.json"
     },
     {
-      "id": "OM9-L3-01-01-007",
+      "id": "LAMYNUS-L3-01-01-007",
       "file": "M01 - CAD Shell, Viewport/L2-01-01 - Febe Application Shell Docking/L3-007 - Global Status And Error Surface/l3.json"
     },
     {
-      "id": "OM9-L3-01-01-008",
+      "id": "LAMYNUS-L3-01-01-008",
       "file": "M01 - CAD Shell, Viewport/L2-01-01 - Febe Application Shell Docking/L3-008 - Builder Panel Docking Slot/l3.json"
     }
   ],
   "runtime_implementation": {
     "source_checkout_profile_2026_12_03": {
-      "owner": "OM9-L3-01-01-005",
+      "owner": "LAMYNUS-L3-01-01-005",
       "scope": "Source builds load their interface settings from the checkout profile.",
       "evidence": "crates/lamynus-app/tests/dock_layout_persistence.rs"
     },
@@ -115,7 +115,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-01-01",
+    "delivery_owner": "LAMYNUS-L2-01-01",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M01",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -136,14 +136,14 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-01-01-001",
-      "OM9-L3-01-01-002",
-      "OM9-L3-01-01-003",
-      "OM9-L3-01-01-004",
-      "OM9-L3-01-01-005",
-      "OM9-L3-01-01-006",
-      "OM9-L3-01-01-007",
-      "OM9-L3-01-01-008"
+      "LAMYNUS-L3-01-01-001",
+      "LAMYNUS-L3-01-01-002",
+      "LAMYNUS-L3-01-01-003",
+      "LAMYNUS-L3-01-01-004",
+      "LAMYNUS-L3-01-01-005",
+      "LAMYNUS-L3-01-01-006",
+      "LAMYNUS-L3-01-01-007",
+      "LAMYNUS-L3-01-01-008"
     ]
   }
 }

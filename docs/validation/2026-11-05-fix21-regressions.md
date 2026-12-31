@@ -22,7 +22,7 @@ Phạm vi: 21 failure được ghi tại [lượt workspace trước](2026-11-05
 
 ## Kiểm chứng
 
-Kết quả và source hashes: [JSON](2026-11-05-fix21-regressions.json). Log nằm trong [batch fix21](../../build/standalone-validation/ui-artifacts/fix21-20261105/). Thông số build giữ nguyên target ngoài checkout `E:\om9-surface-snap-validation`, OCCT 8.0.1 SDK/runtime đã pin, `--locked -j 2`, dev debug 0 và incremental 0.
+Kết quả và source hashes: [JSON](2026-11-05-fix21-regressions.json). Log nằm trong [batch fix21](../../build/standalone-validation/ui-artifacts/fix21-20261105/). Thông số build giữ nguyên target ngoài checkout `E:\lamynus-surface-snap-validation`, OCCT 8.0.1 SDK/runtime đã pin, `--locked -j 2`, dev debug 0 và incremental 0.
 
 <!-- VERIFIED_RESULTS -->
 **21/21 failure cũ đã đạt.** Kết quả mới nhất theo từng test liên quan: **669 passed / 0 failed / 1 ignored**. Tính theo (crate, target, test), lấy kết quả mới nhất khi một test được chạy lại, không cộng retries. Lượt gộp app lib/14 integration có 611 passed/1 failed/1 ignored; sau sửa scene metadata chỉ chạy lại 5 integration liên quan: 33 passed/0 failed. Pipe: 1 passed; plugin staging: 55 passed. Không có nhánh SKIP/no-GPU trong các log này.
@@ -41,7 +41,7 @@ Ba regression mới kiểm metadata mặc định, cả bốn resource đã nhú
 - Giữ lịch sử baseline 4.497 passed/21 failed/183 ignored; chỉ 21 failure cùng nhóm liên quan được đóng bằng bằng chứng mới. Các ignored ngoài nhóm vẫn chưa được chứng minh.
 - Native source inventory bị packet preflight từ chối và tool fixtures thiếu PDF của lượt trước nằm ngoài 21 Rust failure này, chưa được sửa hoặc gọi là đạt.
 - Metadata UI thực sự thay đổi vẫn được stage trước Save như thiết kế hiện tại. Đây không phải thiết kế lại transaction của toàn bộ giao dịch Save/Cancel khi có UI metadata chưa đồng bộ.
-- Không thay phiên OM9, không mở bản vẽ người dùng, không push/publish hoặc sửa quy tắc trong skill. Các sửa khôi phục contract đã được ghi nhận.
+- Không thay phiên LAMYNUS, không mở bản vẽ người dùng, không push/publish hoặc sửa quy tắc trong skill. Các sửa khôi phục contract đã được ghi nhận.
 
 Sau đợt này không có lý do chạy lại broad suite vì chỉ sửa tài liệu. Khi tiếp tục phần viewport/export, dùng milestone và lượt test gộp trong PLAN hiện có; không mở lại 21 lỗi đã có bằng chứng nếu không có thay đổi liên quan.
 

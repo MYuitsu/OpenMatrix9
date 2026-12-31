@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Gem Map overlay and Gem Reporter key window (`OM9-L2-04-13`, L3-007/L3-008).
+//! Gem Map overlay and Gem Reporter key window (`LAMYNUS-L2-04-13`, L3-007/L3-008).
 //!
 //! The map rows are typed data in the open session (`lamynus_core::gem_edits::GemMapEntry`); this
 //! module only projects them. The viewport paints one numbered marker per stone with its girdle

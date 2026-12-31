@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `OM9-L2-03-02-005/006`: zoom extents/selected and view reset commands.
+//! `LAMYNUS-L2-03-02-005/006`: zoom extents/selected and view reset commands.
 use lamynus_app::session::{Controller, VIEW_CENTER, VIEW_HOME, ZOOM_EXTENTS, ZOOM_SELECTED};
 use lamynus_core::{
     budget::Limits,

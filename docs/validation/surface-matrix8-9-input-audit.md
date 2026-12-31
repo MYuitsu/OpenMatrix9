@@ -1,10 +1,10 @@
-# Kiểm tra chuột và bàn phím Surface trên OM9
+# Kiểm tra chuột và bàn phím Surface trên LAMYNUS
 
 ## Phạm vi ngày 27/12/2026
 
-Đã rà 38 mục của OM9-L2-03-17 trong [danh mục Surface](../../crates/om9-app/src/surface_menu.rs). Hai mục History dùng chung biểu tượng với Sweep 1 và Sweep 2. Gói Matrix có 36 mã tương ứng và bốn mã bổ sung. Bảng dưới là các thao tác cần kiểm tra, không phải chứng nhận đã thử tay từng bước.
+Đã rà 38 mục của LAMYNUS-L2-03-17 trong [danh mục Surface](../../crates/lamynus-app/src/surface_menu.rs). Hai mục History dùng chung biểu tượng với Sweep 1 và Sweep 2. Gói Matrix có 36 mã tương ứng và bốn mã bổ sung. Bảng dưới là các thao tác cần kiểm tra, không phải chứng nhận đã thử tay từng bước.
 
-Nguồn chính là 40 đoạn trích trong các thư mục L3 từ [Matrix 8 Book 1](../../manuals/matrix8_book_1.pdf), trang PDF 180–218. Các trang giáp ranh có hai cột, có mục lặp. [Matrix 9 Addendum](../../manuals/matrix9.0_addendum.pdf) trang 69–70 có ví dụ Revolve. Phần Emboss trang 81–82 và Clayoo trang 42 không quy định phím tắt thay thế cho Surface. Khi manual không nêu chữ tắt, chữ gạch dưới là phím nhập nhanh của OM9.
+Nguồn chính là 40 đoạn trích trong các thư mục L3 từ [Matrix 8 Book 1](../../manuals/matrix8_book_1.pdf), trang PDF 180–218. Các trang giáp ranh có hai cột, có mục lặp. [Matrix 9 Addendum](../../manuals/matrix9.0_addendum.pdf) trang 69–70 có ví dụ Revolve. Phần Emboss trang 81–82 và Clayoo trang 42 không quy định phím tắt thay thế cho Surface. Khi manual không nêu chữ tắt, chữ gạch dưới là phím nhập nhanh của LAMYNUS.
 
 ## Thử chung
 
@@ -68,10 +68,10 @@ Nguồn chính là 40 đoạn trích trong các thư mục L3 từ [Matrix 8 Boo
 | Sweep 2 qua DLL đã đóng gói | 1 | cargo-20261227-132812-661244-16100.log |
 | Thư viện Surface, gói Matrix | 56 + 6 | cargo-20261227-131324-066280-64500.log và cargo-20261227-131344-033658-58048.log |
 
-Để chạy lại ca DLL, đặt OM9_NATIVE_ADDON trỏ tới om9_matrix.dll đã giải nén từ gói Matrix có bật export, rồi dùng `python tools/cargo_logged.py test -j 2 -p om9-app --test addon_session -- sweep2_through_the_native_library --ignored --test-threads=1`. Đã kiểm tra 375 tệp ZIP và đối chiếu DLL trong cấu hình riêng với ZIP. SHA-256 của DLL là `15e01b678c2f49b8f4d7a39a5b09829e82a68ad3fa0edace04083966be215361`.
+Để chạy lại ca DLL, đặt LAMYNUS_NATIVE_ADDON trỏ tới lamynus_matrix.dll đã giải nén từ gói Matrix có bật export, rồi dùng `python tools/cargo_logged.py test -j 2 -p lamynus-app --test addon_session -- sweep2_through_the_native_library --ignored --test-threads=1`. Đã kiểm tra 375 tệp ZIP và đối chiếu DLL trong cấu hình riêng với ZIP. SHA-256 của DLL là `15e01b678c2f49b8f4d7a39a5b09829e82a68ad3fa0edace04083966be215361`.
 
-- [Kiểm thử cửa sổ](../../crates/om9-app/tests/addon_session.rs) so sánh Enter và nhấp phải ngay lời nhắc đầu của 40 mã Matrix Surface và kiểm tra lại 59 mã Curve. Bài chạy tạo hình Surface/Solid trừ Shrink, Untrim và Heightfield bên Surface. Heightfield có mẫu PGM riêng ở thư viện.
-- [Sự kiện vùng vẽ](../../crates/om9-app/tests/navigation_drag.rs) kiểm tra khởi động 38 mục khi chưa chọn gì, gửi kích thước Plane, kéo phải, Sweep History, kéo Drape và kéo Variable Offset. Trước khi sửa, khung chọn bỏ chọn mặt gốc lúc thả tay nắm. Sau khi sửa, khoảng cách thay đổi trong bản xem trước, chuột phải áp dụng và Undo khôi phục. [Thanh công cụ](../../crates/om9-app/tests/chrome_actions.rs) kiểm tra Plane từ tâm.
+- [Kiểm thử cửa sổ](../../crates/lamynus-app/tests/addon_session.rs) so sánh Enter và nhấp phải ngay lời nhắc đầu của 40 mã Matrix Surface và kiểm tra lại 59 mã Curve. Bài chạy tạo hình Surface/Solid trừ Shrink, Untrim và Heightfield bên Surface. Heightfield có mẫu PGM riêng ở thư viện.
+- [Sự kiện vùng vẽ](../../crates/lamynus-app/tests/navigation_drag.rs) kiểm tra khởi động 38 mục khi chưa chọn gì, gửi kích thước Plane, kéo phải, Sweep History, kéo Drape và kéo Variable Offset. Trước khi sửa, khung chọn bỏ chọn mặt gốc lúc thả tay nắm. Sau khi sửa, khoảng cách thay đổi trong bản xem trước, chuột phải áp dụng và Undo khôi phục. [Thanh công cụ](../../crates/lamynus-app/tests/chrome_actions.rs) kiểm tra Plane từ tâm.
 - [Thư viện Surface](../../addons/surfaces/src/tests.rs) có 56 ca đạt. [Đóng gói Matrix](../../addons/matrix/tests/package.rs) có 6 ca đạt. Thử DLL có xuất giao diện native lấy từ ZIP đã cài trong thư mục cấu hình riêng. Không dùng bản DLL do kiểm thử liên kết tĩnh tạo lại.
-- Chạy om9.exe --mcp với gói đã bật. Plane tạo ba mặt 10 × 10, 10 × 6 và chiều rộng mặc định. Số đối tượng sau Undo, Redo và lưu lần lượt là 2, 3 và 3.
+- Chạy lamynus.exe --mcp với gói đã bật. Plane tạo ba mặt 10 × 10, 10 × 6 và chiều rộng mặc định. Số đối tượng sau Undo, Redo và lưu lần lượt là 2, 3 và 3.
 - Cần thử tay với chuột thật, DPI, GPU, snap và cạnh trên BRep đã trim. Cần kiểm tra lại từng bước của lệnh có chọn sẵn khi tắt gói. Chưa tái hiện đủ chỉnh đồng thời các điểm đối xứng trong Profile Placer, cập nhật toàn bộ liên kết History hay Add Shapes và các điều khiển mặt phẳng nâng cao của Blend Surface. Các phép chỉnh góc, Refit lấy mẫu và hướng tay nắm cần so hình với Matrix.

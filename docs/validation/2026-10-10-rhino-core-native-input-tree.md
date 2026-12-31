@@ -13,7 +13,7 @@ Safe Rust owns a fixed value gate: depth64,16384 visited owner occurrences and
 64MiB checked aggregate logical input bytes. Repeated owners in separate branches
 are allowed and charged again; active-path cycles fail. The native basis policy
 remains degree25,1million poles/axis knots and coordinate magnitude1e150. These
-are explicit OM9 technical processing limits, not recovered Rhino defaults.
+are explicit LAMYNUS technical processing limits, not recovered Rhino defaults.
 
 C++ borrows live initialized immutable SDK owners, checks storage envelopes and
 extracts basis values for the existing Rust validator. It owns only temporary
@@ -101,7 +101,7 @@ existing convention changes and validate them again.
   `IsoSurface`. RED recorded one failure at the finite-knot-overflow case; the
   repaired fixture passes73/73, including oversized cage count/stride, non-finite
   CVs and finite extreme knots whose subtraction overflows. Six focused
-  archive/block CTests and the positive `OM9ThreeDmExplodeTest` pass. The
+  archive/block CTests and the positive `LamynusThreeDmExplodeTest` pass. The
   plugin-only build against the shared SDK succeeded and a fresh selected-plugin
   host passes21/21 (exit0), plugin SHA-256
   `ab8c29cc1fed70e9f29cf9754725a65cbfc42f77a0eccf496632ca25765d570e`; results

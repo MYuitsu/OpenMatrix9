@@ -1,8 +1,8 @@
-//! Cross Section Profiles (`CrossSectionProfiles`, OM9-CURVE-043).
+//! Cross Section Profiles (`CrossSectionProfiles`, LAMYNUS-CURVE-043).
 
 use super::{Controller, Error};
 
-pub const CROSS_SECTION: &str = "OM9-CURVE-043";
+pub const CROSS_SECTION: &str = "LAMYNUS-CURVE-043";
 
 #[derive(Debug, Clone, Copy)]
 pub struct CrossSectionPending {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Matrix ring/profile icon dispatch (`OM9-L2-04-02`). The same controller entry points the
+//! Matrix ring/profile icon dispatch (`LAMYNUS-L2-04-02`). The same controller entry points the
 //! sidebar, the menu and the command line use.
 use lamynus_app::session::{Controller, InvocationOrigin};
 use lamynus_core::{builder::BuilderKind, 
@@ -110,14 +110,14 @@ fn the_profile_placer_and_outside_rail_icons_open_the_existing_builder_modes() {
     let mut controller = controller_with(vec![rail]);
     controller.select_objects(&[rail_id]).unwrap();
     controller
-        .dispatch("OM9-TOOLS-002", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-TOOLS-002", InvocationOrigin::Menu)
         .expect("profile placer");
     assert_eq!(active_builder(&controller), Some(BuilderKind::RailProfile));
     assert!(controller.builder_is_open());
 
     controller.builder_cancel();
     controller
-        .dispatch("OM9-TOOLS-003", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-TOOLS-003", InvocationOrigin::Menu)
         .expect("outside ring rail");
     assert_eq!(active_builder(&controller), Some(BuilderKind::OutsideRail));
 }
@@ -129,7 +129,7 @@ fn the_custom_rail_icon_records_a_validated_closed_rail_and_refuses_an_open_one(
     let mut controller = controller_with(vec![rail]);
     controller.select_objects(&[rail_id]).unwrap();
     controller
-        .dispatch("OM9-TOOLS-004", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-TOOLS-004", InvocationOrigin::Menu)
         .expect("custom rail");
     assert_eq!(controller.document().entities.len(), 2);
     assert!(
@@ -154,7 +154,7 @@ fn the_custom_rail_icon_records_a_validated_closed_rail_and_refuses_an_open_one(
     controller.select_objects(&[open_id]).unwrap();
     assert!(
         controller
-            .dispatch("OM9-TOOLS-035", InvocationOrigin::Menu)
+            .dispatch("LAMYNUS-TOOLS-035", InvocationOrigin::Menu)
             .is_err(),
         "an open rail cannot become a custom ring"
     );
@@ -179,7 +179,7 @@ fn the_profile_merge_icon_joins_compatible_sections_and_refuses_one_section() {
     let mut controller = controller_with(vec![first, second]);
     controller.select_objects(&[first_id, second_id]).unwrap();
     controller
-        .dispatch("OM9-TOOLS-034", InvocationOrigin::Cmd)
+        .dispatch("LAMYNUS-TOOLS-034", InvocationOrigin::Cmd)
         .expect("profile merge");
     let merged = controller
         .document()
@@ -198,7 +198,7 @@ fn the_profile_merge_icon_joins_compatible_sections_and_refuses_one_section() {
     controller.select_objects(&[single_id]).unwrap();
     assert!(
         controller
-            .dispatch("OM9-TOOLS-034", InvocationOrigin::Menu)
+            .dispatch("LAMYNUS-TOOLS-034", InvocationOrigin::Menu)
             .is_err()
     );
 }
@@ -210,7 +210,7 @@ fn the_profile_end_cap_icon_builds_a_planar_cap_from_closed_sections() {
     let mut controller = controller_with(vec![profile]);
     controller.select_objects(&[profile_id]).unwrap();
     controller
-        .dispatch("OM9-TOOLS-033", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-TOOLS-033", InvocationOrigin::Menu)
         .expect("profile end cap");
     assert_eq!(controller.document().entities.len(), 2);
     assert!(matches!(
@@ -262,7 +262,7 @@ fn the_four_profile_icon_reaches_the_existing_four_rail_metadata_command() {
     );
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-TOOLS-005", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-TOOLS-005", InvocationOrigin::Menu)
         .expect("four profile icon");
     for id in [first_id, second_id] {
         assert!(
@@ -289,7 +289,7 @@ fn the_profile_end_cap_refuses_an_open_curve_without_changing_the_document() {
     controller.select_objects(&[open_id]).unwrap();
     assert!(
         controller
-            .dispatch("OM9-TOOLS-033", InvocationOrigin::Menu)
+            .dispatch("LAMYNUS-TOOLS-033", InvocationOrigin::Menu)
             .is_err(),
         "an open curve has no cap boundary"
     );
@@ -314,7 +314,7 @@ fn the_four_profile_icon_refuses_an_inconsistent_selection() {
     controller.select_objects(&ids).unwrap();
     assert!(
         controller
-            .dispatch("OM9-TOOLS-005", InvocationOrigin::Menu)
+            .dispatch("LAMYNUS-TOOLS-005", InvocationOrigin::Menu)
             .is_err(),
         "five-plus rails is not a four-boundary profile selection"
     );
@@ -327,7 +327,7 @@ fn the_ring_size_command_switches_the_builder_to_the_us_table() {
     let mut controller = controller_with(vec![rail]);
     controller.select_objects(&[rail_id]).unwrap();
     controller
-        .dispatch("OM9-TOOLS-002", InvocationOrigin::Cmd)
+        .dispatch("LAMYNUS-TOOLS-002", InvocationOrigin::Cmd)
         .expect("profile placer");
     controller.builder_cancel();
     controller

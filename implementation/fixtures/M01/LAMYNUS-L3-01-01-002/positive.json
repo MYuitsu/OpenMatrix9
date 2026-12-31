@@ -1,0 +1,126 @@
+{
+  "schema": "lamynus.m01.fixture.v1",
+  "oracle_schema": "lamynus.m01.oracle.v1.5",
+  "oracle_schema_note": "no local definition of lamynus.m01.oracle.v1.5 exists in this repository; the string is carried as a field only",
+  "l3": "LAMYNUS-L3-01-01-002",
+  "l4": "LAMYNUS-L4-01-01-002-02",
+  "case": "workbench-docking-regions-positive",
+  "source": "authored for the Lamynus standalone shell; every number below is hand-computed from the documented constants (left rail 300, right column 300, command line 90, menu bar 21, hidden toolbar 0, status 20, view gap 2) and NOT copied from program output",
+  "status": "RUNTIME_DRIVEN_BY_TEST",
+  "positive_oracle": "Show left rail, four viewport center region and optional right properties dock",
+  "rect_format": "[x, y, width, height] in window pixels, origin top-left",
+  "view_order": [
+    "LookingDown",
+    "Perspective",
+    "ThroughFinger",
+    "SideView"
+  ],
+  "cases": [
+    {
+      "id": "left-rail-four-views-right-dock-1600x1000",
+      "kind": "positive",
+      "window": [1600, 1000],
+      "layout": {
+        "dock_right": [
+          "main-menu"
+        ]
+      },
+      "views": [
+        "LookingDown",
+        "Perspective",
+        "ThroughFinger",
+        "SideView"
+      ],
+      "expect": {
+        "menu_bar": [0, 0, 1600, 21],
+        "left_rail": [0, 21, 300, 979],
+        "right_dock": [1300, 111, 300, 889],
+        "command_input": [300, 21, 1300, 90],
+        "toolbar": [300, 111, 1300, 0],
+        "status_bar": [300, 980, 1000, 20],
+        "center": [300, 111, 1000, 869],
+        "views": {
+          "LookingDown": [300, 111, 499, 433.5],
+          "Perspective": [801, 111, 499, 433.5],
+          "ThroughFinger": [300, 546.5, 499, 433.5],
+          "SideView": [801, 546.5, 499, 433.5]
+        },
+        "notes": []
+      }
+    },
+    {
+      "id": "no-right-dock-1280x900",
+      "kind": "positive",
+      "window": [1280, 900],
+      "layout": {},
+      "views": [
+        "LookingDown",
+        "Perspective",
+        "ThroughFinger",
+        "SideView"
+      ],
+      "expect": {
+        "menu_bar": [0, 0, 1280, 21],
+        "left_rail": [0, 21, 300, 879],
+        "right_dock": null,
+        "command_input": [300, 21, 980, 90],
+        "toolbar": [300, 111, 980, 0],
+        "status_bar": [300, 880, 980, 20],
+        "center": [300, 111, 980, 769],
+        "views": {
+          "LookingDown": [300, 111, 489, 383.5],
+          "Perspective": [791, 111, 489, 383.5],
+          "ThroughFinger": [300, 496.5, 489, 383.5],
+          "SideView": [791, 496.5, 489, 383.5]
+        },
+        "notes": []
+      }
+    },
+    {
+      "id": "one-maximized-view-1280x900",
+      "kind": "positive",
+      "window": [1280, 900],
+      "layout": {},
+      "views": [
+        "Perspective"
+      ],
+      "expect": {
+        "center": [300, 111, 980, 769],
+        "views": {
+          "Perspective": [300, 111, 980, 769]
+        },
+        "right_dock": null,
+        "notes": []
+      }
+    },
+    {
+      "id": "floor-800x400",
+      "kind": "positive",
+      "window": [800, 400],
+      "layout": {},
+      "views": [
+        "LookingDown",
+        "Perspective",
+        "ThroughFinger",
+        "SideView"
+      ],
+      "expect": {
+        "menu_bar": [0, 0, 800, 21],
+        "left_rail": [0, 21, 300, 379],
+        "right_dock": null,
+        "command_input": [300, 21, 500, 90],
+        "toolbar": [300, 111, 500, 0],
+        "status_bar": [300, 380, 500, 20],
+        "center": [300, 111, 500, 269],
+        "views": {
+          "LookingDown": [300, 111, 249, 133.5],
+          "Perspective": [551, 111, 249, 133.5],
+          "ThroughFinger": [300, 246.5, 249, 133.5],
+          "SideView": [551, 246.5, 249, 133.5]
+        },
+        "notes": []
+      }
+    }
+  ],
+  "layout_update_2026_11_17": "User requested the left MAIN MENU as the command surface; horizontal strip removed."
+}

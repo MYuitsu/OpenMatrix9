@@ -2,9 +2,9 @@
 
 ## What was merged
 
-`OpenMatrix9_v014_M08_L4_Patch.zip` (SHA256
+`Lamynus_v014_M08_L4_Patch.zip` (SHA256
 `926225e29743feff6397165081d4819374554279d5285df517986a159cac700e`, 536 entries)
-was extracted to `build/m08-incoming/OpenMatrix9` and merged into the milestone
+was extracted to `build/m08-incoming/Lamynus` and merged into the milestone
 tree with an extended `tools/merge_l4_overlay.py --package m08`.
 
 | Item | Count |
@@ -17,13 +17,13 @@ tree with an extended `tools/merge_l4_overlay.py --package m08`.
 | Package documents copied to `reference/m08-l4` | 8 |
 
 Every task id in the package already uses the milestone form
-(`OM9-L4-aabbccc-nn`), so no id had to be rewritten. Each record gained `level`,
+(`LAMYNUS-L4-aabbccc-nn`), so no id had to be rewritten. Each record gained `level`,
 `task_role`, `depends_on_l4_ids` and `reference_policy` from the merger; the
 `path`-referenced `TASK.md` was placed beside its `l4.json`.
 
 ## Cross-milestone owner retention
 
-22 of the 73 L3 are `OM9-L2-04-01` transform-toolbar bridges owned by M03. The
+22 of the 73 L3 are `LAMYNUS-L2-04-01` transform-toolbar bridges owned by M03. The
 planning handoff states these execute in E13 while keeping their canonical owner
 milestone, and the M03 tree already recorded them as
 `DEFERRED_TO_M08_NOT_PLANNED_HERE` with `planning_state`
@@ -37,14 +37,14 @@ the M03 tree instead of relocating the specs; `M08/L1.json` records
 - 73 `l3.json`: `children_l4`, `l4_status=PLANNED_NOT_EXECUTED`,
   `planning_state=SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED`, and the
   `specification.l4_status` / `specification.execution_status` markers.
-- 9 `L2.json`: `l4_status`, `planned_l4_count_m08` (44 for M03's `OM9-L2-04-01`)
+- 9 `L2.json`: `l4_status`, `planned_l4_count_m08` (44 for M03's `LAMYNUS-L2-04-01`)
   and `definition.l3_l4_status`.
 - `M08/L1.json`: `l4_count` 221, `l4_count_in_tree` 177, the per-milestone
   placement summary and an `execution_readiness` block (stage E13, gate
   `G-FULL requires G-MVP PASS and all E13 approved`, source audit status
   `REMOTE_REVIEW_ONLY_NO_LOCAL_BUILD`, pinned revision
   `c116f8f224ebffe0ada049c91c0d15df3634f00d`).
-- `OM9_Milestones/M08 - Advanced Jewelry Modeling/reference/m08-l4/`: the manifest
+- `LAMYNUS_Milestones/M08 - Advanced Jewelry Modeling/reference/m08-l4/`: the manifest
   (JSON + CSV), packaging report, self review, release gate, Luna handoff, task
   prompt and README.
 

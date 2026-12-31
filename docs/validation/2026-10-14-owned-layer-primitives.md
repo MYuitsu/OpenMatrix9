@@ -1,7 +1,7 @@
 # Owned layer transaction primitives — 2026-10-14
 
 This implements Task1 of [the complete Layers plan](../superpowers/plans/2026-10-14-owned-layers.md),
-within RCORE-00 and OM9-LAYER-001. Whole Layers, M9IMG-04 and M01–M12 remain open.
+within RCORE-00 and LAMYNUS-LAYER-001. Whole Layers, M9IMG-04 and M01–M12 remain open.
 
 `LayerPlan` captures coordinator/caller context and document owner, epoch,
 session generation, revision and unit-context revision. Create/current, Update,
@@ -21,7 +21,7 @@ admitted storage; Cancel before preparation and after private preparation keeps
 the immediate world/stack unchanged.
 
 The scene resolves assigned color from the layer and updates after a later
-swatch change. An independent actual OM9 child reopens a saved .om9 and verifies
+swatch change. An independent actual LAMYNUS child reopens a saved .lamx and verifies
 UUID/order/current/name/color/lock/visibility, object preferences and geometry.
 It runs under the existing NativeProgram job with a 10-second deadline and
 64-KiB stdout cap; exited=true/active_processes=0. Its measured private commit

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L2-03-21: thirteen catalog commands share one typed model-space owner.
+//! LAMYNUS-L2-03-21: thirteen catalog commands share one typed model-space owner.
 use super::Controller;
 use lamynus_core::{
     Error, Result,
@@ -10,19 +10,19 @@ use lamynus_core::{
     transaction::Mutation,
 };
 pub const FEATURES: [&str; 13] = [
-    "OM9-MEASURE-004",
-    "OM9-MEASURE-006",
-    "OM9-MEASURE-007",
-    "OM9-MEASURE-008",
-    "OM9-MEASURE-009",
-    "OM9-MEASURE-010",
-    "OM9-MEASURE-011",
-    "OM9-MEASURE-012",
-    "OM9-MEASURE-013",
-    "OM9-MEASURE-014",
-    "OM9-MEASURE-015",
-    "OM9-MEASURE-016",
-    "OM9-MEASURE-017",
+    "LAMYNUS-MEASURE-004",
+    "LAMYNUS-MEASURE-006",
+    "LAMYNUS-MEASURE-007",
+    "LAMYNUS-MEASURE-008",
+    "LAMYNUS-MEASURE-009",
+    "LAMYNUS-MEASURE-010",
+    "LAMYNUS-MEASURE-011",
+    "LAMYNUS-MEASURE-012",
+    "LAMYNUS-MEASURE-013",
+    "LAMYNUS-MEASURE-014",
+    "LAMYNUS-MEASURE-015",
+    "LAMYNUS-MEASURE-016",
+    "LAMYNUS-MEASURE-017",
 ];
 pub fn handles(feature: &str) -> bool {
     FEATURES.contains(&feature)

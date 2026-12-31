@@ -128,7 +128,7 @@
       "feature_constants": [
         {
           "constant": "CIRCLE",
-          "value": "OM9-CURVE-005"
+          "value": "LAMYNUS-CURVE-005"
         }
       ],
       "tokens": [
@@ -260,7 +260,7 @@
       "feature_constants": [
         {
           "constant": "RECTANGLE",
-          "value": "OM9-CURVE-004"
+          "value": "LAMYNUS-CURVE-004"
         }
       ],
       "tokens": [
@@ -312,7 +312,7 @@
       "feature_constants": [
         {
           "constant": "INTERP",
-          "value": "OM9-CURVE-003"
+          "value": "LAMYNUS-CURVE-003"
         }
       ],
       "tokens": [
@@ -349,7 +349,7 @@
       "feature_constants": [
         {
           "constant": "ELLIPSE",
-          "value": "OM9-CURVE-006"
+          "value": "LAMYNUS-CURVE-006"
         }
       ],
       "tokens": [
@@ -446,11 +446,11 @@
       "feature_constants": [
         {
           "constant": "ARC",
-          "value": "OM9-CURVE-007"
+          "value": "LAMYNUS-CURVE-007"
         },
         {
           "constant": "ARC_START",
-          "value": "OM9-CURVE-008"
+          "value": "LAMYNUS-CURVE-008"
         }
       ],
       "tokens": [
@@ -502,7 +502,7 @@
       "feature_constants": [
         {
           "constant": "REBUILD",
-          "value": "OM9-CURVE-009"
+          "value": "LAMYNUS-CURVE-009"
         }
       ],
       "tokens": [
@@ -534,7 +534,7 @@
       "feature_constants": [
         {
           "constant": "FIT",
-          "value": "OM9-CURVE-010"
+          "value": "LAMYNUS-CURVE-010"
         }
       ],
       "tokens": [
@@ -561,7 +561,7 @@
       "feature_constants": [
         {
           "constant": "OFFSET",
-          "value": "OM9-CURVE-018"
+          "value": "LAMYNUS-CURVE-018"
         }
       ],
       "tokens": [
@@ -588,7 +588,7 @@
       "feature_constants": [
         {
           "constant": "PROJECT",
-          "value": "OM9-CURVE-016"
+          "value": "LAMYNUS-CURVE-016"
         }
       ],
       "tokens": [
@@ -615,15 +615,15 @@
       "feature_constants": [
         {
           "constant": "BLEND",
-          "value": "OM9-CURVE-011"
+          "value": "LAMYNUS-CURVE-011"
         },
         {
           "constant": "BLEND_CRV",
-          "value": "OM9-CURVE-012"
+          "value": "LAMYNUS-CURVE-012"
         },
         {
           "constant": "MATCH",
-          "value": "OM9-CURVE-052"
+          "value": "LAMYNUS-CURVE-052"
         }
       ],
       "tokens": [
@@ -655,7 +655,7 @@
       "feature_constants": [
         {
           "constant": "ISOCURVE",
-          "value": "OM9-CURVE-019"
+          "value": "LAMYNUS-CURVE-019"
         }
       ],
       "tokens": [
@@ -687,7 +687,7 @@
       "feature_constants": [
         {
           "constant": "PULL",
-          "value": "OM9-CURVE-015"
+          "value": "LAMYNUS-CURVE-015"
         }
       ],
       "tokens": [
@@ -714,7 +714,7 @@
       "feature_constants": [
         {
           "constant": "INTERSECT",
-          "value": "OM9-CURVE-017"
+          "value": "LAMYNUS-CURVE-017"
         }
       ],
       "tokens": [
@@ -741,7 +741,7 @@
       "feature_constants": [
         {
           "constant": "CRV2VIEW",
-          "value": "OM9-CURVE-013"
+          "value": "LAMYNUS-CURVE-013"
         }
       ],
       "tokens": [
@@ -763,7 +763,7 @@
       "feature_constants": [
         {
           "constant": "THROUGH_POINTS",
-          "value": "OM9-CURVE-026"
+          "value": "LAMYNUS-CURVE-026"
         }
       ],
       "tokens": [
@@ -800,7 +800,7 @@
       "feature_constants": [
         {
           "constant": "POLYGON",
-          "value": "OM9-CURVE-028"
+          "value": "LAMYNUS-CURVE-028"
         }
       ],
       "tokens": [
@@ -842,7 +842,7 @@
       "feature_constants": [
         {
           "constant": "HELIX",
-          "value": "OM9-CURVE-030"
+          "value": "LAMYNUS-CURVE-030"
         }
       ],
       "tokens": [
@@ -889,7 +889,7 @@
       "feature_constants": [
         {
           "constant": "SPIRAL",
-          "value": "OM9-CURVE-029"
+          "value": "LAMYNUS-CURVE-029"
         }
       ],
       "tokens": [
@@ -941,7 +941,7 @@
       "feature_constants": [
         {
           "constant": "FILLET_CORNERS",
-          "value": "OM9-CURVE-023"
+          "value": "LAMYNUS-CURVE-023"
         }
       ],
       "tokens": [
@@ -968,7 +968,7 @@
       "feature_constants": [
         {
           "constant": "DIVIDE",
-          "value": "OM9-CURVE-036"
+          "value": "LAMYNUS-CURVE-036"
         }
       ],
       "tokens": [
@@ -995,7 +995,7 @@
       "feature_constants": [
         {
           "constant": "TO_LINES",
-          "value": "OM9-CURVE-050"
+          "value": "LAMYNUS-CURVE-050"
         }
       ],
       "tokens": [
@@ -1022,7 +1022,7 @@
       "feature_constants": [
         {
           "constant": "CRV_SEAM",
-          "value": "OM9-CURVE-031"
+          "value": "LAMYNUS-CURVE-031"
         }
       ],
       "tokens": [
@@ -1049,7 +1049,7 @@
       "feature_constants": [
         {
           "constant": "CONTROL_CURVE",
-          "value": "OM9-CURVE-042"
+          "value": "LAMYNUS-CURVE-042"
         }
       ],
       "tokens": [
@@ -1081,7 +1081,7 @@
       "feature_constants": [
         {
           "constant": "CONTINUE_CURVE",
-          "value": "OM9-CURVE-041"
+          "value": "LAMYNUS-CURVE-041"
         }
       ],
       "tokens": [
@@ -1113,7 +1113,7 @@
       "feature_constants": [
         {
           "constant": "OFFSET_ON_SURFACE",
-          "value": "OM9-CURVE-020"
+          "value": "LAMYNUS-CURVE-020"
         }
       ],
       "tokens": [
@@ -1140,7 +1140,7 @@
       "feature_constants": [
         {
           "constant": "OFFSET_NORMAL",
-          "value": "OM9-CURVE-057"
+          "value": "LAMYNUS-CURVE-057"
         }
       ],
       "tokens": [
@@ -1167,11 +1167,11 @@
       "feature_constants": [
         {
           "constant": "FILLET",
-          "value": "OM9-CURVE-021"
+          "value": "LAMYNUS-CURVE-021"
         },
         {
           "constant": "CHAMFER",
-          "value": "OM9-CURVE-022"
+          "value": "LAMYNUS-CURVE-022"
         }
       ],
       "tokens": [
@@ -1203,7 +1203,7 @@
       "feature_constants": [
         {
           "constant": "CROSS_SECTION",
-          "value": "OM9-CURVE-043"
+          "value": "LAMYNUS-CURVE-043"
         }
       ],
       "tokens": [
@@ -1235,7 +1235,7 @@
       "feature_constants": [
         {
           "constant": "CURVE_SOFT_EDIT",
-          "value": "OM9-CURVE-055"
+          "value": "LAMYNUS-CURVE-055"
         }
       ],
       "tokens": [
@@ -1267,7 +1267,7 @@
       "feature_constants": [
         {
           "constant": "ANGLE_ISOCURVE",
-          "value": "OM9-CURVE-044"
+          "value": "LAMYNUS-CURVE-044"
         }
       ],
       "tokens": [
@@ -1299,7 +1299,7 @@
       "feature_constants": [
         {
           "constant": "EXTRUDE",
-          "value": "OM9-SURFACE-002"
+          "value": "LAMYNUS-SURFACE-002"
         }
       ],
       "tokens": [
@@ -1326,7 +1326,7 @@
       "feature_constants": [
         {
           "constant": "HEIGHTFIELD",
-          "value": "OM9-SURFACE-031"
+          "value": "LAMYNUS-SURFACE-031"
         }
       ],
       "tokens": [
@@ -1363,7 +1363,7 @@
       "feature_constants": [
         {
           "constant": "EXTEND",
-          "value": "OM9-CURVE-027"
+          "value": "LAMYNUS-CURVE-027"
         }
       ],
       "tokens": [
@@ -1400,7 +1400,7 @@
       "feature_constants": [
         {
           "constant": "TWEEN_CURVES",
-          "value": "OM9-CURVE-038"
+          "value": "LAMYNUS-CURVE-038"
         }
       ],
       "tokens": [
@@ -1427,7 +1427,7 @@
       "feature_constants": [
         {
           "constant": "CONTINUE_INTERP",
-          "value": "OM9-CURVE-035"
+          "value": "LAMYNUS-CURVE-035"
         }
       ],
       "tokens": [
@@ -1459,7 +1459,7 @@
       "feature_constants": [
         {
           "constant": "ARC_BLEND",
-          "value": "OM9-CURVE-056"
+          "value": "LAMYNUS-CURVE-056"
         }
       ],
       "tokens": [
@@ -1480,7 +1480,7 @@
       "feature_constants": [
         {
           "constant": "LINE",
-          "value": "OM9-CURVE-002"
+          "value": "LAMYNUS-CURVE-002"
         }
       ],
       "tokens": [
@@ -1505,7 +1505,7 @@
       "feature_constants": [
         {
           "constant": "POLYLINE",
-          "value": "OM9-CURVE-001"
+          "value": "LAMYNUS-CURVE-001"
         }
       ],
       "tokens": [

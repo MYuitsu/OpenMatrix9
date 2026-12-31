@@ -16,15 +16,15 @@ headroom while the scratch exists. No second budget or preallocated Undo quota
 is introduced. A failed refresh marks the cached estimate stale; setting an
 Undo policy returns the admission error before replacing the policy.
 
-With `CARGO_TARGET_DIR=L:\om9-target` and `-j 2`:
+With `CARGO_TARGET_DIR=L:\lamynus-target` and `-j 2`:
 
-- `cargo test -p om9-core --lib -j 2`: 353 passed.
-- `cargo test -p om9-core --lib undo_inventory -j 2`: eight passed, including
+- `cargo test -p lamynus-core --lib -j 2`: 353 passed.
+- `cargo test -p lamynus-core --lib undo_inventory -j 2`: eight passed, including
   simulated managed-ceiling, physical-RAM and commit refusal, policy/Redo
   preservation, retry, peer admission serialization and capture-drop races.
   These eight are included in the 353, not additional distinct cases.
-- `cargo test -p om9-core --test atomic_transactions -j 2`: 29 passed.
-- `cargo test -p om9-app --lib incremental_scene_memory_tests -j 2`: 12
+- `cargo test -p lamynus-core --test atomic_transactions -j 2`: 29 passed.
+- `cargo test -p lamynus-app --lib incremental_scene_memory_tests -j 2`: 12
   passed, including the existing Sphere snapshot pressure cases.
 
 SHA-256 at validation: `transaction.rs`
@@ -36,7 +36,7 @@ OCCT peak or desktop latency was measured. The conservative duplicate-inclusive
 bound may refuse an inventory that would fit after deduplication; its effect on
 large histories and latency has not been benchmarked. This is a managed Undo
 scratch fix, not source/display eviction or a completed Sphere gate. The open
-OM9 session and drawing were not changed.
+LAMYNUS session and drawing were not changed.
 
 The later indexed dedup change and release timing are recorded in
 [Undo inventory scaling](2026-11-06-undo-inventory-scaling.md); the hashes

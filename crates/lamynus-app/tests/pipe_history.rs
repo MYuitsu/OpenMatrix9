@@ -38,7 +38,7 @@ fn create(c: &mut Controller, ids: &[ObjectId], multiple: bool) {
         c.submit("").unwrap();
     } else {
         c.select_objects(ids).unwrap();
-        c.dispatch("OM9-SOLID-011", InvocationOrigin::Menu).unwrap();
+        c.dispatch("LAMYNUS-SOLID-011", InvocationOrigin::Menu).unwrap();
     }
     for line in ["Cap=Round", "0.49", "0.49", ""] {
         c.submit(line).unwrap();

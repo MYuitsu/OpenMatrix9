@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L2-03-10 command-line feedback adapter: canonical echo, prompt cancel and numeric refusals.
+//! LAMYNUS-L2-03-10 command-line feedback adapter: canonical echo, prompt cancel and numeric refusals.
 use lamynus_app::session::{CmdPhase, Controller, LINE, POINT};
 use lamynus_core::{budget::Limits, model::Document};
 

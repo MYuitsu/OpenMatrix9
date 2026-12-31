@@ -3,15 +3,15 @@
   "recorded_at_utc": "2026-10-26T07:00:47.329361+00:00",
   "source_head": "71852257e59f4117c3b3bfca73f047ac546f76c2",
   "checkout_dirty": true,
-  "target": "Windows x64 standalone OM9; default features",
-  "build_target_dir": "L:/om9-target",
+  "target": "Windows x64 standalone LAMYNUS; default features",
+  "build_target_dir": "L:/lamynus-target",
   "jobs": 2,
   "production_code_changed": false,
   "source_sha256": {
-    "crates/om9-app/src/session/rect.rs": "b8fa321d49b026a2c236dd00a1b781a13d8d4c389cdcbf763db40dcfc0a17b38",
-    "crates/om9-app/src/session.rs": "8f6bf7e4fc2f585085818d84c22eeeff060ce3d88c9d4d8a6d789bf812916831",
-    "crates/om9-app/tests/rect.rs": "05588e7a0f0a360f40bec2a5576a481e78206a9c4236365bd8d04e41f0992938",
-    "crates/om9-app/src/ui.rs": "94ec147b32a3a802f559a4a90a0986fcb98950798686bd3042dab92c2cdb7426"
+    "crates/lamynus-app/src/session/rect.rs": "b8fa321d49b026a2c236dd00a1b781a13d8d4c389cdcbf763db40dcfc0a17b38",
+    "crates/lamynus-app/src/session.rs": "8f6bf7e4fc2f585085818d84c22eeeff060ce3d88c9d4d8a6d789bf812916831",
+    "crates/lamynus-app/tests/rect.rs": "05588e7a0f0a360f40bec2a5576a481e78206a9c4236365bd8d04e41f0992938",
+    "crates/lamynus-app/src/ui.rs": "94ec147b32a3a802f559a4a90a0986fcb98950798686bd3042dab92c2cdb7426"
   },
   "artifact_sha256": {
     "cargo-test-initial-harness.log": "4dddb9e1eef2c654b0bf05434d7e34a7b2e13d4f2efc09244be25ca65f9f7e82",

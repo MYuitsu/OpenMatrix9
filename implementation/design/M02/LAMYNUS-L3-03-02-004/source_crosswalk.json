@@ -1,0 +1,18 @@
+{
+  "l3": "LAMYNUS-L3-03-02-004",
+  "title": "Perspective Shift Right Drag Pan",
+  "date": "2026-10-22",
+  "decision": "REUSE_EXISTING_LAMYNUS_RUST_IMPLEMENTATION",
+  "source_paths": [
+    "crates/lamynus-app/src/ui.rs",
+    "crates/lamynus-app/src/navigation.rs"
+  ],
+  "tests": [
+    "lamynus-app navigation_drag: 3 passed",
+    "lamynus-app navigation_lifecycle: 8 passed"
+  ],
+  "manual_reference": "Matrix8 Book 1 pp.12-16 (parent L2 range)",
+  "qymcad": "Reference only; no QymCAD build-time dependency and no pinned-source reuse claimed.",
+  "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+  "l4": "LAMYNUS-L4-03-02-004-01"
+}

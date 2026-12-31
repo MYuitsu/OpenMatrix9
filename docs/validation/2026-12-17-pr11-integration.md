@@ -2,7 +2,7 @@
 
 ## Scope and recovery
 
-The integration combines the local snapshot at `b603a0d6b` with [PR 11](https://github.com/MYuitsu/OpenMatrix9/pull/11) at `6a6fa62bb`. Both parents are retained. The original local checkout was based on `6df5503fa`. The local backup branch is `codex/backup-pr11-local`. The pre-merge baseline ran 59 tests in `builder_commands` and `addon_session`, with seven opt-in cases skipped.
+The integration combines the local snapshot at `b603a0d6b` with [PR 11](https://github.com/MYuitsu/Lamynus/pull/11) at `6a6fa62bb`. Both parents are retained. The original local checkout was based on `6df5503fa`. The local backup branch is `codex/backup-pr11-local`. The pre-merge baseline ran 59 tests in `builder_commands` and `addon_session`, with seven opt-in cases skipped.
 
 The package keeps the 16 built-in Builder commands, including MillWork, MillArea and MillWorkC, and supplies Bail Creator and Gallery through the add-on. TSClay owns the new cage tools. Legacy aliases route existing sessions to the bundled tools. The local Builder panel, rail workflow, profile controls, history, Tools, object library and MCP commands remain in the integration. No PR change to the feature-port skill is included.
 
@@ -23,7 +23,7 @@ Use the workspace target and `python tools/cargo_logged.py` with `-j 2` and a 16
 | Raised Band and gem cuts | 2 focused controller checks passed |
 | Reopen and selection | The MCP gem project and 16 viewport reopen checks passed. |
 | Builder and TSClay runtime | 18 Builder commands and 64 TSClay commands passed. Five further TSClay commands requested more input. |
-| OM9 Live menu | 9 Python checks passed. The dispatch sweep returned 366 accepted commands and 12 preconditions. |
+| LAMYNUS Live menu | 9 Python checks passed. The dispatch sweep returned 366 accepted commands and 12 preconditions. |
 
 In the debug run, Enter took 41.2 s for Eternity, 15.7 s for Knot, 2.1 s for Bail Creator and 38.4 s for Gallery. These timings include concurrent validation work. Release performance remains unmeasured.
 

@@ -1,4 +1,4 @@
-# Gumball numeric edit (OM9-L2-03-03-006)
+# Gumball numeric edit (LAMYNUS-L2-03-03-006)
 
 Ngày: 2026-10-18.
 
@@ -24,7 +24,7 @@ translation ở cột 3**; ma trận scale đều phải theo quy ước đó (l
 
 ## Test
 
-`crates/om9-app/tests/gumball_numeric.rs` — **4/4**:
+`crates/lamynus-app/tests/gumball_numeric.rs` — **4/4**:
 
 - `MoveX 5`: mọi object dời đúng +5 theo X, **một** journal entry, Undo trả lại vị trí cũ.
 - `RotateZ 90` quanh pivot (5,0,0): hai đầu về (5,-5,0) và (5,5,0).
@@ -35,4 +35,4 @@ translation ở cột 3**; ma trận scale đều phải theo quy ước đó (l
 ## Chưa làm
 
 - Numeric edit cho **subobject** (chọn mặt/điểm) — hiện chỉ object.
-- Gumball **relocate** (đặt lại gốc) và **alignment** theo trục object — `OM9-L2-03-03-005`, vòng sau.
+- Gumball **relocate** (đặt lại gốc) và **alignment** theo trục object — `LAMYNUS-L2-03-03-005`, vòng sau.

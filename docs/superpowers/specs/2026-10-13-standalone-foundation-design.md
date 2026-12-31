@@ -1,16 +1,16 @@
 # RCORE-00 standalone foundation implementation design
 
-Authority: `OpenMatrix9_Codex_Spec_v2/specs/00-rhino-core/00-qymcad-foundation-migration.md`, CODE_GUIDE, BACKEND_POLICY and MATRIX9_UI_CONTRACT. The user requested execution of this specification on 2026-10-13. This document records implementation choices; it does not change recovered Matrix9 behavior or grant untested capabilities.
+Authority: `Lamynus_Codex_Spec_v2/specs/00-rhino-core/00-qymcad-foundation-migration.md`, CODE_GUIDE, BACKEND_POLICY and MATRIX9_UI_CONTRACT. The user requested execution of this specification on 2026-10-13. This document records implementation choices; it does not change recovered Matrix9 behavior or grant untested capabilities.
 
 ## Intended outcome
 
-An actual standalone Rust OM9 application, with its own persistent document, geometry masters, identity, transactions, History, Undo/Redo, four-view scene, command sessions and `.om9` archive. Menu/CMD/F6 use one dispatcher. Supported slices have executable receipts; remaining commands remain visible and disabled with reasons. Existing FreeCAD reports remain historical. RCORE-00 does not require implementing all 607 commands before establishing the foundation, but its cross-cutting gates remain open until their complete coverage is demonstrated.
+An actual standalone Rust LAMYNUS application, with its own persistent document, geometry masters, identity, transactions, History, Undo/Redo, four-view scene, command sessions and `.lamx` archive. Menu/CMD/F6 use one dispatcher. Supported slices have executable receipts; remaining commands remain visible and disabled with reasons. Existing FreeCAD reports remain historical. RCORE-00 does not require implementing all 607 commands before establishing the foundation, but its cross-cutting gates remain open until their complete coverage is demonstrated.
 
 ## Workspace and dependencies
 
-Create `standalone/` as a separate Cargo workspace. Work on `codex/om9-standalone-foundation` in the requested checkout: current untracked v2 specifications and portable source are needed and existing modifications must be preserved. Do not commit, publish or rebuild the FreeCAD root. Keep binaries, profiles and detailed transient logs under the existing ignored build directory.
+Create `standalone/` as a separate Cargo workspace. Work on `codex/lamynus-standalone-foundation` in the requested checkout: current untracked v2 specifications and portable source are needed and existing modifications must be preserved. Do not commit, publish or rebuild the FreeCAD root. Keep binaries, profiles and detailed transient logs under the existing ignored build directory.
 
-Safe Rust owns application state. Reuse existing host-free OM9 numerical routines only after checking their dependencies and tests. QymCAD remains reference-only at pinned `09a7f09ebeb87fab7c43e26774f7eb0eb88907dd`; no QymCAD source is copied by default. Native adapters are optional, operation-scoped features with explicit ABI, ownership, toolkits, license and receipts. A successful native build cannot enable untested operations. Neither FreeCAD nor QymCAD desktop is a target dependency.
+Safe Rust owns application state. Reuse existing host-free LAMYNUS numerical routines only after checking their dependencies and tests. QymCAD remains reference-only at pinned `09a7f09ebeb87fab7c43e26774f7eb0eb88907dd`; no QymCAD source is copied by default. Native adapters are optional, operation-scoped features with explicit ABI, ownership, toolkits, license and receipts. A successful native build cannot enable untested operations. Neither FreeCAD nor QymCAD desktop is a target dependency.
 
 ## Model and publication
 
@@ -26,13 +26,13 @@ One checked aggregate budget accounts for objects, topology, poles/knots, geomet
 
 ## Archive and exchange
 
-Define a versioned `.om9` binary container with magic/version, bounded chunk table, SHA-256 checksums, canonical typed JSON metadata and geometry/resource/retained blobs. Validate tables, overlaps, sizes, checksums, graph and backend requirements before constructing a public document. Only explicit schema migrations are accepted. Save to a unique same-volume temporary file, flush, reread/validate, then replace atomically; failures preserve a valid existing destination. Native Undo-stack durability is not implied by model/History persistence.
+Define a versioned `.lamx` binary container with magic/version, bounded chunk table, SHA-256 checksums, canonical typed JSON metadata and geometry/resource/retained blobs. Validate tables, overlaps, sizes, checksums, graph and backend requirements before constructing a public document. Only explicit schema migrations are accepted. Save to a unique same-volume temporary file, flush, reread/validate, then replace atomically; failures preserve a valid existing destination. Native Undo-stack durability is not implied by model/History persistence.
 
 Retained 3DM sources use source UUID/namespace/hash/original units and edited/deleted/new records. Current-state structural writers must respect tombstones and shared definitions. openNURBS requires a separate adapter and fresh-process fixtures. Clipboard transfer owns its data and uses the same admission/global commit path; OS formats and Rhino interoperability are separately gated.
 
 ## UI and scene
 
-Use a Rust widget/render backend selected after inspecting its documented local/primary API. Own state renders the Matrix9 panel ordering and 300-pixel/DPI policy, four camera/CPlane/grid states, CMD transcript/options, nine recent commands, F6 Pin and Builder lifecycle. Authored OM9 assets retain command identity. Missing reference measurements stay unverified.
+Use a Rust widget/render backend selected after inspecting its documented local/primary API. Own state renders the Matrix9 panel ordering and 300-pixel/DPI policy, four camera/CPlane/grid states, CMD transcript/options, nine recent commands, F6 Pin and Builder lifecycle. Authored LAMYNUS assets retain command identity. Missing reference measurements stay unverified.
 
 Scene cache keys include identity/generation/geometry/context/display revisions. Affine gestures update matrices and synchronized pick/grip proxies; original geometry is immutable until one commit. Camera navigation does not add command input or geometry Undo. Picking resolves exact object/occurrence/subelement identities and invalidates with camera/source changes. Layer visibility, editability, selectability and locked reference snapping remain separate permissions.
 

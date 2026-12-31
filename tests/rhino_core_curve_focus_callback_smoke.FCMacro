@@ -39,7 +39,7 @@ class Observer:
   elif self.action=='result':obj.LamynusGeometryResult='tampered result'
   elif self.action=='units':obj.LamynusUnitContext='tampered units'
   elif self.action=='role':obj.LamynusRole='Focus99'
-  elif self.action=='feature-id':obj.LamynusFeatureId='OM9-CURVE-001'
+  elif self.action=='feature-id':obj.LamynusFeatureId='LAMYNUS-CURVE-001'
   elif self.action=='parent':doc.getObject('Parent').addObject(obj)
   elif self.action=='main':doc.getObject('Ellipse').Shape=Part.makeLine(App.Vector(),App.Vector(7,0,0))
 def case(console,target,action):

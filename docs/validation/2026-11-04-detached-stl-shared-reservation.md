@@ -4,7 +4,7 @@
 
 In a controlled 32 MiB fixture, a capture of an authored mesh observes a subsequently edited document version through the peer's retained-owner inventory. A competing shared reservation makes direct export fail with the existing target unchanged. An injected post-admission cancellation observes the export lease from the Controller account and prevents a competing reservation; the lease and permit are released and the destination stays unchanged. Retry writes the original one-triangle captured source despite the later edit. A missing-sample case also preserves the target and releases the permit. This is a managed-account fixture, not OS-wide exhaustion or native-memory measurement.
 
-With default features, E: debug target, `-j 2`, OCCT runtime: 43 STL cancellation/admission tests passed (28.99 s build, 0.30 s tests); 60 STL integration tests passed (25.14 s build, 126.01 s tests); same-file reopen and Windows close UI fixtures passed; `cargo check -p om9-app -j 2` passed. The final `#[cfg(test)]` annotation only removed a non-test unused-helper warning after the integration binary had been built; the subsequent UI test build and normal cargo check include it.
+With default features, E: debug target, `-j 2`, OCCT runtime: 43 STL cancellation/admission tests passed (28.99 s build, 0.30 s tests); 60 STL integration tests passed (25.14 s build, 126.01 s tests); same-file reopen and Windows close UI fixtures passed; `cargo check -p lamynus-app -j 2` passed. The final `#[cfg(test)]` annotation only removed a non-test unused-helper warning after the integration binary had been built; the subsequent UI test build and normal cargo check include it.
 
 ## Remaining limitations
 

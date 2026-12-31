@@ -9,7 +9,7 @@ Safe Rust now resolves multiple whole canonical roots to the active construction
 basis while retaining the requested Object preference. The native adapter uses
 the existing union-bounds center and immutable ownership/transaction pipeline.
 It chooses no arbitrary first owner. Single-owner frames and ambiguous or mixed
-component rejection remain unchanged. This is an explicit OM9 policy following
+component rejection remain unchanged. This is an explicit LAMYNUS policy following
 the user's shared-selection request. [Rhino 5 Help](https://docs.mcneel.com/rhino/5/help/en-us/commands/gumball.htm)
 documents multiple selections and their nonpersistent relocated widget; it does
 not prove this basis algorithm for every Rhino representation.
@@ -39,7 +39,7 @@ stock host SHA256 `7b38c5d5aa2c74f830539c1c5c44cbf6e3e8e157292c718f9ee24ac6d3e12
 Reports and four-view screenshots are retained under
 `C:/Users/nguye/.codex/tmp/gumball-selection-native-verified-20261012`.
 
-Only the standalone OM9 plugin target was rebuilt using the checkout's existing
+Only the standalone LAMYNUS plugin target was rebuilt using the checkout's existing
 plugin cache and prepared matching stock SDK. No FreeCAD core rebuild or host
 copy was made. Current main's README/installation cleanup was fast-forwarded;
 those changes touched documentation only. Prior main/CAD/layer evidence remains

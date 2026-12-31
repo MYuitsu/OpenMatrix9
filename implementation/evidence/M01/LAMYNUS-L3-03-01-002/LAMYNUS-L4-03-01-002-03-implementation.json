@@ -1,0 +1,14 @@
+{
+  "l4": "LAMYNUS-L4-03-01-002-03",
+  "l3": "LAMYNUS-L3-03-01-002",
+  "date": "2026-10-22",
+  "status": "IMPLEMENTED_AND_TESTED",
+  "source_paths": [
+    "crates/lamynus-scene/src/camera.rs",
+    "crates/lamynus-scene/src/workspace.rs"
+  ],
+  "tests": [
+    "crates/lamynus-app/tests/viewport_layout.rs"
+  ],
+  "oracle": "matrix_four_view_camera_presets_are_distinct_and_valid"
+}

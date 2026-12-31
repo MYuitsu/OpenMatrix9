@@ -73,7 +73,7 @@ and incomplete-document repair audits, extreme ranges/performance and all other
 geometry/style/resource/component/document/history/version categories remain
 unfinished. Full openNURBS remains in_progress, with no class-wide completion.
 
-Source build/om9-dev and runtime build/3dm-preservation-sdk are isolated; public
+Source build/lamynus-dev and runtime build/3dm-preservation-sdk are isolated; public
 integration and final comprehensive review remain pending. No reusable skill
 business rule was edited. Earlier dated pending legacy-reader notes are superseded
 only in the named scope. Official SDK archive SHA256:
@@ -173,12 +173,12 @@ Checkpoint: `H:\FreeCAD-src\build\checkpoints\hatch-legacy-20261007-062550.zip`;
 - `docs/superpowers/plans/2026-10-07-3dm-hatch-loops.md` SHA256 `c7651cd1f68260433dfeca3c626fd652b67f11744d423d6139d6e2efd8de4ca2`
 - `docs/3dm-coverage.json` SHA256 `a883f2002bbd5a418aa57ab1835b3047b695e9b0f5fc7ca5f870b92031bb5498`
 - `README.md` SHA256 `2a37ac68799a6b97192423dd01bd481259acba82182d50d11e4f7ca1e3bc6bee`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/MANIFEST.json` SHA256 `30566301a0e1a02e5e090748185c4f0cc47c3d809fc3c919f2924bccbd53b50f`
-- `docs/features/OM9-FILE-012.md` SHA256 `3a07732a700244e857e1578134359e6728baec06a04cc6a7050c8d461ae2a1dc`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/MANIFEST.json` SHA256 `30566301a0e1a02e5e090748185c4f0cc47c3d809fc3c919f2924bccbd53b50f`
+- `docs/features/LAMYNUS-FILE-012.md` SHA256 `3a07732a700244e857e1578134359e6728baec06a04cc6a7050c8d461ae2a1dc`
 - `docs/features/3dm-support-matrix.md` SHA256 `26a460c2cd814926c90e8fd7a2a5c41ed239795f6ebef469ea7a3bd04a75dada`
 - `docs/development/3dm-structural-blocks.md` SHA256 `679a8dfdf2b32e03da3ffeb4752c34b2aae37c27743f4c484780b897dfbe28ea`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-file-012-rhino5-3dm-exchange.md` SHA256 `da36e7fbae19d402dc65ff206b70bfd19a037f45b01c5b13ccb823b0c349987d`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/specs/01-core/lamynus-file-012-rhino5-3dm-exchange.md` SHA256 `da36e7fbae19d402dc65ff206b70bfd19a037f45b01c5b13ccb823b0c349987d`
 - `docs/superpowers/specs/2026-10-06-full-opennurbs-design.md` SHA256 `0eb29360280c8d81e784a007fa47b310c27b2cf57bd788caad8500e4a07c0c24`
 - `docs/superpowers/plans/2026-10-06-3dm-merge-blocks.md` SHA256 `ccbffa38a49ac8e3ff5880fd5d2293d21b2f426eeb447aeca827387cd7a5b26e`
-- Isolated `OpenMatrix9Gui.pyd` SHA256 `c867857243b20ae18a2dcc0e920e52f94136caecd1a02fae52902a8495980f59`
+- Isolated `LamynusGui.pyd` SHA256 `c867857243b20ae18a2dcc0e920e52f94136caecd1a02fae52902a8495980f59`
 - Independent `Rhino5HatchReader.exe` SHA256 `7386a5f2d6f12fa3c3db260e73d8a15ff2892f88d9fd1ac809ab4c6f6c5fbf3a`

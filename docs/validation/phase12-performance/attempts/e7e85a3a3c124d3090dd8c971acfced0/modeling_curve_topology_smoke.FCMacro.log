@@ -30,7 +30,7 @@
     }
   ],
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-perf-sdk\\bin\\OpenMatrix9Gui.pyd",
-  "exported": "H:\\FreeCAD-src\\build\\om9-perf-dev\\build\\modeling_curve_topology_smoke-1\\a116659a3a3742c1918fb4efcb302f3e\\rebuilt-whole-chain-v5.3dm"
+  "module": "H:\\FreeCAD-src\\build\\lamynus-perf-sdk\\bin\\LamynusGui.pyd",
+  "exported": "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\build\\modeling_curve_topology_smoke-1\\a116659a3a3742c1918fb4efcb302f3e\\rebuilt-whole-chain-v5.3dm"
 }
-Artifacts: H:\FreeCAD-src\build\om9-perf-dev\build\modeling_curve_topology_smoke-1\a116659a3a3742c1918fb4efcb302f3e
+Artifacts: H:\FreeCAD-src\build\lamynus-perf-dev\build\modeling_curve_topology_smoke-1\a116659a3a3742c1918fb4efcb302f3e

@@ -1,6 +1,6 @@
-# OM9-M05-L4-13-009-02 — Gem Attribute History And ID Preservation
+# LAMYNUS-M05-L4-13-009-02 — Gem Attribute History And ID Preservation
 
-**Stage:** E10 (M05) | **Owner:** `OM9-L2-04-13` | **Parent:** `OM9-L3-04-13-009` | **Phase:** `DOMAIN_IMPLEMENTATION`.
+**Stage:** E10 (M05) | **Owner:** `LAMYNUS-L2-04-13` | **Parent:** `LAMYNUS-L3-04-13-009` | **Phase:** `DOMAIN_IMPLEMENTATION`.
 
 **Trạng thái:** `PLANNED_BLOCKED_G00_E09`. Đây là **kế hoạch**, không phải code hay test đã chạy.
 
@@ -39,7 +39,7 @@ retain ID/links when adjusting gemstone attributes.
 
 ## Phụ thuộc task trong M05
 
-`OM9-M05-L4-13-009-01`, `OM9-M05-L4-13-002-02`, `OM9-M05-L4-10-011-02`, `OM9-M05-L4-12-008-02`
+`LAMYNUS-M05-L4-13-009-01`, `LAMYNUS-M05-L4-13-002-02`, `LAMYNUS-M05-L4-10-011-02`, `LAMYNUS-M05-L4-12-008-02`
 
 ## Hướng dẫn test tay
 

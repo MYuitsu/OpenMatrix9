@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""OM9-L2-01-03 (Be Document Scene Entities) — one automated verification pass.
+"""LAMYNUS-L2-01-03 (Be Document Scene Entities) — one automated verification pass.
 
 Runs the test target that carries each of the thirteen L3 items, then the crate
 suites, the workspace test, the compile check, the formatting and the lints, and
@@ -27,48 +27,48 @@ EVIDENCE = ROOT / "implementation/evidence/M01"
 
 # One entry per L3: the test targets that carry it (the module's oracle per item).
 ITEMS = [
-    ("OM9-L3-01-03-001", "Document Entity IDs", [
+    ("LAMYNUS-L3-01-03-001", "Document Entity IDs", [
         ["-p", "lamynus-core", "--test", "document_graph"],
         ["-p", "lamynus-archive", "--test", "document_identity_round_trip"],
     ]),
-    ("OM9-L3-01-03-002", "Typed Scene Entity Records", [
+    ("LAMYNUS-L3-01-03-002", "Typed Scene Entity Records", [
         ["-p", "lamynus-core", "--test", "document_graph"],
     ]),
-    ("OM9-L3-01-03-003", "Geometry Handle And Attributes", [
+    ("LAMYNUS-L3-01-03-003", "Geometry Handle And Attributes", [
         ["-p", "lamynus-core", "--test", "document_graph"],
     ]),
-    ("OM9-L3-01-03-004", "Layer Domain Records", [
+    ("LAMYNUS-L3-01-03-004", "Layer Domain Records", [
         ["-p", "lamynus-core", "--test", "document_graph"],
     ]),
-    ("OM9-L3-01-03-005", "Entity To Layer Membership", [
+    ("LAMYNUS-L3-01-03-005", "Entity To Layer Membership", [
         ["-p", "lamynus-core", "--test", "document_graph"],
     ]),
-    ("OM9-L3-01-03-006", "Layer Selection Visibility Rules", [
+    ("LAMYNUS-L3-01-03-006", "Layer Selection Visibility Rules", [
         ["-p", "lamynus-core", "--test", "document_graph"],
     ]),
-    ("OM9-L3-01-03-007", "Group Membership Model", [
+    ("LAMYNUS-L3-01-03-007", "Group Membership Model", [
         ["-p", "lamynus-core", "--test", "document_graph"],
     ]),
-    ("OM9-L3-01-03-008", "Block Definition And Instance Graph", [
+    ("LAMYNUS-L3-01-03-008", "Block Definition And Instance Graph", [
         ["-p", "lamynus-core", "--test", "document_graph"],
         ["-p", "lamynus-scene", "--test", "shared_instances"],
     ]),
-    ("OM9-L3-01-03-009", "Jewelry Semantic Extension Record", [
+    ("LAMYNUS-L3-01-03-009", "Jewelry Semantic Extension Record", [
         ["-p", "lamynus-core", "--test", "document_graph"],
     ]),
-    ("OM9-L3-01-03-010", "Selection State Document Contract", [
+    ("LAMYNUS-L3-01-03-010", "Selection State Document Contract", [
         ["-p", "lamynus-core", "--test", "selection_state"],
         ["-p", "lamynus-app", "--test", "document_contract"],
     ]),
-    ("OM9-L3-01-03-011", "Document Change Notification", [
+    ("LAMYNUS-L3-01-03-011", "Document Change Notification", [
         ["-p", "lamynus-core", "--test", "document_changes"],
         ["-p", "lamynus-app", "--test", "document_contract"],
     ]),
-    ("OM9-L3-01-03-012", "Document Snapshot And Restore", [
+    ("LAMYNUS-L3-01-03-012", "Document Snapshot And Restore", [
         ["-p", "lamynus-archive", "--test", "document_snapshot"],
         ["-p", "lamynus-app", "--test", "document_contract"],
     ]),
-    ("OM9-L3-01-03-013", "Import Source Provenance Metadata", [
+    ("LAMYNUS-L3-01-03-013", "Import Source Provenance Metadata", [
         ["-p", "lamynus-core", "--test", "provenance"],
     ]),
 ]
@@ -89,7 +89,7 @@ QUICK_SUITES = [
 ]
 
 # The acceptance L4 of each L3; the module's evidence must exist for every one.
-ACCEPTANCE = {l3: f"OM9-L4-01-03-{l3.split('-')[-1]}-05.regression.log" for l3, _, _ in ITEMS}
+ACCEPTANCE = {l3: f"LAMYNUS-L4-01-03-{l3.split('-')[-1]}-05.regression.log" for l3, _, _ in ITEMS}
 
 
 def run(command: list[str], cwd: pathlib.Path) -> tuple[int, str]:
@@ -119,9 +119,9 @@ def evidence_gaps() -> list[str]:
         names = {path.name for path in folder.iterdir()}
         if ACCEPTANCE[l3] not in names:
             gaps.append(f"{l3}: no {ACCEPTANCE[l3]}")
-    integration = EVIDENCE / "OM9-L3-01-03-008" / "OM9-L4-01-03-008-04.integration.log"
+    integration = EVIDENCE / "LAMYNUS-L3-01-03-008" / "LAMYNUS-L4-01-03-008-04.integration.log"
     if not integration.is_file():
-        gaps.append("OM9-L3-01-03-008: no OM9-L4-01-03-008-04.integration.log")
+        gaps.append("LAMYNUS-L3-01-03-008: no LAMYNUS-L4-01-03-008-04.integration.log")
     return gaps
 
 
@@ -162,7 +162,7 @@ def main() -> int:
         assert len({l3 for l3, _, _ in ITEMS}) == 13, "every L3 appears once"
         assert all(targets for _, _, targets in ITEMS), "each item names at least one test target"
         assert len(ACCEPTANCE) == 13, "each L3 names its acceptance log"
-        print("self-test: 13 L3 wired, evidence folders:", len(list(EVIDENCE.glob("OM9-L3-01-03-*"))))
+        print("self-test: 13 L3 wired, evidence folders:", len(list(EVIDENCE.glob("LAMYNUS-L3-01-03-*"))))
         return 0
 
     rows = []
@@ -193,7 +193,7 @@ def main() -> int:
 
     width = max(len(row[0]) for row in rows)
     print()
-    print("OM9-L2-01-03 (Be Document Scene Entities) — automated verification")
+    print("LAMYNUS-L2-01-03 (Be Document Scene Entities) — automated verification")
     print("=" * (width + 46))
     for name, title, state, detail in rows:
         print(f"{name.ljust(width)}  {state:6}  {title}")

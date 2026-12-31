@@ -22,8 +22,8 @@ plus comparisons against exact accounting and low-memory, concurrent-owner,
 Undo/Redo and performance tests. Source-only restoration and display eviction
 remain deferred by the existing Plan B gate.
 
-Windows x64, `CARGO_TARGET_DIR=L:\om9-target`, `-j 2`: the focused test passed;
-`cargo test -p om9-core --lib -j 2` passed 377 tests with one ignored. Public
+Windows x64, `CARGO_TARGET_DIR=L:\lamynus-target`, `-j 2`: the focused test passed;
+`cargo test -p lamynus-core --lib -j 2` passed 377 tests with one ignored. Public
 source audit reported no errors. Artifact pruning removed no runs; 169 older
 runs remain because existing records cite them. No desktop measurement, real
 memory exhaustion test, release benchmark or application build was performed.

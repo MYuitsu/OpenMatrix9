@@ -4,7 +4,7 @@ Verified in the development checkout and installed SDK module/scripts. This supe
 
 ## Supported behavior
 
-- Existing rigid App::Link references use their actual LinkedObject definition; affine references expose OM9DefinitionTargetUUID while retaining the immutable native matrix and editable rigid delta. A target must be a unique App::Part definition from the same included archive/namespace. Foreign, missing, nil, ambiguous and non-definition targets reject.
+- Existing rigid App::Link references use their actual LinkedObject definition; affine references expose LamynusDefinitionTargetUUID while retaining the immutable native matrix and editable rigid delta. A target must be a unique App::Part definition from the same included archive/namespace. Foreign, missing, nil, ambiguous and non-definition targets reject.
 - Host signatures and dependency traversal follow the current target rather than the original native target. Canonical nested references, independent copied references and proxies following canonical copies use the same target resolution. Native instance geometry remains ON_InstanceRef; original selected instance UUIDs remain stable.
 - Native instance_definition_uuid overlays update the graph before definition/member-overlay reachability and Rust closure. This retains the new definition graph and omits an obsolete target when no selected dependency needs it. Dependent copies follow their edited canonical source; independent overlays retain their own reference target/matrix. Same-hash multiple namespaces remap the resulting native graphs separately.
 - Rust instance edit policy, bounded graph closure and native matrix/target validation remain authoritative. Cycles, singular transforms, unsupported actions, malformed targets, missing dependency information and incompatible userdata fail before destination replacement. Source snapshots are immutable.
@@ -20,7 +20,7 @@ The test compares closed-solid volume24 rather than the volume of a compound con
 
 ## Validation
 
-- SDK OpenMatrix9Gui link and subsequent script refresh builds exit0, complete before GUI suites. Installed ThreeDmArchiveState.py SHA256 matches the tested source.
+- SDK LamynusGui link and subsequent script refresh builds exit0, complete before GUI suites. Installed ThreeDmArchiveState.py SHA256 matches the tested source.
 - Rust74 tests across18 suites, exit0; cargo fmt --check exit0.
 - Native CTest8/8 exit0 in29.62s, including both immutable real-ring geometry fixtures. The merge suite additionally checks independent copied-reference target/matrix world point(-183,628,1251), canonical-dependent copy world point(17,28,51), two separately remapped target graphs, invalid target UUID/class, cycles, singular matrices and atomic unchanged destination/source. Geometry-only ring success does not prove full preservation of opaque resources/classes in those files.
 - FreeCAD200 checks across16 suites; every final process exit0. Reference suite18/18 includes source UUID retention, obsolete closure exclusion, live/native geometry, reflected scale/definition placement, legacy preview baseline, mixed-target affine preview, canonical/copy target independence, copied world point(26,38,50), FCStd, Undo/Redo, foreign/missing target refusal and edited-preview atomic refusal. The affine fresh-process reopen suite follows the current fixture generation.

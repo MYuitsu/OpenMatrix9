@@ -1,13 +1,13 @@
 {
   "level": "L2",
-  "id": "OM9-L2-01-10",
+  "id": "LAMYNUS-L2-01-10",
   "milestone": "M03",
   "title": "02-be-occt-boolean-fillet-shell-ops",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "Union/Difference/Intersection, trim/split support, fillet/chamfer, shell/offset cần cho nhẫn và cutter.",
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/02-be-occt-boolean-fillet-shell-ops/module.json",
   "definition": {
-    "module_id": "OM9-L2-01-10",
+    "module_id": "LAMYNUS-L2-01-10",
     "milestone_id": "M03",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/02-be-occt-boolean-fillet-shell-ops/",
     "tag": "be",
@@ -43,7 +43,7 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-01-05"
+      "LAMYNUS-L2-01-05"
     ],
     "downstream_contracts": [],
     "early_slices": [],
@@ -60,47 +60,47 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-01-10-001",
+      "id": "LAMYNUS-L3-01-10-001",
       "file": "M03 - Geometry 3DM/L2-01-10 - 02-be-occt-boolean-fillet-shell-ops/L3-001 - B-Rep Boolean Union/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-01-10-002",
+      "id": "LAMYNUS-L3-01-10-002",
       "file": "M03 - Geometry 3DM/L2-01-10 - 02-be-occt-boolean-fillet-shell-ops/L3-002 - B-Rep Boolean/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-01-10-003",
+      "id": "LAMYNUS-L3-01-10-003",
       "file": "M03 - Geometry 3DM/L2-01-10 - 02-be-occt-boolean-fillet-shell-ops/L3-003 - B-Rep Boolean/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-01-10-004",
+      "id": "LAMYNUS-L3-01-10-004",
       "file": "M03 - Geometry 3DM/L2-01-10 - 02-be-occt-boolean-fillet-shell-ops/L3-004 - Curve And Face Split/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-01-10-005",
+      "id": "LAMYNUS-L3-01-10-005",
       "file": "M03 - Geometry 3DM/L2-01-10 - 02-be-occt-boolean-fillet-shell-ops/L3-005 - Planar Cap And Close Solid/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-01-10-006",
+      "id": "LAMYNUS-L3-01-10-006",
       "file": "M03 - Geometry 3DM/L2-01-10 - 02-be-occt-boolean-fillet-shell-ops/L3-006 - Fillet And Chamfer B-Rep/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-01-10-007",
+      "id": "LAMYNUS-L3-01-10-007",
       "file": "M03 - Geometry 3DM/L2-01-10 - 02-be-occt-boolean-fillet-shell-ops/L3-007 - Offset Face And Thicken/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-01-10-008",
+      "id": "LAMYNUS-L3-01-10-008",
       "file": "M03 - Geometry 3DM/L2-01-10 - 02-be-occt-boolean-fillet-shell-ops/L3-008 - Face Extract Unjoin/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-01-10-009",
+      "id": "LAMYNUS-L3-01-10-009",
       "file": "M03 - Geometry 3DM/L2-01-10 - 02-be-occt-boolean-fillet-shell-ops/L3-009 - Geometry Health/l3.json",
       "target_implementation_milestone": "M03"
     }
@@ -118,7 +118,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-01-10",
+    "delivery_owner": "LAMYNUS-L2-01-10",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M03",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -139,15 +139,15 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-01-10-001",
-      "OM9-L3-01-10-002",
-      "OM9-L3-01-10-003",
-      "OM9-L3-01-10-004",
-      "OM9-L3-01-10-005",
-      "OM9-L3-01-10-006",
-      "OM9-L3-01-10-007",
-      "OM9-L3-01-10-008",
-      "OM9-L3-01-10-009"
+      "LAMYNUS-L3-01-10-001",
+      "LAMYNUS-L3-01-10-002",
+      "LAMYNUS-L3-01-10-003",
+      "LAMYNUS-L3-01-10-004",
+      "LAMYNUS-L3-01-10-005",
+      "LAMYNUS-L3-01-10-006",
+      "LAMYNUS-L3-01-10-007",
+      "LAMYNUS-L3-01-10-008",
+      "LAMYNUS-L3-01-10-009"
     ]
   },
   "product_crate": {
@@ -171,16 +171,16 @@
     "target": "standalone Rust Lamynus, Windows x64",
     "scope": "Nine editing owners: boolean union/difference/intersection, curve/face split, planar cap, fillet/chamfer, offset/thicken, face extract/unjoin/rejoin and geometry health.",
     "evidence": [
-      "implementation/design/M03/OM9-L2-01-10/README.md",
-      "implementation/evidence/M03/OM9-L3-01-10-001",
-      "implementation/evidence/M03/OM9-L3-01-10-002",
-      "implementation/evidence/M03/OM9-L3-01-10-003",
-      "implementation/evidence/M03/OM9-L3-01-10-004",
-      "implementation/evidence/M03/OM9-L3-01-10-005",
-      "implementation/evidence/M03/OM9-L3-01-10-006",
-      "implementation/evidence/M03/OM9-L3-01-10-007",
-      "implementation/evidence/M03/OM9-L3-01-10-008",
-      "implementation/evidence/M03/OM9-L3-01-10-009"
+      "implementation/design/M03/LAMYNUS-L2-01-10/README.md",
+      "implementation/evidence/M03/LAMYNUS-L3-01-10-001",
+      "implementation/evidence/M03/LAMYNUS-L3-01-10-002",
+      "implementation/evidence/M03/LAMYNUS-L3-01-10-003",
+      "implementation/evidence/M03/LAMYNUS-L3-01-10-004",
+      "implementation/evidence/M03/LAMYNUS-L3-01-10-005",
+      "implementation/evidence/M03/LAMYNUS-L3-01-10-006",
+      "implementation/evidence/M03/LAMYNUS-L3-01-10-007",
+      "implementation/evidence/M03/LAMYNUS-L3-01-10-008",
+      "implementation/evidence/M03/LAMYNUS-L3-01-10-009"
     ],
     "l3_with_verified_supported_scope": 9,
     "full_l3_acceptance_promoted": 0,
@@ -196,7 +196,7 @@
     "latest_verification": {
       "date": "2026-10-22",
       "status": "AUTOMATED_TARGET_VALIDATED",
-      "receipt": "implementation/evidence/M03/OM9-L3-01-10-001/OM9-L4-01-10-001-03.focused-test.log",
+      "receipt": "implementation/evidence/M03/LAMYNUS-L3-01-10-001/LAMYNUS-L4-01-10-001-03.focused-test.log",
       "tests": {
         "l2_01_10": "12 passed",
         "lamynus-kernel suite": "43 passed, 1 ignored",
@@ -205,15 +205,15 @@
         "fmt": "exit 0"
       },
       "l4_evidence": {
-        "OM9-L3-01-10-001": "6/6",
-        "OM9-L3-01-10-002": "6/6",
-        "OM9-L3-01-10-003": "6/6",
-        "OM9-L3-01-10-004": "6/6",
-        "OM9-L3-01-10-005": "5/5",
-        "OM9-L3-01-10-006": "6/6",
-        "OM9-L3-01-10-007": "5/5",
-        "OM9-L3-01-10-008": "5/5",
-        "OM9-L3-01-10-009": "5/5"
+        "LAMYNUS-L3-01-10-001": "6/6",
+        "LAMYNUS-L3-01-10-002": "6/6",
+        "LAMYNUS-L3-01-10-003": "6/6",
+        "LAMYNUS-L3-01-10-004": "6/6",
+        "LAMYNUS-L3-01-10-005": "5/5",
+        "LAMYNUS-L3-01-10-006": "6/6",
+        "LAMYNUS-L3-01-10-007": "5/5",
+        "LAMYNUS-L3-01-10-008": "5/5",
+        "LAMYNUS-L3-01-10-009": "5/5"
       }
     },
     "solid_split_foundation_2026_10_28": {

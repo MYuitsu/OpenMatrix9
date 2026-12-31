@@ -6,19 +6,19 @@ Binding scope: `2026-10-08-rhino-modeling-five-phase-design.md`, Phase 3, its ap
 
 ## Outcome and acceptance
 
-Rhino 5 geometry imported or pasted into OM9 remains native CAD. Users can construct Loft/Sweep from its curves, Trim/Join its open faces, Explode a polysurface and BooleanDifference its closed solids. They can construct a cutter and a new surface detail, undo/redo, save a self-contained FCStd after deleting the source 3DM, and export the current modified and new selection. Actual Rhino 5 opens, saves and exports the result; OM9 rereads those exact files and checks geometry against independent oracles.
+Rhino 5 geometry imported or pasted into LAMYNUS remains native CAD. Users can construct Loft/Sweep from its curves, Trim/Join its open faces, Explode a polysurface and BooleanDifference its closed solids. They can construct a cutter and a new surface detail, undo/redo, save a self-contained FCStd after deleting the source 3DM, and export the current modified and new selection. Actual Rhino 5 opens, saves and exports the result; LAMYNUS rereads those exact files and checks geometry against independent oracles.
 
 History, rendering, materials and textures remain outside the requested modeling workflow. Surface CV, fillet and offset have separate capability entries and remain disabled unless their actual adapters and matching proof exist. This does not exempt any promised Loft/Sweep/Trim/Join/Explode/Boolean workflow, trim fidelity, failure behavior or application gate.
 
 ## Historical pre-implementation evidence and gaps
 
-- Accepted optimized Phase 1/2 baseline: source `H:/FreeCAD-src/build/om9-perf-dev`, runtime `H:/FreeCAD-src/build/om9-perf-sdk`. Its full user replay `4f741966ee8541e096b4a4f80a90dc4f` passed 14 fixtures, 621 Rhino assertions, 38 owned OM9 reports / 770 assertions and 175 saved reread assertions. Phase 3 is not implied by that result.
+- Accepted optimized Phase 1/2 baseline: source `H:/FreeCAD-src/build/lamynus-perf-dev`, runtime `H:/FreeCAD-src/build/lamynus-perf-sdk`. Its full user replay `4f741966ee8541e096b4a4f80a90dc4f` passed 14 fixtures, 621 Rhino assertions, 38 owned LAMYNUS reports / 770 assertions and 175 saved reread assertions. Phase 3 is not implied by that result.
 - That source contains the exchange converters and native curve editor but no SurfaceController/EditController integration. Its `tests/run_modeling_phase.ps1` explicitly refuses phases above 2.
-- `H:/FreeCAD-src/Mod/OpenMatrix9` contains Rust surface/edit sessions and native controllers/adapters, including Sweep1/Sweep2/Loft and Join/Explode/Trim/solid Booleans. Source presence and historical tests do not prove they work with the accepted exchange runtime.
+- `H:/FreeCAD-src/Mod/Lamynus` contains Rust surface/edit sessions and native controllers/adapters, including Sweep1/Sweep2/Loft and Join/Explode/Trim/solid Booleans. Source presence and historical tests do not prove they work with the accepted exchange runtime.
 - `SurfaceGeometry::surfaceWire` applies a parent placement to a current shape, but the surface input structure stores object/subelement references, not a captured signature. Surface preview/commit requires a coupled stale-input check in the integrated runtime.
 - The source controllers depend on SurfaceLoft, SurfaceSeams, SurfaceRefit, SurfaceConstraints, EditSpecialTypes/EditMesh and history adapters. Integration must trace these dependencies selectively; copying only the four controller/geometry files cannot establish a working build.
 - Main-checkout `EditGeometry::editInput` currently admits surface-only inputs for Boolean commands. The Phase 3 binding plan explicitly requires rejection of open-shell Boolean. Rust capability policy must enforce that restriction for this modeling workflow before calling the reused adapter; the existing permissive source is not evidence of the promised behavior.
-- Root discovery currently resolves the candidate to the parent FreeCAD Git repository, rather than a self-contained OM9 worktree. Do not mistake parent Git status for a clean OM9 source baseline or repair old Git metadata implicitly.
+- Root discovery currently resolves the candidate to the parent FreeCAD Git repository, rather than a self-contained LAMYNUS worktree. Do not mistake parent Git status for a clean LAMYNUS source baseline or repair old Git metadata implicitly.
 
 ## Considered approaches
 
@@ -28,9 +28,9 @@ History, rendering, materials and textures remain outside the requested modeling
 
 ## Source, runtime and isolation
 
-Prepare `H:/FreeCAD-src/build/om9-phase3-dev` from the accepted optimized source, excluding generated build/Cargo target trees, preserving reference locations and recording a sorted SHA-256 source inventory. Build a separate module/native suite and runtime at `om9-phase3-module`, `om9-phase3-native` and `om9-phase3-sdk`. This extends the already used isolated source/runtime pattern; do not mutate either accepted Phase 1/2 runtime, the user's live Rhino document or the main source.
+Prepare `H:/FreeCAD-src/build/lamynus-phase3-dev` from the accepted optimized source, excluding generated build/Cargo target trees, preserving reference locations and recording a sorted SHA-256 source inventory. Build a separate module/native suite and runtime at `lamynus-phase3-module`, `lamynus-phase3-native` and `lamynus-phase3-sdk`. This extends the already used isolated source/runtime pattern; do not mutate either accepted Phase 1/2 runtime, the user's live Rhino document or the main source.
 
-If a native managed worktree can safely represent the actual OM9 source, reuse it; otherwise record the filesystem-isolation ruling and retain source snapshots and exact diffs. Do not commit, push, publish or repair Git metadata in this work. Source isolation is preparation, not a claim of Git commit provenance.
+If a native managed worktree can safely represent the actual LAMYNUS source, reuse it; otherwise record the filesystem-isolation ruling and retain source snapshots and exact diffs. Do not commit, push, publish or repair Git metadata in this work. Source isolation is preparation, not a claim of Git commit provenance.
 
 ## Ownership and interfaces
 
@@ -70,7 +70,7 @@ Rhino 5 IronPython scripts, FreeCAD FCMacro host tests and PowerShell process/bu
 
 | ID | Requirement | Authoritative evidence |
 |---|---|---|
-| P3.1-A | Hole/seam/pole/torus/cavity import stays valid native CAD | New native fixture suite plus actual OM9 lifecycle assertions |
+| P3.1-A | Hole/seam/pole/torus/cavity import stays valid native CAD | New native fixture suite plus actual LAMYNUS lifecycle assertions |
 | P3.1-B | Open-shell Boolean rejected, invalid topology causes no mutation | Rust capability tests and host object/transaction snapshot checks |
 | P3.1-C | Edited cylinder keeps common UV basis under knot insertion | Coupled surface/pcurve native regression and V5 reread |
 | P3.2-A | Imported rational curves drive Loft/Sweep | Rust session/options tests, native adapter and actual command-result geometry |
@@ -85,7 +85,7 @@ Rhino 5 IronPython scripts, FreeCAD FCMacro host tests and PowerShell process/bu
 | P3.3-B | Undo/Redo every modeling step | Actual document geometry and transaction lifecycle assertions |
 | P3.3-C | Delete source 3DM, save/close/reopen FCStd | New process opens self-contained file with expected geometry |
 | P3.3-D | Selected V5 export includes edited and new current shapes | Exact selection, native reread, no source snapshot resurrection |
-| APP-GATE-P3 | Actual Rhino5 Open/SaveAs/Export Selected then OM9 reread | Owned isolated Rhino process, exact source/runtime/module/fixture/output hashes and corresponding host result |
+| APP-GATE-P3 | Actual Rhino5 Open/SaveAs/Export Selected then LAMYNUS reread | Owned isolated Rhino process, exact source/runtime/module/fixture/output hashes and corresponding host result |
 | REG-P12 | Preserve accepted Phase 1/2 and worker/snap/clipboard rules | Fresh scoped regression on the final matching Phase 3 binary |
 | REVIEW-P3 | Resolve important findings, audit every requirement | Independent whole-change review and explicit requirement-to-evidence audit |
 
@@ -95,7 +95,7 @@ Bounds tolerance for the ring remains 0.001 mm. Area/volume tolerance remains `m
 
 The plan continues through P3.1, P3.2 and P3.3; no smaller subset closes Phase 3. Preserve failures and reproducible RED→GREEN regressions. A reused passing converter is recorded as a verified baseline rather than creating a fake failure.
 
-Publish a phase-specific source/runtime manifest, requirement ledger, native/Rust/host results, actual Rhino output and matching OM9 reread reports. Bind owned PIDs and exit codes, fixture/output hashes, module hashes and source immutability. Historical reports are context only.
+Publish a phase-specific source/runtime manifest, requirement ledger, native/Rust/host results, actual Rhino output and matching LAMYNUS reread reports. Bind owned PIDs and exit codes, fixture/output hashes, module hashes and source immutability. Historical reports are context only.
 
 Provide one user-invokable Rhino 5 verification entrypoint after integration, preserving the user's open document and logging command timings. A verifier passing fewer requirements cannot certify the phase.
 

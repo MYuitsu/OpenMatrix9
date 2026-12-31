@@ -176,7 +176,7 @@ def main() -> int:
 
     provenance = {
         "schema": "lamynus.m00.source_provenance.v1",
-        "task_id": "OM9-M00-L4-01-01-01",
+        "task_id": "LAMYNUS-M00-L4-01-01-01",
         "gate_id": "G00-01",
         "produced_by": "tools/record_m00_l2_01_baseline.py",
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

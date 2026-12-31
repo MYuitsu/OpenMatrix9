@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! L3-001 contract tests driven by the independent fixtures
-//! `implementation/fixtures/M01/OM9-L3-01-01-001/{positive,negative}.json`.
+//! `implementation/fixtures/M01/LAMYNUS-L3-01-01-001/{positive,negative}.json`.
 //!
 //! The fixtures are read from disk at run time, so a change in the startup
 //! contract that no longer matches the recorded expectation fails here instead
@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 
 fn fixture(name: &str) -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../implementation/fixtures/M01/OM9-L3-01-01-001")
+        .join("../../implementation/fixtures/M01/LAMYNUS-L3-01-01-001")
         .join(name);
     let bytes = std::fs::read(&path)
         .unwrap_or_else(|error| panic!("{} must be readable: {error}", path.display()));
@@ -66,7 +66,7 @@ fn temp_directory(case: &str) -> PathBuf {
 #[test]
 fn positive_fixture_starts_one_window_with_the_lamynus_title_and_an_empty_document() {
     let fixture = fixture("positive.json");
-    assert_eq!(fixture["l3"], "OM9-L3-01-01-001");
+    assert_eq!(fixture["l3"], "LAMYNUS-L3-01-01-001");
     let expect = &fixture["expect"];
     let config = config_from(&fixture);
 
@@ -121,7 +121,7 @@ fn positive_fixture_starts_one_window_with_the_lamynus_title_and_an_empty_docume
 #[test]
 fn negative_fixture_reports_every_start_failure_instead_of_exiting_silently() {
     let fixture = fixture("negative.json");
-    assert_eq!(fixture["l3"], "OM9-L3-01-01-001");
+    assert_eq!(fixture["l3"], "LAMYNUS-L3-01-01-001");
     let cases = fixture["cases"].as_array().expect("negative cases");
     let directory = temp_directory("negative");
 

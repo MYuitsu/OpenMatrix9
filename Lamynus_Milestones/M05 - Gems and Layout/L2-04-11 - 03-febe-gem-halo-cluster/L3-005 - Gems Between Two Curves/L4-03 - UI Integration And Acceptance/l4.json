@@ -1,9 +1,9 @@
 {
   "schema_version": "lamynus.m05.l4.v1",
-  "task_id": "OM9-L4-11-005-03",
-  "parent_l3_id": "OM9-L3-04-11-005",
+  "task_id": "LAMYNUS-L4-11-005-03",
+  "parent_l3_id": "LAMYNUS-L3-04-11-005",
   "capability_id": "cap.04-11.gems-between-two-curves",
-  "owner_module_id": "OM9-L2-04-11",
+  "owner_module_id": "LAMYNUS-L2-04-11",
   "l3_path": "specs/05-ms05-gems-and-layout/03-febe-gem-halo-cluster-baguette-layouts/005-febe-gems-between-two-curves/",
   "milestone_id": "M05",
   "execution_stage": "E10",
@@ -77,8 +77,8 @@
     "No dependencies on specs/90-after and no duplicate M06 settings or M07 cutters"
   ],
   "api_contract_and_callers": [
-    "Owner: OM9-L2-04-11; capability cap.04-11.gems-between-two-curves",
-    "Module dependency: OM9-L2-04-10"
+    "Owner: LAMYNUS-L2-04-11; capability cap.04-11.gems-between-two-curves",
+    "Module dependency: LAMYNUS-L2-04-10"
   ],
   "files_expected_to_touch": [
     "TO_DISCOVER_AFTER_LOCAL_AUDIT: do not invent Rust crate paths",
@@ -87,17 +87,17 @@
     "implementation/evidence/M05/11-005/03/"
   ],
   "depends_on_task_ids": [
-    "OM9-M05-L4-11-005-02",
-    "OM9-M05-L4-10-001-03",
-    "OM9-M05-L4-10-004-03"
+    "LAMYNUS-M05-L4-11-005-02",
+    "LAMYNUS-M05-L4-10-001-03",
+    "LAMYNUS-M05-L4-10-004-03"
   ],
   "depends_on_stage_gates": [
     "G00",
     "E09"
   ],
   "depends_on_parent_l3_ids": [
-    "OM9-L3-04-10-001",
-    "OM9-L3-04-10-004"
+    "LAMYNUS-L3-04-10-001",
+    "LAMYNUS-L3-04-10-004"
   ],
   "work_instructions": [
     "Expose command through real menu/F6/selection context; use existing command dispatch and semantic state, not dummy buttons",
@@ -218,16 +218,16 @@
     "forbid_fabricated_results": true,
     "human_signoff_required": true
   },
-  "id": "OM9-L4-11-005-03",
+  "id": "LAMYNUS-L4-11-005-03",
   "level": "L4",
   "task_role": "WIRE_UI",
-  "overlay_task_id": "OM9-M05-L4-11-005-03",
+  "overlay_task_id": "LAMYNUS-M05-L4-11-005-03",
   "overlay_phase": "UI_INTEGRATION_AND_ACCEPTANCE",
-  "owner_l2_id": "OM9-L2-04-11",
+  "owner_l2_id": "LAMYNUS-L2-04-11",
   "depends_on_l4_ids": [
-    "OM9-L4-11-005-02",
-    "OM9-L4-10-001-03",
-    "OM9-L4-10-004-03"
+    "LAMYNUS-L4-11-005-02",
+    "LAMYNUS-L4-10-001-03",
+    "LAMYNUS-L4-10-004-03"
   ],
   "evidence_path": "implementation/evidence/M05/11-005/03",
   "manual_signoff_required": true,
@@ -414,7 +414,7 @@
     "role": "INTEGRATE",
     "role_label_on_record": "WIRE_UI",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-04-11",
+    "owner_boundary": "LAMYNUS-L2-04-11",
     "goal": "layout gems in bounded channel between curves",
     "algorithm_on_record": "Use document mm and document tolerance; never hard-code arbitrary tolerance as PASS threshold. Gem cut/size metadata and rigid instance transform remain coherent. No naked/invalid BRep when closed geometry is claimed; OCCT validity check if shape is generated. Preview must be ephemeral; Accept is atomic transaction; Undo/Redo reverts exactly. Stable EntityId/GemId/FeatureId/LayerId when mapping is unambiguous; otherwise explicit conflict. Source dependency and style provenance survive save/open without silent detach. No dependencies on specs/90-after and no duplicate M06 settings or M07 cutters. Proposed fixture identifiers; user-independent procedural geometry only; register exact files, SHA, inputs, oracle and tolerances when source/toolchain available. Manual references inherited from canonical L3; if parent_l2_range only, do not present as command-level proof. Reinspect relevant PDF pages before asserting behavior. Expose command through real menu/F6/selection context; use existing command dispatch and semantic state, not dummy buttons. Implement preview/cancel/confirm with no phantom document objects; ensure control values use mm/deg and invalid controls are disabled. Run guided UI scenario: Select two boundary curves and vary count; verify stones do not escape. Check viewport response, Undo/Redo, save/open and source-edit history with screenshots/log. Mark READY_FOR_MANUAL_TEST only after runtime UI and BE tests; DONE only after human sign-off",
     "proposed_signature_on_record": "input: two boundary curves, gem list and layout policy; output: multiple gem instances confined between boundaries; error_type: Result<T, DomainError> (illustrative Rust convention; must align with checked-out workspace)",

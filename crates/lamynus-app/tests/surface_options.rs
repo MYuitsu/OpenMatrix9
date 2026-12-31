@@ -20,7 +20,7 @@ fn surface_distance_uses_the_shared_value_entry() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&[id]).unwrap();
     controller
-        .dispatch("OM9-SURFACE-025", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-025", InvocationOrigin::Menu)
         .unwrap();
     let option = controller
         .command_options()

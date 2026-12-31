@@ -1,6 +1,6 @@
 {
   "date": "2026-10-18T21:28:46.293685+00:00",
-  "module": "OM9-L2-01-07",
+  "module": "LAMYNUS-L2-01-07",
   "scope": "nested occurrence subobject identities",
   "checks": [
     {
@@ -9,7 +9,7 @@
         "cargo",
         "test",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "-j",
         "2",
         "--test",
@@ -39,11 +39,11 @@
         "cargo",
         "clippy",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "-p",
-        "om9-scene",
+        "lamynus-scene",
         "--features",
-        "om9-app/gpu-sphere",
+        "lamynus-app/gpu-sphere",
         "--all-targets",
         "-j",
         "2",

@@ -1,16 +1,16 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-21-012",
+  "id": "LAMYNUS-L3-03-21-012",
   "milestone": "M03",
-  "parent_l2_id": "OM9-L2-03-21",
+  "parent_l2_id": "LAMYNUS-L2-03-21",
   "title": "Dimension Options",
-  "feature_id": "OM9-MEASURE-016",
+  "feature_id": "LAMYNUS-MEASURE-016",
   "command_alias": "DimOptions",
   "planning_state": "IMPLEMENTED_WITH_SCOPED_AUTOMATED_EVIDENCE",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-03-21-012",
-    "module_id": "OM9-L2-03-21",
+    "l3_id": "LAMYNUS-L3-03-21-012",
+    "module_id": "LAMYNUS-L2-03-21",
     "implementation_role": "model_space_annotation",
     "goal": "Dimension Options through shared typed annotation owner",
     "contract": "implementation/design/M03/measure-completion-20261026/ANNOTATION-CONTRACT.md",
@@ -27,15 +27,15 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-03-21-012-01",
+      "id": "LAMYNUS-L4-03-21-012-01",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-012 - Dimension Options/L4-01 - Model and geometry/l4.json"
     },
     {
-      "id": "OM9-L4-03-21-012-02",
+      "id": "LAMYNUS-L4-03-21-012-02",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-012 - Dimension Options/L4-02 - Menu and command interaction/l4.json"
     },
     {
-      "id": "OM9-L4-03-21-012-03",
+      "id": "LAMYNUS-L4-03-21-012-03",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-012 - Dimension Options/L4-03 - Acceptance and persistence/l4.json"
     }
   ],
@@ -94,7 +94,7 @@
       "manual_gate_promoted": false,
       "scope": "Dimension Options"
     },
-    "OM9-L3-03-21-012_2026_10_27": {
+    "LAMYNUS-L3-03-21-012_2026_10_27": {
       "date": "2026-10-27",
       "state": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
       "scope": "opens the option set of the selected annotation (or the session defaults when nothing is selected), so text size, arrow and precision preferences are one documented form rather than hidden state.",
@@ -103,16 +103,16 @@
         "crates/lamynus-app/src/session/annotation.rs"
       ],
       "l4_verified": [
-        "OM9-L3-03-21-012-01"
+        "LAMYNUS-L3-03-21-012-01"
       ],
       "tests": {
         "app_annotation": "8 passed; 0 failed",
         "app_annotation_ui": "3 passed; 0 failed"
       },
       "evidence": [
-        "implementation/design/M03/OM9-L3-03-21-012/README.md",
-        "implementation/fixtures/M03/OM9-L3-03-21-012/positive.json",
-        "implementation/evidence/M03/OM9-L3-03-21-012/OM9-L3-03-21-012-01.json"
+        "implementation/design/M03/LAMYNUS-L3-03-21-012/README.md",
+        "implementation/fixtures/M03/LAMYNUS-L3-03-21-012/positive.json",
+        "implementation/evidence/M03/LAMYNUS-L3-03-21-012/LAMYNUS-L3-03-21-012-01.json"
       ],
       "manual_gate": "M03-UI"
     }

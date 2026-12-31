@@ -17,8 +17,8 @@ a worker thread. A second fixture corrupts the geometry revision and verifies
 that capture refuses the stale binding. These tests do not establish general
 OCCT topology attestation, actual fallback-source proof, GPU/desktop behavior,
 worker admission or stale-result rejection at a product publication boundary.
-With the configured OCCT runtime, `cargo test -p om9-scene --lib -j 2 occlusion`
-passed both snapshot fixtures, and `cargo test -p om9-app --lib -j 2 occlusion`
+With the configured OCCT runtime, `cargo test -p lamynus-scene --lib -j 2 occlusion`
+passed both snapshot fixtures, and `cargo test -p lamynus-app --lib -j 2 occlusion`
 passed three existing fallback/Gumball tests. The public-source audit passed.
 
 At the snapshot-only stage Line still computed shaded occlusion on the UI
@@ -53,7 +53,7 @@ receipt reports occlusion and rejects a changed camera. A separate admitted
 snapshot fixture verifies New releases the old Document, the snapshot remains
 queryable, and dropping it reduces the managed CPU-cache reservation. The
 headless Line click fixture verifies the product receipt includes the worker
-occlusion result and its existing stale-input cases. `cargo test -p om9-app
+occlusion result and its existing stale-input cases. `cargo test -p lamynus-app
 --lib -j 2 occlusion` passed five tests; `surface_snap` passed 23 and ignored
 one diagnostic; the Line UI fixture passed separately. The no-default-feature
 library check passed with warnings. These checks do not establish bounded

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Builder styles (`OM9-L3-03-12-001` … `-006`): versioned snapshots, the browser listing,
+//! Builder styles (`LAMYNUS-L3-03-12-001` … `-006`): versioned snapshots, the browser listing,
 //! preview-only apply, user saves, mode filtering and attribute matching.
 use lamynus_core::{
     Error,
@@ -73,7 +73,7 @@ fn simple_style(name: &str, width: f64) -> BuilderStyle {
 
 #[test]
 fn a_style_roundtrip_keeps_the_values_their_unit_and_the_schema() {
-    // `OM9-L3-03-12-001`: the typed snapshot serialises with an explicit version, and the
+    // `LAMYNUS-L3-03-12-001`: the typed snapshot serialises with an explicit version, and the
     // length keeps `length_mm` instead of turning into a bare number.
     let (document, rail) = document_with_rail();
     let session = profile_session(&document, rail);
@@ -107,7 +107,7 @@ fn a_style_roundtrip_keeps_the_values_their_unit_and_the_schema() {
 
 #[test]
 fn an_unknown_schema_version_or_an_invalid_numeric_is_refused() {
-    // `OM9-L3-03-12-001` negative fixture.
+    // `LAMYNUS-L3-03-12-001` negative fixture.
     let unknown = serde_json::json!({
         "schema": "lamynus.builder_style.v2",
         "styles": [],
@@ -149,7 +149,7 @@ fn an_unknown_schema_version_or_an_invalid_numeric_is_refused() {
 
 #[test]
 fn the_browser_lists_every_style_for_the_mode_and_disables_the_incompatible() {
-    // `OM9-L3-03-12-002`/`-005`: the ring mode sees the band and signet styles enabled and the
+    // `LAMYNUS-L3-03-12-002`/`-005`: the ring mode sees the band and signet styles enabled and the
     // gem style listed but disabled.
     let library = StyleLibrary::builtin();
     let rows = library.styles_for(BuilderKind::RingRail);
@@ -174,7 +174,7 @@ fn the_browser_lists_every_style_for_the_mode_and_disables_the_incompatible() {
 
 #[test]
 fn a_missing_or_corrupt_thumbnail_falls_back_without_dropping_the_style() {
-    // `OM9-L3-03-12-002` negative fixture: the entry still lists, with a placeholder.
+    // `LAMYNUS-L3-03-12-002` negative fixture: the entry still lists, with a placeholder.
     let mut style = simple_style("Broken thumb", 2.4);
     style.thumbnail = Some("not-an-icon.png".to_string());
     let placeholder = StyleThumbnail::for_style(&style);
@@ -203,7 +203,7 @@ fn a_missing_or_corrupt_thumbnail_falls_back_without_dropping_the_style() {
 
 #[test]
 fn applying_a_style_changes_the_preview_only_and_cancel_keeps_the_baseline() {
-    // `OM9-L3-03-12-003`: apply loads the parameters into the session (the preview source);
+    // `LAMYNUS-L3-03-12-003`: apply loads the parameters into the session (the preview source);
     // the document is untouched, so Cancel has nothing to revert.
     let (document, rail) = document_with_rail();
     let mut session = profile_session(&document, rail);
@@ -232,7 +232,7 @@ fn applying_a_style_changes_the_preview_only_and_cancel_keeps_the_baseline() {
 
 #[test]
 fn a_style_missing_the_mandatory_profile_input_is_refused() {
-    // `OM9-L3-03-12-003` negative fixture.
+    // `LAMYNUS-L3-03-12-003` negative fixture.
     let (document, rail) = document_with_rail();
     let mut session = profile_session(&document, rail);
     let mut style = simple_style("No profile", 2.5);
@@ -247,7 +247,7 @@ fn a_style_missing_the_mandatory_profile_input_is_refused() {
 
 #[test]
 fn a_gem_style_cannot_be_applied_to_a_ring_builder() {
-    // `OM9-L3-03-12-005` negative fixture: a style tagged for the gem builder is refused by
+    // `LAMYNUS-L3-03-12-005` negative fixture: a style tagged for the gem builder is refused by
     // a ring-only mode even though it is listed.
     let (document, rail) = document_with_rail();
     let mut session = profile_session(&document, rail);
@@ -262,7 +262,7 @@ fn a_gem_style_cannot_be_applied_to_a_ring_builder() {
 
 #[test]
 fn saving_a_user_style_leaves_the_defaults_untouched_and_refuses_a_duplicate_name() {
-    // `OM9-L3-03-12-004`.
+    // `LAMYNUS-L3-03-12-004`.
     let mut library = StyleLibrary::builtin();
     let defaults: Vec<_> = library.builtins().to_vec();
     library.save_user(simple_style("Classic 2.5", 2.5)).unwrap();
@@ -296,7 +296,7 @@ fn saving_a_user_style_leaves_the_defaults_untouched_and_refuses_a_duplicate_nam
 
 #[test]
 fn a_style_name_cannot_be_a_path_or_control_text() {
-    // `OM9-L3-03-12-004` negative fixture: traversal, separators and control text.
+    // `LAMYNUS-L3-03-12-004` negative fixture: traversal, separators and control text.
     for name in ["../escape", "a/b", "a\\b", ".hidden", "a\0b", "a\nb"] {
         assert!(
             validate_style_name(name).is_err(),
@@ -311,7 +311,7 @@ fn a_style_name_cannot_be_a_path_or_control_text() {
 
 #[test]
 fn the_user_library_roundtrips_through_a_file_and_reports_a_refused_write() {
-    // `OM9-L3-03-12-004`: the user list lives in its own file; the built-ins stay in code.
+    // `LAMYNUS-L3-03-12-004`: the user list lives in its own file; the built-ins stay in code.
     let directory = std::env::temp_dir().join(format!("lamynus-styles-{}", std::process::id()));
     let path = directory.join("styles.json");
     let _ = std::fs::remove_dir_all(&directory);
@@ -353,7 +353,7 @@ fn the_user_library_roundtrips_through_a_file_and_reports_a_refused_write() {
 
 #[test]
 fn matching_attributes_copies_only_the_declared_attributes_and_keeps_the_identity() {
-    // `OM9-L3-03-12-006` positive fixture: width=3, material=synthetic, height=2.
+    // `LAMYNUS-L3-03-12-006` positive fixture: width=3, material=synthetic, height=2.
     let mut document = Document::new("style-source");
     let mut entity = Entity::new("Source ring", rail_curve(), None);
     let payload = serde_json::json!({
@@ -391,7 +391,7 @@ fn matching_attributes_copies_only_the_declared_attributes_and_keeps_the_identit
 
 #[test]
 fn a_source_without_a_declared_slot_or_with_a_wrong_type_is_refused() {
-    // `OM9-L3-03-12-006` negative fixture.
+    // `LAMYNUS-L3-03-12-006` negative fixture.
     let mut document = Document::new("style-source");
     let mut style = simple_style("Matched", 2.0);
 
@@ -426,7 +426,7 @@ fn a_source_without_a_declared_slot_or_with_a_wrong_type_is_refused() {
 
 #[test]
 fn the_builder_tags_filter_a_style_to_one_mode() {
-    // `OM9-L3-03-12-005`: a style may declare a single builder; the others disable it.
+    // `LAMYNUS-L3-03-12-005`: a style may declare a single builder; the others disable it.
     let mut style = simple_style("Profile only", 2.6);
     style.builders = vec!["rail_profile".to_string()];
     assert!(style.targets(BuilderKind::RailProfile));
@@ -445,7 +445,7 @@ fn the_builder_tags_filter_a_style_to_one_mode() {
 
 #[test]
 fn a_profile_reference_name_is_translated_to_the_builder_preset() {
-    // `OM9-L3-03-12-001` fixture: `profile_ref=basic_round` is the design name of the circle
+    // `LAMYNUS-L3-03-12-001` fixture: `profile_ref=basic_round` is the design name of the circle
     // preset, so the style applies without the caller translating it.
     let (document, rail) = document_with_rail();
     let mut session = profile_session(&document, rail);
@@ -474,7 +474,7 @@ fn a_profile_reference_name_is_translated_to_the_builder_preset() {
 
 #[test]
 fn a_style_ignores_parameters_of_another_mode_and_reports_them() {
-    // `OM9-L3-03-12-005`: parameters that do not exist in this mode are reported, and a
+    // `LAMYNUS-L3-03-12-005`: parameters that do not exist in this mode are reported, and a
     // style whose parameters are all foreign is refused.
     let (document, rail) = document_with_rail();
     let mut session = profile_session(&document, rail);

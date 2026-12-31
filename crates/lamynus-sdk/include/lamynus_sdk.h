@@ -1,5 +1,5 @@
 /* Lamynus SDK v1. Native plugins are trusted code, not a sandbox.
- * Copyright OpenMatrix9 contributors. SPDX-License-Identifier: LGPL-2.1-or-later
+ * Copyright Lamynus contributors. SPDX-License-Identifier: LGPL-2.1-or-later
  *
  * All messages are UTF-8 JSON, at most LAMYNUS_MAX_MESSAGE_BYTES. The callee sends
  * exactly one reply before returning, and the receiver copies the bytes during

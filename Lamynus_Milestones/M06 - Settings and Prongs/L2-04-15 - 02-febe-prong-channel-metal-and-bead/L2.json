@@ -1,13 +1,13 @@
 {
   "level": "L2",
-  "id": "OM9-L2-04-15",
+  "id": "LAMYNUS-L2-04-15",
   "milestone": "M06",
   "title": "02-febe-prong-channel-metal-and-bead-settings",
   "planning_state": "IMPLEMENTED_AUTOMATED_EVIDENCE_UI_REVIEW_OPEN",
   "scope": "Prong/Channel/Metal Piece/Bead settings",
   "source_original_path": "specs/06-ms06-settings-and-prongs/02-febe-prong-channel-metal-and-bead-settings/module.json",
   "definition": {
-    "module_id": "OM9-L2-04-15",
+    "module_id": "LAMYNUS-L2-04-15",
     "milestone_id": "M06",
     "module_path": "specs/06-ms06-settings-and-prongs/02-febe-prong-channel-metal-and-bead-settings/",
     "tag": "febe",
@@ -31,8 +31,8 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-04-10",
-      "OM9-L2-04-14"
+      "LAMYNUS-L2-04-10",
+      "LAMYNUS-L2-04-14"
     ],
     "downstream_contracts": [],
     "early_slices": [],
@@ -46,52 +46,52 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-04-15-001",
+      "id": "LAMYNUS-L3-04-15-001",
       "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-001 - Prong Builder Gem Line/l3.json",
       "target_implementation_milestone": "M06"
     },
     {
-      "id": "OM9-L3-04-15-002",
+      "id": "LAMYNUS-L3-04-15-002",
       "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-002 - Prong Editor Selected/l3.json",
       "target_implementation_milestone": "M06"
     },
     {
-      "id": "OM9-L3-04-15-003",
+      "id": "LAMYNUS-L3-04-15-003",
       "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-003 - Prong On Surface/l3.json",
       "target_implementation_milestone": "M06"
     },
     {
-      "id": "OM9-L3-04-15-004",
+      "id": "LAMYNUS-L3-04-15-004",
       "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-004 - Metal Piece From Gems/l3.json",
       "target_implementation_milestone": "M06"
     },
     {
-      "id": "OM9-L3-04-15-005",
+      "id": "LAMYNUS-L3-04-15-005",
       "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-005 - Channel Border Curve/l3.json",
       "target_implementation_milestone": "M06"
     },
     {
-      "id": "OM9-L3-04-15-006",
+      "id": "LAMYNUS-L3-04-15-006",
       "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-006 - Bead On Curve Milgrain/l3.json",
       "target_implementation_milestone": "M06"
     },
     {
-      "id": "OM9-L3-04-15-007",
+      "id": "LAMYNUS-L3-04-15-007",
       "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-007 - Bead On Surface/l3.json",
       "target_implementation_milestone": "M06"
     },
     {
-      "id": "OM9-L3-04-15-008",
+      "id": "LAMYNUS-L3-04-15-008",
       "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-008 - Pull Object To Rail Setting/l3.json",
       "target_implementation_milestone": "M06"
     },
     {
-      "id": "OM9-L3-04-15-009",
+      "id": "LAMYNUS-L3-04-15-009",
       "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-009 - Setting Row End Modes And Prong Spacing/l3.json",
       "target_implementation_milestone": "M06"
     },
     {
-      "id": "OM9-L3-04-15-010",
+      "id": "LAMYNUS-L3-04-15-010",
       "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-010 - Settings Associative Edit And Mass/l3.json",
       "target_implementation_milestone": "M06"
     }
@@ -102,7 +102,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-04-15",
+    "delivery_owner": "LAMYNUS-L2-04-15",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M06",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -123,16 +123,16 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-04-15-001",
-      "OM9-L3-04-15-002",
-      "OM9-L3-04-15-003",
-      "OM9-L3-04-15-004",
-      "OM9-L3-04-15-005",
-      "OM9-L3-04-15-006",
-      "OM9-L3-04-15-007",
-      "OM9-L3-04-15-008",
-      "OM9-L3-04-15-009",
-      "OM9-L3-04-15-010"
+      "LAMYNUS-L3-04-15-001",
+      "LAMYNUS-L3-04-15-002",
+      "LAMYNUS-L3-04-15-003",
+      "LAMYNUS-L3-04-15-004",
+      "LAMYNUS-L3-04-15-005",
+      "LAMYNUS-L3-04-15-006",
+      "LAMYNUS-L3-04-15-007",
+      "LAMYNUS-L3-04-15-008",
+      "LAMYNUS-L3-04-15-009",
+      "LAMYNUS-L3-04-15-010"
     ]
   },
   "implementation": {
@@ -144,123 +144,123 @@
     "shared_output": "prong/bead/metal bodies with the lamynus.settings.prong payload; mass through metal_weight",
     "features": [
       {
-        "l3": "OM9-L3-04-15-001",
+        "l3": "LAMYNUS-L3-04-15-001",
         "feature": "BuilderProngAdder",
         "evidence": [
-          "implementation/design/M06/OM9-L3-04-15-001/source_crosswalk.json",
-          "implementation/design/M06/OM9-L3-04-15-001/api.md",
-          "implementation/fixtures/M06/OM9-L3-04-15-001/positive.json",
-          "implementation/fixtures/M06/OM9-L3-04-15-001/negative.json",
-          "implementation/evidence/M06/OM9-L3-04-15-001/OM9-L4-15-001-03.json",
-          "implementation/evidence/M06/OM9-L3-04-15-001/OM9-L4-15-001-04.json"
+          "implementation/design/M06/LAMYNUS-L3-04-15-001/source_crosswalk.json",
+          "implementation/design/M06/LAMYNUS-L3-04-15-001/api.md",
+          "implementation/fixtures/M06/LAMYNUS-L3-04-15-001/positive.json",
+          "implementation/fixtures/M06/LAMYNUS-L3-04-15-001/negative.json",
+          "implementation/evidence/M06/LAMYNUS-L3-04-15-001/LAMYNUS-L4-15-001-03.json",
+          "implementation/evidence/M06/LAMYNUS-L3-04-15-001/LAMYNUS-L4-15-001-04.json"
         ]
       },
       {
-        "l3": "OM9-L3-04-15-002",
+        "l3": "LAMYNUS-L3-04-15-002",
         "feature": "BuilderProngEditor",
         "evidence": [
-          "implementation/design/M06/OM9-L3-04-15-002/source_crosswalk.json",
-          "implementation/design/M06/OM9-L3-04-15-002/api.md",
-          "implementation/fixtures/M06/OM9-L3-04-15-002/positive.json",
-          "implementation/fixtures/M06/OM9-L3-04-15-002/negative.json",
-          "implementation/evidence/M06/OM9-L3-04-15-002/OM9-L4-15-002-03.json",
-          "implementation/evidence/M06/OM9-L3-04-15-002/OM9-L4-15-002-04.json"
+          "implementation/design/M06/LAMYNUS-L3-04-15-002/source_crosswalk.json",
+          "implementation/design/M06/LAMYNUS-L3-04-15-002/api.md",
+          "implementation/fixtures/M06/LAMYNUS-L3-04-15-002/positive.json",
+          "implementation/fixtures/M06/LAMYNUS-L3-04-15-002/negative.json",
+          "implementation/evidence/M06/LAMYNUS-L3-04-15-002/LAMYNUS-L4-15-002-03.json",
+          "implementation/evidence/M06/LAMYNUS-L3-04-15-002/LAMYNUS-L4-15-002-04.json"
         ]
       },
       {
-        "l3": "OM9-L3-04-15-003",
+        "l3": "LAMYNUS-L3-04-15-003",
         "feature": "BuilderProngOnSurface",
         "evidence": [
-          "implementation/design/M06/OM9-L3-04-15-003/source_crosswalk.json",
-          "implementation/design/M06/OM9-L3-04-15-003/api.md",
-          "implementation/fixtures/M06/OM9-L3-04-15-003/positive.json",
-          "implementation/fixtures/M06/OM9-L3-04-15-003/negative.json",
-          "implementation/evidence/M06/OM9-L3-04-15-003/OM9-L4-15-003-03.json",
-          "implementation/evidence/M06/OM9-L3-04-15-003/OM9-L4-15-003-04.json"
+          "implementation/design/M06/LAMYNUS-L3-04-15-003/source_crosswalk.json",
+          "implementation/design/M06/LAMYNUS-L3-04-15-003/api.md",
+          "implementation/fixtures/M06/LAMYNUS-L3-04-15-003/positive.json",
+          "implementation/fixtures/M06/LAMYNUS-L3-04-15-003/negative.json",
+          "implementation/evidence/M06/LAMYNUS-L3-04-15-003/LAMYNUS-L4-15-003-03.json",
+          "implementation/evidence/M06/LAMYNUS-L3-04-15-003/LAMYNUS-L4-15-003-04.json"
         ]
       },
       {
-        "l3": "OM9-L3-04-15-004",
+        "l3": "LAMYNUS-L3-04-15-004",
         "feature": "BuilderMetalPiece",
         "evidence": [
-          "implementation/design/M06/OM9-L3-04-15-004/source_crosswalk.json",
-          "implementation/design/M06/OM9-L3-04-15-004/api.md",
-          "implementation/fixtures/M06/OM9-L3-04-15-004/positive.json",
-          "implementation/fixtures/M06/OM9-L3-04-15-004/negative.json",
-          "implementation/evidence/M06/OM9-L3-04-15-004/OM9-L4-15-004-03.json",
-          "implementation/evidence/M06/OM9-L3-04-15-004/OM9-L4-15-004-04.json"
+          "implementation/design/M06/LAMYNUS-L3-04-15-004/source_crosswalk.json",
+          "implementation/design/M06/LAMYNUS-L3-04-15-004/api.md",
+          "implementation/fixtures/M06/LAMYNUS-L3-04-15-004/positive.json",
+          "implementation/fixtures/M06/LAMYNUS-L3-04-15-004/negative.json",
+          "implementation/evidence/M06/LAMYNUS-L3-04-15-004/LAMYNUS-L4-15-004-03.json",
+          "implementation/evidence/M06/LAMYNUS-L3-04-15-004/LAMYNUS-L4-15-004-04.json"
         ]
       },
       {
-        "l3": "OM9-L3-04-15-005",
+        "l3": "LAMYNUS-L3-04-15-005",
         "feature": "BuilderChannelBorderCurve",
         "evidence": [
-          "implementation/design/M06/OM9-L3-04-15-005/source_crosswalk.json",
-          "implementation/design/M06/OM9-L3-04-15-005/api.md",
-          "implementation/fixtures/M06/OM9-L3-04-15-005/positive.json",
-          "implementation/fixtures/M06/OM9-L3-04-15-005/negative.json",
-          "implementation/evidence/M06/OM9-L3-04-15-005/OM9-L4-15-005-03.json",
-          "implementation/evidence/M06/OM9-L3-04-15-005/OM9-L4-15-005-04.json"
+          "implementation/design/M06/LAMYNUS-L3-04-15-005/source_crosswalk.json",
+          "implementation/design/M06/LAMYNUS-L3-04-15-005/api.md",
+          "implementation/fixtures/M06/LAMYNUS-L3-04-15-005/positive.json",
+          "implementation/fixtures/M06/LAMYNUS-L3-04-15-005/negative.json",
+          "implementation/evidence/M06/LAMYNUS-L3-04-15-005/LAMYNUS-L4-15-005-03.json",
+          "implementation/evidence/M06/LAMYNUS-L3-04-15-005/LAMYNUS-L4-15-005-04.json"
         ]
       },
       {
-        "l3": "OM9-L3-04-15-006",
+        "l3": "LAMYNUS-L3-04-15-006",
         "feature": "BuilderBeadOnCrv",
         "evidence": [
-          "implementation/design/M06/OM9-L3-04-15-006/source_crosswalk.json",
-          "implementation/design/M06/OM9-L3-04-15-006/api.md",
-          "implementation/fixtures/M06/OM9-L3-04-15-006/positive.json",
-          "implementation/fixtures/M06/OM9-L3-04-15-006/negative.json",
-          "implementation/evidence/M06/OM9-L3-04-15-006/OM9-L4-15-006-03.json",
-          "implementation/evidence/M06/OM9-L3-04-15-006/OM9-L4-15-006-04.json"
+          "implementation/design/M06/LAMYNUS-L3-04-15-006/source_crosswalk.json",
+          "implementation/design/M06/LAMYNUS-L3-04-15-006/api.md",
+          "implementation/fixtures/M06/LAMYNUS-L3-04-15-006/positive.json",
+          "implementation/fixtures/M06/LAMYNUS-L3-04-15-006/negative.json",
+          "implementation/evidence/M06/LAMYNUS-L3-04-15-006/LAMYNUS-L4-15-006-03.json",
+          "implementation/evidence/M06/LAMYNUS-L3-04-15-006/LAMYNUS-L4-15-006-04.json"
         ]
       },
       {
-        "l3": "OM9-L3-04-15-007",
+        "l3": "LAMYNUS-L3-04-15-007",
         "feature": "BuilderBeadOnSurface",
         "evidence": [
-          "implementation/design/M06/OM9-L3-04-15-007/source_crosswalk.json",
-          "implementation/design/M06/OM9-L3-04-15-007/api.md",
-          "implementation/fixtures/M06/OM9-L3-04-15-007/positive.json",
-          "implementation/fixtures/M06/OM9-L3-04-15-007/negative.json",
-          "implementation/evidence/M06/OM9-L3-04-15-007/OM9-L4-15-007-03.json",
-          "implementation/evidence/M06/OM9-L3-04-15-007/OM9-L4-15-007-04.json"
+          "implementation/design/M06/LAMYNUS-L3-04-15-007/source_crosswalk.json",
+          "implementation/design/M06/LAMYNUS-L3-04-15-007/api.md",
+          "implementation/fixtures/M06/LAMYNUS-L3-04-15-007/positive.json",
+          "implementation/fixtures/M06/LAMYNUS-L3-04-15-007/negative.json",
+          "implementation/evidence/M06/LAMYNUS-L3-04-15-007/LAMYNUS-L4-15-007-03.json",
+          "implementation/evidence/M06/LAMYNUS-L3-04-15-007/LAMYNUS-L4-15-007-04.json"
         ]
       },
       {
-        "l3": "OM9-L3-04-15-008",
+        "l3": "LAMYNUS-L3-04-15-008",
         "feature": "BuilderPullToRail",
         "evidence": [
-          "implementation/design/M06/OM9-L3-04-15-008/source_crosswalk.json",
-          "implementation/design/M06/OM9-L3-04-15-008/api.md",
-          "implementation/fixtures/M06/OM9-L3-04-15-008/positive.json",
-          "implementation/fixtures/M06/OM9-L3-04-15-008/negative.json",
-          "implementation/evidence/M06/OM9-L3-04-15-008/OM9-L4-15-008-03.json",
-          "implementation/evidence/M06/OM9-L3-04-15-008/OM9-L4-15-008-04.json"
+          "implementation/design/M06/LAMYNUS-L3-04-15-008/source_crosswalk.json",
+          "implementation/design/M06/LAMYNUS-L3-04-15-008/api.md",
+          "implementation/fixtures/M06/LAMYNUS-L3-04-15-008/positive.json",
+          "implementation/fixtures/M06/LAMYNUS-L3-04-15-008/negative.json",
+          "implementation/evidence/M06/LAMYNUS-L3-04-15-008/LAMYNUS-L4-15-008-03.json",
+          "implementation/evidence/M06/LAMYNUS-L3-04-15-008/LAMYNUS-L4-15-008-04.json"
         ]
       },
       {
-        "l3": "OM9-L3-04-15-009",
+        "l3": "LAMYNUS-L3-04-15-009",
         "feature": null,
         "evidence": [
-          "implementation/design/M06/OM9-L3-04-15-009/source_crosswalk.json",
-          "implementation/design/M06/OM9-L3-04-15-009/api.md",
-          "implementation/fixtures/M06/OM9-L3-04-15-009/positive.json",
-          "implementation/fixtures/M06/OM9-L3-04-15-009/negative.json",
-          "implementation/evidence/M06/OM9-L3-04-15-009/OM9-L4-15-009-03.json",
-          "implementation/evidence/M06/OM9-L3-04-15-009/OM9-L4-15-009-04.json"
+          "implementation/design/M06/LAMYNUS-L3-04-15-009/source_crosswalk.json",
+          "implementation/design/M06/LAMYNUS-L3-04-15-009/api.md",
+          "implementation/fixtures/M06/LAMYNUS-L3-04-15-009/positive.json",
+          "implementation/fixtures/M06/LAMYNUS-L3-04-15-009/negative.json",
+          "implementation/evidence/M06/LAMYNUS-L3-04-15-009/LAMYNUS-L4-15-009-03.json",
+          "implementation/evidence/M06/LAMYNUS-L3-04-15-009/LAMYNUS-L4-15-009-04.json"
         ]
       },
       {
-        "l3": "OM9-L3-04-15-010",
+        "l3": "LAMYNUS-L3-04-15-010",
         "feature": "SettingsMass",
         "evidence": [
-          "implementation/design/M06/OM9-L3-04-15-010/source_crosswalk.json",
-          "implementation/design/M06/OM9-L3-04-15-010/api.md",
-          "implementation/fixtures/M06/OM9-L3-04-15-010/positive.json",
-          "implementation/fixtures/M06/OM9-L3-04-15-010/negative.json",
-          "implementation/evidence/M06/OM9-L3-04-15-010/OM9-L4-15-010-03.json",
-          "implementation/evidence/M06/OM9-L3-04-15-010/OM9-L4-15-010-04.json"
+          "implementation/design/M06/LAMYNUS-L3-04-15-010/source_crosswalk.json",
+          "implementation/design/M06/LAMYNUS-L3-04-15-010/api.md",
+          "implementation/fixtures/M06/LAMYNUS-L3-04-15-010/positive.json",
+          "implementation/fixtures/M06/LAMYNUS-L3-04-15-010/negative.json",
+          "implementation/evidence/M06/LAMYNUS-L3-04-15-010/LAMYNUS-L4-15-010-03.json",
+          "implementation/evidence/M06/LAMYNUS-L3-04-15-010/LAMYNUS-L4-15-010-04.json"
         ]
       }
     ],
@@ -271,7 +271,7 @@
       "cargo test -p lamynus-core --test settings_family -j 2": "14 passed",
       "cargo test -p lamynus-app --test settings_commands -j 2": "24 passed",
       "cargo test -p lamynus-core -j 2": "781 passed across 70 suites",
-      "summary": "implementation/evidence/M06/OM9-L3-04-15-001/summary.json"
+      "summary": "implementation/evidence/M06/LAMYNUS-L3-04-15-001/summary.json"
     },
     "manual_gate": {
       "required": true,

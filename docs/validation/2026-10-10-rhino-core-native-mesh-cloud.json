@@ -61,28 +61,28 @@
       "passed": 6,
       "failed": 0,
       "names": [
-        "OM9-FILE-012.CurveOnSurfaceArchive",
+        "LAMYNUS-FILE-012.CurveOnSurfaceArchive",
         "RCORE-01.NativeInputTree",
-        "OM9-FILE-012.NativeTransform",
-        "OM9-FILE-012.Preservation",
-        "OM9-FILE-012.Archive",
-        "OM9-FILE-012.Blocks"
+        "LAMYNUS-FILE-012.NativeTransform",
+        "LAMYNUS-FILE-012.Preservation",
+        "LAMYNUS-FILE-012.Archive",
+        "LAMYNUS-FILE-012.Blocks"
       ],
       "log": "H:/FreeCAD-src/build/rcore-native/Testing/Temporary/LastTest.log"
     },
     "explode_positive_integration": {
-      "target": "OM9ThreeDmExplodeTest",
+      "target": "LamynusThreeDmExplodeTest",
       "result": "pass",
       "output": "3DM Explode PASS; text contours available"
     },
     "plugin_build": {
-      "script": "H:/FreeCAD-src/build/build-om9-plugin.ps1",
-      "cache": "H:/FreeCAD-src/build/openmatrix9-history-cage",
+      "script": "H:/FreeCAD-src/build/build-lamynus-plugin.ps1",
+      "cache": "H:/FreeCAD-src/build/lamynus-history-cage",
       "shared_sdk": "H:/FreeCAD-src/build/relWithDebInfo",
       "runtime": "H:/FreeCAD-src/build/reusable-history-runtime",
-      "scope": "OpenMatrix9Gui plugin target only; no FreeCAD root rebuild",
+      "scope": "LamynusGui plugin target only; no FreeCAD root rebuild",
       "result": "pass",
-      "plugin": "H:/FreeCAD-src/build/reusable-history-runtime/bin/OpenMatrix9Gui.pyd",
+      "plugin": "H:/FreeCAD-src/build/reusable-history-runtime/bin/LamynusGui.pyd",
       "plugin_sha256": "85f1ed567d3a68097cb264972b4bee109719560365182fbc0a680b25279fbff2"
     },
     "shared_host": {
@@ -92,7 +92,7 @@
       "checks": 21,
       "failures": 0,
       "exit_code": 0,
-      "loaded_plugin": "H:/FreeCAD-src/build/reusable-history-runtime/bin/OpenMatrix9Gui.pyd",
+      "loaded_plugin": "H:/FreeCAD-src/build/reusable-history-runtime/bin/LamynusGui.pyd",
       "host_sha256": "98eef899354a8aa84cfa2934e6e1a3c8558c7e6fff3b89c347c06731f06018a8",
       "plugin_sha256": "85f1ed567d3a68097cb264972b4bee109719560365182fbc0a680b25279fbff2"
     },

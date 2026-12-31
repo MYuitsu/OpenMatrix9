@@ -3,7 +3,7 @@ MSBuild version 17.14.10+8b8e13593 for .NET Framework
   Checking File Globs
   -- GLOB mismatch!
   The following files were added:
-    +C:/Users/nguye/.codex/worktrees/layer-session-handoff/FreeCAD-src/Mod/OpenMatrix9/rust/src/layer_lifecycle.rs
+    +C:/Users/nguye/.codex/worktrees/layer-session-handoff/FreeCAD-src/Mod/Lamynus/rust/src/layer_lifecycle.rs
   1>Checking Build System
   CMake is re-running because C:/Users/nguye/.codex/worktrees/layer-session-handoff/FreeCAD-src/build/layer-abi/CMakeFiles/generate.stamp is out-of-date.
     the file 'C:/Users/nguye/.codex/worktrees/layer-session-handoff/FreeCAD-src/build/layer-abi/CMakeFiles/cmake.verify_globs'
@@ -14,8 +14,8 @@ MSBuild version 17.14.10+8b8e13593 for .NET Framework
   -- Configuring done (0.1s)
   -- Generating done (0.4s)
   -- Build files have been written to: C:/Users/nguye/.codex/worktrees/layer-session-handoff/FreeCAD-src/build/layer-abi
-  Generating rust-target/release/openmatrix9_rust.lib
-     Compiling openmatrix9_rust v0.1.0 (C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\Mod\OpenMatrix9\rust)
+  Generating rust-target/release/lamynus_rust.lib
+     Compiling lamynus_rust v0.1.0 (C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\Mod\Lamynus\rust)
       Finished `release` profile [optimized] target(s) in 15.55s
   LayerExchangeAdapter.cpp
   LayerExchangeAdapter.cpp
@@ -32,7 +32,7 @@ MSBuild version 17.14.10+8b8e13593 for .NET Framework
   ThreeDmModeling.cpp
   ThreeDmStaging.cpp
   Generating Code...
-  OM9LayerArchiveCandidate.vcxproj -> C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\build\layer-abi\Release\OM9LayerArchiveCandidate.lib
+  LamynusLayerArchiveCandidate.vcxproj -> C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\build\layer-abi\Release\LamynusLayerArchiveCandidate.lib
   layer_archive.cpp
   LayerClipboard.cpp
   layer_staging.cpp

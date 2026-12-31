@@ -1,8 +1,8 @@
 # Settings parts: prong, metal piece, bead, mass (Lamynus chọn, người dùng duyệt 2026-10-27)
 
-Nguồn: `OM9-L2-04-15` (02-febe-prong-channel-metal-and-bead). Evidence:
-`implementation/evidence/M06/OM9-L2-04-15-COMPLETION/README.md` và
-`implementation/evidence/M06/OM9-L3-04-15-*/`. Đây là hành vi Lamynus đã chọn, có test đo được, chưa
+Nguồn: `LAMYNUS-L2-04-15` (02-febe-prong-channel-metal-and-bead). Evidence:
+`implementation/evidence/M06/LAMYNUS-L2-04-15-COMPLETION/README.md` và
+`implementation/evidence/M06/LAMYNUS-L3-04-15-*/`. Đây là hành vi Lamynus đã chọn, có test đo được, chưa
 phải Matrix gốc đã chứng minh; gate M06-UI vẫn mở nên dashboard giữ 10 L3 ở WIP.
 
 ## Input/output dùng chung (luật L2)
@@ -55,7 +55,7 @@ Người dùng duyệt ngày 2026-12-02. Ca kiểm `prong_and_bead_reject_the_ho
 
 Seat Angle đo từ phương ngang của tiết diện. Seat Length và Seat Angle dùng chung đĩa ở đầu bệ. Dome Height dùng mũi tên riêng và giữ nguyên hai vai mép.
 
-Người dùng duyệt ngày 2026-12-02. Bằng chứng ở `docs/validation/2026-12-02-clayoo-bezel.md` (OM9-L3-09-09-003).
+Người dùng duyệt ngày 2026-12-02. Bằng chứng ở `docs/validation/2026-12-02-clayoo-bezel.md` (LAMYNUS-L3-09-09-003).
 
 ## Bead và mass
 

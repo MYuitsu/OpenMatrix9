@@ -1,6 +1,6 @@
-# OM9-M06-L4-15-001-04 — Prong Builder Gem Line: Hồi quy, liên kết, nghiệm thu E11
+# LAMYNUS-M06-L4-15-001-04 — Prong Builder Gem Line: Hồi quy, liên kết, nghiệm thu E11
 
-**Owner:** `OM9-L2-04-15` · **L3:** `OM9-L3-04-15-001` · **capability:** `cap.04-15.prong-builder-gem-line` · **E11/M06**
+**Owner:** `LAMYNUS-L2-04-15` · **L3:** `LAMYNUS-L3-04-15-001` · **capability:** `cap.04-15.prong-builder-gem-line` · **E11/M06**
 **Stack:** Rust + OCCT qua FFI đã được audit; đọc `planning/M06/M06_IMPLEMENTATION_CONTRACT.md`.
 **State:** `PLANNED_NOT_EXECUTED`; G00/E10 chưa được chứng minh PASS. Không có source implementation được xác nhận từ ZIP.
 
@@ -29,7 +29,7 @@ Bổ sung kiểm thử tích hợp, roundtrip, thao tác tay có kịch bản; g
 ## Dependencies
 
 - Gate ngoài: G00_PASS + E10_PASS + frozen gem input contract.
-- L4 nội bộ: `OM9-M06-L4-15-001-03`
+- L4 nội bộ: `LAMYNUS-M06-L4-15-001-03`
 
 ## Acceptance / tests
 
@@ -56,7 +56,7 @@ Bổ sung kiểm thử tích hợp, roundtrip, thao tác tay có kịch bản; g
 - [ ] No unsolved P0/P1 data/geometry blockers; no license/proprietary-asset blockers
 - [ ] Human signed E11-UI checklist; QA task remains PLANNED/BLOCKED otherwise
 
-**Evidence paths (planned, not created):** `implementation/evidence/M06/OM9-L3-04-15-001/acceptance-and-regression.json`
+**Evidence paths (planned, not created):** `implementation/evidence/M06/LAMYNUS-L3-04-15-001/acceptance-and-regression.json`
 
 **Khi thiếu điều kiện:** ghi `BLOCKED_SOURCE`, `BLOCKED_GATE`, `BLOCKED_REFERENCE` hoặc `BLOCKED_TOOLCHAIN`, lưu thông tin có thể tái hiện; không viết mock/stub để tuyên bố PASS.
 

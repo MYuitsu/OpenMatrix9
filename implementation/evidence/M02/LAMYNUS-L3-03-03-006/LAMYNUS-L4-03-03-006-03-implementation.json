@@ -1,0 +1,12 @@
+{
+  "l4": "LAMYNUS-L4-03-03-006-03",
+  "role": "IMPLEMENT",
+  "l3": "LAMYNUS-L3-03-03-006",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "detail": "Typed MoveX/Y/Z, RotateX/Y/Z and Scale forms resolve against the captured gumball frame and commit through one transaction.",
+  "tests": [
+    "lamynus-app gumball_numeric: 6 passed",
+    "lamynus-core gumball: 15 passed"
+  ]
+}

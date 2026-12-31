@@ -1,4 +1,4 @@
-//! OM9-CURVE-005 persistent recipes replay without touching the live command.
+//! LAMYNUS-CURVE-005 persistent recipes replay without touching the live command.
 use lamynus_rust::{
     circle::{Circle, Mode, Size},
     circle_history::{Recipe, replay},

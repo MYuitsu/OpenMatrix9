@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Import source provenance (OM9-L3-01-03-013).
+//! Import source provenance (LAMYNUS-L3-01-03-013).
 //!
 //! A document object may only be reported as a native import when the retained
 //! source proof for it is complete: a namespace record bound to that object, a

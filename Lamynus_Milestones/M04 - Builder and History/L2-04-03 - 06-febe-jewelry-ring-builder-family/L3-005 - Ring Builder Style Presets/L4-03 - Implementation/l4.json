@@ -1,10 +1,10 @@
 {
   "schema": "lamynus.m04.luna.execution_hardened.l4.v1",
   "level": "L4",
-  "id": "OM9-L4-04-03-005-03",
+  "id": "LAMYNUS-L4-04-03-005-03",
   "milestone": "M04",
-  "parent_l3_id": "OM9-L3-04-03-005",
-  "parent_l2_id": "OM9-L2-04-03",
+  "parent_l3_id": "LAMYNUS-L3-04-03-005",
+  "parent_l2_id": "LAMYNUS-L2-04-03",
   "title": "Implementation — Ring Builder Style Presets",
   "task_role": "IMPLEMENT",
   "gate": "G04-D",
@@ -14,8 +14,8 @@
   "owner_boundary": "Lamynus jewelry ring builder service; NO confirmed upstream jewelry ring factory",
   "scope_goal": "save/load builder shape and parameter presets",
   "role_dependencies_verified_ids": [
-    "OM9-L4-04-03-005-02",
-    "OM9-L4-03-12-001-06"
+    "LAMYNUS-L4-04-03-005-02",
+    "LAMYNUS-L4-03-12-001-06"
   ],
   "prerequisites": {
     "prior_milestones": [
@@ -26,8 +26,8 @@
     ],
     "gate_policy": "Must check actual approvals: M04 gate preceding this task, and cross-L3 required receipts; local task SOURCE_MAP audit can begin after sources available, but cannot mark M04 gate PASS.",
     "required_l4_ids": [
-      "OM9-L4-04-03-005-02",
-      "OM9-L4-03-12-001-06"
+      "LAMYNUS-L4-04-03-005-02",
+      "LAMYNUS-L4-03-12-001-06"
     ],
     "exception": "Partial source audit allowed without upstream gate approval; cannot claim implementation accepted."
   },
@@ -141,8 +141,8 @@
   "handoff": {
     "read_l3_file_first": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-005 - Ring Builder Style Presets/l3.json",
     "one_task_per_run": true,
-    "execution_path_pattern": "implementation/M04/OM9-L3-04-03-005/03_implement.json",
-    "evidence_path_pattern": "implementation/evidence/M04/OM9-L4-04-03-005-03.json",
+    "execution_path_pattern": "implementation/M04/LAMYNUS-L3-04-03-005/03_implement.json",
+    "evidence_path_pattern": "implementation/evidence/M04/LAMYNUS-L4-04-03-005-03.json",
     "do_not_edit_planning_to_mark_runtime_pass": true,
     "no_runtime_receipts_bundled": true
   },
@@ -356,7 +356,7 @@
     "not_runtime_evidence": true,
     "must_not_be_reported_as_implemented": true,
     "reference_note": "adapt the pinned algorithm, do not copy it; licence scope comes from M00",
-    "sketch": "// Implementation — Ring Builder Style Presets\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n///\n/// Owner: the owning module\n/// Positive fixture: valid input from the fixture\n/// Negative fixture: invalid, empty or degenerate input\n///\n/// Algorithm notes carried from the planning record:\n//   1. None\npub fn lamynus_l4_04_03_005_03(/* typed inputs from the contract */) -> Result</* Output */, Error> {\n    // TODO(OM9-L4-04-03-005-03): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"OM9-L4-04-03-005-03 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: valid input from the fixture\n    #[test]\n    fn positive_om9_l4_04_03_005_03() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: measured positive oracle\n        unimplemented!()\n    }\n\n    // Negative: invalid, empty or degenerate input\n    #[test]\n    fn negative_om9_l4_04_03_005_03() {\n        // Oracle: typed error with unchanged state\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}"
+    "sketch": "// Implementation — Ring Builder Style Presets\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n///\n/// Owner: the owning module\n/// Positive fixture: valid input from the fixture\n/// Negative fixture: invalid, empty or degenerate input\n///\n/// Algorithm notes carried from the planning record:\n//   1. None\npub fn lamynus_l4_04_03_005_03(/* typed inputs from the contract */) -> Result</* Output */, Error> {\n    // TODO(LAMYNUS-L4-04-03-005-03): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"LAMYNUS-L4-04-03-005-03 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: valid input from the fixture\n    #[test]\n    fn positive_lamynus_l4_04_03_005_03() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: measured positive oracle\n        unimplemented!()\n    }\n\n    // Negative: invalid, empty or degenerate input\n    #[test]\n    fn negative_lamynus_l4_04_03_005_03() {\n        // Oracle: typed error with unchanged state\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}"
   },
   "implementation_sample_guide": "## Code mẫu / thuật toán mẫu (sketch, không phải bằng chứng)\n\n**Trạng thái:** `author_skeleton_untrusted` — code mẫu để bắt đầu, KHÔNG phải bằng chứng và không được báo cáo là đã triển khai.\n\n**Vai trò được sinh mẫu:** `IMPLEMENT` x1.\n\n### Quy tắc dùng code mẫu\n\n- Mẫu chỉ nêu tên những thứ đã có trong chính bản ghi này (API đề xuất / `implementation_algorithm` / `source_paths`) hoặc thư viện chuẩn Rust — không có symbol bịa.\n- `unimplemented!()` là cố ý: mẫu là khung, không chạy được và không chứng minh hành vi nào.\n- Code tham chiếu từ QymCAD (revision đã khóa) và từ Matrix9 phải **đọc rồi ADAPT**, không copy nguyên văn; phạm vi license lấy từ M00.\n- Oracle dương/âm trong mẫu lấy từ bản ghi; điều kiện PASS vẫn là command receipt exit 0 cộng oracle đo được từ lần chạy thật.\n\n> Không thay placeholder bằng số liệu suy đoán. Không xóa cảnh báo này để biến mẫu thành bằng chứng.\n",
   "parameter_contract": {

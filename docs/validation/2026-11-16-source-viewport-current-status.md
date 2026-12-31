@@ -45,9 +45,9 @@ không được suy ra có cùng cơ chế preview chỉ từ Union.
 | Document / Undo | Snapshot model dùng các kiểu nguồn trên; history checksum OCCT dựa nguồn/topology | Undo đầy đủ trong cảnh Sphere; không chứng minh mọi evidence/cache phụ đều không pin display |
 | Scene / cache | Store, reservation, source binding, display pins và freshness checks riêng | Code và các test có phạm vi; không phải toàn bộ ma trận lifecycle |
 
-Mốc code chính: `crates/om9-core/src/geometry.rs:1027`, `brep.rs:33`,
+Mốc code chính: `crates/lamynus-core/src/geometry.rs:1027`, `brep.rs:33`,
 `brep.rs:228`, `brep.rs:331`, `geometry.rs:657`,
-`crates/om9-app/src/session/topology_remesh/viewport_detail.rs:21`.
+`crates/lamynus-app/src/session/topology_remesh/viewport_detail.rs:21`.
 Kiểu `CanonicalBrep` còn một trường chẩn đoán opt-in để dựng lại đối chứng
 document-owned display cho benchmark; startup sản phẩm không bật nhánh này
 (`brep.rs:338`). Không nhầm đối chứng đó với đường sản phẩm mặc định.
@@ -58,16 +58,16 @@ document-owned display cho benchmark; startup sản phẩm không bật nhánh n
 |---|---|---|
 | C1: source / representation | Cả OCCT và NativeBrep trong model đã là kiểu nguồn; kết quả tạm, scene và store có đường handoff riêng | Kiểm đủ caller, owner phụ, native payload disposition, accounting và lỗi ở các đường chưa chạy |
 | C2: cache miss, Undo/Open, eviction | History worker tìm representation thiếu, dựng lại với proof; Native có helper rebuild; OCCT có nhánh thu hồi history-only không pin | Chưa có nghiệm thu tổng quát Undo lạnh sau eviction, block/result, cancel/stale/budget, pin cuối và áp lực bộ nhớ; opaque native chưa được tùy ý evict |
-| C3: `.om9` v5 | Container v5, nhánh migration v4 và atomic-save có code | Writer và reader v5 **từ chối document có OCCT/Native BRep** vì durable topology/payload disposition chưa hoàn tất; chưa có round-trip v5 source-only cho BRep |
+| C3: `.lamx` v5 | Container v5, nhánh migration v4 và atomic-save có code | Writer và reader v5 **từ chối document có OCCT/Native BRep** vì durable topology/payload disposition chưa hoàn tất; chưa có round-trip v5 source-only cho BRep |
 | C4: consumer / từng lệnh | Boolean, history, STL, picking/snap, Builder và nhiều đường tạo/sửa đã được chuyển ở các phạm vi ghi trong ledger | Không có bằng chứng mọi lệnh/mode/instance/trim/SDK đã đúng; chuyển sang nguồn không tự bảo đảm thuật toán chính xác |
 | I1: wireframe/isocurve | OCCT có source edges và interior wires mặc định, scene/extraction có đường chuẩn bị | Chưa đóng trim/binding/density trên toàn bộ route; opaque native face/trim extraction còn unsupported |
 | C5: bàn giao toàn bộ | Có code, build và bằng chứng theo từng lát cắt | Chưa đủ điều kiện tuyên bố tách xong toàn ứng dụng hoặc qua M09 |
 
-Guard persistence nằm ở `crates/om9-archive/src/container.rs:104` và `:445`.
+Guard persistence nằm ở `crates/lamynus-archive/src/container.rs:104` và `:445`.
 Save ứng dụng dùng `Archive::save_with_admission`; atomic writer gọi encoder
 đó trước khi tạo file staging (`atomic_file.rs:64`). Do vậy đây là giới hạn
 thực của luồng lưu BRep hiện tại, không chỉ là mục kế hoạch chưa tick.
-Không suy ra `.3dm` hoặc mọi định dạng xuất đều bị chặn bởi guard `.om9` này.
+Không suy ra `.3dm` hoặc mọi định dạng xuất đều bị chặn bởi guard `.lamx` này.
 
 ## Bằng chứng runtime được tái sử dụng
 
@@ -78,7 +78,7 @@ Không suy ra `.3dm` hoặc mọi định dạng xuất đều bị chặn bởi
 - [Đối chứng coupled / separated](2026-11-15-coupled-source-display-ab.md):
   64/128 cầu, 16 lượt native và 19 test có phạm vi; giảm thời gian final UI
   poll, cùng nguồn chính xác. Đây là đối chứng ghép lại trên cùng binary,
-  không phải phục hồi nguyên cả bản Rhino hoặc OM9 lịch sử.
+  không phải phục hồi nguyên cả bản Rhino hoặc LAMYNUS lịch sử.
 - [Speculative Boolean](2026-11-15-speculative-boolean.md): preview và nguồn
   chính xác riêng; 512 Light hoàn tất, 512 High từng lỗi worker cuối và giữ
   inputs/Undo. Không dùng batch M1-R không Boolean để coi lỗi đó đã hết.
@@ -114,7 +114,7 @@ nguồn theo transaction. Sự phụ thuộc vào kết quả CAD không biến 
 cần kết quả chính xác phải đợi hoặc có hàng đợi phụ thuộc được thiết kế rõ.
 
 Trong code hiện tại, `session/boolean_union_worker.rs:235` khởi động
-`mesh_preview::PreviewJob` riêng cho `OM9-SOLID-003` trước khi spawn worker
+`mesh_preview::PreviewJob` riêng cho `LAMYNUS-SOLID-003` trước khi spawn worker
 nguồn chính xác. `mesh_preview.rs:27` chia sẻ buffer đã admit và chạy mesh CSG
 trên thread riêng; preview bị giới hạn tài nguyên, có cancel và không nhận
 nguồn canonical. `boolean_union_worker.rs:398` chỉ expose dữ liệu render tạm
@@ -124,9 +124,9 @@ primitive/Boolean/lệnh khác. Preview cũng có thời gian tính và có th�
 
 Đối chiếu nguồn chính thức, kiểm ngày 2026-11-16:
 
-| Ứng dụng | Cơ chế được nguồn chứng minh | Phạm vi khác với OM9 |
+| Ứng dụng | Cơ chế được nguồn chứng minh | Phạm vi khác với LAMYNUS |
 |---|---|---|
-| [OpenSCAD](https://files.openscad.org/documentation/manual/The_OpenSCAD_User_Interface.html) | OpenCSG preview dùng GPU/Z-buffer để thể hiện CSG mà không cần mô tả mesh kết quả Boolean; Compile/Render F6 tính geometry kết quả riêng | Hai chế độ preview/render riêng; nguồn này không chứng minh F5 tự động chạy F6 nền rồi thay kết quả. Không phải kernel BRep/NURBS của OM9 |
+| [OpenSCAD](https://files.openscad.org/documentation/manual/The_OpenSCAD_User_Interface.html) | OpenCSG preview dùng GPU/Z-buffer để thể hiện CSG mà không cần mô tả mesh kết quả Boolean; Compile/Render F6 tính geometry kết quả riêng | Hai chế độ preview/render riêng; nguồn này không chứng minh F5 tự động chạy F6 nền rồi thay kết quả. Không phải kernel BRep/NURBS của LAMYNUS |
 | [ParaView](https://docs.paraview.org/en/v5.12.0/ReferenceManual/parallelDataVisualization.html#basic-rendering-settings) | Dùng geometry ít polygon khi tương tác và full detail khi dừng; có delay trước still render | Là LOD/rendering dữ liệu, không phải tính Boolean CAD chính xác nền |
 | [Blender](https://docs.blender.org/manual/en/latest/modeling/modifiers/generate/subdivision_surface.html) | Subdivision có Levels Viewport và Render riêng | Phân biệt chất lượng hiển thị/kết quả render; không chứng minh tự động nâng preview Boolean thành BRep chính xác |
 
@@ -135,9 +135,9 @@ phân biệt `InteractiveRender`, `StillRender`, threshold và resolution của 
 Mã [openscad.cc](https://github.com/openscad/openscad/blob/master/src/openscad.cc)
 cũng tách `prepare_preview` và `GeometryEvaluator::evaluateGeometry` trong
 đường export. Đây là bằng chứng phân tách hiển thị nhanh với xử lý đầy đủ,
-không là tuyên bố mọi ứng dụng đó dùng chính xác cùng scheduler với OM9.
+không là tuyên bố mọi ứng dụng đó dùng chính xác cùng scheduler với LAMYNUS.
 
-Áp dụng cho OM9 theo từng lệnh: primitive có thể dùng unit mesh đã cache cùng
+Áp dụng cho LAMYNUS theo từng lệnh: primitive có thể dùng unit mesh đã cache cùng
 transform/tham số; Boolean có thể dùng preview CSG có giới hạn như đường đã
 có. Preview mang trạng thái tạm, có revision/job ID và quota riêng; chỉ nhận
 kết quả exact còn khớp input/context. Không lấy preview làm dữ liệu đo/xuất

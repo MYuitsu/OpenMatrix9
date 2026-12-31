@@ -6,7 +6,7 @@ Scope: the vertical slice that connects the ring chain to the application —
 (``RingRail``/``RailProfile``/``RailSweep``), ``Mutation::History`` with published results,
 ``Mutation::HistoryUpdate`` for a journaled recompute, and the F6 prefill.
 
-The L3 records under ``OM9-L2-03-11`` and ``OM9-L2-04-02`` stay in the plan tree until their
+The L3 records under ``LAMYNUS-L2-03-11`` and ``LAMYNUS-L2-04-02`` stay in the plan tree until their
 own manual gates are signed; this tool records milestone-level evidence only.
 
 Usage::
@@ -27,8 +27,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 KEY = "m04-builder-ui-history-journal-2026-10-27"
 OUTPUTS = [
-    ROOT / "implementation" / "evidence" / "M04" / "OM9-L2-03-11",
-    ROOT / "implementation" / "evidence" / "M04" / "OM9-L2-04-02",
+    ROOT / "implementation" / "evidence" / "M04" / "LAMYNUS-L2-03-11",
+    ROOT / "implementation" / "evidence" / "M04" / "LAMYNUS-L2-04-02",
 ]
 
 
@@ -204,7 +204,7 @@ def main() -> int:
         ],
         "checks": results,
         "manual_gates": [
-            "OM9-L3-03-11-* and OM9-L3-04-02-* keep their plan status: the mode tabs, profile selector, "
+            "LAMYNUS-L3-03-11-* and LAMYNUS-L3-04-02-* keep their plan status: the mode tabs, profile selector, "
             "outside rail and resizer are implemented and automatically tested, but a human still has to "
             "review the panel and handle gestures for those L3.",
             "No screenshot/pointer-frame evidence is recorded for the panel or handles; the controller and "
@@ -224,7 +224,7 @@ def main() -> int:
     # Per-L3 evidence for the four L3 this batch implements. It is evidence-only: the L3
     # needs a human reviewer, so no signature file is written and the dashboard keeps it WIP.
     l3_targets = {
-        "OM9-L3-03-11-002": {
+        "LAMYNUS-L3-03-11-002": {
             "title": "Builder Mode Tabs And Context",
             "scope": "Five builder tabs with independent typed parameters; a return refreshes the tab and a failed switch restores the previous one.",
             "tests": [
@@ -233,7 +233,7 @@ def main() -> int:
             ],
             "logs": ["app-builder.log", "workspace-check.log"],
         },
-        "OM9-L3-03-11-007": {
+        "LAMYNUS-L3-03-11-007": {
             "title": "Builder Profile Selector Window",
             "scope": "Profile library lists rectangle, rounded rectangle and circle; choosing changes only the preview, Apply commits it, a removed preset is refused.",
             "tests": [
@@ -243,7 +243,7 @@ def main() -> int:
             ],
             "logs": ["app-builder.log", "core-builder.log", "workspace-check.log"],
         },
-        "OM9-L3-04-02-002": {
+        "LAMYNUS-L3-04-02-002": {
             "title": "Outside Ring Rail Generator",
             "scope": "Concentric outer rail at offset_mm from a closed circular rail; non-circular or non-positive offset refused, source rail untouched.",
             "tests": [
@@ -252,7 +252,7 @@ def main() -> int:
             ],
             "logs": ["core-builder.log", "app-builder.log", "workspace-check.log"],
         },
-        "OM9-L3-04-02-007": {
+        "LAMYNUS-L3-04-02-007": {
             "title": "Ring Resizer Builder",
             "scope": "Independent ring at target_diameter_mm; source ring intact; shrink at or below twice thickness refused.",
             "tests": [
@@ -312,15 +312,15 @@ application. The L3 records stay in the plan tree until their own manual gates a
   builder.
 - Mode tabs -- the BUILDERS panel switches between the five modes; every tab keeps its own
   typed parameters, a return refreshes against the current document, and a failed switch
-  restores the previous tab (`OM9-L3-03-11-002`).
+  restores the previous tab (`LAMYNUS-L3-03-11-002`).
 - Profile selector window -- the `Library…` button lists rectangle, rounded rectangle and
   circle; choosing changes only the preview, Apply commits the chosen shape, and removing
-  the selected preset drops the preview and refuses Apply (`OM9-L3-03-11-007`).
+  the selected preset drops the preview and refuses Apply (`LAMYNUS-L3-03-11-007`).
 - Outside rail -- `OutsideRailProducer` offsets a closed circular rail by `offset_mm`; a
-  non-circular rail or non-positive offset is refused (`OM9-L3-04-02-002`).
+  non-circular rail or non-positive offset is refused (`LAMYNUS-L3-04-02-002`).
 - Ring resizer -- `RingResizerProducer` creates an independent ring at
   `target_diameter_mm` on a new object; the source ring is untouched and a target at or
-  below twice `thickness_mm` is refused (`OM9-L3-04-02-007`).
+  below twice `thickness_mm` is refused (`LAMYNUS-L3-04-02-007`).
 - Panel -- the reserved BUILDERS slot paints the tabs, fields, sliders, preview summary,
   Apply/Reset/Cancel, the library button and handle read-outs.
 - Viewport handles -- projected squares with a drag that changes the same field the panel
@@ -357,7 +357,7 @@ See `observed.json` and the logs in this directory. The focused suites are:
         "stage": "feature-port",
         "status": "builder_ui_and_history_journal_verified_manual_gates_open",
         "target": observed["target"],
-        "feature_ids": ["OM9-L2-03-11", "OM9-L2-04-02", "OM9-L2-01-04"],
+        "feature_ids": ["LAMYNUS-L2-03-11", "LAMYNUS-L2-04-02", "LAMYNUS-L2-01-04"],
         "scope": (
             "M04 builder UI slice: BuilderSession (fields/preview/handles), command frame, BUILDERS panel, "
             "viewport handle drag, F6 prefill; Mutation::History mang published result và Mutation::HistoryUpdate "
@@ -365,21 +365,21 @@ See `observed.json` and the logs in this directory. The focused suites are:
         ),
         "outputs": observed["code"]
         + [
-            "implementation/evidence/M04/OM9-L2-03-11/",
-            "implementation/evidence/M04/OM9-L2-04-02/",
+            "implementation/evidence/M04/LAMYNUS-L2-03-11/",
+            "implementation/evidence/M04/LAMYNUS-L2-04-02/",
         ],
         "evidence": [
-            "implementation/evidence/M04/OM9-L2-03-11/observed.json",
-            "implementation/evidence/M04/OM9-L2-03-11/app-builder.log",
-            "implementation/evidence/M04/OM9-L2-03-11/core-builder.log",
-            "implementation/evidence/M04/OM9-L2-03-11/occt-chain.log",
-            "implementation/evidence/M04/OM9-L2-03-11/workspace-check.log",
-            "implementation/evidence/M04/OM9-L2-04-02/observed.json",
-            "implementation/evidence/M04/OM9-L2-04-02/README.md",
-            "implementation/evidence/M04/OM9-L3-03-11-002/observed.json",
-            "implementation/evidence/M04/OM9-L3-03-11-007/observed.json",
-            "implementation/evidence/M04/OM9-L3-04-02-002/observed.json",
-            "implementation/evidence/M04/OM9-L3-04-02-007/observed.json",
+            "implementation/evidence/M04/LAMYNUS-L2-03-11/observed.json",
+            "implementation/evidence/M04/LAMYNUS-L2-03-11/app-builder.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-11/core-builder.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-11/occt-chain.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-11/workspace-check.log",
+            "implementation/evidence/M04/LAMYNUS-L2-04-02/observed.json",
+            "implementation/evidence/M04/LAMYNUS-L2-04-02/README.md",
+            "implementation/evidence/M04/LAMYNUS-L3-03-11-002/observed.json",
+            "implementation/evidence/M04/LAMYNUS-L3-03-11-007/observed.json",
+            "implementation/evidence/M04/LAMYNUS-L3-04-02-002/observed.json",
+            "implementation/evidence/M04/LAMYNUS-L3-04-02-007/observed.json",
         ],
         "tests": {
             "core_builder": "8 passed (fields, preview, handles, plan, one Undo, outside rail, resizer, profile library)",

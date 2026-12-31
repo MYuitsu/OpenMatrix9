@@ -1,6 +1,6 @@
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 5.09s
-     Running tests\command_options_interface.rs (L:/om9-target\debug\deps\command_options_interface-002cd866143f863f.exe)
+     Running tests\command_options_interface.rs (L:/lamynus-target\debug\deps\command_options_interface-002cd866143f863f.exe)
 
 running 8 tests
 test stale_options_are_refused_and_value_activation_does_not_mutate_owner ... ok

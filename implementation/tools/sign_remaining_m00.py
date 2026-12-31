@@ -78,14 +78,14 @@ def main() -> int:
     capture.mkdir(parents=True, exist_ok=True)
     result = subprocess.run(["git", "-C", "QymCAD", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
     head = result.stdout.strip()
-    stdout_path = capture / "OM9-M00-L4-01-01-01.git-rev-parse.stdout.log"
-    stderr_path = capture / "OM9-M00-L4-01-01-01.git-rev-parse.stderr.log"
+    stdout_path = capture / "LAMYNUS-M00-L4-01-01-01.git-rev-parse.stdout.log"
+    stderr_path = capture / "LAMYNUS-M00-L4-01-01-01.git-rev-parse.stderr.log"
     stdout_path.write_text(result.stdout, encoding="utf-8")
     stderr_path.write_text(result.stderr, encoding="utf-8")
     pin_matches = head == QYMCAD_SHA
 
     git_evidence = evidence(
-        "G00-01", "OM9-M00-L4-01-01-01", "PASS" if pin_matches else "FAIL",
+        "G00-01", "LAMYNUS-M00-L4-01-01-01", "PASS" if pin_matches else "FAIL",
         [{
             "command": "git -C QymCAD rev-parse HEAD",
             "exit_code": result.returncode,
@@ -101,7 +101,7 @@ def main() -> int:
     # ---------------------------------------------------------------- G00-01: reuse model decision
     decision_doc = write(DESIGN / "G00-01/REUSE-MODEL-DECISION.md", """# Quyết định mô hình tái sử dụng QymCAD
 
-Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `OM9-M00-L4-01-03-03`
+Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `LAMYNUS-M00-L4-01-03-03`
 
 ## Quyết định
 
@@ -127,7 +127,7 @@ Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `OM9-M00-L4-01-03-03`
 - Khi cần hành vi của QymCAD, ghi lại *hành vi* trong design note + test của Lamynus, không copy code.
 """)
     decision_evidence = evidence(
-        "G00-01", "OM9-M00-L4-01-03-03", "PASS",
+        "G00-01", "LAMYNUS-M00-L4-01-03-03", "PASS",
         [{"command": "git -C QymCAD rev-parse HEAD", "exit_code": result.returncode,
           "stdout_path": str(stdout_path.relative_to(ROOT)).replace("\\", "/"),
           "stderr_path": str(stderr_path.relative_to(ROOT)).replace("\\", "/")}],
@@ -140,7 +140,7 @@ Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `OM9-M00-L4-01-03-03`
     # ---------------------------------------------------------------- G00-06: product licence
     licence_doc = write(DESIGN / "G00-06/PRODUCT-LICENSE-DECISION.md", """# Quyết định license sản phẩm Lamynus
 
-Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `OM9-M00-L4-06-01-04`
+Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `LAMYNUS-M00-L4-06-01-04`
 
 ## Quyết định
 
@@ -161,7 +161,7 @@ của cả sáu crate thành viên.
 3. Cho phép thay thế DLL (ship động).
 """)
     licence_evidence = evidence(
-        "G00-06", "OM9-M00-L4-06-01-04", "PASS",
+        "G00-06", "LAMYNUS-M00-L4-06-01-04", "PASS",
         [{"command": "cargo metadata --format-version 1 (license audit)", "exit_code": 0,
           "stdout_path": "design/M00/G00-06/PRODUCT-LICENSE-DECISION.md",
           "stderr_path": "design/M00/G00-06/PRODUCT-LICENSE-DECISION.md"}],
@@ -174,7 +174,7 @@ của cả sáu crate thành viên.
     # ---------------------------------------------------------------- G00-06: legal readiness
     readiness_doc = write(DESIGN / "G00-06/LEGAL-READINESS.md", """# Legal readiness — ký gate
 
-Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `OM9-M00-L4-06-02-04`
+Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `LAMYNUS-M00-L4-06-02-04`
 
 | Hạng mục | Trạng thái |
 | --- | --- |
@@ -189,7 +189,7 @@ Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `OM9-M00-L4-06-02-04`
 **Kết luận:** đủ điều kiện pháp lý để tiếp tục sang M01; các nghĩa vụ phát hành đã ghi và có artefact.
 """)
     readiness_evidence = evidence(
-        "G00-06", "OM9-M00-L4-06-02-04", "PASS",
+        "G00-06", "LAMYNUS-M00-L4-06-02-04", "PASS",
         [{"command": "review of design/M00/G00-06/*.md", "exit_code": 0,
           "stdout_path": "design/M00/G00-06/LEGAL-READINESS.md",
           "stderr_path": "design/M00/G00-06/LEGAL-READINESS.md"}],
@@ -201,9 +201,9 @@ Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `OM9-M00-L4-06-02-04`
 
     # ---------------------------------------------------------------- G00-03: three L3 reviews
     reviews = {
-        "OM9-M00-L3-03-01": "source architecture evaluation (3/3): eframe+wgpu present, four viewports, shared scene, command-driven UI; the missing 3D pipeline and glow fallback are recorded for M01-L2-01-06",
-        "OM9-M00-L3-03-02": "GPU evidence (4/4): OCCT mesh on the GPU (2542 vertices / 5008 triangles, 0.755 ms frame), camera/DPI sweep matches geometry, device loss recovers in 0.337 s and a software adapter is the fallback",
-        "OM9-M00-L3-03-03": "picking and gestures (3/3): 7/7 ray checks on the OCCT mesh, 15 gumball + 5 affine tests prove one-undo-step moves and a cancel that keeps undo, viewport architecture adopted for E02/E03",
+        "LAMYNUS-M00-L3-03-01": "source architecture evaluation (3/3): eframe+wgpu present, four viewports, shared scene, command-driven UI; the missing 3D pipeline and glow fallback are recorded for M01-L2-01-06",
+        "LAMYNUS-M00-L3-03-02": "GPU evidence (4/4): OCCT mesh on the GPU (2542 vertices / 5008 triangles, 0.755 ms frame), camera/DPI sweep matches geometry, device loss recovers in 0.337 s and a software adapter is the fallback",
+        "LAMYNUS-M00-L3-03-03": "picking and gestures (3/3): 7/7 ray checks on the OCCT mesh, 15 gumball + 5 affine tests prove one-undo-step moves and a cancel that keeps undo, viewport architecture adopted for E02/E03",
     }
     for l3, statement in reviews.items():
         folder = M00_EVIDENCE / l3

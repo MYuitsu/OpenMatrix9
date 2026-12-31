@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Floating panels, procedural mode icon grids, viewport previews, and 3D VCH handles
 //! for Prong Builder (`gvProngAdder`), Prong Editor (`gvProngEditor`), and
-//! Prong on Surface (`gvProngOnSurface`) (`OM9-L3-04-15-001/002/003/009`).
+//! Prong on Surface (`gvProngOnSurface`) (`LAMYNUS-L3-04-15-001/002/003/009`).
 
 use eframe::egui;
 use lamynus_core::{

@@ -140,8 +140,8 @@ class Index:
 
 
 def is_l3_directory(name: str) -> bool:
-    """`OM9-L3-...` and the milestone-qualified `OM9-M00-L3-...` both name an L3 bucket."""
-    return name.startswith("OM9-L3-") or (len(name) > 10 and name.startswith("OM9-M") and "-L3-" in name)
+    """`LAMYNUS-L3-...` and the milestone-qualified `LAMYNUS-M00-L3-...` both name an L3 bucket."""
+    return name.startswith("LAMYNUS-L3-") or (len(name) > 10 and name.startswith("LAMYNUS-M") and "-L3-" in name)
 
 
 def evidence_files(directory: pathlib.Path) -> list[pathlib.Path]:

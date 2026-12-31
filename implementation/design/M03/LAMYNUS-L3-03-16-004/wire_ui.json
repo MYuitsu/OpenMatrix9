@@ -1,0 +1,17 @@
+{
+  "schema": "lamynus.m03.l2-03-16.wire_ui.v1",
+  "l3_id": "LAMYNUS-L3-03-16-004",
+  "menu_icon": "CurveRectangleCornertoCorner",
+  "command_id": "LAMYNUS-CURVE-004",
+  "menu_and_commandline_same_id": true,
+  "enabled": true,
+  "disabled_reason": "",
+  "visible_disabled_reason": false,
+  "ui_state": "ENABLED",
+  "owner_service_reused": "LAMYNUS-L3-02-04-001",
+  "transaction": "one session; one Undo entry",
+  "smoke_receipt": "implementation/evidence/M03/LAMYNUS-L3-03-16-004/LAMYNUS-L4-03-16-004-02.wire.json",
+  "status": "VERIFIED_ENABLED_SESSION",
+  "menu_label": "Rectangle",
+  "documented_script": "Rectangle"
+}

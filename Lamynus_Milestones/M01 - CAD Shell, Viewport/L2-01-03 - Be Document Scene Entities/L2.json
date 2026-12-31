@@ -1,12 +1,12 @@
 {
   "level": "L2",
-  "id": "OM9-L2-01-03",
+  "id": "LAMYNUS-L2-01-03",
   "milestone": "M01",
   "title": "Be Document Scene Entities",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "Document, EntityID, FeatureID, layers, blocks/instances, metadata đá và tham chiếu đối tượng.",
   "definition": {
-    "module_id": "OM9-L2-01-03",
+    "module_id": "LAMYNUS-L2-01-03",
     "milestone_id": "M01",
     "tag": "be",
     "delivery": "mainline",
@@ -40,7 +40,7 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-01-08"
+      "LAMYNUS-L2-01-08"
     ],
     "downstream_contracts": [
       "document-entity-layer"
@@ -55,55 +55,55 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-01-03-001",
+      "id": "LAMYNUS-L3-01-03-001",
       "file": "M01 - CAD Shell, Viewport/L2-01-03 - Be Document Scene Entities/L3-001 - Document Entity IDs/l3.json"
     },
     {
-      "id": "OM9-L3-01-03-002",
+      "id": "LAMYNUS-L3-01-03-002",
       "file": "M01 - CAD Shell, Viewport/L2-01-03 - Be Document Scene Entities/L3-002 - Typed Scene Entity Records/l3.json"
     },
     {
-      "id": "OM9-L3-01-03-003",
+      "id": "LAMYNUS-L3-01-03-003",
       "file": "M01 - CAD Shell, Viewport/L2-01-03 - Be Document Scene Entities/L3-003 - Geometry Handle And Attributes/l3.json"
     },
     {
-      "id": "OM9-L3-01-03-004",
+      "id": "LAMYNUS-L3-01-03-004",
       "file": "M01 - CAD Shell, Viewport/L2-01-03 - Be Document Scene Entities/L3-004 - Layer Domain Records/l3.json"
     },
     {
-      "id": "OM9-L3-01-03-005",
+      "id": "LAMYNUS-L3-01-03-005",
       "file": "M01 - CAD Shell, Viewport/L2-01-03 - Be Document Scene Entities/L3-005 - Entity To Layer Membership/l3.json"
     },
     {
-      "id": "OM9-L3-01-03-006",
+      "id": "LAMYNUS-L3-01-03-006",
       "file": "M01 - CAD Shell, Viewport/L2-01-03 - Be Document Scene Entities/L3-006 - Layer Selection Visibility Rules/l3.json"
     },
     {
-      "id": "OM9-L3-01-03-007",
+      "id": "LAMYNUS-L3-01-03-007",
       "file": "M01 - CAD Shell, Viewport/L2-01-03 - Be Document Scene Entities/L3-007 - Group Membership Model/l3.json"
     },
     {
-      "id": "OM9-L3-01-03-008",
+      "id": "LAMYNUS-L3-01-03-008",
       "file": "M01 - CAD Shell, Viewport/L2-01-03 - Be Document Scene Entities/L3-008 - Block Definition And Instance Graph/l3.json"
     },
     {
-      "id": "OM9-L3-01-03-009",
+      "id": "LAMYNUS-L3-01-03-009",
       "file": "M01 - CAD Shell, Viewport/L2-01-03 - Be Document Scene Entities/L3-009 - Jewelry Semantic Extension Record/l3.json"
     },
     {
-      "id": "OM9-L3-01-03-010",
+      "id": "LAMYNUS-L3-01-03-010",
       "file": "M01 - CAD Shell, Viewport/L2-01-03 - Be Document Scene Entities/L3-010 - Selection State Document Contract/l3.json"
     },
     {
-      "id": "OM9-L3-01-03-011",
+      "id": "LAMYNUS-L3-01-03-011",
       "file": "M01 - CAD Shell, Viewport/L2-01-03 - Be Document Scene Entities/L3-011 - Document Change Notification/l3.json"
     },
     {
-      "id": "OM9-L3-01-03-012",
+      "id": "LAMYNUS-L3-01-03-012",
       "file": "M01 - CAD Shell, Viewport/L2-01-03 - Be Document Scene Entities/L3-012 - Document Snapshot And Restore/l3.json"
     },
     {
-      "id": "OM9-L3-01-03-013",
+      "id": "LAMYNUS-L3-01-03-013",
       "file": "M01 - CAD Shell, Viewport/L2-01-03 - Be Document Scene Entities/L3-013 - Import Source Provenance Metadata/l3.json"
     }
   ],
@@ -859,7 +859,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-01-03",
+    "delivery_owner": "LAMYNUS-L2-01-03",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M01",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -880,26 +880,26 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-01-03-001",
-      "OM9-L3-01-03-002",
-      "OM9-L3-01-03-003",
-      "OM9-L3-01-03-004",
-      "OM9-L3-01-03-005",
-      "OM9-L3-01-03-006",
-      "OM9-L3-01-03-007",
-      "OM9-L3-01-03-008",
-      "OM9-L3-01-03-009",
-      "OM9-L3-01-03-010",
-      "OM9-L3-01-03-011",
-      "OM9-L3-01-03-012",
-      "OM9-L3-01-03-013"
+      "LAMYNUS-L3-01-03-001",
+      "LAMYNUS-L3-01-03-002",
+      "LAMYNUS-L3-01-03-003",
+      "LAMYNUS-L3-01-03-004",
+      "LAMYNUS-L3-01-03-005",
+      "LAMYNUS-L3-01-03-006",
+      "LAMYNUS-L3-01-03-007",
+      "LAMYNUS-L3-01-03-008",
+      "LAMYNUS-L3-01-03-009",
+      "LAMYNUS-L3-01-03-010",
+      "LAMYNUS-L3-01-03-011",
+      "LAMYNUS-L3-01-03-012",
+      "LAMYNUS-L3-01-03-013"
     ]
   },
   "sdk_implementation_progress": [
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-03",
+      "owner": "LAMYNUS-L2-01-03",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Public SDK v1 export of the document owner's read/write attribute services: a filtered paged object query with generation and geometry/attributes revisions, one object attribute record, one staged attribute edit and one staged rename. The host evaluates staged records with Document::permissions_for_attributes (the same layer chain the application uses) and emits Mutation::Attributes/Mutation::Label; no mutable Document crosses the ABI.",
       "public_api": [
@@ -909,8 +909,8 @@
         "Host::rename_object"
       ],
       "l3_covered": [
-        "OM9-L3-01-03-002",
-        "OM9-L3-01-03-003"
+        "LAMYNUS-L3-01-03-002",
+        "LAMYNUS-L3-01-03-003"
       ],
       "l3_open": [
         "layer create/update/current/assignment are not exposed",
@@ -931,7 +931,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-03",
+      "owner": "LAMYNUS-L2-01-03",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Public SDK v1 export of the document owner's layer service: create a layer (optional make-current), rename/recolour/reflag one layer, select or clear the current layer, and assign existing or already staged objects to an existing or this-command-created layer. Plans are LayerAction/LayerPlan captured through the coordinator; staged layer records are evaluated with Document::layer_permissions_with and permissions_for_attributes_with.",
       "public_api": [
@@ -942,8 +942,8 @@
         "Host::layers"
       ],
       "l3_covered": [
-        "OM9-L3-01-03-004",
-        "OM9-L3-01-03-005"
+        "LAMYNUS-L3-01-03-004",
+        "LAMYNUS-L3-01-03-005"
       ],
       "l3_open": [
         "layer delete/reparent/preset-slot editing",
@@ -963,7 +963,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-03",
+      "owner": "LAMYNUS-L2-01-03",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Same-command output into a layer this command creates: the transaction insert admission resolves the proposed layer record and its captured parent chain, so layer_create(make_current) followed by add_object publishes one transaction and one Undo unit. The permission-read overlap excludes only layers created by that request; a layer whose flags change in the same request still refuses output.",
       "public_api": [
@@ -972,9 +972,9 @@
         "Host::assign_objects_to_layer"
       ],
       "l3_covered": [
-        "OM9-L3-01-02-006",
-        "OM9-L3-01-03-004",
-        "OM9-L3-01-03-005"
+        "LAMYNUS-L3-01-02-006",
+        "LAMYNUS-L3-01-03-004",
+        "LAMYNUS-L3-01-03-005"
       ],
       "l3_open": [
         "Mutation::Publish and cross-document Move keep base-layer validation",
@@ -994,7 +994,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-03",
+      "owner": "LAMYNUS-L2-01-03",
       "milestone": "M01",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Object extension slots read/write: verbatim JSON-object payload with a positive version, bounded slot name, merged staged reads and Mutation::Extension write under the one-source-write-per-object rule. An object created in the same command must be tagged next command.",
@@ -1004,7 +1004,7 @@
         "Host::clear_object_extension"
       ],
       "l3_covered": [
-        "OM9-L3-01-03-009"
+        "LAMYNUS-L3-01-03-009"
       ],
       "l3_open": [
         "extension schema interpretation",
@@ -1025,7 +1025,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-03",
+      "owner": "LAMYNUS-L2-01-03",
       "milestone": "M01",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Object placement write: one affine matrix (row-major local->world) through Mutation::Placement, validated by Transform::validate, under the one-source-write-per-object rule; Undo restores the previous matrix.",
@@ -1033,7 +1033,7 @@
         "Host::set_object_placement"
       ],
       "l3_covered": [
-        "OM9-L3-01-03-002"
+        "LAMYNUS-L3-01-03-002"
       ],
       "l3_open": [
         "nested object/instance transforms",
@@ -1055,7 +1055,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-03",
+      "owner": "LAMYNUS-L2-01-03",
       "milestone": "M01",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Polygon mesh creation: add_mesh publishes vertices/faces through Mesh::validate and the shared output path; an out-of-range index is a mesh refusal; one transaction/Undo.",
@@ -1063,7 +1063,7 @@
         "Host::add_mesh"
       ],
       "l3_covered": [
-        "OM9-L3-01-03-003"
+        "LAMYNUS-L3-01-03-003"
       ],
       "l3_open": [
         "mesh normals, colors and UVs",
@@ -1084,7 +1084,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-03",
+      "owner": "LAMYNUS-L2-01-03",
       "milestone": "M01",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Recorded change feed: one bounded batch per plugin command, real from/to revisions, entity/layer entries, readable by the next plugin command. Host-command recording beyond the plugin boundary is documented as open.",
@@ -1092,7 +1092,7 @@
         "Host::last_change"
       ],
       "l3_covered": [
-        "OM9-L3-01-03-011"
+        "LAMYNUS-L3-01-03-011"
       ],
       "l3_open": [
         "host-command feed",
@@ -1113,7 +1113,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-03",
+      "owner": "LAMYNUS-L2-01-03",
       "milestone": "M01",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Layer order read (bottom to top), including a layer created by the same command.",
@@ -1121,7 +1121,7 @@
         "Host::layer_order"
       ],
       "l3_covered": [
-        "OM9-L3-01-03-004"
+        "LAMYNUS-L3-01-03-004"
       ],
       "l3_open": [
         "layer reorder",
@@ -1142,7 +1142,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-03",
+      "owner": "LAMYNUS-L2-01-03",
       "milestone": "M01",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Feed covers plugin commands plus host Undo/Redo with real revisions and cause.",
@@ -1150,7 +1150,7 @@
         "Host::last_change"
       ],
       "l3_covered": [
-        "OM9-L3-01-03-011"
+        "LAMYNUS-L3-01-03-011"
       ],
       "l3_open": [
         "other host edit paths",
@@ -1170,7 +1170,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-03",
+      "owner": "LAMYNUS-L2-01-03",
       "milestone": "M01",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Group records read (id/name/members/revision).",
@@ -1178,7 +1178,7 @@
         "Host::groups"
       ],
       "l3_covered": [
-        "OM9-L3-01-03-007"
+        "LAMYNUS-L3-01-03-007"
       ],
       "l3_open": [
         "group create/edit/dissolve",
@@ -1198,7 +1198,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-03",
+      "owner": "LAMYNUS-L2-01-03",
       "milestone": "M01",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Block definition read (id/label/member count/revision).",
@@ -1206,7 +1206,7 @@
         "Host::block_definitions"
       ],
       "l3_covered": [
-        "OM9-L3-01-03-008"
+        "LAMYNUS-L3-01-03-008"
       ],
       "l3_open": [
         "instance insertion",
@@ -1227,7 +1227,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-03",
+      "owner": "LAMYNUS-L2-01-03",
       "milestone": "M01",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Clear current layer (no-op when already clear).",
@@ -1235,7 +1235,7 @@
         "Host::clear_current_layer"
       ],
       "l3_covered": [
-        "OM9-L3-01-03-004"
+        "LAMYNUS-L3-01-03-004"
       ],
       "l3_open": [
         "layer delete",
@@ -1255,7 +1255,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-03",
+      "owner": "LAMYNUS-L2-01-03",
       "milestone": "M01",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Object placement read (base or staged matrix).",
@@ -1263,7 +1263,7 @@
         "Host::object_placement"
       ],
       "l3_covered": [
-        "OM9-L3-01-03-002"
+        "LAMYNUS-L3-01-03-002"
       ],
       "l3_open": [
         "instance/parent composition",
@@ -1283,7 +1283,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-03",
+      "owner": "LAMYNUS-L2-01-03",
       "milestone": "M01",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Single object record read (same ObjectInfo as query).",
@@ -1291,7 +1291,7 @@
         "Host::object_info"
       ],
       "l3_covered": [
-        "OM9-L3-01-03-002"
+        "LAMYNUS-L3-01-03-002"
       ],
       "l3_open": [
         "instance composition",
@@ -1311,7 +1311,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-03",
+      "owner": "LAMYNUS-L2-01-03",
       "milestone": "M01",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Group creation from existing members (one transaction/Undo).",
@@ -1319,7 +1319,7 @@
         "Host::create_group"
       ],
       "l3_covered": [
-        "OM9-L3-01-03-007"
+        "LAMYNUS-L3-01-03-007"
       ],
       "l3_open": [
         "group edit/dissolve",
@@ -1339,7 +1339,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-03",
+      "owner": "LAMYNUS-L2-01-03",
       "milestone": "M01",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Group delete (record only; one Undo restores).",
@@ -1347,7 +1347,7 @@
         "Host::delete_group"
       ],
       "l3_covered": [
-        "OM9-L3-01-03-007"
+        "LAMYNUS-L3-01-03-007"
       ],
       "l3_open": [
         "group edit",
@@ -1367,7 +1367,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-03",
+      "owner": "LAMYNUS-L2-01-03",
       "milestone": "M01",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Single layer record read via the shared list mapping (host-tested).",
@@ -1375,7 +1375,7 @@
         "Host::layer_info"
       ],
       "l3_covered": [
-        "OM9-L3-01-03-004"
+        "LAMYNUS-L3-01-03-004"
       ],
       "l3_open": [
         "layer delete/reorder",
@@ -1395,7 +1395,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-03",
+      "owner": "LAMYNUS-L2-01-03",
       "milestone": "M01",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Native command + DLL test for layer_info closes the previous host-only gap.",
@@ -1403,7 +1403,7 @@
         "Host::layer_info"
       ],
       "l3_covered": [
-        "OM9-L3-01-03-004"
+        "LAMYNUS-L3-01-03-004"
       ],
       "l3_open": [
         "layer delete/reorder"
@@ -1421,7 +1421,7 @@
     {
       "date": "2026-10-22",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-03",
+      "owner": "LAMYNUS-L2-01-03",
       "milestone": "M01",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Import provenance read (complete chain only; fixed enum strings).",
@@ -1429,7 +1429,7 @@
         "Host::object_provenance"
       ],
       "l3_covered": [
-        "OM9-L3-01-03-013"
+        "LAMYNUS-L3-01-03-013"
       ],
       "l3_open": [
         "provenance write (host import flow)"
@@ -1448,7 +1448,7 @@
     {
       "date": "2026-10-22",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-03",
+      "owner": "LAMYNUS-L2-01-03",
       "milestone": "M01",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Pickability rule read (effective visible && selectable; locked ignored).",
@@ -1456,7 +1456,7 @@
         "Host::is_object_pickable"
       ],
       "l3_covered": [
-        "OM9-L3-01-03-006"
+        "LAMYNUS-L3-01-03-006"
       ],
       "l3_open": [
         "pick geometry (ray/subobject)"

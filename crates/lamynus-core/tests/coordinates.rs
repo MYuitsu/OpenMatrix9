@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L3-01-08-007 typed world/local coordinate input.
+//! LAMYNUS-L3-01-08-007 typed world/local coordinate input.
 use lamynus_core::{
     Error,
     coords::{CoordinateInput, LocalFrame, LocalPoint, WorldPoint, parse_local, resolve},

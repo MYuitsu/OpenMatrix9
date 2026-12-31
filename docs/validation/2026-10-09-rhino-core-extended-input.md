@@ -20,7 +20,7 @@ and ImagePlane creation are reused. This increment changes missing parsing,
 phase routing and accepted-input state; it does not introduce replacement solvers.
 Host Draft also already has `draftmake/make_line.py::make_line` and
 `draftmake/make_wire.py::make_wire`; its presence alone is not evidence of the
-specific OM9 command, frame and Undo contract.
+specific LAMYNUS command, frame and Undo contract.
 
 Safe Rust owns grammar, numeric limits, notation and session state. No native
 parser fallback or Python business state was added. FreeCAD/Qt/OCCT continue to
@@ -52,7 +52,7 @@ before use, without dereferencing saved object addresses. Composite native input
 captures its intermediate events. F4 now captures/verifies native references before
 accepting the origin. Source edits still drive restored associative History.
 This is a recorded native ownership exception: host geometry cannot live in Rust.
-The 1024 recent-checkpoint/1025 context limits are OM9 policy, not Rhino parity.
+The 1024 recent-checkpoint/1025 context limits are LAMYNUS policy, not Rhino parity.
 
 ## Verification
 
@@ -100,7 +100,7 @@ oracle runs are retained; no Sphere production repair was made for that discrepa
 
 The [Rhino5 numeric-entry help](https://docs.mcneel.com/rhino/5/help/en-us/user_interface/unit_systems.htm)
 and mapped guide pages supplied documented syntax. Mathematical oracles and FreeCAD
-runtime establish this OM9 slice. The installed Rhino5 application crashed during
+runtime establish this LAMYNUS slice. The installed Rhino5 application crashed during
 two isolated startup-only/numeric probes, before any script; these failures do not
 establish numeric semantics. No exhaustive Rhino runtime parity is inferred.
 
@@ -110,7 +110,7 @@ establish numeric semantics. No exhaustive Rhino runtime parity is inferred.
 - Solid retains its legacy mm/cm/in and bare-mm callback; fractions/feet/meters/model-unit capture for Solid are not supplied by this increment.
 - Distance Model_Units, Angle TwoObjects and PictureFrame explicit embed/external/alpha controls remain open. Persisted provenance is verified for PictureFrame, not every geometry family or associative History.
 - Report schema_version=1 retains original fields and adds typed notation; grammar rhino5_point_v2 replaces cartesian_v1. Consumers must read the declared grammar.
-- New numeric bounds and ambiguity rejection are OM9 policy. Legacy bare decimal length parse underflow remains unchanged. Native dependency safety and release panic=abort remain limits.
+- New numeric bounds and ambiguity rejection are LAMYNUS policy. Legacy bare decimal length parse underflow remains unchanged. Native dependency safety and release panic=abort remain limits.
 - Circle retains the most recent 1024 accepted-input Undo checkpoints and at most1025 native contexts. Geometry copies are shared across contexts, but aggregate source-geometry/ledger RAM is not certified; source byte budget remains open.
 - Rhino5 5.14.522.8390 is installed, but two isolated startup probes exited3 before Python executed (MSVCR100.dll, exception0x40000015). No new Rhino runtime numeric parity is claimed.
 

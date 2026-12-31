@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! M07 cutter family: gem seat/azure cutters, the Gem Cutter Library, the dimensional Bezel
-//! Cutter and the Interactive Boolean policy (`OM9-L2-04-16`, manual book 2 pages 272-292).
+//! Cutter and the Interactive Boolean policy (`LAMYNUS-L2-04-16`, manual book 2 pages 272-292).
 //!
 //! The family is *portable* cutter geometry plus the rules that decide what a cutter may cut:
 //!
 //! * [`gem`] — `gvAzureCutter`: the Gem/Azure/Advanced builder modes, the gem-relative
-//!   percentage controls and the pavilion clearance gate (`OM9-L3-04-16-001/-002/-005`);
+//!   percentage controls and the pavilion clearance gate (`LAMYNUS-L3-04-16-001/-002/-005`);
 //! * [`library`] — the Gem Cutter Library presets with their `Scale X/Y`, `Z Scale` and
-//!   `Z Offset` controls (`OM9-L3-04-16-003`);
-//! * [`bezel`] — the dimensional Bezel Cutter Builder (`gvBezelCutter`, `OM9-L3-04-16-004`);
+//!   `Z Offset` controls (`LAMYNUS-L3-04-16-003`);
+//! * [`bezel`] — the dimensional Bezel Cutter Builder (`gvBezelCutter`, `LAMYNUS-L3-04-16-004`);
 //! * [`boolean`] — the Interactive Boolean (`Off/On/One`) and the cutter body Preserve/Remove
-//!   policy (`OM9-L3-04-16-006/-007`).
+//!   policy (`LAMYNUS-L3-04-16-006/-007`).
 //!
 //! Geometry is built in the gem's local frame around its axis, so a cutter follows the stone's
 //! placement and orientation. Nothing here mutates a document, owns a transaction or writes a
 //! second gem store: the host session commits the returned meshes through its own transaction,
 //! and the one gem record is the `lamynus.gem` payload the gems owner publishes.
 //!
-//! The measured B-Rep truth stays with the kernel owner (`OM9-L2-01-10`); the host converts a
+//! The measured B-Rep truth stays with the kernel owner (`LAMYNUS-L2-01-10`); the host converts a
 //! [`Mesh`] when it needs an exact solid. The pentagon of the family is the *lathe*: a list of
 //! [`Ring`]s lofted into one closed body, which is what every Matrix gem cutter is.
 use crate::{

@@ -1,0 +1,13 @@
+{
+  "l4": "LAMYNUS-L4-03-02-001-03",
+  "role": "IMPLEMENT",
+  "l3": "LAMYNUS-L3-03-02-001",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "detail": "Right-drag capture selects the viewport under the press; Perspective with no modifier orbits about the target while preserving distance and target.",
+  "tests": [
+    "lamynus-app navigation_drag: 3 passed",
+    "lamynus-app navigation_lifecycle: 8 passed",
+    "lamynus-scene camera_orbit: 5 passed"
+  ]
+}

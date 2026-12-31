@@ -39,33 +39,33 @@ def channel_body():
 
 
 CUTTERS_ICONS = {
- 'BuilderGemCutter':('Gem Cutter','Generate gem cutters for one or multiple stones','OM9-CUTTER-001',cutter()),
- 'BuilderGemCutterLibrary':('Gem Cutter Library','Choose cutter styles for gem seats or azures','OM9-CUTTER-002',
+ 'BuilderGemCutter':('Gem Cutter','Generate gem cutters for one or multiple stones','LAMYNUS-CUTTER-001',cutter()),
+ 'BuilderGemCutterLibrary':('Gem Cutter Library','Choose cutter styles for gem seats or azures','LAMYNUS-CUTTER-002',
      face('M4 5 L27 2 V27 L4 30 Z')+path('M4 5 V30 M7 6 V28',LIGHT,width=1.7)
      +'<g transform="translate(9 5) scale(.6)">'+cutter()+'</g>'),
- 'BuilderChannelBuilder':('Channel Builder','Generate a continuous channel cutter for a line of gems','OM9-CUTTER-003',
+ 'BuilderChannelBuilder':('Channel Builder','Generate a continuous channel cutter for a line of gems','LAMYNUS-CUTTER-003',
      channel_body()+path('M12 5 Q23 15 21 27',CREAM,width=4.4)),
- 'BuilderMicroProngCutter':('Micro Prong Cutter','Create cutters for a micro-prong setting along a line of gems','OM9-CUTTER-004',
+ 'BuilderMicroProngCutter':('Micro Prong Cutter','Create cutters for a micro-prong setting along a line of gems','LAMYNUS-CUTTER-004',
      face('M4 12 L13 3 L28 10 L20 29 L5 23 Z')
      +path('M6 12 L12 15 L19 8 M7 20 L13 23 L25 14',CREAM,width=3.2)
      +path('M5 23 L13 27 L20 29',LIGHT,width=1.7)),
- 'BuilderBrightCutChannel':('Bright Cut Channel','Create a bright-cut setting cutter for a line of gems','OM9-CUTTER-005',
+ 'BuilderBrightCutChannel':('Bright Cut Channel','Create a bright-cut setting cutter for a line of gems','LAMYNUS-CUTTER-005',
      channel_body()+path('M11 5 L19 10 L15 14 L23 19 L20 24 L26 27',CREAM,width=3.6)),
- 'BuilderBrightCutter':('Bright Cutter','Create a bright cutter for a single gem','OM9-CUTTER-006',
+ 'BuilderBrightCutter':('Bright Cutter','Create a bright cutter for a single gem','LAMYNUS-CUTTER-006',
      face('M5 11 L16 4 L27 11 V25 L16 29 L5 24 Z')
      +face('M7 11 L16 6 L25 11 L21 18 L9 15 Z',CREAM,CREAM,.48,1.7)
      +path('M5 24 L16 29 L27 25',LIGHT,width=1.6)),
  'BuilderBezelCutter':SETTINGS_ICONS['BuilderBezelCutter'],
- 'OthersCuttoFingerRail':('Cut to Finger Rail','Remove excess material where an object intersects the finger rail','OM9-CUTTER-008',
+ 'OthersCuttoFingerRail':('Cut to Finger Rail','Remove excess material where an object intersects the finger rail','LAMYNUS-CUTTER-008',
      ellipse(16,19,12,10,WHITE,width=2.1)
      +face('M5 4 H27 V17 Q16 8 5 17 Z')
      +path('M5 17 Q16 8 27 17',CREAM,width=2.1)
      +path('M13 22 H19 M16 19 V25',LIGHT,width=1.5)),
- 'BuilderPlaneandCubeCutters':('Plane and Cube Cutters','Choose planes for splits or cubes for Boolean cuts around F4','OM9-CUTTER-009',
+ 'BuilderPlaneandCubeCutters':('Plane and Cube Cutters','Choose planes for splits or cubes for Boolean cuts around F4','LAMYNUS-CUTTER-009',
      face('M6 10 L18 4 L27 10 V23 L15 29 L6 23 Z')
      +path('M6 10 L15 16 L27 10 M15 16 V29',LIGHT,width=1.7)
      +face('M3 17 L16 10 L29 17 L16 24 Z',CREAM,CREAM,.1,1.8)),
- 'BuilderQuadFlip':('Quad Flip Routines','Split and mirror a selected quadrant into all four quadrants around F4','OM9-CUTTER-011',
+ 'BuilderQuadFlip':('Quad Flip Routines','Split and mirror a selected quadrant into all four quadrants around F4','LAMYNUS-CUTTER-011',
      path('M16 3 V29 M3 16 H29',WHITE,width=1.5)
      +face('M4 4 H11 Q11 10 4 11 Z',QUAD,LIGHT,.9,2)
      +face('M28 4 H21 Q21 10 28 11 Z',QUAD,QUAD,.2,2)

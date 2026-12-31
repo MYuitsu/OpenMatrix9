@@ -1,6 +1,6 @@
-   Compiling om9-scene v0.1.0 (H:\OpenMatrix9\crates\om9-scene)
+   Compiling lamynus-scene v0.1.0 (H:\Lamynus\crates\lamynus-scene)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 5.25s
-     Running unittests src\lib.rs (L:/om9-target\debug\deps\om9_scene-19541b66f5ee4ba4.exe)
+     Running unittests src\lib.rs (L:/lamynus-target\debug\deps\lamynus_scene-19541b66f5ee4ba4.exe)
 
 running 17 tests
 test gumball_view::tests::an_axis_handle_is_hit_where_it_is_drawn ... ok
@@ -23,7 +23,7 @@ test spatial::tests::a_27k_object_index_matches_brute_force_and_stays_fast ... o
 
 test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
 
-     Running tests\acceptance_l2_01_07.rs (L:/om9-target\debug\deps\acceptance_l2_01_07-f142e501afdfdeca.exe)
+     Running tests\acceptance_l2_01_07.rs (L:/lamynus-target\debug\deps\acceptance_l2_01_07-f142e501afdfdeca.exe)
 
 running 9 tests
 test a_hidden_or_unselectable_object_never_picks ... ok
@@ -38,7 +38,7 @@ test twenty_face_edge_vertex_picks_are_identical ... ok
 
 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests\affine_gesture.rs (L:/om9-target\debug\deps\affine_gesture-0e60f9234cf4a876.exe)
+     Running tests\affine_gesture.rs (L:/lamynus-target\debug\deps\affine_gesture-0e60f9234cf4a876.exe)
 
 running 5 tests
 test preview_and_pick_proxy_use_the_same_gesture_matrix ... ok
@@ -49,7 +49,7 @@ test unchanged_gesture_accepts_no_document_write_or_undo_and_keeps_redo ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\camera_grid.rs (L:/om9-target\debug\deps\camera_grid-70dd08e7e87bc301.exe)
+     Running tests\camera_grid.rs (L:/lamynus-target\debug\deps\camera_grid-70dd08e7e87bc301.exe)
 
 running 5 tests
 test cplane_coordinate_resolution_is_independent_from_camera_navigation ... ok
@@ -60,7 +60,7 @@ test maximize_restore_preserves_each_view_and_original_titles ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\camera_orbit.rs (L:/om9-target\debug\deps\camera_orbit-c3b305da90863ad7.exe)
+     Running tests\camera_orbit.rs (L:/lamynus-target\debug\deps\camera_orbit-c3b305da90863ad7.exe)
 
 running 5 tests
 test an_orthographic_view_zooms_its_span_and_keeps_the_eye ... ok
@@ -71,7 +71,7 @@ test pan_moves_eye_and_target_together ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\coordinate_frame.rs (L:/om9-target\debug\deps\coordinate_frame-63a05c784574d478.exe)
+     Running tests\coordinate_frame.rs (L:/lamynus-target\debug\deps\coordinate_frame-63a05c784574d478.exe)
 
 running 4 tests
 test to_local_is_the_inverse_of_to_world_for_a_shifted_and_rotated_plane ... ok
@@ -81,14 +81,14 @@ test the_world_xy_plane_keeps_millimetre_coordinates_unchanged ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\instance_admission.rs (L:/om9-target\debug\deps\instance_admission-ac8d3d567cbf6ecc.exe)
+     Running tests\instance_admission.rs (L:/lamynus-target\debug\deps\instance_admission-ac8d3d567cbf6ecc.exe)
 
 running 1 test
 test empty_shared_instances_charge_each_occurrence_before_descent ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
 
-     Running tests\layer_colors.rs (L:/om9-target\debug\deps\layer_colors-e7bc82ff19d4b7d8.exe)
+     Running tests\layer_colors.rs (L:/lamynus-target\debug\deps\layer_colors-e7bc82ff19d4b7d8.exe)
 
 running 2 tests
 test hidden_root_and_definition_member_mask_scene_display_pick_edit_and_reference ... ok
@@ -96,7 +96,7 @@ test assigned_root_uses_layer_color_and_later_swatch_changes_without_geometry_ed
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\metadata_cache.rs (L:/om9-target\debug\deps\metadata_cache-fbd59932222387c7.exe)
+     Running tests\metadata_cache.rs (L:/lamynus-target\debug\deps\metadata_cache-fbd59932222387c7.exe)
 
 running 2 tests
 test metadata_refresh_reuses_buffers_and_updates_instance_masks_color_and_stamps ... ok
@@ -104,7 +104,7 @@ test cache_refresh_refuses_changed_geometry_owner_and_unreserved_metadata_clone 
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\navigation_snapshot.rs (L:/om9-target\debug\deps\navigation_snapshot-75441b4671762ba3.exe)
+     Running tests\navigation_snapshot.rs (L:/lamynus-target\debug\deps\navigation_snapshot-75441b4671762ba3.exe)
 
 running 2 tests
 test conservative_pick_bounds_enclose_scaled_sheared_vertices_at_large_coordinates ... ok
@@ -112,7 +112,7 @@ test worker_snapshot_and_canonical_scene_pick_the_same_face_and_corners ... ok
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\plugin_polyline.rs (L:/om9-target\debug\deps\plugin_polyline-2c73cc1b7fea7d43.exe)
+     Running tests\plugin_polyline.rs (L:/lamynus-target\debug\deps\plugin_polyline-2c73cc1b7fea7d43.exe)
 
 running 5 tests
 test sdk_profile_keeps_every_corner_closure_and_world_bounds ... ok
@@ -123,7 +123,7 @@ test placed_polyline_picks_exact_segments_without_adding_diagonals_or_native_bin
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\plugin_polyline_perspective.rs (L:/om9-target\debug\deps\plugin_polyline_perspective-c98b99b5bbc99150.exe)
+     Running tests\plugin_polyline_perspective.rs (L:/lamynus-target\debug\deps\plugin_polyline_perspective-c98b99b5bbc99150.exe)
 
 running 2 tests
 test near_plane_clipped_segment_preserves_analytic_world_point ... ok
@@ -131,14 +131,14 @@ test unequal_endpoint_depths_preserve_analytic_segment_point ... ok
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\reference_workspace.rs (L:/om9-target\debug\deps\reference_workspace-d60ee3a0b8b34391.exe)
+     Running tests\reference_workspace.rs (L:/lamynus-target\debug\deps\reference_workspace-d60ee3a0b8b34391.exe)
 
 running 1 test
 test through_finger_reference_projects_world_xz_and_side_reference_projects_world_yz ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\selection_regressions.rs (L:/om9-target\debug\deps\selection_regressions-11e62a65f62ff07f.exe)
+     Running tests\selection_regressions.rs (L:/lamynus-target\debug\deps\selection_regressions-11e62a65f62ff07f.exe)
 
 running 7 tests
 test a_clipped_segment_still_crosses_but_cannot_be_window_selected ... ok
@@ -151,7 +151,7 @@ test a_quad_diagonal_is_a_face_hit_but_never_a_document_edge ... ok
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\shared_instances.rs (L:/om9-target\debug\deps\shared_instances-cf03b4d83cbab5a9.exe)
+     Running tests\shared_instances.rs (L:/lamynus-target\debug\deps\shared_instances-cf03b4d83cbab5a9.exe)
 
 running 4 tests
 test shared_definition_captures_both_occurrences_without_duplicating_members_as_roots ... ok
@@ -161,7 +161,7 @@ test occurrence_placements_are_independent_and_member_transform_equals_the_place
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\subobject_pick.rs (L:/om9-target\debug\deps\subobject_pick-8cf95d65ba068c57.exe)
+     Running tests\subobject_pick.rs (L:/lamynus-target\debug\deps\subobject_pick-8cf95d65ba068c57.exe)
 
 running 4 tests
 test a_face_pick_returns_the_face_and_never_a_vertex ... ok
@@ -171,7 +171,7 @@ test an_edge_pick_returns_both_vertex_indices_and_a_point_on_the_edge ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\world_picking.rs (L:/om9-target\debug\deps\world_picking-ad6890815650615d.exe)
+     Running tests\world_picking.rs (L:/lamynus-target\debug\deps\world_picking-ad6890815650615d.exe)
 
 running 7 tests
 test mesh_triangle_pick_maps_to_original_polygon_face ... ok
@@ -184,7 +184,7 @@ test mapped_circle_extreme_domains_preserve_native_samples_or_disclose_unreprese
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-   Doc-tests om9_scene
+   Doc-tests lamynus_scene
 
 running 0 tests
 

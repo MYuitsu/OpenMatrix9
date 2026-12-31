@@ -1,6 +1,6 @@
 # Matrix9 main window layout (remembered from user screenshot, 2026-10-16)
 
-Full analysis: `docs/analysis/matrix9-main-window-layout.md`. Use it for any OM9 UI layout, docking or L3-002 work. The screenshot bitmap is not stored in the repo.
+Full analysis: `docs/analysis/matrix9-main-window-layout.md`. Use it for any LAMYNUS UI layout, docking or L3-002 work. The screenshot bitmap is not stored in the repo.
 
 - Left column is a fixed-width (~21% of a 1024 px capture) stack of collapsible panels, top to bottom: ICON HISTORY, MAIN MENU, DISPLAY, SNAPS, INFO & SETTINGS, LAYERS, PROJECTS, then builder panels such as GEM ON CRV ADVANCED (bottom, clipped by the window edge).
 - LAYERS sits directly below INFO & SETTINGS, in the left column. The user requires it to match Matrix9 exactly at any resolution.

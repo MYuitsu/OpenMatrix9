@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""Audit the OM9-L2-03-17 Surface menu bindings end to end.
+"""Audit the LAMYNUS-L2-03-17 Surface menu bindings end to end.
 
 Checks the chain the user asked about — code, icon, parameters/behavior, records —
 without trusting any single catalog:
@@ -32,7 +32,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATE = "2026-10-26"
 MILESTONE = ROOT / "Lamynus_Milestones/M03 - Geometry 3DM/L2-03-17 - 09-febe"
-DESIGN = ROOT / "implementation/design/M03/OM9-L2-03-17"
+DESIGN = ROOT / "implementation/design/M03/LAMYNUS-L2-03-17"
 EVIDENCE = ROOT / "implementation/evidence/M03/2026-10-26-l2-03-17-checks.json"
 AFTER = ROOT / "implementation/evidence/AFTER/m03-l2-03-17-surface-menu-2026-10-26"
 RECEIPT = AFTER / "audit.json"
@@ -87,9 +87,9 @@ def main() -> int:
             problem(f"{row['l3_id']} is {row['state'] or 'missing state'}")
         if row["disabled_reason"]:
             problem(f"{row['l3_id']} keeps a disabled reason")
-        if not re.fullmatch(r"OM9-SURFACE-\d{3}", row["feature"]):
+        if not re.fullmatch(r"LAMYNUS-SURFACE-\d{3}", row["feature"]):
             problem(f"{row['l3_id']} has an invalid feature id {row['feature']!r}")
-        if not re.fullmatch(r"OM9-L[23]-[\w-]+", row["owner"]):
+        if not re.fullmatch(r"LAMYNUS-L[23]-[\w-]+", row["owner"]):
             problem(f"{row['l3_id']} has no owner candidate")
         if not row["command_line"]:
             problem(f"{row['l3_id']} has no Matrix command-line name")
@@ -121,10 +121,10 @@ def main() -> int:
         for match in re.finditer(r'icon!\(\s*"([^"]*)",\s*"([^"]*)",\s*"([^"]*)"', icons_rs)
     }
     menu_only_rows = {
-        "SurfaceRevolve": "OM9-SURFACE-018",
-        "SurfaceHeightfieldfromImage": "OM9-SURFACE-031",
-        "SurfaceSmash": "OM9-SURFACE-141",
-        "SurfaceSurfaceEditToolsRefittoTolerance": "OM9-SURFACE-142",
+        "SurfaceRevolve": "LAMYNUS-SURFACE-018",
+        "SurfaceHeightfieldfromImage": "LAMYNUS-SURFACE-031",
+        "SurfaceSmash": "LAMYNUS-SURFACE-141",
+        "SurfaceSurfaceEditToolsRefittoTolerance": "LAMYNUS-SURFACE-142",
     }
     menu_wired = 0
     for icon in surface_menu_icons:
@@ -242,7 +242,7 @@ def main() -> int:
     receipt = {
         "schema": "lamynus.m03.l2-03-17.audit.v1",
         "date": DATE,
-        "module": "OM9-L2-03-17",
+        "module": "LAMYNUS-L2-03-17",
         "rows": len(binding_rows),
         "implemented": sum(row["state"] == "Implemented" for row in binding_rows),
         "icons_authored": len(binding_rows),

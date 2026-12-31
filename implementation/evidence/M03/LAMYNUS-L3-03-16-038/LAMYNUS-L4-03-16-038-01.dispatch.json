@@ -1,0 +1,24 @@
+{
+  "schema": "lamynus.m03.l2-03-16.l4.receipt.v1",
+  "task_id": "LAMYNUS-L4-03-16-038-01",
+  "role": "DISPATCH_CONTRACT",
+  "l3": "LAMYNUS-L3-03-16-038",
+  "date": "2026-10-26",
+  "status": "DISPATCH_CONTRACT_READY",
+  "command_id": "LAMYNUS-CURVE-038",
+  "source_command": "Tween Curves",
+  "menu_icon": "CurveTweenCurves",
+  "owner_candidate": "",
+  "binding_state": "IMPLEMENTED",
+  "disabled_reason": "",
+  "artifact_paths": [
+    "implementation/design/M03/LAMYNUS-L3-03-16-038/dispatch_contract.json",
+    "implementation/design/M03/LAMYNUS-L3-03-16-038/dispatch_contract.md"
+  ],
+  "artifact_sha256": {
+    "implementation/design/M03/LAMYNUS-L3-03-16-038/dispatch_contract.json": "1d2a4f65c79740d01c1331052c543b3d9490a68e899a084d647bdc04ef62d8f7",
+    "implementation/design/M03/LAMYNUS-L3-03-16-038/dispatch_contract.md": "0220c345f250da654ef085c203cf37b516aad30b45cbd2b8e1877278bd1f222e"
+  },
+  "reviewer": "document review only; not a runtime feature claim",
+  "documented_script": "TweenCurves"
+}

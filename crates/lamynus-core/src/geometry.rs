@@ -61,7 +61,7 @@ impl Unit {
             Err(Error::Invalid("length conversion"))
         }
     }
-    /// Unit tokens admitted by the typed length parser (OM9-L3-01-08-001).
+    /// Unit tokens admitted by the typed length parser (LAMYNUS-L3-01-08-001).
     pub fn parse(token: &str) -> std::result::Result<Self, crate::units::UnitError> {
         let trimmed = token.trim();
         if trimmed.eq_ignore_ascii_case("mm") {
@@ -101,7 +101,7 @@ impl Unit {
     /// Using an integer ratio instead of a rounded decimal factor removes one rounding from
     /// every conversion: 25.4 mm/in is `127/5` and 304.8 mm/ft is `1524/5`, so the factor
     /// itself is exact and the only rounding is the final division. This is the accuracy
-    /// contract of OM9-L3-01-08-001 (see `tests/l2_01_08_precision.rs`).
+    /// contract of LAMYNUS-L3-01-08-001 (see `tests/l2_01_08_precision.rs`).
     pub fn ratio(self) -> (f64, f64) {
         match self {
             Self::Millimeter => (1.0, 1.0),

@@ -1,13 +1,13 @@
 {
   "level": "L2",
-  "id": "OM9-L2-04-05",
+  "id": "LAMYNUS-L2-04-05",
   "milestone": "M08",
   "title": "02-febe-matrix-smartflow-history-morph",
   "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
   "scope": "Smart Flow auto-base/surface mapping, rigid objects, associative history",
   "source_original_path": "specs/08-ms08-advanced-jewelry-modeling/02-febe-matrix-smartflow-history-morph/module.json",
   "definition": {
-    "module_id": "OM9-L2-04-05",
+    "module_id": "LAMYNUS-L2-04-05",
     "milestone_id": "M08",
     "module_path": "specs/08-ms08-advanced-jewelry-modeling/02-febe-matrix-smartflow-history-morph/",
     "tag": "febe",
@@ -31,9 +31,9 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-02-05",
-      "OM9-L2-01-04",
-      "OM9-L2-04-07"
+      "LAMYNUS-L2-02-05",
+      "LAMYNUS-L2-01-04",
+      "LAMYNUS-L2-04-07"
     ],
     "downstream_contracts": [],
     "early_slices": [],
@@ -47,42 +47,42 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-04-05-001",
+      "id": "LAMYNUS-L3-04-05-001",
       "file": "M08 - Jewelry Modeling/L2-04-05 - 02-febe-matrix-smartflow-history-morph/L3-001 - Smartflow Autobase Surface Generation/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-05-002",
+      "id": "LAMYNUS-L3-04-05-002",
       "file": "M08 - Jewelry Modeling/L2-04-05 - 02-febe-matrix-smartflow-history-morph/L3-002 - Smartflow Mapping Base To Target/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-05-003",
+      "id": "LAMYNUS-L3-04-05-003",
       "file": "M08 - Jewelry Modeling/L2-04-05 - 02-febe-matrix-smartflow-history-morph/L3-003 - Smartflow Rigid Object Placement/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-05-004",
+      "id": "LAMYNUS-L3-04-05-004",
       "file": "M08 - Jewelry Modeling/L2-04-05 - 02-febe-matrix-smartflow-history-morph/L3-004 - Smartflow History Recompute/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-05-005",
+      "id": "LAMYNUS-L3-04-05-005",
       "file": "M08 - Jewelry Modeling/L2-04-05 - 02-febe-matrix-smartflow-history-morph/L3-005 - Smartflow Break And Reconnect/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-05-006",
+      "id": "LAMYNUS-L3-04-05-006",
       "file": "M08 - Jewelry Modeling/L2-04-05 - 02-febe-matrix-smartflow-history-morph/L3-006 - Smartflow Pulldown Reference Curves/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-05-007",
+      "id": "LAMYNUS-L3-04-05-007",
       "file": "M08 - Jewelry Modeling/L2-04-05 - 02-febe-matrix-smartflow-history-morph/L3-007 - Smartflow UV Normal Align Assistance/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-04-05-008",
+      "id": "LAMYNUS-L3-04-05-008",
       "file": "M08 - Jewelry Modeling/L2-04-05 - 02-febe-matrix-smartflow-history-morph/L3-008 - Smartflow Overhang Tolerance Controls/l3.json",
       "target_implementation_milestone": "M08"
     }
@@ -93,7 +93,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-04-05",
+    "delivery_owner": "LAMYNUS-L2-04-05",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M08",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -114,14 +114,14 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-04-05-001",
-      "OM9-L3-04-05-002",
-      "OM9-L3-04-05-003",
-      "OM9-L3-04-05-004",
-      "OM9-L3-04-05-005",
-      "OM9-L3-04-05-006",
-      "OM9-L3-04-05-007",
-      "OM9-L3-04-05-008"
+      "LAMYNUS-L3-04-05-001",
+      "LAMYNUS-L3-04-05-002",
+      "LAMYNUS-L3-04-05-003",
+      "LAMYNUS-L3-04-05-004",
+      "LAMYNUS-L3-04-05-005",
+      "LAMYNUS-L3-04-05-006",
+      "LAMYNUS-L3-04-05-007",
+      "LAMYNUS-L3-04-05-008"
     ]
   }
 }

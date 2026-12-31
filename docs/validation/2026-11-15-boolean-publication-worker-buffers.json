@@ -346,7 +346,7 @@
     "optimized_64": {
       "artifact": "build\\standalone-validation\\ui-artifacts\\commit-worker-64-20261115-ab",
       "receipt": {
-        "exe": "L:\\om9-target\\release\\om9.exe",
+        "exe": "L:\\lamynus-target\\release\\lamynus.exe",
         "sha256": "d7e824a1ecb7a59f7ea09dcb51eadd8079dbea63d89f53ae432619813553fcc1",
         "pairs": 32,
         "repeats": 3,
@@ -354,16 +354,16 @@
         "motion_comparison": false,
         "frame_hz": 30,
         "source_sha256": {
-          "crates/om9-app/src/ui/sphere_boolean_audit.rs": "16a09dc1bfc7f9e0ea759ba0187eefda648c2ebaf227e89d836ba94d07b245de",
-          "crates/om9-app/src/ui.rs": "4bb824abbf5a7d4a8a47543a27b191546d53e2e950d76da2df0c0706b8ea24e1",
-          "crates/om9-app/src/display.rs": "743fea54199fb9c26858999a2d75b2b11e3ac322c2ebf5e4bd0c876f89b343aa",
-          "crates/om9-app/src/gpu_viewport.rs": "7b69b5ad559cb3376aaa5ba819f73a877fbd782e91e5da2fa64bae8fb5401893",
-          "crates/om9-app/src/session.rs": "19047ea84ebb1fd4557be460af657f8c49e4bf7a21dcdbf76b3678765568c55a",
-          "crates/om9-app/src/session/solid.rs": "c9b4334e23bcf772ae65f2b11bf6abcb47de2ceea0810bcee3bf33317f8322bd",
-          "crates/om9-app/src/session/topology_remesh.rs": "dca4f1b6463f79b96ecb32a9f4c3dce1e9d62e01bdf2855fe104d2c9d006a711",
-          "crates/om9-app/src/session/plugins.rs": "1825bb38d9a4a437ebb091e98aa9b4193981bb355c6bea273b8b147b92222f23",
-          "crates/om9-scene/src/scene.rs": "b44b16e9ea0de8ae116c6b2e897305e0bbbcfa38530e937f9cdd0a8e6784e7f4",
-          "crates/om9-app/src/session/boolean_union_worker.rs": "6a4f19af4d11ea6693b43e1daf722e4da371317f1c900b0f9dc8323745978196",
+          "crates/lamynus-app/src/ui/sphere_boolean_audit.rs": "16a09dc1bfc7f9e0ea759ba0187eefda648c2ebaf227e89d836ba94d07b245de",
+          "crates/lamynus-app/src/ui.rs": "4bb824abbf5a7d4a8a47543a27b191546d53e2e950d76da2df0c0706b8ea24e1",
+          "crates/lamynus-app/src/display.rs": "743fea54199fb9c26858999a2d75b2b11e3ac322c2ebf5e4bd0c876f89b343aa",
+          "crates/lamynus-app/src/gpu_viewport.rs": "7b69b5ad559cb3376aaa5ba819f73a877fbd782e91e5da2fa64bae8fb5401893",
+          "crates/lamynus-app/src/session.rs": "19047ea84ebb1fd4557be460af657f8c49e4bf7a21dcdbf76b3678765568c55a",
+          "crates/lamynus-app/src/session/solid.rs": "c9b4334e23bcf772ae65f2b11bf6abcb47de2ceea0810bcee3bf33317f8322bd",
+          "crates/lamynus-app/src/session/topology_remesh.rs": "dca4f1b6463f79b96ecb32a9f4c3dce1e9d62e01bdf2855fe104d2c9d006a711",
+          "crates/lamynus-app/src/session/plugins.rs": "1825bb38d9a4a437ebb091e98aa9b4193981bb355c6bea273b8b147b92222f23",
+          "crates/lamynus-scene/src/scene.rs": "b44b16e9ea0de8ae116c6b2e897305e0bbbcfa38530e937f9cdd0a8e6784e7f4",
+          "crates/lamynus-app/src/session/boolean_union_worker.rs": "6a4f19af4d11ea6693b43e1daf722e4da371317f1c900b0f9dc8323745978196",
           "tools/benchmark_sphere_viewport.py": "94bd23dcb991dec0571752a41c73dfe39381a27bc0a64f3dfb02f40c4758eb62"
         }
       },
@@ -2949,7 +2949,7 @@
     "optimized_128": {
       "artifact": "build\\standalone-validation\\ui-artifacts\\commit-worker-128-20261115-ab",
       "receipt": {
-        "exe": "L:\\om9-target\\release\\om9.exe",
+        "exe": "L:\\lamynus-target\\release\\lamynus.exe",
         "sha256": "d7e824a1ecb7a59f7ea09dcb51eadd8079dbea63d89f53ae432619813553fcc1",
         "pairs": 64,
         "repeats": 1,
@@ -2957,16 +2957,16 @@
         "motion_comparison": false,
         "frame_hz": 30,
         "source_sha256": {
-          "crates/om9-app/src/ui/sphere_boolean_audit.rs": "16a09dc1bfc7f9e0ea759ba0187eefda648c2ebaf227e89d836ba94d07b245de",
-          "crates/om9-app/src/ui.rs": "4bb824abbf5a7d4a8a47543a27b191546d53e2e950d76da2df0c0706b8ea24e1",
-          "crates/om9-app/src/display.rs": "743fea54199fb9c26858999a2d75b2b11e3ac322c2ebf5e4bd0c876f89b343aa",
-          "crates/om9-app/src/gpu_viewport.rs": "7b69b5ad559cb3376aaa5ba819f73a877fbd782e91e5da2fa64bae8fb5401893",
-          "crates/om9-app/src/session.rs": "19047ea84ebb1fd4557be460af657f8c49e4bf7a21dcdbf76b3678765568c55a",
-          "crates/om9-app/src/session/solid.rs": "c9b4334e23bcf772ae65f2b11bf6abcb47de2ceea0810bcee3bf33317f8322bd",
-          "crates/om9-app/src/session/topology_remesh.rs": "dca4f1b6463f79b96ecb32a9f4c3dce1e9d62e01bdf2855fe104d2c9d006a711",
-          "crates/om9-app/src/session/plugins.rs": "1825bb38d9a4a437ebb091e98aa9b4193981bb355c6bea273b8b147b92222f23",
-          "crates/om9-scene/src/scene.rs": "b44b16e9ea0de8ae116c6b2e897305e0bbbcfa38530e937f9cdd0a8e6784e7f4",
-          "crates/om9-app/src/session/boolean_union_worker.rs": "6a4f19af4d11ea6693b43e1daf722e4da371317f1c900b0f9dc8323745978196",
+          "crates/lamynus-app/src/ui/sphere_boolean_audit.rs": "16a09dc1bfc7f9e0ea759ba0187eefda648c2ebaf227e89d836ba94d07b245de",
+          "crates/lamynus-app/src/ui.rs": "4bb824abbf5a7d4a8a47543a27b191546d53e2e950d76da2df0c0706b8ea24e1",
+          "crates/lamynus-app/src/display.rs": "743fea54199fb9c26858999a2d75b2b11e3ac322c2ebf5e4bd0c876f89b343aa",
+          "crates/lamynus-app/src/gpu_viewport.rs": "7b69b5ad559cb3376aaa5ba819f73a877fbd782e91e5da2fa64bae8fb5401893",
+          "crates/lamynus-app/src/session.rs": "19047ea84ebb1fd4557be460af657f8c49e4bf7a21dcdbf76b3678765568c55a",
+          "crates/lamynus-app/src/session/solid.rs": "c9b4334e23bcf772ae65f2b11bf6abcb47de2ceea0810bcee3bf33317f8322bd",
+          "crates/lamynus-app/src/session/topology_remesh.rs": "dca4f1b6463f79b96ecb32a9f4c3dce1e9d62e01bdf2855fe104d2c9d006a711",
+          "crates/lamynus-app/src/session/plugins.rs": "1825bb38d9a4a437ebb091e98aa9b4193981bb355c6bea273b8b147b92222f23",
+          "crates/lamynus-scene/src/scene.rs": "b44b16e9ea0de8ae116c6b2e897305e0bbbcfa38530e937f9cdd0a8e6784e7f4",
+          "crates/lamynus-app/src/session/boolean_union_worker.rs": "6a4f19af4d11ea6693b43e1daf722e4da371317f1c900b0f9dc8323745978196",
           "tools/benchmark_sphere_viewport.py": "94bd23dcb991dec0571752a41c73dfe39381a27bc0a64f3dfb02f40c4758eb62"
         }
       },
@@ -5285,7 +5285,7 @@
     "counterfactual_64": {
       "artifact": "build\\standalone-validation\\ui-artifacts\\commit-worker-baseline-64-20261115-ab",
       "receipt": {
-        "exe": "L:\\om9-target\\release\\om9.exe",
+        "exe": "L:\\lamynus-target\\release\\lamynus.exe",
         "sha256": "d7e824a1ecb7a59f7ea09dcb51eadd8079dbea63d89f53ae432619813553fcc1",
         "pairs": 32,
         "repeats": 1,
@@ -5293,16 +5293,16 @@
         "motion_comparison": false,
         "frame_hz": 30,
         "source_sha256": {
-          "crates/om9-app/src/ui/sphere_boolean_audit.rs": "16a09dc1bfc7f9e0ea759ba0187eefda648c2ebaf227e89d836ba94d07b245de",
-          "crates/om9-app/src/ui.rs": "4bb824abbf5a7d4a8a47543a27b191546d53e2e950d76da2df0c0706b8ea24e1",
-          "crates/om9-app/src/display.rs": "743fea54199fb9c26858999a2d75b2b11e3ac322c2ebf5e4bd0c876f89b343aa",
-          "crates/om9-app/src/gpu_viewport.rs": "7b69b5ad559cb3376aaa5ba819f73a877fbd782e91e5da2fa64bae8fb5401893",
-          "crates/om9-app/src/session.rs": "19047ea84ebb1fd4557be460af657f8c49e4bf7a21dcdbf76b3678765568c55a",
-          "crates/om9-app/src/session/solid.rs": "c9b4334e23bcf772ae65f2b11bf6abcb47de2ceea0810bcee3bf33317f8322bd",
-          "crates/om9-app/src/session/topology_remesh.rs": "dca4f1b6463f79b96ecb32a9f4c3dce1e9d62e01bdf2855fe104d2c9d006a711",
-          "crates/om9-app/src/session/plugins.rs": "1825bb38d9a4a437ebb091e98aa9b4193981bb355c6bea273b8b147b92222f23",
-          "crates/om9-scene/src/scene.rs": "b44b16e9ea0de8ae116c6b2e897305e0bbbcfa38530e937f9cdd0a8e6784e7f4",
-          "crates/om9-app/src/session/boolean_union_worker.rs": "6a4f19af4d11ea6693b43e1daf722e4da371317f1c900b0f9dc8323745978196",
+          "crates/lamynus-app/src/ui/sphere_boolean_audit.rs": "16a09dc1bfc7f9e0ea759ba0187eefda648c2ebaf227e89d836ba94d07b245de",
+          "crates/lamynus-app/src/ui.rs": "4bb824abbf5a7d4a8a47543a27b191546d53e2e950d76da2df0c0706b8ea24e1",
+          "crates/lamynus-app/src/display.rs": "743fea54199fb9c26858999a2d75b2b11e3ac322c2ebf5e4bd0c876f89b343aa",
+          "crates/lamynus-app/src/gpu_viewport.rs": "7b69b5ad559cb3376aaa5ba819f73a877fbd782e91e5da2fa64bae8fb5401893",
+          "crates/lamynus-app/src/session.rs": "19047ea84ebb1fd4557be460af657f8c49e4bf7a21dcdbf76b3678765568c55a",
+          "crates/lamynus-app/src/session/solid.rs": "c9b4334e23bcf772ae65f2b11bf6abcb47de2ceea0810bcee3bf33317f8322bd",
+          "crates/lamynus-app/src/session/topology_remesh.rs": "dca4f1b6463f79b96ecb32a9f4c3dce1e9d62e01bdf2855fe104d2c9d006a711",
+          "crates/lamynus-app/src/session/plugins.rs": "1825bb38d9a4a437ebb091e98aa9b4193981bb355c6bea273b8b147b92222f23",
+          "crates/lamynus-scene/src/scene.rs": "b44b16e9ea0de8ae116c6b2e897305e0bbbcfa38530e937f9cdd0a8e6784e7f4",
+          "crates/lamynus-app/src/session/boolean_union_worker.rs": "6a4f19af4d11ea6693b43e1daf722e4da371317f1c900b0f9dc8323745978196",
           "tools/benchmark_sphere_viewport.py": "94bd23dcb991dec0571752a41c73dfe39381a27bc0a64f3dfb02f40c4758eb62"
         }
       },

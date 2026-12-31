@@ -55,7 +55,7 @@ fn viewport_detail_sphere_boolean_profiles_preserve_source_and_geometry() {
         app.controller.request_viewport_detail(detail).unwrap();
 
         for center in ["0,0,0","5,0,0"] {
-            if menu {app.controller.dispatch("OM9-SOLID-014",lamynus_app::session::InvocationOrigin::Menu).unwrap();}else{command(&mut app,"Sphere");}
+            if menu {app.controller.dispatch("LAMYNUS-SOLID-014",lamynus_app::session::InvocationOrigin::Menu).unwrap();}else{command(&mut app,"Sphere");}
             command(&mut app,center);command(&mut app,"5");
         }
         assert_eq!(app.controller.document().entities.len(),2);
@@ -65,7 +65,7 @@ fn viewport_detail_sphere_boolean_profiles_preserve_source_and_geometry() {
         let input_triangles=triangles(&app);
         let before=app.controller.document().clone();
         app.controller.select_objects(&ids).unwrap();
-        if menu{app.controller.dispatch("OM9-SOLID-004",lamynus_app::session::InvocationOrigin::Menu).unwrap();}else{command(&mut app,"Boolean2Objects");}
+        if menu{app.controller.dispatch("LAMYNUS-SOLID-004",lamynus_app::session::InvocationOrigin::Menu).unwrap();}else{command(&mut app,"Boolean2Objects");}
         command(&mut app,"DeleteInput=Yes");command(&mut app,"Union");drain(&mut app);command(&mut app,"");
         assert_eq!(app.controller.document().entities.len(),1);
         let result=app.controller.document().clone();

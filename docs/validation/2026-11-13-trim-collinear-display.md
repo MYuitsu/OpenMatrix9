@@ -23,9 +23,9 @@ pick inside while rejecting a pick outside. Full and incremental scenes match,
 and the candidate peak covers the retained cache in this fixture. A separate
 test compares scanline output with an equivalent rectangle with a hole, in
 both loop orientations, and checks bent/backtracking vertices are retained.
-After `.om9` save/reopen, a simulated egui viewport click selected the source
+After `.lamx` save/reopen, a simulated egui viewport click selected the source
 without changing the document or losing a pre-existing Redo entry. The full
-`om9-scene` suite passed; the `rubber_band` and `osnap_ui` batches passed 4 and
+`lamynus-scene` suite passed; the `rubber_band` and `osnap_ui` batches passed 4 and
 26 tests. Physical desktop clicks, arbitrary trim configurations, curved
 surface precision and native/process peak remain unverified. The current
 desktop binary was not replaced.

@@ -1,5 +1,5 @@
 {
-  "task_id": "OM9-M00-L4-01-01-04",
+  "task_id": "LAMYNUS-M00-L4-01-01-04",
   "source_sha": "746a17f127897e921a57118b6caad08968602bf5",
   "status": "BLOCKED_DEPENDENCY",
   "actual_execution": true,
@@ -19,14 +19,14 @@
       "exit_code": 0,
       "stdout_path": "implementation/evidence/M00/G00-01/audit-session.log",
       "stderr_path": "implementation/evidence/M00/G00-01/audit-session.log",
-      "observed": "returns the OpenMatrix9 HEAD, not the pinned QymCAD revision"
+      "observed": "returns the Lamynus HEAD, not the pinned QymCAD revision"
     },
     {
       "command": "git -C QymCAD rev-parse --show-toplevel",
       "exit_code": 0,
       "stdout_path": "implementation/evidence/M00/G00-01/audit-session.log",
       "stderr_path": "implementation/evidence/M00/G00-01/audit-session.log",
-      "observed": "resolves to H:/OpenMatrix9; no independent checkout"
+      "observed": "resolves to H:/Lamynus; no independent checkout"
     },
     {
       "command": "Test-Path QymCAD/.git",
@@ -36,11 +36,11 @@
       "observed": "False - vendored tree carries no VCS metadata"
     },
     {
-      "command": "git -C H:/OpenMatrix9 ls-files QymCAD | Measure-Object",
+      "command": "git -C H:/Lamynus ls-files QymCAD | Measure-Object",
       "exit_code": 0,
       "stdout_path": "implementation/evidence/M00/G00-01/audit-session.log",
       "stderr_path": "implementation/evidence/M00/G00-01/audit-session.log",
-      "observed": "0 tracked files - copy sits outside the OM9 index"
+      "observed": "0 tracked files - copy sits outside the LAMYNUS index"
     },
     {
       "command": "Test-Path vendor-research",
@@ -166,7 +166,7 @@
       "sha256": "be61cb0c3f447a49f0e71a0fda2a81310ad9a5d60d56fc6387bd3bfe8469a4cf"
     },
     {
-      "path": "OM9_Milestones/M00 - Feasibility, QymCAD Source, OCCT, Legal and Environment/L1.json",
+      "path": "LAMYNUS_Milestones/M00 - Feasibility, QymCAD Source, OCCT, Legal and Environment/L1.json",
       "sha256": "f1417cd67c487a3f39ed0030e2f6ec5bb7bdc817734b87244f4ccbca34670583"
     },
     {

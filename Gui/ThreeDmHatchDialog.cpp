@@ -1,4 +1,4 @@
-// OM9-FILE-012: typed native values; no preview geometry is archive authority.
+// LAMYNUS-FILE-012: typed native values; no preview geometry is archive authority.
 #include "ThreeDmHatchDialog.h"
 #include "ThreeDmGeometry.h"
 #include <Gui/MainWindow.h>

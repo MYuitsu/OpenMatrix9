@@ -30,13 +30,13 @@ The green CMD transcript records actual `Command: _Box` invocations, accepted
 typed/click input with the preceding question, and accepted mouse/F4 phase
 questions. Up/Down recalls accepted input. Ortho/Osnap consume their submitted
 drafts. Consecutive menu invocations are retained, including cancelled starts.
-The Matrix-private `_gvCommand` wrapper is not executed by OM9 and is not
+The Matrix-private `_gvCommand` wrapper is not executed by LAMYNUS and is not
 fabricated in the transcript. Legacy typed Cube remains available at the root,
 but is only displayed at the Diagonal step. History means the CMD transcript;
 this does not add associative geometry History or full macro/repeat semantics.
 
 First-step wording/order/style follows the supplied screenshot. Later wording
-uses OM9's accepted native construction phases, consistent with the documented
+uses LAMYNUS's accepted native construction phases, consistent with the documented
 [Rhino 5 Box workflow](https://docs.mcneel.com/rhino/5/help/en-us/commands/box.htm).
 Whole Matrix9 visual/solver parity is not claimed. Native mouse/F4 history records
 the accepted phase question, without inventing typed coordinates.
@@ -111,9 +111,9 @@ this final documentation addition).
 
 ## Build and native provenance
 
-Only `OpenMatrix9Gui` was built via `H:/FreeCAD-src/build/build-om9-plugin.ps1`,
+Only `LamynusGui` was built via `H:/FreeCAD-src/build/build-lamynus-plugin.ps1`,
 using the single shared SDK `H:/FreeCAD-src/build/relWithDebInfo` and existing
-plugin cache `H:/FreeCAD-src/build/openmatrix9-history-cage`. Rust archive,
+plugin cache `H:/FreeCAD-src/build/lamynus-history-cage`. Rust archive,
 plugin runtime, native reports/profiles and snapshots are on C because H has
 little free space. No FreeCAD root build or full runtime copy was made.
 
@@ -123,11 +123,11 @@ and reused. No manifest fingerprint was fabricated and no shared DLL replaced.
 Final runtime needs that matching App ABI; standard unextended-host deployment
 is not claimed. The manual instance uses the same tested pair and SDK home.
 
-- Plugin: `C:/Users/nguye/AppData/Local/Temp/om9-box-matrix-options-runtime-20261012/bin/OpenMatrix9Gui.pyd`; SHA-256 `ce356b7a6522533f1ce3ba1835f824b5b0ef3956ae08a44f324583403cd6ed59`.
-- Loaded App: `C:/Users/nguye/.codex/om9-native-tests/atomic-host-app-redo162-20261012/FreeCADApp.dll`; SHA-256 `321608c480c06c54e92988281dd531237a320b560e8f22ab90cd845e41eec91c`.
+- Plugin: `C:/Users/nguye/AppData/Local/Temp/lamynus-box-matrix-options-runtime-20261012/bin/LamynusGui.pyd`; SHA-256 `ce356b7a6522533f1ce3ba1835f824b5b0ef3956ae08a44f324583403cd6ed59`.
+- Loaded App: `C:/Users/nguye/.codex/lamynus-native-tests/atomic-host-app-redo162-20261012/FreeCADApp.dll`; SHA-256 `321608c480c06c54e92988281dd531237a320b560e8f22ab90cd845e41eec91c`.
 - Loaded Gui: `H:/FreeCAD-src/build/camera-close-host-green2-20261011/FreeCADGui.dll`; SHA-256 `8819fc482151dfef1964d7d3071ebd67ab3137a5a9d660b99a708ce13c395677`.
-- Matching manifest: `C:/Users/nguye/.codex/om9-native-tests/native-app-sdk162.json`.
-- Runner/artifacts: `C:/Users/nguye/AppData/Local/Temp/om9-box-matrix-options-validation-20261012/run-compatible162.ps1`.
+- Matching manifest: `C:/Users/nguye/.codex/lamynus-native-tests/native-app-sdk162.json`.
+- Runner/artifacts: `C:/Users/nguye/AppData/Local/Temp/lamynus-box-matrix-options-validation-20261012/run-compatible162.ps1`.
 
 `final03` contains the fresh17-suite batch; `final04/box_command_options_smoke`
 corrects a fixture cursor-position assumption to use the actual input boundary.
@@ -179,7 +179,7 @@ disk space). No unrelated Layer/OffsetBezier fix or broad feature status upgrade
 ## Manual window reopened
 
 The tested plugin/App pair was reopened in a separate visible maximized window,
-PID24408, document `OM9BoxMatrixTest` labelled `OM9 Box — Matrix CMD`, zero
+PID24408, document `LamynusBoxMatrixTest` labelled `LAMYNUS Box — Matrix CMD`, zero
 objects, active Box first-step prompt. `manual01/manual-ready.json` confirms
 visible/ready, exact prompt/feature and the same plugin hash as all final tests.
 `manual-command.png` and `manual-window.png` preserve the displayed result.

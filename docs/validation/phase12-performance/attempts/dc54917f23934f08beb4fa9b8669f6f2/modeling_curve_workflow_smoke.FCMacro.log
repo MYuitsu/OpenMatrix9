@@ -54,6 +54,6 @@
     }
   ],
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-perf-sdk\\bin\\OpenMatrix9Gui.pyd"
+  "module": "H:\\FreeCAD-src\\build\\lamynus-perf-sdk\\bin\\LamynusGui.pyd"
 }
-Artifacts: H:\FreeCAD-src\build\om9-perf-dev\build\modeling_curve_workflow_smoke-1\6fd1db77e60f4dfdbe83e992c9b3a228
+Artifacts: H:\FreeCAD-src\build\lamynus-perf-dev\build\modeling_curve_workflow_smoke-1\6fd1db77e60f4dfdbe83e992c9b3a228

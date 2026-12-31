@@ -1,17 +1,17 @@
 {
   "level": "L3",
-  "id": "OM9-L3-01-07-002",
+  "id": "LAMYNUS-L3-01-07-002",
   "milestone": "M02",
-  "parent_l2_id": "OM9-L2-01-07",
+  "parent_l2_id": "LAMYNUS-L2-01-07",
   "title": "Object Selection Set Core",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-01-07-002",
+    "l3_id": "LAMYNUS-L3-01-07-002",
     "capability_id": "cap.01-07.object-selection-set-core",
-    "stable_owner_key": "OM9-L2-01-07/object-selection-set-core",
+    "stable_owner_key": "LAMYNUS-L2-01-07/object-selection-set-core",
     "title": "Object Selection Set Core",
     "slug": "object-selection-set-core",
-    "module_id": "OM9-L2-01-07",
+    "module_id": "LAMYNUS-L2-01-07",
     "tag": "febe",
     "implementation_role": "interactive_feature",
     "milestone_id": "M02",
@@ -23,8 +23,8 @@
     "parent_scope": "Picking object/face/edge/vertex, selection set, gizmo hooks và hover hit-tests.",
     "parent_exclusions": "Không tự tạo F6/Matrix Gumball UI hoặc Clayoo sub-object modes.",
     "depends_on_module_ids": [
-      "OM9-L2-01-03",
-      "OM9-L2-01-06"
+      "LAMYNUS-L2-01-03",
+      "LAMYNUS-L2-01-06"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [
@@ -90,9 +90,9 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-01-07-002",
+    "l3_id": "LAMYNUS-L3-01-07-002",
     "title": "Object Selection Set Core",
-    "owner_module_id": "OM9-L2-01-07",
+    "owner_module_id": "LAMYNUS-L2-01-07",
     "tag": "febe",
     "risk": "HIGH",
     "mini_gate_id": "G02-A",
@@ -159,51 +159,51 @@
       }
     ],
     "depends_on_l3_ids": [
-      "OM9-L3-01-07-001"
+      "LAMYNUS-L3-01-07-001"
     ],
     "deferred_integration": null,
     "l4_task_ids": [
-      "OM9-L4-01-07-002-01",
-      "OM9-L4-01-07-002-02",
-      "OM9-L4-01-07-002-03",
-      "OM9-L4-01-07-002-04",
-      "OM9-L4-01-07-002-06"
+      "LAMYNUS-L4-01-07-002-01",
+      "LAMYNUS-L4-01-07-002-02",
+      "LAMYNUS-L4-01-07-002-03",
+      "LAMYNUS-L4-01-07-002-04",
+      "LAMYNUS-L4-01-07-002-06"
     ],
     "l4_count": 5,
     "qymcad_symbol_candidate_hints_not_proven_feature_equivalence": "qymcad-pick/src/body_hits.rs: body_bbox_hit, edge_at; qymcad-ui-state/src/selection.rs: Sel, SketchSelection"
   },
   "task_ids": [
-    "OM9-L4-01-07-002-01",
-    "OM9-L4-01-07-002-02",
-    "OM9-L4-01-07-002-03",
-    "OM9-L4-01-07-002-04",
-    "OM9-L4-01-07-002-06"
+    "LAMYNUS-L4-01-07-002-01",
+    "LAMYNUS-L4-01-07-002-02",
+    "LAMYNUS-L4-01-07-002-03",
+    "LAMYNUS-L4-01-07-002-04",
+    "LAMYNUS-L4-01-07-002-06"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-01-07-002-01",
+      "id": "LAMYNUS-L4-01-07-002-01",
       "file": "M02 - Viewport, Gumball/L2-01-07 - Febe Picking Selection Generic Handles/L3-002 - Object Selection Set Core/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-01-07-002-02",
+      "id": "LAMYNUS-L4-01-07-002-02",
       "file": "M02 - Viewport, Gumball/L2-01-07 - Febe Picking Selection Generic Handles/L3-002 - Object Selection Set Core/L4-02 - API Contract and Test Design/l4.json"
     },
     {
-      "id": "OM9-L4-01-07-002-03",
+      "id": "LAMYNUS-L4-01-07-002-03",
       "file": "M02 - Viewport, Gumball/L2-01-07 - Febe Picking Selection Generic Handles/L3-002 - Object Selection Set Core/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-01-07-002-04",
+      "id": "LAMYNUS-L4-01-07-002-04",
       "file": "M02 - Viewport, Gumball/L2-01-07 - Febe Picking Selection Generic Handles/L3-002 - Object Selection Set Core/L4-04 - Integration/l4.json"
     },
     {
-      "id": "OM9-L4-01-07-002-06",
+      "id": "LAMYNUS-L4-01-07-002-06",
       "file": "M02 - Viewport, Gumball/L2-01-07 - Febe Picking Selection Generic Handles/L3-002 - Object Selection Set Core/L4-06 - Acceptance Test/l4.json"
     }
   ],
   "proposed_fixture": {
     "fixture_id": "G02-A-01-07-002",
-    "l3_id": "OM9-L3-01-07-002",
+    "l3_id": "LAMYNUS-L3-01-07-002",
     "fixture_status": "REFERENCE_BLUEPRINT_NOT_RUNTIME",
     "positive": {
       "setup": "Click ID A rồi Ctrl click ID B trả set {A,B}, toggle A trả {B}",
@@ -230,7 +230,7 @@
     },
     "plugin_sdk_v1_selection": {
       "date": "2026-10-21",
-      "target": "standalone Rust Lamynus, Windows x64 host with an out-of-checkout .om9p plugin",
+      "target": "standalone Rust Lamynus, Windows x64 host with an out-of-checkout .lamplugin plugin",
       "status": "partial_sdk_export_verified_windows",
       "scope": "Replace and extend the selection through the Controller session: Host::set_selection/add_to_selection stage canonical ids, the host checks existence and effective selectable permission, and the Controller validates each id against the scene root it will publish (selectable and pick geometry) before committing. selected_objects reads the staged selection. Selection creates no transaction or Undo entry.",
       "public_api": [
@@ -250,7 +250,7 @@
     },
     "plugin_sdk_v1_selection_toggle": {
       "date": "2026-10-21",
-      "target": "standalone Rust Lamynus, Windows x64 host with an out-of-checkout .om9p plugin",
+      "target": "standalone Rust Lamynus, Windows x64 host with an out-of-checkout .lamplugin plugin",
       "status": "add_remove_toggle_replace_scope_verified_windows",
       "scope": "Selection can be replaced, extended, reduced and toggled by persistent object IDs. Joining needs a canonical, live, selectable root validated against the published scene before commit; leaving never needs selectability, so a stale or newly locked entry can be dropped. Removing an unselected id is an accepted no-op.",
       "public_api": [
@@ -279,15 +279,15 @@
         "lamynus-core selection_state: 7 passed",
         "lamynus-app selection_overlay: 8 passed"
       ],
-      "design": "implementation/design/M02/OM9-L3-01-07-002/api.md",
+      "design": "implementation/design/M02/LAMYNUS-L3-01-07-002/api.md",
       "fixtures": [
-        "implementation/fixtures/M02/OM9-L3-01-07-002/positive.json",
-        "implementation/fixtures/M02/OM9-L3-01-07-002/negative.json"
+        "implementation/fixtures/M02/LAMYNUS-L3-01-07-002/positive.json",
+        "implementation/fixtures/M02/LAMYNUS-L3-01-07-002/negative.json"
       ],
       "evidence": [
-        "implementation/evidence/M02/OM9-L3-01-07-002/OM9-L4-01-07-002-03-implementation.json",
-        "implementation/evidence/M02/OM9-L3-01-07-002/OM9-L4-01-07-002-04-integration.json",
-        "implementation/evidence/M02/OM9-L3-01-07-002/OM9-L4-01-07-002-06-acceptance.md"
+        "implementation/evidence/M02/LAMYNUS-L3-01-07-002/LAMYNUS-L4-01-07-002-03-implementation.json",
+        "implementation/evidence/M02/LAMYNUS-L3-01-07-002/LAMYNUS-L4-01-07-002-04-integration.json",
+        "implementation/evidence/M02/LAMYNUS-L3-01-07-002/LAMYNUS-L4-01-07-002-06-acceptance.md"
       ],
       "remaining": [
         "Manual M02-UI review pending; no human sign-off is claimed."

@@ -116,7 +116,7 @@ evidence for these fixtures, not a physical process peak or a proof of every
 allocator's capacity behavior. The additional scanline pass also has a CPU
 cost that has not been measured at the supported upper edge limit.
 
-The OM9 clipboard path was traced and uses a full candidate scene, so it can
+The LAMYNUS clipboard path was traced and uses a full candidate scene, so it can
 use the improved planner without changing incremental admission. A controller
 fixture copies the 129-edge surface and pastes it into another document with
 a 4 MiB managed limit, then verifies one-step Undo/Redo. Simulated memory
@@ -282,7 +282,7 @@ to that function. The incremental added-entity path also calls `cache` on the
 geometry alone. Thus this is a scene-data mismatch, independently of the recent
 source-based DupBorder and ExtractWireframe boundary calculations.
 
-An explicitly ignored regression in `crates/om9-scene/tests/metadata_cache.rs`
+An explicitly ignored regression in `crates/lamynus-scene/tests/metadata_cache.rs`
 creates a 10×10 planar source with a rectangular trim from (0.2, 0.2) to
 (0.8, 0.8), captures a normal scene, and checks its display vertices against
 the 2–8 mm retained region. Running that regression with `--ignored` fails as
@@ -308,7 +308,7 @@ underlying geometry and placement matched, even if their trim extension had
 changed. It now refuses incremental buffer reuse if the surface trim extension
 differs, leaving the caller to use a full scene construction path. A focused
 test covers adding and removing trim metadata while leaving the NURBS geometry
-unchanged. The complete `om9-scene` test suite passed, with the known display
+unchanged. The complete `lamynus-scene` test suite passed, with the known display
 regression still ignored. This guards against retaining stale buffers; it does
 not implement trim-aware display, prove automatic fallback in every caller, or
 fix the full-domain rendering issue described above.
@@ -321,7 +321,7 @@ A test with twenty separate planes reproduced an estimated peak smaller than
 the retained scene cache. The planner now accounts for each surface's fixed
 grid buffers and the largest simultaneously needed pair of basis rows, as well
 as including it in the scene-object count. The regression and all nine tests
-in `instance_admission` passed; the complete `om9-scene` suite also passed.
+in `instance_admission` passed; the complete `lamynus-scene` suite also passed.
 The estimate is managed allocation accounting, not a measurement of allocator
 overhead or process peak. The future trim-aware representation must replace
 the fixed-grid bound with its own bounded planning and scratch estimate.
@@ -332,7 +332,7 @@ A test-only scanline prototype divides noncrossing polygon loops into
 horizontal trapezoids using even-odd crossings, with eleven subdivisions in
 each parameter direction. Its two tests check area and sample centers for a
 concave boundary with a hole, and area for a triangular diagonal boundary;
-an over-128-edge input is refused. The full `om9-scene` suite passed, with
+an over-128-edge input is refused. The full `lamynus-scene` suite passed, with
 the existing display regression still ignored. This is not wired into scene
 construction: loop topology validation, floating-point ambiguity, curved
 surface evaluation and seam behavior, wire boundaries, memory admission,
@@ -340,7 +340,7 @@ incremental updates, GPU and picking still need verification. The prototype
 requires noncrossing validated loops and is not a proof for arbitrary inputs.
 
 The existing command-side topology check has subsequently been moved into
-`om9-core` so scene work and the existing commands can share it. The test-only
+`lamynus-core` so scene work and the existing commands can share it. The test-only
 prototype now calls both trim metadata validation and that topology check
 before decomposition. Focused fixtures reject a self-crossing outer loop and
 nested holes and accept a valid rectangular hole. The screen still has not

@@ -5,7 +5,7 @@ import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore,QtWidgets,QtTest
 sys.path.insert(0,str(Path(__file__).parent))
 from command_console_support import command_input,command_prompt
-out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[],'feature_ids':['OM9-CURVE-005']}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[],'feature_ids':['LAMYNUS-CURVE-005']}
 def enter(text):
     field.setFocus();field.setText(text);QtTest.QTest.keyClick(field,QtCore.Qt.Key_Return);QtTest.QTest.qWait(120)
 def check(name,passed):result['checks'].append({'name':name,'passed':bool(passed)})

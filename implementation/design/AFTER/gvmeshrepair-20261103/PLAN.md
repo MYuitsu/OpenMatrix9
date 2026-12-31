@@ -1,6 +1,6 @@
 # Kế hoạch gvMeshRepair cho Lamynus
 
-Ngày 2026-11-03. Trạng thái: **nghiên cứu và đề xuất; chưa triển khai hay nghiệm thu**. Phạm vi chủ sở hữu `OM9-L2-10-02`, các L3 sửa mesh/giảm mesh và báo cáo; kết nối xuất STL thuộc `OM9-L2-01-12`. Chủ sở hữu runtime, kiểm thử và giao diện giữ theo milestone; yêu cầu mới này không tự chứng minh tính năng AFTER đã hoàn tất.
+Ngày 2026-11-03. Trạng thái: **nghiên cứu và đề xuất; chưa triển khai hay nghiệm thu**. Phạm vi chủ sở hữu `LAMYNUS-L2-10-02`, các L3 sửa mesh/giảm mesh và báo cáo; kết nối xuất STL thuộc `LAMYNUS-L2-01-12`. Chủ sở hữu runtime, kiểm thử và giao diện giữ theo milestone; yêu cầu mới này không tự chứng minh tính năng AFTER đã hoàn tất.
 
 ## Mục tiêu và giới hạn thực tế
 

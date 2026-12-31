@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-11-006",
+  "id": "LAMYNUS-L3-03-11-006",
   "milestone": "M04",
-  "parent_l2_id": "OM9-L2-03-11",
+  "parent_l2_id": "LAMYNUS-L2-03-11",
   "title": "Builder Handle And Panel Bidirectional Sync",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -46,12 +46,12 @@
   "source_original_path": "specs/04-ms04-builder-history-ring/02-febe-matrix-builder-ui-and-live-handles/006-febe-builder-handle-and-panel-bidirectional-sync/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-03-11-006",
+    "l3_id": "LAMYNUS-L3-03-11-006",
     "capability_id": "cap.03-11.builder-handle-and-panel-bidirectional-sync",
-    "stable_owner_key": "OM9-L2-03-11/builder-handle-and-panel-bidirectional-sync",
+    "stable_owner_key": "LAMYNUS-L2-03-11/builder-handle-and-panel-bidirectional-sync",
     "title": "Builder Handle And Panel Bidirectional Sync",
     "slug": "builder-handle-and-panel-bidirectional-sync",
-    "module_id": "OM9-L2-03-11",
+    "module_id": "LAMYNUS-L2-03-11",
     "module_path": "specs/04-ms04-builder-history-ring/02-febe-matrix-builder-ui-and-live-handles/",
     "l3_path": "specs/04-ms04-builder-history-ring/02-febe-matrix-builder-ui-and-live-handles/006-febe-builder-handle-and-panel-bidirectional-sync/",
     "tag": "febe",
@@ -66,14 +66,14 @@
     "parent_scope": "Builder panel, live preview, viewport control handles",
     "parent_exclusions": "Không tạo geometry engine trong UI.",
     "depends_on_module_ids": [
-      "OM9-L2-01-02",
-      "OM9-L2-01-04",
-      "OM9-L2-03-07"
+      "LAMYNUS-L2-01-02",
+      "LAMYNUS-L2-01-04",
+      "LAMYNUS-L2-03-07"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-01-02",
-      "OM9-L2-01-04",
-      "OM9-L2-01-07"
+      "LAMYNUS-L2-01-02",
+      "LAMYNUS-L2-01-04",
+      "LAMYNUS-L2-01-07"
     ],
     "downstream_consumers": [
       "builder-editor-ui"
@@ -129,76 +129,76 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-03-11-006-01",
+      "id": "LAMYNUS-L4-03-11-006-01",
       "file": "M04 - Builder and History/L2-03-11 - 02-febe-matrix-builder-ui-and-live-handles/L3-006 - Builder Handle And Panel Bidirectional Sync/L4-01 - Source Map/l4.json",
       "title": "Source Map — Builder Handle And Panel Bidirectional Sync",
       "role": "SOURCE_MAP",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-03-11-006-02",
+      "id": "LAMYNUS-L4-03-11-006-02",
       "file": "M04 - Builder and History/L2-03-11 - 02-febe-matrix-builder-ui-and-live-handles/L3-006 - Builder Handle And Panel Bidirectional Sync/L4-02 - API Contract And Fixtures/l4.json",
       "title": "API Contract And Fixtures — Builder Handle And Panel Bidirectional Sync",
       "role": "API_FIXTURE",
       "depends_on_l4_ids": [
-        "OM9-L4-03-11-006-01",
-        "OM9-L4-03-11-003-06",
-        "OM9-L4-03-11-005-06"
+        "LAMYNUS-L4-03-11-006-01",
+        "LAMYNUS-L4-03-11-003-06",
+        "LAMYNUS-L4-03-11-005-06"
       ]
     },
     {
-      "id": "OM9-L4-03-11-006-03",
+      "id": "LAMYNUS-L4-03-11-006-03",
       "file": "M04 - Builder and History/L2-03-11 - 02-febe-matrix-builder-ui-and-live-handles/L3-006 - Builder Handle And Panel Bidirectional Sync/L4-03 - Implementation/l4.json",
       "title": "Implementation — Builder Handle And Panel Bidirectional Sync",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-03-11-006-02",
-        "OM9-L4-03-11-003-06",
-        "OM9-L4-03-11-005-06"
+        "LAMYNUS-L4-03-11-006-02",
+        "LAMYNUS-L4-03-11-003-06",
+        "LAMYNUS-L4-03-11-005-06"
       ]
     },
     {
-      "id": "OM9-L4-03-11-006-04",
+      "id": "LAMYNUS-L4-03-11-006-04",
       "file": "M04 - Builder and History/L2-03-11 - 02-febe-matrix-builder-ui-and-live-handles/L3-006 - Builder Handle And Panel Bidirectional Sync/L4-04 - Integration/l4.json",
       "title": "Integration — Builder Handle And Panel Bidirectional Sync",
       "role": "INTEGRATE",
       "depends_on_l4_ids": [
-        "OM9-L4-03-11-006-03",
-        "OM9-L4-03-11-003-06",
-        "OM9-L4-03-11-005-06"
+        "LAMYNUS-L4-03-11-006-03",
+        "LAMYNUS-L4-03-11-003-06",
+        "LAMYNUS-L4-03-11-005-06"
       ]
     },
     {
-      "id": "OM9-L4-03-11-006-05",
+      "id": "LAMYNUS-L4-03-11-006-05",
       "file": "M04 - Builder and History/L2-03-11 - 02-febe-matrix-builder-ui-and-live-handles/L3-006 - Builder Handle And Panel Bidirectional Sync/L4-05 - Regression Tests/l4.json",
       "title": "Regression Tests — Builder Handle And Panel Bidirectional Sync",
       "role": "REGRESSION",
       "depends_on_l4_ids": [
-        "OM9-L4-03-11-006-04",
-        "OM9-L4-03-11-003-06",
-        "OM9-L4-03-11-005-06"
+        "LAMYNUS-L4-03-11-006-04",
+        "LAMYNUS-L4-03-11-003-06",
+        "LAMYNUS-L4-03-11-005-06"
       ]
     },
     {
-      "id": "OM9-L4-03-11-006-07",
+      "id": "LAMYNUS-L4-03-11-006-07",
       "file": "M04 - Builder and History/L2-03-11 - 02-febe-matrix-builder-ui-and-live-handles/L3-006 - Builder Handle And Panel Bidirectional Sync/L4-07 - Adversarial And Recovery Tests/l4.json",
       "title": "Adversarial And Recovery Tests — Builder Handle And Panel Bidirectional Sync",
       "role": "ADVERSARIAL",
       "depends_on_l4_ids": [
-        "OM9-L4-03-11-006-05",
-        "OM9-L4-03-11-003-06",
-        "OM9-L4-03-11-005-06"
+        "LAMYNUS-L4-03-11-006-05",
+        "LAMYNUS-L4-03-11-003-06",
+        "LAMYNUS-L4-03-11-005-06"
       ]
     },
     {
-      "id": "OM9-L4-03-11-006-06",
+      "id": "LAMYNUS-L4-03-11-006-06",
       "file": "M04 - Builder and History/L2-03-11 - 02-febe-matrix-builder-ui-and-live-handles/L3-006 - Builder Handle And Panel Bidirectional Sync/L4-06 - Acceptance And Evidence/l4.json",
       "title": "Acceptance And Evidence — Builder Handle And Panel Bidirectional Sync",
       "role": "ACCEPT",
       "depends_on_l4_ids": [
-        "OM9-L4-03-11-006-07",
-        "OM9-L4-03-11-003-06",
-        "OM9-L4-03-11-005-06"
+        "LAMYNUS-L4-03-11-006-07",
+        "LAMYNUS-L4-03-11-003-06",
+        "LAMYNUS-L4-03-11-005-06"
       ]
     }
   ],
@@ -211,8 +211,8 @@
     "l4_count": 7,
     "l4_verified_count": 0,
     "required_prior_l3_acceptance_ids": [
-      "OM9-L3-03-11-003",
-      "OM9-L3-03-11-005"
+      "LAMYNUS-L3-03-11-003",
+      "LAMYNUS-L3-03-11-005"
     ],
     "positive_fixture": {
       "input": "edit width in panel 2.0->3.0 then via viewport 3.0->4.0",
@@ -226,12 +226,12 @@
     "special_manual_flags": []
   },
   "task_ids": [
-    "OM9-L4-03-11-006-01",
-    "OM9-L4-03-11-006-02",
-    "OM9-L4-03-11-006-03",
-    "OM9-L4-03-11-006-04",
-    "OM9-L4-03-11-006-05",
-    "OM9-L4-03-11-006-07",
-    "OM9-L4-03-11-006-06"
+    "LAMYNUS-L4-03-11-006-01",
+    "LAMYNUS-L4-03-11-006-02",
+    "LAMYNUS-L4-03-11-006-03",
+    "LAMYNUS-L4-03-11-006-04",
+    "LAMYNUS-L4-03-11-006-05",
+    "LAMYNUS-L4-03-11-006-07",
+    "LAMYNUS-L4-03-11-006-06"
   ]
 }

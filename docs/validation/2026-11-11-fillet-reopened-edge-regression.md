@@ -11,8 +11,8 @@ both the staged selection and direct numeric route while preserving the
 document and existing Redo. The existing source-map checks at endpoint,
 projection, contour and commit remain in place.
 
-`cargo test -p om9-app --lib fillet_ -j 2` passed 11 tests; the simulated
-viewport Fillet subset passed five. `cargo check -p om9-app
+`cargo test -p lamynus-app --lib fillet_ -j 2` passed 11 tests; the simulated
+viewport Fillet subset passed five. `cargo check -p lamynus-app
 --no-default-features -j 2`, the debug executable build and public source audit
 passed. The new all-segment check adds synchronous native source reads and may
 run repeatedly during Fillet interaction. Its latency for detailed geometry,

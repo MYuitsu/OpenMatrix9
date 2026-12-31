@@ -1,22 +1,22 @@
 # Gumball lõi — evidence 2026-10-11
 
-Ba spec `OM9-INFO-020/021/022`; supported native slice đã triển khai.
+Ba spec `LAMYNUS-INFO-020/021/022`; supported native slice đã triển khai.
 Các representation/capability chưa hỗ trợ giữ `partially_implemented`,
 `validated_supported_slice`. Smart Targets và Clayoo/SubD ngoài phạm vi user chọn.
 
 FreeCAD có native SoTransformDragger, SoLinearDragger, SoPlanarDragger,
 SoRotationDragger và camera/world-ray APIs. Chúng là primitives đã tái sử dụng;
-OM9 thêm scale/origin handles, Rust interaction policy và publication adapters.
+LAMYNUS thêm scale/origin handles, Rust interaction policy và publication adapters.
 Không coi FreeCAD có đầy đủ Rhino Gumball sẵn.
 
 Nguồn Matrix 8 Book 1 PDF 45–47 (printed 35–37), đã xem continuation tới
 History ở PDF 48. Rhino 5 [Gumball Help](https://docs.mcneel.com/rhino/5/help/en-us/commands/gumball.htm)
-đã kiểm ngày 2026-10-11. Manual Y xanh lam/cyan; OM9 Y xanh lá theo spec và
+đã kiểm ngày 2026-10-11. Manual Y xanh lam/cyan; LAMYNUS Y xanh lá theo spec và
 thiết kế đã duyệt, không nâng visual parity do matching icon/colors.
 
-Build chỉ OpenMatrix9Gui, shared SDK `H:/FreeCAD-src/build/relWithDebInfo`;
+Build chỉ LamynusGui, shared SDK `H:/FreeCAD-src/build/relWithDebInfo`;
 runtime `H:/FreeCAD-src/build/gumball-core-runtime-20261011`, cache
-`build/openmatrix9-history-cage`, 14 workers. Không build root FreeCAD/copy host.
+`build/lamynus-history-cage`, 14 workers. Không build root FreeCAD/copy host.
 Build helper giữ per-cache mutex/configure runtime đúng; host runner kiểm
 actual module path, report ok/all checks và actual exit code.
 
@@ -24,7 +24,7 @@ Mở shared host với đúng plugin đã nghiệm thu, rồi chọn object và 
 `Gumball On` trong CMD (hoặc dùng menu Gumball):
 
 ```powershell
-rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File H:/FreeCAD-src/build/run-om9-plugin.ps1 -PluginRuntime H:/FreeCAD-src/build/gumball-core-runtime-20261011
+rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File H:/FreeCAD-src/build/run-lamynus-plugin.ps1 -PluginRuntime H:/FreeCAD-src/build/gumball-core-runtime-20261011
 ```
 
 ## Verification
@@ -122,5 +122,5 @@ No second review was dispatched. [Review and resolution](2026-10-11-gumball-fina
 and [exhaustive rulings](2026-10-11-gumball-rulings.md) preserve the decisions.
 Build/Rust logs and the author ledger are retained alongside the final suite.
 Current branch/checkout is retained as approved; unsupported capabilities remain partial.
-[Gumball](../features/OM9-INFO-020.md), [Alignment](../features/OM9-INFO-021.md),
-[Relocate](../features/OM9-INFO-022.md) separate source statements from OM9 decisions.
+[Gumball](../features/LAMYNUS-INFO-020.md), [Alignment](../features/LAMYNUS-INFO-021.md),
+[Relocate](../features/LAMYNUS-INFO-022.md) separate source statements from LAMYNUS decisions.

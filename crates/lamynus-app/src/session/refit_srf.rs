@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! RefitSrf command (`Refit to Tolerance` for surfaces, OM9-SURFACE-142).
+//! RefitSrf command (`Refit to Tolerance` for surfaces, LAMYNUS-SURFACE-142).
 //!
 //! The Matrix/Rhino `RefitSrf` replaces a surface by the smallest regular degree/grid
 //! that stays inside a tolerance. The source is read from the selection and never
@@ -11,7 +11,7 @@ use lamynus_core::geometry::{Geometry, NurbsSurface};
 
 use super::{Controller, Error};
 
-pub const REFIT: &str = "OM9-SURFACE-142";
+pub const REFIT: &str = "LAMYNUS-SURFACE-142";
 
 #[derive(Debug, Clone)]
 pub struct RefitSrfPending {

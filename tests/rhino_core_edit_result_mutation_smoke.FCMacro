@@ -32,7 +32,7 @@ def run():
    observer=Observer();observer.doc=d;observer.mode=mode;App.addDocumentObserver(observer)
    dialog=next(q for q in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'LamynusEditOptions') if q.isVisible());dialog.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).click();events();App.removeDocumentObserver(observer)
    check(mode+' callback mutation reaches the native document',observer.fired and observer.applied)
-   check(mode+' callback mutation rejects all staged outputs',not any(getattr(o,'LamynusFeatureId','')=='OM9-TOP11-005' for o in d.Objects))
+   check(mode+' callback mutation rejects all staged outputs',not any(getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOP11-005' for o in d.Objects))
    current=None
    if d.getObject('Source') and d.getObject('Owner'):current=(tuple(o.Name for o in d.Objects),d.getObject('Source').Shape.exportBrepToString(),tuple(o.Name for o in d.getObject('Owner').Group),d.UndoCount)
    report[mode+'_rollback']={'before_objects':baseline[0],'after_objects':current[0] if current else None,'before_members':baseline[2],'after_members':current[2] if current else None,'before_undo':baseline[3],'after_undo':d.UndoCount,'geometry_restored':current is not None and current[1]==baseline[1]}

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Document contract at the controller boundary:
-//! OM9-L3-01-03-010 (selection), -011 (change notification), -012 (snapshot).
+//! LAMYNUS-L3-01-03-010 (selection), -011 (change notification), -012 (snapshot).
 use lamynus_app::session::{
     Controller,
     contract::{DocumentObserver, SnapshotOutcome},

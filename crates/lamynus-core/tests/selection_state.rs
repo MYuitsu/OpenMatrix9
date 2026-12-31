@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L3-01-03-010 selection state document contract.
+//! LAMYNUS-L3-01-03-010 selection state document contract.
 use lamynus_core::{
     Error,
     budget::Limits,

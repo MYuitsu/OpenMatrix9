@@ -1303,7 +1303,7 @@
     }
   ],
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-perf-sdk\\bin\\OpenMatrix9Gui.pyd",
+  "module": "H:\\FreeCAD-src\\build\\lamynus-perf-sdk\\bin\\LamynusGui.pyd",
   "source_sha256": "5cdd84533c2dca20ef441fcbe2f1edd0226cc3ab02805caa4af60ef3dbba9997",
   "measurement": "OCCT AddOptimal without triangulation; adaptive native GProp integration precision 1e-10",
   "tolerance": {
@@ -1312,4 +1312,4 @@
     "area_volume_relative": 0.0001
   }
 }
-Artifacts: H:\FreeCAD-src\build\om9-perf-dev\build\modeling_ring_roundtrip_smoke-1\b5d2c62907824ebb99151e0bedbd641f
+Artifacts: H:\FreeCAD-src\build\lamynus-perf-dev\build\modeling_ring_roundtrip_smoke-1\b5d2c62907824ebb99151e0bedbd641f

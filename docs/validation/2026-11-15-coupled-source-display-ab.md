@@ -6,7 +6,7 @@ The user requested a runnable unseparated control versus the current implementat
 
 The repository HEAD's former `Geometry::Brep(Brep)` stores an exact `Arc<String>` source and an `Arc<BrepDisplay>` together. It already uses a tessellated GPU mesh. Rebuilding a mesh every camera frame would invent a slower baseline and is not done here.
 
-Structural reference: `dc2d4dfd665e14d1a68aa9c30f1fd59daca6db02`, `crates/om9-core/src/brep.rs` and `geometry.rs`. That historical checkout is not the executable under test.
+Structural reference: `dc2d4dfd665e14d1a68aa9c30f1fd59daca6db02`, `crates/lamynus-core/src/brep.rs` and `geometry.rs`. That historical checkout is not the executable under test.
 
 The opt-in control reconstructs that document coupling on the current runtime:
 
@@ -16,7 +16,7 @@ The opt-in control reconstructs that document coupling on the current runtime:
 - Source-only kernel APIs, the exact Boolean worker, worker-prepared wire buffers, guarded atomic publication, modern memory-admission policies, source identities and existing failure checks are kept in both arms. Display allocations remain charged once through their retained leases; the coupled attachment metadata is separately admitted. No precision or validation guard is disabled.
 - This is a scoped architectural ablation, **not** the original historical executable or a rollback of every migration change. It measures document/display lifetime, validation and fingerprint coupling with other improvements held constant. It does not measure old archive behavior; the diagnostic is throwaway-only and introduces no supported file format.
 
-`OM9_SPHERE_BOOLEAN_AUDIT_ARCHITECTURE=coupled|separated` is read only by the opt-in empty-document native audit. The normal product remains separated. The control requires fresh admitted OCCT BRep candidates; it explicitly refuses the unsupported shared-candidate registration path. It is not a general alternate CAD backend or a persisted preference.
+`LAMYNUS_SPHERE_BOOLEAN_AUDIT_ARCHITECTURE=coupled|separated` is read only by the opt-in empty-document native audit. The normal product remains separated. The control requires fresh admitted OCCT BRep candidates; it explicitly refuses the unsupported shared-candidate registration path. It is not a general alternate CAD backend or a persisted preference.
 
 ## Matched workload and measurements
 
@@ -34,7 +34,7 @@ Nineteen focused integration tests passed across `coupled_viewport_control`, `bo
 
 All four small native-window debug pilots passed exact-source SHA and mesh-count equality per profile, actual path/counter checks, source oracles, final targets and zero-drop checks. Receipt: `build/standalone-validation/ui-artifacts/coupled-display-pilot-20261115/`. A release build overlapped the pilot, so its FPS/duration values are excluded from performance conclusions. Public-source audit: 16,071 files, 594 bindings, 593 SVGs, zero errors. Full library-unit compilation remains affected by the previously documented canonical-migration errors and is not counted as passing.
 
-The final default-feature release build completed with cargo build -p om9-app --bin om9 --release --target-dir L:/om9-target -j 2. The six focused integration targets were rerun on the final code: 19/19 passed, including the added source-snap checks. Formal measurements start only after all build/test processes finish.
+The final default-feature release build completed with cargo build -p lamynus-app --bin lamynus --release --target-dir L:/lamynus-target -j 2. The six focused integration targets were rerun on the final code: 19/19 passed, including the added source-snap checks. Formal measurements start only after all build/test processes finish.
 
 ## Frozen release results
 

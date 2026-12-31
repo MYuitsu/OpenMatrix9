@@ -77,7 +77,7 @@ the workflow so the next command migration does not re-invent or over-expose opt
 - Decision 2026-11-02: for the two known conflicts the user chose the Matrix direction.
   Line no longer offers `Length` (a bare number at the end prompt is the length; the typed
   `Length=` assignment stays an alias) and Rectangle no longer offers `Square` (Shift while
-  picking the corner makes the square). The M01 `OM9-L3-01-02-005` fixture now declares
+  picking the corner makes the square). The M01 `LAMYNUS-L3-01-02-005` fixture now declares
   `BothSides` only, and the owner card's `Square` entry is superseded by this decision.
 - Do not mark a command complete from a screenshot or an icon click. Automated tests do
   not replace the manual M01-UI gate.

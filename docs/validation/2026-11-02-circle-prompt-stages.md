@@ -1,6 +1,6 @@
 # Circle prompt stages — inline options match the Matrix reference (2026-11-02)
 
-Scope: the user compared three Matrix screenshots with the OM9 Circle prompt and
+Scope: the user compared three Matrix screenshots with the LAMYNUS Circle prompt and
 rejected the over-advertised option list ("thì làm gì có 18 option").
 
 Reference (Matrix, screenshots):
@@ -37,7 +37,7 @@ prompt said only `Radius`.
 
 ## Evidence
 
-`crates/om9-app/tests/circle.rs` (32 passed) adds:
+`crates/lamynus-app/tests/circle.rs` (32 passed) adds:
 
 - `circle_prompt_and_options_match_the_reference_stages` — exact prompt text and option
   lists for the two reference stages, four options after the center.
@@ -51,7 +51,7 @@ Updated to the plain-word contract: `command_options_interface` (74), `command_v
 (6), `command_snapshot` (3), `command_shortcuts` (3), `command_context` (5),
 `top11_options` (10), `curve_menu` (5), `solid` (196), `solid_workflows` (113),
 `solid_difference_ui` (128), `pinned_command` (7), `chrome_actions` (30).
-The `om9-app` unit tests pass 330 with only the two pre-existing icon-size audit failures;
+The `lamynus-app` unit tests pass 330 with only the two pre-existing icon-size audit failures;
 `session::command_options_tests` now records Circle alongside Solid as an owner that
 cancels with Esc instead of a `Cancel` token. The full integration run still ends with the
 same unrelated targets (`command_transactions`, `escape_commands`, `file_widgets`,

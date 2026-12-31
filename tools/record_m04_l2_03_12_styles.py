@@ -3,15 +3,15 @@
 
 Scope: the six L3 of ``03-febe-matrix-builder-styles-and-presets``:
 
-* ``OM9-L3-03-12-001`` typed, versioned style snapshot (``lamynus.builder_style.v1``);
-* ``OM9-L3-03-12-002`` style browser rows with a thumbnail or its fallback;
-* ``OM9-L3-03-12-003`` preview-only apply, mandatory-input refusal;
-* ``OM9-L3-03-12-004`` user saves that never rewrite the built-ins;
-* ``OM9-L3-03-12-005`` mode/family filter, incompatible styles disabled and refused;
-* ``OM9-L3-03-12-006`` attribute matching from a source entity with stable identity.
+* ``LAMYNUS-L3-03-12-001`` typed, versioned style snapshot (``lamynus.builder_style.v1``);
+* ``LAMYNUS-L3-03-12-002`` style browser rows with a thumbnail or its fallback;
+* ``LAMYNUS-L3-03-12-003`` preview-only apply, mandatory-input refusal;
+* ``LAMYNUS-L3-03-12-004`` user saves that never rewrite the built-ins;
+* ``LAMYNUS-L3-03-12-005`` mode/family filter, incompatible styles disabled and refused;
+* ``LAMYNUS-L3-03-12-006`` attribute matching from a source entity with stable identity.
 
 The manual gate stays open: no reviewer signature is claimed, and the L3 records under
-``OM9-L2-03-12`` keep their plan status.
+``LAMYNUS-L2-03-12`` keep their plan status.
 
 Usage::
 
@@ -32,7 +32,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 KEY = "m04-l2-03-12-builder-styles-2026-10-27"
-OUTPUT = ROOT / "implementation" / "evidence" / "M04" / "OM9-L2-03-12"
+OUTPUT = ROOT / "implementation" / "evidence" / "M04" / "LAMYNUS-L2-03-12"
 
 TARGET = f"Standalone Rust Lamynus; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2"
 
@@ -124,7 +124,7 @@ CHECKS = [
 
 L3_COVERAGE = [
     {
-        "l3": "OM9-L3-03-12-001",
+        "l3": "LAMYNUS-L3-03-12-001",
         "title": "Builder Style Param Snapshot Schema",
         "state": "automated_verified_manual_gate_open",
         "code": [
@@ -141,7 +141,7 @@ L3_COVERAGE = [
         "fixture": "typed style v1: mode=band,width_mm=2.2,profile_ref=basic_round",
     },
     {
-        "l3": "OM9-L3-03-12-002",
+        "l3": "LAMYNUS-L3-03-12-002",
         "title": "Builder Style Browser And Thumbnail",
         "state": "automated_verified_manual_gate_open",
         "code": [
@@ -157,7 +157,7 @@ L3_COVERAGE = [
         "fixture": "style library 3 styles, filter ring mode",
     },
     {
-        "l3": "OM9-L3-03-12-003",
+        "l3": "LAMYNUS-L3-03-12-003",
         "title": "Builder Style Apply And Preview",
         "state": "automated_verified_manual_gate_open",
         "code": [
@@ -173,7 +173,7 @@ L3_COVERAGE = [
         "fixture": "live style A width 2.2 -> style B width 3.0 -> Cancel",
     },
     {
-        "l3": "OM9-L3-03-12-004",
+        "l3": "LAMYNUS-L3-03-12-004",
         "title": "Builder Style Save New Name",
         "state": "automated_verified_manual_gate_open",
         "code": [
@@ -191,7 +191,7 @@ L3_COVERAGE = [
         "fixture": "user style name Classic 2.5 saved in user space",
     },
     {
-        "l3": "OM9-L3-03-12-005",
+        "l3": "LAMYNUS-L3-03-12-005",
         "title": "Builder Style Mode And Shape Filter",
         "state": "automated_verified_manual_gate_open",
         "code": [
@@ -208,7 +208,7 @@ L3_COVERAGE = [
         "fixture": "ring mode Band vs Signet with mutually exclusive preset types",
     },
     {
-        "l3": "OM9-L3-03-12-006",
+        "l3": "LAMYNUS-L3-03-12-006",
         "title": "Builder Style Match Attributes",
         "state": "automated_verified_manual_gate_open",
         "code": [
@@ -257,7 +257,7 @@ def header(command: str, code: int, captured: str) -> str:
 # REGRESSION / ACCEPTANCE / ADVERSARIAL roles. The dashboard counts an L4 only when its own
 # artefact exists, so every file here is a receipt of a command that actually ran.
 L4_PACKAGES = {
-    "OM9-L3-03-12-001": {
+    "LAMYNUS-L3-03-12-001": {
         "title": "Builder Style Param Snapshot Schema",
         "api": [
             ("`StyleFile` / `STYLE_SCHEMA`", "`lamynus.builder_style.v1` file with `schema` and `styles`; an unknown tag is `Invalid(\"style schema\")`"),
@@ -311,7 +311,7 @@ L4_PACKAGES = {
         "positive": "a typed v1 style roundtrips through the file and drives the circle preset",
         "negative": "unknown schema version, invalid numeric and unknown profile reference are typed errors",
     },
-    "OM9-L3-03-12-002": {
+    "LAMYNUS-L3-03-12-002": {
         "title": "Builder Style Browser And Thumbnail",
         "api": [
             ("`StyleLibrary::styles_for(kind)`", "rows for the open mode: compatible first, incompatible listed but `enabled=false`"),
@@ -352,7 +352,7 @@ L4_PACKAGES = {
         "positive": "the ring mode lists its three styles with authored thumbnails",
         "negative": "a corrupt thumbnail falls back to the placeholder and the row stays",
     },
-    "OM9-L3-03-12-003": {
+    "LAMYNUS-L3-03-12-003": {
         "title": "Builder Style Apply And Preview",
         "api": [
             ("`BuilderStyle::apply(session)`", "loads the parameters into the session (preview source) and reports `applied`/`ignored`; the document is untouched"),
@@ -397,7 +397,7 @@ L4_PACKAGES = {
         "positive": "two previews and a Cancel: the document stays byte-identical and a new session starts at the baseline",
         "negative": "a style without the mandatory profile is refused before it can touch the preview",
     },
-    "OM9-L3-03-12-004": {
+    "LAMYNUS-L3-03-12-004": {
         "title": "Builder Style Save New Name",
         "api": [
             ("`StyleLibrary::save_user`", "user list only, built-ins untouched; duplicate name is `Invalid(\"style exists\")`"),
@@ -448,7 +448,7 @@ L4_PACKAGES = {
         "positive": "one new named user style; the three built-ins are unchanged",
         "negative": "duplicate/built-in names, traversal text, a refused write and a corrupt file are typed errors",
     },
-    "OM9-L3-03-12-005": {
+    "LAMYNUS-L3-03-12-005": {
         "title": "Builder Style Mode And Shape Filter",
         "api": [
             ("`StyleFamily::matches`", "band/signet/setting fit ring builders; gem does not"),
@@ -492,7 +492,7 @@ L4_PACKAGES = {
         "positive": "the ring mode enables the two ring styles and disables the gem one",
         "negative": "a gem style and a foreign-parameter style are refused by the ring builder",
     },
-    "OM9-L3-03-12-006": {
+    "LAMYNUS-L3-03-12-006": {
         "title": "Builder Style Match Attributes",
         "api": [
             ("`BuilderStyle::match_attributes(entity)`", "copies the declared `lamynus.rail`/`lamynus.head` members with their types"),
@@ -648,7 +648,7 @@ L3: `{l3_id}`
             if not tests:
                 continue
             title_suffix, role, kind = L4_ROLES[suffix]
-            l4_id = f"{l3_id.replace('OM9-L3-', 'OM9-L4-')}-{suffix}"
+            l4_id = f"{l3_id.replace('LAMYNUS-L3-', 'LAMYNUS-L4-')}-{suffix}"
             commands = []
             logs = []
             for package_name, binary, test in tests:
@@ -862,7 +862,7 @@ def main() -> int:
             "api.md",
             "positive.json",
             "negative.json",
-            "OM9-L4-<l3>-<role>.json",
+            "LAMYNUS-L4-<l3>-<role>.json",
         ],
         "note": (
             "Every receipt records a command that ran here with its exit code and output hash; "
@@ -878,9 +878,9 @@ def main() -> int:
     )
     readme = f"""# M04 L2-03-12 builder styles and presets
 
-This directory records the builder style/preset batch for `OM9-L2-03-12`
+This directory records the builder style/preset batch for `LAMYNUS-L2-03-12`
 (03-febe-matrix-builder-styles-and-presets). It reuses the builder session and the producer
-preset vocabulary from `OM9-L2-03-11`; no second builder or profile library was added.
+preset vocabulary from `LAMYNUS-L2-03-11`; no second builder or profile library was added.
 
 ## What is implemented
 
@@ -914,7 +914,7 @@ preset vocabulary from `OM9-L2-03-11`; no second builder or profile library was 
 
 Each L3 carries its own L4 artefacts under `implementation/evidence/M04/<L3>/`:
 `source_crosswalk.json` (SOURCE_AUDIT), `api.md` + `positive.json` + `negative.json`
-(CONTRACT_TEST), and one `OM9-L4-...-0X.json` receipt per IMPLEMENT / INTEGRATION /
+(CONTRACT_TEST), and one `LAMYNUS-L4-...-0X.json` receipt per IMPLEMENT / INTEGRATION /
 REGRESSION / ACCEPTANCE / ADVERSARIAL role — **{l4_receipts} receipts, 39 planned L4**.
 A receipt names the command that ran, its exit code and the hash of its output, and keeps the
 M04-UI manual gate open.
@@ -949,23 +949,23 @@ See `observed.json` and the logs here. Focused commands:
         "stage": "feature-port",
         "status": "builder_styles_automated_verified_manual_gates_open",
         "target": TARGET,
-        "feature_ids": ["OM9-L2-03-12", "OM9-L2-03-11"],
+        "feature_ids": ["LAMYNUS-L2-03-12", "LAMYNUS-L2-03-11"],
         "scope": (
-            "M04 OM9-L2-03-12 builder styles/presets: file lamynus.builder_style.v1 với typed "
+            "M04 LAMYNUS-L2-03-12 builder styles/presets: file lamynus.builder_style.v1 với typed "
             "parameters, browser row + thumbnail fallback, preview-only apply, user save tách "
             "khỏi built-ins, mode/family filter, match attributes giữ identity; UI Builder Styles "
             "window + Style=/StyleSave=/StyleMatch; 6 L3 có evidence tự động, gate M04-UI còn mở."
         ),
         "outputs": observed["code"],
         "evidence": [
-            "implementation/evidence/M04/OM9-L2-03-12/observed.json",
-            "implementation/evidence/M04/OM9-L2-03-12/README.md",
-            "implementation/evidence/M04/OM9-L2-03-12/core-builder-style.log",
-            "implementation/evidence/M04/OM9-L2-03-12/app-builder-styles.log",
-            "implementation/evidence/M04/OM9-L2-03-12/core-builder-regression.log",
-            "implementation/evidence/M04/OM9-L2-03-12/occt-chain.log",
-            "implementation/evidence/M04/OM9-L2-03-12/clippy-core-lib.log",
-            "implementation/evidence/M04/OM9-L2-03-12/workspace-check.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-12/observed.json",
+            "implementation/evidence/M04/LAMYNUS-L2-03-12/README.md",
+            "implementation/evidence/M04/LAMYNUS-L2-03-12/core-builder-style.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-12/app-builder-styles.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-12/core-builder-regression.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-12/occt-chain.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-12/clippy-core-lib.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-12/workspace-check.log",
         ]
         + [
             f"implementation/evidence/M04/{item['l3']}/observed.json"
@@ -1013,11 +1013,11 @@ See `observed.json` and the logs here. Focused commands:
             ],
         },
         "evidence": [
-            "implementation/evidence/M04/OM9-L2-03-12/observed.json",
-            "implementation/evidence/M04/OM9-L2-03-12/README.md",
-            "implementation/evidence/M04/OM9-L2-03-12/core-builder-style.log",
-            "implementation/evidence/M04/OM9-L2-03-12/app-builder-styles.log",
-            "implementation/evidence/M04/OM9-L2-03-12/workspace-check.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-12/observed.json",
+            "implementation/evidence/M04/LAMYNUS-L2-03-12/README.md",
+            "implementation/evidence/M04/LAMYNUS-L2-03-12/core-builder-style.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-12/app-builder-styles.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-12/workspace-check.log",
         ],
         "l3_coverage": {item["l3"]: item["state"] for item in L3_COVERAGE},
         "tests": [f"{result['artifact']}: exit {result['exit_code']}" for result in results],

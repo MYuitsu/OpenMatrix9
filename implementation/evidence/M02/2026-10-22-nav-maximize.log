@@ -1,6 +1,6 @@
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 4.25s
-     Running tests\navigation_maximize.rs (L:/om9-target\debug\deps\navigation_maximize-fe271919595b8ecf.exe)
+     Running tests\navigation_maximize.rs (L:/lamynus-target\debug\deps\navigation_maximize-fe271919595b8ecf.exe)
 
 running 2 tests
 test double_clicking_the_canvas_does_not_toggle_the_layout ... ok

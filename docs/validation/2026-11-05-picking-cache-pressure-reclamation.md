@@ -1,6 +1,6 @@
 # Picking cache: thu hồi theo áp lực và xin lại ngân sách — 2026-11-05
 
-Phạm vi: R1 cho metadata/arena picking của scene chính, viewport và hover snapshots đã bind tài khoản. Không đóng toàn R1, native/RSS, GPU budget hoặc plan P1–P5. Không mở/đóng OM9 hay thay bản vẽ người dùng.
+Phạm vi: R1 cho metadata/arena picking của scene chính, viewport và hover snapshots đã bind tài khoản. Không đóng toàn R1, native/RSS, GPU budget hoặc plan P1–P5. Không mở/đóng LAMYNUS hay thay bản vẽ người dùng.
 
 ## Thay đổi và vòng đời
 
@@ -16,7 +16,7 @@ Weak index được prune khi owner scene chết, trước khi metadata lease c�
 
 ## Kiểm chứng và oracle
 
-Windows x64, Cargo default features, `CARGO_TARGET_DIR=E:\om9-surface-snap-validation`, `-j 2`, dev debug=0/incremental=0, OCCT 8.0.1 SDK/TBB/jemalloc runtime từ checkout. Headless/backend/offscreen, không có desktop/release/WPR mới.
+Windows x64, Cargo default features, `CARGO_TARGET_DIR=E:\lamynus-surface-snap-validation`, `-j 2`, dev debug=0/incremental=0, OCCT 8.0.1 SDK/TBB/jemalloc runtime từ checkout. Headless/backend/offscreen, không có desktop/release/WPR mới.
 
 10 managed-cache tests dùng 11 document fixtures, mỗi fixture 200 points, cùng các snapshot/reader/requests bổ sung; không gọi 10 tests là 10 batch:
 
@@ -52,18 +52,18 @@ Một overlay case vẫn ignored theo bộ test, không tính là pass. Lượt 
 Fingerprint SHA-256 `ef8a3e3740afb35183b0d115c5cf71b6177773d31aa8a084be7a115fceb148be`: nối lần lượt UTF-8 đường dẫn + NUL + raw file bytes của 12 file sau; đây là định danh phạm vi source, không phải Git commit:
 
 ```text
-crates/om9-core/src/transaction.rs
-crates/om9-core/src/transaction/cache_pressure.rs
-crates/om9-scene/src/scene.rs
-crates/om9-scene/src/scene/picking_cache.rs
-crates/om9-scene/src/scene/admission.rs
-crates/om9-scene/src/picking.rs
-crates/om9-scene/tests/managed_picking_cache.rs
-crates/om9-scene/tests/shared_instances.rs
-crates/om9-app/src/gpu_viewport.rs
-crates/om9-app/src/ui.rs
-crates/om9-app/src/session.rs
-crates/om9-app/src/session/files.rs
+crates/lamynus-core/src/transaction.rs
+crates/lamynus-core/src/transaction/cache_pressure.rs
+crates/lamynus-scene/src/scene.rs
+crates/lamynus-scene/src/scene/picking_cache.rs
+crates/lamynus-scene/src/scene/admission.rs
+crates/lamynus-scene/src/picking.rs
+crates/lamynus-scene/tests/managed_picking_cache.rs
+crates/lamynus-scene/tests/shared_instances.rs
+crates/lamynus-app/src/gpu_viewport.rs
+crates/lamynus-app/src/ui.rs
+crates/lamynus-app/src/session.rs
+crates/lamynus-app/src/session/files.rs
 ```
 
 Ledger, ba runtime owner M01 L2-01-02/03/06, README và checklist plan đã đồng bộ phạm vi CPU picking. `tools/public_source_audit.py` exit 0: 15.180 source files, 594 icon bindings, 593 SVG, errors rỗng. JSON, fingerprint, terminal summaries và 38 local Markdown links trong report/plan/alias đã kiểm tra. Prune qua `tools/prune_build_artifacts.py --apply` sau xác minh đích nằm trong checkout: xóa 4 run không còn được dẫn, giữ 10 mới nhất mỗi root và các run được hồ sơ dẫn; không xóa target ngoài checkout. Không chạy lại Rust sau thay đổi chỉ ở hồ sơ.

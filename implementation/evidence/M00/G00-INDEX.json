@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m00.gate_registry.v2",
+  "schema": "lamynus.m00.gate_registry.v2",
   "milestone": "M00",
   "generated_by": "implementation/tools/update_m00_gates.py",
   "as_of_utc": "2026-10-17T19:56:28Z",
@@ -14,7 +14,7 @@
   "gates": [
     {
       "gate": "G00-01",
-      "l2": "OM9-M00-L2-01",
+      "l2": "LAMYNUS-M00-L2-01",
       "title": "QymCAD GitHub & source reuse",
       "status": "IN_PROGRESS",
       "l3_total": 3,
@@ -25,21 +25,21 @@
       "l4_artefacts": 12,
       "l3": [
         {
-          "id": "OM9-M00-L3-01-01",
+          "id": "LAMYNUS-M00-L3-01-01",
           "title": "Repository provenance & pinned checkout",
           "status": "TODO",
           "l4_evidenced": 0,
           "signed_by": ""
         },
         {
-          "id": "OM9-M00-L3-01-02",
+          "id": "LAMYNUS-M00-L3-01-02",
           "title": "Workspace map and dependency audit",
           "status": "TODO",
           "l4_evidenced": 0,
           "signed_by": ""
         },
         {
-          "id": "OM9-M00-L3-01-03",
+          "id": "LAMYNUS-M00-L3-01-03",
           "title": "REUSE ADAPT ADD architecture decision",
           "status": "TODO",
           "l4_evidenced": 0,
@@ -57,13 +57,13 @@
       ],
       "next": "the owner signs the two approval L4, or authorises the three missing protocol tools",
       "human_approval_required": [
-        "OM9-M00-L4-01-01-01",
-        "OM9-M00-L4-01-03-03"
+        "LAMYNUS-M00-L4-01-01-01",
+        "LAMYNUS-M00-L4-01-03-03"
       ]
     },
     {
       "gate": "G00-02",
-      "l2": "OM9-M00-L2-02",
+      "l2": "LAMYNUS-M00-L2-02",
       "title": "OCCT bridge & numerical geometry",
       "status": "CLOSED",
       "l3_total": 3,
@@ -74,21 +74,21 @@
       "l4_artefacts": 12,
       "l3": [
         {
-          "id": "OM9-M00-L3-02-01",
+          "id": "LAMYNUS-M00-L3-02-01",
           "title": "Toolchain and C ABI bridge proof",
           "status": "DONE",
           "l4_evidenced": 4,
           "signed_by": "project owner"
         },
         {
-          "id": "OM9-M00-L3-02-02",
+          "id": "LAMYNUS-M00-L3-02-02",
           "title": "Lifetime, threading and error safety",
           "status": "DONE",
           "l4_evidenced": 4,
           "signed_by": "project owner"
         },
         {
-          "id": "OM9-M00-L3-02-03",
+          "id": "LAMYNUS-M00-L3-02-03",
           "title": "Geometry numeric invariants",
           "status": "DONE",
           "l4_evidenced": 4,
@@ -96,9 +96,9 @@
         }
       ],
       "evidence_roots": [
-        "implementation/evidence/M00/OM9-M00-L3-02-01",
-        "implementation/evidence/M00/OM9-M00-L3-02-02",
-        "implementation/evidence/M00/OM9-M00-L3-02-03"
+        "implementation/evidence/M00/LAMYNUS-M00-L3-02-01",
+        "implementation/evidence/M00/LAMYNUS-M00-L3-02-02",
+        "implementation/evidence/M00/LAMYNUS-M00-L3-02-03"
       ],
       "verified_facts": [
         "OCCT 8.0.1 pinned (tag V8_0_1, commit b8f597c677811d1f9f4d8a97f5ae2825c0353a42) with release + 3rdparty + source archive SHA-256",
@@ -106,7 +106,7 @@
         "accuracy defect measured on the stock kernel: offset D2 error 41.7% and D3 99.96% (ellipse), 71.8%/100.1% (non-uniform spline); the patched TKG3d passes at <= 1.6e-05",
         "lifetime: refcount 1 -> 2 -> 1; 9/9 invalid inputs rejected with a message; 10 000 create/destroy cycles grew the working set by 0.398 MiB; 1000 serialized calls from 4 threads produced no wrong result",
         "numeric: box 400/360, sphere and cylinder exact to 1e-13, fillet 399.141592653590, inward offset 128.0, degenerate cases reported, sphere mesh closed with 2 non-manifold pole edges",
-        "offset derivatives are owned by Rust (crates/om9-core/src/offset_curve.rs, 12 tests), so the TKG3d patch is a backstop rather than a dependency"
+        "offset derivatives are owned by Rust (crates/lamynus-core/src/offset_curve.rs, 12 tests), so the TKG3d patch is a backstop rather than a dependency"
       ],
       "blockers": [],
       "next": "none: G00-02 is closed; the kernel work continues in M01-L2-01-05",
@@ -116,7 +116,7 @@
     },
     {
       "gate": "G00-03",
-      "l2": "OM9-M00-L2-03",
+      "l2": "LAMYNUS-M00-L2-03",
       "title": "UI/Viewport/GPU technology",
       "status": "CLOSED",
       "l3_total": 3,
@@ -127,21 +127,21 @@
       "l4_artefacts": 10,
       "l3": [
         {
-          "id": "OM9-M00-L3-03-01",
+          "id": "LAMYNUS-M00-L3-03-01",
           "title": "Source UI architecture and constraints",
           "status": "DONE",
           "l4_evidenced": 3,
           "signed_by": "project owner"
         },
         {
-          "id": "OM9-M00-L3-03-02",
+          "id": "LAMYNUS-M00-L3-03-02",
           "title": "GPU renderer stability and performance",
           "status": "DONE",
           "l4_evidenced": 4,
           "signed_by": "project owner"
         },
         {
-          "id": "OM9-M00-L3-03-03",
+          "id": "LAMYNUS-M00-L3-03-03",
           "title": "Picking + transactional selection",
           "status": "DONE",
           "l4_evidenced": 3,
@@ -149,9 +149,9 @@
         }
       ],
       "evidence_roots": [
-        "implementation/evidence/M00/OM9-M00-L3-03-01",
-        "implementation/evidence/M00/OM9-M00-L3-03-02",
-        "implementation/evidence/M00/OM9-M00-L3-03-03"
+        "implementation/evidence/M00/LAMYNUS-M00-L3-03-01",
+        "implementation/evidence/M00/LAMYNUS-M00-L3-03-02",
+        "implementation/evidence/M00/LAMYNUS-M00-L3-03-03"
       ],
       "verified_facts": [
         "eframe 0.36.2 with Renderer::Wgpu; four viewports as (W-602)/2; one shared Scene with per-view camera; command events are egui-free",
@@ -170,7 +170,7 @@
     },
     {
       "gate": "G00-04",
-      "l2": "OM9-M00-L2-04",
+      "l2": "LAMYNUS-M00-L2-04",
       "title": "3DM / openNURBS interoperability",
       "status": "IN_PROGRESS",
       "l3_total": 3,
@@ -181,21 +181,21 @@
       "l4_artefacts": 5,
       "l3": [
         {
-          "id": "OM9-M00-L3-04-01",
+          "id": "LAMYNUS-M00-L3-04-01",
           "title": "3DM capability gap and dependency candidate",
           "status": "TODO",
           "l4_evidenced": 0,
           "signed_by": ""
         },
         {
-          "id": "OM9-M00-L3-04-02",
+          "id": "LAMYNUS-M00-L3-04-02",
           "title": "NURBS / trimmed BRep / units proof",
           "status": "WIP",
           "l4_evidenced": 2,
           "signed_by": ""
         },
         {
-          "id": "OM9-M00-L3-04-03",
+          "id": "LAMYNUS-M00-L3-04-03",
           "title": "Import security and transparent limitations",
           "status": "WIP",
           "l4_evidenced": 3,
@@ -203,8 +203,8 @@
         }
       ],
       "evidence_roots": [
-        "implementation/evidence/M00/OM9-M00-L3-04-02",
-        "implementation/evidence/M00/OM9-M00-L3-04-03"
+        "implementation/evidence/M00/LAMYNUS-M00-L3-04-02",
+        "implementation/evidence/M00/LAMYNUS-M00-L3-04-03"
       ],
       "verified_facts": [
         "QymCAD's Format enum has ten variants and no 3DM (QymCAD/crates/qymcad-io/src/formats.rs:21-33)",
@@ -222,7 +222,7 @@
     },
     {
       "gate": "G00-05",
-      "l2": "OM9-M00-L2-05",
+      "l2": "LAMYNUS-M00-L2-05",
       "title": "Associative history & stable topology",
       "status": "IN_PROGRESS",
       "l3_total": 2,
@@ -233,14 +233,14 @@
       "l4_artefacts": 3,
       "l3": [
         {
-          "id": "OM9-M00-L3-05-01",
+          "id": "LAMYNUS-M00-L3-05-01",
           "title": "Naming and reference architecture audit",
           "status": "WIP",
           "l4_evidenced": 2,
           "signed_by": ""
         },
         {
-          "id": "OM9-M00-L3-05-02",
+          "id": "LAMYNUS-M00-L3-05-02",
           "title": "Regeneration and persistence stress proof",
           "status": "WIP",
           "l4_evidenced": 3,
@@ -248,12 +248,12 @@
         }
       ],
       "evidence_roots": [
-        "implementation/evidence/M00/OM9-M00-L3-05-01",
-        "implementation/evidence/M00/OM9-M00-L3-05-02"
+        "implementation/evidence/M00/LAMYNUS-M00-L3-05-01",
+        "implementation/evidence/M00/LAMYNUS-M00-L3-05-02"
       ],
       "verified_facts": [
         "QymCAD naming.rs documents four deterministic rules (split pieces after the parent face, seams after a neighbour, unnamed by position, edges by the face pair) with a per-document NameMint",
-        "QymCAD refs.rs defines Ref/RefError and drivers.rs DriverRef; OM9 MVP uses explicit ObjectId/EntityId instead of query-based refs",
+        "QymCAD refs.rs defines Ref/RefError and drivers.rs DriverRef; LAMYNUS MVP uses explicit ObjectId/EntityId instead of query-based refs",
         "history_ops and history_replay pass (run during this closeout)"
       ],
       "blockers": [
@@ -266,7 +266,7 @@
     },
     {
       "gate": "G00-06",
-      "l2": "OM9-M00-L2-06",
+      "l2": "LAMYNUS-M00-L2-06",
       "title": "License / redistribution compliance",
       "status": "CLOSED",
       "l3_total": 2,
@@ -277,14 +277,14 @@
       "l4_artefacts": 5,
       "l3": [
         {
-          "id": "OM9-M00-L3-06-01",
+          "id": "LAMYNUS-M00-L3-06-01",
           "title": "Software license and reuse strategy",
           "status": "DONE",
           "l4_evidenced": 3,
           "signed_by": "project owner"
         },
         {
-          "id": "OM9-M00-L3-06-02",
+          "id": "LAMYNUS-M00-L3-06-02",
           "title": "Assets, trademarks and release notices",
           "status": "DONE",
           "l4_evidenced": 2,
@@ -292,8 +292,8 @@
         }
       ],
       "evidence_roots": [
-        "implementation/evidence/M00/OM9-M00-L3-06-01",
-        "implementation/evidence/M00/OM9-M00-L3-06-02"
+        "implementation/evidence/M00/LAMYNUS-M00-L3-06-01",
+        "implementation/evidence/M00/LAMYNUS-M00-L3-06-02"
       ],
       "verified_facts": [
         "QymCAD LICENSE is AGPL-3.0; it stays reference material only (not linked, not shipped)",
@@ -312,7 +312,7 @@
     },
     {
       "gate": "G00-07",
-      "l2": "OM9-M00-L2-07",
+      "l2": "LAMYNUS-M00-L2-07",
       "title": "Reproducible build, CI and release baseline",
       "status": "IN_PROGRESS",
       "l3_total": 3,
@@ -323,21 +323,21 @@
       "l4_artefacts": 5,
       "l3": [
         {
-          "id": "OM9-M00-L3-07-01",
+          "id": "LAMYNUS-M00-L3-07-01",
           "title": "Windows 10/11 x64 baseline",
           "status": "WIP",
           "l4_evidenced": 3,
           "signed_by": ""
         },
         {
-          "id": "OM9-M00-L3-07-02",
+          "id": "LAMYNUS-M00-L3-07-02",
           "title": "Linux optional & packaged OCCT",
           "status": "WIP",
           "l4_evidenced": 3,
           "signed_by": ""
         },
         {
-          "id": "OM9-M00-L3-07-03",
+          "id": "LAMYNUS-M00-L3-07-03",
           "title": "Continuous verification and gate handoff",
           "status": "WIP",
           "l4_evidenced": 3,
@@ -345,14 +345,14 @@
         }
       ],
       "evidence_roots": [
-        "implementation/evidence/M00/OM9-M00-L3-07-01",
-        "implementation/evidence/M00/OM9-M00-L3-07-02",
-        "implementation/evidence/M00/OM9-M00-L3-07-03"
+        "implementation/evidence/M00/LAMYNUS-M00-L3-07-01",
+        "implementation/evidence/M00/LAMYNUS-M00-L3-07-02",
+        "implementation/evidence/M00/LAMYNUS-M00-L3-07-03"
       ],
       "verified_facts": [
         "toolchain: MSVC 14.44.35207, CMake 4.x, VS2022 x64; OCCT pin 8.0.1 (the L4 text still says 7.8.1, superseded by the pin)",
         "fetch_occt.py --verify-only confirms every upstream digest; audit_milestone_tree.py reports 0 findings",
-        "test matrix: cargo test -p om9-core (44 suites, 374 tests) and the native harness (12 tests) pass with -j 2",
+        "test matrix: cargo test -p lamynus-core (44 suites, 374 tests) and the native harness (12 tests) pass with -j 2",
         "fallback renderer measured: Microsoft Basic Render Driver (WARP) renders at 6.9 ms per 640x360 frame",
         "the five M00 protocol tools exist and were run: validate_m00_v013 (PASS), next_m00_task (blocked on the approval L4), validate_m00_execution (12 records, 0 invalid; self-test 6/6), m00_capture and m00_init_evidence"
       ],

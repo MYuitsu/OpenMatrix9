@@ -1,4 +1,4 @@
-# OM9-VIEW-004/008/009: actual Qt drags and camera feedback, same menu/CMD handlers.
+# LAMYNUS-VIEW-004/008/009: actual Qt drags and camera feedback, same menu/CMD handlers.
 import os,json,traceback,math
 from pathlib import Path
 import sys
@@ -59,14 +59,14 @@ def run():
         drag(widget,end,start)
         result['drag_state']={'visible':widget.isVisible(),'enabled':widget.isEnabled(),'prompt':command_prompt(window).text(),'active_slot':area.activeSubWindow().widget().property('lamynusViewSlot'),'rubber_bands':len(window.findChildren(QtWidgets.QRubberBand)),'height_before':before,'height_after':camera().height.getValue()}
         result['viewport']={'logical':[widget.width(),widget.height()],'ratio':ratio,'render_pixels':str(widget.property('lamynusZoomViewportPixels')),'rectangle':[start.x(),start.y(),end.x(),end.y()]}
-        check('OM9-VIEW-008 reversed CMD drag zooms correct scale',abs(camera().height.getValue()-before*max(abs(end.x()-start.x())/widget.width(),abs(end.y()-start.y())/widget.height()))<0.2)
+        check('LAMYNUS-VIEW-008 reversed CMD drag zooms correct scale',abs(camera().height.getValue()-before*max(abs(end.x()-start.x())/widget.width(),abs(end.y()-start.y())/widget.height()))<0.2)
         focus=camera().position.getValue();result['window_center']={'actual':list(focus),'expected':[wanted.x,wanted.y,wanted.z]};check('window center matches independent ray projection',abs(focus[0]-wanted.x)<0.25 and abs(focus[1]-wanted.y)<0.25)
         check('view tools create no model object or Undo transaction',not doc.Objects and doc.UndoCount==0)
         command('RestoreViewports');widget=target();center=widget.rect().center();before=camera().height.getValue();Gui.runCommand('Zoom_Window');settle();drag(widget,center,center+QtCore.QPoint(1,1))
         check('tiny box does not zoom',abs(camera().height.getValue()-before)<1e-6)
         QtTest.QTest.keyClick(widget,QtCore.Qt.Key_Escape);settle();check('box Esc clears rubber band',not window.findChildren(QtWidgets.QRubberBand))
         Gui.runCommand('Zoom_Dynamic');settle();widget=target();center=widget.rect().center();before=camera().height.getValue()
-        drag(widget,center,center+QtCore.QPoint(0,80));check('OM9-VIEW-004 menu drag changes zoom',camera().height.getValue()>before)
+        drag(widget,center,center+QtCore.QPoint(0,80));check('LAMYNUS-VIEW-004 menu drag changes zoom',camera().height.getValue()>before)
         before=camera().height.getValue();drag(widget,center,center+QtCore.QPoint(0,-70),QtCore.Qt.ControlModifier)
         check('Ctrl left drag zooms in',camera().height.getValue()<before)
         before=camera().height.getValue();command('Zoom_Dynamic');QtTest.QTest.mousePress(widget,QtCore.Qt.LeftButton,pos=center);QtTest.QTest.mouseMove(widget,center+QtCore.QPoint(0,80));settle()
@@ -80,7 +80,7 @@ def run():
         area.setActiveSubWindow(next(s for s in area.subWindowList() if s.widget().property('lamynusViewSlot')==0));settle()
         command('Crosshairs');widget=target();hover(widget,QtCore.QPoint(45,65));lines=widget.findChild(QtWidgets.QWidget,'LamynusCrosshairs')
         result['crosshair']={'exists':lines is not None,'visible':lines.isVisible() if lines else False,'cursor':str(lines.property('lamynusCursor')) if lines else None}
-        check('OM9-VIEW-009 crosshairs track cursor',lines is not None and lines.isVisible() and lines.property('lamynusCursor')==QtCore.QPoint(45,65))
+        check('LAMYNUS-VIEW-009 crosshairs track cursor',lines is not None and lines.isVisible() and lines.property('lamynusCursor')==QtCore.QPoint(45,65))
         lines.grab().save(str(out/'crosshairs.png'))
         Gui.runCommand('Crosshairs');settle();check('menu Crosshairs toggles off',not lines.isVisible())
         command('Crosshairs');hover(widget,QtCore.QPoint(60,80));Gui.activateWorkbench('PartWorkbench');settle();check('crosshairs hide outside Lamynus',not lines.isVisible())

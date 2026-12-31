@@ -1,8 +1,8 @@
 {
   "schema_version": "lamynus.m08.l4.v1",
-  "task_id": "OM9-L4-04-07-002-02",
-  "parent_l3_id": "OM9-L3-04-07-002",
-  "owner_module_id": "OM9-L2-04-07",
+  "task_id": "LAMYNUS-L4-04-07-002-02",
+  "parent_l3_id": "LAMYNUS-L3-04-07-002",
+  "owner_module_id": "LAMYNUS-L2-04-07",
   "parent_capability_id": "cap.04-07.orient-object-on-surface",
   "milestone_id": "M08",
   "target_milestone": "M08",
@@ -71,12 +71,12 @@
     "ObjectRef, SurfaceRef, UV, normal, Copy and scale mode"
   ],
   "outputs": [
-    "implementation/evidence/M08/OM9-L4-04-07-002-02/build-and-tests.json",
-    "implementation/evidence/M08/OM9-L4-04-07-002-02/operation-review.md"
+    "implementation/evidence/M08/LAMYNUS-L4-04-07-002-02/build-and-tests.json",
+    "implementation/evidence/M08/LAMYNUS-L4-04-07-002-02/operation-review.md"
   ],
   "api_contract_and_callers": [
-    "Canonical owner: OM9-L2-04-07; capability: cap.04-07.orient-object-on-surface; role: ui_command_adapter.",
-    "Dependent owner modules (check actual API after source audit): OM9-L2-01-07, OM9-L2-01-11, OM9-L2-02-05, OM9-L2-02-06.",
+    "Canonical owner: LAMYNUS-L2-04-07; capability: cap.04-07.orient-object-on-surface; role: ui_command_adapter.",
+    "Dependent owner modules (check actual API after source audit): LAMYNUS-L2-01-07, LAMYNUS-L2-01-11, LAMYNUS-L2-02-05, LAMYNUS-L2-02-06.",
     "Typed contract MUST include IDs/units/frames/tolerance/transaction/errors, and preview snapshot; specific Rust structs/functions not asserted until local inspection.",
     "Only this L3 owns described feature. Other menus/services are callers; use shared kernel and feature graph."
   ],
@@ -95,13 +95,13 @@
     "Every depends_on_task_ids task PASS with evidence; if not stop BLOCKED_DEPENDENCY"
   ],
   "depends_on_task_ids": [
-    "OM9-L4-04-07-002-01"
+    "LAMYNUS-L4-04-07-002-01"
   ],
   "depends_on_module_ids": [
-    "OM9-L2-01-07",
-    "OM9-L2-01-11",
-    "OM9-L2-02-05",
-    "OM9-L2-02-06"
+    "LAMYNUS-L2-01-07",
+    "LAMYNUS-L2-01-11",
+    "LAMYNUS-L2-02-05",
+    "LAMYNUS-L2-02-06"
   ],
   "geometry_invariants": [
     "Canonical shapes/curves via Rust domain + OCCT FFI; never treat renderer tessellation or viewport cache as authoritative BRep.",
@@ -124,7 +124,7 @@
     "specs/08-ms08-advanced-jewelry-modeling/04-febe-jewelry-surface-object-placement-tools/002-febe-orient-object-on-surface/l3.json (READ ONLY)",
     "specs/08-ms08-advanced-jewelry-modeling/04-febe-jewelry-surface-object-placement-tools/module.json (READ ONLY)",
     "REAL_SOURCE_FILES_MUST_BE_DISCOVERED_AND_LOGGED_IN_PHASE_01 (no invented crate paths)",
-    "implementation/evidence/M08/OM9-L4-04-07-002-02/*",
+    "implementation/evidence/M08/LAMYNUS-L4-04-07-002-02/*",
     "tests/fixtures/m08/* (proposed only; create in actual implementation workspace after checkout)"
   ],
   "automated_tests": [

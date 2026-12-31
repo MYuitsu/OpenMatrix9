@@ -44,5 +44,5 @@ fn crv_start_and_end_create_points() {
     assert!((end[0] - 10.0).abs() < 1e-9);
     // The committed command id follows the authored catalog: Start is 033, End is 032.
     let recent: Vec<_> = c.recent().iter().map(String::as_str).collect();
-    assert_eq!(recent, vec!["OM9-CURVE-033", "OM9-CURVE-032"]);
+    assert_eq!(recent, vec!["LAMYNUS-CURVE-033", "LAMYNUS-CURVE-032"]);
 }

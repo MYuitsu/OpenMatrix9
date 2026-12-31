@@ -1,4 +1,4 @@
-//! OM9-FILE-012: policy for CAD-preserving Rhino 5 archive exchange.
+//! LAMYNUS-FILE-012: policy for CAD-preserving Rhino 5 archive exchange.
 use std::ffi::CStr;
 pub const ICONS: [&str; 7] = [
     "FileImport3dm",

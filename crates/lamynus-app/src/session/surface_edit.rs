@@ -8,49 +8,49 @@ use lamynus_core::{
     budget::Limits, error::Error, geometry::Geometry, identity::ObjectId, model::Document,
 };
 
-pub const REBUILD: &str = "OM9-SURFACE-006";
-pub const SMASH: &str = "OM9-SURFACE-141";
-pub const UNROLL: &str = "OM9-SURFACE-134";
-pub const OFFSET: &str = "OM9-SURFACE-025";
-pub const EXTRUDE_NORMAL: &str = "OM9-SURFACE-133";
-pub const PLANE_CORNERS: &str = "OM9-SURFACE-015";
-pub const BLEND: &str = "OM9-SURFACE-007";
-pub const LOFT: &str = "OM9-SURFACE-109";
-pub const NETWORK: &str = "OM9-SURFACE-010";
-pub const SWEEP1: &str = "OM9-SURFACE-101";
-pub const SWEEP2: &str = "OM9-SURFACE-003";
-pub const PROFILE_SWEEP: &str = "OM9-SURFACE-005";
-pub const RAIL_REVOLVE: &str = "OM9-SURFACE-019";
-pub const MATCH: &str = "OM9-SURFACE-128";
-pub const SEAM: &str = "OM9-SURFACE-038";
-pub const SOFT_EDIT: &str = "OM9-SURFACE-037";
-pub const TWEEN: &str = "OM9-SURFACE-027";
-pub const EXTEND: &str = "OM9-SURFACE-033";
-pub const SWEEP_MULTI: &str = "OM9-SURFACE-032";
-pub const MERGE: &str = "OM9-SURFACE-127";
-pub const PATCH: &str = "OM9-SURFACE-011";
-pub const CUTTING_PLANE: &str = "OM9-SURFACE-039";
-pub const SPLIT_ISO: &str = "OM9-SURFACE-034";
-pub const DRAPE: &str = "OM9-SURFACE-030";
-pub const TANGENT: &str = "OM9-SURFACE-040";
-pub const EXTRUDE_ALL: &str = "OM9-SURFACE-117";
-pub const EDGE_CURVES: &str = "OM9-SURFACE-014";
-pub const PLANAR_CURVES: &str = "OM9-SURFACE-013";
-pub const VARIABLE_OFFSET: &str = "OM9-SURFACE-026";
-pub const SHRINK: &str = "OM9-SURFACE-012";
-pub const SWEEP1_HISTORY: &str = "OM9-SURFACE-102";
-pub const SWEEP2_HISTORY: &str = "OM9-SURFACE-104";
-pub const SWEEP4: &str = "OM9-SURFACE-119";
-pub const FOUR_RAIL_PROFILE: &str = "OM9-TOOLS-004";
+pub const REBUILD: &str = "LAMYNUS-SURFACE-006";
+pub const SMASH: &str = "LAMYNUS-SURFACE-141";
+pub const UNROLL: &str = "LAMYNUS-SURFACE-134";
+pub const OFFSET: &str = "LAMYNUS-SURFACE-025";
+pub const EXTRUDE_NORMAL: &str = "LAMYNUS-SURFACE-133";
+pub const PLANE_CORNERS: &str = "LAMYNUS-SURFACE-015";
+pub const BLEND: &str = "LAMYNUS-SURFACE-007";
+pub const LOFT: &str = "LAMYNUS-SURFACE-109";
+pub const NETWORK: &str = "LAMYNUS-SURFACE-010";
+pub const SWEEP1: &str = "LAMYNUS-SURFACE-101";
+pub const SWEEP2: &str = "LAMYNUS-SURFACE-003";
+pub const PROFILE_SWEEP: &str = "LAMYNUS-SURFACE-005";
+pub const RAIL_REVOLVE: &str = "LAMYNUS-SURFACE-019";
+pub const MATCH: &str = "LAMYNUS-SURFACE-128";
+pub const SEAM: &str = "LAMYNUS-SURFACE-038";
+pub const SOFT_EDIT: &str = "LAMYNUS-SURFACE-037";
+pub const TWEEN: &str = "LAMYNUS-SURFACE-027";
+pub const EXTEND: &str = "LAMYNUS-SURFACE-033";
+pub const SWEEP_MULTI: &str = "LAMYNUS-SURFACE-032";
+pub const MERGE: &str = "LAMYNUS-SURFACE-127";
+pub const PATCH: &str = "LAMYNUS-SURFACE-011";
+pub const CUTTING_PLANE: &str = "LAMYNUS-SURFACE-039";
+pub const SPLIT_ISO: &str = "LAMYNUS-SURFACE-034";
+pub const DRAPE: &str = "LAMYNUS-SURFACE-030";
+pub const TANGENT: &str = "LAMYNUS-SURFACE-040";
+pub const EXTRUDE_ALL: &str = "LAMYNUS-SURFACE-117";
+pub const EDGE_CURVES: &str = "LAMYNUS-SURFACE-014";
+pub const PLANAR_CURVES: &str = "LAMYNUS-SURFACE-013";
+pub const VARIABLE_OFFSET: &str = "LAMYNUS-SURFACE-026";
+pub const SHRINK: &str = "LAMYNUS-SURFACE-012";
+pub const SWEEP1_HISTORY: &str = "LAMYNUS-SURFACE-102";
+pub const SWEEP2_HISTORY: &str = "LAMYNUS-SURFACE-104";
+pub const SWEEP4: &str = "LAMYNUS-SURFACE-119";
+pub const FOUR_RAIL_PROFILE: &str = "LAMYNUS-TOOLS-004";
 /// The `BuilderFourProfile` icon id. It reaches the same four-rail metadata command as the
 /// older Tools id.
-pub const FOUR_RAIL_PROFILE_ICON: &str = "OM9-TOOLS-005";
-pub const VARIABLE_BLEND: &str = "OM9-SURFACE-008";
-pub const UNTRIM: &str = "OM9-SURFACE-017";
-pub const CHAMFER: &str = "OM9-SURFACE-023";
-pub const FILLET: &str = "OM9-SURFACE-020";
-pub const VARIABLE_FILLET: &str = "OM9-SURFACE-022";
-pub const VARIABLE_CHAMFER: &str = "OM9-SURFACE-024";
+pub const FOUR_RAIL_PROFILE_ICON: &str = "LAMYNUS-TOOLS-005";
+pub const VARIABLE_BLEND: &str = "LAMYNUS-SURFACE-008";
+pub const UNTRIM: &str = "LAMYNUS-SURFACE-017";
+pub const CHAMFER: &str = "LAMYNUS-SURFACE-023";
+pub const FILLET: &str = "LAMYNUS-SURFACE-020";
+pub const VARIABLE_FILLET: &str = "LAMYNUS-SURFACE-022";
+pub const VARIABLE_CHAMFER: &str = "LAMYNUS-SURFACE-024";
 
 pub fn handles(feature: &str) -> bool {
     matches!(feature, REBUILD | UNROLL)
@@ -203,7 +203,7 @@ pub fn handles_numeric(feature: &str) -> bool {
     matches!(feature, OFFSET | EXTRUDE_NORMAL)
 }
 
-/// Whether `feature` is one of the Surface Tools commands bound by `OM9-L2-03-17`.
+/// Whether `feature` is one of the Surface Tools commands bound by `LAMYNUS-L2-03-17`.
 ///
 /// This is the single dispatch gate for the menu row and the typed command line: every
 /// bound feature reaches `Controller::dispatch_geometry`, which calls the matching

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""OM9-L2-01-02 (Be Command Dispatch Undo Redo) — one automated verification pass.
+"""LAMYNUS-L2-01-02 (Be Command Dispatch Undo Redo) — one automated verification pass.
 
 Runs every test group that carries the eleven L3 items of the module, the
 workspace check, the lints and the real-window harness, then prints one table and
@@ -24,17 +24,17 @@ EVIDENCE = ROOT / "implementation/evidence/M01"
 
 # One entry per L3: the test target that carries it, and its evidence folder.
 ITEMS = [
-    ("OM9-L3-01-02-001", "Command IDs And Alias Registry", ["-p", "lamynus-core", "--test", "command_registry"]),
-    ("OM9-L3-01-02-002", "Typed Command Descriptor", ["-p", "lamynus-core", "--test", "command_descriptor"]),
-    ("OM9-L3-01-02-003", "Command Context And Active Document", ["-p", "lamynus-app", "--test", "command_context"]),
-    ("OM9-L3-01-02-004", "Interactive Command State Machine", ["-p", "lamynus-app", "--test", "command_state_machine"]),
-    ("OM9-L3-01-02-005", "Command Option Parser", ["-p", "lamynus-app", "--test", "command_options_and_repeat"]),
-    ("OM9-L3-01-02-006", "Atomic Command Transactions", ["-p", "lamynus-app", "--test", "command_transactions"]),
-    ("OM9-L3-01-02-007", "Undo Redo Journal", ["-p", "lamynus-app", "--test", "command_transactions"]),
-    ("OM9-L3-01-02-008", "Command Cancel Rollback", ["-p", "lamynus-app", "--test", "command_transactions"]),
-    ("OM9-L3-01-02-009", "Command Repeat And Dispatch", ["-p", "lamynus-app", "--test", "command_options_and_repeat"]),
-    ("OM9-L3-01-02-010", "Command Event And Observer API", ["-p", "lamynus-app", "--test", "command_events_surface"]),
-    ("OM9-L3-01-02-011", "Command Availability Preconditions", ["-p", "lamynus-core", "--test", "command_availability"]),
+    ("LAMYNUS-L3-01-02-001", "Command IDs And Alias Registry", ["-p", "lamynus-core", "--test", "command_registry"]),
+    ("LAMYNUS-L3-01-02-002", "Typed Command Descriptor", ["-p", "lamynus-core", "--test", "command_descriptor"]),
+    ("LAMYNUS-L3-01-02-003", "Command Context And Active Document", ["-p", "lamynus-app", "--test", "command_context"]),
+    ("LAMYNUS-L3-01-02-004", "Interactive Command State Machine", ["-p", "lamynus-app", "--test", "command_state_machine"]),
+    ("LAMYNUS-L3-01-02-005", "Command Option Parser", ["-p", "lamynus-app", "--test", "command_options_and_repeat"]),
+    ("LAMYNUS-L3-01-02-006", "Atomic Command Transactions", ["-p", "lamynus-app", "--test", "command_transactions"]),
+    ("LAMYNUS-L3-01-02-007", "Undo Redo Journal", ["-p", "lamynus-app", "--test", "command_transactions"]),
+    ("LAMYNUS-L3-01-02-008", "Command Cancel Rollback", ["-p", "lamynus-app", "--test", "command_transactions"]),
+    ("LAMYNUS-L3-01-02-009", "Command Repeat And Dispatch", ["-p", "lamynus-app", "--test", "command_options_and_repeat"]),
+    ("LAMYNUS-L3-01-02-010", "Command Event And Observer API", ["-p", "lamynus-app", "--test", "command_events_surface"]),
+    ("LAMYNUS-L3-01-02-011", "Command Availability Preconditions", ["-p", "lamynus-core", "--test", "command_availability"]),
 ]
 
 SUITES = [
@@ -93,7 +93,7 @@ def main() -> int:
         assert len(ITEMS) == 11, "the module has eleven L3"
         assert len({l3 for l3, _, _ in ITEMS}) == 11, "every L3 appears once"
         assert all(len(command) >= 4 for _, _, command in ITEMS), "each item names a test target"
-        print("self-test: 11 L3 wired, evidence folders:", len(list(EVIDENCE.glob('OM9-L3-01-02-*'))))
+        print("self-test: 11 L3 wired, evidence folders:", len(list(EVIDENCE.glob('LAMYNUS-L3-01-02-*'))))
         return 0
 
     rows = []
@@ -117,7 +117,7 @@ def main() -> int:
 
     width = max(len(row[0]) for row in rows)
     print()
-    print("OM9-L2-01-02 (Be Command Dispatch Undo Redo) — automated verification")
+    print("LAMYNUS-L2-01-02 (Be Command Dispatch Undo Redo) — automated verification")
     print("=" * (width + 46))
     for name, title, state, detail in rows:
         print(f"{name.ljust(width)}  {state:6}  {title}")

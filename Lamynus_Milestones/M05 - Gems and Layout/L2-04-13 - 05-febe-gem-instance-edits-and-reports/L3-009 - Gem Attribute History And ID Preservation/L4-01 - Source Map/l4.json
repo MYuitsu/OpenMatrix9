@@ -1,9 +1,9 @@
 {
   "schema_version": "lamynus.m05.l4.v1",
-  "task_id": "OM9-L4-13-009-01",
-  "parent_l3_id": "OM9-L3-04-13-009",
+  "task_id": "LAMYNUS-L4-13-009-01",
+  "parent_l3_id": "LAMYNUS-L3-04-13-009",
   "capability_id": "cap.04-13.gem-attribute-history-and-id-preservation",
-  "owner_module_id": "OM9-L2-04-13",
+  "owner_module_id": "LAMYNUS-L2-04-13",
   "l3_path": "specs/05-ms05-gems-and-layout/05-febe-gem-instance-edits-and-reports/009-febe-gem-attribute-history-and-id-preservation/",
   "milestone_id": "M05",
   "execution_stage": "E10",
@@ -78,9 +78,9 @@
     "No dependencies on specs/90-after and no duplicate M06 settings or M07 cutters"
   ],
   "api_contract_and_callers": [
-    "Owner: OM9-L2-04-13; capability cap.04-13.gem-attribute-history-and-id-preservation",
-    "Module dependency: OM9-L2-04-09",
-    "Module dependency: OM9-L2-04-10"
+    "Owner: LAMYNUS-L2-04-13; capability cap.04-13.gem-attribute-history-and-id-preservation",
+    "Module dependency: LAMYNUS-L2-04-09",
+    "Module dependency: LAMYNUS-L2-04-10"
   ],
   "files_expected_to_touch": [
     "TO_DISCOVER_AFTER_LOCAL_AUDIT: do not invent Rust crate paths",
@@ -94,9 +94,9 @@
     "E09"
   ],
   "depends_on_parent_l3_ids": [
-    "OM9-L3-04-13-002",
-    "OM9-L3-04-10-011",
-    "OM9-L3-04-12-008"
+    "LAMYNUS-L3-04-13-002",
+    "LAMYNUS-L3-04-10-011",
+    "LAMYNUS-L3-04-12-008"
   ],
   "work_instructions": [
     "Inspect local pinned source; git rev-parse HEAD; cargo metadata; AGENTS/CLAUDE rules; license scope; source API and tests",
@@ -186,12 +186,12 @@
     "forbid_fabricated_results": true,
     "human_signoff_required": false
   },
-  "id": "OM9-L4-13-009-01",
+  "id": "LAMYNUS-L4-13-009-01",
   "level": "L4",
   "task_role": "SOURCE_MAP",
-  "overlay_task_id": "OM9-M05-L4-13-009-01",
+  "overlay_task_id": "LAMYNUS-M05-L4-13-009-01",
   "overlay_phase": "SOURCE_AUDIT_CONTRACT",
-  "owner_l2_id": "OM9-L2-04-13",
+  "owner_l2_id": "LAMYNUS-L2-04-13",
   "depends_on_l4_ids": [],
   "evidence_path": "implementation/evidence/M05/13-009/01",
   "manual_signoff_required": false,
@@ -412,7 +412,7 @@
     "role": "SOURCE_AUDIT",
     "role_label_on_record": "SOURCE_MAP",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-04-13",
+    "owner_boundary": "LAMYNUS-L2-04-13",
     "goal": "retain ID/links when adjusting gemstone attributes",
     "algorithm_on_record": "Use document mm and document tolerance; never hard-code arbitrary tolerance as PASS threshold. Gem cut/size metadata and rigid instance transform remain coherent. No naked/invalid BRep when closed geometry is claimed; OCCT validity check if shape is generated. Preview must be ephemeral; Accept is atomic transaction; Undo/Redo reverts exactly. Stable EntityId/GemId/FeatureId/LayerId when mapping is unambiguous; otherwise explicit conflict. Source dependency and style provenance survive save/open without silent detach. No dependencies on specs/90-after and no duplicate M06 settings or M07 cutters. Proposed fixture identifiers; user-independent procedural geometry only; register exact files, SHA, inputs, oracle and tolerances when source/toolchain available. Manual references inherited from canonical L3; if parent_l2_range only, do not present as command-level proof. Reinspect relevant PDF pages before asserting behavior. Inspect owning service and callers; resolve BE/FEBE split and document rollback strategy. Record exact command surface in Matrix 8 Book 2 without assuming original command names exist in Lamynus. If G00 or E09 is missing, only produce contract/audit and BLOCKED evidence, NOT feature completion",
     "proposed_signature_on_record": "input: feature id, asset updates and document history transactions; output: stable links/IDs or explicit conflict reports across operations; error_type: Result<T, DomainError> (illustrative Rust convention; must align with checked-out workspace)",

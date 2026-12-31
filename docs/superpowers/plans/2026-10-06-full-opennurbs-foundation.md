@@ -19,7 +19,7 @@
 - Unitless/custom files require an explicit positive finite millimeters-per-file-unit scale.
 - Both user fixtures immutable; outputs stay in build/test directories.
 - Ring acceptance bounds1e-3mm, area/volume max(1e-3,1e-4relative); use adaptive integration and finite error estimates below supporting tolerance.
-- Work in the existing isolated `build/om9-dev` checkout; its feature changes are uncommitted. Preserve primary checkout/user changes. Build/install primary source only after review and intentional integration. No push/publish.
+- Work in the existing isolated `build/lamynus-dev` checkout; its feature changes are uncommitted. Preserve primary checkout/user changes. Build/install primary source only after review and intentional integration. No push/publish.
 - Prefix every shell command with `rtk`; wait for native link/install completion before launching FreeCAD.
 
 ## Review Focus
@@ -36,13 +36,13 @@ Create `Gui/ThreeDmInventory.h/.cpp` for native inventory, `rust/src/core_3dm_ar
 
 Manifest schema1: `schema_version`, `source_version`, `source_units`, `scale_mm`, `archive_sha256`, `records`, `components`, `settings`, `resources`, `issues`. Records contain `source_uuid`, `class_uuid`, `class_name`, `component_type`, `role` (top-level/definition-member), `dependencies`, `name`, `capability` (editable/display-retained/retained/incompatible). Record identity in the host is `(import_namespace,source_uuid)`. Issues contain code/severity/source_uuid/class_name/message; no serialized executable instructions.
 
-Store an `App::FeaturePython` archive container with `OM9ArchiveSchema`, `OM9ImportNamespace`, `OM9SourceArchive` (`App::PropertyFileIncluded`), `OM9ArchiveManifest`, `OM9ArchiveHash` and `OM9ArchiveMode`. Child geometry/retained records carry `OM9SourceUUID`, `OM9ImportNamespace`, `OM9SourceClass`, `OM9Capability` and `OM9SourceSignature`. Source archive container is metadata, not an exported top-level geometry object.
+Store an `App::FeaturePython` archive container with `LamynusArchiveSchema`, `LamynusImportNamespace`, `LamynusSourceArchive` (`App::PropertyFileIncluded`), `LamynusArchiveManifest`, `LamynusArchiveHash` and `LamynusArchiveMode`. Child geometry/retained records carry `LamynusSourceUUID`, `LamynusImportNamespace`, `LamynusSourceClass`, `LamynusCapability` and `LamynusSourceSignature`. Source archive container is metadata, not an exported top-level geometry object.
 
 ## Verification commands
 
-Task1 creates ignored `build/3dm-preservation-tests.cmd`: initialize the existing VS2022 `vcvars64.bat`, prepend the verified Pixi dependency paths, configure `-S build/om9-dev/tests/native -B build/3dm-preserve-native -G Ninja -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_PREFIX_PATH=H:/FreeCAD-src/.pixi/envs/default/Library -DFETCHCONTENT_SOURCE_DIR_OM9_OPENNURBS=H:/FreeCAD-src/build/dependencies/opennurbs`, build the target passed as its first argument, run that executable with dependency DLLs on PATH, and return its exit code. Use `rtk proxy cmd /c build/3dm-preservation-tests.cmd ThreeDmInventoryTests` for Task1 and substitute `ThreeDmPreservationTests` for Task3; successful result is exit0 with fixture assertions passed.
+Task1 creates ignored `build/3dm-preservation-tests.cmd`: initialize the existing VS2022 `vcvars64.bat`, prepend the verified Pixi dependency paths, configure `-S build/lamynus-dev/tests/native -B build/3dm-preserve-native -G Ninja -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_PREFIX_PATH=H:/FreeCAD-src/.pixi/envs/default/Library -DFETCHCONTENT_SOURCE_DIR_LAMYNUS_OPENNURBS=H:/FreeCAD-src/build/dependencies/opennurbs`, build the target passed as its first argument, run that executable with dependency DLLs on PATH, and return its exit code. Use `rtk proxy cmd /c build/3dm-preservation-tests.cmd ThreeDmInventoryTests` for Task1 and substitute `ThreeDmPreservationTests` for Task3; successful result is exit0 with fixture assertions passed.
 
-Task4 creates ignored `build/3dm-preservation-module.cmd` using the existing standalone SDK configuration from `build/3dm-module-final.cmd`, changing source to `build/om9-dev` and build output to `build/openmatrix9-preservation`. Run `rtk proxy cmd /c build/3dm-preservation-module.cmd`; require compile/link/copy exit0 before host tests. Run host tests with `rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File build/om9-dev/tests/run_menu_smoke.ps1 -FreeCADExe H:/FreeCAD-src/build/relWithDebInfo/bin/FreeCAD.exe -DependencyPrefix H:/FreeCAD-src/.pixi/envs/default/Library -Macro three_dm_preservation_smoke.FCMacro -TimeoutSeconds 300`; require report ok=true, every check passed and native process exit0. These commands install the isolated source into the SDK for testing; Task6 rebuilds the intentionally integrated primary source.
+Task4 creates ignored `build/3dm-preservation-module.cmd` using the existing standalone SDK configuration from `build/3dm-module-final.cmd`, changing source to `build/lamynus-dev` and build output to `build/lamynus-preservation`. Run `rtk proxy cmd /c build/3dm-preservation-module.cmd`; require compile/link/copy exit0 before host tests. Run host tests with `rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File build/lamynus-dev/tests/run_menu_smoke.ps1 -FreeCADExe H:/FreeCAD-src/build/relWithDebInfo/bin/FreeCAD.exe -DependencyPrefix H:/FreeCAD-src/.pixi/envs/default/Library -Macro three_dm_preservation_smoke.FCMacro -TimeoutSeconds 300`; require report ok=true, every check passed and native process exit0. These commands install the isolated source into the SDK for testing; Task6 rebuilds the intentionally integrated primary source.
 
 ### Task1: Native inventory and complete coverage discovery
 
@@ -60,7 +60,7 @@ Task4 creates ignored `build/3dm-preservation-module.cmd` using the existing sta
 
 **Files:** Create `rust/src/core_3dm_archive.rs`, `rust/tests/core_3dm_archive.rs`; modify `rust/src/lib.rs`, `Gui/RustBridge.h`.
 
-**Interfaces:** `ArchiveMode { GeometryOnly=0, Preserve=1 }`, `ArchiveCapability { Editable=1, DisplayRetained=2, Retained=3, Incompatible=4 }`. Export C ABI `om9_3dm_archive_mode_valid(u32)->bool`, `om9_3dm_archive_capability_valid(u32)->bool`, `om9_3dm_archive_legacy_export_allowed(u32)->bool`. `ArchiveIdentity { import_namespace: String, source_uuid: String }` uses `ArchiveIdentity::new(import_namespace: &str, source_uuid: &str)->Result<Self, IdentityError>` to validate canonical non-nil UUID strings and compares both fields; native/host produces new import namespace UUIDs.
+**Interfaces:** `ArchiveMode { GeometryOnly=0, Preserve=1 }`, `ArchiveCapability { Editable=1, DisplayRetained=2, Retained=3, Incompatible=4 }`. Export C ABI `lamynus_3dm_archive_mode_valid(u32)->bool`, `lamynus_3dm_archive_capability_valid(u32)->bool`, `lamynus_3dm_archive_legacy_export_allowed(u32)->bool`. `ArchiveIdentity { import_namespace: String, source_uuid: String }` uses `ArchiveIdentity::new(import_namespace: &str, source_uuid: &str)->Result<Self, IdentityError>` to validate canonical non-nil UUID strings and compares both fields; native/host produces new import namespace UUIDs.
 
 - [ ] Write Rust tests for unknown enum rejection, preserve-mode legacy export denial and identical source UUIDs under different import namespaces remaining distinct.
 - [ ] Run `rtk cargo test --manifest-path rust/Cargo.toml --test core_3dm_archive`; confirm failure before implementation.
@@ -106,7 +106,7 @@ Task4 creates ignored `build/3dm-preservation-module.cmd` using the existing sta
 
 ### Task6: Integrate and prove the foundation package
 
-**Files:** Create `docs/validation/2026-10-06-3dm-preservation-foundation.md`; update `docs/openmatrix9-progress.json`, `docs/3dm-coverage.json`, `docs/features/3dm-support-matrix.md`; integrate only verified package source into primary checkout.
+**Files:** Create `docs/validation/2026-10-06-3dm-preservation-foundation.md`; update `docs/lamynus-progress.json`, `docs/3dm-coverage.json`, `docs/features/3dm-support-matrix.md`; integrate only verified package source into primary checkout.
 
 **Interfaces:** Reuse Tasks1–5 APIs; no new product behavior.
 

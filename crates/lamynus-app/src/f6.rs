@@ -17,9 +17,9 @@ use std::collections::BTreeSet;
 pub struct Providers {
     pub m03_curve_surface: bool,
     pub m04_builder: bool,
-    /// Gem properties and the gem tools of `OM9-L2-04-09`.
+    /// Gem properties and the gem tools of `LAMYNUS-L2-04-09`.
     pub m05_gem: bool,
-    /// The gemstone report owner (`OM9-L2-04-13`), which is not implemented yet.
+    /// The gemstone report owner (`LAMYNUS-L2-04-13`), which is not implemented yet.
     pub m05_gem_report: bool,
 }
 
@@ -185,9 +185,9 @@ pub fn context(
     }
     if selection.is_empty() {
         context.actions.push(if providers.m04_builder {
-            Action::enabled("OM9-TOOLS-001", "Ring Rail")
+            Action::enabled("LAMYNUS-TOOLS-001", "Ring Rail")
         } else {
-            Action::registered_disabled("OM9-TOOLS-001", "Ring Rail", "M04 builder provider is not available")
+            Action::registered_disabled("LAMYNUS-TOOLS-001", "Ring Rail", "M04 builder provider is not available")
         });
     } else if selection.len() == 1
         && let Some(object) = selection.first()
@@ -201,7 +201,7 @@ pub fn context(
                 Action::disabled("EditHistory", "Edit Ring Rail", "Ring Rail or its History is locked")
             } else { Action::enabled("EditHistory", "Edit Ring Rail") });
             if providers.m04_builder {
-                context.actions.push(Action::enabled("OM9-TOOLS-003","Outside Ring Rail"));
+                context.actions.push(Action::enabled("LAMYNUS-TOOLS-003","Outside Ring Rail"));
             }
     } else if selection.len()==1 && let Some(object)=selection.first()
         && let Some(recipe)=document.history.owner(*object).and_then(|id|document.history.recipes.get(&id))

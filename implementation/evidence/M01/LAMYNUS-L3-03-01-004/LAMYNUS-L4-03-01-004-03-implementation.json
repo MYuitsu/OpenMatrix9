@@ -1,0 +1,13 @@
+{
+  "l4": "LAMYNUS-L4-03-01-004-03",
+  "l3": "LAMYNUS-L3-03-01-004",
+  "date": "2026-10-22",
+  "status": "IMPLEMENTED_AND_TESTED",
+  "source_paths": [
+    "crates/lamynus-app/src/ui.rs"
+  ],
+  "tests": [
+    "crates/lamynus-app/tests/chrome_actions.rs"
+  ],
+  "oracle": "f4_toggles_world_datum_without_mutating_document"
+}

@@ -1,0 +1,12 @@
+{
+  "l4": "LAMYNUS-L4-03-09-001-04",
+  "role": "INTEGRATE",
+  "l3": "LAMYNUS-L3-03-09-001",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "detail": "MatrixApp::f6_context passes the live document selection into the classifier; the F6 popup renders its title and actions.",
+  "tests": [
+    "lamynus-app f6 unit: 7 passed",
+    "lamynus-app f6_context: 2 passed"
+  ]
+}

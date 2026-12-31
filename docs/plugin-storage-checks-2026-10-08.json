@@ -118,9 +118,9 @@
   },
   "native": {
     "passed_suites": [
-      "OM9-FILE-012.Merge",
-      "OM9-FILE-012.HatchLoops",
-      "OM9-FILE-012.HatchLoopEdit"
+      "LAMYNUS-FILE-012.Merge",
+      "LAMYNUS-FILE-012.HatchLoops",
+      "LAMYNUS-FILE-012.HatchLoopEdit"
     ],
     "build": "MSVC build/3dm-preserve-native from synchronized development source",
     "fixture_directory": "H:/FreeCAD-src/build/3dm-preservation-sdk/test-temp"

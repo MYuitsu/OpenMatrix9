@@ -1,13 +1,13 @@
 {
   "level": "L2",
-  "id": "OM9-L2-03-08",
+  "id": "LAMYNUS-L2-03-08",
   "milestone": "M03",
   "title": "07-febe-matrix-top11-and-shortcut-actions",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "11 lệnh thường dùng theo toolbar Matrix",
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/07-febe-matrix-top11-and-shortcut-actions/module.json",
   "definition": {
-    "module_id": "OM9-L2-03-08",
+    "module_id": "LAMYNUS-L2-03-08",
     "milestone_id": "M03",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/07-febe-matrix-top11-and-shortcut-actions/",
     "tag": "febe",
@@ -31,8 +31,8 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-01-02",
-      "OM9-L2-03-07"
+      "LAMYNUS-L2-01-02",
+      "LAMYNUS-L2-03-07"
     ],
     "downstream_contracts": [],
     "early_slices": [],
@@ -49,32 +49,32 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-03-08-001",
+      "id": "LAMYNUS-L3-03-08-001",
       "file": "M03 - Geometry 3DM/L2-03-08 - 07-febe-matrix-top11/L3-001 - Top11 Duplicate Action/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-03-08-002",
+      "id": "LAMYNUS-L3-03-08-002",
       "file": "M03 - Geometry 3DM/L2-03-08 - 07-febe-matrix-top11/L3-002 - Top11 Editpoints And Controlpoints/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-03-08-003",
+      "id": "LAMYNUS-L3-03-08-003",
       "file": "M03 - Geometry 3DM/L2-03-08 - 07-febe-matrix-top11/L3-003 - Top11 Mirror Move Rotate Actions/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-03-08-004",
+      "id": "LAMYNUS-L3-03-08-004",
       "file": "M03 - Geometry 3DM/L2-03-08 - 07-febe-matrix-top11/L3-004 - Top11 Explode Join Split Trim Actions/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-03-08-005",
+      "id": "LAMYNUS-L3-03-08-005",
       "file": "M03 - Geometry 3DM/L2-03-08 - 07-febe-matrix-top11/L3-005 - Top11 Ringrail Entrypoint/l3.json",
       "target_implementation_milestone": "M04"
     },
     {
-      "id": "OM9-L3-03-08-006",
+      "id": "LAMYNUS-L3-03-08-006",
       "file": "M03 - Geometry 3DM/L2-03-08 - 07-febe-matrix-top11/L3-006 - Top11 Toolbar Availability State/l3.json",
       "target_implementation_milestone": "M03"
     }
@@ -86,7 +86,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-03-08",
+    "delivery_owner": "LAMYNUS-L2-03-08",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M03",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -107,16 +107,16 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-03-08-001",
-      "OM9-L3-03-08-002",
-      "OM9-L3-03-08-003",
-      "OM9-L3-03-08-004",
-      "OM9-L3-03-08-005",
-      "OM9-L3-03-08-006"
+      "LAMYNUS-L3-03-08-001",
+      "LAMYNUS-L3-03-08-002",
+      "LAMYNUS-L3-03-08-003",
+      "LAMYNUS-L3-03-08-004",
+      "LAMYNUS-L3-03-08-005",
+      "LAMYNUS-L3-03-08-006"
     ],
     "deferred_execution": [
       {
-        "l3_id": "OM9-L3-03-08-005",
+        "l3_id": "LAMYNUS-L3-03-08-005",
         "execution_milestone": "M04",
         "owner_unchanged": true
       }
@@ -136,7 +136,7 @@
     "feature_id_dispatch_2026_11_01": {
       "status": "PARTIAL_CHECKS_PASSED",
       "evidence": "docs/validation/2026-11-01-command-checklist-audit.md",
-      "scope": "Published OM9-TOP11-* feature ids now dispatch through Top11Action::from_feature and top11_invoke, the same function the toolbar icon calls.",
+      "scope": "Published LAMYNUS-TOP11-* feature ids now dispatch through Top11Action::from_feature and top11_invoke, the same function the toolbar icon calls.",
       "limitations": "Desktop mouse/GPU acceptance, the remaining checklist gaps (gumball Snappy, STL export) and real 3DM payloads remain open."
     },
     "transformed_brep_3dm_2026_10_31": {
@@ -196,7 +196,7 @@
     "join_periodic_metadata_2026_10_31": {
       "status": "PARTIAL_CHECKS_PASSED",
       "evidence": "docs/validation/2026-10-31-top11-periodic-metadata.md",
-      "scope": "Preserve and directly inspect tested OCCT periodic surface axes; validate U-periodic joined faces across .om9, trimmed U and doubly periodic sampled conversion.",
+      "scope": "Preserve and directly inspect tested OCCT periodic surface axes; validate U-periodic joined faces across .lamx, trimmed U and doubly periodic sampled conversion.",
       "limitations": "Other encodings and topology, doubly periodic Join, 3DM interoperability, peak native memory and physical UI remain open."
     },
     "join_periodic_surfaces_2026_10_31": {
@@ -364,7 +364,7 @@
     "smooth_fusion_rational_2026_10_31": {
       "status": "PARTIAL_CHECKS_PASSED",
       "evidence": "docs/validation/2026-10-31-top11-smooth-fusion-rational.md",
-      "scope": "Output allocation admission and sampled rational multi-span/affine fusion, degree elevation and .om9 round trip.",
+      "scope": "Output allocation admission and sampled rational multi-span/affine fusion, degree elevation and .lamx round trip.",
       "limitations": "Aggregate budget, control point deletion, general curves, 3DM and physical UI remain open."
     },
     "smooth_control_fuse_2026_10_31": {
@@ -408,13 +408,13 @@
     "target": "standalone Rust Lamynus, Windows x64",
     "scope": "Matrix Top 11 command adapters: Duplicate (in place), Edit/Control Points On with F10, Mirror/Move/Rotate with point prompts, Explode/Join/Split/Trim and the shared toolbar availability state. Ring Rail remains deferred to M04.",
     "evidence": [
-      "implementation/design/M03/OM9-L2-03-08/README.md",
-      "implementation/evidence/M03/OM9-L3-03-08-001",
-      "implementation/evidence/M03/OM9-L3-03-08-002",
-      "implementation/evidence/M03/OM9-L3-03-08-003",
-      "implementation/evidence/M03/OM9-L3-03-08-004",
-      "implementation/evidence/M03/OM9-L3-03-08-006",
-      "implementation/evidence/M03/OM9-L2-03-08/lamynus-app-regression.log"
+      "implementation/design/M03/LAMYNUS-L2-03-08/README.md",
+      "implementation/evidence/M03/LAMYNUS-L3-03-08-001",
+      "implementation/evidence/M03/LAMYNUS-L3-03-08-002",
+      "implementation/evidence/M03/LAMYNUS-L3-03-08-003",
+      "implementation/evidence/M03/LAMYNUS-L3-03-08-004",
+      "implementation/evidence/M03/LAMYNUS-L3-03-08-006",
+      "implementation/evidence/M03/LAMYNUS-L2-03-08/lamynus-app-regression.log"
     ],
     "l3_with_verified_supported_scope": 5,
     "l3_deferred_to_m04": 1,
@@ -436,7 +436,7 @@
     "latest_verification": {
       "date": "2026-10-23",
       "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
-      "receipt": "implementation/evidence/M03/OM9-L3-03-08-001/OM9-L4-03-08-001-03.focused-test.log",
+      "receipt": "implementation/evidence/M03/LAMYNUS-L3-03-08-001/LAMYNUS-L4-03-08-001-03.focused-test.log",
       "tests": {
         "top11_app": "19 passed, 0 failed",
         "lamynus-app lib": "175 passed, 0 failed",
@@ -447,11 +447,11 @@
         "fmt": "exit 0"
       },
       "l4_evidence": {
-        "OM9-L3-03-08-001": "5/5",
-        "OM9-L3-03-08-002": "5/5",
-        "OM9-L3-03-08-003": "5/5",
-        "OM9-L3-03-08-004": "6/6",
-        "OM9-L3-03-08-006": "5/5"
+        "LAMYNUS-L3-03-08-001": "5/5",
+        "LAMYNUS-L3-03-08-002": "5/5",
+        "LAMYNUS-L3-03-08-003": "5/5",
+        "LAMYNUS-L3-03-08-004": "6/6",
+        "LAMYNUS-L3-03-08-006": "5/5"
       }
     },
     "split_shrink_shell_2026_10_31": {
@@ -517,7 +517,7 @@
     "trim_curved_viewport_2026_10_30": {
       "status": "PARTIAL_CHECKS_PASSED",
       "evidence": "docs/validation/2026-10-30-top11-trim-curved-viewport.md",
-      "scope": "Exact camera-ray picking on curved BRep Trim; sphere/cylinder and .om9 fixtures.",
+      "scope": "Exact camera-ray picking on curved BRep Trim; sphere/cylinder and .lamx fixtures.",
       "limitations": "General topology, 3DM and physical desktop acceptance remain open."
     },
     "trim_solid_boundary_2026_10_30": {

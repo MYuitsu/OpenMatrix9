@@ -1,0 +1,12 @@
+{
+  "l3_id": "LAMYNUS-L3-03-18-018",
+  "feature": "LAMYNUS-SOLID-018",
+  "files": [
+    "crates/lamynus-app/src/session/solid.rs",
+    "crates/lamynus-app/src/solid_menu.rs"
+  ],
+  "tests": [
+    "crates/lamynus-app/tests/solid.rs"
+  ],
+  "owner": "lamynus-kernel"
+}

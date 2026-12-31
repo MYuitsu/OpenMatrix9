@@ -4,7 +4,7 @@ The initial connected-boundary splitter always joined faces along their original
 
 The OCCT adapter now checks shared original edge segments against the supplied cutters and treats a fully coincident segment as a cutting boundary. Original seams that the cutter only crosses remain connected. An area-overlapping surface/BRep cutter is refused to avoid interpreting the perimeter of a coincident face as a cut. Edge comparisons are capped by the smaller of the node budget and 250,000; a budget failure does not publish document mutations. This work is synchronous, operation-local OCCT topology and no native handle escapes.
 
-Windows x64, OCCT 8.0.1, `CARGO_TARGET_DIR=L:\om9-target`, `-j 2`:
+Windows x64, OCCT 8.0.1, `CARGO_TARGET_DIR=L:\lamynus-target`, `-j 2`:
 
 - Two joined faces split along their common seam with a line or a perpendicular BRep face yield two one-face pieces of 100 mm², with Undo. Before the fix the line case failed with no intersection.
 - A cutter covering only half the seam does not disconnect the faces; a coplanar overlapping BRep cutter is rejected without a transaction and the command remains active. A seam cutter plus a crossing cutter yields four 50 mm² pieces in one Undo.

@@ -668,30 +668,30 @@ def stl_check(a):
 
 def run_all():
     a = A
-    a.run("solid -> box", "solid", "OM9-SOLID-012", "Box", no_prereq, box_steps, check_box)
-    a.run("curve -> rectangle", "curve", "OM9-CURVE-004", "Rectangle", no_prereq, rectangle_steps, check_rectangle)
-    a.run("solid -> sphere", "solid", "OM9-SOLID-014", "Sphere", no_prereq, sphere_steps, check_sphere)
-    a.run("top11 -> copy", "top11", "OM9-TOP11-002", "Copy", line_prereq, copy_steps, check_copy)
-    a.run("curve -> polyline", "curve", "OM9-CURVE-001", "Polyline", no_prereq, polyline_steps, check_polyline)
-    a.run("curve -> offset", "curve", "OM9-CURVE-018", "Offset", line_prereq, offset_steps, check_offset)
-    a.run("top11 -> mirror", "top11", "OM9-TOP11-004", "Mirror", mirror_prereq, mirror_steps, check_mirror)
-    a.run("top11 -> move", "top11", "OM9-TOP11-006", "Move", move_prereq, move_steps, check_move)
-    a.run("top11 -> rotate", "top11", "OM9-TOP11-007", "Rotate", rotate_prereq, rotate_steps, check_rotate)
-    a.run("transform -> rotate 3d", "transform", "OM9-TRANSFORM-008", "Rotate3D", rotate_prereq, rotate3d_steps, check_rotate)
-    a.run("surface -> plane from corner", "surface", "OM9-SURFACE-015", "Plane", no_prereq, plane_steps, check_plane)
-    a.run("solid -> extrude curve straight", "solid", "OM9-SOLID-009", "ExtrudeCrv", extrude_prereq, extrude_steps, check_extrude)
-    a.run("surface -> offset surface", "surface", "OM9-SURFACE-025", "OffsetSrf", plane_prereq, offset_srf_steps, check_offset_srf)
-    a.run("solid -> shell", "solid", "OM9-SOLID-029", "Shell", box_prereq, shell_steps, check_shell)
-    a.run("curve -> dupEdge", "curve", "OM9-CURVE-040", "DupEdge", box_prereq, dupedge_steps, check_dupedge)
-    a.run("top11 -> join", "top11", "OM9-TOP11-008", "Join", join_prereq, join_steps, check_join)
-    a.run("top11 -> split", "top11", "OM9-TOP11-009", "Split", split_prereq, split_steps, check_split)
-    a.run("top11 -> trim", "top11", "OM9-TOP11-010", "Trim", trim_prereq, trim_steps, check_trim)
-    a.run("solid -> different", "solid", "OM9-SOLID-004", "Boolean2Objects", difference_prereq, difference_steps, check_difference)
-    a.run("file -> export stl", "file", "OM9-FILE-001", "ExportSTL", box_prereq, lambda _a: None, stl_check)
+    a.run("solid -> box", "solid", "LAMYNUS-SOLID-012", "Box", no_prereq, box_steps, check_box)
+    a.run("curve -> rectangle", "curve", "LAMYNUS-CURVE-004", "Rectangle", no_prereq, rectangle_steps, check_rectangle)
+    a.run("solid -> sphere", "solid", "LAMYNUS-SOLID-014", "Sphere", no_prereq, sphere_steps, check_sphere)
+    a.run("top11 -> copy", "top11", "LAMYNUS-TOP11-002", "Copy", line_prereq, copy_steps, check_copy)
+    a.run("curve -> polyline", "curve", "LAMYNUS-CURVE-001", "Polyline", no_prereq, polyline_steps, check_polyline)
+    a.run("curve -> offset", "curve", "LAMYNUS-CURVE-018", "Offset", line_prereq, offset_steps, check_offset)
+    a.run("top11 -> mirror", "top11", "LAMYNUS-TOP11-004", "Mirror", mirror_prereq, mirror_steps, check_mirror)
+    a.run("top11 -> move", "top11", "LAMYNUS-TOP11-006", "Move", move_prereq, move_steps, check_move)
+    a.run("top11 -> rotate", "top11", "LAMYNUS-TOP11-007", "Rotate", rotate_prereq, rotate_steps, check_rotate)
+    a.run("transform -> rotate 3d", "transform", "LAMYNUS-TRANSFORM-008", "Rotate3D", rotate_prereq, rotate3d_steps, check_rotate)
+    a.run("surface -> plane from corner", "surface", "LAMYNUS-SURFACE-015", "Plane", no_prereq, plane_steps, check_plane)
+    a.run("solid -> extrude curve straight", "solid", "LAMYNUS-SOLID-009", "ExtrudeCrv", extrude_prereq, extrude_steps, check_extrude)
+    a.run("surface -> offset surface", "surface", "LAMYNUS-SURFACE-025", "OffsetSrf", plane_prereq, offset_srf_steps, check_offset_srf)
+    a.run("solid -> shell", "solid", "LAMYNUS-SOLID-029", "Shell", box_prereq, shell_steps, check_shell)
+    a.run("curve -> dupEdge", "curve", "LAMYNUS-CURVE-040", "DupEdge", box_prereq, dupedge_steps, check_dupedge)
+    a.run("top11 -> join", "top11", "LAMYNUS-TOP11-008", "Join", join_prereq, join_steps, check_join)
+    a.run("top11 -> split", "top11", "LAMYNUS-TOP11-009", "Split", split_prereq, split_steps, check_split)
+    a.run("top11 -> trim", "top11", "LAMYNUS-TOP11-010", "Trim", trim_prereq, trim_steps, check_trim)
+    a.run("solid -> different", "solid", "LAMYNUS-SOLID-004", "Boolean2Objects", difference_prereq, difference_steps, check_difference)
+    a.run("file -> export stl", "file", "LAMYNUS-FILE-001", "ExportSTL", box_prereq, lambda _a: None, stl_check)
     a.run_extra(
         "solid -> different (button)",
         "solid",
-        "OM9-SOLID-001",
+        "LAMYNUS-SOLID-001",
         difference_button_prereq,
         difference_button_check,
         "menu starts and waits for the second set; exact 500 mm3 difference is measured by solid_workflows::immediate_boolean_menu_actions_have_measured_results",

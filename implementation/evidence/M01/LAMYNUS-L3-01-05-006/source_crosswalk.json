@@ -1,0 +1,35 @@
+{
+  "schema": "lamynus.source_crosswalk.v1",
+  "l3_id": "LAMYNUS-L3-01-05-006",
+  "entries": [
+    {
+      "l4": "LAMYNUS-L4-01-05-006-01",
+      "capability": "Transform matrix service",
+      "evidence": "implementation/evidence/M01/LAMYNUS-L3-01-05-006/",
+      "test": "a_transform_moves_the_box_and_keeps_its_volume"
+    },
+    {
+      "l4": "LAMYNUS-L4-01-05-006-02",
+      "capability": "Transform matrix service",
+      "evidence": "implementation/evidence/M01/LAMYNUS-L3-01-05-006/",
+      "test": "a_transform_moves_the_box_and_keeps_its_volume"
+    },
+    {
+      "l4": "LAMYNUS-L4-01-05-006-03",
+      "capability": "Transform matrix service",
+      "evidence": "implementation/evidence/M01/LAMYNUS-L3-01-05-006/",
+      "test": "a_transform_moves_the_box_and_keeps_its_volume"
+    },
+    {
+      "l4": "LAMYNUS-L4-01-05-006-05",
+      "capability": "Transform matrix service",
+      "evidence": "implementation/evidence/M01/LAMYNUS-L3-01-05-006/",
+      "test": "a_transform_moves_the_box_and_keeps_its_volume"
+    }
+  ],
+  "kernel": {
+    "name": "opencascade",
+    "version": "8.0.1",
+    "pin": "native/occt/pin.json"
+  }
+}

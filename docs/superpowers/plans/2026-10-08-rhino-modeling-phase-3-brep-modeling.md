@@ -14,7 +14,7 @@
 
 ## Global Constraints
 
-- Source thực hiện: H:/FreeCAD-src/build/om9-dev; H:/FreeCAD-src/Mod/OpenMatrix9 chỉ là nguồn tích hợp có đối chiếu, không ghi đè nguyên checkout.
+- Source thực hiện: H:/FreeCAD-src/build/lamynus-dev; H:/FreeCAD-src/Mod/Lamynus chỉ là nguồn tích hợp có đối chiếu, không ghi đè nguyên checkout.
 - openNURBS pin: eb92af3ba1806b0a34a99aba0d3bda83e3d46083; Rhino5/V5 là target baseline hiện tại.
 - Phase 1 ưu tiên Import/Export Selected qua file 3DM; Ctrl+C/Ctrl+V trực tiếp để sau và không chặn nghiệm thu năm phase này.
 - History Rhino/Matrix, materials, textures, lights, rendering và layouts không thuộc workflow dựng tiếp; Undo/Redo FreeCAD, chọn cạnh/mặt và Wireframe/Shaded thuộc phạm vi.
@@ -42,7 +42,7 @@ Bắt đầu sau gate Phase2; API của phases trước định nghĩa trong spe
 ## Task file map và bước thực hiện
 
 Các file ghi Create là đề xuất mới, chưa tồn tại. API ghi ở Interfaces là thiết kế mới trừ khi chỉ rõ reuse.
-Tất cả relative paths lấy H:/FreeCAD-src/build/om9-dev làm root; file tích hợp từ checkout chính được ghi absolute path riêng.
+Tất cả relative paths lấy H:/FreeCAD-src/build/lamynus-dev làm root; file tích hợp từ checkout chính được ghi absolute path riêng.
 
 ### Task P3.1: BRep fixture fidelity và edit applicability
 
@@ -52,13 +52,13 @@ Tất cả relative paths lấy H:/FreeCAD-src/build/om9-dev làm root; file tí
 
 - [ ] **Step 1 — Viết regression cho P3.1.** Các assertions bắt buộc: brep_edit_applicability: planar hole, capped cylinder seam, sphere poles, torus and cavity fixtures decode valid native CAD. Open-shell boolean unsupported; invalid topology no document mutation. Edited cylinder retains full common UV basis under target knot insertion.
 - [ ] **Step 2 — Chạy targeted check trước thay đổi.** Run: `rtk proxy cmake --build H:/FreeCAD-src/build/3dm-modeling-native --target ThreeDmModelingBrepTests --parallel 4`. RED phải gắn với named behavioral assertion hoặc API mới đang thiếu, không phải sai SDK/path. Nếu existing implementation đã đáp ứng, record baseline và reuse; không tạo giả RED.
-- [ ] **Step 3 — Implement tối thiểu theo Interfaces.** Register ThreeDmModelingBrepTests and ctest OM9-MODELING.Brep. Use independent analytic bounds/volume and decoded pcurve/basis checks; don't infer fidelity only from mesh/bbox/CRC. Passing existing converter receives no rewrite.
-- [ ] **Step 4 — Chạy lại build, rồi chạy native test.** Sau command Step2 chạy `rtk proxy ctest --test-dir H:/FreeCAD-src/build/3dm-modeling-native -R "OM9-MODELING.Brep" --output-on-failure`. Đăng ký đúng test name trong tests/native/CMakeLists.txt. PASS = named assertions đạt và exit0; compile/link không thay thế behavioral test. Sau native PASS chạy macro phase bằng runner để chứng minh host lifecycle.
+- [ ] **Step 3 — Implement tối thiểu theo Interfaces.** Register ThreeDmModelingBrepTests and ctest LAMYNUS-MODELING.Brep. Use independent analytic bounds/volume and decoded pcurve/basis checks; don't infer fidelity only from mesh/bbox/CRC. Passing existing converter receives no rewrite.
+- [ ] **Step 4 — Chạy lại build, rồi chạy native test.** Sau command Step2 chạy `rtk proxy ctest --test-dir H:/FreeCAD-src/build/3dm-modeling-native -R "LAMYNUS-MODELING.Brep" --output-on-failure`. Đăng ký đúng test name trong tests/native/CMakeLists.txt. PASS = named assertions đạt và exit0; compile/link không thay thế behavioral test. Sau native PASS chạy macro phase bằng runner để chứng minh host lifecycle.
 - [ ] **Step 5 — Review, evidence và scoped integration.** Record task requirement/proof/limits vào docs/validation/modeling-phase-3/requirements.json. Review diff và unresolved cases; chỉ commit files của task nếu execution context cho phép, không stage unrelated changes. Không push.
 
 ### Task P3.2: Tích hợp Surface/Edit và input current geometry
 
-**Files:** Integrate from H:/FreeCAD-src/Mod/OpenMatrix9: Gui/SurfaceController.{h,cpp}, Gui/SurfaceGeometry.{h,cpp}, Gui/EditController.{h,cpp}, Gui/EditGeometry.{h,cpp}, rust/src/surface.rs, rust/src/edit.rs and relevant tests; Merge: Gui/Command.cpp, Gui/Workbench.cpp, Gui/RustBridge.h, Gui/CMakeLists.txt, rust/src/ffi.rs, rust/src/lib.rs; Test: tests/modeling_surface_edit_smoke.FCMacro.
+**Files:** Integrate from H:/FreeCAD-src/Mod/Lamynus: Gui/SurfaceController.{h,cpp}, Gui/SurfaceGeometry.{h,cpp}, Gui/EditController.{h,cpp}, Gui/EditGeometry.{h,cpp}, rust/src/surface.rs, rust/src/edit.rs and relevant tests; Merge: Gui/Command.cpp, Gui/Workbench.cpp, Gui/RustBridge.h, Gui/CMakeLists.txt, rust/src/ffi.rs, rust/src/lib.rs; Test: tests/modeling_surface_edit_smoke.FCMacro.
 
 **Interfaces:** Reuse buildSurface(App::Document&, const std::vector<SurfaceInput>&, const SurfaceOptions&), commitSurface(...); editInput(...), verifyEditInputs(...), buildEdit(...), commitEdit(...). Keep existing native command IDs/options.
 
@@ -75,7 +75,7 @@ Tất cả relative paths lấy H:/FreeCAD-src/build/om9-dev làm root; file tí
 **Interfaces:** Consumes Phase1 prepare/export, Phase2 classify/query/curve edit và Phase3 native controllers. Oracle supplies fixture bounds/volume/topology and identifies intended cut/add result independently.
 
 - [ ] **Step 1 — Viết regression cho P3.3.** Các assertions bắt buộc: ring_import_cut_add_roundtrip: import independent ring/representative torus; create cutter using CAD snap; cut specified hole; create Loft/Sweep addition; selection exports both modified and new geometry. Undo/Redo each step, delete original3DM, FCStd reopen; Rhino5 Open/SaveAs/reimport of result.
-- [ ] **Step 2 — Chạy targeted check trước thay đổi.** Run: `rtk proxy pwsh -NoProfile -File tests/run_modeling_phase.ps1 -Phase 3 -FreeCADExe H:/FreeCAD-src/build/om9-modeling-sdk/bin/FreeCAD.exe -DependencyPrefix H:/FreeCAD-src/.pixi/envs/default/Library`. RED phải gắn với named behavioral assertion hoặc API mới đang thiếu, không phải sai SDK/path. Nếu existing implementation đã đáp ứng, record baseline và reuse; không tạo giả RED.
+- [ ] **Step 2 — Chạy targeted check trước thay đổi.** Run: `rtk proxy pwsh -NoProfile -File tests/run_modeling_phase.ps1 -Phase 3 -FreeCADExe H:/FreeCAD-src/build/lamynus-modeling-sdk/bin/FreeCAD.exe -DependencyPrefix H:/FreeCAD-src/.pixi/envs/default/Library`. RED phải gắn với named behavioral assertion hoặc API mới đang thiếu, không phải sai SDK/path. Nếu existing implementation đã đáp ứng, record baseline và reuse; không tạo giả RED.
 - [ ] **Step 3 — Implement tối thiểu theo Interfaces.** Macro performs actual commands and checks independent expected bounds/volume/topology, not just object count. Use user ring only as private supplemental fixture via env var; independently redistributable fixture is required baseline.
 - [ ] **Step 4 — Chạy lại targeted check và relevant runtime.** Run cùng command ở Step2; PASS = tất cả named assertions đạt, process exit0; runtime có results.json ok=true và source/module hashes matching. Native target phải chạy executable/ctest sau build; compile-only chưa là PASS hành vi.
 - [ ] **Step 5 — Review, evidence và scoped integration.** Record task requirement/proof/limits vào docs/validation/modeling-phase-3/requirements.json. Review diff và unresolved cases; chỉ commit files của task nếu execution context cho phép, không stage unrelated changes. Không push.
@@ -91,7 +91,7 @@ Trọn workflow cut/add/save/export và actual target proof đạt trên một b
 - [ ] Review Focus cases được exercised bởi regression trong các task trên.
 - [ ] Báo phạm vi đạt, phạm vi chưa đạt và next action; không chuyển task count thành coverage percentage.
 
-- [ ] **APP-GATE-P3:** FreeCAD/OpenMatrix9 + actual Rhino target ứng dụng đều đạt trên runtime của phase; Rhino SaveAs output được FreeCAD reimport; evidence theo [ma trận ứng dụng](../../validation/modeling-application-gates.md).
+- [ ] **APP-GATE-P3:** FreeCAD/Lamynus + actual Rhino target ứng dụng đều đạt trên runtime của phase; Rhino SaveAs output được FreeCAD reimport; evidence theo [ma trận ứng dụng](../../validation/modeling-application-gates.md).
 
 ## Handoff
 

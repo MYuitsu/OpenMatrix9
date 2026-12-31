@@ -1,6 +1,6 @@
 {
   "level": "L2",
-  "id": "OM9-L2-03-21",
+  "id": "LAMYNUS-L2-03-21",
   "milestone": "M03",
   "title": "Model-space annotation and dimensions",
   "planning_state": "IMPLEMENTED_WITH_SCOPED_AUTOMATED_EVIDENCE",
@@ -14,55 +14,55 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-03-21-001",
+      "id": "LAMYNUS-L3-03-21-001",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-001 - Horizontal Dimension/l3.json"
     },
     {
-      "id": "OM9-L3-03-21-002",
+      "id": "LAMYNUS-L3-03-21-002",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-002 - Vertical Dimension/l3.json"
     },
     {
-      "id": "OM9-L3-03-21-003",
+      "id": "LAMYNUS-L3-03-21-003",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-003 - Angle Dimension/l3.json"
     },
     {
-      "id": "OM9-L3-03-21-004",
+      "id": "LAMYNUS-L3-03-21-004",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-004 - Rotated Dimension/l3.json"
     },
     {
-      "id": "OM9-L3-03-21-005",
+      "id": "LAMYNUS-L3-03-21-005",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-005 - Aligned Dimension/l3.json"
     },
     {
-      "id": "OM9-L3-03-21-006",
+      "id": "LAMYNUS-L3-03-21-006",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-006 - Diameter Dimension/l3.json"
     },
     {
-      "id": "OM9-L3-03-21-007",
+      "id": "LAMYNUS-L3-03-21-007",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-007 - Radial Dimension/l3.json"
     },
     {
-      "id": "OM9-L3-03-21-008",
+      "id": "LAMYNUS-L3-03-21-008",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-008 - Leader/l3.json"
     },
     {
-      "id": "OM9-L3-03-21-009",
+      "id": "LAMYNUS-L3-03-21-009",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-009 - Text Block/l3.json"
     },
     {
-      "id": "OM9-L3-03-21-010",
+      "id": "LAMYNUS-L3-03-21-010",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-010 - Edit Dimension/l3.json"
     },
     {
-      "id": "OM9-L3-03-21-011",
+      "id": "LAMYNUS-L3-03-21-011",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-011 - Edit Text/l3.json"
     },
     {
-      "id": "OM9-L3-03-21-012",
+      "id": "LAMYNUS-L3-03-21-012",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-012 - Dimension Options/l3.json"
     },
     {
-      "id": "OM9-L3-03-21-013",
+      "id": "LAMYNUS-L3-03-21-013",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-013 - Recenter Dimension Text/l3.json"
     }
   ],
@@ -116,7 +116,7 @@
     "annotation_records_2026_10_27": {
       "date": "2026-10-27",
       "state": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
-      "scope": "Thirteen catalogued annotation rows now carry their own design, fixture and evidence records under implementation/{design,fixtures,evidence}/M03/OM9-L3-03-21-*, and every runtime fact names the two test binaries that hold the oracle.",
+      "scope": "Thirteen catalogued annotation rows now carry their own design, fixture and evidence records under implementation/{design,fixtures,evidence}/M03/LAMYNUS-L3-03-21-*, and every runtime fact names the two test binaries that hold the oracle.",
       "tests": {
         "app_annotation": "8 passed; 0 failed",
         "app_annotation_ui": "3 passed; 0 failed"

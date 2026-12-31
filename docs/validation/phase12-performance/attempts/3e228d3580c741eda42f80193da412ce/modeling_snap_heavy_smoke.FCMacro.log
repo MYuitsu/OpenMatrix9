@@ -43,7 +43,7 @@
     "mesh_facets": 333334
   },
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-perf-sdk\\bin\\OpenMatrix9Gui.pyd",
+  "module": "H:\\FreeCAD-src\\build\\lamynus-perf-sdk\\bin\\LamynusGui.pyd",
   "performance": {
     "p95_ms": 0.04800001624971628,
     "median_ms": 0.039700011257082224,
@@ -54,4 +54,4 @@
     "platform": "Windows-11-10.0.26300-SP0"
   }
 }
-Artifacts: H:\FreeCAD-src\build\om9-perf-dev\build\modeling_snap_heavy_smoke-1\e9398a8a1fdf409da6a393b093f2d1ee
+Artifacts: H:\FreeCAD-src\build\lamynus-perf-dev\build\modeling_snap_heavy_smoke-1\e9398a8a1fdf409da6a393b093f2d1ee

@@ -1,9 +1,9 @@
 {
   "level": "L4",
-  "id": "OM9-L4-02-05-006-01",
+  "id": "LAMYNUS-L4-02-05-006-01",
   "milestone": "M03",
-  "parent_l3_id": "OM9-L3-02-05-006",
-  "owner_l2_id": "OM9-L2-02-05",
+  "parent_l3_id": "LAMYNUS-L3-02-05-006",
+  "owner_l2_id": "LAMYNUS-L2-02-05",
   "title": "Source Map — Surface Rebuild Refit And Softedit",
   "task_role": "SOURCE_MAP",
   "planning_state": "NOT_STARTED",
@@ -75,7 +75,7 @@
     ],
     "role_checklist": [
       "Verify QymCAD HEAD equals pinned SHA and inspect the listed source paths and symbols; do not assume the existing function satisfies requirements.",
-      "Compare L3 capability OM9-L3-02-05-006 to real function signatures, callsites and existing tests; record file:line and ownership decision.",
+      "Compare L3 capability LAMYNUS-L3-02-05-006 to real function signatures, callsites and existing tests; record file:line and ownership decision.",
       "Classify REUSE/ADAPT/ADD/BLOCKED with missing behaviors, dependencies and AGPL obligations. Record actual source hash; do not copy without M00 approval."
     ],
     "input_fixture": "known smooth spline, request degree=3 and target point count",
@@ -93,15 +93,15 @@
     "commands_not_executed": true
   },
   "acceptance": {
-    "positive_fixture_id": "OM9-L3-02-05-006-POSITIVE",
-    "negative_fixture_id": "OM9-L3-02-05-006-NEGATIVE",
+    "positive_fixture_id": "LAMYNUS-L3-02-05-006-POSITIVE",
+    "negative_fixture_id": "LAMYNUS-L3-02-05-006-NEGATIVE",
     "required_receipts": [
       "source_sha",
       "symbol_map",
       "reuse_decision"
     ],
-    "required_artifact_after_execution": "implementation/M03/OM9-L3-02-05-006/01_source_map.json",
-    "required_evidence_after_execution": "implementation/evidence/M03/OM9-L4-02-05-006-01.json",
+    "required_artifact_after_execution": "implementation/M03/LAMYNUS-L3-02-05-006/01_source_map.json",
+    "required_evidence_after_execution": "implementation/evidence/M03/LAMYNUS-L4-02-05-006-01.json",
     "expected_observable": "Confirm upstream code and stable responsibility",
     "negative_observable": "Explicit domain error; document IDs, BRep cache, selection and undo journal unchanged",
     "gate": "DOCUMENT_REVIEW_ONLY",
@@ -117,7 +117,7 @@
     "runtime_feature_success_required_for_this_role": false,
     "design_complete_does_not_mark_feature_implemented": true,
     "evidence_schema_at_execution": {
-      "task_id": "OM9-L4-02-05-006-01",
+      "task_id": "LAMYNUS-L4-02-05-006-01",
       "source_revision": "actual checkout sha",
       "artifact_paths": [
         "actual output path(s)"
@@ -217,8 +217,8 @@
       "license approval pending",
       "unverified previous-gate approval"
     ],
-    "output_location_after_execution": "implementation/M03/OM9-L3-02-05-006/01_source_map.json",
-    "evidence_location_after_execution": "implementation/evidence/M03/OM9-L4-02-05-006-01.json",
+    "output_location_after_execution": "implementation/M03/LAMYNUS-L3-02-05-006/01_source_map.json",
+    "evidence_location_after_execution": "implementation/evidence/M03/LAMYNUS-L4-02-05-006-01.json",
     "not_executed": true,
     "ui_owner_policy": {
       "enabled_only_with_verified_backend": true,
@@ -329,7 +329,7 @@
         "path": "Matrix/MatrixBuilder",
         "root": "ref/matrix/decompiled-ui",
         "unit": "MatrixBuilder/* family",
-        "role_for_this_task": "M03 OM9-L2-02-05 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-02-05 reference source",
         "source_role": "managed builder family",
         "detail": "Managed builder family under Matrix/MatrixBuilder: CSHalo (HaloBuilder, StylePicker), CylinderBuilder, FourRailProfile (FourRailProfileBuilder/Command), GemCountOnCurve, GemListOnCurve, GemOnCurveAdvanced, GemOnCurveMulti, ImageTrace, Panelling (PanelBuilder), Rope (RopeBuilder), TextureCreator (TextureBuilder), TSplineBezel, TSplineSignet, TSplineTubeFromCurves, TSplineUnderBezel, UnderGallery - each with a matching *Command entry point.",
         "observed_identifiers": [
@@ -361,7 +361,7 @@
         "path": "Matrix/Utilities/UtilGeometry.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "UtilGeometry",
-        "role_for_this_task": "M03 OM9-L2-02-05 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-02-05 reference source",
         "source_role": "geometry/validation utility layer",
         "detail": "Shared geometry helpers: UtilGeometry (surface/curve evaluation, validity and measurement helpers), UtilMath, UtilGem, UtilGemOnCurve, UtilDisplay.",
         "observed_identifiers": [
@@ -486,7 +486,7 @@
     "role": "SOURCE_AUDIT",
     "role_label_on_record": "SOURCE_MAP",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-02-05",
+    "owner_boundary": "LAMYNUS-L2-02-05",
     "goal": "Confirm upstream code and stable responsibility",
     "algorithm_on_record": "None",
     "proposed_signature_on_record": "",

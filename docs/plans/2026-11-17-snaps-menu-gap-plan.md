@@ -1,15 +1,15 @@
 # Kế hoạch hoàn thiện menu SNAPS
 
-Kế hoạch bắt đầu ngày 2026-11-17 cho panel **SNAPS** của OM9 standalone trên Windows.
+Kế hoạch bắt đầu ngày 2026-11-17 cho panel **SNAPS** của LAMYNUS standalone trên Windows.
 
-**Đã chốt SNAPS trên Windows ngày 2026-11-21 theo yêu cầu người dùng.** P00–P06 đã triển khai. P07 ghi kết quả kiểm thử hồi quy, phép đo Matrix9 và 4/4 bài M02-UI bằng Computer Use. Các ca phối hợp Grid Snap + Ortho và Planar + Project đã kiểm trên OM9. Phép đối chiếu trực tiếp hai tổ hợp trên Matrix9 và kiểm thử macOS thuộc phạm vi riêng. [Biên bản chốt P07](../validation/2026-11-17-snaps-p07.md#windows-snaps-plan-closeout)
+**Đã chốt SNAPS trên Windows ngày 2026-11-21 theo yêu cầu người dùng.** P00–P06 đã triển khai. P07 ghi kết quả kiểm thử hồi quy, phép đo Matrix9 và 4/4 bài M02-UI bằng Computer Use. Các ca phối hợp Grid Snap + Ortho và Planar + Project đã kiểm trên LAMYNUS. Phép đối chiếu trực tiếp hai tổ hợp trên Matrix9 và kiểm thử macOS thuộc phạm vi riêng. [Biên bản chốt P07](../validation/2026-11-17-snaps-p07.md#windows-snaps-plan-closeout)
 
-OM9 đã có engine Osnap, marker/tooltip, one-shot, SmartTrack cơ bản, Ortho/Planar/Project và nhiều sửa lỗi Surface Snap gần đây. Phần thiếu đáng ưu tiên là O-Snap tổng và mặc định End/Mid, Grid Snap cùng bốn bước, Between, luồng chọn Surface/Polysurface và các constraint đúng theo Matrix. Không cần viết lại engine hoặc dựng một picking engine thứ hai.
+LAMYNUS đã có engine Osnap, marker/tooltip, one-shot, SmartTrack cơ bản, Ortho/Planar/Project và nhiều sửa lỗi Surface Snap gần đây. Phần thiếu đáng ưu tiên là O-Snap tổng và mặc định End/Mid, Grid Snap cùng bốn bước, Between, luồng chọn Surface/Polysurface và các constraint đúng theo Matrix. Không cần viết lại engine hoặc dựng một picking engine thứ hai.
 
 ## Nguồn và milestone
 
-- Owner UI: **M02 `OM9-L2-03-04`**, năm L3 `001`–`005`. Owner tính snap: **M02 `OM9-L2-02-03`**, bảy L3 `001`–`007`. Constraint dùng chung thuộc `OM9-L3-02-02-006`, cross-view thuộc `02-02-007`.
-- Foundation: M01 L1; `OM9-L2-03-01` quản lý viewport/CPlane/grid, `01-03` quản lý document/source identity, `01-02` quản lý command/transaction/Undo. Panel chỉ gọi các owner này.
+- Owner UI: **M02 `LAMYNUS-L2-03-04`**, năm L3 `001`–`005`. Owner tính snap: **M02 `LAMYNUS-L2-02-03`**, bảy L3 `001`–`007`. Constraint dùng chung thuộc `LAMYNUS-L3-02-02-006`, cross-view thuộc `02-02-007`.
+- Foundation: M01 L1; `LAMYNUS-L2-03-01` quản lý viewport/CPlane/grid, `01-03` quản lý document/source identity, `01-02` quản lý command/transaction/Undo. Panel chỉ gọi các owner này.
 - Tài liệu đúng cho panel là **Matrix 8 Book 1, PDF 67–72 (trang in 57–62), chương Using the Snaps Menu**; SmartTrack có thêm Book 1 PDF 40 và Rhino 5 PDF 48–49. Hai L2 Snaps hiện đều dẫn Book 1. Tìm trong tên các extract Book 2 đã chuẩn hóa chỉ thấy Retopology Snap Options PDF 90, thuộc T-Splines, không phải panel này. Chưa xác định được section Book 2 riêng cho menu SNAPS; không gán nội dung Book 1 thành Book 2.
 - Registry cục bộ có đường dẫn PDF Book 1/Book 2 trong archive cũ nhưng đường dẫn đó hiện không tồn tại. Audit dùng các extract milestone đang có, không tuyên bố đã đọc lại PDF gốc hoặc loại trừ mọi chỗ nhắc tới snap trong Book 2.
 - Native: `frmMenuSnaps.frm` và các definition Ghidra đúng địa chỉ đã đối chiếu. Managed `SnapsCommand.RunCommand`, token `0x06000F47`, RVA `0x00026B7E`, chỉ chứng minh `gvSnaps` mở cửa sổ; không chứa thuật toán Rhino snap.
@@ -17,7 +17,7 @@ OM9 đã có engine Osnap, marker/tooltip, one-shot, SmartTrack cơ bản, Ortho
 
 ## Cách dùng theo manual và decompile
 
-Đây là hành vi tham chiếu để triển khai; trạng thái OM9 thực tế nằm trong bảng gap bên dưới.
+Đây là hành vi tham chiếu để triển khai; trạng thái LAMYNUS thực tế nằm trong bảng gap bên dưới.
 
 1. Bật công tắc **O-Snaps tổng** ở bên phải hàng trên, rồi chọn loại snap. Mặc định End và Mid bật. Khi công tắc tổng tắt, giữ lựa chọn từng loại nhưng không áp dụng chúng; màu dim/bright phải thể hiện được hai trạng thái này.
 2. Chạy lệnh cần nhập điểm, đưa chuột gần vị trí phù hợp; chờ cue End/Mid/Center… rồi click để nhận điểm. Các nút snap điều chỉnh cách nhập điểm trước hoặc trong lệnh, không tự tạo hình học.
@@ -35,7 +35,7 @@ Manual có những câu Intersection/Tangent mang tính workflow và mô tả ap
 
 Ảnh có 9 loại O-Snap + 1 công tắc tổng, 6 control ở trái hàng dưới, 4 giá trị bước và 1 Grid Snap. Con số 21 là số control, không phải tỷ lệ hoàn thành.
 
-| Control tham chiếu | OM9 hiện có | Kết luận |
+| Control tham chiếu | LAMYNUS hiện có | Kết luận |
 |---|---|---|
 | Perp / Tan / Int / Point / Near / Quad / Center / Mid / End | `SNAP_TOP`, `snap_kind_for_icon`, engine Rust | Có UI và một phần geometry; phạm vi loại đối tượng còn thiếu |
 | O-Snaps tổng | Không có slot hoặc cờ tổng trong `SnapSettings` | Thiếu; all-kinds mask không thay thế master switch |
@@ -67,11 +67,11 @@ Manual có những câu Intersection/Tangent mang tính workflow và mô tả ap
 
 ## Phần tái dùng và bằng chứng lịch sử
 
-- `crates/om9-scene/src/osnap.rs`: candidates, priority deterministic, source-aware surface candidate, marker labels, one-shot storage và SmartTrack cơ bản. `crates/om9-app/src/ui.rs`: point prompt, preview/click và exact-source refinement; `session.rs`: coordinate/CPlane và transaction.
+- `crates/lamynus-scene/src/osnap.rs`: candidates, priority deterministic, source-aware surface candidate, marker labels, one-shot storage và SmartTrack cơ bản. `crates/lamynus-app/src/ui.rs`: point prompt, preview/click và exact-source refinement; `session.rs`: coordinate/CPlane và transaction.
 - Surface Snap đã có sửa về sphere/NURBS nguồn, trim holes, clipping, instance/source identity, worker stale-result và display witness. [Reopened-face regression ngày 11-11](../validation/2026-11-11-surface-snap-reopened-face-regression.md) ghi 6 lib + 20 picking + 13 scene tests passed; đây là bằng chứng lịch sử được báo cáo, không chạy lại trong lượt này.
 - [Parallel-view ngày 11-12](../validation/2026-11-12-parallel-view-osnap.md) ghi bốn nhóm Gumball 7, BRep 1, snap UI 25 và Rectangle 5 passed. Phạm vi là fixture trong report; không xác nhận mọi command, camera, trim hoặc desktop input.
 - `osnap.rs` test hiện có line/circle/point, segment intersection, tangent/perp, priority/one-shot, basic tracking và surface. `snap_panel_modes.rs` có Project, toggle, E/M và editor focus. Chưa thấy những test này kiểm master switch, bốn grid step, Between hoặc native left/right surface subprompts.
-- Tái dùng public add-on point events và native source extraction/refinement đang có. Rust sở hữu state, solver độc lập, orchestration và UI. Chỉ mở rộng adapter OCCT/openNURBS nếu một phép tính nguồn cụ thể thực sự cần API native; ghi ngoại lệ tại package tương ứng. Không đưa runtime Rhino hay code thương mại vào OM9.
+- Tái dùng public add-on point events và native source extraction/refinement đang có. Rust sở hữu state, solver độc lập, orchestration và UI. Chỉ mở rộng adapter OCCT/openNURBS nếu một phép tính nguồn cụ thể thực sự cần API native; ghi ngoại lệ tại package tương ứng. Không đưa runtime Rhino hay code thương mại vào LAMYNUS.
 
 ## Thứ tự triển khai
 
@@ -92,14 +92,14 @@ P00–P06 là bảy package triển khai, P07 là một đợt validation cuối
 
 ## P07: kiểm gộp đủ để nghiệm thu
 
-Tái dùng `om9-scene/tests/osnap.rs`, `om9-app/tests/snap_panel_modes.rs`, `osnap_ui.rs`, `osnap_brep.rs`, coordinate/CPlane tests và `brep_picking_precision.rs`; bổ sung case vào những nơi này khi phù hợp. Không lập suite mới cho từng nút/helper.
+Tái dùng `lamynus-scene/tests/osnap.rs`, `lamynus-app/tests/snap_panel_modes.rs`, `osnap_ui.rs`, `osnap_brep.rs`, coordinate/CPlane tests và `brep_picking_precision.rs`; bổ sung case vào những nơi này khi phù hợp. Không lập suite mới cho từng nút/helper.
 
 - **State và input**: master off/on giữ mask; End/Mid defaults; bốn grid step với CPlane dịch/xoay và units; override kind đang off, miss/retry/Esc; F8/Shift, Ortho 45°, Planar ở cao độ khác 0, Project on/off; editor giữ phím.
 - **Một workflow point hoàn chỉnh**: Line/Polyline hoặc command point consumer đại diện qua menu và CMD, cộng external add-on; Between không rò điểm phụ; surface target one-shot/persistent; preview và điểm commit trùng nhau, một Undo/Redo, đổi view không lấy hover cũ. Builder controls và Gumball chỉ áp dụng snap theo contract riêng, không tự lan tất cả panel constraints sang chúng.
 - **Geometry nguồn**: NURBS/ellipse/arc/edge và intersection đủ loại theo P00; rotated/nonuniform instance, tolerance; reopened trimmed BRep và native source; stale worker không nhận. Kiểm điểm trên nguồn trong dung sai, không chỉ marker hoặc ảnh đẹp.
 - **Một lượt UI Windows**: so panel 21 control với ảnh, màu active/dim, tooltip, layout thu gọn/mở rộng; SmartTrack, Tab/Elevator và cả bốn viewport. Headless/offscreen không thay cho desktop mouse/GPU hoặc human M02-UI.
 
-Build dùng target hiện có `L:/om9-target`, `-j 2`, không tạo target thứ ba hoặc thay executable đang được người dùng mở. Nếu file đang khóa, ghi blocker và dùng đúng artifact kiểm được; không tự dừng app. Chạy `tools/public_source_audit.py`; sau validation batch dùng công cụ prune theo AGENTS. Native adapter thay đổi thì thêm SDK/runtime check đúng adapter, không mở rộng thành full unrelated workspace suite. macOS chỉ được ghi đạt khi có execution riêng.
+Build dùng target hiện có `L:/lamynus-target`, `-j 2`, không tạo target thứ ba hoặc thay executable đang được người dùng mở. Nếu file đang khóa, ghi blocker và dùng đúng artifact kiểm được; không tự dừng app. Chạy `tools/public_source_audit.py`; sau validation batch dùng công cụ prune theo AGENTS. Native adapter thay đổi thì thêm SDK/runtime check đúng adapter, không mở rộng thành full unrelated workspace suite. macOS chỉ được ghi đạt khi có execution riêng.
 
 P07 ghi kết quả kiểm nguồn hình học, tính nhất quán giữa CMD, SDK, preview và điểm commit, cùng phạm vi của từng fixture. Người dùng yêu cầu chốt phần SNAPS của kế hoạch sau lượt kiểm Windows. Các cổng nghiệm thu chung của milestone có phạm vi riêng. [Biên bản chốt P07](../validation/2026-11-17-snaps-p07.md#windows-snaps-plan-closeout)
 
@@ -109,18 +109,18 @@ P07 ghi kết quả kiểm nguồn hình học, tính nhất quán giữa CMD, S
 
 | Mục | Bằng chứng | Kết quả |
 |---|---|---|
-| Matrix9 `Int` và Project | Người dùng đo trên Matrix9 tại tâm hình chiếu bằng `_EvaluatePt`. CMD trả World `(0,0,8)` khi Project tắt và `(0,0,0)` khi bật. Hai ảnh đều hiện cue `Int`. Cả hai tệp đối chứng ba Line cũng đã có lượt đúng pixel. | Phép đo World và mặc định bật đã xác nhận trong Matrix9. OM9 dùng cùng mặc định và đã kiểm lúc bật riêng Int. [Tọa độ Matrix9](../validation/2026-11-17-snaps-p07.md#matrix9-world-coordinates-with-project-off-and-on) · [Mặc định OM9](../validation/2026-11-17-snaps-p07.md#om9-starts-with-apparent-intersections-enabled) |
-| M02-UI | Ngày 2026-11-21, Computer Use kiểm 4/4 mục trên OM9 Windows gồm panel, one-shot, SmartTrack với Tab và Project. | Đạt trong lượt Computer Use. [Kết quả desktop](../validation/2026-11-17-snaps-p07.md#four-m02-ui-snaps-checks-using-computer-use) |
-| Grid Snap đứng riêng tại nửa bước âm | Với bước 0,5 mm và X thô `-2.25`, Matrix9 đo được `-2.0`. OM9 trước bản sửa lưu `-2.5`, sau bản sửa preview và lưu `-2.0`. | Đã áp dụng và kiểm lại trong viewport OM9. [Kiểm hồi quy](../validation/2026-11-17-snaps-p07.md#om9-matches-the-matrix9-standalone-grid-snap-tie) |
-| Int tại các cặp cách đều sau nhập 3DM | Ở cùng một tâm chiếu, OM9 so khoảng cách từ con trỏ đến Line nguồn. Khi cách đều, giao thật được ưu tiên. Hai mẫu khác thứ tự Line đều có kết quả Matrix9 `(0,0,2)` tại đúng tâm. | Đã áp dụng cho các cặp đoạn thẳng thiếu thứ tự tạo của OM9. [Kiểm lại bằng Import](../validation/2026-11-17-snaps-p07.md#om9-int-after-repeated-import-of-the-two-rhino-5-archives) · [Kết quả Matrix9](../validation/2026-11-17-snaps-p07.md#both-ordered-3dm-samples-at-the-exact-crossing-in-matrix9) |
+| Matrix9 `Int` và Project | Người dùng đo trên Matrix9 tại tâm hình chiếu bằng `_EvaluatePt`. CMD trả World `(0,0,8)` khi Project tắt và `(0,0,0)` khi bật. Hai ảnh đều hiện cue `Int`. Cả hai tệp đối chứng ba Line cũng đã có lượt đúng pixel. | Phép đo World và mặc định bật đã xác nhận trong Matrix9. LAMYNUS dùng cùng mặc định và đã kiểm lúc bật riêng Int. [Tọa độ Matrix9](../validation/2026-11-17-snaps-p07.md#matrix9-world-coordinates-with-project-off-and-on) · [Mặc định LAMYNUS](../validation/2026-11-17-snaps-p07.md#lamynus-starts-with-apparent-intersections-enabled) |
+| M02-UI | Ngày 2026-11-21, Computer Use kiểm 4/4 mục trên LAMYNUS Windows gồm panel, one-shot, SmartTrack với Tab và Project. | Đạt trong lượt Computer Use. [Kết quả desktop](../validation/2026-11-17-snaps-p07.md#four-m02-ui-snaps-checks-using-computer-use) |
+| Grid Snap đứng riêng tại nửa bước âm | Với bước 0,5 mm và X thô `-2.25`, Matrix9 đo được `-2.0`. LAMYNUS trước bản sửa lưu `-2.5`, sau bản sửa preview và lưu `-2.0`. | Đã áp dụng và kiểm lại trong viewport LAMYNUS. [Kiểm hồi quy](../validation/2026-11-17-snaps-p07.md#lamynus-matches-the-matrix9-standalone-grid-snap-tie) |
+| Int tại các cặp cách đều sau nhập 3DM | Ở cùng một tâm chiếu, LAMYNUS so khoảng cách từ con trỏ đến Line nguồn. Khi cách đều, giao thật được ưu tiên. Hai mẫu khác thứ tự Line đều có kết quả Matrix9 `(0,0,2)` tại đúng tâm. | Đã áp dụng cho các cặp đoạn thẳng thiếu thứ tự tạo của LAMYNUS. [Kiểm lại bằng Import](../validation/2026-11-17-snaps-p07.md#lamynus-int-after-repeated-import-of-the-two-rhino-5-archives) · [Kết quả Matrix9](../validation/2026-11-17-snaps-p07.md#both-ordered-3dm-samples-at-the-exact-crossing-in-matrix9) |
 
 Ngày 2026-11-20, lượt kiểm P07 trên commit `103261a86` đạt **288 ca** sau khi cập nhật kỳ vọng thứ tự menu viewport và chạy lại nhóm đó. Phạm vi gồm hình học nguồn, viewport/CMD, SDK chạy với gói SnapDemo, add-on Matrix Polyline và lưu–mở lại BRep rồi bắt điểm trên mặt. Nhóm kiểm thử bổ sung về cắt đường đạt 33 ca. Ngày 2026-11-21, lượt chốt chạy lại 35 ca tập trung trên phần SNAPS hiện tại. [Lượt P07](../validation/2026-11-17-snaps-p07.md#p07-on-commit-103261a86) · [Lượt chốt Windows](../validation/2026-11-17-snaps-p07.md#windows-snaps-plan-closeout)
 
-Bản Windows OM9 kiểm thử ngày 2026-11-19 xác minh lại bằng chuột thật trong viewport. Cùng một pixel ở Looking Down cho `(-8,6,8)` khi Project tắt và `(-8,6,0)` khi bật. Phím E khi CMD rảnh hiện `End ONE-SHOT`, Escape hủy ngay. Bản vẽ đã lưu còn hai Line nguồn và sẵn sàng để kiểm trực tiếp M02-UI. [Bản dựng và kết quả Windows](../validation/2026-11-17-snaps-p07.md#windows-snaps-review-build)
+Bản Windows LAMYNUS kiểm thử ngày 2026-11-19 xác minh lại bằng chuột thật trong viewport. Cùng một pixel ở Looking Down cho `(-8,6,8)` khi Project tắt và `(-8,6,0)` khi bật. Phím E khi CMD rảnh hiện `End ONE-SHOT`, Escape hủy ngay. Bản vẽ đã lưu còn hai Line nguồn và sẵn sàng để kiểm trực tiếp M02-UI. [Bản dựng và kết quả Windows](../validation/2026-11-17-snaps-p07.md#windows-snaps-review-build)
 
-Đối chiếu hai cửa sổ đang mở thấy cùng bố cục 10 điều khiển hàng trên và 11 hàng dưới. Cả hai hiển thị bước `0.5` đã chọn khi Grid Snap tắt. Trên bản OM9 kiểm thử, chọn `0.25` mm và bật Grid Snap làm cùng một pixel nhận World `(4.75,3,0)`. Undo khôi phục hai Line nguồn. [Panel và điểm World](../validation/2026-11-17-snaps-p07.md#snaps-panel-comparison-and-025-mm-desktop-pick)
+Đối chiếu hai cửa sổ đang mở thấy cùng bố cục 10 điều khiển hàng trên và 11 hàng dưới. Cả hai hiển thị bước `0.5` đã chọn khi Grid Snap tắt. Trên bản LAMYNUS kiểm thử, chọn `0.25` mm và bật Grid Snap làm cùng một pixel nhận World `(4.75,3,0)`. Undo khôi phục hai Line nguồn. [Panel và điểm World](../validation/2026-11-17-snaps-p07.md#snaps-panel-comparison-and-025-mm-desktop-pick)
 
-Computer Use đã kiểm trực tiếp màu active/dim và tooltip, vòng đời one-shot, SmartTrack với Tab và Project trên bản OM9 Windows ngày 2026-11-21. Các xác nhận của người dùng về Elevator và On Surface được ghi riêng. [Kết quả desktop](../validation/2026-11-17-snaps-p07.md#four-m02-ui-snaps-checks-using-computer-use) · [Nghiệm thu theo package](../validation/2026-11-17-snaps-p07.md#p07-current-worktree-acceptance-audit)
+Computer Use đã kiểm trực tiếp màu active/dim và tooltip, vòng đời one-shot, SmartTrack với Tab và Project trên bản LAMYNUS Windows ngày 2026-11-21. Các xác nhận của người dùng về Elevator và On Surface được ghi riêng. [Kết quả desktop](../validation/2026-11-17-snaps-p07.md#four-m02-ui-snaps-checks-using-computer-use) · [Nghiệm thu theo package](../validation/2026-11-17-snaps-p07.md#p07-current-worktree-acceptance-audit)
 
 **Trạng thái nghiệm thu ngày 2026-11-18.** Lượt P07 gộp đạt 261 ca. Người dùng đã kiểm xong Ctrl+Click Elevator với Line bắt đầu ở Z=2 và kết thúc tại `(9,10,8)`. Bản sửa lịch sử Elevator qua kiểm thử tự động và đã build trên Windows. On Polysurface đã qua ca chuột trái, chuột phải và click ngoài Box. Người dùng đã thử On Surface chuột trái và xác nhận viền cầu mịn sau cập nhật. Lượt kiểm tự động trên Windows xác minh On Surface chuột phải và điểm cuối sau một click ngoài Sphere. Bản Windows hiện tại đã hiển thị đủ 21 tooltip, giữ trạng thái Project giữa hai layout và bắt đúng End/Mid qua bốn viewport. Còn đối chiếu Matrix9 cho giao điểm biểu kiến và các ràng buộc kết hợp, rồi xác nhận M02-UI. [Kết quả theo package](../validation/2026-11-17-snaps-p07.md#p00p07-acceptance-audit-2026-11-18) · [On Surface chuột phải](../validation/2026-11-17-snaps-p07.md#windows-right-button-on-surface-on-the-standard-build) · [Panel và bốn viewport](../validation/2026-11-17-snaps-p07.md#standard-windows-snaps-panel-and-cross-view-line-replay)
 
@@ -130,23 +130,23 @@ Rhino 5 gốc bật giao điểm biểu kiến và dùng đường SmartTrack x�
 
 Ca egui xác minh `F2`, icon Command History và `CommandHistory` mở cùng lịch sử CMD và giữ nội dung nhập dở trong Line. Bản thử Windows mới xác nhận lịch sử giữ `Start of line`, tọa độ đầu đã gõ và `End of line` sau khi click điểm cuối. Replay egui đã kiểm cả hai cách mở Line và hai cách đặt điểm đầu. [Bản sửa CMD và lượt Windows](../validation/2026-11-17-snaps-p07.md#line-typed-start-and-viewport-end-in-command-history)
 
-Lượt Windows ngày 2026-11-19 xác nhận nhấn Escape một lần xóa End khi CMD rảnh và khi Line đang chờ điểm cuối, kể cả lúc OM9 chỉ nhận sự kiện nhả phím. Lệnh Line vẫn nhận click điểm cuối và lưu đúng một lượt Undo. [Trace và đọc lại hình học](../validation/2026-11-17-snaps-p07.md#escape-release-with-a-viewport-one-shot-armed)
+Lượt Windows ngày 2026-11-19 xác nhận nhấn Escape một lần xóa End khi CMD rảnh và khi Line đang chờ điểm cuối, kể cả lúc LAMYNUS chỉ nhận sự kiện nhả phím. Lệnh Line vẫn nhận click điểm cuối và lưu đúng một lượt Undo. [Trace và đọc lại hình học](../validation/2026-11-17-snaps-p07.md#escape-release-with-a-viewport-one-shot-armed)
 
 Đã đồng bộ tài liệu Workspace với quy tắc bàn phím đã duyệt trong skill UI. Tám ca kiểm lại xác nhận `E` bật End one-shot khi viewport nhận phím, CMD nhận chữ khi đang có focus, và các prompt nhập bán kính Pipe hay tọa độ Polysurface lấy focus đúng bước. [Quy tắc và kết quả kiểm lại](../validation/2026-11-17-snaps-p07.md#workspace-skill-aligned-with-the-approved-keyboard-routing)
 
-Ca Tab Lock trên bản OM9 kiểm thử giữ preview theo phương ngang khi con trỏ rời hàng đã khóa. Cùng pixel chốt điểm cuối cho chênh lệch World Y bằng 0 khi khóa và 5,107266 mm ở lượt đối chứng. Mỗi Line có một mục Undo. [Đối chứng Windows](../validation/2026-11-17-snaps-p07.md#windows-tab-lock-and-free-click-comparison)
+Ca Tab Lock trên bản LAMYNUS kiểm thử giữ preview theo phương ngang khi con trỏ rời hàng đã khóa. Cùng pixel chốt điểm cuối cho chênh lệch World Y bằng 0 khi khóa và 5,107266 mm ở lượt đối chứng. Mỗi Line có một mục Undo. [Đối chứng Windows](../validation/2026-11-17-snaps-p07.md#windows-tab-lock-and-free-click-comparison)
 
 Gói SnapDemo đã qua kiểm tra trên Windows khi host không có OCCT. Hai Line lệch cao độ cho giao biểu kiến ở `Z=8`, sau Project lưu đúng một Point ở `Z=0`. Surface, SmartTrack và truy vấn giao biểu kiến khi có thêm Circle trả `unsupported` và giữ nguyên bản vẽ. [Ca SDK không OCCT](../validation/2026-11-17-snaps-p07.md#loaded-sdk-snaps-on-the-windows-host-without-occt)
 
-Ba lần click cùng vị trí trong OM9 trên Windows xác nhận Grid Snap 0,5 mm chạy trước Ortho 45° khi bật đồng thời. Điểm kết hợp là `(2.5,2.5,0)`. Thứ tự trong Matrix9 vẫn chờ đo trực tiếp. [Tọa độ World đọc từ Line](../validation/2026-11-17-snaps-p07.md#windows-grid-snap-and-ortho-precedence)
+Ba lần click cùng vị trí trong LAMYNUS trên Windows xác nhận Grid Snap 0,5 mm chạy trước Ortho 45° khi bật đồng thời. Điểm kết hợp là `(2.5,2.5,0)`. Thứ tự trong Matrix9 vẫn chờ đo trực tiếp. [Tọa độ World đọc từ Line](../validation/2026-11-17-snaps-p07.md#windows-grid-snap-and-ortho-precedence)
 
 Mã Rhino 5 dùng điểm đã bắt lưới để chọn hướng Ortho. Ở ca 45° dưới đây, nó chiếu vị trí con trỏ gốc lên hướng đã chọn rồi tìm giao với vạch lưới gần nhất. [Truy vết Grid Snap và Ortho](../validation/2026-11-17-snaps-p07.md#rhino-5-native-grid-snap-and-ortho-composition)
 
-Ở đúng nửa bước lưới âm, chỉ bật Grid Snap với bước 0,5 mm và X thô `-2.25` cho X `-2.0` trên cả Matrix9 lẫn OM9 sau bản sửa. Replay xác nhận preview, điểm cuối Line đã lưu và Undo. [Tọa độ World trong hai ứng dụng](../validation/2026-11-17-snaps-p07.md#om9-matches-the-matrix9-standalone-grid-snap-tie)
+Ở đúng nửa bước lưới âm, chỉ bật Grid Snap với bước 0,5 mm và X thô `-2.25` cho X `-2.0` trên cả Matrix9 lẫn LAMYNUS sau bản sửa. Replay xác nhận preview, điểm cuối Line đã lưu và Undo. [Tọa độ World trong hai ứng dụng](../validation/2026-11-17-snaps-p07.md#lamynus-matches-the-matrix9-standalone-grid-snap-tie)
 
-Ở phần giao 3D, OM9 giữ được giao điểm của hai Line khi một cặp Line/NURBS chồng nhau ở cao độ khác nhưng cùng nằm dưới con trỏ. Ca replay đối chiếu hai đối tượng nguồn và tọa độ điểm đầu Line. [Bằng chứng P04/P07](../validation/2026-11-17-snaps-p07.md#isolated-intersection-beside-a-line-and-nurbs-overlap)
+Ở phần giao 3D, LAMYNUS giữ được giao điểm của hai Line khi một cặp Line/NURBS chồng nhau ở cao độ khác nhưng cùng nằm dưới con trỏ. Ca replay đối chiếu hai đối tượng nguồn và tọa độ điểm đầu Line. [Bằng chứng P04/P07](../validation/2026-11-17-snaps-p07.md#isolated-intersection-beside-a-line-and-nurbs-overlap)
 
-Decompile Matrix90 và disassembly Rhino 5 xác định thứ tự ở nhánh nhận điểm thông thường. Rhino chọn điểm `Int` trên đường nguồn trước, rồi chiếu điểm nếu bật Project. Với Planar tắt, Project dùng CPlane. Với Planar bật và Line đã có điểm đầu, Project dùng mặt phẳng song song CPlane đi qua điểm đầu. Người dùng đã duyệt áp dụng hai quy tắc kết hợp vào OM9. Bản thử Windows đã lưu đúng điểm cuối của hai ca Grid Snap + Ortho và Planar + Project. [Bằng chứng native](../validation/2026-11-17-snaps-p07.md#rhino-5-native-int-and-project-point-path) · [Kết quả OM9](../validation/2026-11-17-snaps-p07.md#approved-grid-snap-plus-ortho-and-planar-plus-project)
+Decompile Matrix90 và disassembly Rhino 5 xác định thứ tự ở nhánh nhận điểm thông thường. Rhino chọn điểm `Int` trên đường nguồn trước, rồi chiếu điểm nếu bật Project. Với Planar tắt, Project dùng CPlane. Với Planar bật và Line đã có điểm đầu, Project dùng mặt phẳng song song CPlane đi qua điểm đầu. Người dùng đã duyệt áp dụng hai quy tắc kết hợp vào LAMYNUS. Bản thử Windows đã lưu đúng điểm cuối của hai ca Grid Snap + Ortho và Planar + Project. [Bằng chứng native](../validation/2026-11-17-snaps-p07.md#rhino-5-native-int-and-project-point-path) · [Kết quả LAMYNUS](../validation/2026-11-17-snaps-p07.md#approved-grid-snap-plus-ortho-and-planar-plus-project)
 
 ### Kiểm trực tiếp trên Matrix9
 
@@ -172,9 +172,9 @@ Với hai ứng viên có cùng mức ưu tiên và khoảng cách màn hình, n
 
 Ca Perspective bổ sung dùng giao điểm lệch trục nhìn để phân biệt điểm nguồn ngay cả khi bật Project. Hai điểm nguồn cùng vị trí trên màn hình nhưng có World X lần lượt bằng 9 và 6. Khi các tiêu chí trước độ sâu bằng nhau, mã dự đoán `(6,0,8)` lúc tắt Project và `(6,0,0)` lúc bật, với Planar tắt. Kết quả này dựa trên binary và tính toán fixture. [Tọa độ, camera và phép kiểm](../validation/2026-11-17-snaps-p07.md#apparent-intersection-in-perspective)
 
-OM9 đã kiểm được phần lấy tham số nguồn Perspective bằng `Near` trên cùng hai đoạn, kể cả khi mặt phẳng cắt gần che một đầu đoạn. Công thức dùng chung cho snap và chọn cạnh. Ca này xác minh phần ánh xạ về đoạn nguồn dùng cho giao biểu kiến. [Kiểm thử OM9](../validation/2026-11-17-snaps-p07.md#source-parameters-for-projected-segments)
+LAMYNUS đã kiểm được phần lấy tham số nguồn Perspective bằng `Near` trên cùng hai đoạn, kể cả khi mặt phẳng cắt gần che một đầu đoạn. Công thức dùng chung cho snap và chọn cạnh. Ca này xác minh phần ánh xạ về đoạn nguồn dùng cho giao biểu kiến. [Kiểm thử LAMYNUS](../validation/2026-11-17-snaps-p07.md#source-parameters-for-projected-segments)
 
-Bản thử OM9 có **Snap to apparent intersections** trong menu chuột phải của O-Snap và lệnh `ApparentIntersections On/Off`. Tùy chọn đang tắt lúc khởi động. Ca Perspective đã xác minh điểm World khi bật và tắt Project, cùng thao tác dịch con trỏ để đổi nguồn. Bộ xử lý nền đã qua ca cung, NURBS và đoạn thẳng. Trên Windows OM9, cùng một pixel ở Looking Down cho World `(-8,6,8)` khi Project tắt và `(-8,6,0)` khi bật. Hai cao độ này khớp kết quả người dùng đo trên mẫu hai Line ở Matrix9. [Replay cung/NURBS](../validation/2026-11-17-snaps-p07.md#apparent-intersection-on-arcs-and-rational-nurbs) · [Readback Windows](../validation/2026-11-17-snaps-p07.md#windows-apparent-int-with-project-on-and-off) · [Tọa độ Matrix9](../validation/2026-11-17-snaps-p07.md#matrix9-world-coordinates-with-project-off-and-on)
+Bản thử LAMYNUS có **Snap to apparent intersections** trong menu chuột phải của O-Snap và lệnh `ApparentIntersections On/Off`. Tùy chọn đang tắt lúc khởi động. Ca Perspective đã xác minh điểm World khi bật và tắt Project, cùng thao tác dịch con trỏ để đổi nguồn. Bộ xử lý nền đã qua ca cung, NURBS và đoạn thẳng. Trên Windows LAMYNUS, cùng một pixel ở Looking Down cho World `(-8,6,8)` khi Project tắt và `(-8,6,0)` khi bật. Hai cao độ này khớp kết quả người dùng đo trên mẫu hai Line ở Matrix9. [Replay cung/NURBS](../validation/2026-11-17-snaps-p07.md#apparent-intersection-on-arcs-and-rational-nurbs) · [Readback Windows](../validation/2026-11-17-snaps-p07.md#windows-apparent-int-with-project-on-and-off) · [Tọa độ Matrix9](../validation/2026-11-17-snaps-p07.md#matrix9-world-coordinates-with-project-off-and-on)
 
 Replay Perspective bổ sung giao điểm biểu kiến trên phần NURBS còn nhìn thấy khi một trong các điểm điều khiển ở sau camera. Line nhận World `(6,0,37/3)` khi tắt Project và `(6,0,0)` khi bật. Ca scene kiểm thêm đường đảo chiều và loại giao điểm bị mặt phẳng cắt gần che. [Kết quả P04](../validation/2026-11-17-snaps-p07.md#apparent-int-on-a-partly-visible-perspective-curve)
 
@@ -182,7 +182,7 @@ Ca vành trụ BRep và Line ở cao độ khác nhau kiểm thêm giao biểu k
 
 Đã sửa lỗi trim NURBS lệch knot làm Perpendicular từ chối vành trụ BRep. Wireframe và Shaded đều nhận được Tangent và Perpendicular trên vành trên trong dung sai bản vẽ, lưu đúng điểm marker và hoàn tác được bằng một Undo. Bốn ca cắt quanh cùng knot xác nhận giữ đúng knot nguồn và chiều chạy của đường NURBS không tuần hoàn khi cắt xuôi hoặc ngược. [Kiểm thử Tangent và Perpendicular](../validation/2026-11-17-snaps-p07.md#tangent-and-perpendicular-on-a-cylinder-rim), [Kiểm thử trim NURBS](../validation/2026-11-17-snaps-p07.md#exact-nurbs-knot-cuts-in-both-directions)
 
-Sau khi mở lại `.om9`, Line chỉ cắt mép lỗ của mặt NURBS đã xoay và co giãn không đều. Int giữ ID của cả hai nguồn. Wireframe và Shaded đều lưu `(5,3,5)` khi Project tắt và `(5,3,0)` khi bật. Một Undo khôi phục hai nguồn sau mỗi lượt. [Kiểm thử Int trên mép lỗ](../validation/2026-11-17-snaps-p07.md#true-intersection-on-a-reopened-trim-hole-boundary)
+Sau khi mở lại `.lamx`, Line chỉ cắt mép lỗ của mặt NURBS đã xoay và co giãn không đều. Int giữ ID của cả hai nguồn. Wireframe và Shaded đều lưu `(5,3,5)` khi Project tắt và `(5,3,0)` khi bật. Một Undo khôi phục hai nguồn sau mỗi lượt. [Kiểm thử Int trên mép lỗ](../validation/2026-11-17-snaps-p07.md#true-intersection-on-a-reopened-trim-hole-boundary)
 
 Ca NURBS bậc ba tự cắt xác nhận giao thật giữa tham số `0.25` và `0.75` trên cùng một nguồn. Line dùng điểm World `(3,4,5)` khi Project tắt và `(3,4,0)` khi bật. Một lượt Undo giữ lại đúng NURBS gốc. [Replay NURBS tự cắt](../validation/2026-11-17-snaps-p07.md#true-intersection-on-one-cubic-nurbs)
 
@@ -196,7 +196,7 @@ Tài liệu P06 liệt kê sáu hàm snap, đơn vị pixel logic và mm theo Wo
 
 Ca Polyline nạp từ gói Matrix add-on xác minh Between xóa đoạn xem trước cũ và dùng đúng trung điểm của hai điểm End cho preview và điểm lưu. Polyline nhận một điểm từ Between và tạo một mục Undo khi hoàn tất. [Replay add-on](../validation/2026-11-17-snaps-p07.md#between-preview-in-the-packaged-polyline-add-on)
 
-Trên cửa sổ OM9 Windows, icon Polyline và Between nhận điểm qua viewport. Một lần Enter với con trỏ vẫn ở Looking Down lưu đoạn `(-14,6,2)` đến `(-5,9,5)`. Undo đưa bản thử về hai đường nguồn. [Kiểm tra Windows](../validation/2026-11-17-snaps-p07.md#viewport-enter-completes-the-add-on-point-prompt)
+Trên cửa sổ LAMYNUS Windows, icon Polyline và Between nhận điểm qua viewport. Một lần Enter với con trỏ vẫn ở Looking Down lưu đoạn `(-14,6,2)` đến `(-5,9,5)`. Undo đưa bản thử về hai đường nguồn. [Kiểm tra Windows](../validation/2026-11-17-snaps-p07.md#viewport-enter-completes-the-add-on-point-prompt)
 
 Trong Polyline của add-on Matrix, Escape sau điểm tham chiếu thứ nhất ghi `Between cancelled` và trả về prompt điểm tiếp theo. Gọi lại Between, chọn hai End mới và nhấn Enter ở viewport lưu đúng đoạn từ `(-14,6,2)` đến `(-8,6,8)`. Một Undo khôi phục hai đường nguồn. [Hủy và gọi lại Between](../validation/2026-11-17-snaps-p07.md#windows-between-cancellation-and-retry-inside-polyline)
 
@@ -204,7 +204,7 @@ Polyline của add-on Matrix giữ điểm đầu gõ ở `Z=3` và cue End trê
 
 Khi đối chiếu giao thật và giao biểu kiến cùng chỗ, tạo mới ba đoạn trong hai bản vẽ thử. Giữ Project và Planar tắt. Khi bật giao biểu kiến, mã dự đoán thứ tự ngang → dọc → chéo cho `Z=8`, còn dọc → ngang → chéo cho `Z=2`, với click đúng tâm và khoảng cách màn hình bằng nhau. Lặp lại khi tắt giao biểu kiến để kiểm đối chứng, khi đó cả hai thứ tự dự kiến cho `Z=2`. [Truy vết các cặp giao cạnh tranh](../validation/2026-11-17-snaps-p07.md#rhino-5-native-int-across-competing-curve-pairs)
 
-OM9 đã trả đúng các tọa độ trên trong replay sau Undo/Redo và mở lại bản vẽ. Ca bổ sung xác nhận điểm giao thật xét sau sẽ thay kết quả trước nếu gần con trỏ hơn. Phép đo trực tiếp trên Matrix9 vẫn mở và có thể thực hiện trong bản vẽ trống, tạo Line bằng CMD. [Kết quả OM9](../validation/2026-11-17-snaps-p07.md#om9-creation-order-for-competing-intersections)
+LAMYNUS đã trả đúng các tọa độ trên trong replay sau Undo/Redo và mở lại bản vẽ. Ca bổ sung xác nhận điểm giao thật xét sau sẽ thay kết quả trước nếu gần con trỏ hơn. Phép đo trực tiếp trên Matrix9 vẫn mở và có thể thực hiện trong bản vẽ trống, tạo Line bằng CMD. [Kết quả LAMYNUS](../validation/2026-11-17-snaps-p07.md#lamynus-creation-order-for-competing-intersections)
 
 Replay viewport với block scale không đều và thành viên xoay 90° xác minh Int giữ hai đường dẫn thành viên tới cùng đường nguồn. Cả Wireframe và Shaded ghi điểm đầu Line `(6,2,8)` khi Project tắt và `(6,2,0)` khi Project bật. [Giao biểu kiến trong block](../validation/2026-11-17-snaps-p07.md#apparent-intersection-between-two-placements-of-one-block-member)
 
@@ -216,11 +216,11 @@ Hai tệp Rhino 5 đã sẵn sàng để mở riêng bằng Open. Bộ đọc 3D
 
 Tệp dọc-trước đã có lượt đúng pixel `(1121,344)` và tệp ngang-trước đúng pixel `(1137,338)`. Cả hai đều cho World `(0,0,2)` mm. Hai pixel thuộc hai khung nhìn và đều trùng tâm chiếu tương ứng. Khi kiểm lại, chạy `_Zoom _Extents` trong Top trước nếu đang zoom sát giữa các đoạn. [Kết quả click đúng pixel](../validation/2026-11-17-snaps-p07.md#both-ordered-3dm-samples-at-the-exact-crossing-in-matrix9)
 
-Trước bản sửa, năm lần nhập tệp dọc-trước vào OM9 cho bốn lượt Z=8 và một lượt Z=2 tại cùng pixel khi bật giao biểu kiến và tắt Project. Quy tắc đã duyệt so khoảng cách màn hình từ con trỏ tới đường nguồn khi các điểm giao trùng vị trí chiếu. Kết quả khi click tâm là Z=2 ở cả hai tệp. Rê về đường dọc cho Z=8 và rê về đường ngang cho Z=2. [Lỗi trước bản sửa](../validation/2026-11-17-snaps-p07.md#repeatability-of-int-after-3dm-import) · [Kiểm lại hai tệp](../validation/2026-11-17-snaps-p07.md#om9-int-after-repeated-import-of-the-two-rhino-5-archives)
+Trước bản sửa, năm lần nhập tệp dọc-trước vào LAMYNUS cho bốn lượt Z=8 và một lượt Z=2 tại cùng pixel khi bật giao biểu kiến và tắt Project. Quy tắc đã duyệt so khoảng cách màn hình từ con trỏ tới đường nguồn khi các điểm giao trùng vị trí chiếu. Kết quả khi click tâm là Z=2 ở cả hai tệp. Rê về đường dọc cho Z=8 và rê về đường ngang cho Z=2. [Lỗi trước bản sửa](../validation/2026-11-17-snaps-p07.md#repeatability-of-int-after-3dm-import) · [Kiểm lại hai tệp](../validation/2026-11-17-snaps-p07.md#lamynus-int-after-repeated-import-of-the-two-rhino-5-archives)
 
-Truy vết mã Rhino 5 cho thấy Open thêm mỗi Line vào đầu danh sách mà Int duyệt. Dự đoán ban đầu cho lượt bật giao biểu kiến là tệp ngang trước nhận `Z=8` và tệp dọc trước nhận `Z=2`. Phép đo `_EvaluatePt` trực tiếp tại đúng pixel cho `Z=2` ở cả hai tệp khi tắt Project. OM9 áp dụng kết quả đo trực tiếp. [Đường Open và Int](../validation/2026-11-17-snaps-p07.md#rhino-5-ordinary-3dm-open-order-in-int) · [Phép đo Matrix9](../validation/2026-11-17-snaps-p07.md#both-ordered-3dm-samples-at-the-exact-crossing-in-matrix9)
+Truy vết mã Rhino 5 cho thấy Open thêm mỗi Line vào đầu danh sách mà Int duyệt. Dự đoán ban đầu cho lượt bật giao biểu kiến là tệp ngang trước nhận `Z=8` và tệp dọc trước nhận `Z=2`. Phép đo `_EvaluatePt` trực tiếp tại đúng pixel cho `Z=2` ở cả hai tệp khi tắt Project. LAMYNUS áp dụng kết quả đo trực tiếp. [Đường Open và Int](../validation/2026-11-17-snaps-p07.md#rhino-5-ordinary-3dm-open-order-in-int) · [Phép đo Matrix9](../validation/2026-11-17-snaps-p07.md#both-ordered-3dm-samples-at-the-exact-crossing-in-matrix9)
 
-Tệp `.om9` v5 đã giữ thứ tự tạo qua một lượt mở và lưu bằng bản OM9 Windows cũ. Bản mới mở lại đúng bảy đối tượng, hình học và thứ tự tạo của bản vẽ thử. [Kiểm thử qua hai phiên bản](../validation/2026-11-17-snaps-p07.md#v5-compatibility-for-apparent-int-creation-order)
+Tệp `.lamx` v5 đã giữ thứ tự tạo qua một lượt mở và lưu bằng bản LAMYNUS Windows cũ. Bản mới mở lại đúng bảy đối tượng, hình học và thứ tự tạo của bản vẽ thử. [Kiểm thử qua hai phiên bản](../validation/2026-11-17-snaps-p07.md#v5-compatibility-for-apparent-int-creation-order)
 
 **Grid Snap và Ortho.** Trong bản vẽ thử riêng, chọn Looking Down với CPlane World Top và đơn vị mm. Dùng `_Point` hai lần để tạo `3.22,1.29,0` và `7.31,3.27,9`. Tắt master O-Snap, Planar và Project. Với mỗi lần thử, bắt đầu `_Line`, gõ `0,0,0`, rồi click tại dấu phía dưới trái `(3.22,1.29,0)`. Giữ con trỏ tại cùng vị trí cho ba lần thử Grid Snap 0,5 mm riêng, Ortho 45° riêng và cả hai cùng bật. Phóng to đủ để xác định vị trí click. Chọn Line vừa vẽ, đọc tọa độ đầu cuối bằng `_What` và Undo trước lần tiếp theo. [Rhino 5 What](https://docs.mcneel.com/rhino/5/help/en-us/commands/what.htm)
 
@@ -228,12 +228,12 @@ Tệp `.om9` v5 đã giữ thứ tự tạo qua một lượt mở và lưu bằ
 |---|---|
 | Grid Snap 0,5 mm | `(3,1.5,0)` |
 | Ortho 45° tại vị trí click đã định | Xấp xỉ `(3.22,0,0)` |
-| Bật cả hai trong OM9 trước cập nhật | `(2.25,2.25,0)` |
-| Bật cả hai sau cập nhật OM9 và theo nhánh Rhino 5 đã truy vết | `(2.5,2.5,0)` |
+| Bật cả hai trong LAMYNUS trước cập nhật | `(2.25,2.25,0)` |
+| Bật cả hai sau cập nhật LAMYNUS và theo nhánh Rhino 5 đã truy vết | `(2.5,2.5,0)` |
 
 **Planar và Project.** Trong cùng bản vẽ thử hai Point, tắt Grid Snap và Ortho, mở master và chỉ bật Point. Bắt đầu `_Line` tại `0,0,3`, sau đó điều chỉnh Planar và Project theo lần thử, rồi click điểm phía trên phải `(7.31,3.27,9)` khi thấy cue Point. Ghi tọa độ thực tế khi cả hai tắt, chỉ Planar, chỉ Project và cả hai bật. Đối chiếu ba cao độ có thể phân biệt gồm nguồn `Z=9`, mặt phẳng ngang qua điểm đầu `Z=3` và CPlane `Z=0`. [Hình học thử và kết quả xác minh tọa độ](../validation/2026-11-17-snaps-p07.md#matrix9-combined-constraints-fixture)
 
-### Kiểm trực tiếp trên OM9
+### Kiểm trực tiếp trên LAMYNUS
 
 Dùng tài liệu thử có Box 10 × 10 × 10 mm và Sphere bán kính 5 mm tại gốc tọa độ. Trong Looking Down, mặt trên của Box ở `Z=10` và CPlane ở `Z=0`. Giữ Project và Planar tắt khi kiểm các cao độ dưới đây. [Trạng thái tài liệu thử](../validation/2026-11-17-snaps-p07.md#windows-pointer-replay-for-surface-target-modes)
 
@@ -251,16 +251,16 @@ Ca NativeBrep v7 kiểm Sphere đã xoay và scale không đều. Wireframe lẫ
 
 Người dùng đã xác nhận chung các lệnh SNAPS đã thử hoạt động tốt. Các bước dưới đây lưu lại cách tái hiện từng bài. [Xác nhận của người dùng và kết quả kiểm bổ sung](../validation/2026-11-17-snaps-p07.md#user-review-and-remaining-snap-routes)
 
-Dùng cửa sổ OM9 `snaps-between-reference.om9` với nút O-Snap dài và hai Line lệch cao độ trong Looking Down. Bản Windows build từ `103261a86` đã mở tệp này bằng hồ sơ thử riêng. Lượt kiểm chuột và bàn phím đã xác nhận nút tổng, lần bắt End sau click trượt, lịch sử F2, đường dẫn SmartTrack, khóa hướng bằng Tab và sự thay đổi cao độ của Line khi đổi Project. **Project** ở đây là nút chiếu điểm trong panel SNAPS. Elevator và On Surface đã có xác nhận của người dùng ở lượt trước. [Bản vẽ OM9](../../build/standalone-validation/ui-artifacts/2026-11-18-snaps-current-desktop/snaps-between-reference.om9) · [Kiểm trên Windows](../validation/2026-11-17-snaps-p07.md#windows-desktop-on-commit-103261a86) · [Xác nhận trước](../validation/2026-11-17-snaps-p07.md#windows-desktop-handoff-for-elevator-and-polysurface)
+Dùng cửa sổ LAMYNUS `snaps-between-reference.lamx` với nút O-Snap dài và hai Line lệch cao độ trong Looking Down. Bản Windows build từ `103261a86` đã mở tệp này bằng hồ sơ thử riêng. Lượt kiểm chuột và bàn phím đã xác nhận nút tổng, lần bắt End sau click trượt, lịch sử F2, đường dẫn SmartTrack, khóa hướng bằng Tab và sự thay đổi cao độ của Line khi đổi Project. **Project** ở đây là nút chiếu điểm trong panel SNAPS. Elevator và On Surface đã có xác nhận của người dùng ở lượt trước. [Bản vẽ LAMYNUS](../../build/standalone-validation/ui-artifacts/2026-11-18-snaps-current-desktop/snaps-between-reference.lamx) · [Kiểm trên Windows](../validation/2026-11-17-snaps-p07.md#windows-desktop-on-commit-103261a86) · [Xác nhận trước](../validation/2026-11-17-snaps-p07.md#windows-desktop-handoff-for-elevator-and-polysurface)
 
-Lượt Computer Use ngày 2026-11-21 đạt cả bốn mục sau trên OM9 Windows. [Kết quả desktop](../validation/2026-11-17-snaps-p07.md#four-m02-ui-snaps-checks-using-computer-use)
+Lượt Computer Use ngày 2026-11-21 đạt cả bốn mục sau trên LAMYNUS Windows. [Kết quả desktop](../validation/2026-11-17-snaps-p07.md#four-m02-ui-snaps-checks-using-computer-use)
 
 - [x] [Panel và tooltip](#1-panel-và-tooltip)
 - [x] [One-shot và CMD](#2-one-shot-và-cmd)
 - [x] [SmartTrack và khóa hướng Tab](#3-smarttrack-và-khóa-hướng-tab)
 - [x] [Project khi bắt giao biểu kiến](#4-project-khi-bắt-giao-biểu-kiến)
 
-**Chuẩn bị.** Chọn cửa sổ có tên `OpenMatrix9 — snaps-between-reference.om9`. Trong **Looking Down** (viewport trên trái), tìm hai đường tạo thành dấu cộng phía trên trái của gốc lưới. Đường ngang nằm ở `Z=2`, đường dọc nằm ở `Z=8`, và tâm hình chiếu của chúng là `(-8,6)`. Nếu còn lệnh đang chạy, nhấn `Esc` đến khi CMD hiện `Command:`. Bấm icon **Line** trong nhóm **Curve** hoặc **Đường cong** khi bước thử yêu cầu mở Line. Sau mỗi Line thử đã vẽ, nhấn `Ctrl+Z` một lần và kiểm tra bản vẽ còn đúng hai đường nguồn. Các thao tác kiểm thử dùng bản vẽ đã mở sẵn và không cần lưu tệp.
+**Chuẩn bị.** Chọn cửa sổ có tên `Lamynus — snaps-between-reference.lamx`. Trong **Looking Down** (viewport trên trái), tìm hai đường tạo thành dấu cộng phía trên trái của gốc lưới. Đường ngang nằm ở `Z=2`, đường dọc nằm ở `Z=8`, và tâm hình chiếu của chúng là `(-8,6)`. Nếu còn lệnh đang chạy, nhấn `Esc` đến khi CMD hiện `Command:`. Bấm icon **Line** trong nhóm **Curve** hoặc **Đường cong** khi bước thử yêu cầu mở Line. Sau mỗi Line thử đã vẽ, nhấn `Ctrl+Z` một lần và kiểm tra bản vẽ còn đúng hai đường nguồn. Các thao tác kiểm thử dùng bản vẽ đã mở sẵn và không cần lưu tệp.
 
 #### 1. Panel và tooltip
 

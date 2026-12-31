@@ -26,7 +26,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-EVIDENCE = ROOT / "implementation/evidence/M00/OM9-L2-02"
+EVIDENCE = ROOT / "implementation/evidence/M00/LAMYNUS-L2-02"
 BUILD = ROOT / "build/native-occt"
 EXE = BUILD / "out/Release/lamynus-occt-conformance.exe"
 

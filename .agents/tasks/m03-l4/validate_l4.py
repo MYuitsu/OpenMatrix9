@@ -44,11 +44,11 @@ MAX_SHORT_NAME = 27  # "L4-NNN - " (9 chars) + 27 = 36 chars max folder name
 MAX_IMPL_LOC = 250
 MAX_TOTAL_LOC = 450
 
-ID_RE = re.compile(r"^OM9-L4-(\d\d)-(\d\d)-(\d{3})-(\d\d)$")
-L3_RE = re.compile(r"^OM9-L3-(\d\d)-(\d\d)-(\d{3})$")
-L2_RE = re.compile(r"^OM9-L2-(\d\d)-(\d\d)$")
+ID_RE = re.compile(r"^LAMYNUS-L4-(\d\d)-(\d\d)-(\d{3})-(\d\d)$")
+L3_RE = re.compile(r"^LAMYNUS-L3-(\d\d)-(\d\d)-(\d{3})$")
+L2_RE = re.compile(r"^LAMYNUS-L2-(\d\d)-(\d\d)$")
 FOLDER_RE = re.compile(r"^L4-(\d{3}) - ([A-Za-z0-9][A-Za-z0-9 _+-]{0,25}[A-Za-z0-9])$")
-FEATURE_RE = re.compile(r"^OM9-[A-Z0-9]+-\d{3}$")
+FEATURE_RE = re.compile(r"^LAMYNUS-[A-Z0-9]+-\d{3}$")
 IDENT_RE = re.compile(r"^[a-z][a-z0-9_]{2,79}$")
 TOL_NAME_RE = re.compile(r"^[A-Z][A-Z0-9_]+$")
 ASSUMPTION_ID_RE = re.compile(r"^A[1-9]\d?$")
@@ -502,14 +502,14 @@ def check_doc(doc: Any, folder: Path, ctx: Ctx, label: str) -> None:
     idm = ID_RE.match(id_) if isinstance(id_, str) else None
     l3m = L3_RE.match(l3id) if isinstance(l3id, str) else None
     if not idm:
-        rep.fail("identity", label, f"id '{id_}' must match OM9-L4-<LL>-<NN>-<LLL>-<NN>")
+        rep.fail("identity", label, f"id '{id_}' must match LAMYNUS-L4-<LL>-<NN>-<LLL>-<NN>")
     if not l3m:
-        rep.fail("identity", label, f"parent_l3_id '{l3id}' must match OM9-L3-<LL>-<NN>-<LLL>")
+        rep.fail("identity", label, f"parent_l3_id '{l3id}' must match LAMYNUS-L3-<LL>-<NN>-<LLL>")
     if not (isinstance(l2id, str) and L2_RE.match(l2id)):
-        rep.fail("identity", label, f"parent_l2_id '{l2id}' must match OM9-L2-<LL>-<NN>")
+        rep.fail("identity", label, f"parent_l2_id '{l2id}' must match LAMYNUS-L2-<LL>-<NN>")
     if idm and l3m:
         if idm.group(1, 2, 3) != l3m.group(1, 2, 3):
-            rep.fail("identity", label, "id prefix must be derived from parent_l3_id (OM9-L3-X -> OM9-L4-X-NN)")
+            rep.fail("identity", label, "id prefix must be derived from parent_l3_id (LAMYNUS-L3-X -> LAMYNUS-L4-X-NN)")
         if is_int(seq) and int(idm.group(4)) != seq:
             rep.fail("identity", label, f"id suffix {idm.group(4)} must equal seq {seq}")
     if fm and is_int(seq) and int(fm.group(1)) != seq:
@@ -517,7 +517,7 @@ def check_doc(doc: Any, folder: Path, ctx: Ctx, label: str) -> None:
     if is_int(seq) and not (1 <= seq <= 99):
         rep.fail("identity", label, "seq must be 1..99")
     if l3m and isinstance(l2id, str) and L2_RE.match(l2id):
-        if f"OM9-L2-{l3m.group(1)}-{l3m.group(2)}" != l2id:
+        if f"LAMYNUS-L2-{l3m.group(1)}-{l3m.group(2)}" != l2id:
             rep.fail("identity", label, "parent_l2_id does not match the L2 part of parent_l3_id")
     l3info = ctx.tree.l3_by_id.get(l3id) if isinstance(l3id, str) else None
     if l3info is None:
@@ -567,7 +567,7 @@ def check_doc(doc: Any, folder: Path, ctx: Ctx, label: str) -> None:
             if d == id_:
                 rep.fail("dag", label, "an L4 cannot depend on itself")
             if ctx.lenient_ids:
-                dl3 = "OM9-L3-" + d[len("OM9-L4-"):-3]
+                dl3 = "LAMYNUS-L3-" + d[len("LAMYNUS-L4-"):-3]
                 if dl3 not in ctx.tree.l3_by_id:
                     rep.fail("dag", label, f"dependency {d} refers to unknown L3 {dl3}")
             elif d not in ctx.known_l4:
@@ -583,7 +583,7 @@ def check_doc(doc: Any, folder: Path, ctx: Ctx, label: str) -> None:
             _exact_keys(e, ["l2_id", "contract", "status"], [], w, ctx, "external_contracts")
             l2e = e.get("l2_id")
             if not (isinstance(l2e, str) and L2_RE.match(l2e)):
-                rep.fail("schema", w, "l2_id must match OM9-L2-<LL>-<NN>")
+                rep.fail("schema", w, "l2_id must match LAMYNUS-L2-<LL>-<NN>")
             elif ctx.known_l2 is not None and l2e not in ctx.known_l2:
                 rep.fail("links", w, f"l2_id {l2e} not found in Lamynus_Milestones")
             if not nonempty_str(e.get("contract")):
@@ -886,18 +886,18 @@ def check_doc(doc: Any, folder: Path, ctx: Ctx, label: str) -> None:
 
     # ---- cited ids and relative links anywhere in prose --------------------------------
     for p, s in walk_strings(doc):
-        for m in re.finditer(r"OM9-L4-\d\d-\d\d-\d{3}-\d\d", s):
+        for m in re.finditer(r"LAMYNUS-L4-\d\d-\d\d-\d{3}-\d\d", s):
             tok = m.group(0)
             if ctx.lenient_ids:
-                if "OM9-L3-" + tok[len("OM9-L4-"):-3] not in ctx.tree.l3_by_id:
+                if "LAMYNUS-L3-" + tok[len("LAMYNUS-L4-"):-3] not in ctx.tree.l3_by_id:
                     rep.fail("links", f"{label} {p}", f"cited {tok} belongs to an unknown L3")
             elif tok not in ctx.known_l4:
                 rep.fail("links", f"{label} {p}", f"cited L4 id {tok} does not exist")
-        for m in re.finditer(r"OM9-L3-\d\d-\d\d-\d{3}", s):
+        for m in re.finditer(r"LAMYNUS-L3-\d\d-\d\d-\d{3}", s):
             if m.group(0) not in ctx.tree.l3_by_id:
                 rep.fail("links", f"{label} {p}", f"cited L3 id {m.group(0)} does not exist")
         if ctx.known_l2 is not None:
-            for m in re.finditer(r"OM9-L2-\d\d-\d\d", s):
+            for m in re.finditer(r"LAMYNUS-L2-\d\d-\d\d", s):
                 if m.group(0) not in ctx.known_l2:
                     rep.fail("links", f"{label} {p}", f"cited L2 id {m.group(0)} does not exist")
         for m in re.finditer(r"(?:\.\./)+reference/[^\s\"'`)\]]+", s):
@@ -919,7 +919,7 @@ def _check_interaction(inter: Dict[str, Any], label: str, ctx: Ctx) -> None:
     _exact_keys(inter, ["feature_id", "command", "entry_points", "prompts", "defaults", "keys", "preview", "source_note"], [], w, ctx, "interaction")
     fid = inter.get("feature_id")
     if not (isinstance(fid, str) and FEATURE_RE.match(fid)):
-        rep.fail("interaction", w, "feature_id must look like OM9-SOLID-012 (see standalone/crates/lamynus-app/assets/features.json)")
+        rep.fail("interaction", w, "feature_id must look like LAMYNUS-SOLID-012 (see standalone/crates/lamynus-app/assets/features.json)")
     for k in ("command", "source_note"):
         if not nonempty_str(inter.get(k)):
             rep.fail("interaction", w, f"'{k}' must be a non-empty string")
@@ -1182,13 +1182,13 @@ def check_index(rep: Report, l3: L3Info, docs: Dict[str, Dict[str, Any]], root: 
     for row in secs.get("L4 list", []):
         if row.lstrip().startswith("|"):
             cells = [c.strip() for c in row.strip().strip("|").split("|")]
-            if len(cells) >= 2 and re.fullmatch(r"OM9-L4-\d\d-\d\d-\d{3}-\d\d", cells[1]):
+            if len(cells) >= 2 and re.fullmatch(r"LAMYNUS-L4-\d\d-\d\d-\d{3}-\d\d", cells[1]):
                 table_ids.add(cells[1])  # second column only: dependency columns may cite other L3's ids
     if table_ids != set(ids):
         rep.fail("index", where, f"'L4 list' table must list exactly {len(ids)} L4 ids (missing {sorted(set(ids) - table_ids)}, extra {sorted(table_ids - set(ids))})")
     orders: Dict[str, List[str]] = {}
     for need in ("Dependency order", "Recommended implementation order"):
-        items = [m.group(1) for l in secs.get(need, []) for m in [re.match(r"^\s*\d+\.\s+(OM9-L4-\d\d-\d\d-\d{3}-\d\d)", l)] if m]
+        items = [m.group(1) for l in secs.get(need, []) for m in [re.match(r"^\s*\d+\.\s+(LAMYNUS-L4-\d\d-\d\d-\d{3}-\d\d)", l)] if m]
         orders[need] = items
         if sorted(items) != ids:
             rep.fail("index", where, f"'{need}' must be a numbered list containing every L4 id exactly once")

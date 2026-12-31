@@ -1,6 +1,6 @@
 # Chuột và phím tắt của Curve trong Lamynus
 
-Người dùng đã duyệt quy tắc nhấp phải ngày 28/10/2026, nhập kích thước Rectangle ngày 01/11/2026 và bộ quy tắc dưới đây ngày 27/12/2026. Áp dụng cho mọi lệnh Curve thuộc `OM9-L2-03-16`, cả 58 ô menu và `MeanCurve`, qua menu, CMD, F6 và khi bật hoặc tắt add-on Matrix. Khi thêm lệnh Curve, áp dụng quy tắc chung và bổ sung dòng tương ứng vào bảng.
+Người dùng đã duyệt quy tắc nhấp phải ngày 28/10/2026, nhập kích thước Rectangle ngày 01/11/2026 và bộ quy tắc dưới đây ngày 27/12/2026. Áp dụng cho mọi lệnh Curve thuộc `LAMYNUS-L2-03-16`, cả 58 ô menu và `MeanCurve`, qua menu, CMD, F6 và khi bật hoặc tắt add-on Matrix. Khi thêm lệnh Curve, áp dụng quy tắc chung và bổ sung dòng tương ứng vào bảng.
 
 ## Ưu tiên Enter và nhấp phải
 

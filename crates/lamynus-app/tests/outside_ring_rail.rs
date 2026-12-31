@@ -15,7 +15,7 @@ fn outside_ring_rail_f6_edit_replays_after_inner_edit_and_undo() {
     }
     let inner = *c.document().entities.keys().next().unwrap();
     c.select_objects(&[inner]).unwrap();
-    c.dispatch("OM9-TOOLS-003", InvocationOrigin::Menu).unwrap();
+    c.dispatch("LAMYNUS-TOOLS-003", InvocationOrigin::Menu).unwrap();
     assert!(!c.builder().unwrap().is_dirty());
     c.submit("Shape=oval").unwrap();
     c.submit("Reset").unwrap();
@@ -102,7 +102,7 @@ fn outside_profile_is_saved_in_history_and_independent_of_inner_library_selectio
     .unwrap();
     c.store_ring_rail_shape(RailShape::new("SquareTest", curve, &Limits::default()).unwrap())
         .unwrap();
-    c.dispatch("OM9-TOOLS-003", InvocationOrigin::Menu).unwrap();
+    c.dispatch("LAMYNUS-TOOLS-003", InvocationOrigin::Menu).unwrap();
     c.submit("OutsideProfile=SquareTest").unwrap();
     assert_eq!(c.ring_rail_selected_shape().unwrap().name(), "SquareTest");
     c.submit("").unwrap();
@@ -154,7 +154,7 @@ fn closed_sweep_history_follows_both_rails_without_replacing_section_sources() {
     }
     let inner = c.current_ring_rail().unwrap().unwrap();
     c.select_objects(&[inner]).unwrap();
-    c.dispatch("OM9-TOOLS-003", InvocationOrigin::Menu).unwrap();
+    c.dispatch("LAMYNUS-TOOLS-003", InvocationOrigin::Menu).unwrap();
     c.submit("Shape=euro_shank").unwrap();
     c.submit("").unwrap();
     let outer = *c
@@ -166,7 +166,7 @@ fn closed_sweep_history_follows_both_rails_without_replacing_section_sources() {
     let mut selection = vec![inner, outer];
     selection.extend_from_slice(&profiles);
     c.select_objects(&selection).unwrap();
-    c.dispatch("OM9-SURFACE-104", InvocationOrigin::Menu)
+    c.dispatch("LAMYNUS-SURFACE-104", InvocationOrigin::Menu)
         .unwrap();
     c.submit("").unwrap();
     let surface = *c

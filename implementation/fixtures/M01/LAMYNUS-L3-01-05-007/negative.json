@@ -1,0 +1,10 @@
+{
+  "schema": "lamynus.fixture.v1",
+  "l3_id": "LAMYNUS-L3-01-05-007",
+  "cases": [
+    {
+      "id": "LAMYNUS-L3-01-05-007-NEG",
+      "expected": "a line that misses the box returns zero hits, not an error"
+    }
+  ]
+}

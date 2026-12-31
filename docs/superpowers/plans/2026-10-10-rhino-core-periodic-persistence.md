@@ -10,8 +10,8 @@ FCStd acceptance fixture, continuing the approved all-P0 plan from `83a806c`.
 world shape extraction and existing identity guards. Add only test fixture and
 evidence; no new command, production geometry algorithm or serializer.
 
-**Tech Stack:** FreeCAD/OCCT, existing OM9 native snapshot API, Python FCMacro.
-**Spec:** `OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`,
+**Tech Stack:** FreeCAD/OCCT, existing LAMYNUS native snapshot API, Python FCMacro.
+**Spec:** `Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`,
 T09. Reuse audit: `H:/FreeCAD-src/build/p0-next-kernel-reuse.md`.
 
 ## Global constraints

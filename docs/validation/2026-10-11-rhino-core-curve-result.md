@@ -36,7 +36,7 @@ required; independent physical dimensions are not substitutes for them.
 - Full Rust **880/0/0** across125 suites, actual exit0; focused behavioral
   **RED0/4 → GREEN6/6**. Initial E0603 harness compile failure is excluded; a wrong
   test mutation literal in intermediate3/4 green is documented separately.
-- Standalone OpenMatrix9Gui build exit0. One shared SDK/cache is reused; plugin
+- Standalone LamynusGui build exit0. One shared SDK/cache is reused; plugin
   outputs remain separate. No FreeCAD root build/runtime clone was made.
 - Frozen1407 selected source/resource/test inputs matched both after build and
   after native runs. Current recording drift: `[]`. Inventory matching is

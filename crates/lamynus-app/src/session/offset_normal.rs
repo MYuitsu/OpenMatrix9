@@ -1,10 +1,10 @@
-//! Offset Normal to Surface (`Offset Normal`, OM9-CURVE-057).
+//! Offset Normal to Surface (`Offset Normal`, LAMYNUS-CURVE-057).
 
 use lamynus_core::geometry::{Curve, Geometry, NurbsSurface};
 
 use super::{Controller, Error};
 
-pub const OFFSET_NORMAL: &str = "OM9-CURVE-057";
+pub const OFFSET_NORMAL: &str = "LAMYNUS-CURVE-057";
 
 #[derive(Debug, Clone)]
 pub struct OffsetNormalPending {

@@ -1,0 +1,12 @@
+{
+  "l4": "LAMYNUS-L4-03-15-005-03",
+  "l3": "LAMYNUS-L3-03-15-005",
+  "date": "2026-10-22",
+  "status": "IMPLEMENTED_AND_TESTED",
+  "source_paths": [
+    "crates/lamynus-app/src/project_manager.rs",
+    "crates/lamynus-app/src/session/jobbag.rs"
+  ],
+  "tests": "project_manager 8 passed; project_manager_ui 3 passed",
+  "oracle": "capture selected objects without changing geometry"
+}

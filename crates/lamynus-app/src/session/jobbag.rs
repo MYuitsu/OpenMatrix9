@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Controller bridge for the Project Manager Job Bags (OM9-L2-03-15).
+//! Controller bridge for the Project Manager Job Bags (LAMYNUS-L2-03-15).
 use lamynus_core::{
     Error, Result,
     changes::ChangeCause,

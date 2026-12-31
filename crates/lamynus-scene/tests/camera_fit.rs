@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `OM9-L3-03-02-005/006`: camera fit and center primitives.
+//! `LAMYNUS-L3-03-02-005/006`: camera fit and center primitives.
 use lamynus_scene::camera::{Camera, Projection, Viewport};
 
 fn viewport() -> Viewport {

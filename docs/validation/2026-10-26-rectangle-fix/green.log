@@ -65,10 +65,10 @@ test corners_keep_all_four_drag_directions_in_shifted_and_rotated_cplanes ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 34.56s
-     Running tests\command_options_interface.rs (L:/om9-target\debug\deps\command_options_interface-002cd866143f863f.exe)
-     Running tests\command_values.rs (L:/om9-target\debug\deps\command_values-682dbf160fbc3510.exe)
-     Running tests\curve_menu.rs (L:/om9-target\debug\deps\curve_menu-771ed5d423c291b2.exe)
-     Running tests\rect.rs (L:/om9-target\debug\deps\rect-642ca4d04402cd07.exe)
-     Running tests\rectangle_regressions.rs (L:/om9-target\debug\deps\rectangle_regressions-b4f591b69c8d8953.exe)
+     Running tests\command_options_interface.rs (L:/lamynus-target\debug\deps\command_options_interface-002cd866143f863f.exe)
+     Running tests\command_values.rs (L:/lamynus-target\debug\deps\command_values-682dbf160fbc3510.exe)
+     Running tests\curve_menu.rs (L:/lamynus-target\debug\deps\curve_menu-771ed5d423c291b2.exe)
+     Running tests\rect.rs (L:/lamynus-target\debug\deps\rect-642ca4d04402cd07.exe)
+     Running tests\rectangle_regressions.rs (L:/lamynus-target\debug\deps\rectangle_regressions-b4f591b69c8d8953.exe)

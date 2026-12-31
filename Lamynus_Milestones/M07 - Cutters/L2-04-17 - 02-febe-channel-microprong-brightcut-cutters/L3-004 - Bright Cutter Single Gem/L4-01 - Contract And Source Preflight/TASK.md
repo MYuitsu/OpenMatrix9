@@ -1,8 +1,8 @@
 {
   "schema_version": "lamynus.m07.l4.v1",
-  "task_id": "OM9-L4-04-17-004-01",
-  "parent_l3_id": "OM9-L3-04-17-004",
-  "owner_module_id": "OM9-L2-04-17",
+  "task_id": "LAMYNUS-L4-04-17-004-01",
+  "parent_l3_id": "LAMYNUS-L3-04-17-004",
+  "owner_module_id": "LAMYNUS-L2-04-17",
   "parent_capability_id": "cap.04-17.bright-cutter-single-gem",
   "milestone_id": "M07",
   "target_milestone": "M07",
@@ -49,14 +49,14 @@
   ],
   "expected_domain_inputs": "GemRef + bright cutter Height, Length, 2D Scale in mm, body target optional.",
   "outputs": [
-    "implementation/evidence/M07/OM9-L4-04-17-004-01/source-audit.md",
-    "implementation/evidence/M07/OM9-L4-04-17-004-01/contract-review.md"
+    "implementation/evidence/M07/LAMYNUS-L4-04-17-004-01/source-audit.md",
+    "implementation/evidence/M07/LAMYNUS-L4-04-17-004-01/contract-review.md"
   ],
   "api_contract_and_callers": [
-    "Caller capability: cap.04-17.bright-cutter-single-gem; owner OM9-L2-04-17.",
-    "Related modules: OM9-L2-04-16, OM9-L2-04-15.",
+    "Caller capability: cap.04-17.bright-cutter-single-gem; owner LAMYNUS-L2-04-17.",
+    "Related modules: LAMYNUS-L2-04-16, LAMYNUS-L2-04-15.",
     "Final source-level function names must be pinned from local checkout before code; candidates are NOT claims.",
-    "Canonical geometry owner is OM9-L2-01-10; F6/menu/builder must call shared service not implement BRep/Boolean themselves."
+    "Canonical geometry owner is LAMYNUS-L2-01-10; F6/menu/builder must call shared service not implement BRep/Boolean themselves."
   ],
   "steps": [
     "Đối chiếu manual đúng từng trang và nội dung L3; ghi điểm lệch/version giới hạn.",
@@ -73,8 +73,8 @@
   ],
   "depends_on_task_ids": [],
   "depends_on_module_ids": [
-    "OM9-L2-04-16",
-    "OM9-L2-04-15"
+    "LAMYNUS-L2-04-16",
+    "LAMYNUS-L2-04-15"
   ],
   "geometry_invariants": [
     "BRep truth stays in OCCT, never GPU/render mesh.",
@@ -97,7 +97,7 @@
     "specs/07-ms07-cutters-manufacturing-check/02-febe-channel-microprong-brightcut-cutters/module.json (READ ONLY for ownership/contract check)",
     "specs/07-ms07-cutters-manufacturing-check/02-febe-channel-microprong-brightcut-cutters/004-febe-bright-cutter-single-gem/l3.json (READ ONLY; canonical requirement)",
     "VERIFIED_SOURCE_PATHS_TO_BE_FILLED_AFTER_LOCAL_AUDIT (no invented crate/file paths)",
-    "implementation/evidence/M07/OM9-L4-04-17-004-01/*",
+    "implementation/evidence/M07/LAMYNUS-L4-04-17-004-01/*",
     "tests/fixtures/m07/* (self-authored; proposed destination, create only after repo layout audit)"
   ],
   "automated_tests": [

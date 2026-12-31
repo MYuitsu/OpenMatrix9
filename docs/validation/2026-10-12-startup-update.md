@@ -1,8 +1,8 @@
 # Startup-only automatic update installation
 
-Approved behavior: check GitHub only when OM9 opens through its shortcut or
-Start-OM9.cmd. No periodic monitoring, scheduled task or background check loop.
-Click Update to download, verify and install; save and close a running OM9 when
+Approved behavior: check GitHub only when LAMYNUS opens through its shortcut or
+Start-LAMYNUS.cmd. No periodic monitoring, scheduled task or background check loop.
+Click Update to download, verify and install; save and close a running LAMYNUS when
 asked, then it installs and reopens the same FreeCAD host/profile. Later offers
 the update at the next start; Cancel preserves the installed version.
 
@@ -22,7 +22,7 @@ does not wait for an unrelated FreeCAD process. Existing installations retain
 the conservative host/module process guard; the real stock host path was checked
 against the user's running process without changing or closing it.
 
-[Hosted CI run 38222547986](https://github.com/MYuitsu/OpenMatrix9/actions/runs/38222547986)
+[Hosted CI run 38222547986](https://github.com/MYuitsu/Lamynus/actions/runs/38222547986)
 passed for source `8c9232461b75f206108f8d9fbcab4252f8490df1`: 27 installer,
 29 version/shortcut/updater and 24 auto-update checks; eight package and 11 public
 source audit tests also passed. Auto-update tests exercise real Windows Update,
@@ -58,7 +58,7 @@ outside virtualized Local AppData; the standard CI runner also passes it.
 
 Published release ZIPs/tags remain unchanged. Install r2 once to enable this flow;
 future release builds inherit the updater. The verified package was extracted
-under Downloads/OpenMatrix9-startup-update-38222547986 for first installation.
+under Downloads/Lamynus-startup-update-38222547986 for first installation.
 No feature catalog completion was changed. At runtime verification the reusable
 skill had not been updated; the user subsequently approved recording the contract.
 See [skill update verification](2026-10-12-startup-update-skill.md).

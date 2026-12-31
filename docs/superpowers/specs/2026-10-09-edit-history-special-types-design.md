@@ -7,7 +7,7 @@ for both native FreeCAD objects and retained Rhino 5 3DM records.
 
 Matrix8 Book1 PDF44 and48–53 were read through the History chapter;
 Explode PDF84–85 through Join. Normal Join/Trim/Boolean can break History.
-Join History (`OM9-TOOLS-017`, `gvJoinHistory`) creates a child of independent
+Join History (`LAMYNUS-TOOLS-017`, `gvJoinHistory`) creates a child of independent
 parent curves. History Record/Update initially On; suspension retains links;
 Clear detaches selected incoming links; editing an intermediate child breaks
 incoming links while its descendants follow it. Undo restores that change.
@@ -36,7 +36,7 @@ curves from editable label text. Cages use explicit control/component metadata,
 not arbitrary geometry tagged by name. Retained 3DM records decode their UUID
 from a hash-verified embedded source archive using typed openNURBS geometry;
 units, transforms, source provenance and conversion decisions persist.
-Recursive block expansion is a documented OM9 choice. Missing fonts, corrupt
+Recursive block expansion is a documented LAMYNUS choice. Missing fonts, corrupt
 source payloads, cyclic definitions or unknown control types reject before commit.
 
 Previews remain transient. A commit is atomic, keeps unrelated definitions and

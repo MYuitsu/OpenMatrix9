@@ -66,15 +66,15 @@ New fixtures:
 - `tests/rhino_core_history_io_smoke.FCMacro`: Record/Update separation,
   persisted Join stale state, same-process FCStd reopening, malformed recorded
   Join failure, and invalid export payload preserving the destination.
-  A separate invocation with `OM9_RCORE_HISTORY_RESTORE_FILE` pointing to its
-  `rhino-core-history-stale.FCStd` opens before activating the OM9 workbench.
+  A separate invocation with `LAMYNUS_RCORE_HISTORY_RESTORE_FILE` pointing to its
+  `rhino-core-history-stale.FCStd` opens before activating the LAMYNUS workbench.
 - `tests/rhino_core_geometry_smoke.FCMacro`: point, rational arc, face with a
   trim hole, open cylindrical face, solid and real mesh remain separate native
   representations through export/import. It also checks retained namespaces,
   included archive hashes, one Undo/Redo import, preserved export refusal and
   writes `rhino-core-mixed-preserved.FCStd`. A separate invocation with
-  `OM9_RCORE_GEOMETRY_RESTORE_FILE` checks cold restore before OM9 activation.
-  Optional `OM9_RCORE_CYCLIC_ARCHIVE` exercises pre-mutation preservation rejection.
+  `LAMYNUS_RCORE_GEOMETRY_RESTORE_FILE` checks cold restore before LAMYNUS activation.
+  Optional `LAMYNUS_RCORE_CYCLIC_ARCHIVE` exercises pre-mutation preservation rejection.
 
 Both macro files passed Python syntax checks only in this subtask. No GUI or
 native test execution was performed by this subtask.
@@ -103,7 +103,7 @@ These targets being present is not evidence they passed this working tree.
 | RCORE-09 async lifecycle | This work does not add a common history worker snapshot/revision/cancellation protocol or certify stale-job rejection across all families. |
 | RCORE-09 replay/metadata | Affine-template builder recipe validation exists; it is not all Matrix Builders/Styles or arbitrary Rhino History replay. Missing/versioned metadata and multiple-output failure remain family-specific. |
 | RCORE-10 preservation export | Source retention and explicit geometry-only export exist. Current-state merge of retained/edited/deleted/new records, layer/material table remapping and unknown userdata is still unsupported and must fail closed. |
-| RCORE-10 clipboard | Whole-module search found Qt text clipboard code in CommandConsole and tests; no OM9 Rhino geometry binary protocol adapter was found in the examined module. Rhino→OM9 and OM9→Rhino remain unvalidated separately. Host FreeCAD copy/paste is a different protocol. |
+| RCORE-10 clipboard | Whole-module search found Qt text clipboard code in CommandConsole and tests; no LAMYNUS Rhino geometry binary protocol adapter was found in the examined module. Rhino→LAMYNUS and LAMYNUS→Rhino remain unvalidated separately. Host FreeCAD copy/paste is a different protocol. |
 | RCORE-10 output lifecycle | The public Python exporter stages beside the target and replaces only after verification. The lower-level native writer still assumes a caller-supplied staging path; disk-full/permission/cancel failures and cleanup need runtime injection tests. |
 | RCORE-10 full budget | Existing archive byte/object/depth limits plus new JSON limits do not bound every openNURBS/OCCT allocation or worker resource use. |
 | RCORE-10 support matrix | A complete type × field × read/edit/retain/export matrix with runtime evidence is still required for clouds, instances, annotation, materials/lights and unknown userdata. |

@@ -1,5 +1,5 @@
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
-     Running unittests src\lib.rs (L:/om9-target\debug\deps\om9_app-32d496690914eb19.exe)
+     Running unittests src\lib.rs (L:/lamynus-target\debug\deps\lamynus_app-32d496690914eb19.exe)
 
 running 161 tests
 test camera_rig::tests::slerp_takes_the_short_arc_and_normalizes ... ok

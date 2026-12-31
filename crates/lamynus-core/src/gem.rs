@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Gem asset shapes, cuts, sizes and the loader/instance contract (`OM9-L2-04-09`).
+//! Gem asset shapes, cuts, sizes and the loader/instance contract (`LAMYNUS-L2-04-09`).
 //!
 //! The module owns the typed gem record and the procedural geometry the M05 gem tools
 //! share. It never copies a Matrix gemstone mesh: every outline and facet ring below is
@@ -8,14 +8,14 @@
 //!
 //! Ownership split:
 //!
-//! * [`GemSpec`] / [`GemCut`] / [`GemShape`] — the schema owned by `OM9-L3-04-09-001`.
+//! * [`GemSpec`] / [`GemCut`] / [`GemShape`] — the schema owned by `LAMYNUS-L3-04-09-001`.
 //! * [`GemLibrary`] / [`GemAsset`] — the canonical descriptor and size ladder owned by
-//!   `OM9-L3-04-09-002` and read by the loader (`OM9-L3-04-09-003`).
+//!   `LAMYNUS-L3-04-09-002` and read by the loader (`LAMYNUS-L3-04-09-003`).
 //! * [`build_mesh`] / [`gem_entity`] — the procedural mesh and the document record.
 //! * [`girdle_outline`] / [`gem_reference`] — the facet/girdle reference API consumed by
-//!   settings and cutters (`OM9-L3-04-09-008`).
+//!   settings and cutters (`LAMYNUS-L3-04-09-008`).
 //! * [`GemInstance`] — a rigid placement of a spec, with a normalised orientation basis
-//!   (`OM9-L3-04-09-006`).
+//!   (`LAMYNUS-L3-04-09-006`).
 //!
 //! Units are millimetres. `length_mm` is the girdle's long axis, `width_mm` the short
 //! axis and the total depth is `crown_height_mm + girdle_mm + pavilion_depth_mm`.
@@ -436,7 +436,7 @@ pub struct GemSpec {
     /// Corner cut of the emerald/octagon silhouette, in millimetres. 0 for the other shapes.
     pub corner_mm: f64,
     /// Optional custom planar profile (centred, millimetres) that replaces the parametric
-    /// girdle outline. The profile is the custom-gem owner (`OM9-L3-04-09-004`) record.
+    /// girdle outline. The profile is the custom-gem owner (`LAMYNUS-L3-04-09-004`) record.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub profile: Option<Vec<[f64; 2]>>,
 }
@@ -968,7 +968,7 @@ impl GemSize {
         }
         Ok(())
     }
-    /// The short-axis span used to match a size across shapes (`OM9-L3-04-09-003`).
+    /// The short-axis span used to match a size across shapes (`LAMYNUS-L3-04-09-003`).
     pub fn span_mm(&self) -> f64 {
         self.width_mm.min(self.length_mm)
     }
@@ -1789,7 +1789,7 @@ pub fn gem_reference(spec: &GemSpec, name: &str) -> Result<GemReferenceGeometry>
     Err(Error::Invalid("gem reference name"))
 }
 
-/// A geometric reference bound to the gem that owns it (`OM9-L3-04-09-008`): the identity
+/// A geometric reference bound to the gem that owns it (`LAMYNUS-L3-04-09-008`): the identity
 /// the caller asked for plus the geometry, so a settings command can name both.
 #[derive(Debug, Clone, PartialEq)]
 pub struct GemGeometryReference {

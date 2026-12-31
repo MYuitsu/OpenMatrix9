@@ -1,0 +1,14 @@
+{
+  "fixture_id": "G03-B-03-02-001",
+  "l3_id": "LAMYNUS-L3-03-02-001",
+  "kind": "negative",
+  "date": "2026-10-22",
+  "oracle": "Right drag trên Orthographic không orbit; pointer ngoài viewport không điều khiển view khác",
+  "expected": "A typed refusal or an explicitly unchanged camera/document; no infinite scale or cross-view ownership.",
+  "evidence": [
+    "lamynus-app navigation_drag: 3 passed",
+    "lamynus-app navigation_lifecycle: 8 passed",
+    "lamynus-scene camera_orbit: 5 passed"
+  ],
+  "status": "PASS"
+}

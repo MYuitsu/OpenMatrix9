@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `gvAzureCutter` — the Gem Cutter for one or many stones (`OM9-L3-04-16-001/-002`,
+//! `gvAzureCutter` — the Gem Cutter for one or many stones (`LAMYNUS-L3-04-16-001/-002`,
 //! manual book 2 pages 272-279).
 //!
 //! The manual's cutter is a lathe around the stone axis with three modes:

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Matrix jewelry ring/profile tool commands (`OM9-L2-04-02`).
+//! Matrix jewelry ring/profile tool commands (`LAMYNUS-L2-04-02`).
 //!
 //! The icons in the Builder/Tools palettes carry stable Matrix feature ids. Several of them
 //! were catalogued before a service existed; this module is the one dispatcher that maps an
@@ -10,22 +10,22 @@ use lamynus_core::{builder::BuilderKind, curve_ops, geometry::Geometry, surface_
 
 use super::{Controller, Error, Result};
 
-/// `Builder Profile Placer` icon (`OM9-TOOLS-002`).
-pub const PROFILE_PLACER: &str = "OM9-TOOLS-002";
-/// `Builder Outside Ring Rail` icon (`OM9-TOOLS-003`).
-pub const OUTSIDE_RING_RAIL: &str = "OM9-TOOLS-003";
-/// `Builder Custom Rail` icon (`OM9-TOOLS-004`). The same id backs the four-rail profile
+/// `Builder Profile Placer` icon (`LAMYNUS-TOOLS-002`).
+pub const PROFILE_PLACER: &str = "LAMYNUS-TOOLS-002";
+/// `Builder Outside Ring Rail` icon (`LAMYNUS-TOOLS-003`).
+pub const OUTSIDE_RING_RAIL: &str = "LAMYNUS-TOOLS-003";
+/// `Builder Custom Rail` icon (`LAMYNUS-TOOLS-004`). The same id backs the four-rail profile
 /// command when five or more curves are selected; a smaller selection is treated as a custom
 /// closed rail instead of failing with an unrelated "four rails" message.
-pub const CUSTOM_RAIL: &str = "OM9-TOOLS-004";
-/// `Builder Four Profile` icon (`OM9-TOOLS-005`).
-pub const FOUR_RAIL_PROFILE: &str = "OM9-TOOLS-005";
-/// `Builder Profile End Cap` icon (`OM9-TOOLS-033`).
-pub const PROFILE_END_CAP: &str = "OM9-TOOLS-033";
-/// `Builder Profile Merge` icon (`OM9-TOOLS-034`).
-pub const PROFILE_MERGE: &str = "OM9-TOOLS-034";
-/// `Builder Custom Rail Advanced` icon (`OM9-TOOLS-035`).
-pub const CUSTOM_RAIL_ADVANCED: &str = "OM9-TOOLS-035";
+pub const CUSTOM_RAIL: &str = "LAMYNUS-TOOLS-004";
+/// `Builder Four Profile` icon (`LAMYNUS-TOOLS-005`).
+pub const FOUR_RAIL_PROFILE: &str = "LAMYNUS-TOOLS-005";
+/// `Builder Profile End Cap` icon (`LAMYNUS-TOOLS-033`).
+pub const PROFILE_END_CAP: &str = "LAMYNUS-TOOLS-033";
+/// `Builder Profile Merge` icon (`LAMYNUS-TOOLS-034`).
+pub const PROFILE_MERGE: &str = "LAMYNUS-TOOLS-034";
+/// `Builder Custom Rail Advanced` icon (`LAMYNUS-TOOLS-035`).
+pub const CUSTOM_RAIL_ADVANCED: &str = "LAMYNUS-TOOLS-035";
 
 /// Whether this module owns the feature id.
 pub fn handles_command(feature: &str) -> bool {

@@ -3,7 +3,7 @@
 Người dùng duyệt ngày 2026-10-23 cho standalone Lamynus. Đây là quy tắc Lamynus đã được
 duyệt, không phải chứng nhận hành vi Matrix gốc hay nghiệm thu M03-UI.
 
-## Cylinder Center và 2Point — OM9-SOLID-016
+## Cylinder Center và 2Point — LAMYNUS-SOLID-016
 
 - Trước khi chọn điểm đầu tiên, sau khi đổi sang 2Point, 3Point, FitPoints, AroundCurve hoặc Tangent, Lamynus cung cấp Center để quay lại cách dựng tâm/bán kính; chọn bằng phím tắt, chuột hoặc nhập lệnh đều dùng cùng trạng thái và không tạo lịch sử. Đây là quy tắc giao diện Lamynus đã kiểm thử mô phỏng, chưa xác minh prompt Matrix gốc. Xem `docs/validation/2026-10-29-solid-cylinder-center-return.md`.
 
@@ -16,13 +16,13 @@ duyệt, không phải chứng nhận hành vi Matrix gốc hay nghiệm thu M03
 - Đã kiểm thử controller, tùy chọn, nhấp phải và viewport mô phỏng; solver
   Matrix gốc, desktop thật và các chế độ đáy khác chưa được xác minh.
 
-## Tube cơ bản — OM9-SOLID-017
+## Tube cơ bản — LAMYNUS-SOLID-017
 
 Lamynus nhận tâm và bán kính, hoặc đáy 2Point/3Point/FitPoints/AroundCurve/Tangent + Point, rồi bán kính thứ hai và chiều cao có dấu. FitPoints dùng các điểm trực tiếp hoặc điểm được chọn; AroundCurve dùng tiếp tuyến của curve. Tangent + Point hiện nhận một curve phẳng, điểm tiếp xúc và một điểm ràng buộc; nguồn bị thay đổi ngăn commit và ẩn preview. Có thể nhập hai bán kính theo bất kỳ thứ tự nào; Diameter áp dụng cho cả hai, hai bán kính bằng nhau và chiều cao bằng không bị từ chối trước commit. Sau bán kính đầu, WallThickness số dương tạo vòng thứ hai phía trong, nhỏ hơn bán kính đầu; chọn điểm có thể đặt vòng thứ hai trong hoặc ngoài. Độ dày không bị chia đôi khi Diameter bật. 3Point có Radius sau hai điểm và chọn phía tâm. BothSides mặc định No; khi Yes, chiều cao áp dụng về cả hai phía của mặt phẳng đáy, preview và khối có tổng chiều dài gấp đôi. Preview dây hiện hai vòng mỗi đầu và bốn đường sinh cho mỗi thành, không thay đổi tài liệu. Chuột phải icon gọi 2Point; hình học, Undo, tùy chọn và viewport/menu mô phỏng đã kiểm tra. Chiều nhập WallThickness, thứ tự bán kính và solver chưa đối chiếu Matrix gốc; Tangent nhiều curve, GPU và desktop thật chưa nghiệm thu. Xem `docs/validation/2026-10-29-solid-tube-wall-thickness.md` và các báo cáo Tube trước đó.
 
 Sau khi chọn tâm Center hoặc AroundCurve, Area nhận diện tích theo bình phương đơn vị tài liệu và xác định bán kính vòng đầu; Radius hoặc Diameter thoát chế độ này. Giá trị không hợp lệ giữ phiên. Đã kiểm thử cm², Undo và giao diện mô phỏng; chưa xác minh Matrix gốc. Xem `docs/validation/2026-10-29-solid-tube-area.md`.
 
-## Pyramid Inscribed cơ bản — OM9-SOLID-018
+## Pyramid Inscribed cơ bản — LAMYNUS-SOLID-018
 
 Lamynus chọn tâm, góc đa giác đều nội tiếp rồi đỉnh theo chiều cao có dấu trong CPlane đã chụp; `NumSides=` đặt số cạnh trước khi xác định bán kính. Mặc định Lamynus là bốn cạnh, chưa xác minh mặc định Matrix. Preview dây và commit theo cùng hướng đáy; giới hạn tài nguyên, Undo và viewport mô phỏng đã kiểm tra. Desktop thật còn mở. Xem `docs/validation/2026-10-29-solid-pyramid-inscribed.md`.
 
@@ -36,11 +36,11 @@ Solid mặc định Yes tạo khối kín; No bỏ mặt đáy để tạo shell
 
 AroundCurve chọn một curve rồi chọn tâm trên curve hoặc nhập OnCurve=0..1; pháp tuyến đáy theo tiếp tuyến đã biến đổi của curve. Có thể dùng với Inscribed, Circumscribed, Star và Solid=No; nguồn thay đổi ngăn preview và commit. Undo tâm trở lại bước chọn tâm, Center trở lại dựng thông thường; Edge kết hợp AroundCurve chưa hỗ trợ. Đã kiểm đường thẳng, đường tròn, ba đường chọn tùy chọn và viewport mô phỏng. Trang Pyramid trích ghép hai cột với Tube nên chưa chứng minh AroundCurve là tùy chọn Pyramid gốc; đây là diễn giải Lamynus, desktop thật cũng chưa xác minh. Xem `docs/validation/2026-10-29-solid-pyramid-around-curve.md`.
 
-## Cone cơ bản — OM9-SOLID-019
+## Cone cơ bản — LAMYNUS-SOLID-019
 
 Lamynus nhận đáy Center, 2Point, 3Point/Radius, FitPoints, AroundCurve hoặc Tangent + Point một curve, rồi chiều cao có dấu; Area và Diameter xác định kích thước đáy. Solid=Yes tạo khối kín, No tạo mặt nón bên có một cạnh biên tại đáy. Chuột phải và `_Cone _P` gọi 2Point; preview gồm vòng đáy và bốn đường sinh. Đã kiểm thử hình học, Undo và giao diện mô phỏng; tiếp xúc nhiều curve, tùy chọn hướng, solver Matrix và desktop thật chưa xác minh. Xem `docs/validation/2026-10-29-solid-cone-basic.md`.
 
-## Cylinder 3Point và Radius — OM9-SOLID-016
+## Cylinder 3Point và Radius — LAMYNUS-SOLID-016
 
 - 3Point dựng đáy qua ba điểm trong CPlane đã ghi nhận. Sau hai điểm có thể
   chọn Radius, nhập hoặc chọn bán kính rồi chọn phía tâm; tiếp theo nhập chiều
@@ -49,7 +49,7 @@ Lamynus nhận đáy Center, 2Point, 3Point/Radius, FitPoints, AroundCurve hoặ
   commit dùng cùng session. Đã kiểm thử controller, tùy chọn và viewport mô
   phỏng; quy ước solver Matrix gốc và desktop thật chưa được xác minh.
 
-## Cylinder AroundCurve — OM9-SOLID-016
+## Cylinder AroundCurve — LAMYNUS-SOLID-016
 
 - Chọn một curve và tâm trên curve hoặc nhập `OnCurve=0..1`, rồi xác định bán
   kính đáy và chiều cao có dấu. Lamynus dựng đáy vuông góc tiếp tuyến và giữ nguồn.
@@ -57,7 +57,7 @@ Lamynus nhận đáy Center, 2Point, 3Point/Radius, FitPoints, AroundCurve hoặ
   chối. Đã kiểm thử nguồn bị xóa, controller và viewport mô phỏng; nguồn bị sửa,
   `Solid=No` kết hợp AroundCurve, solver Matrix và desktop thật chưa xác minh.
 
-## Cylinder FitPoints — OM9-SOLID-016
+## Cylinder FitPoints — LAMYNUS-SOLID-016
 
 - FitPoints nhận các điểm nhập trực tiếp hoặc tập điểm/control point/đỉnh mesh
   đã chọn mà bộ gom chung hỗ trợ; Enter fit đường tròn đáy rồi nhập chiều cao.
@@ -66,7 +66,7 @@ Lamynus nhận đáy Center, 2Point, 3Point/Radius, FitPoints, AroundCurve hoặ
   điểm trực tiếp, point object đặt vị trí, giới hạn và viewport mô phỏng; chưa
   xác minh solver Matrix, desktop thật hay chọn control point trong lúc lệnh chạy.
 
-## Cylinder Tangent + Point — OM9-SOLID-016
+## Cylinder Tangent + Point — LAMYNUS-SOLID-016
 
 - Chọn một curve, chọn tiếp điểm hoặc `OnCurve=0..1`, chọn Point và một điểm
   ràng buộc khác, rồi nhập chiều cao. Lamynus dùng bộ giải tiếp tuyến phẳng chung;
@@ -75,7 +75,7 @@ Lamynus nhận đáy Center, 2Point, 3Point/Radius, FitPoints, AroundCurve hoặ
   nhiều curve, các lựa chọn Tangent khác, solver Matrix và desktop thật chưa
   được xác minh.
 
-## Torus Center và 2Point — OM9-SOLID-015
+## Torus Center và 2Point — LAMYNUS-SOLID-015
 
 - Center nhận tâm, bán kính vòng và bán kính ống; 2Point nhận hai đầu đường
   kính vòng rồi bán kính ống. Nhấp phải icon gọi 2Point như binding đã phục hồi.
@@ -86,7 +86,7 @@ Lamynus nhận đáy Center, 2Point, 3Point/Radius, FitPoints, AroundCurve hoặ
 - Đã kiểm thử controller, nhấp phải và viewport mô phỏng. Phép chiếu tiết diện,
   solver Matrix gốc, desktop thực và các chế độ Torus khác chưa được xác minh.
 
-## Torus 3Point — OM9-SOLID-015
+## Torus 3Point — LAMYNUS-SOLID-015
 
 - Chọn ba điểm trên vòng đáy rồi chọn hoặc nhập bán kính ống. Lamynus chiếu các
   điểm vào CPlane ghi nhận tại điểm đầu và dựng đường tròn ngoại tiếp; điểm
@@ -97,7 +97,7 @@ Lamynus nhận đáy Center, 2Point, 3Point/Radius, FitPoints, AroundCurve hoặ
   dây cung, rồi chọn phía tâm. Undo trở lại bước chọn phía rồi bán kính. Lamynus
   dùng điểm thứ ba tổng hợp trên vòng; quy ước phía chưa xác minh ở Matrix gốc.
 
-## Torus AroundCurve — OM9-SOLID-015
+## Torus AroundCurve — LAMYNUS-SOLID-015
 
 - Chọn một curve, chọn tâm hoặc nhập `OnCurve=0..1`, rồi xác định bán kính vòng
   và bán kính ống. Lamynus dựng mặt phẳng vòng vuông góc tiếp tuyến và giữ nguồn.
@@ -106,7 +106,7 @@ Lamynus nhận đáy Center, 2Point, 3Point/Radius, FitPoints, AroundCurve hoặ
   dạng. Đã kiểm thử controller, tùy chọn và viewport mô phỏng; chưa xác minh
   solver Matrix gốc, desktop thực và các curve tổng quát.
 
-## Torus preview — OM9-SOLID-015
+## Torus preview — LAMYNUS-SOLID-015
 
 - Khi xác định bán kính ống, Center, 2Point, 3Point, Radius và AroundCurve có
   preview dây gồm hai vòng và bốn tiết diện, tính cùng tâm và bán kính với
@@ -114,7 +114,7 @@ Lamynus nhận đáy Center, 2Point, 3Point/Radius, FitPoints, AroundCurve hoặ
 - Preview không tạo transaction. Kiểm thử controller và viewport mô phỏng đã
   qua; chưa xác minh hiển thị GPU/desktop hay preview của Matrix gốc.
 
-## Torus Vertical — OM9-SOLID-015
+## Torus Vertical — LAMYNUS-SOLID-015
 
 - Vertical hiện dùng luồng tâm/bán kính: hướng bán kính được chiếu vào CPlane,
   mặt phẳng vòng đi qua hướng đó và pháp tuyến CPlane. Undo sau khi chọn vòng
@@ -123,7 +123,7 @@ Lamynus nhận đáy Center, 2Point, 3Point/Radius, FitPoints, AroundCurve hoặ
   viewport mô phỏng. Chưa xác minh Matrix gốc, desktop thật hay kết hợp Vertical
   với 2Point, 3Point và AroundCurve.
 
-## Ellipsoid from Center — OM9-SOLID-013
+## Ellipsoid from Center — LAMYNUS-SOLID-013
 
 - Lamynus nhận tâm rồi ba đầu trục; trục đầu nằm trong CPlane được ghi nhận khi
   chọn tâm, trục thứ hai vuông góc trong mặt phẳng đó, trục thứ ba theo pháp
@@ -133,7 +133,7 @@ Lamynus nhận đáy Center, 2Point, 3Point/Radius, FitPoints, AroundCurve hoặ
 - Đây là cách diễn giải Lamynus đã kiểm thử controller và mô phỏng viewport; chưa
   xác minh cách chiếu điểm của Matrix gốc hay viewport desktop.
 
-## Ellipsoid AroundCurve — OM9-SOLID-013
+## Ellipsoid AroundCurve — LAMYNUS-SOLID-013
 
 - Chọn một curve, chọn tâm trên curve hoặc nhập `OnCurve=0..1`, sau đó chọn
   hoặc nhập ba bán trục. Lamynus dựng mặt phẳng đáy vuông góc tiếp tuyến; trục
@@ -143,7 +143,7 @@ Lamynus nhận đáy Center, 2Point, 3Point/Radius, FitPoints, AroundCurve hoặ
   gần nhất hiện chỉ hỗ trợ placement đồng dạng. Đây là diễn giải Lamynus; solver
   Matrix gốc, desktop thật và các curve tổng quát chưa được xác minh.
 
-## Ellipsoid preview — OM9-SOLID-013
+## Ellipsoid preview — LAMYNUS-SOLID-013
 
 - Ở bước trục thứ ba, Center, Diameter, Corner, FromFoci và AroundCurve hiển
   thị ba ellipse dây dùng cùng tâm, khung và bán trục với commit. Chiều cao
@@ -151,7 +151,7 @@ Lamynus nhận đáy Center, 2Point, 3Point/Radius, FitPoints, AroundCurve hoặ
 - Preview không tạo transaction. Đã kiểm thử controller và viewport mô phỏng;
   chưa xác minh màn hình GPU/desktop, các bước trước hay preview Matrix gốc.
 
-## Ellipsoid Corner — OM9-SOLID-013
+## Ellipsoid Corner — LAMYNUS-SOLID-013
 
 - Chọn hai góc đối diện của hình chữ nhật bao ellipse đáy rồi chọn hoặc nhập
   bán trục thứ ba. Lamynus chiếu góc thứ hai vào CPlane được ghi nhận tại góc đầu;
@@ -160,7 +160,7 @@ Lamynus nhận đáy Center, 2Point, 3Point/Radius, FitPoints, AroundCurve hoặ
   lệ; Undo lùi bước. Đây là cách diễn giải Lamynus đã kiểm thử controller, lựa chọn
   tùy chọn và viewport mô phỏng, chưa xác minh solver Matrix hay desktop thật.
 
-## Ellipsoid FromFoci và MarkFoci — OM9-SOLID-013
+## Ellipsoid FromFoci và MarkFoci — LAMYNUS-SOLID-013
 
 - Chọn hai tiêu điểm, một điểm trên ellipse đáy và trục thứ ba. Lamynus chiếu tiêu
   điểm thứ hai và điểm trên ellipse vào CPlane đã ghi nhận; bán trục lớn bằng
@@ -170,7 +170,7 @@ Lamynus nhận đáy Center, 2Point, 3Point/Radius, FitPoints, AroundCurve hoặ
   transaction, Undo/Redo áp dụng cho cả ba. Thiếu khả năng xác minh mặc định,
   phép chiếu và solver của Matrix gốc; UI desktop chưa được nghiệm thu.
 
-## Ellipsoid Diameter — OM9-SOLID-013
+## Ellipsoid Diameter — LAMYNUS-SOLID-013
 
 - Nhấp phải icon Ellipsoid hoặc chọn Diameter / `_Ellipsoid _D` bắt đầu chọn
   hai đầu trục thứ nhất; tâm là trung điểm. Tiếp theo chọn trục thứ hai và thứ
@@ -180,7 +180,7 @@ Lamynus nhận đáy Center, 2Point, 3Point/Radius, FitPoints, AroundCurve hoặ
   Đã kiểm thử controller, nhấp phải và viewport mô phỏng; chưa chứng minh cách
   chiếu điểm của Matrix gốc hay hành vi trên desktop thực tế.
 
-## Sphere 3Point và 4Point — OM9-SOLID-014
+## Sphere 3Point và 4Point — LAMYNUS-SOLID-014
 
 - Với 3Point, điểm thứ ba thẳng hàng bị từ chối và hai điểm trước được giữ để
   chọn lại. Với 4Point, điểm thứ ba thẳng hàng hoặc điểm thứ tư đồng phẳng với
@@ -189,13 +189,13 @@ Lamynus nhận đáy Center, 2Point, 3Point/Radius, FitPoints, AroundCurve hoặ
   kính sẽ dùng khi commit; vị trí đồng phẳng không có preview. Đây là hành vi
   Lamynus đã kiểm thử controller, chưa xác minh Matrix gốc hoặc viewport desktop.
 
-## Text — OM9-SOLID-008
+## Text — LAMYNUS-SOLID-008
 
 - Solid > Text hỏi nội dung, rồi Height. Giữ khoảng trắng và chữ số trong nội dung;
   không diễn giải chúng thành tham số kích thước ở bước nhập nội dung.
 - Height sai cho nhập lại tại bước Height. Esc hủy mà không sửa tài liệu.
 
-## Boolean Two Objects — OM9-SOLID-004
+## Boolean Two Objects — LAMYNUS-SOLID-004
 
 - Solid > Boolean Two Objects hỏi Operation, nhận `U`/`Union`, `D`/`Difference`,
   `I`/`Intersection`, không phân biệt hoa thường.
@@ -215,7 +215,7 @@ Lamynus nhận đáy Center, 2Point, 3Point/Radius, FitPoints, AroundCurve hoặ
   hủy, hiển thị theo trạng thái tài liệu. Không sửa thuộc tính ẩn hoặc tạo
   transaction chỉ để ẩn tạm. Kiểm GPU thực và nghiệm thu desktop riêng.
 
-## Boolean Difference — OM9-SOLID-001
+## Boolean Difference — LAMYNUS-SOLID-001
 
 Người dùng đồng ý lưu quy tắc này ngày 2026-10-28. Đây là quy tắc Lamynus,
 không phải bằng chứng mặc định Matrix gốc hoặc nghiệm thu M03-UI.
@@ -225,7 +225,7 @@ không phải bằng chứng mặc định Matrix gốc hoặc nghiệm thu M03-
 - Undo/Cancel khi đang chọn không tạo transaction; thao tác thành công commit
   một transaction.
 
-## Boolean Union — OM9-SOLID-003
+## Boolean Union — LAMYNUS-SOLID-003
 
 Người dùng đồng ý lưu quy tắc này ngày 2026-10-28 cho slice BRep của Lamynus;
 không coi đây là chứng nhận mặc định Matrix gốc hoặc nghiệm thu M03-UI.
@@ -234,7 +234,7 @@ không coi đây là chứng nhận mặc định Matrix gốc hoặc nghiệm t
 - `DeleteInput` mặc định `No` giữ đầu vào; chọn `Yes` để xóa đầu vào.
 - Undo/Cancel khi đang chọn không tạo transaction.
 
-## Boolean Intersection — OM9-SOLID-002
+## Boolean Intersection — LAMYNUS-SOLID-002
 
 Người dùng đồng ý lưu quy tắc này ngày 2026-10-28 cho slice BRep của Lamynus;
 không coi đây là chứng nhận mặc định Matrix gốc hoặc nghiệm thu M03-UI.
@@ -266,7 +266,7 @@ chứng mặc định Matrix gốc hoặc nghiệm thu M03-UI.
   `Copy=No` thay nguồn bằng các mặt rời.
 - Undo khi chọn bỏ mặt cuối; commit và Undo sau commit áp dụng nguyên tử.
 
-## Pipe Cap=Round trên đường tròn đầy đủ — OM9-SOLID-011
+## Pipe Cap=Round trên đường tròn đầy đủ — LAMYNUS-SOLID-011
 
 Icon Solid Multi Pipe (`SolidGVDMultiPipe`) và macro Matrix `_Pipe _Multiple` mở trực tiếp cùng phiên Pipe Multiple: chọn nhiều curve, Enter để tiếp tục nhập bán kính, commit một transaction. Menu, CMD và hình học hai đường thẳng đã kiểm mô phỏng; hỗ trợ hình học của Multiple vẫn theo các giới hạn Pipe được ghi bên dưới, desktop thật chưa nghiệm thu. Xem `docs/validation/2026-10-29-solid-multi-pipe-menu.md`.
 
@@ -418,7 +418,7 @@ chiều dài với nội suy theo tham số. Đây vẫn là một fixture xấp
   chiều đảo của từng đoạn; từ chối nút gián đoạn hoàn toàn. Sai số hiển thị
   tổng quát, NURBS tuần hoàn và polycurve lồng chưa được nghiệm thu.
 
-## Truncated Cone — OM9-SOLID-020 (phần đã kiểm)
+## Truncated Cone — LAMYNUS-SOLID-020 (phần đã kiểm)
 
 Chọn tâm đáy, bán kính đáy, chiều cao có dấu rồi bán kính đỉnh; có thể nhập
 tọa độ CMD và giá trị hoặc chọn điểm; chiều cao đã kiểm bằng chuột mô phỏng
@@ -476,7 +476,7 @@ thể tiếp tục nhập. Đây là quy tắc Lamynus đã kiểm, chưa xác m
 Thứ tự dựa trên manual; chiều cao có dấu và cách dùng CPlane là lựa chọn Lamynus,
 chưa xác minh solver Matrix gốc. Các nhánh Tangent khác, None/Vertical và độ
 chính xác preview tổng quát chưa được nghiệm thu.
-# Cylinder height preview — OM9-SOLID-016
+# Cylinder height preview — LAMYNUS-SOLID-016
 
 Lamynus previews two 64-segment rings joined by four generators at the Cylinder height prompt, using the captured base frame, radius and signed height; zero height leaves only the base ring. Preview does not change the document, and invalidated curve sources suppress it. Center and 2Point geometry plus the simulated Center viewport workflow have been checked; GPU display and original Matrix behavior are not verified. See `docs/validation/2026-10-29-solid-cylinder-wire-preview.md`.
 
@@ -680,9 +680,9 @@ During Sphere preview, show three full meridian circles (six pole-to-pole arcs) 
 
 - ExtrudeCrv: trong các fixture chữ nhật đã kiểm, kết quả giữ placement của curve và chiều cao theo hướng làm việc; Undo/Redo khôi phục document. Người dùng duyệt ghi phạm vi này ngày 2026-11-12; không suy rộng sang mọi curve, phép biến đổi hoặc hành vi Matrix gốc. Bằng chứng và giới hạn: `docs/validation/2026-11-12-extrude-curve-placement.md`.
 
-- Pipe `OM9-SOLID-011`: Trên đường tròn đầy đủ, bán kính không đổi, Cap=Round tạo cùng khối xuyến như Flat, kể cả Thick; người dùng duyệt lưu 2026-10-28, chưa xác minh Matrix gốc.
+- Pipe `LAMYNUS-SOLID-011`: Trên đường tròn đầy đủ, bán kính không đổi, Cap=Round tạo cùng khối xuyến như Flat, kể cả Thick; người dùng duyệt lưu 2026-10-28, chưa xác minh Matrix gốc.
 
-- Truncated Cone `OM9-SOLID-020`: Đáy hỗ trợ tâm, 2Point, 3Point, FitPoints, AroundCurve và một nhánh Tangent + Point; các mode và hình học tổng quát còn mở.
+- Truncated Cone `LAMYNUS-SOLID-020`: Đáy hỗ trợ tâm, 2Point, 3Point, FitPoints, AroundCurve và một nhánh Tangent + Point; các mode và hình học tổng quát còn mở.
 
 - Solid đùn và Boss: Boss đã kiểm polygon, tròn và ellipse NURBS với mặt trụ nguyên, kể cả đùn xiên; polygon, tròn, ellipse NURBS với biên phẳng nghiêng; hình học tổng quát còn mở.
 
@@ -692,8 +692,8 @@ During Sphere preview, show three full meridian circles (six pole-to-pole arcs) 
 
 - ExtrudeCrv: trong các fixture chữ nhật đã kiểm, kết quả giữ placement của curve và chiều cao theo hướng làm việc; Undo/Redo khôi phục document. Người dùng duyệt ghi phạm vi này ngày 2026-11-12; không suy rộng sang mọi curve, phép biến đổi hoặc hành vi Matrix gốc. Bằng chứng và giới hạn: `docs/validation/2026-11-12-extrude-curve-placement.md`.
 
-- Pipe `OM9-SOLID-011`: Trên đường tròn đầy đủ, bán kính không đổi, Cap=Round tạo cùng khối xuyến như Flat, kể cả Thick; người dùng duyệt lưu 2026-10-28, chưa xác minh Matrix gốc.
+- Pipe `LAMYNUS-SOLID-011`: Trên đường tròn đầy đủ, bán kính không đổi, Cap=Round tạo cùng khối xuyến như Flat, kể cả Thick; người dùng duyệt lưu 2026-10-28, chưa xác minh Matrix gốc.
 
-- Truncated Cone `OM9-SOLID-020`: Đáy hỗ trợ tâm, 2Point, 3Point, FitPoints, AroundCurve và một nhánh Tangent + Point; các mode và hình học tổng quát còn mở.
+- Truncated Cone `LAMYNUS-SOLID-020`: Đáy hỗ trợ tâm, 2Point, 3Point, FitPoints, AroundCurve và một nhánh Tangent + Point; các mode và hình học tổng quát còn mở.
 
 - Solid đùn và Boss: Boss đã kiểm polygon, tròn và ellipse NURBS với mặt trụ nguyên, kể cả đùn xiên; polygon, tròn, ellipse NURBS với biên phẳng nghiêng; hình học tổng quát còn mở.

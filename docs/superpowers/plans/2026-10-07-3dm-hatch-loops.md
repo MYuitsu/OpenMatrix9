@@ -195,13 +195,13 @@ parameter insertion, NURBS CV/knot insertion/removal and PolyCurve child segment
 splitting with preserved child source/domain/user strings, exact native export,
 Undo/Redo, cancellation/invalid cardinality and FCStd after external deletion in
 mm/cm. Generic new class/rationality, reference/surface/plugin controls remain
-pending; this raw structural editor is an OpenMatrix9 implementation choice.
+pending; this raw structural editor is an Lamynus implementation choice.
 
 ## CurveOnSurface archive prerequisite — 2026-10-07
 
 Continue the full surface/reference adapter package from the proved optional
 child Read failure, before curve/surface schema editing. Native RED is
-`OM9-FILE-012.CurveOnSurfaceArchive`: exact child payload recovery fails against
+`LAMYNUS-FILE-012.CurveOnSurfaceArchive`: exact child payload recovery fails against
 the original pinned library. The compatibility format already stores all three
 children; silently omitting the approximation or changing the class is invalid.
 
@@ -434,7 +434,7 @@ Evidence: `docs/validation/2026-10-07-trim-domain-correspondence.md`.
 ## Independent SDK2013 native reference interoperability — continuation
 
 Verified trim checkpoint496 files. New separate SDK2013 reader links no modern
-OM9 decoder and keeps existing pristine/Hatch/CurveOnSurface readers unchanged.
+LAMYNUS decoder and keeps existing pristine/Hatch/CurveOnSurface readers unchanged.
 First reversed PolyEdge fixture fails exact native field comparison: true source
 flag becomes false. Preserve that negative binary/library/report and original280
 SDK source hashes. Add SHA-guarded generated SDK2013 Read correction using public

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L3-01-03-013 import source provenance metadata.
+//! LAMYNUS-L3-01-03-013 import source provenance metadata.
 use lamynus_core::{
     budget::Limits,
     geometry::Geometry,

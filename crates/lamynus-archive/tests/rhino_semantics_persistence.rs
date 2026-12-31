@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `OM9-L2-02-01` persistence: trim and extrusion semantics survive the project codec, and a
+//! `LAMYNUS-L2-02-01` persistence: trim and extrusion semantics survive the project codec, and a
 //! damaged semantic payload is refused before a document is published.
 
 use lamynus_archive::Archive;

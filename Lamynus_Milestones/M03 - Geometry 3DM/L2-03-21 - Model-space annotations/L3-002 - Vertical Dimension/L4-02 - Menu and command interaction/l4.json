@@ -1,8 +1,8 @@
 {
   "level": "L4",
-  "id": "OM9-L4-03-21-002-02",
+  "id": "LAMYNUS-L4-03-21-002-02",
   "milestone": "M03",
-  "parent_l3_id": "OM9-L3-03-21-002",
+  "parent_l3_id": "LAMYNUS-L3-03-21-002",
   "title": "Menu and command interaction",
   "planning_state": "IMPLEMENTED_WITH_SCOPED_AUTOMATED_EVIDENCE",
   "runtime_implementation": {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Transform and pattern operations (M03 `OM9-L2-01-11`).
+//! Transform and pattern operations (M03 `LAMYNUS-L2-01-11`).
 //!
 //! Safe Rust owns the affine matrix service (translation, rotation, uniform and non-uniform
 //! scaling, mirror, inverse, composition), the placement frames (curve samples and surface UV/N),

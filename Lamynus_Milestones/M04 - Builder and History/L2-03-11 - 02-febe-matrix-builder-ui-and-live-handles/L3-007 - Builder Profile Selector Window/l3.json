@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-11-007",
+  "id": "LAMYNUS-L3-03-11-007",
   "milestone": "M04",
-  "parent_l2_id": "OM9-L2-03-11",
+  "parent_l2_id": "LAMYNUS-L2-03-11",
   "title": "Builder Profile Selector Window",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -55,12 +55,12 @@
   "source_original_path": "specs/04-ms04-builder-history-ring/02-febe-matrix-builder-ui-and-live-handles/007-febe-builder-profile-selector-window/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-03-11-007",
+    "l3_id": "LAMYNUS-L3-03-11-007",
     "capability_id": "cap.03-11.builder-profile-selector-window",
-    "stable_owner_key": "OM9-L2-03-11/builder-profile-selector-window",
+    "stable_owner_key": "LAMYNUS-L2-03-11/builder-profile-selector-window",
     "title": "Builder Profile Selector Window",
     "slug": "builder-profile-selector-window",
-    "module_id": "OM9-L2-03-11",
+    "module_id": "LAMYNUS-L2-03-11",
     "module_path": "specs/04-ms04-builder-history-ring/02-febe-matrix-builder-ui-and-live-handles/",
     "l3_path": "specs/04-ms04-builder-history-ring/02-febe-matrix-builder-ui-and-live-handles/007-febe-builder-profile-selector-window/",
     "tag": "febe",
@@ -75,14 +75,14 @@
     "parent_scope": "Builder panel, live preview, viewport control handles",
     "parent_exclusions": "Không tạo geometry engine trong UI.",
     "depends_on_module_ids": [
-      "OM9-L2-01-02",
-      "OM9-L2-01-04",
-      "OM9-L2-03-07"
+      "LAMYNUS-L2-01-02",
+      "LAMYNUS-L2-01-04",
+      "LAMYNUS-L2-03-07"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-01-02",
-      "OM9-L2-01-04",
-      "OM9-L2-01-07"
+      "LAMYNUS-L2-01-02",
+      "LAMYNUS-L2-01-04",
+      "LAMYNUS-L2-01-07"
     ],
     "downstream_consumers": [
       "builder-editor-ui"
@@ -138,60 +138,60 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-03-11-007-01",
+      "id": "LAMYNUS-L4-03-11-007-01",
       "file": "M04 - Builder and History/L2-03-11 - 02-febe-matrix-builder-ui-and-live-handles/L3-007 - Builder Profile Selector Window/L4-01 - Source Map/l4.json",
       "title": "Source Map — Builder Profile Selector Window",
       "role": "SOURCE_MAP",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-03-11-007-02",
+      "id": "LAMYNUS-L4-03-11-007-02",
       "file": "M04 - Builder and History/L2-03-11 - 02-febe-matrix-builder-ui-and-live-handles/L3-007 - Builder Profile Selector Window/L4-02 - API Contract And Fixtures/l4.json",
       "title": "API Contract And Fixtures — Builder Profile Selector Window",
       "role": "API_FIXTURE",
       "depends_on_l4_ids": [
-        "OM9-L4-03-11-007-01",
-        "OM9-L4-03-11-001-06"
+        "LAMYNUS-L4-03-11-007-01",
+        "LAMYNUS-L4-03-11-001-06"
       ]
     },
     {
-      "id": "OM9-L4-03-11-007-03",
+      "id": "LAMYNUS-L4-03-11-007-03",
       "file": "M04 - Builder and History/L2-03-11 - 02-febe-matrix-builder-ui-and-live-handles/L3-007 - Builder Profile Selector Window/L4-03 - Implementation/l4.json",
       "title": "Implementation — Builder Profile Selector Window",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-03-11-007-02",
-        "OM9-L4-03-11-001-06"
+        "LAMYNUS-L4-03-11-007-02",
+        "LAMYNUS-L4-03-11-001-06"
       ]
     },
     {
-      "id": "OM9-L4-03-11-007-04",
+      "id": "LAMYNUS-L4-03-11-007-04",
       "file": "M04 - Builder and History/L2-03-11 - 02-febe-matrix-builder-ui-and-live-handles/L3-007 - Builder Profile Selector Window/L4-04 - Integration/l4.json",
       "title": "Integration — Builder Profile Selector Window",
       "role": "INTEGRATE",
       "depends_on_l4_ids": [
-        "OM9-L4-03-11-007-03",
-        "OM9-L4-03-11-001-06"
+        "LAMYNUS-L4-03-11-007-03",
+        "LAMYNUS-L4-03-11-001-06"
       ]
     },
     {
-      "id": "OM9-L4-03-11-007-05",
+      "id": "LAMYNUS-L4-03-11-007-05",
       "file": "M04 - Builder and History/L2-03-11 - 02-febe-matrix-builder-ui-and-live-handles/L3-007 - Builder Profile Selector Window/L4-05 - Regression Tests/l4.json",
       "title": "Regression Tests — Builder Profile Selector Window",
       "role": "REGRESSION",
       "depends_on_l4_ids": [
-        "OM9-L4-03-11-007-04",
-        "OM9-L4-03-11-001-06"
+        "LAMYNUS-L4-03-11-007-04",
+        "LAMYNUS-L4-03-11-001-06"
       ]
     },
     {
-      "id": "OM9-L4-03-11-007-06",
+      "id": "LAMYNUS-L4-03-11-007-06",
       "file": "M04 - Builder and History/L2-03-11 - 02-febe-matrix-builder-ui-and-live-handles/L3-007 - Builder Profile Selector Window/L4-06 - Acceptance And Evidence/l4.json",
       "title": "Acceptance And Evidence — Builder Profile Selector Window",
       "role": "ACCEPT",
       "depends_on_l4_ids": [
-        "OM9-L4-03-11-007-05",
-        "OM9-L4-03-11-001-06"
+        "LAMYNUS-L4-03-11-007-05",
+        "LAMYNUS-L4-03-11-001-06"
       ]
     }
   ],
@@ -204,7 +204,7 @@
     "l4_count": 6,
     "l4_verified_count": 0,
     "required_prior_l3_acceptance_ids": [
-      "OM9-L3-03-11-001"
+      "LAMYNUS-L3-03-11-001"
     ],
     "positive_fixture": {
       "input": "available profile closed circle and rounded rectangle in library",
@@ -218,11 +218,11 @@
     "special_manual_flags": []
   },
   "task_ids": [
-    "OM9-L4-03-11-007-01",
-    "OM9-L4-03-11-007-02",
-    "OM9-L4-03-11-007-03",
-    "OM9-L4-03-11-007-04",
-    "OM9-L4-03-11-007-05",
-    "OM9-L4-03-11-007-06"
+    "LAMYNUS-L4-03-11-007-01",
+    "LAMYNUS-L4-03-11-007-02",
+    "LAMYNUS-L4-03-11-007-03",
+    "LAMYNUS-L4-03-11-007-04",
+    "LAMYNUS-L4-03-11-007-05",
+    "LAMYNUS-L4-03-11-007-06"
   ]
 }

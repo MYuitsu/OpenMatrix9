@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `OM9-L2-02-03`: object snaps and SmartTrack inference.
+//! `LAMYNUS-L2-02-03`: object snaps and SmartTrack inference.
 use lamynus_core::{
     budget::Limits,
     geometry::{Curve, Geometry, Mesh},

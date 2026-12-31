@@ -1,6 +1,6 @@
 # Control-point NURBS construction through SDK v1 — 2026-10-21
 
-This completes the construction scope of `OM9-L3-02-04-003` for the plugin boundary: a
+This completes the construction scope of `LAMYNUS-L3-02-04-003` for the plugin boundary: a
 plugin can publish a control-point NURBS record, not only an interpolated one. The record is
 validated by the geometry owner's `NurbsCurve::validate` and staged through the same
 single-transaction output path as every other `add_*` service.
@@ -26,18 +26,18 @@ single-transaction output path as every other `add_*` service.
 
 ## Measured batch
 
-Windows x64, rustc 1.98.1, `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`,
-`om9-app --no-default-features` (standalone Controller/document/scene/archive path; no
+Windows x64, rustc 1.98.1, `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`,
+`lamynus-app --no-default-features` (standalone Controller/document/scene/archive path; no
 OCCT adapter and no FreeCAD/Rhino host).
 
 | Batch | Result | What it establishes |
 |---|---|---|
-| `cargo test -p om9-sdk -p om9-plugin-host -j 2` | 50 passed, 8 suites | Record validation, one transaction and every refusal. |
-| `cargo test -p om9-core -j 2` | 403 passed, 47 suites | The reused `NurbsCurve::validate` is unchanged. |
-| `cargo test -p om9-app --no-default-features --lib session::plugins -j 2` | 5 passed, 135 filtered | The Controller publication/Undo boundary still holds. |
-| `cargo test -p om9-app --no-default-features --test plugin_native -j 2 -- --ignored` | 11 passed | A real `.om9p` DLL: `CurveBuildDemo` adds a cubic control-point NURBS (4 poles) after the arc and spline; the document grows from 3 to 6 objects in one Undo unit and reverses with Undo/Redo. |
-| `python tools/validate_plugin_sdk.py --target-dir L:/om9-target --output build/standalone-validation/ui-artifacts/20261021-plugin-sdk-nurbs-build` | PASS, 10 commands | Package/inspect, `CreateProfile`, cold `--inspect` hash equality, cancel/unknown-command preserving the `.om9` bytes, SDK ZIP built here and its example compiled offline outside the checkout. |
-| `cargo check -p om9-app -p om9-plugin-host -j 2` (default features, incl. `occt-brep`) | exit 0 | The product-feature build still compiles. |
+| `cargo test -p lamynus-sdk -p lamynus-plugin-host -j 2` | 50 passed, 8 suites | Record validation, one transaction and every refusal. |
+| `cargo test -p lamynus-core -j 2` | 403 passed, 47 suites | The reused `NurbsCurve::validate` is unchanged. |
+| `cargo test -p lamynus-app --no-default-features --lib session::plugins -j 2` | 5 passed, 135 filtered | The Controller publication/Undo boundary still holds. |
+| `cargo test -p lamynus-app --no-default-features --test plugin_native -j 2 -- --ignored` | 11 passed | A real `.lamplugin` DLL: `CurveBuildDemo` adds a cubic control-point NURBS (4 poles) after the arc and spline; the document grows from 3 to 6 objects in one Undo unit and reverses with Undo/Redo. |
+| `python tools/validate_plugin_sdk.py --target-dir L:/lamynus-target --output build/standalone-validation/ui-artifacts/20261021-plugin-sdk-nurbs-build` | PASS, 10 commands | Package/inspect, `CreateProfile`, cold `--inspect` hash equality, cancel/unknown-command preserving the `.lamx` bytes, SDK ZIP built here and its example compiled offline outside the checkout. |
+| `cargo check -p lamynus-app -p lamynus-plugin-host -j 2` (default features, incl. `occt-brep`) | exit 0 | The product-feature build still compiles. |
 | `python tools/public_source_audit.py` | 8803 source files, 511 icon bindings, 510 SVG, 0 errors | No private/commercial source or binary was introduced. |
 | `rustfmt --check` on the edited Rust files; `git diff --check` | PASS | Formatting and tracked whitespace are clean. |
 
@@ -55,6 +55,6 @@ source hashes and artifact fingerprints; `observed.json` remains under the ignor
 
 ## Next exact reference and action
 
-Next document: [`SDK-INTEGRATION-PLAN.md`](../../OM9_Milestones/SDK-INTEGRATION-PLAN.md).
-Next action: take `OM9-L2-01-12` file lifecycle (host file service with atomic save/open and
+Next document: [`SDK-INTEGRATION-PLAN.md`](../../LAMYNUS_Milestones/SDK-INTEGRATION-PLAN.md).
+Next action: take `LAMYNUS-L2-01-12` file lifecycle (host file service with atomic save/open and
 no document swap inside a command), or continue curve editing at the curve owner.

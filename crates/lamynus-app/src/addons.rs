@@ -4,7 +4,7 @@
 //! `lamynus-addons` owns packages, manifests, enable state, settings and keymap. This module
 //! opens the host at startup and derives the name table the controller uses so menu,
 //! sidebar icons, F6 and CMD light up the commands add-ons provide. A typed Matrix command
-//! name (`gvGemOnCrv`), its feature id (`OM9-GEM-002`) and its catalog code
+//! name (`gvGemOnCrv`), its feature id (`LAMYNUS-GEM-002`) and its catalog code
 //! (`BuilderGemOnCrv`) all resolve to the same code. Commands no add-on provides keep the
 //! existing rule: visible and disabled.
 

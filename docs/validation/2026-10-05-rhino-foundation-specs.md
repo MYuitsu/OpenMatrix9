@@ -6,7 +6,7 @@ Updated 607 feature specs across 16 domains with 19 conditional foundation contr
 
 Validation: foundation validator PASS (links, anchors, JSON/YAML equivalence, SHA-256 manifest and source fingerprint); routing audit ok; eight reference-index tests passed. Product code and reusable skill business rules were not changed.
 
-Limits: all runtime acceptance remains unverified. Domain baseline mapping is an OpenMatrix9 requirement decision, not proof of original dependencies. Matrix/Rhino navigation profiles and Ortho cues need contextual reconciliation. The user guide does not establish specialist plugin semantics or undocumented defaults.
+Limits: all runtime acceptance remains unverified. Domain baseline mapping is an Lamynus requirement decision, not proof of original dependencies. Matrix/Rhino navigation profiles and Ortho cues need contextual reconciliation. The user guide does not establish specialist plugin semantics or undocumented defaults.
 
 ## Inline specifications follow-up
 

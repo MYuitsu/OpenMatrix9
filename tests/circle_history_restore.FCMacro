@@ -15,7 +15,7 @@ def run():
         source=Path(os.environ['LAMYNUS_HISTORY_FILE']) if os.environ.get('LAMYNUS_HISTORY_FILE') else files[0]
         doc=App.openDocument(str(source));import LamynusGui
         result['native_module']=LamynusGui.__file__;check('Cold restore autoloads selected native module',Path(LamynusGui.__file__).parent.resolve()==Path(os.environ['LAMYNUS_TEST_NATIVE_DIR']).resolve())
-        h=next(o for o in doc.Objects if o.TypeId=='LamynusGui::CircleHistory' and o.Recorded);p=h.Shape.Edges[0].Curve.Center;group=doc.getObject('HistoryParent');group.Placement.Base=group.Placement.Base+App.Vector(10,0,0);doc.recompute();check('Cold restored dependency recomputes without workbench',h.Shape.isValid() and (h.Shape.Edges[0].Curve.Center-p-App.Vector(10,0,0)).Length<1e-6 and h.LamynusFeatureId=='OM9-CURVE-005');result['ok']=True
+        h=next(o for o in doc.Objects if o.TypeId=='LamynusGui::CircleHistory' and o.Recorded);p=h.Shape.Edges[0].Curve.Center;group=doc.getObject('HistoryParent');group.Placement.Base=group.Placement.Base+App.Vector(10,0,0);doc.recompute();check('Cold restored dependency recomputes without workbench',h.Shape.isValid() and (h.Shape.Edges[0].Curve.Center-p-App.Vector(10,0,0)).Length<1e-6 and h.LamynusFeatureId=='LAMYNUS-CURVE-005');result['ok']=True
     except Exception:result['ok']=False;result['error']=traceback.format_exc()
     (out/'results.json').write_text(json.dumps(result,indent=2))
     for name in list(App.listDocuments()):App.closeDocument(name)

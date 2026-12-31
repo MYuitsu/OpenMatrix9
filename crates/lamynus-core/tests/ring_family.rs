@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Jewelry ring builder family (`OM9-L2-04-03`): Eternity/Signet/Raised/Award builders,
+//! Jewelry ring builder family (`LAMYNUS-L2-04-03`): Eternity/Signet/Raised/Award builders,
 //! their presets, the associative resize and the final B-Rep feasibility gate.
 use std::collections::BTreeMap;
 

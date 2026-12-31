@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Metal from Gems (`OM9-L3-04-15-004`): a metal profile swept along the shared gem row.
+//! Metal from Gems (`LAMYNUS-L3-04-15-004`): a metal profile swept along the shared gem row.
 //!
 //! The sheet defines six open-row modes (Outside, Inside, Curve, Top, Round Corners, Pinched
 //! Ends, Outside Center) and three closed-loop modes (Closed Outside/Inside/Top). This module

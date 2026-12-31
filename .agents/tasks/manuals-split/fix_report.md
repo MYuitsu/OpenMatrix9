@@ -14,9 +14,9 @@ m8book1 246, m8book2 342, m9addendum 94, rhino5 284. scanned_pages is 0 for all,
 FIXED by replacing "0 in [images/](images/)" with "0 (no figures)" in those two new files. Re-run: 0 broken.
 
 (e) No pre-existing file changed: 1799 files in pre_placement_filelist.txt all still exist, none has an mtime after the snapshot,
-and 7793 added files are all under `reference/` or are MANUALS_REFERENCE_INDEX.md. `git status --porcelain -- OM9_Milestones` shows only `??` entries (no M/D).
+and 7793 added files are all under `reference/` or are MANUALS_REFERENCE_INDEX.md. `git status --porcelain -- LAMYNUS_Milestones` shows only `??` entries (no M/D).
 `git diff --name-status --diff-filter=MDRT c4ea369 HEAD` is empty (earlier commits 5170cfd/64836a0/b4a20b0 for M02/M06/M08 are pure additions). `manuals/` PDFs unmodified (git status clean for manuals).
-Other repo changes visible in `git status` (.gitignore, AGENTS.md, OpenMatrix9_Codex_Spec_v1 deletions) are outside OM9_Milestones and not from this task; left untouched.
+Other repo changes visible in `git status` (.gitignore, AGENTS.md, Lamynus_Codex_Spec_v1 deletions) are outside LAMYNUS_Milestones and not from this task; left untouched.
 Note: I made no git commits this iteration.
 
 (f) Longest created path: 249 chars (< 250), 0 paths >= 250. It is close to the limit; moving the repo to a deeper root could exceed Windows MAX_PATH.

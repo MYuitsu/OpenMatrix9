@@ -25,7 +25,7 @@ all floating-point, loop topology, placement, physical memory or desktop
 conditions. At this stage DupBorder and ExtractIsocurve still refused trim metadata;
 the later DupBorder extension is described below.
 
-With `CARGO_TARGET_DIR=L:/om9-target` and `-j 2`, the Curve menu, DupBorder,
+With `CARGO_TARGET_DIR=L:/lamynus-target` and `-j 2`, the Curve menu, DupBorder,
 Isocurve and Wireframe batches passed 6, 17, 11 and 63 tests respectively,
 with five Wireframe diagnostics ignored; the separate oversized-metadata and
 exact-control-net tests also passed. The no-default check, debug build and
@@ -122,7 +122,7 @@ topology. At that stage curved surfaces and other NURBS representations, trim me
 16 KiB, desktop interaction and real memory exhaustion remain unsupported or
 unverified as applicable.
 
-On the existing `L:/om9-target`, Curve menu, DupBorder, Isocurve and Wireframe
+On the existing `L:/lamynus-target`, Curve menu, DupBorder, Isocurve and Wireframe
 passed 6, 17, 20 and 66 tests respectively, with five Wireframe diagnostics
 ignored; ten Isocurve library tests, the no-default check, debug build and
 public source audit also passed. No new build directory was created. No
@@ -339,7 +339,7 @@ unverified or unsupported. No Isocurve business rule was added to the skill.
 
 The following observations are historical for supported affine planes.
 
-A standalone planar NURBS surface can have an `om9.trim.surface` extension
+A standalone planar NURBS surface can have an `lamynus.trim.surface` extension
 containing an outer UV loop and inner holes. Previously ExtractWireframe and
 DupBorder generated the four untrimmed domain boundaries instead of those
 loops; a reopened fixture reproduced both commands accepting this source.
@@ -358,7 +358,7 @@ Redo. This is a safe refusal, not support for extracting trimmed boundaries or
 isocurves; arbitrary other surface types, source corruption, and desktop
 interaction have not been exhaustively tested.
 
-On Windows x64 with `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`, the Wireframe
+On Windows x64 with `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`, the Wireframe
 suite passed 61 with five ignored, Curve menu six, DupBorder 17 and Isocurve
 11. The no-default-features check, debug build and public source audit passed.
 The user previously declined to update ExtractIsocurve guidance; that choice

@@ -1,6 +1,6 @@
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 6.26s
-     Running tests\navigation_commands.rs (L:/om9-target\debug\deps\navigation_commands-d760d31d2ffd5f38.exe)
+     Running tests\navigation_commands.rs (L:/lamynus-target\debug\deps\navigation_commands-d760d31d2ffd5f38.exe)
 
 running 6 tests
 test home_restores_the_camera_preset_without_touching_cplane_layers_or_document ... ok

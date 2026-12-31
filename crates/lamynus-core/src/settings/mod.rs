@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Settings family: prongs, channel, metal pieces and beads (`OM9-L2-04-15`).
+//! Settings family: prongs, channel, metal pieces and beads (`LAMYNUS-L2-04-15`).
 //!
 //! The family is shared geometry + placement logic for the Matrix *Setting* menu:
 //!

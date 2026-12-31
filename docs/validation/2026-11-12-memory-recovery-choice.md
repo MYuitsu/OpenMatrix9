@@ -139,7 +139,7 @@ build passed. Some groups overlap; counts are tests, not distinct fixtures.
 ### DupEdge command ID and temporary-edge follow-up
 
 The preselected retry offer now recognizes both `DupEdge` and the existing
-`OM9-CURVE-040` command ID, as well as menu invocation. In the command-ID
+`LAMYNUS-CURVE-040` command ID, as well as menu invocation. In the command-ID
 fixture an egui click on the consent button retried and cleared the submitted
 draft. A separate synthetic paired-display fixture gave the selected edge a
 temporary topology identity, simulated memory pressure, retained that pick
@@ -254,7 +254,7 @@ error and arbitrary geometry remain unverified.
 ### No unnecessary Undo removal before source-view retry
 
 A saved/reopened coarse-chord cylinder was preselected with simulated GPU
-viewport input and invoked through the existing `OM9-CURVE-040` command ID.
+viewport input and invoked through the existing `LAMYNUS-CURVE-040` command ID.
 Managed pressure made the initial source-view start refuse; after pressure was
 released but before the simulated consent click, both pre-existing Undo steps
 remained. Consent retried the worker, kept the recovery active until the view

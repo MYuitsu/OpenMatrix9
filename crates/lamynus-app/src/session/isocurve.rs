@@ -1,11 +1,11 @@
-//! Extract Isocurve (`ExtractIsocurve`, OM9-CURVE-019).
+//! Extract Isocurve (`ExtractIsocurve`, LAMYNUS-CURVE-019).
 
 use lamynus_core::geometry::{Curve, Geometry};
 use lamynus_core::surface_kernel::SurfaceIso;
 
 use super::{Controller, Error};
 
-pub const ISOCURVE: &str = "OM9-CURVE-019";
+pub const ISOCURVE: &str = "LAMYNUS-CURVE-019";
 
 #[cfg(feature="occt-brep")]
 #[derive(Clone)]

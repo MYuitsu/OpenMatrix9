@@ -6,7 +6,7 @@ from PySide6 import QtCore, QtGui, QtWidgets, QtTest
 sys.path.insert(0,str(Path(__file__).parent))
 from command_console_support import command_input, command_prompt
 out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
-result={'checks':[],'feature_ids':['OM9-MEASURE-001','OM9-MEASURE-002','OM9-VIEW-001','OM9-CURVE-001','OM9-CURVE-002','OM9-CURVE-003','OM9-CURVE-004','OM9-CURVE-005','OM9-CURVE-006','OM9-SOLID-012','OM9-SOLID-014']}
+result={'checks':[],'feature_ids':['LAMYNUS-MEASURE-001','LAMYNUS-MEASURE-002','LAMYNUS-VIEW-001','LAMYNUS-CURVE-001','LAMYNUS-CURVE-002','LAMYNUS-CURVE-003','LAMYNUS-CURVE-004','LAMYNUS-CURVE-005','LAMYNUS-CURVE-006','LAMYNUS-SOLID-012','LAMYNUS-SOLID-014']}
 FRAME=(10.,20.,30.,0.,1.,0.,0.,0.,1.,1.,0.,0.)
 def settle():QtTest.QTest.qWait(100)
 def enter(text):

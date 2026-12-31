@@ -1,6 +1,6 @@
 {
   "date": "2026-10-20",
-  "target": "standalone Rust OM9",
+  "target": "standalone Rust LAMYNUS",
   "scope": "Measure actual icon slots at default 360 logical-point dock across four client resolutions and three simulated scales. No runtime sizing or command behavior changed by this audit.",
   "interpretation": {
     "2K": "QHD 2560x1440",
@@ -328,7 +328,7 @@
       "sidebar_palettes": 2,
       "icons": 2
     },
-    "command": "cargo test -p om9-app --target-dir L:/om9-target -j 2 --lib <filter> -- --test-threads=1",
+    "command": "cargo test -p lamynus-app --target-dir L:/lamynus-target -j 2 --lib <filter> -- --test-threads=1",
     "measurement_filter": "icon_size_audit -- --nocapture --test-threads=1",
     "log": "build/icon-screen-sizes-tests.log",
     "log_sha256": "cf181b842a34488d9efbb88dff0ac391d5583e6fd6dd6417235e5693e10ecfbd",
@@ -343,32 +343,32 @@
   },
   "sources": [
     {
-      "path": "crates/om9-app/src/ui/icon_size_audit.rs",
+      "path": "crates/lamynus-app/src/ui/icon_size_audit.rs",
       "sha256": "3e8fd37f12d33fde2895ad2839fd8ba9456e7d0e6485b89641b9b6c2e800cc52"
     },
     {
-      "path": "crates/om9-app/src/ui.rs",
+      "path": "crates/lamynus-app/src/ui.rs",
       "sha256": "638fe298e3fb746cba382259b5e8b548371094aacf5d731bd49e9399055f5e3a"
     },
     {
-      "path": "crates/om9-app/src/ui/chrome.rs",
+      "path": "crates/lamynus-app/src/ui/chrome.rs",
       "sha256": "ee122ff1ad1a920d6417f83b2d9800607d0fe934fac91c35933a196eb2669aa3"
     },
     {
-      "path": "crates/om9-app/src/ui/sidebar_palettes.rs",
+      "path": "crates/lamynus-app/src/ui/sidebar_palettes.rs",
       "sha256": "29dc2dc5fddf2a7cc4807341fff42eae7359c3a59b39158f588ceced4c45f0ae"
     },
     {
-      "path": "crates/om9-app/src/dock_layout.rs",
+      "path": "crates/lamynus-app/src/dock_layout.rs",
       "sha256": "7d6ff1c2e24bfc0f3d04cd1ee73531c978ce04f703c1ac0f6c88ffaeb48f6a8f"
     },
     {
-      "path": "crates/om9-app/src/icons.rs",
+      "path": "crates/lamynus-app/src/icons.rs",
       "sha256": "6be0c00d796ef83a145a10b154520511f032fd9dc36189623b690dfd9e5190f5"
     }
   ],
   "test_binary": {
-    "path": "L:/om9-target/debug/deps/om9_app-b8dbdaa50ed616d0.exe",
+    "path": "L:/lamynus-target/debug/deps/lamynus_app-b8dbdaa50ed616d0.exe",
     "sha256": "be5280dfc5fb2bbdffbab2f12db424e1812450754961f8a7bba2bd0cdcbde1c6"
   },
   "public_source_audit": {

@@ -126,7 +126,7 @@ fn viewport_selected_circular_hole_face_extracts_isocurve_after_reopen() {
         frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);app.set_sub_object_kind(lamynus_scene::scene::PickKind::Face);
         click_in_view(&mut app,&ctx,ViewId::LookingDown,[3.,1.,10.],Modifiers {ctrl:true,shift:true,..Modifiers::NONE});
         assert!(app.controller.subselection().iter().any(|s|s.root==id));
-        if menu {app.controller.dispatch("OM9-CURVE-019",InvocationOrigin::Menu).unwrap();}
+        if menu {app.controller.dispatch("LAMYNUS-CURVE-019",InvocationOrigin::Menu).unwrap();}
         else {app.controller.submit("ExtractIsocurve").unwrap();}
         finish_isocurve(&mut app, &ctx);
         app.controller.submit("").unwrap();
@@ -391,7 +391,7 @@ fn viewport_dupedge_selects_edges_after_invocation() {
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
     app.controller.submit("Box 4 6 8").unwrap();
-    app.controller.dispatch("OM9-CURVE-040", InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch("LAMYNUS-CURVE-040", InvocationOrigin::Menu).unwrap();
     click_in_view(&mut app, &ctx, ViewId::Perspective, [2., 0., 8.], Modifiers::NONE);
     assert_eq!(app.controller.subselection().len(), 1, "{}", app.controller.prompt());
     click_in_view(&mut app, &ctx, ViewId::Perspective, [4., 3., 8.], Modifiers::NONE);
@@ -533,7 +533,7 @@ fn viewport_dupedge_reopened_box_via_icon_and_typed_cmd() {
             frame(&mut app, &ctx, vec![Event::Key { key: egui::Key::Enter, physical_key: None,
                 pressed: true, repeat: false, modifiers: Modifiers::NONE }]);
         }
-        assert_eq!(app.controller.active_feature(), Some("OM9-CURVE-040"), "menu={menu} {}", app.transcript.history());
+        assert_eq!(app.controller.active_feature(), Some("LAMYNUS-CURVE-040"), "menu={menu} {}", app.transcript.history());
         click_in_view(&mut app, &ctx, ViewId::Perspective, [2., 0., 6.], Modifiers::NONE);
         assert_eq!(app.controller.subselection().len(), 1, "menu={menu} {}", app.transcript.history());
         let rect = app.view_rects[&ViewId::Perspective];
@@ -1150,7 +1150,7 @@ fn viewport_dupedge_reopened_rotated_box_uses_current_layer_and_undo() {
         lamynus_scene::camera::Camera::orthographic([18., -14., 20.], [7., -2., 7.], [0., 0., 1.], 14.).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
-    app.controller.dispatch("OM9-CURVE-040", InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch("LAMYNUS-CURVE-040", InvocationOrigin::Menu).unwrap();
     click_in_view(&mut app, &ctx, ViewId::Perspective, [10., -2., 11.], Modifiers::NONE);
     assert_eq!(app.controller.subselection().len(), 1, "{}", app.transcript.history());
     app.controller.submit("").unwrap();
@@ -1248,7 +1248,7 @@ fn reopened_native_box_dupedge_selects_source_and_undoes() {
     let ctx=egui::Context::default();frame(&mut app,&ctx,vec![]);frame(&mut app,&ctx,vec![]);
     app.controller.submit("Point").unwrap();app.controller.submit("50,50,50").unwrap();app.controller.undo().unwrap();
     if preselected {app.controller.select_objects(&[id]).unwrap();} let before=app.controller.document().clone();
-    if preselected {app.controller.dispatch("OM9-CURVE-040",lamynus_app::session::InvocationOrigin::Menu).unwrap();} else {app.controller.submit("DupEdge").unwrap();}
+    if preselected {app.controller.dispatch("LAMYNUS-CURVE-040",lamynus_app::session::InvocationOrigin::Menu).unwrap();} else {app.controller.submit("DupEdge").unwrap();}
     if !preselected {click_in_view(&mut app,&ctx,ViewId::LookingDown,[14.,-3.,8.],Modifiers::NONE);}
     assert!(app.controller.dupedge_source_view_pending(),"{}",app.transcript.history());
     let deadline=std::time::Instant::now()+std::time::Duration::from_secs(20);
@@ -1664,7 +1664,7 @@ fn viewport_dupedge_reopened_box_accepts_two_preselected_edges() {
     click_in_view(&mut app, &ctx, ViewId::Perspective, [2., 0., 8.], modifiers);
     click_in_view(&mut app, &ctx, ViewId::Perspective, [4., 3., 8.], modifiers);
     assert_eq!(app.controller.subselection().len(), 2);
-    app.controller.dispatch("OM9-CURVE-040", InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch("LAMYNUS-CURVE-040", InvocationOrigin::Menu).unwrap();
     let curves: Vec<_> = app.controller.document().entities.values().filter(|entity| entity.label == "DupEdge").collect();
     assert_eq!(curves.len(), 2);
     let ids: Vec<_> = curves.iter().map(|entity| entity.id).collect();
@@ -1713,7 +1713,7 @@ fn viewport_dupedge_rejects_corner_with_multiple_edges() {
     frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
     app.controller.submit("Box 4 6 8").unwrap();
     let before = app.controller.coordinator().snapshot();
-    app.controller.dispatch("OM9-CURVE-040", InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch("LAMYNUS-CURVE-040", InvocationOrigin::Menu).unwrap();
     click_in_view(&mut app, &ctx, ViewId::Perspective, [4., 0., 8.], Modifiers::NONE);
     assert!(app.controller.dupedge_needs_pick());
     assert!(app.controller.subselection().is_empty());
@@ -1734,7 +1734,7 @@ fn viewport_dupedge_reports_candidate_budget_error_and_keeps_session() {
     app.controller = paired::controller(document, limits).unwrap();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
-    app.controller.dispatch("OM9-CURVE-040", InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch("LAMYNUS-CURVE-040", InvocationOrigin::Menu).unwrap();
     let before = app.controller.coordinator().snapshot();
     click_in_view(&mut app, &ctx, ViewId::Perspective, [4., 0., 8.], Modifiers::NONE);
     assert!(app.transcript.history().contains("edge pick candidates"), "{}", app.transcript.history());
@@ -1754,7 +1754,7 @@ fn viewport_dupedge_accepts_preselected_edges() {
     click_in_view(&mut app, &ctx, ViewId::Perspective, [2., 0., 8.], modifiers);
     click_in_view(&mut app, &ctx, ViewId::Perspective, [4., 3., 8.], modifiers);
     assert_eq!(app.controller.subselection().len(), 2);
-    app.controller.dispatch("OM9-CURVE-040", InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch("LAMYNUS-CURVE-040", InvocationOrigin::Menu).unwrap();
     assert_eq!(app.controller.document().entities.len(), 3);
     app.controller.undo().unwrap();
     assert_eq!(app.controller.document().entities.len(), 1);
@@ -1767,7 +1767,7 @@ fn viewport_ellipsoid_center_axes_and_side_height() {
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone();
-    app.controller.dispatch("OM9-SOLID-013", InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch("LAMYNUS-SOLID-013", InvocationOrigin::Menu).unwrap();
     click(&mut app, &ctx, [0., 0., 0.]);
     click(&mut app, &ctx, [4., 0., 0.]);
     click(&mut app, &ctx, [0., 3., 0.]);
@@ -2729,7 +2729,7 @@ fn viewport_truncated_cone_two_point_and_mouse_height() {
 fn viewport_truncated_cone_picks_base_and_top_and_undoes() {
     let mut app=MatrixApp::new(Document::with_template_tolerance("viewport truncated cone")).unwrap();
     let ctx=egui::Context::default(); frame(&mut app,&ctx,vec![]); frame(&mut app,&ctx,vec![]);
-    let before=app.controller.document().clone(); app.controller.dispatch("OM9-SOLID-020",InvocationOrigin::Menu).unwrap();
+    let before=app.controller.document().clone(); app.controller.dispatch("LAMYNUS-SOLID-020",InvocationOrigin::Menu).unwrap();
     click(&mut app,&ctx,[3.,7.,0.]); click(&mut app,&ctx,[6.,7.,0.]);
     app.controller.submit("5").unwrap(); click(&mut app,&ctx,[4.,7.,0.]);
     let entity=app.controller.document().entities.values().next().unwrap();
@@ -3180,7 +3180,7 @@ fn viewport_pipe_multiple_selects_two_rails_and_commits_once() {
     let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone();
-    app.controller.dispatch("OM9-SOLID-011", InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch("LAMYNUS-SOLID-011", InvocationOrigin::Menu).unwrap();
     app.controller.submit("Multiple").unwrap();
     click(&mut app, &ctx, [5.0, -5.0, 0.0]);
     click(&mut app, &ctx, [5.0, 5.0, 0.0]);
@@ -3219,7 +3219,7 @@ fn viewport_pipe_intermediate_station_sets_radius_and_commits() {
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone();
-    app.controller.dispatch("OM9-SOLID-011", InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch("LAMYNUS-SOLID-011", InvocationOrigin::Menu).unwrap();
     click(&mut app, &ctx, [5.0, 0.0, 0.0]);
     app.controller.submit("ShapeBlending=Global").unwrap();
     app.controller.submit("1").unwrap();
@@ -3251,7 +3251,7 @@ fn viewport_pipe_radius_points_on_both_sides_make_expected_geometry() {
         frame(&mut app, &ctx, vec![]);
         frame(&mut app, &ctx, vec![]);
         let before = app.controller.document().clone();
-        app.controller.dispatch("OM9-SOLID-011", InvocationOrigin::Menu).unwrap();
+        app.controller.dispatch("LAMYNUS-SOLID-011", InvocationOrigin::Menu).unwrap();
         click(&mut app, &ctx, [5.0, 0.0, 0.0]);
         if diameter {app.controller.submit("Diameter").unwrap();}
         assert_eq!(app.controller.solid_preview([0.0,sign*2.0,0.0]).len(),64);
@@ -3618,7 +3618,7 @@ fn viewport_boss_selects_polygon_and_planar_boundary() {
     let mut app = paired::app(doc).unwrap(); let ctx = egui::Context::default();
     frame(&mut app, &ctx, vec![]); frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone();
-    app.controller.dispatch("OM9-SOLID-021", InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch("LAMYNUS-SOLID-021", InvocationOrigin::Menu).unwrap();
     click(&mut app, &ctx, [3.0, 2.0, 0.0]);
     app.controller.submit("").unwrap();
     click(&mut app, &ctx, [8.0, 8.0, 5.0]);
@@ -3731,7 +3731,7 @@ fn viewport_pipe_selects_placed_curve_after_starting_command() {
         frame(&mut app, &ctx, vec![]);
         frame(&mut app, &ctx, vec![]);
         let before = app.controller.document().clone();
-        if via_menu { app.controller.dispatch("OM9-SOLID-011", InvocationOrigin::Menu).unwrap(); }
+        if via_menu { app.controller.dispatch("LAMYNUS-SOLID-011", InvocationOrigin::Menu).unwrap(); }
         else { app.controller.submit("Pipe").unwrap(); }
         assert!(app.controller.solid_pipe_needs_curve());
         assert!(app.controller.submit("1").is_err());
@@ -3837,7 +3837,7 @@ fn viewport_shell_selects_two_faces_and_undoes() {
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone();
-    app.controller.dispatch("OM9-SOLID-029", InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch("LAMYNUS-SOLID-029", InvocationOrigin::Menu).unwrap();
     click_in_view(&mut app, &ctx, ViewId::LookingDown, [5.0, 5.0, 10.0], Modifiers::NONE);
     click_in_view(&mut app, &ctx, ViewId::SideView, [10.0, 5.0, 5.0], Modifiers::NONE);
     assert_eq!(app.controller.subselection().len(), 2);
@@ -3882,7 +3882,7 @@ fn viewport_selects_extract_surface_face_then_enter_separates_it() {
     app.controller.workspace.active = ViewId::LookingDown;
     let before = app.controller.document().clone();
     app.controller
-        .dispatch("OM9-SOLID-006", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SOLID-006", InvocationOrigin::Menu)
         .unwrap();
     click(&mut app, &ctx, [5.0, 5.0, 10.0]);
     assert_eq!(app.controller.document(), &before);
@@ -3944,7 +3944,7 @@ fn viewport_extract_collects_faces_from_multiple_objects() {
     frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone();
     app.controller
-        .dispatch("OM9-SOLID-006", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SOLID-006", InvocationOrigin::Menu)
         .unwrap();
     click(&mut app, &ctx, [5.0, 5.0, 10.0]);
     click(&mut app, &ctx, [25.0, 5.0, 10.0]);
@@ -4010,7 +4010,7 @@ fn viewport_extract_disambiguates_overlapping_sources() {
     frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone();
     app.controller
-        .dispatch("OM9-SOLID-006", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SOLID-006", InvocationOrigin::Menu)
         .unwrap();
     click(&mut app, &ctx, [5.0, 5.0, 10.0]);
     assert_eq!(app.ambiguous_candidates().len(), 2);
@@ -4105,7 +4105,7 @@ fn viewport_fillet_copy_handle_to_new_and_existing_location() {
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone();
-    app.controller.dispatch("OM9-SOLID-007", InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch("LAMYNUS-SOLID-007", InvocationOrigin::Menu).unwrap();
     app.controller.submit("NextRadius=1").unwrap();
     click(&mut app, &ctx, [0.0, 5.0, 10.0]);
     let reference = app.controller.subselection()[0].clone();
@@ -4168,7 +4168,7 @@ fn viewport_fillet_removes_only_added_handles() {
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone();
-    app.controller.dispatch("OM9-SOLID-007", InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch("LAMYNUS-SOLID-007", InvocationOrigin::Menu).unwrap();
     app.controller.submit("NextRadius=1").unwrap();
     click(&mut app, &ctx, [0.0, 5.0, 10.0]);
     app.controller.submit("").unwrap();
@@ -4217,7 +4217,7 @@ fn viewport_fillet_adds_and_edits_interior_handle_on_placed_edge() {
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone();
-    app.controller.dispatch("OM9-SOLID-007", InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch("LAMYNUS-SOLID-007", InvocationOrigin::Menu).unwrap();
     app.controller.submit("NextRadius=1").unwrap();
     click(&mut app, &ctx, [5.0, 5.0, 10.0]);
     let reference = app.controller.subselection()[0].clone();
@@ -4286,7 +4286,7 @@ fn viewport_fillet_selects_shared_tangent_vertex_handle() {
     frame(&mut app, &ctx, vec![]);
     frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone();
-    app.controller.dispatch("OM9-SOLID-007", InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch("LAMYNUS-SOLID-007", InvocationOrigin::Menu).unwrap();
     app.controller.submit("NextRadius=1").unwrap();
     for edge in edges {
         let object = app.controller.scene().unwrap().objects.iter().find(|o| o.root == id && o.path.is_empty()).unwrap();
@@ -4349,12 +4349,12 @@ fn viewport_fillet_previous_edge_reuses_cancelled_sets_and_refuses_stale_sources
     assert_eq!(app.controller.subselection(), edges);
     assert!(previous(&app).is_none());
     app.controller.submit("Cancel").unwrap();
-    app.controller.dispatch("OM9-SOLID-007", InvocationOrigin::Cmd).unwrap();
+    app.controller.dispatch("LAMYNUS-SOLID-007", InvocationOrigin::Cmd).unwrap();
     let option = previous(&app).expect("reuse previous edges without retyping the macro");
     app.controller.activate_command_option(option.id).unwrap();
     assert_eq!(app.controller.subselection(), edges);
     app.controller.submit("Cancel").unwrap();
-    app.controller.dispatch("OM9-SOLID-007", InvocationOrigin::Cmd).unwrap();
+    app.controller.dispatch("LAMYNUS-SOLID-007", InvocationOrigin::Cmd).unwrap();
     app.controller.submit("NextRadius=0.5").unwrap();
     click(&mut app, &ctx, [0., 5., 10.]);
     app.controller.submit("Cancel").unwrap();
@@ -4402,7 +4402,7 @@ fn viewport_fillet_edge_selects_then_previews_then_commits() {
     frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone();
     app.controller
-        .dispatch("OM9-SOLID-007", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SOLID-007", InvocationOrigin::Menu)
         .unwrap();
     app.controller.submit("NextRadius=1").unwrap();
     click(&mut app, &ctx, [5.0, 5.0, 10.0]);
@@ -4535,7 +4535,7 @@ fn viewport_fillet_edge_selects_then_previews_then_commits() {
     assert!(app.controller.solid_fillet_preview().is_none());
     assert_eq!(app.controller.document(), &before);
     app.controller
-        .dispatch("OM9-SOLID-007", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SOLID-007", InvocationOrigin::Menu)
         .unwrap();
     app.controller.submit("NextRadius=1").unwrap();
     click(&mut app, &ctx, [5.0, 5.0, 10.0]);
@@ -4593,7 +4593,7 @@ fn viewport_extract_selection_undo_and_cancel_do_not_commit() {
     frame(&mut app, &ctx, vec![]);
     let before = app.controller.document().clone();
     app.controller
-        .dispatch("OM9-SOLID-006", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SOLID-006", InvocationOrigin::Menu)
         .unwrap();
     click(&mut app, &ctx, [5.0, 5.0, 10.0]);
     app.controller.select_objects(&[]).unwrap();
@@ -4637,7 +4637,7 @@ fn viewport_clicks_select_difference_targets_and_cutters() {
     frame(&mut app, &ctx, vec![]);
     app.controller.workspace.active = ViewId::LookingDown;
     app.controller
-        .dispatch("OM9-SOLID-001", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SOLID-001", InvocationOrigin::Menu)
         .unwrap();
     app.controller.submit("DeleteInput=Yes").unwrap();
     click(&mut app, &ctx, [0.0, 5.0, 10.0]);
@@ -4764,7 +4764,7 @@ fn viewport_clicks_collect_boolean_union_inputs() {
     frame(&mut app, &ctx, vec![]);
     app.controller.workspace.active = ViewId::LookingDown;
     app.controller
-        .dispatch("OM9-SOLID-003", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SOLID-003", InvocationOrigin::Menu)
         .unwrap();
     click(&mut app, &ctx, [0.0, 5.0, 10.0]);
     click(&mut app, &ctx, [15.0, 5.0, 10.0]);
@@ -4816,7 +4816,7 @@ fn viewport_clicks_collect_boolean_intersection_sets() {
     frame(&mut app, &ctx, vec![]);
     app.controller.workspace.active = ViewId::LookingDown;
     app.controller
-        .dispatch("OM9-SOLID-002", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SOLID-002", InvocationOrigin::Menu)
         .unwrap();
     click(&mut app, &ctx, [0.0, 5.0, 10.0]);
     assert!(app.controller.selected().contains(&ids[0]));
@@ -4907,7 +4907,7 @@ fn viewport_clicks_collect_boolean_two_objects() {
     frame(&mut app, &ctx, vec![]);
     app.controller.workspace.active = ViewId::LookingDown;
     app.controller
-        .dispatch("OM9-SOLID-004", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SOLID-004", InvocationOrigin::Menu)
         .unwrap();
     click(&mut app, &ctx, [0.0, 5.0, 10.0]);
     click(&mut app, &ctx, [15.0, 5.0, 10.0]);
@@ -5070,7 +5070,7 @@ fn viewport_click_selects_open_shell_for_cap_planar() {
     frame(&mut app, &ctx, vec![]);
     app.controller.workspace.active = ViewId::LookingDown;
     app.controller
-        .dispatch("OM9-SOLID-005", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SOLID-005", InvocationOrigin::Menu)
         .unwrap();
     click(&mut app, &ctx, [0.0, 5.0, 10.0]);
     assert!(app.controller.selected().contains(&id));

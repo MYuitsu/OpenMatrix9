@@ -201,7 +201,7 @@ pub enum OptionDomain {
         min: Option<f64>,
         min_inclusive: bool,
         max: Option<f64>,
-        /// Optional increment; a value off the step grid is refused (OM9-L3-01-08-005).
+        /// Optional increment; a value off the step grid is refused (LAMYNUS-L3-01-08-005).
         #[serde(default)]
         step: Option<f64>,
     },
@@ -636,7 +636,7 @@ pub fn admit(
         return Err(Error::Invalid("feature ID"));
     }
     // Every declared domain must be well formed before any value is admitted
-    // (OM9-L3-01-08-005): a schema with a bad range/step refuses the whole request.
+    // (LAMYNUS-L3-01-08-005): a schema with a bad range/step refuses the whole request.
     for domain in schema.options.values() {
         domain.validate()?;
     }

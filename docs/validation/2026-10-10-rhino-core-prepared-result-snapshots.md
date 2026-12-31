@@ -52,7 +52,7 @@ failed two identity/error-category assertions; its fix passes the final95-check
 metadata fixture and preserves executable Redo. All other listed modeling,
 preservation, solid/topology, instance/edge/support and import fixtures passed.
 
-Only standalone OpenMatrix9Gui was built, reusing the shared SDK/cache with14
+Only standalone LamynusGui was built, reusing the shared SDK/cache with14
 workers. Shared host hash remains unchanged. [Source review and limits](../reviews/2026-10-10-prepared-result-snapshots-review.md).
 [Machine evidence](2026-10-10-rhino-core-prepared-result-snapshots.json) binds
 sources, matching SDK/runtime, test harness, process outcomes and RED artifacts.

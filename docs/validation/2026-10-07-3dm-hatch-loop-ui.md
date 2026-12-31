@@ -1,4 +1,4 @@
-# OM9-FILE-012 — ordinary native Hatch loop controls
+# LAMYNUS-FILE-012 — ordinary native Hatch loop controls
 
 The existing numeric editor for five native curve classes has focused FreeCAD
 evidence. This does not complete Hatch or full openNURBS. Arbitrary CV/knot/point/

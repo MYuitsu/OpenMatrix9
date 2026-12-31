@@ -1,4 +1,4 @@
-//! OM9-INFO-008: viewport tab visibility/alignment; host owns native widgets.
+//! LAMYNUS-INFO-008: viewport tab visibility/alignment; host owns native widgets.
 use std::sync::{Mutex, OnceLock};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct State {

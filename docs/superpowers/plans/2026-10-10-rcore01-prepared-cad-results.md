@@ -15,13 +15,13 @@ generated immutable report property through the existing host adapter.
 **Tech stack:** Safe Rust scalar policy, bounded C++ Python/Part/OCCT adapter,
 existing FreeCAD transaction and FCStd property serialization.
 
-**Spec:** `OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`,
+**Spec:** `Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`,
 adapter items3–6, GeometryResult/ConversionReport schema and preview/ownership/
 error/Undo invariants. The full original chapter remains the objective.
 
 ## Global constraints
 
-- Shared SDK `H:/FreeCAD-src/build/relWithDebInfo`; standalone OpenMatrix9Gui.
+- Shared SDK `H:/FreeCAD-src/build/relWithDebInfo`; standalone LamynusGui.
 - No new solver, implicit repair, mesh fallback or tolerance change.
 - GUI thread/GIL only; exceptions/owners do not cross Rust ABI.
 - Gate native input before deep copy/evaluation; cumulative rows/depth/metadata
@@ -55,7 +55,7 @@ FCStd report persistence.
   for all CAD host rows and preserved preview rows, before transaction.
 - [x] `ThreeDmPython.cpp` commits the private prepared snapshot, maps failures to
   owned GeometryResult diagnostics and preserves native exception boundaries.
-- [x] `ThreeDm.py` binds native-generated OM9GeometryResult string property in
+- [x] `ThreeDm.py` binds native-generated LamynusGeometryResult string property in
   the same existing transaction. This is API glue, not Python validation policy.
 - [x] Native negative/positive/forgery/observer/Undo/Redo/cold-persistence fixtures;
   focused/full Rust, matching host regressions, read-only review and doc sync.

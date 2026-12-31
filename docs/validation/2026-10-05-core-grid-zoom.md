@@ -2,9 +2,9 @@
 
 User report: grid remains stationary while zooming. Local workspace specification remains authoritative; no PDF reread.
 
-Current `OM9ConstructionGrid` is native world-space geometry on each view's C-plane, with fixed 1 mm spacing and +/-20 mm extent. It should scale through the same native camera as the model. This investigation has not reproduced a stationary grid in the tested builds, so no speculative grid implementation change was made.
+Current `LamynusConstructionGrid` is native world-space geometry on each view's C-plane, with fixed 1 mm spacing and +/-20 mm extent. It should scale through the same native camera as the model. This investigation has not reproduced a stationary grid in the tested builds, so no speculative grid implementation change was made.
 
-`tests/core_grid_camera_probe.FCMacro` exercises all four views, checking independent camera projection and exported native image pixels. On the patched host with `build/snaps-runtime/OpenMatrix9Gui.pyd`, all four views passed pan, manual camera zoom, wheel zoom, Ctrl-left drag, menu Zoom_Dynamic and CMD Zoom_Dynamic. Process exited 0. Evidence: `build/grid-camera-isolated-1/0e2e0ea40f8a409ea39e25bcfa921f18/results.json`.
+`tests/core_grid_camera_probe.FCMacro` exercises all four views, checking independent camera projection and exported native image pixels. On the patched host with `build/snaps-runtime/LamynusGui.pyd`, all four views passed pan, manual camera zoom, wheel zoom, Ctrl-left drag, menu Zoom_Dynamic and CMD Zoom_Dynamic. Process exited 0. Evidence: `build/grid-camera-isolated-1/0e2e0ea40f8a409ea39e25bcfa921f18/results.json`.
 
 Orthographic spacing was 8 -> 16 pixels with manual 2x zoom, then 19.542 pixels with one positive wheel tick. Perspective spacing was 3.789 -> 7.891 -> 9.554 pixels. Wheel zoom changed 29,122 central image pixels in each orthographic view and 32,708 in Perspective. Ctrl/menu/CMD zoom each changed projected spacing in every view.
 

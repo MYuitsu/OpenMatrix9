@@ -1,9 +1,9 @@
 # Gumball approved core completion — 2026-10-12
 
-2026-10-12: OM9-INFO-020/021/022 `implemented` / `validated_supported_slice`;
-`approved_scope_complete=true` for the approved OM9 core scope. Exact30 native
+2026-10-12: LAMYNUS-INFO-020/021/022 `implemented` / `validated_supported_slice`;
+`approved_scope_complete=true` for the approved LAMYNUS core scope. Exact30 native
 processes / 955 checks passed against one plugin/host.
-Approved OM9 core scope completed against the exact30 native suite: native primitive dimensions/expressions, standard FreeCAD Link/Scale with native OM9 Compound-derived helpers preserving admitted definitions/dependencies/subelements/Body trees and presentation across Undo/Redo/FCStd, bounded native input settling before fresh gestures after Undo with unchanged history and callback cancellation, actual Mesh Ctrl+Shift component picking, typed document Camera/Light physical frames, shared four-view Relocate and process-local cache. Native host limits and unsupported graph/frame cases remain explicit. Clayoo/SmartTargets, Rhino internal roll, full original-host parity, full Render and live host camera widgets are excluded. At this local evidence checkpoint, stock GitHub Actions CI is pending; the current exact-commit Action result is authoritative.
+Approved LAMYNUS core scope completed against the exact30 native suite: native primitive dimensions/expressions, standard FreeCAD Link/Scale with native LAMYNUS Compound-derived helpers preserving admitted definitions/dependencies/subelements/Body trees and presentation across Undo/Redo/FCStd, bounded native input settling before fresh gestures after Undo with unchanged history and callback cancellation, actual Mesh Ctrl+Shift component picking, typed document Camera/Light physical frames, shared four-view Relocate and process-local cache. Native host limits and unsupported graph/frame cases remain explicit. Clayoo/SmartTargets, Rhino internal roll, full original-host parity, full Render and live host camera widgets are excluded. At this local evidence checkpoint, stock GitHub Actions CI is pending; the current exact-commit Action result is authoritative.
 
 Version label: `0.3.4-202610120606`; this evidence record does not create a tag or publish a GitHub Release.
 

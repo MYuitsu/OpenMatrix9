@@ -6,78 +6,78 @@
   "scope": "Owned current Circle History GeometryResult using existing solver; full RCORE-01 retained",
   "production_sources": [
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CircleHistory.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CircleHistory.cpp",
       "bytes": 33958,
       "sha256": "f69281a23fa308de68b0f46e92f78398b1f5a6ebcfacfdf12a036c3acc22b1f0"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CircleHistory.h",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CircleHistory.h",
       "bytes": 2013,
       "sha256": "d466643285cb703d5c6e5b1e85da0f06e3f1bccc7b8abd03d37c1a306c191197"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CircleHistoryAdapter.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CircleHistoryAdapter.cpp",
       "bytes": 12845,
       "sha256": "f6198dc752fc4afc141cdb1759375a61dee8fdb6e41fb1a5118c687b5e3675f8"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CoreCurveNativeInput.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CoreCurveNativeInput.cpp",
       "bytes": 10073,
       "sha256": "60af0889e09a88c17c40e4dec8920d8ff8b5fe2d40838dc93cc9394f98a94675"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CoreCurveNativeInput.h",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CoreCurveNativeInput.h",
       "bytes": 1356,
       "sha256": "44286e1bc912592d342f934e242df6cd7ecc9925df75fdddb149ffe1e28fc8f3"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CurveGeometry.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CurveGeometry.cpp",
       "bytes": 8308,
       "sha256": "9716b340d0a1be7ac70ff81178a7d71fa6d447aa381c1a45a0036bf18a076cc9"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CoreCurvePublication.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CoreCurvePublication.cpp",
       "bytes": 11625,
       "sha256": "c3adef5005a9f23c03f1b10212c0d3e0cd2a9ace058c00dc416385e279326391"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/circle_history_result.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/circle_history_result.rs",
       "bytes": 12575,
       "sha256": "2d06a974204f93528ba91352ef2d104a05e6db3e78095526b413981949788804"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/circle_history.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/circle_history.rs",
       "bytes": 17700,
       "sha256": "87cd2a31e04628a8898477d58ee3668694d43be773b7421992fd0d31116aeb09"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/curve.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/curve.rs",
       "bytes": 66480,
       "sha256": "e20e3b3a83a45ef401462eedd5d99b6898cb05c5a5be4b3bfd79ce66111d16cf"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/curve_native_input.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/curve_native_input.rs",
       "bytes": 11923,
       "sha256": "826739feb2de333642163f2b69b87d66021a844e2a0b6eb840b3b34367d2d42b"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/curve_result.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/curve_result.rs",
       "bytes": 11313,
       "sha256": "d2df8b9d0df39d95d27793ea2cc5e1a996f54df13e0137a30b0098bdc5177206"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/curve_result_tests.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/curve_result_tests.rs",
       "bytes": 16065,
       "sha256": "26f810a4b7f11e738ee4459bfdca4decdad133c4461f6b9038698ea85b755ebd"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/prepared_result.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/prepared_result.rs",
       "bytes": 23567,
       "sha256": "c83240c639d697e9097f99c4ecf0f934bf008e4fd719bba16c9e0eb28cba2a30"
     }
   ],
   "plugin": {
-    "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/OpenMatrix9Gui.pyd",
+    "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/LamynusGui.pyd",
     "bytes": 16758272,
     "sha256": "b6f3282b2036e6e520e295dd1916a9bfd9c5ddddc52484bacaed641368ba4c1a"
   },
@@ -92,12 +92,12 @@
     "sha256": "8819fc482151dfef1964d7d3071ebd67ab3137a5a9d660b99a708ce13c395677"
   },
   "host_executable": {
-    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
     "bytes": 743424,
     "sha256": "edacc467a1bbf247b7339496ea3e7a6fd81d73dd0dca1e33647aa3a6abd351da"
   },
   "probe": {
-    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/OM9PublicationFault.pyd",
+    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/LamynusPublicationFault.pyd",
     "bytes": 50688,
     "sha256": "9ddd7dea35932a00ea8fecbc96e0d5bd4f71b114589eac1520205ad638aa1530"
   },
@@ -157,17 +157,17 @@
       "passed": 36,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "B6F3282B2036E6E520E295DD1916A9BFD9C5DDDDC52484BACAED641368BA4C1A",
         "pid": 72816,
-        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-circle-history-result-green59-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/LamynusGui.pyd",
         "bytes": 16758272,
         "sha256": "b6f3282b2036e6e520e295dd1916a9bfd9c5ddddc52484bacaed641368ba4c1a"
       },
@@ -227,17 +227,17 @@
       "passed": 33,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "B6F3282B2036E6E520E295DD1916A9BFD9C5DDDDC52484BACAED641368BA4C1A",
         "pid": 14052,
-        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-circle-history-result-callback59-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/LamynusGui.pyd",
         "bytes": 16758272,
         "sha256": "b6f3282b2036e6e520e295dd1916a9bfd9c5ddddc52484bacaed641368ba4c1a"
       },
@@ -297,17 +297,17 @@
       "passed": 8,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "B6F3282B2036E6E520E295DD1916A9BFD9C5DDDDC52484BACAED641368BA4C1A",
         "pid": 45200,
-        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-circle-history-sources-green59-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/LamynusGui.pyd",
         "bytes": 16758272,
         "sha256": "b6f3282b2036e6e520e295dd1916a9bfd9c5ddddc52484bacaed641368ba4c1a"
       },
@@ -367,17 +367,17 @@
       "passed": 24,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "B6F3282B2036E6E520E295DD1916A9BFD9C5DDDDC52484BACAED641368BA4C1A",
         "pid": 76400,
-        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-circle-history-roundtrip59-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/LamynusGui.pyd",
         "bytes": 16758272,
         "sha256": "b6f3282b2036e6e520e295dd1916a9bfd9c5ddddc52484bacaed641368ba4c1a"
       },
@@ -437,17 +437,17 @@
       "passed": 12,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "B6F3282B2036E6E520E295DD1916A9BFD9C5DDDDC52484BACAED641368BA4C1A",
         "pid": 62812,
-        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-circle-history-cold59-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/LamynusGui.pyd",
         "bytes": 16758272,
         "sha256": "b6f3282b2036e6e520e295dd1916a9bfd9c5ddddc52484bacaed641368ba4c1a"
       },
@@ -507,17 +507,17 @@
       "passed": 33,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "B6F3282B2036E6E520E295DD1916A9BFD9C5DDDDC52484BACAED641368BA4C1A",
         "pid": 35764,
-        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-circle-history-regression-policy59-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/LamynusGui.pyd",
         "bytes": 16758272,
         "sha256": "b6f3282b2036e6e520e295dd1916a9bfd9c5ddddc52484bacaed641368ba4c1a"
       },
@@ -577,17 +577,17 @@
       "passed": 16,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "B6F3282B2036E6E520E295DD1916A9BFD9C5DDDDC52484BACAED641368BA4C1A",
         "pid": 78012,
-        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-circle-history-regression-context-retry59-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/LamynusGui.pyd",
         "bytes": 16758272,
         "sha256": "b6f3282b2036e6e520e295dd1916a9bfd9c5ddddc52484bacaed641368ba4c1a"
       },
@@ -647,17 +647,17 @@
       "passed": 54,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "B6F3282B2036E6E520E295DD1916A9BFD9C5DDDDC52484BACAED641368BA4C1A",
         "pid": 73816,
-        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-circle-history-regression-curve59-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/LamynusGui.pyd",
         "bytes": 16758272,
         "sha256": "b6f3282b2036e6e520e295dd1916a9bfd9c5ddddc52484bacaed641368ba4c1a"
       },
@@ -717,17 +717,17 @@
       "passed": 33,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "B6F3282B2036E6E520E295DD1916A9BFD9C5DDDDC52484BACAED641368BA4C1A",
         "pid": 21876,
-        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-circle-history-regression-native59-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/LamynusGui.pyd",
         "bytes": 16758272,
         "sha256": "b6f3282b2036e6e520e295dd1916a9bfd9c5ddddc52484bacaed641368ba4c1a"
       },
@@ -787,17 +787,17 @@
       "passed": 59,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "B6F3282B2036E6E520E295DD1916A9BFD9C5DDDDC52484BACAED641368BA4C1A",
         "pid": 39928,
-        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-circle-history-regression-binding59-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/LamynusGui.pyd",
         "bytes": 16758272,
         "sha256": "b6f3282b2036e6e520e295dd1916a9bfd9c5ddddc52484bacaed641368ba4c1a"
       },
@@ -857,17 +857,17 @@
       "passed": 36,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "B6F3282B2036E6E520E295DD1916A9BFD9C5DDDDC52484BACAED641368BA4C1A",
         "pid": 67044,
-        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-circle-history-regression-admission59-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/LamynusGui.pyd",
         "bytes": 16758272,
         "sha256": "b6f3282b2036e6e520e295dd1916a9bfd9c5ddddc52484bacaed641368ba4c1a"
       },
@@ -927,17 +927,17 @@
       "passed": 18,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "B6F3282B2036E6E520E295DD1916A9BFD9C5DDDDC52484BACAED641368BA4C1A",
         "pid": 78764,
-        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-circle-history-regression-source59-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/LamynusGui.pyd",
         "bytes": 16758272,
         "sha256": "b6f3282b2036e6e520e295dd1916a9bfd9c5ddddc52484bacaed641368ba4c1a"
       },
@@ -997,17 +997,17 @@
       "passed": 42,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "B6F3282B2036E6E520E295DD1916A9BFD9C5DDDDC52484BACAED641368BA4C1A",
         "pid": 75800,
-        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-circle-history-regression-construction59-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/LamynusGui.pyd",
         "bytes": 16758272,
         "sha256": "b6f3282b2036e6e520e295dd1916a9bfd9c5ddddc52484bacaed641368ba4c1a"
       },
@@ -1067,17 +1067,17 @@
       "passed": 26,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "B6F3282B2036E6E520E295DD1916A9BFD9C5DDDDC52484BACAED641368BA4C1A",
         "pid": 63348,
-        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime59-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-circle-history-regression-basis59-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/circle-history-runtime59-20261012/bin/LamynusGui.pyd",
         "bytes": 16758272,
         "sha256": "b6f3282b2036e6e520e295dd1916a9bfd9c5ddddc52484bacaed641368ba4c1a"
       },
@@ -1152,17 +1152,17 @@
         "Cloud FCStd restores detached paired exact result bytes"
       ],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime58-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime58-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "8C167ED9CEF2FD169B68E9413896400F734ADD567DF0174BFE1C9E19B1F96E5C",
         "pid": 61244,
-        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime58-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime58-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-circle-history-result-green58-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/circle-history-runtime58-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/circle-history-runtime58-20261012/bin/LamynusGui.pyd",
         "bytes": 16723456,
         "sha256": "8c167ed9cef2fd169b68e9413896400f734add567df0174bfe1c9e19b1f96e5c"
       },
@@ -1237,17 +1237,17 @@
         "construction stale diagnostic names actual replay child"
       ],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime58-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime58-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "8C167ED9CEF2FD169B68E9413896400F734ADD567DF0174BFE1C9E19B1F96E5C",
         "pid": 82228,
-        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime58-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime58-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-circle-history-result-callback58-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/circle-history-runtime58-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/circle-history-runtime58-20261012/bin/LamynusGui.pyd",
         "bytes": 16723456,
         "sha256": "8c167ed9cef2fd169b68e9413896400f734add567df0174bfe1c9e19b1f96e5c"
       },
@@ -1312,17 +1312,17 @@
         "ScalarUnits units callback invalidates both outputs"
       ],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime58-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\circle-history-runtime58-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "8C167ED9CEF2FD169B68E9413896400F734ADD567DF0174BFE1C9E19B1F96E5C",
         "pid": 16796,
-        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime58-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\circle-history-runtime58-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-circle-history-sources-red58-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/circle-history-runtime58-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/circle-history-runtime58-20261012/bin/LamynusGui.pyd",
         "bytes": 16723456,
         "sha256": "8c167ed9cef2fd169b68e9413896400f734add567df0174bfe1c9e19b1f96e5c"
       },
@@ -1741,12 +1741,12 @@
     "accepted": false
   },
   "review": {
-    "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/reviews/2026-10-12-circle-history-result-review.md",
+    "path": "H:/FreeCAD-src/Mod/Lamynus/docs/reviews/2026-10-12-circle-history-result-review.md",
     "bytes": 3748,
     "sha256": "f96c1ad6d9ddac321f4a6d60274384aa6386f85af25b23b4972eb8392bf02e0a"
   },
   "prior_checkpoint": {
-    "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/validation/2026-10-12-rhino-core-circle-history-result-red.json",
+    "path": "H:/FreeCAD-src/Mod/Lamynus/docs/validation/2026-10-12-rhino-core-circle-history-result-red.json",
     "bytes": 16068,
     "sha256": "21458315a92a72e66f2c2937bf8da43d95fd0aaf07a1408513b7c16b3bb0da23"
   },

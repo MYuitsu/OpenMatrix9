@@ -26,7 +26,7 @@
 
 ## Sphere theo điểm, bán kính hoặc đường dẫn
 
-- Sphere `OM9-SOLID-014`: với các cách hoàn tất đã kiểm thử (mặc định, 2Point, 3Point, 4Point, FitPoints và Tangent/AroundCurve trên một đường thẳng), khi commit bị từ chối vì thiếu bộ nhớ, giữ lời nhắc và dữ liệu đã nhập để thử lại; document và Redo không đổi. Người dùng duyệt ghi quy tắc Lamynus ngày 2026-11-06; không xác nhận hành vi Matrix gốc. Mười một trường hợp áp lực: `docs/validation/2026-11-06-sphere-admission-retry.md`; Tangent/AroundCurve với nguồn khác và desktop chưa kiểm.
+- Sphere `LAMYNUS-SOLID-014`: với các cách hoàn tất đã kiểm thử (mặc định, 2Point, 3Point, 4Point, FitPoints và Tangent/AroundCurve trên một đường thẳng), khi commit bị từ chối vì thiếu bộ nhớ, giữ lời nhắc và dữ liệu đã nhập để thử lại; document và Redo không đổi. Người dùng duyệt ghi quy tắc Lamynus ngày 2026-11-06; không xác nhận hành vi Matrix gốc. Mười một trường hợp áp lực: `docs/validation/2026-11-06-sphere-admission-retry.md`; Tangent/AroundCurve với nguồn khác và desktop chưa kiểm.
 
 - Sphere khôi phục bộ nhớ: trong fixture CMD tạo cầu bằng tâm và bán kính số, sau khi người dùng đồng ý, lệnh được thử lại và chỉ xóa Undo cũ nhất khi vẫn cần; nếu không thành công thì giữ tâm, bản vẽ và Redo. Fixture managed 64 MiB xác nhận bỏ một bước chứa mesh lịch sử giải phóng đủ để tạo cầu đúng tâm và thể tích; phiên hoặc controller thay mới bị từ chối. Các mode khác, desktop và áp lực RAM vật lý chưa kiểm. Người dùng duyệt ghi phạm vi này ngày 2026-11-12. Bằng chứng: `docs/validation/2026-11-12-memory-recovery-choice.md`.
 

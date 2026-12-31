@@ -1,10 +1,10 @@
-//! Convert Curve to Lines (`Convert`, OM9-CURVE-050).
+//! Convert Curve to Lines (`Convert`, LAMYNUS-CURVE-050).
 
 use lamynus_core::geometry::{Curve, Geometry};
 
 use super::{Controller, Error};
 
-pub const TO_LINES: &str = "OM9-CURVE-050";
+pub const TO_LINES: &str = "LAMYNUS-CURVE-050";
 
 #[derive(Debug, Clone)]
 pub struct ToLinesPending {

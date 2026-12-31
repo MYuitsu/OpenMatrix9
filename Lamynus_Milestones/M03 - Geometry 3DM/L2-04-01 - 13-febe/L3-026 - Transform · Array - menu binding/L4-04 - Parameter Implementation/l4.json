@@ -1,9 +1,9 @@
 {
   "level": "L4",
-  "id": "OM9-L4-04-01-026-04",
+  "id": "LAMYNUS-L4-04-01-026-04",
   "milestone": "M03",
-  "parent_l3_id": "OM9-L3-04-01-026",
-  "owner_l2_id": "OM9-L2-04-01",
+  "parent_l3_id": "LAMYNUS-L3-04-01-026",
+  "owner_l2_id": "LAMYNUS-L2-04-01",
   "title": "Parameter Implementation — Transform · Array — menu binding",
   "task_role": "PARAMETER_IMPLEMENTATION",
   "planning_state": "NOT_STARTED",
@@ -15,13 +15,13 @@
   "preconditions": {
     "milestone": "M03 prior gates and existing menu-binding L4 verified",
     "required_l4_verified_ids": [
-      "OM9-L4-04-01-026-01",
-      "OM9-L4-04-01-026-02",
-      "OM9-L4-04-01-026-03"
+      "LAMYNUS-L4-04-01-026-01",
+      "LAMYNUS-L4-04-01-026-02",
+      "LAMYNUS-L4-04-01-026-03"
     ],
     "technical_environment": "Real Lamynus fork, pinned QymCAD audit checkout, Rust/OCCT toolchain, test fixtures",
     "owners": [
-      "OM9-L3-01-11-001"
+      "LAMYNUS-L3-01-11-001"
     ],
     "unresolved_owner_policy": "Verify owner function signatures and tests before integration"
   },
@@ -100,7 +100,7 @@
         "script": "! _Array",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-026",
+        "covered_by_l3": "LAMYNUS-L3-04-01-026",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -130,7 +130,7 @@
         "script": "! _ArrayPolar",
         "alt_script": "! _ArrayPolar _Pause 0",
         "alt_label": "Array Polar F4",
-        "covered_by_l3": "OM9-L3-04-01-009",
+        "covered_by_l3": "LAMYNUS-L3-04-01-009",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -160,7 +160,7 @@
         "script": "! _ArrayCrv",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-022",
+        "covered_by_l3": "LAMYNUS-L3-04-01-022",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -190,7 +190,7 @@
         "script": "! _ArraySrf",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-024",
+        "covered_by_l3": "LAMYNUS-L3-04-01-024",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -220,7 +220,7 @@
         "script": "! _ArrayCrvOnSrf",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-025",
+        "covered_by_l3": "LAMYNUS-L3-04-01-025",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -250,7 +250,7 @@
         "script": "! _ArrayLinear",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-023",
+        "covered_by_l3": "LAMYNUS-L3-04-01-023",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -277,7 +277,7 @@
     ],
     "missing_options": [],
     "missing": [],
-    "implementation_l4": "OM9-L4-04-01-026-04"
+    "implementation_l4": "LAMYNUS-L4-04-01-026-04"
   },
   "work_plan": {
     "steps": [
@@ -310,8 +310,8 @@
     "commands_not_executed": true
   },
   "acceptance": {
-    "positive_fixture_id": "OM9-L3-04-01-026-PARAM-POSITIVE",
-    "negative_fixture_id": "OM9-L3-04-01-026-PARAM-NEGATIVE",
+    "positive_fixture_id": "LAMYNUS-L3-04-01-026-PARAM-POSITIVE",
+    "negative_fixture_id": "LAMYNUS-L3-04-01-026-PARAM-NEGATIVE",
     "required_receipts": [
       "parameter_schema",
       "inline_option_schema",
@@ -319,8 +319,8 @@
       "keyboard_and_click_fixtures",
       "command_dispatch"
     ],
-    "required_artifact_after_execution": "implementation/M03/OM9-L3-04-01-026/command_inline_contract.json",
-    "required_evidence_after_execution": "implementation/evidence/M03/OM9-L4-04-01-026-04.json",
+    "required_artifact_after_execution": "implementation/M03/LAMYNUS-L3-04-01-026/command_inline_contract.json",
+    "required_evidence_after_execution": "implementation/evidence/M03/LAMYNUS-L4-04-01-026-04.json",
     "expected_observable": "Every inline option has typed value/activation/availability metadata and keyboard/click routes through Controller::submit.",
     "negative_observable": "Invalid, stale, hidden or conflicting inline input is refused with a visible reason, draft/focus preserved and no document mutation.",
     "gate": "EXECUTION_REQUIRED",
@@ -411,8 +411,8 @@
       "license approval pending",
       "unverified previous-gate approval"
     ],
-    "output_location_after_execution": "implementation/M03/OM9-L3-04-01-026/01_dispatch_contract.json",
-    "evidence_location_after_execution": "implementation/evidence/M03/OM9-L4-04-01-026-01.json",
+    "output_location_after_execution": "implementation/M03/LAMYNUS-L3-04-01-026/01_dispatch_contract.json",
+    "evidence_location_after_execution": "implementation/evidence/M03/LAMYNUS-L4-04-01-026-01.json",
     "not_executed": true,
     "ui_owner_policy": {
       "enabled_only_with_verified_backend": true,
@@ -523,7 +523,7 @@
         "path": "Matrix/Utilities/Helpers/DocumentObjectHelper.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "DocumentObjectHelper / MatrixObjectHelper",
-        "role_for_this_task": "M03 OM9-L2-04-01 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-04-01 reference source",
         "source_role": "object transform and grouping",
         "detail": "Object-level helpers used by the transform and utility commands: DocumentObjectHelper, MatrixObjectHelper, GroupHelper, ViewportPreviewImageHelper.",
         "observed_identifiers": [
@@ -542,7 +542,7 @@
         "path": "Matrix/Utilities/RhinoToolbarHelper.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "RhinoToolbarHelper",
-        "role_for_this_task": "M03 OM9-L2-04-01 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-04-01 reference source",
         "source_role": "toolbar/menu availability",
         "detail": "Toolbar helper behind the Matrix top-11 and transform toolbar buttons; availability is driven with modMenuControls.bas on the VB6 side.",
         "observed_identifiers": [
@@ -650,7 +650,7 @@
     "role": "IMPLEMENT",
     "role_label_on_record": "PARAMETER_IMPLEMENTATION",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-04-01",
+    "owner_boundary": "LAMYNUS-L2-04-01",
     "goal": "Implement command-inline parameters for Transform · Array (Array)",
     "algorithm_on_record": "None",
     "proposed_signature_on_record": "",
@@ -658,7 +658,7 @@
     "not_runtime_evidence": true,
     "must_not_be_reported_as_implemented": true,
     "reference_note": "adapt the pinned algorithm, do not copy it; licence scope comes from M00",
-    "sketch": "// Parameter Implementation — Transform · Array — menu binding\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n///\n/// Owner: OM9-L2-04-01\n/// Positive fixture: valid input from the fixture\n/// Negative fixture: invalid, empty or degenerate input\n///\n/// Algorithm notes carried from the planning record:\n//   1. None\npub fn lamynus_l4_04_01_026_04(/* typed inputs from the contract */) -> Result</* Output */, Error> {\n    // TODO(OM9-L4-04-01-026-04): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"OM9-L4-04-01-026-04 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: valid input from the fixture\n    #[test]\n    fn positive_om9_l4_04_01_026_04() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: measured positive oracle\n        unimplemented!()\n    }\n\n    // Negative: invalid, empty or degenerate input\n    #[test]\n    fn negative_om9_l4_04_01_026_04() {\n        // Oracle: typed error with unchanged state\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}"
+    "sketch": "// Parameter Implementation — Transform · Array — menu binding\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n///\n/// Owner: LAMYNUS-L2-04-01\n/// Positive fixture: valid input from the fixture\n/// Negative fixture: invalid, empty or degenerate input\n///\n/// Algorithm notes carried from the planning record:\n//   1. None\npub fn lamynus_l4_04_01_026_04(/* typed inputs from the contract */) -> Result</* Output */, Error> {\n    // TODO(LAMYNUS-L4-04-01-026-04): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"LAMYNUS-L4-04-01-026-04 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: valid input from the fixture\n    #[test]\n    fn positive_lamynus_l4_04_01_026_04() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: measured positive oracle\n        unimplemented!()\n    }\n\n    // Negative: invalid, empty or degenerate input\n    #[test]\n    fn negative_lamynus_l4_04_01_026_04() {\n        // Oracle: typed error with unchanged state\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}"
   },
   "implementation_sample_guide": "## Code mẫu / thuật toán mẫu (sketch, không phải bằng chứng)\n\n**Trạng thái:** `author_skeleton_untrusted` — code mẫu để bắt đầu, KHÔNG phải bằng chứng và không được báo cáo là đã triển khai.\n\n**Vai trò được sinh mẫu:** `IMPLEMENT` x1.\n\n### Quy tắc dùng code mẫu\n\n- Mẫu chỉ nêu tên những thứ đã có trong chính bản ghi này (API đề xuất / `implementation_algorithm` / `source_paths`) hoặc thư viện chuẩn Rust — không có symbol bịa.\n- `unimplemented!()` là cố ý: mẫu là khung, không chạy được và không chứng minh hành vi nào.\n- Code tham chiếu từ QymCAD (revision đã khóa) và từ Matrix9 phải **đọc rồi ADAPT**, không copy nguyên văn; phạm vi license lấy từ M00.\n- Oracle dương/âm trong mẫu lấy từ bản ghi; điều kiện PASS vẫn là command receipt exit 0 cộng oracle đo được từ lần chạy thật.\n\n> Không thay placeholder bằng số liệu suy đoán. Không xóa cảnh báo này để biến mẫu thành bằng chứng.\n"
 }

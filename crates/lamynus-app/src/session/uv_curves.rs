@@ -1,10 +1,10 @@
-//! Create UV Curves (`CreateUVCrv`, OM9-CURVE-025): planar UV rectangle.
+//! Create UV Curves (`CreateUVCrv`, LAMYNUS-CURVE-025): planar UV rectangle.
 
 use lamynus_core::geometry::Geometry;
 
 use super::{Controller, Error};
 
-pub const CREATE_UV: &str = "OM9-CURVE-025";
+pub const CREATE_UV: &str = "LAMYNUS-CURVE-025";
 
 impl Controller {
     pub fn dispatch_create_uv(&mut self) -> Result<(), Error> {

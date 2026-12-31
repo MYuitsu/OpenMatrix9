@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Freeform surface workflows owned by `OM9-L2-02-05`.
+//! Freeform surface workflows owned by `LAMYNUS-L2-02-05`.
 //!
 //! This module is the portable Rust service behind the Matrix/Rhino surface commands:
 //! curve networks, rail revolve, trim/split/untrim/shrink, rebuild/refit/softedit,

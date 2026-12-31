@@ -1,0 +1,17 @@
+{
+  "l4": "LAMYNUS-L4-02-03-001-03",
+  "role": "IMPLEMENT",
+  "l3": "LAMYNUS-L3-02-03-001",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "implementation": "End, Mid, Center and Quadrant candidates are generated from exact line/circle geometry, projected once and filtered by the screen radius.",
+  "source_paths": [
+    "crates/lamynus-scene/src/osnap.rs",
+    "crates/lamynus-scene/src/scene.rs",
+    "crates/lamynus-scene/src/camera.rs"
+  ],
+  "tests": [
+    "lamynus-scene osnap: 11 passed",
+    "lamynus-app osnap UI: 3 passed"
+  ]
+}

@@ -118,7 +118,7 @@ uses display fallback, and this change applies only to ordinary point picking.
 ### Save/reopen, simulated UI, and timing follow-up
 
 A concave 708-edge outer loop with a concave five-edge hole was saved as an
-`.om9` file and reopened. Simulated egui clicks selected material and refused
+`.lamx` file and reopened. Simulated egui clicks selected material and refused
 the hole and an outside point; document equality and one Redo entry survived.
 All nine `rubber_band` integration tests and all four
 `matrix_selection_sequence` integration tests passed. This does not establish
@@ -133,7 +133,7 @@ actual cost depends on geometry, holes and machine.
 
 ### Reopened concave overlap chooser
 
-In simulated egui interaction after `.om9` save/reopen, a point over material
+In simulated egui interaction after `.lamx` save/reopen, a point over material
 of a 708-edge concave trimmed plane appeared together with the source-verified
 surface in depth order. Both chooser rows were individually clicked; the
 chooser closed and selected the requested object. A second point over the

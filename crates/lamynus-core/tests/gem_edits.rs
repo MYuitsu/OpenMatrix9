@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Core contract tests for gem instance edits and reports (`OM9-L2-04-13`).
+//! Core contract tests for gem instance edits and reports (`LAMYNUS-L2-04-13`).
 
 use lamynus_core::{
     Error,

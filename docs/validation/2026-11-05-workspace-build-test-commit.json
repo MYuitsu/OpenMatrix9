@@ -4,7 +4,7 @@
   "status": "BUILD_PASSED_TESTS_FAILED",
   "base_commit": "d20a03029",
   "staged_tree_before_validation": "d14402dc6da4764b3d29f363703e1045fda9a67b",
-  "cargo_target_dir": "E:/om9-surface-snap-validation",
+  "cargo_target_dir": "E:/lamynus-surface-snap-validation",
   "cargo_jobs": 2,
   "features": "workspace defaults including occt-brep; no --all-features or --ignored",
   "full_workspace_test_invocations": 1,
@@ -67,28 +67,28 @@
       "staged::tests::attribute_and_label_edits_are_staged_and_readable_before_commit"
     ],
     "failed_targets": [
-      "    `-p om9-app --lib`",
-      "    `-p om9-app --test escape_commands`",
-      "    `-p om9-app --test file_widgets`",
-      "    `-p om9-app --test global_status_surface`",
-      "    `-p om9-app --test layer_dialogs`",
-      "    `-p om9-app --test mesh_fill`",
-      "    `-p om9-app --test shell_docking`",
-      "    `-p om9-app --test solid_difference_ui`",
-      "    `-p om9-app --test transform_corrections`",
-      "    `-p om9-app --test ui_events`",
-      "    `-p om9-app --test viewport_layout`",
-      "    `-p om9-plugin-host --lib`"
+      "    `-p lamynus-app --lib`",
+      "    `-p lamynus-app --test escape_commands`",
+      "    `-p lamynus-app --test file_widgets`",
+      "    `-p lamynus-app --test global_status_surface`",
+      "    `-p lamynus-app --test layer_dialogs`",
+      "    `-p lamynus-app --test mesh_fill`",
+      "    `-p lamynus-app --test shell_docking`",
+      "    `-p lamynus-app --test solid_difference_ui`",
+      "    `-p lamynus-app --test transform_corrections`",
+      "    `-p lamynus-app --test ui_events`",
+      "    `-p lamynus-app --test viewport_layout`",
+      "    `-p lamynus-plugin-host --lib`"
     ]
   },
   "failure_details": [
     {
       "test": "ui::icon_size_audit::icon_size_audit_all_categories_at_common_resolutions_and_scales",
-      "output_tail": "OM9_ICON_SIZE {\"client_points\":[1280.0,720.0],\"dock_art_pt\":21.0,\"dock_slot_device_px\":24.0,\"dock_slot_pt\":24.0,\"fixed_art_pt\":17.21875,\"fixed_slot_device_px\":20.21875,\"fixed_slot_pt\":20.21875,\"history_slot_pt\":24.0,\"main_art_pt\":20.0,\"main_slot_device_px\":23.0,\"main_slot_pt\":23.0,\"resolution\":[1280.0,720.0],\"scale\":1.0,\"toolbar_art_pt\":15.0,\"toolbar_slot_device_px\":17.25,\"toolbar_slot_pt\":17.25}\n\nthread 'ui::icon_size_audit::icon_size_audit_all_categories_at_common_resolutions_and_scales' (44340) panicked at crates\\om9-app\\src\\ui\\icon_size_audit.rs:236:21:\nassertion `left == right` failed: 1280x720@1/Curve/page0\n  left: 31\n right: 20"
+      "output_tail": "LAMYNUS_ICON_SIZE {\"client_points\":[1280.0,720.0],\"dock_art_pt\":21.0,\"dock_slot_device_px\":24.0,\"dock_slot_pt\":24.0,\"fixed_art_pt\":17.21875,\"fixed_slot_device_px\":20.21875,\"fixed_slot_pt\":20.21875,\"history_slot_pt\":24.0,\"main_art_pt\":20.0,\"main_slot_device_px\":23.0,\"main_slot_pt\":23.0,\"resolution\":[1280.0,720.0],\"scale\":1.0,\"toolbar_art_pt\":15.0,\"toolbar_slot_device_px\":17.25,\"toolbar_slot_pt\":17.25}\n\nthread 'ui::icon_size_audit::icon_size_audit_all_categories_at_common_resolutions_and_scales' (44340) panicked at crates\\lamynus-app\\src\\ui\\icon_size_audit.rs:236:21:\nassertion `left == right` failed: 1280x720@1/Curve/page0\n  left: 31\n right: 20"
     },
     {
       "test": "ui::icon_size_audit::icons_resize_in_the_same_window_and_restore_without_changing_slots",
-      "output_tail": "thread 'ui::icon_size_audit::icons_resize_in_the_same_window_and_restore_without_changing_slots' (5040) panicked at crates\\om9-app\\src\\ui\\icon_size_audit.rs:71:17:\nassertion `left == right` failed\n  left: 31\n right: 20"
+      "output_tail": "thread 'ui::icon_size_audit::icons_resize_in_the_same_window_and_restore_without_changing_slots' (5040) panicked at crates\\lamynus-app\\src\\ui\\icon_size_audit.rs:71:17:\nassertion `left == right` failed\n  left: 31\n right: 20"
     },
     {
       "test": "escape_discards_builder_and_setting_previews_without_document_changes",
@@ -96,23 +96,23 @@
     },
     {
       "test": "close_save_failure_at_active_path_keeps_prompt_draft_and_path",
-      "output_tail": "thread 'close_save_failure_at_active_path_keeps_prompt_draft_and_path' (16484) panicked at crates\\om9-app\\tests\\file_widgets.rs:244:10:\ncalled `Result::unwrap()` on an `Err` value: Stale(\"file operation document/context\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      "output_tail": "thread 'close_save_failure_at_active_path_keeps_prompt_draft_and_path' (16484) panicked at crates\\lamynus-app\\tests\\file_widgets.rs:244:10:\ncalled `Result::unwrap()` on an `Err` value: Stale(\"file operation document/context\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
     },
     {
       "test": "failed_picker_path_shows_retry_without_loop_and_cancel_preserves_redo",
-      "output_tail": "thread 'failed_picker_path_shows_retry_without_loop_and_cancel_preserves_redo' (20916) panicked at crates\\om9-app\\tests\\file_widgets.rs:531:58:\ncalled `Option::unwrap()` on a `None` value"
+      "output_tail": "thread 'failed_picker_path_shows_retry_without_loop_and_cancel_preserves_redo' (20916) panicked at crates\\lamynus-app\\tests\\file_widgets.rs:531:58:\ncalled `Option::unwrap()` on a `None` value"
     },
     {
       "test": "held_opening_enter_cannot_accept_save_on_the_new_prompt",
-      "output_tail": "thread 'held_opening_enter_cannot_accept_save_on_the_new_prompt' (48948) panicked at crates\\om9-app\\tests\\file_widgets.rs:705:10:\ncalled `Result::unwrap()` on an `Err` value: Stale(\"file operation document/context\")"
+      "output_tail": "thread 'held_opening_enter_cannot_accept_save_on_the_new_prompt' (48948) panicked at crates\\lamynus-app\\tests\\file_widgets.rs:705:10:\ncalled `Result::unwrap()` on an `Err` value: Stale(\"file operation document/context\")"
     },
     {
       "test": "overwrite_replace_button_accepts_archive_once_and_replayed_reply_cannot_replace",
-      "output_tail": "thread 'overwrite_replace_button_accepts_archive_once_and_replayed_reply_cannot_replace' (50204) panicked at crates\\om9-app\\tests\\file_widgets.rs:554:10:\ncalled `Result::unwrap()` on an `Err` value: Stale(\"file operation document/context\")"
+      "output_tail": "thread 'overwrite_replace_button_accepts_archive_once_and_replayed_reply_cannot_replace' (50204) panicked at crates\\lamynus-app\\tests\\file_widgets.rs:554:10:\ncalled `Result::unwrap()` on an `Err` value: Stale(\"file operation document/context\")"
     },
     {
       "test": "owned_overwrite_cancel_and_stale_picker_response_keep_a_newer_owner",
-      "output_tail": "thread 'owned_overwrite_cancel_and_stale_picker_response_keep_a_newer_owner' (23044) panicked at crates\\om9-app\\tests\\file_widgets.rs:390:10:\ncalled `Result::unwrap()` on an `Err` value: Stale(\"file operation document/context\")"
+      "output_tail": "thread 'owned_overwrite_cancel_and_stale_picker_response_keep_a_newer_owner' (23044) panicked at crates\\lamynus-app\\tests\\file_widgets.rs:390:10:\ncalled `Result::unwrap()` on an `Err` value: Stale(\"file operation document/context\")"
     },
     {
       "test": "real_file_menu_cancel_and_toolbar_picker_reply_preserve_or_replace_exactly_once",
@@ -120,51 +120,51 @@
     },
     {
       "test": "shortcuts_preserve_numeric_draft_and_save_as_requests_a_new_path_after_save",
-      "output_tail": "thread 'shortcuts_preserve_numeric_draft_and_save_as_requests_a_new_path_after_save' (26892) panicked at crates\\om9-app\\tests\\file_widgets.rs:484:10:\ncalled `Result::unwrap()` on an `Err` value: Stale(\"file operation document/context\")"
+      "output_tail": "thread 'shortcuts_preserve_numeric_draft_and_save_as_requests_a_new_path_after_save' (26892) panicked at crates\\lamynus-app\\tests\\file_widgets.rs:484:10:\ncalled `Result::unwrap()` on an `Err` value: Stale(\"file operation document/context\")"
     },
     {
       "test": "x1_escape_still_cancels_a_running_command_under_a_failure",
-      "output_tail": "thread 'x1_escape_still_cancels_a_running_command_under_a_failure' (59204) panicked at crates\\om9-app\\tests\\global_status_surface.rs:358:5:\nassertion `left == right` failed: and the failure stays on the line\n  left: Info\n right: Error\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      "output_tail": "thread 'x1_escape_still_cancels_a_running_command_under_a_failure' (59204) panicked at crates\\lamynus-app\\tests\\global_status_surface.rs:358:5:\nassertion `left == right` failed: and the failure stays on the line\n  left: Info\n right: Error\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
     },
     {
       "test": "empty_show_confirmation_needs_no_mutation_buffers_in_a_tight_budget",
-      "output_tail": "thread 'empty_show_confirmation_needs_no_mutation_buffers_in_a_tight_budget' (54356) panicked at crates\\om9-app\\tests\\layer_dialogs.rs:315:6:\ncalled `Result::unwrap()` on an `Err` value: Budget(\"bytes\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      "output_tail": "thread 'empty_show_confirmation_needs_no_mutation_buffers_in_a_tight_budget' (54356) panicked at crates\\lamynus-app\\tests\\layer_dialogs.rs:315:6:\ncalled `Result::unwrap()` on an `Err` value: Budget(\"bytes\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
     },
     {
       "test": "a_mesh_object_fills_its_faces_after_the_grid",
-      "output_tail": "thread 'a_mesh_object_fills_its_faces_after_the_grid' (50204) panicked at crates\\om9-app\\tests\\mesh_fill.rs:104:5:\neach of the twelve cube triangles needs a fill: 24 vs 24 in an empty document\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      "output_tail": "thread 'a_mesh_object_fills_its_faces_after_the_grid' (50204) panicked at crates\\lamynus-app\\tests\\mesh_fill.rs:104:5:\neach of the twelve cube triangles needs a fill: 24 vs 24 in an empty document\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
     },
     {
       "test": "builder_area_stays_reserved_and_non_interactive",
-      "output_tail": "thread 'builder_area_stays_reserved_and_non_interactive' (35640) panicked at crates\\om9-app\\tests\\shell_docking.rs:317:5:\nassertion `left == right` failed\n  left: 1\n right: 0\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      "output_tail": "thread 'builder_area_stays_reserved_and_non_interactive' (35640) panicked at crates\\lamynus-app\\tests\\shell_docking.rs:317:5:\nassertion `left == right` failed\n  left: 1\n right: 0\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
     },
     {
       "test": "invalid_command_stays_visible_in_the_status_surface_and_the_transcript",
-      "output_tail": "thread 'invalid_command_stays_visible_in_the_status_surface_and_the_transcript' (44536) panicked at crates\\om9-app\\tests\\shell_docking.rs:340:5:\nassertion `left == right` failed: unknown command: NotACommand\n  left: Ready\n right: Error"
+      "output_tail": "thread 'invalid_command_stays_visible_in_the_status_surface_and_the_transcript' (44536) panicked at crates\\lamynus-app\\tests\\shell_docking.rs:340:5:\nassertion `left == right` failed: unknown command: NotACommand\n  left: Ready\n right: Error"
     },
     {
       "test": "left_column_renders_the_documented_sections_with_builders_below_projects",
-      "output_tail": "thread 'left_column_renders_the_documented_sections_with_builders_below_projects' (30924) panicked at crates\\om9-app\\tests\\shell_docking.rs:147:5:\nbuilders open in the space below the Project Manager"
+      "output_tail": "thread 'left_column_renders_the_documented_sections_with_builders_below_projects' (30924) panicked at crates\\lamynus-app\\tests\\shell_docking.rs:147:5:\nbuilders open in the space below the Project Manager"
     },
     {
       "test": "viewport_pipe_mixed_chain_accepts_endpoint_and_station_points",
-      "output_tail": "thread 'viewport_pipe_mixed_chain_accepts_endpoint_and_station_points' (48720) panicked at crates\\om9-app\\tests\\solid_difference_ui.rs:1232:36:\ncalled `Result::unwrap()` on an `Err` value: Invalid(\"Pipe point must be away from the rail axis\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      "output_tail": "thread 'viewport_pipe_mixed_chain_accepts_endpoint_and_station_points' (48720) panicked at crates\\lamynus-app\\tests\\solid_difference_ui.rs:1232:36:\ncalled `Result::unwrap()` on an `Err` value: Invalid(\"Pipe point must be away from the rail axis\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
     },
     {
       "test": "blockers_refuse_instead_of_reusing_unrelated_grips_or_inventing_facing",
-      "output_tail": "thread 'blockers_refuse_instead_of_reusing_unrelated_grips_or_inventing_facing' (25164) panicked at crates\\om9-app\\tests\\transform_corrections.rs:160:9:\nassertion failed: Controller::availability(id).is_err()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      "output_tail": "thread 'blockers_refuse_instead_of_reusing_unrelated_grips_or_inventing_facing' (25164) panicked at crates\\lamynus-app\\tests\\transform_corrections.rs:160:9:\nassertion failed: Controller::availability(id).is_err()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
     },
     {
       "test": "construction_grid_colors_only_positive_axes_like_the_reference",
-      "output_tail": "thread 'construction_grid_colors_only_positive_axes_like_the_reference' (52812) panicked at crates\\om9-app\\tests\\ui_events.rs:176:10:\ncalled `Option::unwrap()` on a `None` value\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      "output_tail": "thread 'construction_grid_colors_only_positive_axes_like_the_reference' (52812) panicked at crates\\lamynus-app\\tests\\ui_events.rs:176:10:\ncalled `Option::unwrap()` on a `None` value\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
     },
     {
       "test": "jewelry_grid_axes_follow_each_view_cplane",
-      "output_tail": "thread 'jewelry_grid_axes_follow_each_view_cplane' (55392) panicked at crates\\om9-app\\tests\\viewport_layout.rs:62:14:\nred X axis\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      "output_tail": "thread 'jewelry_grid_axes_follow_each_view_cplane' (55392) panicked at crates\\lamynus-app\\tests\\viewport_layout.rs:62:14:\nred X axis\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
     },
     {
       "test": "staged::tests::attribute_and_label_edits_are_staged_and_readable_before_commit",
-      "output_tail": "thread 'staged::tests::attribute_and_label_edits_are_staged_and_readable_before_commit' (10104) panicked at crates\\om9-plugin-host\\src\\staged.rs:2830:13:\nassertion `left == right` failed\n  left: Some([0, 130, 85, 255])\n right: None\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      "output_tail": "thread 'staged::tests::attribute_and_label_edits_are_staged_and_readable_before_commit' (10104) panicked at crates\\lamynus-plugin-host\\src\\staged.rs:2830:13:\nassertion `left == right` failed\n  left: Some([0, 130, 85, 255])\n right: None\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
     }
   ],
   "release_smoke": {
@@ -192,7 +192,7 @@
         "pid": 60636
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (packet preflight): missing/unknown record fields\r\n",
+      "stderr": "LAMYNUS native exchange (packet preflight): missing/unknown record fields\r\n",
       "program_sha256": "41509fd16acaef8f45fd32a8ee925c51c408ed6cdd59d0ae6d4ec686a4768d93",
       "arguments": [
         "--write",
@@ -213,19 +213,19 @@
   },
   "post_validation_whitespace_only": [
     {
-      "path": "crates/om9-app/Cargo.toml",
+      "path": "crates/lamynus-app/Cargo.toml",
       "before_sha256": "c0b41f10cab5eeae0f1c876ef465087dd11b7101f495f5b549516be1713cf858",
       "after_sha256": "07751fd294a2c42cae2634be7c52a800d6e9f6799f7622bf3c5d3299a3a74adc",
       "verification": "identical parsed TOML"
     },
     {
-      "path": "crates/om9-app/src/ui/gem_pave.rs",
+      "path": "crates/lamynus-app/src/ui/gem_pave.rs",
       "before_sha256": "a16126684c5d64ef9bcc5132b693d3cecbb5a3a16d00b5071f3960db89a6c58e",
       "after_sha256": "8ca585a3b888f16a1ec405d43e7cc135d24036384bf1fd2127b1f525644447f8",
       "verification": "only blank lines after final Rust token removed"
     },
     {
-      "path": "crates/om9-app/tests/three_dm_native_roundtrip.rs",
+      "path": "crates/lamynus-app/tests/three_dm_native_roundtrip.rs",
       "before_sha256": "b29655fce276085d345539133f725f181e850c69617993c2f7da54cb09559076",
       "after_sha256": "c9116fa96a02515cdf47d639440f877c986d420faef1eb7ec4366b8fb2603aec",
       "verification": "only blank lines after final Rust token removed"
@@ -345,13 +345,13 @@
       "verification": "line endings and EOF blank lines only; rule text preserved"
     },
     {
-      "path": "skills/openmatrix9-feature-port/references/solid-prompt-contract.md",
+      "path": "skills/lamynus-feature-port/references/solid-prompt-contract.md",
       "before_sha256": "a73aeb359d854c0bc2f0550888bdb26f4d1bb39fa8aa6bd52c39c5eba54d638a",
       "after_sha256": "3fcf3c88ec3c6522813d13ef29b79f7ab31dadffec8b4f3b667dc3aa01cd8ca5",
       "verification": "line endings and EOF blank lines only; rule text preserved"
     },
     {
-      "path": "skills/openmatrix9-ui/references/command-options-by-menu.md",
+      "path": "skills/lamynus-ui/references/command-options-by-menu.md",
       "before_sha256": "e8924f833172759490243d600370fd48ba998c0b9ef319368029407dded2cc43",
       "after_sha256": "3be912115ca6ee017c2c7a4d4f71750af9b11e1e9ebae8078e5c16032e219b28",
       "verification": "line endings and EOF blank lines only; rule text preserved"

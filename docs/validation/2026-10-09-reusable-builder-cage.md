@@ -63,7 +63,7 @@ then applies object Placement once: OCCT can retain Location even with copy=true
 
 ## Geometry limits
 
-The registered Builder evaluator is `om9.affine-template`, version1. Saved settings
+The registered Builder evaluator is `lamynus.affine-template`, version1. Saved settings
 are preserved metadata; original setting/cutter solvers, style selection UI and
 `.mss` interchange remain unimplemented. The original Gem Match command remains
 disabled; the reusable native API is available for future commands.
@@ -77,9 +77,9 @@ or remain disabled rather than reporting successful geometry.
 
 ## Acceptance evidence
 
-Build: `H:/FreeCAD-src/build/openmatrix9-history-cage`, matching SDK
+Build: `H:/FreeCAD-src/build/lamynus-history-cage`, matching SDK
 `H:/FreeCAD-src/build/relWithDebInfo`, native module
-`H:/FreeCAD-src/build/reusable-history-runtime/bin/OpenMatrix9Gui.pyd`.
+`H:/FreeCAD-src/build/reusable-history-runtime/bin/LamynusGui.pyd`.
 The exact runtime checksum, accepted report paths and counts are recorded in
 [the acceptance receipt](../../build/validation/reusable-builder-cage-20261009.json).
 Reports include process exit0 as well as every individual assertion passing.
@@ -92,7 +92,7 @@ and Python tools passed **23**. Both standalone native executables passed.
 Clippy exited0 with 56 warnings; this is not a warning-free lint result.
 
 The verified native module was installed into
-`H:/FreeCAD-src/build/relWithDebInfo/bin/OpenMatrix9Gui.pyd`, with the prior module
+`H:/FreeCAD-src/build/relWithDebInfo/bin/LamynusGui.pyd`, with the prior module
 backed up. Installed and private modules have SHA256
 `e442e530d63a299742943f1c0e2ed3702740a3c5fc4c16a20115df9ffa21c5b7`.
 The installation receipt records the backup and the installed cold report confirms

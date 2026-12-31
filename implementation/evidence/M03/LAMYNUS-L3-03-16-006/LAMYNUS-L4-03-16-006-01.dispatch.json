@@ -1,0 +1,24 @@
+{
+  "schema": "lamynus.m03.l2-03-16.l4.receipt.v1",
+  "task_id": "LAMYNUS-L4-03-16-006-01",
+  "role": "DISPATCH_CONTRACT",
+  "l3": "LAMYNUS-L3-03-16-006",
+  "date": "2026-10-26",
+  "status": "DISPATCH_CONTRACT_READY",
+  "command_id": "LAMYNUS-CURVE-006",
+  "source_command": "Ellipse",
+  "menu_icon": "CurveEllipseFromCenter",
+  "owner_candidate": "LAMYNUS-L3-02-04-002",
+  "binding_state": "IMPLEMENTED",
+  "disabled_reason": "",
+  "artifact_paths": [
+    "implementation/design/M03/LAMYNUS-L3-03-16-006/dispatch_contract.json",
+    "implementation/design/M03/LAMYNUS-L3-03-16-006/dispatch_contract.md"
+  ],
+  "artifact_sha256": {
+    "implementation/design/M03/LAMYNUS-L3-03-16-006/dispatch_contract.json": "1c2f25b40e8331765cdba4d535ceea12a3348a72f0ebc4c20a86adc5473f1927",
+    "implementation/design/M03/LAMYNUS-L3-03-16-006/dispatch_contract.md": "b14ef863ec6853daa4855bcbcbb6d1cf46c2c3e23ca2df8387d15103a0871809"
+  },
+  "reviewer": "document review only; not a runtime feature claim",
+  "documented_script": "Ellipse"
+}

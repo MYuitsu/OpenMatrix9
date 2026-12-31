@@ -136,7 +136,7 @@
     }
   ],
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-perf-sdk\\bin\\OpenMatrix9Gui.pyd",
-  "python_module": "H:\\FreeCAD-src\\build\\om9-perf-sdk\\Mod\\OpenMatrix9\\ThreeDm.py"
+  "module": "H:\\FreeCAD-src\\build\\lamynus-perf-sdk\\bin\\LamynusGui.pyd",
+  "python_module": "H:\\FreeCAD-src\\build\\lamynus-perf-sdk\\Mod\\Lamynus\\ThreeDm.py"
 }
-Artifacts: H:\FreeCAD-src\build\om9-perf-dev\build\modeling_exchange_smoke-1\c528c1fff405449a89974140121a84b4
+Artifacts: H:\FreeCAD-src\build\lamynus-perf-dev\build\modeling_exchange_smoke-1\c528c1fff405449a89974140121a84b4

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Channel / Micro Prong / Bright Cut commands (`OM9-L2-04-17`): the icon stages a preview, the
+//! Channel / Micro Prong / Bright Cut commands (`LAMYNUS-L2-04-17`): the icon stages a preview, the
 //! options change it, Enter commits through one transaction (Undo restores), the Interactive
 //! Boolean cuts every selected metal body, and every cutter carries `lamynus.cutter` with its row.
 use lamynus_app::session::channel_cutters::{

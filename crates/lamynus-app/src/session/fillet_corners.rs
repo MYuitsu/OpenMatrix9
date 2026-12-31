@@ -1,10 +1,10 @@
-//! Fillet Corners (`FilletCorners`, OM9-CURVE-023).
+//! Fillet Corners (`FilletCorners`, LAMYNUS-CURVE-023).
 
 use lamynus_core::geometry::{Curve, Geometry};
 
 use super::{Controller, Error};
 
-pub const FILLET_CORNERS: &str = "OM9-CURVE-023";
+pub const FILLET_CORNERS: &str = "LAMYNUS-CURVE-023";
 
 #[derive(Debug, Clone)]
 pub struct FilletCornersPending {

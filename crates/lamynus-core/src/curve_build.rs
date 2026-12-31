@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Curve construction kernel (OM9-L2-03 wave W2).
+//! Curve construction kernel (LAMYNUS-L2-03 wave W2).
 //!
 //! Ported from the legacy FreeCAD bridge (`rust/src/{nurbs_basis,spline,circle,rectangle}.rs`)
 //! into safe Rust: the portable construction rules stay, the C ABI and the host command
@@ -373,7 +373,7 @@ fn frame_angle(center: Point3, x: Point3, y: Point3, point: Point3) -> f64 {
 
 /// The arc from `a` through `b` to `c`, as an analytic circle whose parameter domain
 /// is `[0,1]` and whose `angle_domain` maps that parameter onto the arc's absolute
-/// angles (OM9-L3-01-08 semantics: the parameter map must be increasing, so the frame
+/// angles (LAMYNUS-L3-01-08 semantics: the parameter map must be increasing, so the frame
 /// is mirrored when the natural direction is clockwise).
 pub fn arc_through(a: Point3, b: Point3, c: Point3) -> Result<Curve> {
     let Curve::Circle {

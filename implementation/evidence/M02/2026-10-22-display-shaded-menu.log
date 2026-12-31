@@ -1,6 +1,6 @@
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 5.86s
-     Running tests\viewport_title_menu.rs (L:/om9-target\debug\deps\viewport_title_menu-d1a4e6b40c2c2db6.exe)
+     Running tests\viewport_title_menu.rs (L:/lamynus-target\debug\deps\viewport_title_menu-d1a4e6b40c2c2db6.exe)
 
 running 18 tests
 test wireframe_with_exhausted_revision_refuses_before_any_layout_or_camera_change ... ok

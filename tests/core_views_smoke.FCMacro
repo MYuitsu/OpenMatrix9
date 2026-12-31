@@ -1,4 +1,4 @@
-# OM9-VIEWPORT-001: real native views, not placeholder widgets.
+# LAMYNUS-VIEWPORT-001: real native views, not placeholder widgets.
 import os, json, traceback
 from pathlib import Path
 import sys
@@ -31,7 +31,7 @@ def run():
         doc=App.newDocument('CoreViewsTest')
         loop=QtCore.QEventLoop();QtCore.QTimer.singleShot(800,loop.quit);loop.exec()
         views=Gui.activeDocument().mdiViewsOfType('Gui::View3DInventor')
-        check('OM9-VIEWPORT-001 four native document views',len(views)==4)
+        check('LAMYNUS-VIEWPORT-001 four native document views',len(views)==4)
         window=Gui.getMainWindow();window.resize(1500,1000);settle();area=window.findChild(QtWidgets.QMdiArea)
         field=command_input(window)
         subs={s.widget().property('lamynusViewSlot'):s for s in area.subWindowList() if s.widget().property('lamynusViewSlot') is not None}
@@ -62,7 +62,7 @@ def run():
         check('SynchronizeViews copies planar scale',all(abs(c.height.getValue()-31)<1e-6 for c in cameras if c.isOfType(coin.SoOrthographicCamera.getClassTypeId())))
         check('SynchronizeViews preserves Perspective',perspective.position.getValue().getValue()==old_perspective)
         activate(1);perspective=Gui.activeDocument().activeView().getCameraNode();expected_height=2*perspective.focalDistance.getValue()*__import__('math').tan(perspective.heightAngle.getValue()/2)
-        command('SynchronizeViews');check('OM9-VIEW-003 Perspective source synchronizes planar scale',all(abs(c.height.getValue()-expected_height)<1e-4 for c in cameras if c.isOfType(coin.SoOrthographicCamera.getClassTypeId())))
+        command('SynchronizeViews');check('LAMYNUS-VIEW-003 Perspective source synchronizes planar scale',all(abs(c.height.getValue()-expected_height)<1e-4 for c in cameras if c.isOfType(coin.SoOrthographicCamera.getClassTypeId())))
         activate(0);source=Gui.activeDocument().activeView().getCameraNode();source.height=31
         command('CenterViewport');check('CenterViewport preserves scale',abs(source.height.getValue()-31)<1e-6 and abs(source.position.getValue()[0])<1e-6 and abs(source.position.getValue()[1])<1e-6)
         source.height=37;grid(Gui.activeDocument().activeView()).whichChild=-1

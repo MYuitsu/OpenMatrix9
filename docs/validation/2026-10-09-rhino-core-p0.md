@@ -1,7 +1,7 @@
 # Rhino core P0 — implementation checkpoint, 2026-10-09
 
 Scope authorized by the user: P0 foundations in
-`OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core`. This checkpoint implements and
+`Lamynus_Codex_Spec_v1/specs/00-rhino-core`. This checkpoint implements and
 tests bounded shared services. **The complete P0 specification remains open.**
 The original source audit is retained as historical evidence; the runtime
 results below apply only to the current supported slices.
@@ -43,7 +43,7 @@ checkpoint only integrates its shared input units/provenance/snap paths.
 - Saved named-plane labels reject embedded NUL before the C-string boundary.
   Rust caps a document at 4096 named planes and 512 KiB total UTF-8 label bytes,
   checked atomically before save/rename/import so accepted tables fit the native
-  4 MiB reload budget. These are explicit OM9 resource limits.
+  4 MiB reload budget. These are explicit LAMYNUS resource limits.
 
 Independent review exercised 61 targeted Rust assertions and inspected native
 ownership, error boundaries, dirty-state and one-shot integration. The primary
@@ -55,10 +55,10 @@ runner owns the native acceptance evidence below.
   pre-existing uncommitted work. No reset, commit, push or publication performed.
 - Matching SDK: `build/relWithDebInfo`; Qt/OCCT dependencies:
   `.pixi/envs/default/Library`.
-- Native target: `build/openmatrix9-history-cage`, RelWithDebInfo,
+- Native target: `build/lamynus-history-cage`, RelWithDebInfo,
   MSVC 14.44.35207. Embedded `/Z7` debug information was used after `/Zi` failed
   with a local PDB-manager mismatch; optimization remains `/O2 /Ob1 /DNDEBUG`.
-- Output: `build/reusable-history-runtime/bin/OpenMatrix9Gui.pyd`.
+- Output: `build/reusable-history-runtime/bin/LamynusGui.pyd`.
   Validation uses a separate FreeCAD process/profile and this explicit module
   directory. An initial run loading an old SDK module is excluded from acceptance.
 - Test temporary directories were redirected inside this workspace because
@@ -113,4 +113,4 @@ Do not infer full P0 or Rhino compatibility from the test count.
 
 Related records: [implementation plan](../superpowers/plans/2026-10-09-rhino-core-p0.md),
 [History/I/O details](2026-10-09-rhino-core-history-io.md),
-[progress ledger](../openmatrix9-progress.json).
+[progress ledger](../lamynus-progress.json).

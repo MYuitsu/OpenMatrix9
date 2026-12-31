@@ -2,7 +2,7 @@
 
 [Measured source-bound receipt](2026-10-14-owned-layers-ui.json) covers a part of
 Task3 in [the complete Layers plan](../superpowers/plans/2026-10-14-owned-layers.md).
-Full OM9-LAYER-001, M9IMG-04 and RCORE M01–M12 remain open.
+Full LAMYNUS-LAYER-001, M9IMG-04 and RCORE M01–M12 remain open.
 
 Safe Rust owns current layer, assignment, lazy groups, selection, Hidden and
 permissions. Basic rows keep Metal/Gem at left and User01–04/Heads/Finger/Cutting/
@@ -77,7 +77,7 @@ Measured: **414 workspace tests / 24 ignored SDK tests**;
 all-target Clippy and release build passed. Two own-app 1600×1000 native windows
 produced source/binary/screenshot-bound receipts, observed window handles and
 loaded modules, with no descendants or forbidden legacy host dependencies.
-Four bounded cold OM9 children from the workspace suite exited cleanly and
+Four bounded cold LAMYNUS children from the workspace suite exited cleanly and
 verify owned metadata/schema migration, not interactive save/reopen acceptance.
 Older native SDK/schema-policy receipts retain their historical source checkpoints;
 there is no fresh combined SDK count in this UI batch.

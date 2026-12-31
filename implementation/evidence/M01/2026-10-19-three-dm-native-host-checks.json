@@ -1,12 +1,12 @@
 {
-  "schema": "om9.m01.checks.v1",
+  "schema": "lamynus.m01.checks.v1",
   "work_item": "three-dm-native-host-2026-10-19",
   "date": "2026-10-19",
-  "target": "standalone Rust OM9",
+  "target": "standalone Rust LAMYNUS",
   "repo_head": "b5a15dae9ece3ba4a01e7c26fe60b051c9837e2a",
-  "target_dir": "L:/om9-target",
+  "target_dir": "L:/lamynus-target",
   "native": {
-    "executable": "build/native-exchange/Release/om9-exchange-native.exe",
+    "executable": "build/native-exchange/Release/lamynus-exchange-native.exe",
     "sha256": "6c96316f4403a12f2f43afc4619e0e27d770356ad0b094803aa479d7c0f215f5",
     "source": "native/native_exchange.cpp",
     "build_script": "tools/build-native-exchange.ps1",
@@ -19,7 +19,7 @@
     {
       "name": "native-inspect-fixture",
       "command": [
-        "om9-exchange-native.exe",
+        "lamynus-exchange-native.exe",
         "--inspect",
         "build/standalone-deps/g00-04-fixture.3dm"
       ],
@@ -32,28 +32,28 @@
     {
       "name": "rust-cli-import-3dm",
       "command": [
-        "om9",
+        "lamynus",
         "--import-3dm",
         "build/standalone-deps/g00-04-fixture.3dm",
-        "<run>/imported.om9"
+        "<run>/imported.lamx"
       ],
       "environment": [
-        "OM9_EXCHANGE_NATIVE",
-        "OM9_EXCHANGE_NATIVE_SHA256"
+        "LAMYNUS_EXCHANGE_NATIVE",
+        "LAMYNUS_EXCHANGE_NATIVE_SHA256"
       ],
       "exit_code": 0,
       "imported_objects": 5,
       "output": "build/standalone-validation/ui-artifacts/m01-three-dm-host-20261019/import-out.json",
       "output_sha256": "cba9c0b4592651f90cdcdbca22fcb94037e95df4214d904504e9a4f6337af052",
-      "project": "build/standalone-validation/ui-artifacts/m01-three-dm-host-20261019/imported.om9",
+      "project": "build/standalone-validation/ui-artifacts/m01-three-dm-host-20261019/imported.lamx",
       "project_sha256": "973c2e68f59620689aeb3df804046ec1f9b3025710913a09ba0995f48cbf1280"
     },
     {
       "name": "rust-cli-export-3dm",
       "command": [
-        "om9",
+        "lamynus",
         "--export-3dm",
-        "<run>/imported.om9",
+        "<run>/imported.lamx",
         "<run>/exported.3dm"
       ],
       "exit_code": 0,
@@ -65,7 +65,7 @@
     {
       "name": "native-inspect-exported",
       "command": [
-        "om9-exchange-native.exe",
+        "lamynus-exchange-native.exe",
         "--inspect",
         "<run>/exported.3dm"
       ],
@@ -82,7 +82,7 @@
         "cargo",
         "test",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "--test",
         "three_dm_native_roundtrip",
         "-j",
@@ -102,7 +102,7 @@
         "cargo",
         "test",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "--lib",
         "-j",
         "2"
@@ -116,7 +116,7 @@
         "cargo",
         "clippy",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "--all-targets",
         "-j",
         "2",
@@ -137,7 +137,7 @@
         "2"
       ],
       "exit_code": 101,
-      "note": "cargo test --workspace --exclude om9-render --no-fail-fast; same two known app failures (mesh_fill, ui_events)",
+      "note": "cargo test --workspace --exclude lamynus-render --no-fail-fast; same two known app failures (mesh_fill, ui_events)",
       "passed_suites": 171,
       "test_count": 1185,
       "log": "build/standalone-validation/ui-artifacts/m01-three-dm-host-20261019/workspace-all-final7.log",
@@ -154,7 +154,7 @@
         "cargo",
         "test",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "--test",
         "file_widgets",
         "-j",
@@ -166,12 +166,12 @@
     {
       "name": "packaged-layout-import",
       "command": [
-        "om9",
+        "lamynus",
         "--import-3dm",
         "build/standalone-deps/g00-04-fixture.3dm",
-        "<run>/layout-import.om9"
+        "<run>/layout-import.lamx"
       ],
-      "environment": "no OM9_EXCHANGE_NATIVE vars; native exe + .sha256 beside om9.exe",
+      "environment": "no LAMYNUS_EXCHANGE_NATIVE vars; native exe + .sha256 beside lamynus.exe",
       "exit_code": 0,
       "imported_objects": 5,
       "output": "build/three-dm-layout/out.json",
@@ -193,7 +193,7 @@
         "cargo",
         "test",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "--test",
         "three_dm_curve_roundtrip",
         "-j",
@@ -213,7 +213,7 @@
         "cargo",
         "test",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "--test",
         "three_dm_brep_roundtrip",
         "--",
@@ -248,6 +248,6 @@
     "BRep display requires a cached Rhino render mesh; payload-only BRep still round-trips but has no shaded display."
   ],
   "adjusted_tests": [
-    "crates/om9-app/tests/gumball_numeric.rs: the final MoveX assertion assumed ids[0] was the point at x=0; BTreeMap UUID order made it flaky. It now compares against the same object world position (test-only fix)."
+    "crates/lamynus-app/tests/gumball_numeric.rs: the final MoveX assertion assumed ids[0] was the point at x=0; BTreeMap UUID order made it flaky. It now compares against the same object world position (test-only fix)."
   ]
 }

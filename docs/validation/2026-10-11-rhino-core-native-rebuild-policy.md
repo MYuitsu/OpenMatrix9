@@ -31,7 +31,7 @@ exception in policy-red1 is retained and excluded from functional RED.
 
 Current matched native acceptance: policy=6, binding=47, compound=8, curve-spline=41, delayed=173, construction-input=12, surface-binding=29, edit-capability=20, prepared-cad=47.
 **383 checks/nine actual host exits0**, plugin SHA256 `aa7732dfa13b43c86e26545678e50aad13f58cff83b16b9a0c9f2b926579b957`. Build2 actual
-exit0 uses only OpenMatrix9Gui and the shared SDK/cache. Build1 and rebuild1
+exit0 uses only LamynusGui and the shared SDK/cache. Build1 and rebuild1
 regressions are historical and excluded from this final-plugin count.
 No FreeCAD root rebuild, runtime clone or revised CAD precision threshold.
 

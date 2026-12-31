@@ -1,6 +1,6 @@
 > Continuation (2026-10-19): the user moved the active foundation to M01. Native BRep source/topology is now implemented and checked; [current evidence](2026-10-19-brep-selection.md) supersedes the missing-policy/native-BRep-pending statements below. Earlier checkpoint facts remain historical. External UI review is still pending.
 
-# M02 / OM9-L2-01-07 — video review and implementation checkpoint
+# M02 / LAMYNUS-L2-01-07 — video review and implementation checkpoint
 
 > Continuation: occurrence-path subselection has since been implemented and verified. See [nested occurrence checkpoint](2026-10-19-occurrence-selection.md). The limitations below describe the earlier video checkpoint. Native BRep and external review remain open.
 
@@ -62,15 +62,15 @@ of completed implementation packages, and not a completion percentage.
 
 | Suite | Passed tests |
 | --- | ---: |
-| `om9-core` Gumball | 15 |
-| `om9-scene` complete crate | 69 |
-| `om9-app` selected selection/Gumball widget suites | 61 |
-| `om9-app --features gpu-sphere --lib` | 96 |
-| `om9-render` overlay unit suite | 2 |
+| `lamynus-core` Gumball | 15 |
+| `lamynus-scene` complete crate | 69 |
+| `lamynus-app` selected selection/Gumball widget suites | 61 |
+| `lamynus-app --features gpu-sphere --lib` | 96 |
+| `lamynus-render` overlay unit suite | 2 |
 | Gumball archive / fresh executable reopen | 1 |
 
 Clippy with warnings denied passed after repairing two new lint errors. Python compilation passed.
-The fresh executable test preserved entity identity and placement through `.om9` save/open and a
+The fresh executable test preserved entity identity and placement through `.lamx` save/open and a
 separate `--inspect` process; session selection was not restored as document state.
 
 Native receipts are summarized in [`2026-10-19-native-selection.json`](2026-10-19-native-selection.json).
@@ -85,7 +85,7 @@ lacked native focus or used a too-small high-DPI window are failures, not accept
 tool uses explicit synthetic focus, scaled window sizes and a chroma-aware line pixel check for filtered
 GPU textures at fractional DPI. Production focus cancellation remains enabled and has its own test.
 
-Builds use `CARGO_TARGET_DIR=L:/om9-target` and `-j 2`. No standalone directory, FreeCAD host build,
+Builds use `CARGO_TARGET_DIR=L:/lamynus-target` and `-j 2`. No standalone directory, FreeCAD host build,
 native adapter change, source copy from QymCAD or publication was introduced by this task.
 
 ## Scope and remaining gates
@@ -99,18 +99,18 @@ native adapter change, source copy from QymCAD or publication was introduced by 
 | 005 | Deterministic object choices, labels/IDs, stale popup rejection, Escape preservation | Per-face ambiguity is not an object-choice feature |
 | 006 | Shared selection, hover, subobject outlines and GPU highlight | Native BRep subentity overlays absent; physical input review pending |
 | 007 | Axis/plane/free move, rotation, scale, pivot and animated feedback | Native BRep representation remains downstream work |
-| 008 | Preview, single transaction, copy, cancel, Undo/Redo, cold `.om9` | Human acceptance pending |
+| 008 | Preview, single transaction, copy, cancel, Undo/Redo, cold `.lamx` | Human acceptance pending |
 
 `GeometryKind::from_tag` explicitly refuses BRep and the live `Geometry` enum has no native BRep owner.
 Mesh face indices protected by source revisions do not prove the native BRep requirement in L3-003.
 Implementing that owner also requires the v2 backend/ownership policy; the canonical directory
-`OpenMatrix9_Codex_Spec_v2/` is absent from this checkout. Its AGENTS, RCORE-00, CODE_GUIDE,
+`Lamynus_Codex_Spec_v2/` is absent from this checkout. Its AGENTS, RCORE-00, CODE_GUIDE,
 BACKEND_POLICY, MATRIX9_UI_CONTRACT and MIGRATION_LEDGER could not be read or synchronized. V1 was not
 substituted. The user has been asked for the relocated v2 path while independent work continues.
 
 The checked local QymCAD revision is `b5a15dae9ece3ba4a01e7c26fe60b051c9837e2a`, different from the imported
 M02 pin. The local picking/selection routines were inspected as references; this work adds independently
-authored OM9 logic and does not certify the imported pinned-source gate.
+authored LAMYNUS logic and does not certify the imported pinned-source gate.
 
 The public-source audit exits 1 with 11,735 reports concerning existing reference/manual/raster paths.
 None names a new output from this task. Examples include `manuals/`, `vendor-research/` and milestone

@@ -10,7 +10,7 @@ impl Controller {
     /// Book 1 pp. 225–226. Move the cancelled picks into history without
     /// retaining the OCCT preview, handles or document geometry.
     pub(super) fn remember_fillet_edges(&mut self, pending: super::solid_pending::SolidPending) {
-        if pending.feature != "OM9-SOLID-007" || pending.fillet_edges.is_empty() { return; }
+        if pending.feature != "LAMYNUS-SOLID-007" || pending.fillet_edges.is_empty() { return; }
         self.fillet_history.truncate(19);
         self.fillet_history.push_front(pending.fillet_edges);
     }
@@ -40,7 +40,7 @@ impl Controller {
         self.select_objects(&[root])?;
         self.clear_subselection();
         let edges = self.fillet_history.remove(index).expect("checked history index");
-        let mut pending = super::solid_pending::SolidPending::start("OM9-SOLID-007").expect("Fillet Edge");
+        let mut pending = super::solid_pending::SolidPending::start("LAMYNUS-SOLID-007").expect("Fillet Edge");
         pending.fillet_radius = radius;
         pending.fillet_edges = edges;
         self.solid_pending = Some(pending);
@@ -60,14 +60,14 @@ impl Controller {
         self.solid_pending.as_ref().is_some_and(|p| {
             matches!(
                 p.feature,
-                "OM9-SOLID-001"
-                    | "OM9-SOLID-002"
-                    | "OM9-SOLID-003"
-                    | "OM9-SOLID-005"
+                "LAMYNUS-SOLID-001"
+                    | "LAMYNUS-SOLID-002"
+                    | "LAMYNUS-SOLID-003"
+                    | "LAMYNUS-SOLID-005"
                     | "SolidBooleanSplit"
                     | "SolidCreateSolid"
-            ) || (p.feature == "OM9-SOLID-004" && p.boolean_two_preview.is_none())
-                || (p.feature == "OM9-SOLID-021" && p.difference_targets.is_some())
+            ) || (p.feature == "LAMYNUS-SOLID-004" && p.boolean_two_preview.is_none())
+                || (p.feature == "LAMYNUS-SOLID-021" && p.difference_targets.is_some())
                 || (p.feature == "SolidRibDevelopment"
                     && p.slab_source.is_some()
                     && p.difference_targets.is_none())
@@ -128,14 +128,14 @@ impl Controller {
             .filter(|p| {
                 matches!(
                     p.feature,
-                    "OM9-SOLID-001"
-                        | "OM9-SOLID-002"
-                        | "OM9-SOLID-003"
-                        | "OM9-SOLID-005"
+                    "LAMYNUS-SOLID-001"
+                        | "LAMYNUS-SOLID-002"
+                        | "LAMYNUS-SOLID-003"
+                        | "LAMYNUS-SOLID-005"
                         | "SolidBooleanSplit"
                         | "SolidCreateSolid"
-                ) || (p.feature == "OM9-SOLID-004" && p.boolean_two_preview.is_none())
-                    || (p.feature == "OM9-SOLID-021" && p.difference_targets.is_some())
+                ) || (p.feature == "LAMYNUS-SOLID-004" && p.boolean_two_preview.is_none())
+                    || (p.feature == "LAMYNUS-SOLID-021" && p.difference_targets.is_some())
                     || (p.feature == "SolidRibDevelopment"
                         && p.slab_source.is_some()
                         && p.difference_targets.is_none())
@@ -152,7 +152,7 @@ impl Controller {
             .solid_pending
             .as_ref()
             .ok_or(Error::Missing("Boolean Difference"))?;
-        if pending.feature != "OM9-SOLID-001" {
+        if pending.feature != "LAMYNUS-SOLID-001" {
             return Err(Error::Invalid("not selecting Boolean Difference objects"));
         }
         self.solid_boolean_pick(id, remove)
@@ -169,14 +169,14 @@ impl Controller {
             .ok_or(Error::Missing("Boolean selection"))?;
         if !matches!(
             pending.feature,
-            "OM9-SOLID-001"
-                | "OM9-SOLID-002"
-                | "OM9-SOLID-003"
-                | "OM9-SOLID-004"
-                | "OM9-SOLID-005"
+            "LAMYNUS-SOLID-001"
+                | "LAMYNUS-SOLID-002"
+                | "LAMYNUS-SOLID-003"
+                | "LAMYNUS-SOLID-004"
+                | "LAMYNUS-SOLID-005"
                 | "SolidBooleanSplit"
                 | "SolidCreateSolid"
-                | "OM9-SOLID-021"
+                | "LAMYNUS-SOLID-021"
                 | "SolidRibDevelopment"
         ) {
             return Err(Error::Invalid("not selecting Boolean objects"));
@@ -186,7 +186,7 @@ impl Controller {
         {
             return Err(Error::Invalid("not selecting Rib boundary"));
         }
-        if pending.feature == "OM9-SOLID-004" && pending.boolean_two_preview.is_some() {
+        if pending.feature == "LAMYNUS-SOLID-004" && pending.boolean_two_preview.is_some() {
             return Err(Error::Invalid(
                 "finish or undo the Boolean preview before selecting",
             ));
@@ -194,7 +194,7 @@ impl Controller {
         if remove {
             return self.remove_objects(&[id]);
         }
-        if pending.feature == "OM9-SOLID-004"
+        if pending.feature == "LAMYNUS-SOLID-004"
             && self.selected_ordered().len() >= 2
             && !self.selection.contains(&id)
         {
@@ -222,7 +222,7 @@ impl Controller {
         if self
             .solid_pending
             .as_ref()
-            .is_some_and(|p| p.feature == "OM9-SOLID-021")
+            .is_some_and(|p| p.feature == "LAMYNUS-SOLID-021")
         {
             return self
                 .submit_solid_text("")
@@ -260,25 +260,25 @@ impl Controller {
     pub fn solid_extract_needs_face(&self) -> bool {
         self.solid_pending
             .as_ref()
-            .is_some_and(|p| p.feature == "OM9-SOLID-006")
+            .is_some_and(|p| p.feature == "LAMYNUS-SOLID-006")
     }
 
     pub fn solid_face_needs_pick(&self) -> bool {
         self.solid_pending.as_ref().is_some_and(|p| {
-            p.feature == "OM9-SOLID-006" || (p.feature == "OM9-SOLID-029" && !p.shell_select_done)
+            p.feature == "LAMYNUS-SOLID-006" || (p.feature == "LAMYNUS-SOLID-029" && !p.shell_select_done)
         })
     }
 
     pub fn solid_fillet_needs_edge(&self) -> bool {
         self.solid_pending
             .as_ref()
-            .is_some_and(|p| p.feature == "OM9-SOLID-007" && p.fillet_preview.is_none())
+            .is_some_and(|p| p.feature == "LAMYNUS-SOLID-007" && p.fillet_preview.is_none())
     }
 
     pub fn solid_fillet_show_radius(&self) -> bool {
         self.solid_pending
             .as_ref()
-            .is_some_and(|p| p.feature == "OM9-SOLID-007" && p.fillet_show_radius)
+            .is_some_and(|p| p.feature == "LAMYNUS-SOLID-007" && p.fillet_show_radius)
     }
 
     pub fn solid_fillet_preview(
@@ -388,14 +388,14 @@ impl Controller {
 
     pub fn solid_fillet_adding_handle(&self) -> bool {
         self.solid_pending.as_ref().is_some_and(|p| {
-            p.feature == "OM9-SOLID-007" && p.fillet_preview.is_some() && p.fillet_add_mode
+            p.feature == "LAMYNUS-SOLID-007" && p.fillet_preview.is_some() && p.fillet_add_mode
         })
     }
 
     pub fn solid_fillet_copying_to_target(&self) -> bool {
         self.solid_pending
             .as_ref()
-            .is_some_and(|p| p.feature == "OM9-SOLID-007" && p.fillet_copy_phase == 2)
+            .is_some_and(|p| p.feature == "LAMYNUS-SOLID-007" && p.fillet_copy_phase == 2)
     }
 
     pub fn solid_fillet_copy_to_hit(&mut self, hits: &[(usize, f32)]) -> Result<()> {
@@ -679,7 +679,7 @@ impl Controller {
         let pending = self
             .solid_pending
             .as_ref()
-            .filter(|p| p.feature == "OM9-SOLID-007" && p.fillet_preview.is_none())
+            .filter(|p| p.feature == "LAMYNUS-SOLID-007" && p.fillet_preview.is_none())
             .ok_or(Error::Missing("Fillet Edge selection"))?;
         if pending.fillet_radius.is_none() {
             return Err(Error::Missing("set NextRadius before choosing edges"));
@@ -751,7 +751,7 @@ impl Controller {
             return Err(Error::Invalid("select a B-Rep face"));
         }
         if self.solid_pending.as_ref().is_some_and(|p| {
-            p.feature == "OM9-SOLID-029"
+            p.feature == "LAMYNUS-SOLID-029"
                 && p.extract_face_picks
                     .iter()
                     .any(|old| old.root != reference.root)
@@ -808,8 +808,8 @@ impl Controller {
             .solid_pending
             .as_ref()
             .filter(|p| {
-                p.feature == "OM9-SOLID-006"
-                    || (p.feature == "OM9-SOLID-029" && !p.shell_select_done)
+                p.feature == "LAMYNUS-SOLID-006"
+                    || (p.feature == "LAMYNUS-SOLID-029" && !p.shell_select_done)
             })
             .ok_or(Error::Missing("Extract Surface session"))?;
         let index = pending

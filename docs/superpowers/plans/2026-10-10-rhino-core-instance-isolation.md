@@ -4,7 +4,7 @@
 reusing existing native instance/transform APIs and filling only demonstrated gaps.
 Baseline `661529f`; all P0 remains in progress.
 
-**Architecture:** Existing FreeCAD App::Link/ScaleVector, OM9 native archive
+**Architecture:** Existing FreeCAD App::Link/ScaleVector, LAMYNUS native archive
 expansion and atomic structural/working writers. Fixture-only first. Any missing
 portable matrix validation/report policy must be safe Rust; C++ keeps native
 ownership/kernel calls, Python supplies host acceptance/bootstrap only.

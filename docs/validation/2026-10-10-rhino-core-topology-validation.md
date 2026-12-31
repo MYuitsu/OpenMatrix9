@@ -43,7 +43,7 @@ were exercised. Supporting UV and source geometry remain unchanged.
 **655 full Rust tests and3383 native checks passed; all17 matching host exits0.**
 220 native validity/solid checks +67 surface-complex checks +3096 regressions
 share plugin SHA256 `7b2bcc9cfebdda20d97e385d6524ac0792d2b97f3bd12786b04d75aa144a4fe5`. Shared FreeCAD host SHA256 remained
-unchanged. Only standalone OpenMatrix9Gui was rebuilt using the shared SDK,
+unchanged. Only standalone LamynusGui was rebuilt using the shared SDK,
 existing plugin cache and14 workers.
 
 Native fixtures include box/sphere/cone/torus, a cavity Solid and its Compound

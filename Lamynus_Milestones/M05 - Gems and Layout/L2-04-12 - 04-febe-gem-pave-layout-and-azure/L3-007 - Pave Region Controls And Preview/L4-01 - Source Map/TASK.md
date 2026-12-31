@@ -1,6 +1,6 @@
-# OM9-M05-L4-12-007-01 — Pave Region Controls And Preview
+# LAMYNUS-M05-L4-12-007-01 — Pave Region Controls And Preview
 
-**Stage:** E10 (M05) | **Owner:** `OM9-L2-04-12` | **Parent:** `OM9-L3-04-12-007` | **Phase:** `SOURCE_AUDIT_CONTRACT`.
+**Stage:** E10 (M05) | **Owner:** `LAMYNUS-L2-04-12` | **Parent:** `LAMYNUS-L3-04-12-007` | **Phase:** `SOURCE_AUDIT_CONTRACT`.
 
 **Trạng thái:** `PLANNED_BLOCKED_G00_E09`. Đây là **kế hoạch**, không phải code hay test đã chạy.
 

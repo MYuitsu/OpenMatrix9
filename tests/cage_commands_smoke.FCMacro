@@ -43,7 +43,7 @@ def run():
         check('explicit Lamynus 2-count 1-degree defaults',all(d.findChild(QtWidgets.QLineEdit,'LamynusCage'+axis+'Count').text()=='2' and d.findChild(QtWidgets.QLineEdit,'LamynusCage'+axis+'Degree').text()=='1' for axis in 'UVW'))
         check('preview creates no document object',len(doc.Objects)==1);enter('OK');control=cages(doc)[0]
         report['created_control']={'type':control.TypeId,'feature':control.LamynusFeatureId,'editor_mode':control.getEditorMode('ControlPoints'),'point_count':len(control.ControlPoints),'binding_count':len(bindings(doc))}
-        check('menu creates correct native control identity',control.TypeId=='LamynusGui::CageControl' and control.LamynusFeatureId=='OM9-TRANSFORM-041')
+        check('menu creates correct native control identity',control.TypeId=='LamynusGui::CageControl' and control.LamynusFeatureId=='LAMYNUS-TRANSFORM-041')
         check('menu control has eight points',len(control.ControlPoints)==8)
         check('menu creation makes no captures',not bindings(doc))
         check('native control points are view-editable',not any(flag in control.getEditorMode('ControlPoints') for flag in ['ReadOnly','Hidden']))
@@ -53,7 +53,7 @@ def run():
         select();enter('CageEdit');enter('First');enter('Second');enter()
         check('CageEdit separates captives from control role',any(d.isVisible() for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'LamynusCageChooseControl')))
         enter(control.Name);check('existing cage capture options',options() is not None);enter('Region=Local');enter('Falloff=2.5');enter('Region=Global');enter('OK')
-        check('typed CageEdit creates selected native bindings',len(bindings(doc))==2 and all(b.Active and b.Control==control and b.Captive in [first,second] and b.LamynusFeatureId=='OM9-TRANSFORM-020' for b in bindings(doc)))
+        check('typed CageEdit creates selected native bindings',len(bindings(doc))==2 and all(b.Active and b.Control==control and b.Captive in [first,second] and b.LamynusFeatureId=='LAMYNUS-TRANSFORM-020' for b in bindings(doc)))
         policy=doc.addObject('LamynusGui::HistorySettings','HistorySettings');policy.Record=False;policy.Update=False
         before=points(first);doc.openTransaction('Edit cage control point');changed=list(control.ControlPoints);changed[-1]=changed[-1]+App.Vector(0,0,4);control.ControlPoints=changed;doc.recompute();doc.commitTransaction()
         check('native mesh deforms from cage CV with global History Off',any((a-b).Length>1e-5 for a,b in zip(before,points(first))) and all(b.Active for b in bindings(doc)))

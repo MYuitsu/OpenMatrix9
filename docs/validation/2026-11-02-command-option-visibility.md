@@ -6,7 +6,7 @@ rules implemented on 2026-11-02.
 
 ## Sources read
 
-- `OM9_Milestones/M01 .../L3-005 - Command Option Parser/reference/text/rhino5__p22-22__command-options.md`
+- `LAMYNUS_Milestones/M01 .../L3-005 - Command Option Parser/reference/text/rhino5__p22-22__command-options.md`
   (Rhino 5 manual p22): options are shown in parentheses at the prompt; click, type the
   name or the underlined letter. The article's worked example is exact:
   `Center of circle ( Deformable Vertical 2Point 3Point Tangent AroundCurve FitPoints )` —
@@ -22,7 +22,7 @@ rules implemented on 2026-11-02.
   AroundCurve/Tangent stages).
 - `.../COMMAND-MATRIX.vi.md`: owner → provider/file/function inventory used to find each
   provider and parser.
-- `skills/openmatrix9-feature-port/references/solid-prompt-contract.md` and
+- `skills/lamynus-feature-port/references/solid-prompt-contract.md` and
   `solid-box-sphere-contract.md`: approved stage behaviour for Box/Sphere and the other
   primitives (Cube after a diagonal corner, Radius after two 3Point picks, Center return
   after switching bases, WallThickness after the first radius, ...).
@@ -54,8 +54,8 @@ stage.
   checks both Line stages.
 - Updated fixtures/tests to the stage-scoped prompts: `command_feedback_adapter` (5),
   `command_sessions` (5), `command_snapshot` (3), `command_values` (7),
-  `command_options_and_repeat` (6, JSON fixture `OM9-L3-01-02-005`),
-  `command_state_machine` (3, JSON fixture `OM9-L3-01-02-004`), `arc` (7),
+  `command_options_and_repeat` (6, JSON fixture `LAMYNUS-L3-01-02-005`),
+  `command_state_machine` (3, JSON fixture `LAMYNUS-L3-01-02-004`), `arc` (7),
   `ellipse` (22), `rect` (16), `rectangle_regressions` (5),
   `command_transcript` (3), `command_events_surface` (5), `ui_replay` (2).
 - Re-ran unchanged suites: `solid` (196), `solid_workflows` (113),

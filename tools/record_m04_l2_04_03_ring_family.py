@@ -3,13 +3,13 @@
 
 Scope: the seven L3 of ``06-febe-jewelry-ring-builder-family``:
 
-* ``OM9-L3-04-03-001`` Eternity band: band solid + 12 stone frames, no fabricated gems;
-* ``OM9-L3-04-03-002`` Signet ring: closed body with a top pad and two shoulders;
-* ``OM9-L3-04-03-003`` Raised band: raised ridge with a positive section thickness;
-* ``OM9-L3-04-03-004`` Award ring: wider top than the signet;
-* ``OM9-L3-04-03-005`` Ring builder style presets: file roundtrip through the style library;
-* ``OM9-L3-04-03-006`` Ring builder history updates: resize 18 -> 19 mm, same owner id, undo/redo;
-* ``OM9-L3-04-03-007`` Final B-Rep validation: closed solid accepted, open mesh refused.
+* ``LAMYNUS-L3-04-03-001`` Eternity band: band solid + 12 stone frames, no fabricated gems;
+* ``LAMYNUS-L3-04-03-002`` Signet ring: closed body with a top pad and two shoulders;
+* ``LAMYNUS-L3-04-03-003`` Raised band: raised ridge with a positive section thickness;
+* ``LAMYNUS-L3-04-03-004`` Award ring: wider top than the signet;
+* ``LAMYNUS-L3-04-03-005`` Ring builder style presets: file roundtrip through the style library;
+* ``LAMYNUS-L3-04-03-006`` Ring builder history updates: resize 18 -> 19 mm, same owner id, undo/redo;
+* ``LAMYNUS-L3-04-03-007`` Final B-Rep validation: closed solid accepted, open mesh refused.
 
 Every L4 directory gets its own artefact so the milestone dashboard counts it: a
 ``source_crosswalk.json`` for the SOURCE_AUDIT, ``api.md`` + ``positive.json`` +
@@ -34,7 +34,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 KEY = "m04-l2-04-03-brep-handles-2026-10-27"
-OUTPUT = ROOT / "implementation" / "evidence" / "M04" / "OM9-L2-04-03"
+OUTPUT = ROOT / "implementation" / "evidence" / "M04" / "LAMYNUS-L2-04-03"
 L3_ROOT = (
     ROOT
     / "Lamynus_Milestones"
@@ -222,7 +222,7 @@ CHANGED_KERNEL = [
 ]
 
 L3_PACKAGES = {
-    "OM9-L3-04-03-001": {
+    "LAMYNUS-L3-04-03-001": {
         "title": "Eternity Band Builder",
         "api": [
             ("`ring_builder::build(Eternity)`", "one watertight band solid from `diameter_mm`, `width_mm`, `thickness_mm`"),
@@ -255,7 +255,7 @@ L3_PACKAGES = {
         "positive_note": "closed band B-Rep (sewn from the same sections as the mesh) with 12 stone frames and no fabricated gem body",
         "negative_note": "zero stones and an impossible stone spacing are typed errors",
     },
-    "OM9-L3-04-03-002": {
+    "LAMYNUS-L3-04-03-002": {
         "title": "Signet Ring Builder",
         "api": [
             ("`ring_builder::build(Signet)`", "band plus a smooth top pad; the shoulders taper into the band"),
@@ -284,7 +284,7 @@ L3_PACKAGES = {
         "positive_note": "closed signet body with a visible top and two shoulders",
         "negative_note": "negative wall, folded top contour and zero shoulder are refused",
     },
-    "OM9-L3-04-03-003": {
+    "LAMYNUS-L3-04-03-003": {
         "title": "Raised Band Builder",
         "api": [
             ("`ring_builder::build(Raised)`", "band with an outward ridge over `raised_width_mm`"),
@@ -311,7 +311,7 @@ L3_PACKAGES = {
         "positive_note": "closed raised band with a positive section thickness",
         "negative_note": "a ridge as deep as the wall is refused",
     },
-    "OM9-L3-04-03-004": {
+    "LAMYNUS-L3-04-03-004": {
         "title": "Award Ring Builder",
         "api": [
             ("`ring_builder::build(Award)`", "signet construction with the wider 10x12 mm top and a 2.5 mm shoulder"),
@@ -337,7 +337,7 @@ L3_PACKAGES = {
         "positive_note": "the award body is larger than the signet and stays closed",
         "negative_note": "an oversized top or a zero shoulder is refused",
     },
-    "OM9-L3-04-03-005": {
+    "LAMYNUS-L3-04-03-005": {
         "title": "Ring Builder Style Presets",
         "api": [
             ("`BuilderStyle::snapshot`", "records every typed field of the ring session"),
@@ -363,7 +363,7 @@ L3_PACKAGES = {
         "positive_note": "a saved signet preset reloads and reproduces the same body",
         "negative_note": "an unknown schema version is refused, not guessed",
     },
-    "OM9-L3-04-03-006": {
+    "LAMYNUS-L3-04-03-006": {
         "title": "Ring Builder History Updates",
         "api": [
             ("`BuilderSession::adopt_history`", "reopen the recorded feature instead of creating a second ring"),
@@ -389,7 +389,7 @@ L3_PACKAGES = {
         "positive_note": "resize 18 -> 19 mm updates the same owner id; undo/redo restores the volumes",
         "negative_note": "a parameter set the family refuses never reaches the document",
     },
-    "OM9-L3-04-03-007": {
+    "LAMYNUS-L3-04-03-007": {
         "title": "Ring Builder Final B-Rep Validation",
         "api": [
             ("`ring_builder::inspect_measures`", "the one gate both representations run: closed and volume > 0"),
@@ -467,13 +467,13 @@ def header(command: str, code: int, captured: str) -> str:
 def l4_ids(l3_id: str) -> list[str]:
     """The planned L4 ids of one L3, straight from the milestone record."""
     folder = L3_ROOT / {
-        "OM9-L3-04-03-001": "L3-001 - Eternity Band Builder",
-        "OM9-L3-04-03-002": "L3-002 - Signet Ring Builder",
-        "OM9-L3-04-03-003": "L3-003 - Raised Band Builder",
-        "OM9-L3-04-03-004": "L3-004 - Award Ring Builder",
-        "OM9-L3-04-03-005": "L3-005 - Ring Builder Style Presets",
-        "OM9-L3-04-03-006": "L3-006 - Ring Builder History Updates",
-        "OM9-L3-04-03-007": "L3-007 - Ring Builder Final B-Rep Validation",
+        "LAMYNUS-L3-04-03-001": "L3-001 - Eternity Band Builder",
+        "LAMYNUS-L3-04-03-002": "L3-002 - Signet Ring Builder",
+        "LAMYNUS-L3-04-03-003": "L3-003 - Raised Band Builder",
+        "LAMYNUS-L3-04-03-004": "L3-004 - Award Ring Builder",
+        "LAMYNUS-L3-04-03-005": "L3-005 - Ring Builder Style Presets",
+        "LAMYNUS-L3-04-03-006": "L3-006 - Ring Builder History Updates",
+        "LAMYNUS-L3-04-03-007": "L3-007 - Ring Builder Final B-Rep Validation",
     }[l3_id]
     document = json.loads((folder / "l3.json").read_text(encoding="utf-8"))
     return [
@@ -755,7 +755,7 @@ def main() -> int:
     )
     readme = f"""# M04 L2-04-03 jewelry ring builder family
 
-`OM9-L2-04-03` (06-febe-jewelry-ring-builder-family). The audit found no ring builder code
+`LAMYNUS-L2-04-03` (06-febe-jewelry-ring-builder-family). The audit found no ring builder code
 (QymCAD has no such module), so the family is implemented in portable Rust for the sections and
 the OCCT kernel adapter for the B-Rep body, reusing the Lamynus builder session, producer registry,
 style library and history journal.
@@ -796,7 +796,7 @@ style library and history journal.
 
 Each L3 directory under `implementation/evidence/M04/<L3>/` carries its own L4 artefacts:
 `source_crosswalk.json`, `api.md` + `positive.json` + `negative.json`, and one
-`OM9-L4-...-0X.json` receipt per IMPLEMENT / INTEGRATION / REGRESSION / ACCEPTANCE /
+`LAMYNUS-L4-...-0X.json` receipt per IMPLEMENT / INTEGRATION / REGRESSION / ACCEPTANCE /
 ADVERSARIAL role — **{receipts} receipts, 47 planned L4**. A receipt names the command that ran,
 its exit code and the hash of its output, and keeps the M04-UI gate open.
 
@@ -829,9 +829,9 @@ its exit code and the hash of its output, and keeps the M04-UI gate open.
         "stage": "feature-port",
         "status": "ring_family_automated_verified_manual_gates_open",
         "target": TARGET,
-        "feature_ids": ["OM9-L2-04-03"],
+        "feature_ids": ["LAMYNUS-L2-04-03"],
         "scope": (
-            "M04 OM9-L2-04-03 jewelry ring builder family: 4 builder mode (Eternity/Signet/"
+            "M04 LAMYNUS-L2-04-03 jewelry ring builder family: 4 builder mode (Eternity/Signet/"
             "Raised/Award) sinh body từ surface of revolution, stone frames thay vì gem solid, "
             "validation closed/volume/wall, preset qua lamynus.builder_style.v1, resize 18->19 mm "
             "cập nhật cùng owner id + undo/redo, viewport handle cho cả 4 mode; body commit là "
@@ -849,17 +849,17 @@ its exit code and the hash of its output, and keeps the M04-UI gate open.
         ),
         "outputs": observed["code"],
         "evidence": [
-            "implementation/evidence/M04/OM9-L2-04-03/observed.json",
-            "implementation/evidence/M04/OM9-L2-04-03/README.md",
-            "implementation/evidence/M04/OM9-L2-04-03/core-ring-unit.log",
-            "implementation/evidence/M04/OM9-L2-04-03/core-ring-family.log",
-            "implementation/evidence/M04/OM9-L2-04-03/core-builder-regression.log",
-            "implementation/evidence/M04/OM9-L2-04-03/app-ring-family.log",
-            "implementation/evidence/M04/OM9-L2-04-03/app-builder-regression.log",
-            "implementation/evidence/M04/OM9-L2-04-03/kernel-ring-brep.log",
-            "implementation/evidence/M04/OM9-L2-04-03/kernel-clippy.log",
-            "implementation/evidence/M04/OM9-L2-04-03/clippy-core-lib.log",
-            "implementation/evidence/M04/OM9-L2-04-03/workspace-check.log",
+            "implementation/evidence/M04/LAMYNUS-L2-04-03/observed.json",
+            "implementation/evidence/M04/LAMYNUS-L2-04-03/README.md",
+            "implementation/evidence/M04/LAMYNUS-L2-04-03/core-ring-unit.log",
+            "implementation/evidence/M04/LAMYNUS-L2-04-03/core-ring-family.log",
+            "implementation/evidence/M04/LAMYNUS-L2-04-03/core-builder-regression.log",
+            "implementation/evidence/M04/LAMYNUS-L2-04-03/app-ring-family.log",
+            "implementation/evidence/M04/LAMYNUS-L2-04-03/app-builder-regression.log",
+            "implementation/evidence/M04/LAMYNUS-L2-04-03/kernel-ring-brep.log",
+            "implementation/evidence/M04/LAMYNUS-L2-04-03/kernel-clippy.log",
+            "implementation/evidence/M04/LAMYNUS-L2-04-03/clippy-core-lib.log",
+            "implementation/evidence/M04/LAMYNUS-L2-04-03/workspace-check.log",
         ]
         + [f"implementation/evidence/M04/{l3}/observed.json" for l3 in L3_PACKAGES],
         "tests": {
@@ -910,12 +910,12 @@ its exit code and the hash of its output, and keeps the M04-UI gate open.
             ],
         },
         "evidence": [
-            "implementation/evidence/M04/OM9-L2-04-03/observed.json",
-            "implementation/evidence/M04/OM9-L2-04-03/README.md",
-            "implementation/evidence/M04/OM9-L2-04-03/core-ring-family.log",
-            "implementation/evidence/M04/OM9-L2-04-03/app-ring-family.log",
-            "implementation/evidence/M04/OM9-L2-04-03/kernel-ring-brep.log",
-            "implementation/evidence/M04/OM9-L2-04-03/workspace-check.log",
+            "implementation/evidence/M04/LAMYNUS-L2-04-03/observed.json",
+            "implementation/evidence/M04/LAMYNUS-L2-04-03/README.md",
+            "implementation/evidence/M04/LAMYNUS-L2-04-03/core-ring-family.log",
+            "implementation/evidence/M04/LAMYNUS-L2-04-03/app-ring-family.log",
+            "implementation/evidence/M04/LAMYNUS-L2-04-03/kernel-ring-brep.log",
+            "implementation/evidence/M04/LAMYNUS-L2-04-03/workspace-check.log",
         ],
         "notes": (
             "Ring body là một surface of revolution; preview là mesh portable, body commit là "

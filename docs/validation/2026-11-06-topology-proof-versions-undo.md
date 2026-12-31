@@ -18,7 +18,7 @@ released the inactive old proof; Undo still restored the original document
 geometry but its proof was no longer available. This is cache behavior, not a
 guarantee that every history state retains a proof.
 
-With `CARGO_TARGET_DIR=L:/om9-target` and `-j 2`, the app topology-owner group
+With `CARGO_TARGET_DIR=L:/lamynus-target` and `-j 2`, the app topology-owner group
 passed 38 tests with 2 ignored; the strengthened two-version reclamation test
 passed again. Kernel topology capture passed 10 tests with 3 manual probes
 ignored using `3dm-brep`. No desktop or native peak measurement was made.

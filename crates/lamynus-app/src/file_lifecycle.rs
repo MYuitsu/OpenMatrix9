@@ -18,10 +18,10 @@ impl FileKind {
     pub const ALL: [Self; 4] = [Self::New, Self::Open, Self::Save, Self::SaveAs];
     pub fn feature_id(self) -> &'static str {
         match self {
-            Self::New => "OM9-FILE-002",
-            Self::Open => "OM9-FILE-003",
-            Self::Save => "OM9-FILE-005",
-            Self::SaveAs => "OM9-FILE-006",
+            Self::New => "LAMYNUS-FILE-002",
+            Self::Open => "LAMYNUS-FILE-003",
+            Self::Save => "LAMYNUS-FILE-005",
+            Self::SaveAs => "LAMYNUS-FILE-006",
         }
     }
     pub fn label(self) -> &'static str {

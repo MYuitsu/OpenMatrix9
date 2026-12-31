@@ -40,22 +40,22 @@
     "passed": 6,
     "failed": 0,
     "names": [
-      "OM9-FILE-012.CurveOnSurfaceArchive",
+      "LAMYNUS-FILE-012.CurveOnSurfaceArchive",
       "RCORE-01.NativeInputTree",
-      "OM9-FILE-012.NativeTransform",
-      "OM9-FILE-012.Preservation",
-      "OM9-FILE-012.Archive",
-      "OM9-FILE-012.Blocks"
+      "LAMYNUS-FILE-012.NativeTransform",
+      "LAMYNUS-FILE-012.Preservation",
+      "LAMYNUS-FILE-012.Archive",
+      "LAMYNUS-FILE-012.Blocks"
     ],
     "ctest_log": "H:/FreeCAD-src/build/rcore-native/Testing/Temporary/LastTest.log",
     "test_temp_policy": "Fresh unique TEMP/TMP directory per run to avoid fixed-name artifacts from prior native runs."
   },
   "plugin_build": {
     "result": "pass",
-    "script": "H:/FreeCAD-src/build/build-om9-plugin.ps1",
-    "scope": "OpenMatrix9Gui plugin target only against the shared FreeCAD SDK; ThreeDmArchive.cpp rebuilt; no FreeCAD root reconfigure/build.",
+    "script": "H:/FreeCAD-src/build/build-lamynus-plugin.ps1",
+    "scope": "LamynusGui plugin target only against the shared FreeCAD SDK; ThreeDmArchive.cpp rebuilt; no FreeCAD root reconfigure/build.",
     "sdk": "H:/FreeCAD-src/build/relWithDebInfo",
-    "cache": "H:/FreeCAD-src/build/openmatrix9-history-cage",
+    "cache": "H:/FreeCAD-src/build/lamynus-history-cage",
     "runtime": "H:/FreeCAD-src/build/reusable-history-runtime"
   },
   "shared_host": {
@@ -64,7 +64,7 @@
     "process_exit_code": 0,
     "host": "H:/FreeCAD-src/build/relWithDebInfo/bin/FreeCAD.exe",
     "host_sha256": "98eef899354a8aa84cfa2934e6e1a3c8558c7e6fff3b89c347c06731f06018a8",
-    "plugin": "H:/FreeCAD-src/build/reusable-history-runtime/bin/OpenMatrix9Gui.pyd",
+    "plugin": "H:/FreeCAD-src/build/reusable-history-runtime/bin/LamynusGui.pyd",
     "plugin_sha256": "08e9e7ca60f7c557346d4d585534a58403e8278666376b1936c8b3b95c0e3283",
     "run_directory": "H:/FreeCAD-src/build/native-input-tree-archive-stage-final-20261010",
     "scope_note": "Host smoke rechecked native input-tree mutation and export behavior. The archive preflight order is directly covered by the C++ readArchive fixtures."

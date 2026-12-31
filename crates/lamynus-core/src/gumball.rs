@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Gumball and occurrence-array kernel (M02 `OM9-L2-03-03`, wave W4).
+//! Gumball and occurrence-array kernel (M02 `LAMYNUS-L2-03-03`, wave W4).
 //!
 //! Ported from the legacy bridge (`rust/src/{gumball,gumball_component,array_occurrences}.rs`)
 //! into safe Rust. The legacy C ABI, the Qt view glue and the session/owner bookkeeping stay

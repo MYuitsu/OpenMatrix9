@@ -45,7 +45,7 @@ or implicit meshing. Conservative unsupported-property guards can refuse valid
 native data; that data remains preserved in the project rather than declared
 incompatible with the format without actual target evidence.
 
-The180 unchanged/moved OM9 writer outputs and independent oracle are frozen in
+The180 unchanged/moved LAMYNUS writer outputs and independent oracle are frozen in
 `rhino5-expanded-writer-20261008/`. Actual GUI Open/SaveAs/reopen and decoded
 native reimport of those files remain pending. Metadata preflight checks only
 API names/arity. Original restricted GUI12/12 and73 reimport proof remains

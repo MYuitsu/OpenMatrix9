@@ -18,7 +18,7 @@ Headless controller fixtures exercised three overlapping box occurrences with
 different placements, DeleteInput, exact union volume 2000 mm³, Undo/Redo, stale
 selection, explicit cancel and simulated managed memory refusal. The headless
 MatrixApp fixture exercised both menu and CMD invocation, Undo/Redo and changed
-CMD draft. `cargo test -p om9-app --lib -j 2 product_union_worker` passed three
+CMD draft. `cargo test -p lamynus-app --lib -j 2 product_union_worker` passed three
 tests; `boolean_union_ui_worker_commits_and_rejects_changed_draft` passed one.
 The no-default-features app check passed with existing warnings.
 

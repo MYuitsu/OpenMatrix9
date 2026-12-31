@@ -2,7 +2,7 @@
 
 **Historical snapshot:** the user subsequently requested the RGB +5 Matrix90 derivatives for the workspace. Current artwork policy and screenshots are documented in `2026-10-04-rgb-workspace.md`; the modern-first images and measurements below remain in Git history.
 
-The user explicitly prioritizes their recreated icons in `OpenMatrix9_named_icon_crops`. The four supplied panel images guide the menu, compact rows, gray backgrounds, colored category dots, layer swatches and project groups. They do not authorize switching back to original artwork. This report supersedes the previous original-icon distribution measurements.
+The user explicitly prioritizes their recreated icons in `Lamynus_named_icon_crops`. The four supplied panel images guide the menu, compact rows, gray backgrounds, colored category dots, layer swatches and project groups. They do not authorize switching back to original artwork. This report supersedes the previous original-icon distribution measurements.
 
 ## Artwork comparison and coverage
 
@@ -25,7 +25,7 @@ These supplementary panels are presentation controls with unsupported actions di
 
 ## Verification
 
-- Native module compiled and linked using the matching existing FreeCAD SDK; loaded the actual `OpenMatrix9Gui.pyd`. Rust catalog/state/ABI unchanged.
+- Native module compiled and linked using the matching existing FreeCAD SDK; loaded the actual `LamynusGui.pyd`. Rust catalog/state/ABI unchanged.
 - Rust7 semantic tests, fmt and Clippy passed; release build passed. Windows incremental hard-link warnings fall back to copying.
 - Python22 tests passed, including redraw precedence even with optional original archives, original exclusion, source preservation, corruption/path rejection and managed-output migration.
 - QtTest10 passed (8 cases + init/cleanup), including color preservation, disabled click rejection, panel counts, geometry, icon pixels, restore/switch/history behavior. Offscreen font/plugin warnings do not establish native screenshot fidelity.

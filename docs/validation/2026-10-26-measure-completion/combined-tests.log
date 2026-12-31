@@ -1,14 +1,14 @@
 [rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings
-   Compiling om9-core v0.1.0 (H:\OpenMatrix9\crates\om9-core)
-   Compiling om9-native-owner v0.1.0 (H:\OpenMatrix9\crates\om9-native-owner)
-   Compiling om9-archive v0.1.0 (H:\OpenMatrix9\crates\om9-archive)
-   Compiling om9-scene v0.1.0 (H:\OpenMatrix9\crates\om9-scene)
-   Compiling om9-exchange v0.1.0 (H:\OpenMatrix9\crates\om9-exchange)
-   Compiling om9-kernel v0.1.0 (H:\OpenMatrix9\crates\om9-kernel)
-   Compiling om9-plugin-host v0.1.0 (H:\OpenMatrix9\crates\om9-plugin-host)
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-core v0.1.0 (H:\Lamynus\crates\lamynus-core)
+   Compiling lamynus-native-owner v0.1.0 (H:\Lamynus\crates\lamynus-native-owner)
+   Compiling lamynus-archive v0.1.0 (H:\Lamynus\crates\lamynus-archive)
+   Compiling lamynus-scene v0.1.0 (H:\Lamynus\crates\lamynus-scene)
+   Compiling lamynus-exchange v0.1.0 (H:\Lamynus\crates\lamynus-exchange)
+   Compiling lamynus-kernel v0.1.0 (H:\Lamynus\crates\lamynus-kernel)
+   Compiling lamynus-plugin-host v0.1.0 (H:\Lamynus\crates\lamynus-plugin-host)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 00s
-     Running tests\annotation.rs (L:/om9-target\debug\deps\annotation-7e0ce975861f36e5.exe)
+     Running tests\annotation.rs (L:/lamynus-target\debug\deps\annotation-7e0ce975861f36e5.exe)
 
 running 8 tests
 test all_thirteen_catalog_ids_have_distinct_icons_and_one_dispatcher ... ok
@@ -22,7 +22,7 @@ test five_dimension_families_have_independent_value_oracles_and_one_undo ... ok
 
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 
-     Running tests\command_options_interface.rs (L:/om9-target\debug\deps\command_options_interface-002cd866143f863f.exe)
+     Running tests\command_options_interface.rs (L:/lamynus-target\debug\deps\command_options_interface-002cd866143f863f.exe)
 
 running 9 tests
 test stale_options_are_refused_and_value_activation_does_not_mutate_owner ... ok
@@ -37,7 +37,7 @@ test commands_share_keyboard_pointer_and_typed_activation ... ok
 
 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.01s
 
-     Running tests\measure.rs (L:/om9-target\debug\deps\measure-e250e9722f9ed10e.exe)
+     Running tests\measure.rs (L:/lamynus-target\debug\deps\measure-e250e9722f9ed10e.exe)
 
 running 5 tests
 test m03_03_20_003_bounding_box_reports_size_and_center ... ok
@@ -48,7 +48,7 @@ test m03_03_20_002_angle_and_radius_report_degrees_and_millimetres ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\measure_extended.rs (L:/om9-target\debug\deps\measure_extended-95f953457a857744.exe)
+     Running tests\measure_extended.rs (L:/lamynus-target\debug\deps\measure_extended-95f953457a857744.exe)
 
 running 7 tests
 test placed_arc_keeps_its_trim_under_nonuniform_scale ... ok
@@ -61,7 +61,7 @@ test canonical_brep_edges_area_volume_and_object_distance_have_numeric_oracles .
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
-     Running tests\measure_ui.rs (L:/om9-target\debug\deps\measure_ui-0c8e5c58d16a4407.exe)
+     Running tests\measure_ui.rs (L:/lamynus-target\debug\deps\measure_ui-0c8e5c58d16a4407.exe)
 
 running 3 tests
 test the_length_read_out_reaches_the_command_line_without_mutating_the_document ... ok
@@ -70,7 +70,7 @@ test the_distance_prompts_and_final_label_are_the_command_line_state ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
 
-     Running tests\rectangle_regressions.rs (L:/om9-target\debug\deps\rectangle_regressions-b4f591b69c8d8953.exe)
+     Running tests\rectangle_regressions.rs (L:/lamynus-target\debug\deps\rectangle_regressions-b4f591b69c8d8953.exe)
 
 running 5 tests
 test typed_first_and_relative_second_corner_share_the_coordinate_parser ... ok
@@ -81,7 +81,7 @@ test corners_keep_all_four_drag_directions_in_shifted_and_rotated_cplanes ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
-     Running tests\transform_corrections.rs (L:/om9-target\debug\deps\transform_corrections-cda138d9bdb2c8dc.exe)
+     Running tests\transform_corrections.rs (L:/lamynus-target\debug\deps\transform_corrections-cda138d9bdb2c8dc.exe)
 
 running 6 tests
 test inverse_surface_routines_exist_and_return_measured_projection ... ok
@@ -93,7 +93,7 @@ test spacing_is_in_mm_and_preserves_the_original_in_one_undo ... ok
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests\transform_menu.rs (L:/om9-target\debug\deps\transform_menu-d9dceb804f2cfd4f.exe)
+     Running tests\transform_menu.rs (L:/lamynus-target\debug\deps\transform_menu-d9dceb804f2cfd4f.exe)
 
 running 22 tests
 test m03_04_01_042_every_catalogued_row_is_enabled_or_refused_with_a_reason ... ok

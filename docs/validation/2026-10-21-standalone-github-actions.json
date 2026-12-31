@@ -2,7 +2,7 @@
   "schema_version": 1,
   "date": "2026-10-21",
   "status": "local_build_package_verified_github_run_pending",
-  "failed_run": "https://github.com/MYuitsu/OpenMatrix9/actions/runs/39539757459",
+  "failed_run": "https://github.com/MYuitsu/Lamynus/actions/runs/39539757459",
   "failed_jobs": {
     "native_exchange": 119026042707,
     "legacy_product": 119026043043
@@ -19,7 +19,7 @@
   },
   "local_build_root": "build/ci/standalone-local-r2-20261021",
   "archive": {
-    "name": "OpenMatrix9-0.3.5-202610121520-Standalone-Windows-x64.zip",
+    "name": "Lamynus-0.3.5-202610121520-Standalone-Windows-x64.zip",
     "bytes": 21787474,
     "sha256": "9d61e5b4c7b20ffcff8da8fe9c93481e91dc4d1af52fb58edbe539740139efa8"
   },
@@ -53,7 +53,7 @@
     "default_features": [
       "occt-brep"
     ],
-    "target_dir": "L:/om9-target"
+    "target_dir": "L:/lamynus-target"
   },
   "fresh_msvc_configure": {
     "compiler": "MSVC 19.44.35208.0",

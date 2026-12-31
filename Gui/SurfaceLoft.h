@@ -2,6 +2,6 @@
 #pragma once
 #include <Python.h>
 namespace LamynusGui {
-// OM9-SURFACE-009. Owned native Part shape; caller holds the GIL.
+// LAMYNUS-SURFACE-009. Owned native Part shape; caller holds the GIL.
 PyObject* advancedLoft(PyObject* wires, unsigned style, bool closed);
 }

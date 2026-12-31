@@ -12,7 +12,7 @@ fn accepted_box_capture_owns_normalized_output_and_exact_generation() {
     assert!(owned.contains(r#""generation":"18446744073709551615""#));
     assert!(owned.contains(r#""output":[8,17,30,1,0,0,0,1,0,0,0,1,4,6,8]"#));
     assert!(owned.contains(r#""operation":"ConstructSolid""#));
-    assert!(owned.contains(r#""feature_id":"OM9-SOLID-012""#));
+    assert!(owned.contains(r#""feature_id":"LAMYNUS-SOLID-012""#));
     assert!(owned.contains(r#""mode":"Center""#));
     s.cancel();
     assert!(s.construction_evidence(2).is_err());
@@ -29,7 +29,7 @@ fn fit_input_undo_preserves_only_the_accepted_owned_world_points() {
     assert_eq!(s.input("").unwrap(),Effect::Commit);
     let evidence=s.construction_evidence(17).unwrap();
     assert!(evidence.contains(r#""points":[[1,0,0],[0,1,0],[-1,0,0]]"#));
-    assert!(evidence.contains(r#""feature_id":"OM9-SOLID-014""#));
+    assert!(evidence.contains(r#""feature_id":"LAMYNUS-SOLID-014""#));
     assert!(evidence.contains(r#""coordinates":"document_world_mm""#));
     assert!(!evidence.contains("upstream_archive_conversion"));
     assert!(!evidence.contains("parameterization_preserved"));

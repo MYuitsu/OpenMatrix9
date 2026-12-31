@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Pavé, azure, prong, sphere and springs sessions (`OM9-L2-04-12`).
+//! Pavé, azure, prong, sphere and springs sessions (`LAMYNUS-L2-04-12`).
 //!
 //! Each builder is one session: `open` validates the selection, `recompute` rebuilds the pure plan
 //! from the typed parameters, and `apply` commits the whole plan in one transaction. Cancel only
@@ -1951,7 +1951,7 @@ impl Controller {
         Ok(())
     }
 
-    /// Re-evaluate a persisted feature after its host surface changed (`OM9-L3-04-12-008`).
+    /// Re-evaluate a persisted feature after its host surface changed (`LAMYNUS-L3-04-12-008`).
     pub fn gem_pave_refresh(&mut self) -> Result<()> {
         let mut session = self.gem_pave.clone().ok_or(Error::Missing("pave session"))?;
         let limits = *self.coordinator.limits();

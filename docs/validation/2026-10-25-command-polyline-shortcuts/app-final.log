@@ -1,6 +1,6 @@
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 49.38s
-     Running unittests src\lib.rs (L:/om9-target\debug\deps\om9_app-394fd906d65bc36f.exe)
+     Running unittests src\lib.rs (L:/lamynus-target\debug\deps\lamynus_app-394fd906d65bc36f.exe)
 
 running 177 tests
 test camera_rig::tests::slerp_takes_the_short_arc_and_normalizes ... ok
@@ -183,7 +183,7 @@ test ui::icon_size_audit::icon_size_audit_all_categories_at_common_resolutions_a
 
 test result: ok. 177 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.39s
 
-     Running tests\command_options_and_repeat.rs (L:/om9-target\debug\deps\command_options_and_repeat-9994e2c968ed23bd.exe)
+     Running tests\command_options_and_repeat.rs (L:/lamynus-target\debug\deps\command_options_and_repeat-9994e2c968ed23bd.exe)
 
 running 6 tests
 test a_bare_option_number_follows_the_document_unit ... ok
@@ -195,7 +195,7 @@ test q1_to_q3_and_r1_to_r4_repeat_runs_the_last_repeatable_command ... ok
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests\command_shortcuts.rs (L:/om9-target\debug\deps\command_shortcuts-4f0d0c635134895d.exe)
+     Running tests\command_shortcuts.rs (L:/lamynus-target\debug\deps\command_shortcuts-4f0d0c635134895d.exe)
 
 running 3 tests
 test space_while_editing_the_command_line_does_not_repeat ... ok
@@ -204,14 +204,14 @@ test space_repeats_the_allowlisted_command_when_the_editor_is_idle ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
 
-     Running tests\command_tokens.rs (L:/om9-target\debug\deps\command_tokens-af9e3befc9344a2c.exe)
+     Running tests\command_tokens.rs (L:/lamynus-target\debug\deps\command_tokens-af9e3befc9344a2c.exe)
 
 running 1 test
 test clicking_the_both_sides_token_toggles_through_the_typed_option_path ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
 
-     Running tests\command_transcript.rs (L:/om9-target\debug\deps\command_transcript-40e166007ef7d7c3.exe)
+     Running tests\command_transcript.rs (L:/lamynus-target\debug\deps\command_transcript-40e166007ef7d7c3.exe)
 
 running 3 tests
 test one_surface_keeps_history_and_prompt_protected_with_unicode_char_indices ... ok
@@ -220,7 +220,7 @@ test recall_down_restores_pending_draft_and_history_is_bounded_without_utf8_dama
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\curve_menu.rs (L:/om9-target\debug\deps\curve_menu-771ed5d423c291b2.exe)
+     Running tests\curve_menu.rs (L:/lamynus-target\debug\deps\curve_menu-771ed5d423c291b2.exe)
 
 running 4 tests
 test disabled_reasons_name_the_missing_interactive_session_and_owner ... ok
@@ -230,7 +230,7 @@ test line_and_point_commands_still_create_geometry_through_the_same_ids ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\pinned_command.rs (L:/om9-target\debug\deps\pinned_command-1feeae4113cdbad3.exe)
+     Running tests\pinned_command.rs (L:/lamynus-target\debug\deps\pinned_command-1feeae4113cdbad3.exe)
 
 running 7 tests
 test pinned_row_pointer_edits_unicode_suffix_and_preserves_prompt ... ok
@@ -243,7 +243,7 @@ test dragging_scrolled_history_into_pinned_row_keeps_shared_selection ... ok
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
 
-     Running tests\polyline.rs (L:/om9-target\debug\deps\polyline-fadd109f467f2674.exe)
+     Running tests\polyline.rs (L:/lamynus-target\debug\deps\polyline-fadd109f467f2674.exe)
 
 running 3 tests
 test polyline_preview_follows_the_cursor ... ok
@@ -252,7 +252,7 @@ test polyline_close_adds_the_closing_segment ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\polyline_command.rs (L:/om9-target\debug\deps\polyline_command-1839892d03ee8873.exe)
+     Running tests\polyline_command.rs (L:/lamynus-target\debug\deps\polyline_command-1839892d03ee8873.exe)
 
 running 2 tests
 test polyline_options_persistent_close_length_and_helpers ... ok
@@ -260,7 +260,7 @@ test empty_enter_finishes_polyline_and_delete_removes_it ... ok
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\polyline_mode_regression.rs (L:/om9-target\debug\deps\polyline_mode_regression-013d8b1a62203727.exe)
+     Running tests\polyline_mode_regression.rs (L:/lamynus-target\debug\deps\polyline_mode_regression-013d8b1a62203727.exe)
 
 running 8 tests
 test invalid_arc_retains_points_and_cancel_keeps_the_document_empty ... ok
@@ -274,7 +274,7 @@ test clicking_mode_and_flags_uses_the_same_toggle_as_the_keyboard ... ok
 
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
 
-     Running tests\polyline_shortcuts.rs (L:/om9-target\debug\deps\polyline_shortcuts-d05bee2cca931d56.exe)
+     Running tests\polyline_shortcuts.rs (L:/lamynus-target\debug\deps\polyline_shortcuts-d05bee2cca931d56.exe)
 
 running 2 tests
 test raw_hook_shortcuts_change_prompt_after_a_point ... ok

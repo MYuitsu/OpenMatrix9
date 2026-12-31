@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-04-09-003",
+  "id": "LAMYNUS-L3-04-09-003",
   "milestone": "M05",
-  "parent_l2_id": "OM9-L2-04-09",
+  "parent_l2_id": "LAMYNUS-L2-04-09",
   "title": "Gem Loader Shape Cut Size Picker",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -46,12 +46,12 @@
   "source_original_path": "specs/05-ms05-gems-and-layout/01-febe-gem-asset-shapes-and-loader/003-febe-gem-loader-shape-cut-size-picker/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-09-003",
+    "l3_id": "LAMYNUS-L3-04-09-003",
     "capability_id": "cap.04-09.gem-loader-shape-cut-size-picker",
-    "stable_owner_key": "OM9-L2-04-09/gem-loader-shape-cut-size-picker",
+    "stable_owner_key": "LAMYNUS-L2-04-09/gem-loader-shape-cut-size-picker",
     "title": "Gem Loader Shape Cut Size Picker",
     "slug": "gem-loader-shape-cut-size-picker",
-    "module_id": "OM9-L2-04-09",
+    "module_id": "LAMYNUS-L2-04-09",
     "module_path": "specs/05-ms05-gems-and-layout/01-febe-gem-asset-shapes-and-loader/",
     "l3_path": "specs/05-ms05-gems-and-layout/01-febe-gem-asset-shapes-and-loader/003-febe-gem-loader-shape-cut-size-picker/",
     "tag": "febe",
@@ -66,8 +66,8 @@
     "parent_scope": "Gem shapes/cuts, size, loader/instances",
     "parent_exclusions": "Không dùng chung hardcode render gems.",
     "depends_on_module_ids": [
-      "OM9-L2-01-03",
-      "OM9-L2-03-11"
+      "LAMYNUS-L2-01-03",
+      "LAMYNUS-L2-03-11"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [
@@ -131,40 +131,40 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-09-003-01",
+      "id": "LAMYNUS-L4-09-003-01",
       "file": "M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L3-003 - Gem Loader Shape Cut Size Picker/L4-01 - Source Map/l4.json",
       "title": "Source Map — Gem Loader Shape Cut Size Picker",
       "role": "SOURCE_MAP",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-09-003-02",
+      "id": "LAMYNUS-L4-09-003-02",
       "file": "M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L3-003 - Gem Loader Shape Cut Size Picker/L4-02 - Implementation/l4.json",
       "title": "Implementation — Gem Loader Shape Cut Size Picker",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-09-003-01",
-        "OM9-L4-09-001-02",
-        "OM9-L4-09-002-02"
+        "LAMYNUS-L4-09-003-01",
+        "LAMYNUS-L4-09-001-02",
+        "LAMYNUS-L4-09-002-02"
       ]
     },
     {
-      "id": "OM9-L4-09-003-03",
+      "id": "LAMYNUS-L4-09-003-03",
       "file": "M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L3-003 - Gem Loader Shape Cut Size Picker/L4-03 - UI Integration And Acceptance/l4.json",
       "title": "UI Integration And Acceptance — Gem Loader Shape Cut Size Picker",
       "role": "WIRE_UI",
       "depends_on_l4_ids": [
-        "OM9-L4-09-003-02",
-        "OM9-L4-09-001-02",
-        "OM9-L4-09-002-02"
+        "LAMYNUS-L4-09-003-02",
+        "LAMYNUS-L4-09-001-02",
+        "LAMYNUS-L4-09-002-02"
       ]
     }
   ],
   "l4_status": "PLANNED_NOT_EXECUTED",
   "task_ids": [
-    "OM9-L4-09-003-01",
-    "OM9-L4-09-003-02",
-    "OM9-L4-09-003-03"
+    "LAMYNUS-L4-09-003-01",
+    "LAMYNUS-L4-09-003-02",
+    "LAMYNUS-L4-09-003-03"
   ],
   "runtime_implementation": {
     "windows_mouse_dpi_20261230": {
@@ -187,7 +187,7 @@
       "status": "SCOPED_AUTOMATED_RUNTIME_VERIFIED",
       "date": "2026-11-23",
       "scope": "Dust Marquire appears in the Diamond Cut gallery and uses one Lamynus sample preset.",
-      "evidence": "docs/features/OM9-L3-04-09-003.md"
+      "evidence": "docs/features/LAMYNUS-L3-04-09-003.md"
     },
     "round_top_and_palette_2026_11_22": {
       "status": "SCOPED_GEM_RUNTIME_VERIFIED",
@@ -222,11 +222,11 @@
       ]
     },
     "evidence": [
-      "implementation/evidence/M05/OM9-L3-04-09-003/observed.json",
-      "implementation/evidence/M05/OM9-L3-04-09-003/source_crosswalk.json",
-      "implementation/evidence/M05/OM9-L3-04-09-003/api.md",
-      "implementation/evidence/M05/OM9-L3-04-09-003/positive.json",
-      "implementation/evidence/M05/OM9-L3-04-09-003/negative.json"
+      "implementation/evidence/M05/LAMYNUS-L3-04-09-003/observed.json",
+      "implementation/evidence/M05/LAMYNUS-L3-04-09-003/source_crosswalk.json",
+      "implementation/evidence/M05/LAMYNUS-L3-04-09-003/api.md",
+      "implementation/evidence/M05/LAMYNUS-L3-04-09-003/positive.json",
+      "implementation/evidence/M05/LAMYNUS-L3-04-09-003/negative.json"
     ],
     "manual_gate": "M05-UI",
     "notes": "one gemstone with the selected shape, cut and size in one Undo step; its preview is painted in the viewport and the committed body is an editable B-Rep; invalid sizes/options and a locked layer never mutate the document",

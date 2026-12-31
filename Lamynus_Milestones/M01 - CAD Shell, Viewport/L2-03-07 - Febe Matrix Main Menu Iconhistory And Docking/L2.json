@@ -1,12 +1,12 @@
 {
   "level": "L2",
-  "id": "OM9-L2-03-07",
+  "id": "LAMYNUS-L2-03-07",
   "milestone": "M01",
   "title": "Febe Matrix Main Menu Iconhistory And Docking",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "Main Menu, Icon History, panel arrangement Matrix",
   "definition": {
-    "module_id": "OM9-L2-03-07",
+    "module_id": "LAMYNUS-L2-03-07",
     "milestone_id": "M01",
     "tag": "febe",
     "delivery": "mainline",
@@ -28,8 +28,8 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-01-01",
-      "OM9-L2-01-02"
+      "LAMYNUS-L2-01-01",
+      "LAMYNUS-L2-01-02"
     ],
     "downstream_contracts": [
       "matrix-layout-and-panel-presets"
@@ -44,35 +44,35 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-03-07-001",
+      "id": "LAMYNUS-L3-03-07-001",
       "file": "M01 - CAD Shell, Viewport/L2-03-07 - Febe Matrix Main Menu Iconhistory And Docking/L3-001 - Matrix Left Sidebar Stack And Order/l3.json"
     },
     {
-      "id": "OM9-L3-03-07-002",
+      "id": "LAMYNUS-L3-03-07-002",
       "file": "M01 - CAD Shell, Viewport/L2-03-07 - Febe Matrix Main Menu Iconhistory And Docking/L3-002 - Matrix Main Menu Category Tabs/l3.json"
     },
     {
-      "id": "OM9-L3-03-07-003",
+      "id": "LAMYNUS-L3-03-07-003",
       "file": "M01 - CAD Shell, Viewport/L2-03-07 - Febe Matrix Main Menu Iconhistory And Docking/L3-003 - Command Icon Tooltip And Rightclick Slot/l3.json"
     },
     {
-      "id": "OM9-L3-03-07-004",
+      "id": "LAMYNUS-L3-03-07-004",
       "file": "M01 - CAD Shell, Viewport/L2-03-07 - Febe Matrix Main Menu Iconhistory And Docking/L3-004 - Menu Scrolling And Icon Grid/l3.json"
     },
     {
-      "id": "OM9-L3-03-07-005",
+      "id": "LAMYNUS-L3-03-07-005",
       "file": "M01 - CAD Shell, Viewport/L2-03-07 - Febe Matrix Main Menu Iconhistory And Docking/L3-005 - Recent Command Icon History/l3.json"
     },
     {
-      "id": "OM9-L3-03-07-006",
+      "id": "LAMYNUS-L3-03-07-006",
       "file": "M01 - CAD Shell, Viewport/L2-03-07 - Febe Matrix Main Menu Iconhistory And Docking/L3-006 - Main Menu Collapse Reorder And Float/l3.json"
     },
     {
-      "id": "OM9-L3-03-07-007",
+      "id": "LAMYNUS-L3-03-07-007",
       "file": "M01 - CAD Shell, Viewport/L2-03-07 - Febe Matrix Main Menu Iconhistory And Docking/L3-007 - Default Menu Layout Reset/l3.json"
     },
     {
-      "id": "OM9-L3-03-07-008",
+      "id": "LAMYNUS-L3-03-07-008",
       "file": "M01 - CAD Shell, Viewport/L2-03-07 - Febe Matrix Main Menu Iconhistory And Docking/L3-008 - Disabled Menu Action Visibility/l3.json"
     }
   ],
@@ -100,7 +100,7 @@
     "target": "standalone Rust Lamynus",
     "scope": "Matrix left sidebar order; full MainMenu.ini category icon lists (356 unique authored icons, 308 feature-mapped); reference-sampled label colours without dots; wrapping flow; responsive icon sizing; recent history, docking/reset and disabled visibility.",
     "evidence": [
-      "implementation/design/M01/OM9-L2-03-07/README.md",
+      "implementation/design/M01/LAMYNUS-L2-03-07/README.md",
       "implementation/evidence/M01/2026-10-20-l2-03-07-menu-docking-checks.json",
       "crates/lamynus-app/src/ui/chrome.rs",
       "crates/lamynus-app/src/ui.rs",
@@ -255,7 +255,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-03-07",
+    "delivery_owner": "LAMYNUS-L2-03-07",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M01",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -276,14 +276,14 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-03-07-001",
-      "OM9-L3-03-07-002",
-      "OM9-L3-03-07-003",
-      "OM9-L3-03-07-004",
-      "OM9-L3-03-07-005",
-      "OM9-L3-03-07-006",
-      "OM9-L3-03-07-007",
-      "OM9-L3-03-07-008"
+      "LAMYNUS-L3-03-07-001",
+      "LAMYNUS-L3-03-07-002",
+      "LAMYNUS-L3-03-07-003",
+      "LAMYNUS-L3-03-07-004",
+      "LAMYNUS-L3-03-07-005",
+      "LAMYNUS-L3-03-07-006",
+      "LAMYNUS-L3-03-07-007",
+      "LAMYNUS-L3-03-07-008"
     ]
   }
 }

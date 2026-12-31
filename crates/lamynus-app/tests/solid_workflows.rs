@@ -77,7 +77,7 @@ fn text_height_follows_document_units_after_save_and_reopen() {
         lamynus_archive::Archive::save(&path, &doc, &limits, &Cancellation::default()).unwrap();
         let mut c = Controller::from_file(&path, limits).unwrap(); std::fs::remove_file(&path).unwrap();
         let before = c.document().clone();
-        if menu { c.dispatch("OM9-SOLID-008", InvocationOrigin::Menu).unwrap(); c.submit("H").unwrap(); c.submit(entered).unwrap(); }
+        if menu { c.dispatch("LAMYNUS-SOLID-008", InvocationOrigin::Menu).unwrap(); c.submit("H").unwrap(); c.submit(entered).unwrap(); }
         else { c.submit(&format!("Text H {entered}")).unwrap(); }
         let entity = c.document().entities.values().next().unwrap(); let id = entity.id;
         let Geometry::Brep(body) = &entity.geometry else { panic!() };
@@ -92,7 +92,7 @@ fn text_height_follows_document_units_after_save_and_reopen() {
         let restored = creation::measure(body, &limits).unwrap();
         assert!((restored.volume_mm3 - expected.volume_mm3).abs() < 1e-5);
         c.undo().unwrap(); let before = c.document().clone(); let redo = c.coordinator().redo_len();
-        if menu { c.dispatch("OM9-SOLID-008", InvocationOrigin::Menu).unwrap(); c.submit("H").unwrap(); assert!(c.submit("4e37").is_err()); assert_eq!(c.prompt(), "Height"); }
+        if menu { c.dispatch("LAMYNUS-SOLID-008", InvocationOrigin::Menu).unwrap(); c.submit("H").unwrap(); assert!(c.submit("4e37").is_err()); assert_eq!(c.prompt(), "Height"); }
         else { assert!(c.submit("Text H 4e37").is_err()); }
         assert_eq!(c.document(), &before); assert_eq!(c.coordinator().redo_len(), redo);
       }
@@ -102,7 +102,7 @@ fn text_height_follows_document_units_after_save_and_reopen() {
 #[test]
 fn text_menu_has_content_height_retry_and_cancel() {
     let mut c = controller();
-    c.dispatch("OM9-SOLID-008", InvocationOrigin::Menu).unwrap();
+    c.dispatch("LAMYNUS-SOLID-008", InvocationOrigin::Menu).unwrap();
     assert_eq!(c.prompt(), "Text");
     c.submit("H 2026").unwrap();
     assert_eq!(c.prompt(), "Height");
@@ -111,7 +111,7 @@ fn text_menu_has_content_height_retry_and_cancel() {
     c.cancel();
     assert!(c.document().entities.is_empty());
     assert_eq!(c.coordinator().undo_len(), 0);
-    c.dispatch("OM9-SOLID-008", InvocationOrigin::Menu).unwrap();
+    c.dispatch("LAMYNUS-SOLID-008", InvocationOrigin::Menu).unwrap();
     c.submit("H").unwrap();
     c.submit("5").unwrap();
     review_fixture(&c, "Text-after");
@@ -138,7 +138,7 @@ fn boolean_two_objects_menu_has_operation_prompt() {
         c.select_objects(&ids).unwrap();
         let before = c.coordinator().undo_len();
         review_fixture(&c, &format!("Boolean2-{op}-before"));
-        c.dispatch("OM9-SOLID-004", InvocationOrigin::Menu).unwrap();
+        c.dispatch("LAMYNUS-SOLID-004", InvocationOrigin::Menu).unwrap();
         assert!(c.prompt().contains("Union"));
         assert!(c.submit("invalid").is_err());
         assert_eq!(c.document().entities.len(), 2);
@@ -203,9 +203,9 @@ fn create_solid_rejects_missing_selection_without_mutation() {
 #[test]
 fn immediate_boolean_menu_actions_have_measured_results() {
     for (feature, expected) in [
-        ("OM9-SOLID-001", 500.0),
-        ("OM9-SOLID-002", 500.0),
-        ("OM9-SOLID-003", 1500.0),
+        ("LAMYNUS-SOLID-001", 500.0),
+        ("LAMYNUS-SOLID-002", 500.0),
+        ("LAMYNUS-SOLID-003", 1500.0),
     ] {
         let mut c = controller();
         c.submit("Box 10 10 10").unwrap();
@@ -216,17 +216,17 @@ fn immediate_boolean_menu_actions_have_measured_results() {
         c.accept_world_point([0.0; 3]).unwrap();
         c.accept_world_point([5.0, 0.0, 0.0]).unwrap();
         c.select_objects(&ids).unwrap();
-        if matches!(feature, "OM9-SOLID-001" | "OM9-SOLID-002") {
+        if matches!(feature, "LAMYNUS-SOLID-001" | "LAMYNUS-SOLID-002") {
             c.select_objects(&[ids[0]]).unwrap();
         }
         let undo = c.coordinator().undo_len();
         review_fixture(&c, &format!("{feature}-before"));
         c.dispatch(feature, InvocationOrigin::Menu).unwrap();
-        if feature == "OM9-SOLID-003" {
+        if feature == "LAMYNUS-SOLID-003" {
             c.submit("DeleteInput=Yes").unwrap();
             c.submit("").unwrap();
         }
-        if matches!(feature, "OM9-SOLID-001" | "OM9-SOLID-002") {
+        if matches!(feature, "LAMYNUS-SOLID-001" | "LAMYNUS-SOLID-002") {
             c.submit("DeleteInput=Yes").unwrap();
             c.submit("").unwrap();
             c.solid_boolean_pick(ids[1], false).unwrap();
@@ -246,7 +246,7 @@ fn immediate_boolean_menu_actions_have_measured_results() {
 fn circle_extrusion_preserves_exact_geometry() {
     let mut c = circles(1);
     review_fixture(&c, "ExtrudeCrv-before");
-    c.dispatch("OM9-SOLID-009", InvocationOrigin::Menu).unwrap();
+    c.dispatch("LAMYNUS-SOLID-009", InvocationOrigin::Menu).unwrap();
     c.submit("5").unwrap();
     review_fixture(&c, "ExtrudeCrv-after");
     let expected = std::f64::consts::PI * 9.0 * 5.0;
@@ -261,7 +261,7 @@ fn circle_extrusion_preserves_exact_geometry() {
 fn extrude_all_is_one_atomic_transaction() {
     let mut c = circles(2);
     review_fixture(&c, "ExtrudeAll-before");
-    c.dispatch("OM9-SOLID-010", InvocationOrigin::Menu).unwrap();
+    c.dispatch("LAMYNUS-SOLID-010", InvocationOrigin::Menu).unwrap();
     c.submit("5").unwrap();
     review_fixture(&c, "ExtrudeAll-after");
     assert_eq!(c.coordinator().undo_len(), 1);
@@ -425,7 +425,7 @@ fn truncated_cone_around_curve_picks_center_and_retries_unsupported_placement() 
         let mut rail=Entity::new("rail",Geometry::Curve(curve),None);
         rail.placement=if scaled {Transform::translation([10.,20.,4.]).compose(Transform::scale([2.,1.,1.]).unwrap()).unwrap()} else {Transform::translation([10.,20.,4.])};
         let id=rail.id; let mut doc=Document::new("around curve pick"); doc.entities.insert(id,rail); let mut c=Controller::new(doc,Limits::default()).unwrap();
-        let before=c.document().clone(); c.dispatch("OM9-SOLID-020",InvocationOrigin::Menu).unwrap(); c.submit("AroundCurve").unwrap();
+        let before=c.document().clone(); c.dispatch("LAMYNUS-SOLID-020",InvocationOrigin::Menu).unwrap(); c.submit("AroundCurve").unwrap();
         assert!(c.solid_pipe_needs_curve()); c.solid_pipe_pick_curve(id).unwrap();
         assert!(c.submit("OnCurve=2").is_err());
         if scaled {assert!(c.accept_world_point([20.,21.,4.]).is_err()); c.submit("OnCurve=0.5").unwrap();}
@@ -711,7 +711,7 @@ fn truncated_cone_two_point_uses_diameter_endpoints_and_undoes_each_stage() {
 fn truncated_cone_captures_front_construction_plane_for_signed_height() {
     let mut c=controller(); c.set_cplane_preset(lamynus_scene::camera::CPlanePreset::Front).unwrap();
     let plane=c.input_plane(); let origin=plane.point([3.,7.,2.]).unwrap(); let normal=plane.normal();
-    c.dispatch("OM9-SOLID-020",InvocationOrigin::Menu).unwrap(); c.submit("3,7,2").unwrap();
+    c.dispatch("LAMYNUS-SOLID-020",InvocationOrigin::Menu).unwrap(); c.submit("3,7,2").unwrap();
     c.submit("3").unwrap(); c.submit("-5").unwrap(); c.submit("1").unwrap();
     let entity=c.document().entities.values().next().unwrap();
     let a=entity.placement.point([0.,0.,0.]).unwrap(); let b=entity.placement.point([0.,0.,5.]).unwrap();
@@ -721,7 +721,7 @@ fn truncated_cone_captures_front_construction_plane_for_signed_height() {
 #[test]
 fn truncated_cone_points_diameter_retry_cancel_and_undo_are_atomic() {
     let mut c=controller(); let before=c.document().clone();
-    c.dispatch("OM9-SOLID-020",InvocationOrigin::Menu).unwrap();
+    c.dispatch("LAMYNUS-SOLID-020",InvocationOrigin::Menu).unwrap();
     c.accept_world_point([3.,7.,2.]).unwrap();
     assert!(c.submit("0").is_err());
     c.submit("Diameter").unwrap(); c.submit("6").unwrap();
@@ -741,15 +741,15 @@ fn truncated_cone_points_diameter_retry_cancel_and_undo_are_atomic() {
 fn remaining_primitive_menu_prompts_produce_analytic_volumes() {
     let pi = std::f64::consts::PI;
     for (feature, input, expected) in [
-        ("OM9-SOLID-012", "2 3 4", 24.0),
-        ("OM9-SOLID-013", "2 3 4", 32.0 * pi),
-        ("OM9-SOLID-014", "3", 36.0 * pi),
-        ("OM9-SOLID-015", "5 1", 10.0 * pi * pi),
-        ("OM9-SOLID-016", "3 5", 45.0 * pi),
-        ("OM9-SOLID-017", "3 2 5", 25.0 * pi),
-        ("OM9-SOLID-018", "4 3 5", 30.0),
-        ("OM9-SOLID-019", "3 5", 15.0 * pi),
-        ("OM9-SOLID-020", "3 1 5", 65.0 * pi / 3.0),
+        ("LAMYNUS-SOLID-012", "2 3 4", 24.0),
+        ("LAMYNUS-SOLID-013", "2 3 4", 32.0 * pi),
+        ("LAMYNUS-SOLID-014", "3", 36.0 * pi),
+        ("LAMYNUS-SOLID-015", "5 1", 10.0 * pi * pi),
+        ("LAMYNUS-SOLID-016", "3 5", 45.0 * pi),
+        ("LAMYNUS-SOLID-017", "3 2 5", 25.0 * pi),
+        ("LAMYNUS-SOLID-018", "4 3 5", 30.0),
+        ("LAMYNUS-SOLID-019", "3 5", 15.0 * pi),
+        ("LAMYNUS-SOLID-020", "3 1 5", 65.0 * pi / 3.0),
     ] {
         let mut c = controller();
         c.dispatch(feature, InvocationOrigin::Menu).unwrap();
@@ -757,12 +757,12 @@ fn remaining_primitive_menu_prompts_produce_analytic_volumes() {
         assert_eq!(c.coordinator().undo_len(), 0);
         c.dispatch(feature, InvocationOrigin::Menu).unwrap();
         match feature {
-            "OM9-SOLID-012" => {
+            "LAMYNUS-SOLID-012" => {
                 c.accept_world_point([0.0, 0.0, 0.0]).unwrap();
                 c.accept_world_point([2.0, 3.0, 0.0]).unwrap();
                 c.submit("4").unwrap();
             }
-            "OM9-SOLID-014" => {
+            "LAMYNUS-SOLID-014" => {
                 c.accept_world_point([0.0, 0.0, 0.0]).unwrap();
                 c.accept_world_point([3.0, 0.0, 0.0]).unwrap();
             }
@@ -794,7 +794,7 @@ fn boss_smooth_nurbs_line_on_cylinder_commit_and_undo() {
         let mut rail=Entity::new("profile",Geometry::Curve(Curve::Polycurve {segments:vec![arch,line],reversed:outer}),None); rail.placement=Transform::translation([10.,0.,0.]); let rail_id=rail.id;
         let mut doc=Document::new("polycurve cylinder Boss"); doc.entities.insert(id,target); doc.entities.insert(rail_id,rail);
         let mut c=paired::controller(doc,Limits::default()).unwrap(); let before=c.document().clone();
-        if outer {c.dispatch("OM9-SOLID-021",InvocationOrigin::Menu).unwrap();} else {c.submit("Boss").unwrap();}
+        if outer {c.dispatch("LAMYNUS-SOLID-021",InvocationOrigin::Menu).unwrap();} else {c.submit("Boss").unwrap();}
         c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(id,false).unwrap();
         let Geometry::Brep(body)=&c.document().entities[&id].geometry else {panic!()};
         let m=creation::measure(body,c.coordinator().limits()).unwrap(); assert_eq!(m.faces,4); assert_eq!(m.shells,1);
@@ -814,7 +814,7 @@ fn boss_smooth_rational_nurbs_on_cylinder_commit_and_undo() {
         let mut rail=Entity::new("profile",Geometry::Curve(Curve::Nurbs(n)),None); rail.placement=Transform::translation([10.,0.,0.]); let rail_id=rail.id;
         let mut doc=Document::new("smooth cylinder Boss"); doc.entities.insert(id,target); doc.entities.insert(rail_id,rail);
         let mut c=paired::controller(doc,Limits::default()).unwrap(); let before=c.document().clone();
-        if reversed {c.dispatch("OM9-SOLID-021",InvocationOrigin::Menu).unwrap();} else {c.submit("Boss").unwrap();}
+        if reversed {c.dispatch("LAMYNUS-SOLID-021",InvocationOrigin::Menu).unwrap();} else {c.submit("Boss").unwrap();}
         c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(id,false).unwrap();
         let Geometry::Brep(body)=&c.document().entities[&id].geometry else {panic!()};
         let m=creation::measure(body,c.coordinator().limits()).unwrap(); assert_eq!(m.faces,5); assert_eq!(m.shells,1);
@@ -852,7 +852,7 @@ fn boss_circle_and_ellipse_on_cylinder_commit_and_undo() {
         let mut rail=Entity::new("profile",Geometry::Curve(curve),None); rail.placement=Transform::translation([10.,0.,0.]); let rail_id=rail.id;
         let mut doc=Document::new("curved cylinder Boss"); doc.entities.insert(id,target); doc.entities.insert(rail_id,rail);
         let mut c=paired::controller(doc,Limits::default()).unwrap(); let before=c.document().clone();
-        if circle { c.submit("Boss").unwrap(); } else { c.dispatch("OM9-SOLID-021",InvocationOrigin::Menu).unwrap(); }
+        if circle { c.submit("Boss").unwrap(); } else { c.dispatch("LAMYNUS-SOLID-021",InvocationOrigin::Menu).unwrap(); }
         c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(id,false).unwrap();
         let Geometry::Brep(body)=&c.document().entities[&id].geometry else {panic!()};
         let m=creation::measure(body,c.coordinator().limits()).unwrap(); assert_eq!(m.faces,if circle {2} else {5}); assert_eq!(m.shells,1);
@@ -901,7 +901,7 @@ fn boss_oblique_curved_profiles_on_cylinder_commit_and_undo() {
         let mut rail=Entity::new("profile",Geometry::Curve(curve),None); rail.placement=Transform::translation([10.,0.,0.]); let rail_id=rail.id;
         let mut doc=Document::new("oblique curved Boss"); doc.entities.insert(rail_id,rail); doc.entities.insert(id,boundary);
         let mut c=paired::controller(doc,Limits::default()).unwrap(); let before=c.document().clone();
-        if reversed {c.dispatch("OM9-SOLID-021",InvocationOrigin::Menu).unwrap();} else {c.submit("Boss").unwrap();}
+        if reversed {c.dispatch("LAMYNUS-SOLID-021",InvocationOrigin::Menu).unwrap();} else {c.submit("Boss").unwrap();}
         c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(id,false).unwrap();
         let Geometry::Brep(body)=&c.document().entities[&id].geometry else {panic!()};
         let m=creation::measure(body,c.coordinator().limits()).unwrap(); assert_eq!((m.faces,m.shells),(if circle {2} else {5},1));
@@ -922,7 +922,7 @@ fn boss_oblique_polygon_on_cylinder_commit_and_undo() {
         let mut rail=Entity::new("profile",Geometry::Curve(lamynus_core::curve_build::polygon(&points).unwrap()),None); rail.placement=Transform::translation([10.,0.,0.]); let rail_id=rail.id;
         let mut doc=Document::new("oblique cylinder Boss"); doc.entities.insert(rail_id,rail); doc.entities.insert(id,boundary);
         let mut c=paired::controller(doc,Limits::default()).unwrap(); let before=c.document().clone();
-        if reversed {c.dispatch("OM9-SOLID-021",InvocationOrigin::Menu).unwrap();} else {c.submit("Boss").unwrap();}
+        if reversed {c.dispatch("LAMYNUS-SOLID-021",InvocationOrigin::Menu).unwrap();} else {c.submit("Boss").unwrap();}
         c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(id,false).unwrap();
         let Geometry::Brep(body)=&c.document().entities[&id].geometry else {panic!()};
         let m=creation::measure(body,c.coordinator().limits()).unwrap(); assert_eq!((m.faces,m.shells),(5,1));
@@ -943,7 +943,7 @@ fn boss_polygon_on_cylindrical_face_with_placement_and_undo() {
     let mut rail=Entity::new("profile",Geometry::Curve(curve),None); rail.placement=Transform::translation([10.,0.,0.]); let rail_id=rail.id;
     let mut doc=Document::new("cylinder Boss"); doc.entities.insert(rail_id,rail); doc.entities.insert(id,boundary);
     let mut c=paired::controller(doc,Limits::default()).unwrap(); let before=c.document().clone();
-    if reversed { c.dispatch("OM9-SOLID-021",InvocationOrigin::Menu).unwrap(); } else { c.submit("Boss").unwrap(); }
+    if reversed { c.dispatch("LAMYNUS-SOLID-021",InvocationOrigin::Menu).unwrap(); } else { c.submit("Boss").unwrap(); }
     c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(id,false).unwrap();
     let Geometry::Brep(body)=&c.document().entities[&id].geometry else { panic!() };
     let m=creation::measure(body,c.coordinator().limits()).unwrap();
@@ -964,7 +964,7 @@ fn boss_piecewise_nurbs_near_inclined_boundary_with_undo() {
         let mut face=Entity::new("inclined",paired::body(creation::planar(&p,0.01,&Limits::default()).unwrap()),None); face.placement=Transform::translation([10.,0.,0.]); let id=face.id;
         let mut doc=Document::new("piecewise near plane Boss"); doc.entities.insert(rail_id,rail); doc.entities.insert(id,face);
         let mut c=paired::controller(doc,Limits::default()).unwrap(); let before=c.document().clone();
-        if reversed { c.dispatch("OM9-SOLID-021",InvocationOrigin::Menu).unwrap(); } else { c.submit("Boss").unwrap(); }
+        if reversed { c.dispatch("LAMYNUS-SOLID-021",InvocationOrigin::Menu).unwrap(); } else { c.submit("Boss").unwrap(); }
         c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(id,false).unwrap();
         let Geometry::Brep(body)=&c.document().entities[&id].geometry else { panic!() };
         let m=creation::measure(body,c.coordinator().limits()).unwrap(); assert_eq!(m.faces,5); assert_eq!(m.shells,1);
@@ -1003,7 +1003,7 @@ fn boss_curved_profiles_on_inclined_boundary_with_undo() {
         let mut rail = Entity::new("profile", Geometry::Curve(curve), None); rail.placement = Transform::translation([10.,0.,0.]); let rail_id = rail.id;
         let mut doc = Document::new("curved Boss inclined"); doc.entities.insert(rail_id, rail); doc.entities.insert(id, target);
         let mut c = paired::controller(doc, Limits::default()).unwrap(); let before = c.document().clone();
-        if circle { c.submit("Boss").unwrap(); } else { c.dispatch("OM9-SOLID-021", InvocationOrigin::Menu).unwrap(); }
+        if circle { c.submit("Boss").unwrap(); } else { c.dispatch("LAMYNUS-SOLID-021", InvocationOrigin::Menu).unwrap(); }
         c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(id, false).unwrap();
         let Geometry::Brep(body) = &c.document().entities[&id].geometry else { panic!() };
         let m = creation::measure(body, c.coordinator().limits()).unwrap();
@@ -1026,7 +1026,7 @@ fn boss_polygon_inclined_boundary_with_placement_and_undo() {
         let mut rail = Entity::new("profile", Geometry::Curve(curve), None); rail.placement = Transform::translation([10.,0.,0.]); let rail_id = rail.id;
         let mut doc = Document::new("inclined Boss"); doc.entities.insert(rail_id, rail); doc.entities.insert(target_id, target);
         let mut c = paired::controller(doc, Limits::default()).unwrap(); let before = c.document().clone();
-        if sign > 0. { c.submit("Boss").unwrap(); } else { c.dispatch("OM9-SOLID-021", InvocationOrigin::Menu).unwrap(); }
+        if sign > 0. { c.submit("Boss").unwrap(); } else { c.dispatch("LAMYNUS-SOLID-021", InvocationOrigin::Menu).unwrap(); }
         c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(target_id, false).unwrap();
         let Geometry::Brep(body) = &c.document().entities[&target_id].geometry else { panic!() };
         let m = creation::measure(body, c.coordinator().limits()).unwrap();
@@ -1069,7 +1069,7 @@ fn boss_mixed_nurbs_line_profile_and_reversal() {
         face.placement = Transform::translation([10.,0.,5.]); let id = face.id;
         let mut doc = Document::new("Boss NURBS polycurve"); doc.entities.insert(rail_id, rail); doc.entities.insert(id, face);
         let mut c = paired::controller(doc, Limits::default()).unwrap(); let before = c.document().clone();
-        if reversed { c.dispatch("OM9-SOLID-021", InvocationOrigin::Menu).unwrap(); } else { c.submit("Boss").unwrap(); }
+        if reversed { c.dispatch("LAMYNUS-SOLID-021", InvocationOrigin::Menu).unwrap(); } else { c.submit("Boss").unwrap(); }
         c.solid_pipe_pick_curve(rail_id).unwrap(); c.submit("").unwrap(); c.solid_boolean_pick(id, false).unwrap();
         let Geometry::Brep(body) = &c.document().entities[&id].geometry else { panic!() };
         let m = creation::measure(body, c.coordinator().limits()).unwrap();
@@ -1091,7 +1091,7 @@ fn boss_mixed_arc_line_placed_profile_and_reversal() {
         face.placement = Transform::translation([10.0,0.0,5.0]); let id = face.id;
         let mut doc = Document::new("Boss mixed arc"); doc.entities.insert(rail_id, rail); doc.entities.insert(id, face);
         let mut c = paired::controller(doc, Limits::default()).unwrap(); let before = c.document().clone();
-        if reversed { c.dispatch("OM9-SOLID-021", InvocationOrigin::Menu).unwrap(); } else { c.submit("Boss").unwrap(); }
+        if reversed { c.dispatch("LAMYNUS-SOLID-021", InvocationOrigin::Menu).unwrap(); } else { c.submit("Boss").unwrap(); }
         c.solid_pipe_pick_curve(rail_id).unwrap_or_else(|e| panic!("select profile reversed={reversed}: {e:?}"));
         c.submit("").expect("confirm profile");
         c.solid_boolean_pick(id, false).expect("select boundary");
@@ -1209,7 +1209,7 @@ fn boss_polygon_and_placed_planar_boundary_commit_and_undo() {
         boundary.placement = Transform::translation([10.0, 0.0, 5.0]); let boundary_id = boundary.id;
         let mut doc = Document::new("Boss"); doc.entities.insert(profile_id, rail); doc.entities.insert(boundary_id, boundary);
         let mut c = paired::controller(doc, Limits::default()).unwrap(); let before = c.document().clone();
-        if via_menu { c.dispatch("OM9-SOLID-021", InvocationOrigin::Menu).unwrap(); } else { c.submit("Boss").unwrap(); }
+        if via_menu { c.dispatch("LAMYNUS-SOLID-021", InvocationOrigin::Menu).unwrap(); } else { c.submit("Boss").unwrap(); }
         c.solid_pipe_pick_curve(profile_id).unwrap(); c.submit("").unwrap();
         assert_eq!(c.coordinator().undo_len(), 0);
         c.solid_boolean_pick(boundary_id, false).unwrap();
@@ -1321,7 +1321,7 @@ fn pipe_full_circle_thick_builds_exact_hollow_torus() {
         let mut c = Controller::new(doc, Limits::default()).unwrap();
         let before = c.document().clone();
         c.select_objects(&[id]).unwrap();
-        if via_menu { c.dispatch("OM9-SOLID-011", InvocationOrigin::Menu).unwrap(); } else { c.submit("Pipe").unwrap(); }
+        if via_menu { c.dispatch("LAMYNUS-SOLID-011", InvocationOrigin::Menu).unwrap(); } else { c.submit("Pipe").unwrap(); }
         c.submit("Thick=Yes").unwrap();
         for radius in [0.5, 1.0, 1.0, 0.5] { c.submit(&radius.to_string()).unwrap(); }
         c.submit("").unwrap();
@@ -1345,7 +1345,7 @@ fn pipe_full_circle_builds_exact_torus_with_placed_frame() {
     let mut c = Controller::new(doc, Limits::default()).unwrap();
     let before = c.document().clone();
     c.select_objects(&[id]).unwrap();
-    if via_menu { c.dispatch("OM9-SOLID-011", InvocationOrigin::Menu).unwrap(); }
+    if via_menu { c.dispatch("LAMYNUS-SOLID-011", InvocationOrigin::Menu).unwrap(); }
     else { c.submit("Pipe").unwrap(); }
     c.submit("1").unwrap(); c.submit("1").unwrap(); c.submit("").unwrap();
     let body = c.document().entities.values().find_map(|e| match &e.geometry { Geometry::Brep(b) => Some(b), _ => None }).unwrap();
@@ -1947,7 +1947,7 @@ fn pipe_global_varying_radius_on_open_arc() {
         let mut rail=Entity::new("arc",Geometry::Curve(arc),None); rail.placement=Transform::translation([10.,20.,3.]);
         let id=rail.id; let mut doc=Document::new("varying arc Pipe"); doc.entities.insert(id,rail);
         let mut c=Controller::new(doc,Limits::default()).unwrap(); let before=c.document().clone(); c.select_objects(&[id]).unwrap();
-        if via_menu {c.dispatch("OM9-SOLID-011",InvocationOrigin::Menu).unwrap();} else {c.submit("Pipe").unwrap();}
+        if via_menu {c.dispatch("LAMYNUS-SOLID-011",InvocationOrigin::Menu).unwrap();} else {c.submit("Pipe").unwrap();}
         c.submit("ShapeBlending=Global").unwrap(); c.accept_world_point([15.,24.,3.5]).unwrap(); c.accept_world_point([6.,25.,4.]).unwrap();
         c.submit("").unwrap(); let entity=c.document().entities.values().find(|e|e.id!=id).unwrap();
         let Geometry::Brep(body)=&entity.geometry else {panic!()}; let m=lamynus_kernel::creation::measure(body,c.coordinator().limits()).unwrap();
@@ -2249,7 +2249,7 @@ fn pipe_default_local_requires_both_radii_and_confirmation() {
         let mut c = Controller::new(doc, Limits::default()).unwrap();
         let before = c.document().clone();
         c.select_objects(&[id]).unwrap();
-        if via_menu { c.dispatch("OM9-SOLID-011", InvocationOrigin::Menu).unwrap(); }
+        if via_menu { c.dispatch("LAMYNUS-SOLID-011", InvocationOrigin::Menu).unwrap(); }
         else { c.submit("Pipe").unwrap(); }
         assert!(c.prompt().contains("Start radius"));
         c.submit("1").unwrap();
@@ -2282,7 +2282,7 @@ fn pipe_round_caps_create_analytic_capsule() {
             let mut c = Controller::new(doc, Limits::default()).unwrap();
             let before = c.document().clone();
             c.select_objects(&[id]).unwrap();
-            if via_menu { c.dispatch("OM9-SOLID-011", InvocationOrigin::Menu).unwrap(); }
+            if via_menu { c.dispatch("LAMYNUS-SOLID-011", InvocationOrigin::Menu).unwrap(); }
             else { c.submit("Pipe").unwrap(); }
             c.submit("Cap=Round").unwrap();
             if global { c.submit("ShapeBlending=Global").unwrap(); }
@@ -2318,7 +2318,7 @@ fn pipe_round_global_and_thick_have_measured_hemispheres() {
             let mut c = Controller::new(doc, Limits::default()).unwrap();
             let before = c.document().clone();
             c.select_objects(&[id]).unwrap();
-            if via_menu { c.dispatch("OM9-SOLID-011", InvocationOrigin::Menu).unwrap(); }
+            if via_menu { c.dispatch("LAMYNUS-SOLID-011", InvocationOrigin::Menu).unwrap(); }
             else { c.submit("Pipe").unwrap(); }
             c.submit("Cap=Round").unwrap();
             c.submit("ShapeBlending=Global").unwrap();
@@ -2378,7 +2378,7 @@ fn pipe_thick_open_has_two_uncapped_walls() {
             let mut c = Controller::new(doc, Limits::default()).unwrap();
             let before = c.document().clone();
             c.select_objects(&[id]).unwrap();
-            if via_menu { c.dispatch("OM9-SOLID-011", InvocationOrigin::Menu).unwrap(); }
+            if via_menu { c.dispatch("LAMYNUS-SOLID-011", InvocationOrigin::Menu).unwrap(); }
             else { c.submit("Pipe").unwrap(); }
             c.submit("Thick=Yes").unwrap();
             c.submit("Cap=None").unwrap();
@@ -2431,7 +2431,7 @@ fn pipe_thick_global_creates_hollow_frustum_atomically() {
         let mut c = Controller::new(doc, Limits::default()).unwrap();
         let before = c.document().clone();
         c.select_objects(&[id]).unwrap();
-        if via_menu { c.dispatch("OM9-SOLID-011", InvocationOrigin::Menu).unwrap(); }
+        if via_menu { c.dispatch("LAMYNUS-SOLID-011", InvocationOrigin::Menu).unwrap(); }
         else { c.submit("Pipe").unwrap(); }
         c.submit("Thick=Yes").unwrap();
         c.submit("ShapeBlending=Global").unwrap();
@@ -2474,7 +2474,7 @@ fn pipe_diameter_and_radius_options_set_numeric_units() {
             let mut c = Controller::new(doc, Limits::default()).unwrap();
             let before = c.document().clone();
             c.select_objects(&[id]).unwrap();
-            if via_menu { c.dispatch("OM9-SOLID-011", InvocationOrigin::Menu).unwrap(); }
+            if via_menu { c.dispatch("LAMYNUS-SOLID-011", InvocationOrigin::Menu).unwrap(); }
             else { c.submit("Pipe").unwrap(); }
             let option = c.command_options().into_iter().find(|o| o.id.name() == "Diameter").unwrap();
             assert_eq!(option.value, CommandValue::Flag(false));
@@ -2519,7 +2519,7 @@ fn pipe_cap_none_and_flat_control_brep_closure() {
                 let mut c = Controller::new(doc, Limits::default()).unwrap();
                 let before = c.document().clone();
                 c.select_objects(&[id]).unwrap();
-                if via_menu { c.dispatch("OM9-SOLID-011", InvocationOrigin::Menu).unwrap(); }
+                if via_menu { c.dispatch("LAMYNUS-SOLID-011", InvocationOrigin::Menu).unwrap(); }
                 else { c.submit("Pipe").unwrap(); }
                 assert!(c.submit("Cap=Invalid").is_err());
                 c.submit(if capped { "Cap=Flat" } else { "Cap=None" }).unwrap();
@@ -2556,7 +2556,7 @@ fn pipe_global_stages_two_radii_and_builds_measured_frustum() {
         let mut c = Controller::new(doc, Limits::default()).unwrap();
         let before = c.document().clone();
         c.select_objects(&[id]).unwrap();
-        if via_menu { c.dispatch("OM9-SOLID-011", InvocationOrigin::Menu).unwrap(); }
+        if via_menu { c.dispatch("LAMYNUS-SOLID-011", InvocationOrigin::Menu).unwrap(); }
         else { c.submit("Pipe").unwrap(); }
         c.submit("ShapeBlending=Global").unwrap();
         c.submit("1").unwrap();
@@ -2641,7 +2641,7 @@ fn pipe_numeric_and_point_radii_use_document_units_after_reopen() {
         let before = c.document().clone(); c.select_objects(&[id]).unwrap();
         match mode {
             0 => c.submit("Pipe 0.2").unwrap(),
-            1 => { c.dispatch("OM9-SOLID-011", InvocationOrigin::Menu).unwrap(); c.submit("0.2").unwrap(); c.submit("0.2").unwrap(); c.submit("").unwrap(); }
+            1 => { c.dispatch("LAMYNUS-SOLID-011", InvocationOrigin::Menu).unwrap(); c.submit("0.2").unwrap(); c.submit("0.2").unwrap(); c.submit("").unwrap(); }
             2 => { c.submit("Pipe").unwrap(); c.submit("0.2").unwrap(); c.accept_world_point([2., 0., 100.]).unwrap(); c.submit("").unwrap(); }
             3 => c.submit("Pipe 0.2 0.3").unwrap(),
             4 => { c.submit("Pipe").unwrap(); c.submit("Diameter").unwrap(); c.submit("0.4").unwrap(); c.submit("0.4").unwrap(); c.submit("").unwrap(); }
@@ -2702,7 +2702,7 @@ fn pipe_follows_placed_curve_in_menu_and_command_paths() {
             let before = c.document().clone();
             c.select_objects(&[id]).unwrap();
             if via_menu {
-                c.dispatch("OM9-SOLID-011", InvocationOrigin::Menu).unwrap();
+                c.dispatch("LAMYNUS-SOLID-011", InvocationOrigin::Menu).unwrap();
                 c.submit("1").unwrap();
                 c.submit("1").unwrap();
                 c.submit("").unwrap();
@@ -2739,7 +2739,7 @@ fn pipe_extract_fillet_shell_and_cap_have_measured_menu_results() {
     let mut c = paired::controller(doc, limits).unwrap();
     c.select_objects(&[id]).unwrap();
     review_fixture(&c, "Pipe-before");
-    c.dispatch("OM9-SOLID-011", InvocationOrigin::Menu).unwrap();
+    c.dispatch("LAMYNUS-SOLID-011", InvocationOrigin::Menu).unwrap();
     c.submit("1").unwrap();
     c.submit("1").unwrap();
     c.submit("").unwrap();
@@ -2749,9 +2749,9 @@ fn pipe_extract_fillet_shell_and_cap_have_measured_menu_results() {
     c.undo().unwrap();
     assert_eq!(c.document().entities.len(), 1);
     for (feature, input, expected) in [
-        ("OM9-SOLID-006", "0", 1000.0),
-        ("OM9-SOLID-007", "0 1", 997.8539816339745),
-        ("OM9-SOLID-029", "0 1", 424.0),
+        ("LAMYNUS-SOLID-006", "0", 1000.0),
+        ("LAMYNUS-SOLID-007", "0 1", 997.8539816339745),
+        ("LAMYNUS-SOLID-029", "0 1", 424.0),
     ] {
         let mut c = controller();
         c.submit("Box 10 10 10").unwrap();
@@ -2761,7 +2761,7 @@ fn pipe_extract_fillet_shell_and_cap_have_measured_menu_results() {
         c.submit(input).unwrap();
         review_fixture(&c, &format!("{feature}-after"));
         assert_eq!(c.coordinator().undo_len(), 2);
-        if feature == "OM9-SOLID-006" {
+        if feature == "LAMYNUS-SOLID-006" {
             let Geometry::Brep(remainder) = &c.document().entities[&id].geometry else {
                 panic!()
             };
@@ -2803,7 +2803,7 @@ fn pipe_extract_fillet_shell_and_cap_have_measured_menu_results() {
     let mut c = paired::controller(doc, limits).unwrap();
     c.select_objects(&[id]).unwrap();
     review_fixture(&c, "Cap-before");
-    c.dispatch("OM9-SOLID-005", InvocationOrigin::Menu).unwrap();
+    c.dispatch("LAMYNUS-SOLID-005", InvocationOrigin::Menu).unwrap();
     c.submit("").unwrap();
     review_fixture(&c, "Cap-after");
     assert!((volume(&c) - 1000.0).abs() < 1e-7);

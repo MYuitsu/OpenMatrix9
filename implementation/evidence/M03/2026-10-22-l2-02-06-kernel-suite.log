@@ -1,5 +1,5 @@
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
-     Running tests\l2_02_06.rs (L:\om9-target\debug\deps\l2_02_06-f067a0f9fb3d3d0f.exe)
+     Running tests\l2_02_06.rs (L:\lamynus-target\debug\deps\l2_02_06-f067a0f9fb3d3d0f.exe)
 
 running 3 tests
 {"linear_placements":3,"orient_maps_a":[1.0,2.0,3.0],"orient_maps_b":[1.0,3.0,3.0],"polar_placements":4,"status":"measured"}

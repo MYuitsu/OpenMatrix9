@@ -28,7 +28,7 @@ typed document and prospective resource bytes before resource allocation.
 Schema 1 requires the explicit `Archive::migrate_from_v1` or
 `Archive::upgrade_v1_in_place` path. A migration preserves durable IDs and adds
 empty resources because no source provenance existed in that schema. The
-developer CLI `om9 --migrate-v1 path.om9` uses `upgrade_v1_restored_in_place` to admit restoration before publishing; default inspect/open
+developer CLI `lamynus --migrate-v1 path.lamx` uses `upgrade_v1_restored_in_place` to admit restoration before publishing; default inspect/open
 does not silently upgrade. Runtime restoration still issues a fresh owner
 session and separately gates History replay. Windows save uses the same held
 VerifiedFile handle for final fingerprint and atomic rename. Missing-module diagnostics use borrowed module matching and admit both message copies plus traversal/session/input storage before clone or growth; overflow/budget failure preserves schema 1.
@@ -130,7 +130,7 @@ Undo or caller rollback. This establishes merge inputs, not a merged writer.
    graph, tables, units and userdata against independent sources before source
    revalidation/cancel and held-file publication. Add actual Rhino 5 open/edit
    evidence separately when an authorized accessible runtime surface exists.
-5. Add structural OM9 clipboard, OS transport/focus and separately gated Rhino
+5. Add structural LAMYNUS clipboard, OS transport/focus and separately gated Rhino
    directions; finish archive geometry/material/annotation/page/camera resources,
    external-missing/relink policy, migrations and complete RCORE-00 M01–M12.
 
@@ -186,7 +186,7 @@ separate writer with independently verified remaps and opaque-data policy.
 
 `--inventory-source` keeps schema 2. A new `--project-source source.3dm
 resolution.json` operation emits schema 3, status `source_projected`, policy
-`om9-source-projection-v1`, an actual archive SHA-256 and chosen model/page/
+`lamynus-source-projection-v1`, an actual archive SHA-256 and chosen model/page/
 definition unit receipts. Trusted schema-1 resolution input has optional model/
 page factors and canonical native-definition UUID factors. Model/page unknown
 units require explicit resolution; unresolved definition entries stay null and

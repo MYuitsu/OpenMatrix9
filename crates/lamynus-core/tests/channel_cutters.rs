@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Regression for `OM9-L2-04-17`: the channel, micro-prong and bright-cut cutter family.
+//! Regression for `LAMYNUS-L2-04-17`: the channel, micro-prong and bright-cut cutter family.
 //!
 //! Every cutter must be a closed solid with positive volume; the row controls (end profiles,
 //! A/B flip, Mirror, the middle section, per-end depth) must change the body they name; and a

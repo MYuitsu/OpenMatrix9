@@ -600,7 +600,7 @@ Global conversion/maps và hợp đồng mọi family còn mở; **RCORE-01 đan
 <!-- rhino-core-builder-conversion-20261011:end -->
 
 <!-- layer-management-audit-20261011:start -->
-LAYERS / **OM9-LAYER-001** (2026-10-11): `partially_implemented` /
+LAYERS / **LAMYNUS-LAYER-001** (2026-10-11): `partially_implemented` /
 `validated_supported_slice`. Panel current/Assign, lock/Region/edit, Hide/Show,
 group visibility, Advanced và Lights đã nghiệm thu. Footer bỏ theo người dùng.
 Rust **11/11**; native **panel 71/71, outputs 21/21, permission 5/5, modal 5/5, circle 51/51, mouse 51/51**. Plugin-only build/shared SDK;
@@ -1101,10 +1101,10 @@ Mục xuất hiện trong nhiều nhóm có thể lặp lại, cùng mã luôn c
 | Mirror | `TopIconMirror` | Tạo bản đối xứng qua mặt phẳng. | 🔴 |
 | Move | `TopIconMove` | Di chuyển đối tượng. | 🔴 |
 | Rotate | `TopIconRotate` | Xoay đối tượng quanh tâm hoặc trục. | 🔴 |
-| Explode | `TopIconExplode` | Native Explode: [phạm vi, tùy chọn và giới hạn](../../docs/features/OM9-TOP11-005.md). | 🟢 |
-| Join | `TopIconJoin` | Native Join: [phạm vi, tùy chọn và giới hạn](../../docs/features/OM9-TOP11-008.md). | 🟢 |
+| Explode | `TopIconExplode` | Native Explode: [phạm vi, tùy chọn và giới hạn](../../docs/features/LAMYNUS-TOP11-005.md). | 🟢 |
+| Join | `TopIconJoin` | Native Join: [phạm vi, tùy chọn và giới hạn](../../docs/features/LAMYNUS-TOP11-008.md). | 🟢 |
 | Split | `TopIconSplit` | Chia đối tượng bằng đối tượng cắt. | 🔴 |
-| Trim | `TopIconTrim` | Native Trim: [phạm vi, tùy chọn và giới hạn](../../docs/features/OM9-TOP11-010.md). | 🟢 |
+| Trim | `TopIconTrim` | Native Trim: [phạm vi, tùy chọn và giới hạn](../../docs/features/LAMYNUS-TOP11-010.md). | 🟢 |
 | Ring Rail | `TopIconRingRail` | Tạo đường dẫn cơ sở cho thân nhẫn. | 🔴 |
 
 #### File
@@ -1201,9 +1201,9 @@ Mục xuất hiện trong nhiều nhóm có thể lặp lại, cùng mã luôn c
 | Polyline | `CurvePolylinePolyline` | Vẽ đường gấp khúc qua nhiều điểm bằng chuột hoặc console. | 🟢 |
 | Line | `CurveLineSingleLine` | Vẽ đoạn thẳng giữa các điểm bằng chuột hoặc console. | 🟢 |
 | Interpolate Points | `CurveFreeFormInterpolatePoints` | Vẽ B-spline qua điểm bằng chuột/CMD; Degree, Knots, Close/Sharp, Undo. Tangent chưa hỗ trợ. | 🟢 |
-| Rectangle Cornerto Corner | `CurveRectangleCornertoCorner` | Hai góc, Center, 3Point, Vertical, Length/Width và Shift square; preview, Undo/Redo, FCStd. Rounded/Conic chưa hỗ trợ. Kiểm chứng 2026-10-09: [OM9-CURVE-004](../../docs/features/OM9-CURVE-004.md). | 🟢 |
-| Circle Center Radius | `CurveCircleCenterRadius` | Cơ bản/nâng cao; Tangent 3D không đồng phẳng; History mọi nhánh gồm Deformable; layer hiện hành/màu/ẩn/khóa; Undo/Redo và cold FCStd. Bộ giải có giới hạn tìm nghiệm. [OM9-CURVE-005](../../docs/features/OM9-CURVE-005.md). | 🟢 |
-| Ellipse From Center | `CurveEllipseFromCenter` | Center, Diameter/chuột phải, Corner, Vertical, FromFoci/MarkFoci, AroundCurve, Deformable; preview, layer, Undo/Redo và FCStd. Snapshot; History chưa hỗ trợ. [OM9-CURVE-006](../../docs/features/OM9-CURVE-006.md). | 🟢 |
+| Rectangle Cornerto Corner | `CurveRectangleCornertoCorner` | Hai góc, Center, 3Point, Vertical, Length/Width và Shift square; preview, Undo/Redo, FCStd. Rounded/Conic chưa hỗ trợ. Kiểm chứng 2026-10-09: [LAMYNUS-CURVE-004](../../docs/features/LAMYNUS-CURVE-004.md). | 🟢 |
+| Circle Center Radius | `CurveCircleCenterRadius` | Cơ bản/nâng cao; Tangent 3D không đồng phẳng; History mọi nhánh gồm Deformable; layer hiện hành/màu/ẩn/khóa; Undo/Redo và cold FCStd. Bộ giải có giới hạn tìm nghiệm. [LAMYNUS-CURVE-005](../../docs/features/LAMYNUS-CURVE-005.md). | 🟢 |
+| Ellipse From Center | `CurveEllipseFromCenter` | Center, Diameter/chuột phải, Corner, Vertical, FromFoci/MarkFoci, AroundCurve, Deformable; preview, layer, Undo/Redo và FCStd. Snapshot; History chưa hỗ trợ. [LAMYNUS-CURVE-006](../../docs/features/LAMYNUS-CURVE-006.md). | 🟢 |
 | Arc Center Start Angle | `CurveArcCenterStartAngle` | Vẽ cung tròn từ tâm, điểm đầu và góc. | 🔴 |
 | Arc Start End Direction | `CurveArcStartEndDirection` | Vẽ cung tròn theo điểm đầu, điểm cuối và hướng. | 🔴 |
 | Curve Rebuild | `OthersCurveRebuild` | Dựng lại curve/polyline theo PointCount/Degree; preview độ lệch lấy mẫu, DeleteInput, Undo. Current layer chưa hỗ trợ. | 🟢 |
@@ -1261,15 +1261,15 @@ Mục xuất hiện trong nhiều nhóm có thể lặp lại, cùng mã luôn c
 
 | Tên lệnh / mục menu | Mã catalog | Ý nghĩa | Trạng thái |
 |---|---|---|---|
-| Sweep1 Rail | `SurfaceSweepSweep1Rail` | Native Sweep1: Refit theo dung sai, History tùy chọn, Chain Edges, seams, Rebuild/Closed và Preview. [Phạm vi](../../docs/features/OM9-SURFACE-001.md). | 🟢 |
-| Sweep2 Rails | `SurfaceSweepSweep2Rails` | Native Sweep2: G1/G2 cạnh mặt, Refit, Add Slash một profile, History và Maintain Height trong giới hạn host. [Phạm vi](../../docs/features/OM9-SURFACE-003.md). | 🟢 |
+| Sweep1 Rail | `SurfaceSweepSweep1Rail` | Native Sweep1: Refit theo dung sai, History tùy chọn, Chain Edges, seams, Rebuild/Closed và Preview. [Phạm vi](../../docs/features/LAMYNUS-SURFACE-001.md). | 🟢 |
+| Sweep2 Rails | `SurfaceSweepSweep2Rails` | Native Sweep2: G1/G2 cạnh mặt, Refit, Add Slash một profile, History và Maintain Height trong giới hạn host. [Phạm vi](../../docs/features/LAMYNUS-SURFACE-003.md). | 🟢 |
 | Profile Sweep | `SurfaceSweepProfileSweep` | Quét mặt từ profile theo workflow Profile Sweep. | 🔴 |
 | Planar Curves | `SurfacePlanarCurves` | Tạo mặt phẳng từ các đường biên đồng phẳng. | 🔴 |
 | Plane Cornerto Corner | `SurfacePlaneCornertoCorner` | Tạo mặt phẳng bằng hai góc. | 🔴 |
 | Surface Rebuild | `OthersSurfaceRebuild` | Dựng lại mặt với cấu trúc control points mới. | 🔴 |
 | Blend Surface | `SurfaceBlendSurface` | Tạo mặt chuyển tiếp giữa các mặt. | 🔴 |
 | Variable Blend Surfaces | `SurfaceVariableFilletBlendChamferVariableBlendSurfaces` | Tạo blend giữa các mặt với tham số biến thiên. | 🔴 |
-| Loft | `SurfaceLoft` | Native Loft: Match Start/End Tangents, Refit, History và các style trong giới hạn host. [Phạm vi](../../docs/features/OM9-SURFACE-009.md). | 🟢 |
+| Loft | `SurfaceLoft` | Native Loft: Match Start/End Tangents, Refit, History và các style trong giới hạn host. [Phạm vi](../../docs/features/LAMYNUS-SURFACE-009.md). | 🟢 |
 | Curve Network | `SurfaceCurveNetwork` | Tạo mặt từ mạng đường cong. | 🔴 |
 | Shrink Trimmed Surface | `SurfaceSurfaceEditToolsShrinkTrimmedSurface` | Thu gọn miền nền của mặt đã trim. | 🔴 |
 | Patch | `SurfacePatch` | Tạo mặt patch phủ vùng biên. | 🔴 |
@@ -1306,10 +1306,10 @@ Mục xuất hiện trong nhiều nhóm có thể lặp lại, cùng mã luôn c
 
 | Tên lệnh / mục menu | Mã catalog | Ý nghĩa | Trạng thái |
 |---|---|---|---|
-| Union | `SolidUnion` | Native BooleanUnion: [phạm vi, tùy chọn và giới hạn](../../docs/features/OM9-SOLID-003.md). | 🟢 |
-| Difference | `SolidDifference` | Native BooleanDifference: [phạm vi, tùy chọn và giới hạn](../../docs/features/OM9-SOLID-001.md). | 🟢 |
-| Intersection | `SolidIntersection` | Native BooleanIntersection: [phạm vi, tùy chọn và giới hạn](../../docs/features/OM9-SOLID-002.md). | 🟢 |
-| Boolean Two Objects | `SolidBooleanTwoObjects` | Native Boolean2Objects: [phạm vi, tùy chọn và giới hạn](../../docs/features/OM9-SOLID-004.md). | 🟢 |
+| Union | `SolidUnion` | Native BooleanUnion: [phạm vi, tùy chọn và giới hạn](../../docs/features/LAMYNUS-SOLID-003.md). | 🟢 |
+| Difference | `SolidDifference` | Native BooleanDifference: [phạm vi, tùy chọn và giới hạn](../../docs/features/LAMYNUS-SOLID-001.md). | 🟢 |
+| Intersection | `SolidIntersection` | Native BooleanIntersection: [phạm vi, tùy chọn và giới hạn](../../docs/features/LAMYNUS-SOLID-002.md). | 🟢 |
+| Boolean Two Objects | `SolidBooleanTwoObjects` | Native Boolean2Objects: [phạm vi, tùy chọn và giới hạn](../../docs/features/LAMYNUS-SOLID-004.md). | 🟢 |
 | Cap Planar Holes | `SolidCapPlanarHoles` | Đóng các lỗ đồng phẳng để tạo khối kín. | 🔴 |
 | Extract Surface | `SolidExtractSurface` | Trích một mặt khỏi khối hoặc polysurface. | 🔴 |
 | Fillet Edge | `SolidFilletEdgeFilletEdge` | Bo tròn các cạnh khối. | 🔴 |
@@ -1849,7 +1849,7 @@ xác nhận tương đương. Đây là ngoại lệ cho tài liệu Rhino 5 đ�
 cho phép; code decompile, tài nguyên và tài liệu Matrix vẫn ở kho riêng.
 
 <!-- gumball-core-20261011:start -->
-OM9-INFO-020/021/022: `partially_implemented` / `validated_supported_slice`.
+LAMYNUS-INFO-020/021/022: `partially_implemented` / `validated_supported_slice`.
 Native 13 handles, Move/Rotate/Scale/Copy/planar Extrude, numeric/modifiers,
 CPlane/Object/World, Relocate and single-owner view-state cache implemented.
 Actual Qt/DPI, batch callback rollback and FCStd/retained 3DM cold proof;
@@ -2142,10 +2142,10 @@ Mục xuất hiện trong nhiều nhóm có thể lặp lại, cùng mã luôn c
 | Mirror | `TopIconMirror` | Tạo bản đối xứng qua mặt phẳng. | 🔴 |
 | Move | `TopIconMove` | Di chuyển đối tượng. | 🔴 |
 | Rotate | `TopIconRotate` | Xoay đối tượng quanh tâm hoặc trục. | 🔴 |
-| Explode | `TopIconExplode` | Native Explode: [phạm vi, tùy chọn và giới hạn](../../docs/features/OM9-TOP11-005.md). | 🟢 |
-| Join | `TopIconJoin` | Native Join: [phạm vi, tùy chọn và giới hạn](../../docs/features/OM9-TOP11-008.md). | 🟢 |
+| Explode | `TopIconExplode` | Native Explode: [phạm vi, tùy chọn và giới hạn](../../docs/features/LAMYNUS-TOP11-005.md). | 🟢 |
+| Join | `TopIconJoin` | Native Join: [phạm vi, tùy chọn và giới hạn](../../docs/features/LAMYNUS-TOP11-008.md). | 🟢 |
 | Split | `TopIconSplit` | Chia đối tượng bằng đối tượng cắt. | 🔴 |
-| Trim | `TopIconTrim` | Native Trim: [phạm vi, tùy chọn và giới hạn](../../docs/features/OM9-TOP11-010.md). | 🟢 |
+| Trim | `TopIconTrim` | Native Trim: [phạm vi, tùy chọn và giới hạn](../../docs/features/LAMYNUS-TOP11-010.md). | 🟢 |
 | Ring Rail | `TopIconRingRail` | Tạo đường dẫn cơ sở cho thân nhẫn. | 🔴 |
 
 #### File
@@ -2242,9 +2242,9 @@ Mục xuất hiện trong nhiều nhóm có thể lặp lại, cùng mã luôn c
 | Polyline | `CurvePolylinePolyline` | Vẽ đường gấp khúc qua nhiều điểm bằng chuột hoặc console. | 🟢 |
 | Line | `CurveLineSingleLine` | Vẽ đoạn thẳng giữa các điểm bằng chuột hoặc console. | 🟢 |
 | Interpolate Points | `CurveFreeFormInterpolatePoints` | Vẽ B-spline qua điểm bằng chuột/CMD; Degree, Knots, Close/Sharp, Undo. Tangent chưa hỗ trợ. | 🟢 |
-| Rectangle Cornerto Corner | `CurveRectangleCornertoCorner` | Hai góc, Center, 3Point, Vertical, Length/Width và Shift square; preview, Undo/Redo, FCStd. Rounded/Conic chưa hỗ trợ. Kiểm chứng 2026-10-09: [OM9-CURVE-004](../../docs/features/OM9-CURVE-004.md). | 🟢 |
-| Circle Center Radius | `CurveCircleCenterRadius` | Cơ bản/nâng cao; Tangent 3D không đồng phẳng; History mọi nhánh gồm Deformable; layer hiện hành/màu/ẩn/khóa; Undo/Redo và cold FCStd. Bộ giải có giới hạn tìm nghiệm. [OM9-CURVE-005](../../docs/features/OM9-CURVE-005.md). | 🟢 |
-| Ellipse From Center | `CurveEllipseFromCenter` | Center, Diameter/chuột phải, Corner, Vertical, FromFoci/MarkFoci, AroundCurve, Deformable; preview, layer, Undo/Redo và FCStd. Snapshot; History chưa hỗ trợ. [OM9-CURVE-006](../../docs/features/OM9-CURVE-006.md). | 🟢 |
+| Rectangle Cornerto Corner | `CurveRectangleCornertoCorner` | Hai góc, Center, 3Point, Vertical, Length/Width và Shift square; preview, Undo/Redo, FCStd. Rounded/Conic chưa hỗ trợ. Kiểm chứng 2026-10-09: [LAMYNUS-CURVE-004](../../docs/features/LAMYNUS-CURVE-004.md). | 🟢 |
+| Circle Center Radius | `CurveCircleCenterRadius` | Cơ bản/nâng cao; Tangent 3D không đồng phẳng; History mọi nhánh gồm Deformable; layer hiện hành/màu/ẩn/khóa; Undo/Redo và cold FCStd. Bộ giải có giới hạn tìm nghiệm. [LAMYNUS-CURVE-005](../../docs/features/LAMYNUS-CURVE-005.md). | 🟢 |
+| Ellipse From Center | `CurveEllipseFromCenter` | Center, Diameter/chuột phải, Corner, Vertical, FromFoci/MarkFoci, AroundCurve, Deformable; preview, layer, Undo/Redo và FCStd. Snapshot; History chưa hỗ trợ. [LAMYNUS-CURVE-006](../../docs/features/LAMYNUS-CURVE-006.md). | 🟢 |
 | Arc Center Start Angle | `CurveArcCenterStartAngle` | Vẽ cung tròn từ tâm, điểm đầu và góc. | 🔴 |
 | Arc Start End Direction | `CurveArcStartEndDirection` | Vẽ cung tròn theo điểm đầu, điểm cuối và hướng. | 🔴 |
 | Curve Rebuild | `OthersCurveRebuild` | Dựng lại curve/polyline theo PointCount/Degree; preview độ lệch lấy mẫu, DeleteInput, Undo. Current layer chưa hỗ trợ. | 🟢 |
@@ -2302,15 +2302,15 @@ Mục xuất hiện trong nhiều nhóm có thể lặp lại, cùng mã luôn c
 
 | Tên lệnh / mục menu | Mã catalog | Ý nghĩa | Trạng thái |
 |---|---|---|---|
-| Sweep1 Rail | `SurfaceSweepSweep1Rail` | Native Sweep1: Refit theo dung sai, History tùy chọn, Chain Edges, seams, Rebuild/Closed và Preview. [Phạm vi](../../docs/features/OM9-SURFACE-001.md). | 🟢 |
-| Sweep2 Rails | `SurfaceSweepSweep2Rails` | Native Sweep2: G1/G2 cạnh mặt, Refit, Add Slash một profile, History và Maintain Height trong giới hạn host. [Phạm vi](../../docs/features/OM9-SURFACE-003.md). | 🟢 |
+| Sweep1 Rail | `SurfaceSweepSweep1Rail` | Native Sweep1: Refit theo dung sai, History tùy chọn, Chain Edges, seams, Rebuild/Closed và Preview. [Phạm vi](../../docs/features/LAMYNUS-SURFACE-001.md). | 🟢 |
+| Sweep2 Rails | `SurfaceSweepSweep2Rails` | Native Sweep2: G1/G2 cạnh mặt, Refit, Add Slash một profile, History và Maintain Height trong giới hạn host. [Phạm vi](../../docs/features/LAMYNUS-SURFACE-003.md). | 🟢 |
 | Profile Sweep | `SurfaceSweepProfileSweep` | Quét mặt từ profile theo workflow Profile Sweep. | 🔴 |
 | Planar Curves | `SurfacePlanarCurves` | Tạo mặt phẳng từ các đường biên đồng phẳng. | 🔴 |
 | Plane Cornerto Corner | `SurfacePlaneCornertoCorner` | Tạo mặt phẳng bằng hai góc. | 🔴 |
 | Surface Rebuild | `OthersSurfaceRebuild` | Dựng lại mặt với cấu trúc control points mới. | 🔴 |
 | Blend Surface | `SurfaceBlendSurface` | Tạo mặt chuyển tiếp giữa các mặt. | 🔴 |
 | Variable Blend Surfaces | `SurfaceVariableFilletBlendChamferVariableBlendSurfaces` | Tạo blend giữa các mặt với tham số biến thiên. | 🔴 |
-| Loft | `SurfaceLoft` | Native Loft: Match Start/End Tangents, Refit, History và các style trong giới hạn host. [Phạm vi](../../docs/features/OM9-SURFACE-009.md). | 🟢 |
+| Loft | `SurfaceLoft` | Native Loft: Match Start/End Tangents, Refit, History và các style trong giới hạn host. [Phạm vi](../../docs/features/LAMYNUS-SURFACE-009.md). | 🟢 |
 | Curve Network | `SurfaceCurveNetwork` | Tạo mặt từ mạng đường cong. | 🔴 |
 | Shrink Trimmed Surface | `SurfaceSurfaceEditToolsShrinkTrimmedSurface` | Thu gọn miền nền của mặt đã trim. | 🔴 |
 | Patch | `SurfacePatch` | Tạo mặt patch phủ vùng biên. | 🔴 |
@@ -2347,10 +2347,10 @@ Mục xuất hiện trong nhiều nhóm có thể lặp lại, cùng mã luôn c
 
 | Tên lệnh / mục menu | Mã catalog | Ý nghĩa | Trạng thái |
 |---|---|---|---|
-| Union | `SolidUnion` | Native BooleanUnion: [phạm vi, tùy chọn và giới hạn](../../docs/features/OM9-SOLID-003.md). | 🟢 |
-| Difference | `SolidDifference` | Native BooleanDifference: [phạm vi, tùy chọn và giới hạn](../../docs/features/OM9-SOLID-001.md). | 🟢 |
-| Intersection | `SolidIntersection` | Native BooleanIntersection: [phạm vi, tùy chọn và giới hạn](../../docs/features/OM9-SOLID-002.md). | 🟢 |
-| Boolean Two Objects | `SolidBooleanTwoObjects` | Native Boolean2Objects: [phạm vi, tùy chọn và giới hạn](../../docs/features/OM9-SOLID-004.md). | 🟢 |
+| Union | `SolidUnion` | Native BooleanUnion: [phạm vi, tùy chọn và giới hạn](../../docs/features/LAMYNUS-SOLID-003.md). | 🟢 |
+| Difference | `SolidDifference` | Native BooleanDifference: [phạm vi, tùy chọn và giới hạn](../../docs/features/LAMYNUS-SOLID-001.md). | 🟢 |
+| Intersection | `SolidIntersection` | Native BooleanIntersection: [phạm vi, tùy chọn và giới hạn](../../docs/features/LAMYNUS-SOLID-002.md). | 🟢 |
+| Boolean Two Objects | `SolidBooleanTwoObjects` | Native Boolean2Objects: [phạm vi, tùy chọn và giới hạn](../../docs/features/LAMYNUS-SOLID-004.md). | 🟢 |
 | Cap Planar Holes | `SolidCapPlanarHoles` | Đóng các lỗ đồng phẳng để tạo khối kín. | 🔴 |
 | Extract Surface | `SolidExtractSurface` | Trích một mặt khỏi khối hoặc polysurface. | 🔴 |
 | Fillet Edge | `SolidFilletEdgeFilletEdge` | Bo tròn các cạnh khối. | 🔴 |
@@ -2890,7 +2890,7 @@ xác nhận tương đương. Đây là ngoại lệ cho tài liệu Rhino 5 đ�
 cho phép; code decompile, tài nguyên và tài liệu Matrix vẫn ở kho riêng.
 
 <!-- gumball-core-20261011:start -->
-OM9-INFO-020/021/022: `partially_implemented` / `validated_supported_slice`.
+LAMYNUS-INFO-020/021/022: `partially_implemented` / `validated_supported_slice`.
 Native 13 handles, Move/Rotate/Scale/Copy/planar Extrude, numeric/modifiers,
 CPlane/Object/World, Relocate and single-owner view-state cache implemented.
 Actual Qt/DPI, batch callback rollback and FCStd/retained 3DM cold proof;
@@ -2909,7 +2909,7 @@ owners, Mesh edge/vertex/light/camera frames và host old-Redo rollback còn m�
 <!-- gumball-four-view-spec-20261011:end -->
 
 <!-- gumball-core-completion-20261012:start -->
-2026-10-12: OM9-INFO-020/021/022 `implemented` / `validated_supported_slice`;
+2026-10-12: LAMYNUS-INFO-020/021/022 `implemented` / `validated_supported_slice`;
 `approved_scope_complete=true` for the approved Lamynus core scope. Exact30 native
 processes / 955 checks passed against one plugin/host.
 Approved Lamynus core scope completed against the exact30 native suite: native primitive dimensions/expressions, standard FreeCAD Link/Scale with native Lamynus Compound-derived helpers preserving admitted definitions/dependencies/subelements/Body trees and presentation across Undo/Redo/FCStd, bounded native input settling before fresh gestures after Undo with unchanged history and callback cancellation, actual Mesh Ctrl+Shift component picking, typed document Camera/Light physical frames, shared four-view Relocate and process-local cache. Native host limits and unsupported graph/frame cases remain explicit. Clayoo/SmartTargets, Rhino internal roll, full original-host parity, full Render and live host camera widgets are excluded. Check the exact candidate commit's GitHub Actions run for its stock-host validation result.

@@ -218,7 +218,7 @@ PyObject* surfaceWire(App::Document& doc,const SurfaceInput& input,const char* o
 }
 PyObject* buildSurface(App::Document& doc,const std::vector<SurfaceInput>& inputs,const SurfaceOptions& options) {
     for(const auto& input:inputs)verifySurfaceInput(doc,input,surfaceOperation(options.kind));
-    // Spec: OM9-SURFACE-001, OM9-SURFACE-003, OM9-SURFACE-009.
+    // Spec: LAMYNUS-SURFACE-001, LAMYNUS-SURFACE-003, LAMYNUS-SURFACE-009.
     const unsigned rails=options.kind==1?1:options.kind==2?2:0;
     // Capture validates portable options before private source processing.
     // Construct then uses current native wire closedness, not persisted hints.
@@ -304,7 +304,7 @@ PyObject* buildSurface(App::Document& doc,const std::vector<SurfaceInput>& input
 void commitSurface(App::Document& doc,PyObject* shape,const std::vector<SurfaceInput>& inputs,const SurfaceOptions& options) {
     requireLayerGeometryEditable(doc);
     const char* name=options.kind==1?"Sweep1":options.kind==2?"Sweep2":"Loft";
-    const char* feature=options.kind==1?"OM9-SURFACE-001":options.kind==2?"OM9-SURFACE-003":"OM9-SURFACE-009";
+    const char* feature=options.kind==1?"LAMYNUS-SURFACE-001":options.kind==2?"LAMYNUS-SURFACE-003":"LAMYNUS-SURFACE-009";
     for(const auto& input:inputs)verifySurfaceInput(doc,input,name);
     const auto evidence=captureSurfaceEvidence(doc,inputs,options);
     const auto outputName=doc.getUniqueObjectName(name);

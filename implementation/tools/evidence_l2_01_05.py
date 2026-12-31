@@ -20,60 +20,60 @@ FIXTURES = ROOT / "implementation/fixtures/M01"
 SIGNED_AT = "2026-10-18T03:20:00Z"
 
 CAPABILITIES = {
-    "OM9-L3-01-05-003": {
+    "LAMYNUS-L3-01-05-003": {
         "title": "NURBS curve evaluation adapter",
         "contract": "`curve_point_and_derivative(u)` evaluates a rational quadratic NURBS quarter circle of radius 5 built from poles/weights/knots and returns the point plus its first derivative.",
         "invariant": "at u=0.5 the point is (5/sqrt2, 5/sqrt2, 0) with |P| = 5, and the derivative magnitude is positive",
         "test": "the_rational_nurbs_quarter_circle_evaluates_exactly",
-        "l4": ["OM9-L4-01-05-003-01", "OM9-L4-01-05-003-02", "OM9-L4-01-05-003-03", "OM9-L4-01-05-003-05"],
+        "l4": ["LAMYNUS-L4-01-05-003-01", "LAMYNUS-L4-01-05-003-02", "LAMYNUS-L4-01-05-003-03", "LAMYNUS-L4-01-05-003-05"],
         "negative": "a parameter outside the knot domain is not accepted by the kernel",
     },
-    "OM9-L3-01-05-004": {
+    "LAMYNUS-L3-01-05-004": {
         "title": "NURBS surface evaluation adapter",
         "contract": "`surface_point_and_normal(u, v)` evaluates a radius-5 sphere and returns the point and its unit normal.",
         "invariant": "|P| = 5, |N| = 1, and N is parallel to P (the radial direction)",
         "test": "the_sphere_normal_is_the_unit_radial_direction",
-        "l4": ["OM9-L4-01-05-004-01", "OM9-L4-01-05-004-02", "OM9-L4-01-05-004-03", "OM9-L4-01-05-004-04", "OM9-L4-01-05-004-05"],
+        "l4": ["LAMYNUS-L4-01-05-004-01", "LAMYNUS-L4-01-05-004-02", "LAMYNUS-L4-01-05-004-03", "LAMYNUS-L4-01-05-004-04", "LAMYNUS-L4-01-05-004-05"],
         "negative": "a degenerate parameter pair is rejected instead of returning a zero normal",
     },
-    "OM9-L3-01-05-005": {
+    "LAMYNUS-L3-01-05-005": {
         "title": "Face/wire/edge topology access",
         "contract": "`topology(kind)` reports the **unique** vertex/edge/face/wire counts and `BRepCheck` validity for box, sphere and cylinder.",
         "invariant": "box 8/12/6/6; sphere one face and one wire; cylinder three faces and three wires; all valid",
         "test": "face_wire_edge_topology_is_exact",
-        "l4": ["OM9-L4-01-05-005-01", "OM9-L4-01-05-005-02", "OM9-L4-01-05-005-03", "OM9-L4-01-05-005-04", "OM9-L4-01-05-005-05"],
+        "l4": ["LAMYNUS-L4-01-05-005-01", "LAMYNUS-L4-01-05-005-02", "LAMYNUS-L4-01-05-005-03", "LAMYNUS-L4-01-05-005-04", "LAMYNUS-L4-01-05-005-05"],
         "negative": "an unknown primitive kind returns InvalidInput",
     },
-    "OM9-L3-01-05-006": {
+    "LAMYNUS-L3-01-05-006": {
         "title": "Transform matrix service",
         "contract": "`transform_box(dx,dy,dz,rotate_deg,scale)` applies scale*rotation*translation and returns bounds, volume and validity.",
         "invariant": "translation moves z to 5..9 without changing the 400 volume; a 90 degree turn keeps the symmetric bounds and the volume; a 2x scale cubes the volume to 3200",
         "test": "a_transform_moves_the_box_and_keeps_its_volume",
-        "l4": ["OM9-L4-01-05-006-01", "OM9-L4-01-05-006-02", "OM9-L4-01-05-006-03", "OM9-L4-01-05-006-05"],
+        "l4": ["LAMYNUS-L4-01-05-006-01", "LAMYNUS-L4-01-05-006-02", "LAMYNUS-L4-01-05-006-03", "LAMYNUS-L4-01-05-006-05"],
         "negative": "a non-finite scale is refused by the bridge guard",
     },
-    "OM9-L3-01-05-007": {
+    "LAMYNUS-L3-01-05-007": {
         "title": "Geom intersection query adapter",
         "contract": "`line_face_hits()` casts a line along +Z through a 10x10x4 box and reports the hit count and the first hit.",
         "invariant": "two hits, the first at (5, 5, 0)",
         "test": "a_line_through_the_box_hits_two_faces",
-        "l4": ["OM9-L4-01-05-007-01", "OM9-L4-01-05-007-02", "OM9-L4-01-05-007-03", "OM9-L4-01-05-007-05"],
+        "l4": ["LAMYNUS-L4-01-05-007-01", "LAMYNUS-L4-01-05-007-02", "LAMYNUS-L4-01-05-007-03", "LAMYNUS-L4-01-05-007-05"],
         "negative": "a line that misses the box returns zero hits, not an error",
     },
-    "OM9-L3-01-05-008": {
+    "LAMYNUS-L3-01-05-008": {
         "title": "Shape tessellation interface",
         "contract": "`sphere_mesh(radius, tolerance)` tessellates the sphere and reports the largest node deviation, the triangle count, the boundary edges and the non-manifold edges.",
         "invariant": "deviation <= deflection at 0.01 and 0.001, zero boundary edges (closed), positive triangle count",
         "test": "the_tessellation_stays_on_the_exact_sphere",
-        "l4": ["OM9-L4-01-05-008-01", "OM9-L4-01-05-008-02", "OM9-L4-01-05-008-03", "OM9-L4-01-05-008-04", "OM9-L4-01-05-008-05"],
+        "l4": ["LAMYNUS-L4-01-05-008-01", "LAMYNUS-L4-01-05-008-02", "LAMYNUS-L4-01-05-008-03", "LAMYNUS-L4-01-05-008-04", "LAMYNUS-L4-01-05-008-05"],
         "negative": "a non-positive deflection is refused before the mesher runs",
     },
-    "OM9-L3-01-05-011": {
+    "LAMYNUS-L3-01-05-011": {
         "title": "Reference shape fixture evaluation",
         "contract": "`box_measures`, `sphere_measures` and `cylinder_measures` return volume and area for the three reference fixtures.",
         "invariant": "box 400 mm3 / 360 mm2, sphere 523.598775598299 / 314.159265358979, cylinder 50.265482457437 / 75.398223686155",
         "test": "the_reference_fixtures_match_their_analytic_values",
-        "l4": ["OM9-L4-01-05-011-01", "OM9-L4-01-05-011-02", "OM9-L4-01-05-011-03", "OM9-L4-01-05-011-05"],
+        "l4": ["LAMYNUS-L4-01-05-011-01", "LAMYNUS-L4-01-05-011-02", "LAMYNUS-L4-01-05-011-03", "LAMYNUS-L4-01-05-011-05"],
         "negative": "a zero radius is refused with InvalidInput",
     },
 }

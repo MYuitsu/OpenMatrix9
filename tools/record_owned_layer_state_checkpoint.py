@@ -47,7 +47,7 @@ def main():
 
 Measured [source-bound receipt](2026-10-14-owned-layer-state.json) extends Task1
 with a scoped part of Task2 in [the full Layers plan](../superpowers/plans/2026-10-14-owned-layers.md).
-Full OM9-LAYER-001, M9IMG-04 and RCORE M01–M12 remain open.
+Full LAMYNUS-LAYER-001, M9IMG-04 and RCORE M01–M12 remain open.
 
 Safe Rust now owns durable preset slots 1–33 independently of UUID/display label,
 using the existing local Lamynus names/colors with explicit LGPL provenance. Basic
@@ -113,13 +113,13 @@ No full feature/capability status or acceptance checklist is promoted.
     for filename in ["FEATURES.json", "FEATURE_LOOKUP.json"]:
         path = PACKAGE / filename
         data = json.loads(path.read_text(encoding="utf-8"))
-        feature = next(f for f in data if f["id"] == "OM9-LAYER-001") if isinstance(data, list) else data["OM9-LAYER-001"]
+        feature = next(f for f in data if f["id"] == "LAMYNUS-LAYER-001") if isinstance(data, list) else data["LAMYNUS-LAYER-001"]
         assert feature["implementation_status"] == "not_implemented_on_standalone_lamynus"
         feature["standalone_layer_state_evidence"] = meta
         write(path, data)
         if filename == "FEATURES.json":
             (PACKAGE / "FEATURES.yaml").write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False, width=120), encoding="utf-8")
-    feature_path = PACKAGE / "specs/01-core/om9-layer-001-layer-management.md"
+    feature_path = PACKAGE / "specs/01-core/lamynus-layer-001-layer-management.md"
     marker = "## Standalone layer state evidence — 2026-10-14"
     section = marker + f"\n\nSchema4/preset identity/independent Hidden and explicit legacy migration have [measured evidence](../../../{REPORT}). {passed} workspace tests; {focused} focused subsets; four bounded cold Lamynus children and {native['tests']} separate native export tests/{native['jobs']} jobs. Batch rename/basic palette admission defects are fixed. Actual panel/CMD/group/current-output/selection/modal and complete Layer acceptance remain open. The primitive receipt above is historical for the changed source; no full feature status is promoted."
     append_once(feature_path, marker, section)

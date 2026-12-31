@@ -6,7 +6,7 @@
 
 - `DupEdge` NativeBrep: trong các fixture thiếu bộ nhớ dựng view cạnh đã kiểm, sau khi người dùng đồng ý ứng dụng thử lại và chỉ xóa Undo cũ nhất khi cần; nếu lựa chọn thay đổi thì dừng trước khi xóa. Giữ bản vẽ và Redo trong các nhánh đã kiểm; không suy rộng sang mọi lỗi cấp phát hoặc desktop. Bằng chứng: `docs/validation/2026-11-13-dupedge-native-gap.md#native-source-view-memory-recovery`.
 
-- `DupEdge` (`OM9-CURVE-040`): với các trường hợp đã kiểm thử, nếu cạnh sau lưu/mở mơ hồ hoặc không xác minh được với nguồn thì từ chối, giữ bản vẽ và Redo; nhiều cạnh hợp lệ được tạo trong một giao dịch Undo/Redo. Với fixture v4 đã kiểm, nếu đối chiếu đoạn hiển thị báo không có cạnh nguồn trong dung sai, dựng view nguồn trên worker rồi yêu cầu chọn lại; hủy hoặc kết quả cũ không được làm đổi document/Redo. Người dùng duyệt ghi quy tắc Lamynus ngày 2026-11-11; không xác nhận hành vi Matrix gốc. Đây là phạm vi fixture đã kiểm, desktop chưa xác nhận; chi tiết và giới hạn: `docs/validation/2026-11-10-dupedge-source-first-slice.md`.
+- `DupEdge` (`LAMYNUS-CURVE-040`): với các trường hợp đã kiểm thử, nếu cạnh sau lưu/mở mơ hồ hoặc không xác minh được với nguồn thì từ chối, giữ bản vẽ và Redo; nhiều cạnh hợp lệ được tạo trong một giao dịch Undo/Redo. Với fixture v4 đã kiểm, nếu đối chiếu đoạn hiển thị báo không có cạnh nguồn trong dung sai, dựng view nguồn trên worker rồi yêu cầu chọn lại; hủy hoặc kết quả cũ không được làm đổi document/Redo. Người dùng duyệt ghi quy tắc Lamynus ngày 2026-11-11; không xác nhận hành vi Matrix gốc. Đây là phạm vi fixture đã kiểm, desktop chưa xác nhận; chi tiết và giới hạn: `docs/validation/2026-11-10-dupedge-source-first-slice.md`.
 
 - `DupEdge` với view nguồn tạm: trong fixture đổi tên đối tượng đã kiểm, từ chối sửa tên và yêu cầu hoàn tất hoặc hủy DupEdge; document và Redo giữ nguyên. Sau khi hủy, sửa tên và Undo/Redo hoạt động. Người dùng duyệt ghi quy tắc Lamynus; không suy rộng sang mọi loại sửa hoặc hành vi Matrix gốc. Bằng chứng: `docs/validation/2026-11-10-dupedge-source-first-slice.md`.
 
@@ -18,7 +18,7 @@
 
 - `DupBorder` với NativeBrep: fixture vỏ trụ sau lưu/mở tạo hai biên nguồn, giữ placement và Undo/Redo; chọn cùng mặt phẳng tạo trong một giao dịch. Nguồn lỗi hoặc áp lực bộ nhớ mô phỏng giữ bản vẽ và Redo. Không suy rộng sang mọi tệp nhập hoặc desktop. Bằng chứng: `docs/validation/2026-11-13-dupborder-native-brep.md`.
 
-- `DupBorder` (`OM9-CURVE-039`): các đường biên tạo từ một lần gọi lệnh được commit cùng giao dịch; một lần Undo thu hồi toàn bộ kết quả và Redo khôi phục chúng. Người dùng duyệt ghi quy tắc 2026-11-06; đây là hành vi Lamynus đã kiểm thử, không xác nhận hành vi Matrix gốc. Fixture surface/B-rep và từ chối theo giới hạn object giữ document/Redo: `docs/validation/2026-11-06-dupborder-source-edges.md`; desktop và các tình huống lỗi khác còn mở.
+- `DupBorder` (`LAMYNUS-CURVE-039`): các đường biên tạo từ một lần gọi lệnh được commit cùng giao dịch; một lần Undo thu hồi toàn bộ kết quả và Redo khôi phục chúng. Người dùng duyệt ghi quy tắc 2026-11-06; đây là hành vi Lamynus đã kiểm thử, không xác nhận hành vi Matrix gốc. Fixture surface/B-rep và từ chối theo giới hạn object giữ document/Redo: `docs/validation/2026-11-06-dupborder-source-edges.md`; desktop và các tình huống lỗi khác còn mở.
 
 - `DupBorder` mặt NURBS riêng: trong fixture sau lưu/mở đã kiểm, bốn biên giữ placement tịnh tiến hoặc scale/shear của mặt, Undo/Redo đạt và từ chối do giới hạn object giữ Redo. Người dùng duyệt ghi phạm vi này ngày 2026-11-12; không suy rộng sang mọi mặt, placement hoặc hành vi Matrix gốc. Bằng chứng: `docs/validation/2026-11-12-dupborder-surface-placement.md`.
 
@@ -76,7 +76,7 @@
 
 ## Shell, Surface Snap và Extract Surface
 
-- Shell `OM9-SOLID-029`: trong các fixture đã kiểm, xác minh mặt chọn với nguồn trước khi tạo lỗ; nếu không xác minh được thì từ chối, giữ bản vẽ và Redo. Người dùng duyệt ghi quy tắc Lamynus ngày 2026-11-11; không suy rộng sang mọi B-rep hoặc hành vi Matrix gốc. Bằng chứng và giới hạn: `docs/validation/2026-11-11-shell-reopened-face.md`.
+- Shell `LAMYNUS-SOLID-029`: trong các fixture đã kiểm, xác minh mặt chọn với nguồn trước khi tạo lỗ; nếu không xác minh được thì từ chối, giữ bản vẽ và Redo. Người dùng duyệt ghi quy tắc Lamynus ngày 2026-11-11; không suy rộng sang mọi B-rep hoặc hành vi Matrix gốc. Bằng chứng và giới hạn: `docs/validation/2026-11-11-shell-reopened-face.md`.
 
 - Surface Snap: trong các fixture đã kiểm, nếu tam giác hiển thị không xác minh được với mặt nguồn thì từ chối ứng viên, tránh snap sang mặt khác. Người dùng duyệt ghi quy tắc Lamynus ngày 2026-11-11; không suy rộng sang mọi B-rep hoặc hành vi Matrix gốc. Bằng chứng và giới hạn: `docs/validation/2026-11-11-surface-snap-reopened-face-regression.md`.
 
@@ -84,4 +84,4 @@
 
 - Extract Surface: trong các fixture đã kiểm, nếu tam giác hiển thị của mặt được chọn không khớp mặt nguồn thì từ chối, giữ bản vẽ và Redo. Người dùng duyệt ghi quy tắc Lamynus ngày 2026-11-11; không suy rộng sang mọi B-rep hoặc hành vi Matrix gốc. Bằng chứng và giới hạn: `docs/validation/2026-11-11-extractsurface-reopened-face.md`.
 
-- Extract Surface `OM9-SOLID-006`: [solid-prompt-contract](solid-prompt-contract.md). Chọn nhiều mặt BRep trên một hoặc nhiều nguồn; Copy=No tách mặt, Copy=Yes giữ nguồn; Undo/commit nguyên tử; người dùng duyệt lưu 2026-10-28.
+- Extract Surface `LAMYNUS-SOLID-006`: [solid-prompt-contract](solid-prompt-contract.md). Chọn nhiều mặt BRep trên một hoặc nhiều nguồn; Copy=No tách mặt, Copy=Yes giữ nguồn; Undo/commit nguyên tử; người dùng duyệt lưu 2026-10-28.

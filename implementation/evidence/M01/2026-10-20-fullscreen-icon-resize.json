@@ -1,28 +1,28 @@
 {
   "date": "2026-10-20",
-  "target": "standalone Rust OM9",
+  "target": "standalone Rust LAMYNUS",
   "scope": "Live icon resize on Windows maximize/restore while retaining reference palette counts, row order, ten-column Main Menu and 360-point default dock.",
   "before_failure": "Same-context pre-fix regression: at 1280x900 -> 1920x1080 Main Menu was 31 -> 31 and Display/Snaps/Info were each 27.59375 -> 27.59375 points.",
   "fix": "Scale the actual geometric Main Menu slot capacity and the reference palettes by a bounded 0.9..1.0 factor derived every frame from the existing window scale. Keep minimum fit/width and vertical caps.",
   "sources": [
     {
-      "path": "crates/om9-app/src/ui.rs",
+      "path": "crates/lamynus-app/src/ui.rs",
       "sha256": "eb705f1bec6740153f881d44da2d654c0924787232d71b6ad07509e249d10e81"
     },
     {
-      "path": "crates/om9-app/src/ui/chrome.rs",
+      "path": "crates/lamynus-app/src/ui/chrome.rs",
       "sha256": "af1d2e230fc973dd744ecccaef64f3a8f38e794e91b311dfbaa452a978dbcd84"
     },
     {
-      "path": "crates/om9-app/src/ui/sidebar_palettes.rs",
+      "path": "crates/lamynus-app/src/ui/sidebar_palettes.rs",
       "sha256": "23f2f6ecfc8f62d0a24572767017632426006e11722b823a0374f2dc8c989826"
     },
     {
-      "path": "crates/om9-app/src/ui/icon_resize_audit.rs",
+      "path": "crates/lamynus-app/src/ui/icon_resize_audit.rs",
       "sha256": "f17e9576eb58988ea8e3b8710a5922cbd013605e66072ad3199159f54ccf60e4"
     },
     {
-      "path": "crates/om9-app/src/ui/icon_size_audit.rs",
+      "path": "crates/lamynus-app/src/ui/icon_size_audit.rs",
       "sha256": "3984c72567fac837a9002ba8d464e2f20aecc18434a32b6e62a582a850bc33ed"
     },
     {
@@ -31,12 +31,12 @@
     }
   ],
   "binary": {
-    "path": "L:\\om9-target\\debug\\om9-responsive-icons.exe",
+    "path": "L:\\lamynus-target\\debug\\lamynus-responsive-icons.exe",
     "sha256": "c1304abb9003931dc5878031d600aa0601c23c02150ef086e4e4fd7a2a3c4b1e"
   },
   "build": {
     "result": "PASS",
-    "command": "cargo rustc -p om9-app --bin om9 --target-dir L:/om9-target -j 2 -- -o L:/om9-target/debug/om9-responsive-icons.exe"
+    "command": "cargo rustc -p lamynus-app --bin lamynus --target-dir L:/lamynus-target -j 2 -- -o L:/lamynus-target/debug/lamynus-responsive-icons.exe"
   },
   "tests": {
     "result": "PASS",
@@ -57,7 +57,7 @@
     ],
     "log": "build/fullscreen-icon-tests.log",
     "log_sha256": "d54e92811401e137130c481fa3a3c20788a167cb18bd28d75ba045d751a868dd",
-    "integration_execution": "Fresh L:/om9-target/debug/deps/left_stack_layers-a7e5e2c5565b7534.exe --test-threads=1 after cargo hit a running om9.exe access-denied lock."
+    "integration_execution": "Fresh L:/lamynus-target/debug/deps/left_stack_layers-a7e5e2c5565b7534.exe --test-threads=1 after cargo hit a running lamynus.exe access-denied lock."
   },
   "measurements": [
     {

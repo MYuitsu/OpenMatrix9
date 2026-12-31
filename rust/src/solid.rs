@@ -1,4 +1,4 @@
-//! OM9-SOLID-012 / OM9-SOLID-014: native solid creation sessions.
+//! LAMYNUS-SOLID-012 / LAMYNUS-SOLID-014: native solid creation sessions.
 //! Host decisions: mm, right-handed CPlane, standalone BRep, 1e-7 mm minimum.
 use crate::coordinates::{Frame, NumericSyntax, PointInput, classify_numeric};
 use std::{
@@ -266,7 +266,7 @@ impl Session {
             4=>format!("Height. Press Enter to use width <{} mm>",self.data.width.abs()),
             _=>return Err("Unsupported Box input phase".into()),
         };
-        let mut model=OptionSession::new(schema,std::collections::BTreeMap::new(),OptionContext::new(generation,scale).feature("OM9-SOLID-012"))?;
+        let mut model=OptionSession::new(schema,std::collections::BTreeMap::new(),OptionContext::new(generation,scale).feature("LAMYNUS-SOLID-012"))?;
         model.set_question(&question)?;
         Ok(model)
     }
@@ -302,7 +302,7 @@ impl Session {
             22=>"Radius for two tangent or point constraints",
             _=>return Err("Unsupported Sphere input phase".into()),
         };
-        let mut model=OptionSession::new(schema,std::collections::BTreeMap::new(),OptionContext::new(generation,scale).feature("OM9-SOLID-014"))?;
+        let mut model=OptionSession::new(schema,std::collections::BTreeMap::new(),OptionContext::new(generation,scale).feature("LAMYNUS-SOLID-014"))?;
         model.set_question(question)?;Ok(model)
     }
     pub fn output(&self) -> Option<[f64; 15]> {
@@ -330,7 +330,7 @@ impl Session {
             ("center",vector(&center)),("radius",Json::Number(radius)),("normal",vector(&normal))]));
         let evidence=map([
             ("schema_version",Json::Number(1.)),("operation",string("ConstructSolid")),
-            ("feature_id",string(if self.kind==Kind::Box{"OM9-SOLID-012"}else{"OM9-SOLID-014"})),
+            ("feature_id",string(if self.kind==Kind::Box{"LAMYNUS-SOLID-012"}else{"LAMYNUS-SOLID-014"})),
             ("kind",string(self.kind.caption())),("mode",string(mode)),("generation",string(&generation.to_string())),
             ("coordinates",string("document_world_mm")),("phase",Json::Number(self.phase() as f64)),
             ("frame_origin",vector(&self.frame.0)),("frame_axes",points(&self.frame.1)),

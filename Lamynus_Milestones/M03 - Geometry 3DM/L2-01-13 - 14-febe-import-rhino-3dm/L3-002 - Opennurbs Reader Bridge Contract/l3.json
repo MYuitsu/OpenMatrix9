@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-01-13-002",
+  "id": "LAMYNUS-L3-01-13-002",
   "milestone": "M03",
-  "parent_l2_id": "OM9-L2-01-13",
+  "parent_l2_id": "LAMYNUS-L2-01-13",
   "title": "Opennurbs Reader Bridge Contract",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -46,12 +46,12 @@
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/14-febe-import-rhino-3dm/002-be-opennurbs-reader-bridge-contract/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-01-13-002",
+    "l3_id": "LAMYNUS-L3-01-13-002",
     "capability_id": "cap.01-13.opennurbs-reader-bridge-contract",
-    "stable_owner_key": "OM9-L2-01-13/opennurbs-reader-bridge-contract",
+    "stable_owner_key": "LAMYNUS-L2-01-13/opennurbs-reader-bridge-contract",
     "title": "Opennurbs Reader Bridge Contract",
     "slug": "opennurbs-reader-bridge-contract",
-    "module_id": "OM9-L2-01-13",
+    "module_id": "LAMYNUS-L2-01-13",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/14-febe-import-rhino-3dm/",
     "l3_path": "specs/03-ms03-curve-surface-solid-3dm/14-febe-import-rhino-3dm/002-be-opennurbs-reader-bridge-contract/",
     "tag": "be",
@@ -66,10 +66,10 @@
     "parent_scope": "Đọc file Rhino .3dm (NURBS/trimmed BRep, layers, units, blocks, meshes), chuyển sang scene OCCT, giao dịch atomic; lệnh Import được gắn qua File Menu Matrix.",
     "parent_exclusions": "Không tự xây menu File thứ hai; không cam kết khôi phục userdata proprietary của Matrix/Clayoo.",
     "depends_on_module_ids": [
-      "OM9-L2-01-03",
-      "OM9-L2-01-05",
-      "OM9-L2-01-07",
-      "OM9-L2-02-01"
+      "LAMYNUS-L2-01-03",
+      "LAMYNUS-L2-01-05",
+      "LAMYNUS-L2-01-07",
+      "LAMYNUS-L2-02-01"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [
@@ -137,66 +137,66 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-01-13-002-01",
+      "id": "LAMYNUS-L4-01-13-002-01",
       "title": "Source Map — Opennurbs Reader Bridge Contract",
       "file": "M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-002 - Opennurbs Reader Bridge Contract/L4-01 - Source Map/l4.json",
       "role": "SOURCE_MAP",
       "depends_on_task_ids": []
     },
     {
-      "id": "OM9-L4-01-13-002-02",
+      "id": "LAMYNUS-L4-01-13-002-02",
       "title": "Contract Fixture — Opennurbs Reader Bridge Contract",
       "file": "M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-002 - Opennurbs Reader Bridge Contract/L4-02 - API Contract and Fixture/l4.json",
       "role": "CONTRACT_FIXTURE",
       "depends_on_task_ids": [
-        "OM9-L4-01-13-002-01"
+        "LAMYNUS-L4-01-13-002-01"
       ]
     },
     {
-      "id": "OM9-L4-01-13-002-03",
+      "id": "LAMYNUS-L4-01-13-002-03",
       "title": "Implement — Opennurbs Reader Bridge Contract",
       "file": "M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-002 - Opennurbs Reader Bridge Contract/L4-03 - Geometry Implementation/l4.json",
       "role": "IMPLEMENT",
       "depends_on_task_ids": [
-        "OM9-L4-01-13-002-02"
+        "LAMYNUS-L4-01-13-002-02"
       ]
     },
     {
-      "id": "OM9-L4-01-13-002-04",
+      "id": "LAMYNUS-L4-01-13-002-04",
       "title": "Regression — Opennurbs Reader Bridge Contract",
       "file": "M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-002 - Opennurbs Reader Bridge Contract/L4-04 - Geometry Regression/l4.json",
       "role": "REGRESSION",
       "depends_on_task_ids": [
-        "OM9-L4-01-13-002-03"
+        "LAMYNUS-L4-01-13-002-03"
       ]
     },
     {
-      "id": "OM9-L4-01-13-002-05",
+      "id": "LAMYNUS-L4-01-13-002-05",
       "title": "Integration Stress — Opennurbs Reader Bridge Contract",
       "file": "M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-002 - Opennurbs Reader Bridge Contract/L4-05 - Integration and Stress/l4.json",
       "role": "INTEGRATION_STRESS",
       "depends_on_task_ids": [
-        "OM9-L4-01-13-002-04"
+        "LAMYNUS-L4-01-13-002-04"
       ]
     },
     {
-      "id": "OM9-L4-01-13-002-06",
+      "id": "LAMYNUS-L4-01-13-002-06",
       "title": "Acceptance — Opennurbs Reader Bridge Contract",
       "file": "M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-002 - Opennurbs Reader Bridge Contract/L4-06 - Acceptance and Evidence/l4.json",
       "role": "ACCEPTANCE",
       "depends_on_task_ids": [
-        "OM9-L4-01-13-002-05"
+        "LAMYNUS-L4-01-13-002-05"
       ]
     }
   ],
   "l4_status": "L4_ACCEPTED_ON_AUTOMATED_EVIDENCE",
   "task_ids": [
-    "OM9-L4-01-13-002-01",
-    "OM9-L4-01-13-002-02",
-    "OM9-L4-01-13-002-03",
-    "OM9-L4-01-13-002-04",
-    "OM9-L4-01-13-002-05",
-    "OM9-L4-01-13-002-06"
+    "LAMYNUS-L4-01-13-002-01",
+    "LAMYNUS-L4-01-13-002-02",
+    "LAMYNUS-L4-01-13-002-03",
+    "LAMYNUS-L4-01-13-002-04",
+    "LAMYNUS-L4-01-13-002-05",
+    "LAMYNUS-L4-01-13-002-06"
   ],
   "m03_luna_execution_contract": {
     "target_implementation_milestone": "M03",
@@ -248,7 +248,7 @@
       "Đối chiếu binary 3DM bằng fixtures nguồn có thể tái lập; báo BLOCKED_FIXTURE nếu thiếu tệp thực; không coi mock JSON là import proof."
     ],
     "fixture_design": {
-      "case_id": "OM9-L3-01-13-002-GOLDEN",
+      "case_id": "LAMYNUS-L3-01-13-002-GOLDEN",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "input": {
         "command": "Opennurbs Reader Bridge Contract",
@@ -275,10 +275,10 @@
       "manual_preview": false
     },
     "golden_test_design": {
-      "fixture_id": "OM9-L3-01-13-002-POSITIVE",
+      "fixture_id": "LAMYNUS-L3-01-13-002-POSITIVE",
       "input": "openNURBS fixture with one curve and one layer",
       "positive_assertions": "RAII model owns memory; typed Result and UTF8 strings; C ABI does not unwind",
-      "negative_fixture_id": "OM9-L3-01-13-002-NEGATIVE",
+      "negative_fixture_id": "LAMYNUS-L3-01-13-002-NEGATIVE",
       "negative_assertions": "malformed input, null pointer, repeated open/close leak or exception across FFI",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "rust_test_name_to_create": "m03_01_13_002"
@@ -327,8 +327,8 @@
       "proposed_command_unrunnable_until_test_registered": "cargo test -p qymcad-io m03_01_13_002 -- --exact",
       "test_registration_state": "PLANNED_TEST_NOT_PRESENT",
       "register_test_in_existing_crate_first": true,
-      "expected_positive_fixture_ref": "OM9-L3-01-13-002-POSITIVE",
-      "expected_negative_fixture_ref": "OM9-L3-01-13-002-NEGATIVE",
+      "expected_positive_fixture_ref": "LAMYNUS-L3-01-13-002-POSITIVE",
+      "expected_negative_fixture_ref": "LAMYNUS-L3-01-13-002-NEGATIVE",
       "source_golden_input_from_parent": "openNURBS fixture with one curve and one layer",
       "parent_golden_positive_oracle": "RAII model owns memory; typed Result and UTF8 strings; C ABI does not unwind",
       "parent_golden_negative_oracle": "malformed input, null pointer, repeated open/close leak or exception across FFI",
@@ -476,21 +476,21 @@
       "test": "crates/lamynus-app/tests/l2_01_13.rs"
     },
     "evidence": [
-      "implementation/design/M03/OM9-L3-01-13-002/api.md",
-      "implementation/design/M03/OM9-L3-01-13-002/source_crosswalk.json",
-      "implementation/fixtures/M03/OM9-L3-01-13-002/positive.json",
-      "implementation/fixtures/M03/OM9-L3-01-13-002/negative.json",
-      "implementation/evidence/M03/OM9-L3-01-13-002/",
-      "implementation/evidence/M03/OM9-L3-01-13-002/OM9-L4-01-13-002-01.source-map.json",
-      "implementation/evidence/M03/OM9-L3-01-13-002/OM9-L4-01-13-002-02.contract-fixture.json",
-      "implementation/evidence/M03/OM9-L3-01-13-002/OM9-L4-01-13-002-03.implementation.json",
-      "implementation/evidence/M03/OM9-L3-01-13-002/OM9-L4-01-13-002-03.focused-test.log",
-      "implementation/evidence/M03/OM9-L3-01-13-002/OM9-L4-01-13-002-04.regression.json",
-      "implementation/evidence/M03/OM9-L3-01-13-002/OM9-L4-01-13-002-04.regression.log",
-      "implementation/evidence/M03/OM9-L3-01-13-002/OM9-L4-01-13-002-05.integration-stress.json",
-      "implementation/evidence/M03/OM9-L3-01-13-002/OM9-L4-01-13-002-05.stress.log",
-      "implementation/evidence/M03/OM9-L3-01-13-002/OM9-L4-01-13-002-06.acceptance.md",
-      "implementation/evidence/M03/OM9-L3-01-13-002/OM9-L4-01-13-002-06.ui-review.json",
+      "implementation/design/M03/LAMYNUS-L3-01-13-002/api.md",
+      "implementation/design/M03/LAMYNUS-L3-01-13-002/source_crosswalk.json",
+      "implementation/fixtures/M03/LAMYNUS-L3-01-13-002/positive.json",
+      "implementation/fixtures/M03/LAMYNUS-L3-01-13-002/negative.json",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-002/",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-002/LAMYNUS-L4-01-13-002-01.source-map.json",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-002/LAMYNUS-L4-01-13-002-02.contract-fixture.json",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-002/LAMYNUS-L4-01-13-002-03.implementation.json",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-002/LAMYNUS-L4-01-13-002-03.focused-test.log",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-002/LAMYNUS-L4-01-13-002-04.regression.json",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-002/LAMYNUS-L4-01-13-002-04.regression.log",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-002/LAMYNUS-L4-01-13-002-05.integration-stress.json",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-002/LAMYNUS-L4-01-13-002-05.stress.log",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-002/LAMYNUS-L4-01-13-002-06.acceptance.md",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-002/LAMYNUS-L4-01-13-002-06.ui-review.json",
       "implementation/evidence/M03/2026-10-23-r5a-display.log",
       "implementation/evidence/M03/2026-10-23-r5a-proxy.log"
     ],
@@ -500,12 +500,12 @@
       "crate suites: lamynus-exchange/lamynus-archive/lamynus-3dm, lamynus-kernel --features 3dm-brep, lamynus-app --lib"
     ],
     "l4_evidence": {
-      "OM9-L4-01-13-002-01": "1/1",
-      "OM9-L4-01-13-002-02": "1/1",
-      "OM9-L4-01-13-002-03": "1/1",
-      "OM9-L4-01-13-002-04": "1/1",
-      "OM9-L4-01-13-002-05": "1/1",
-      "OM9-L4-01-13-002-06": "1/1"
+      "LAMYNUS-L4-01-13-002-01": "1/1",
+      "LAMYNUS-L4-01-13-002-02": "1/1",
+      "LAMYNUS-L4-01-13-002-03": "1/1",
+      "LAMYNUS-L4-01-13-002-04": "1/1",
+      "LAMYNUS-L4-01-13-002-05": "1/1",
+      "LAMYNUS-L4-01-13-002-06": "1/1"
     },
     "human_approval": null,
     "manual_gate": "AUTO_ONLY",

@@ -4,12 +4,12 @@ Status: reproduced and diagnosed; no performance implementation was changed.
 
 ## Runtime and fixture
 
-- Reused the installed stock `C:/Program Files/FreeCAD 1.1/bin/FreeCAD.exe`, version 1.1.4, and installed OM9 plugin at `C:/Users/nguye/AppData/Roaming/FreeCAD/v1-1/Mod/OpenMatrix9/bin/OpenMatrix9Gui.pyd`. This specifically reproduces the user's installed host rather than the different development SDK. No host was copied, configured or rebuilt.
+- Reused the installed stock `C:/Program Files/FreeCAD 1.1/bin/FreeCAD.exe`, version 1.1.4, and installed LAMYNUS plugin at `C:/Users/nguye/AppData/Roaming/FreeCAD/v1-1/Mod/Lamynus/bin/LamynusGui.pyd`. This specifically reproduces the user's installed host rather than the different development SDK. No host was copied, configured or rebuilt.
 - Installed plugin SHA256: `180b8a193be9ac89a9e3f24fced1860a6c98bb29ccce8a6d00a9518667b8d33c`.
 - User-specified immutable fixture: `C:/Users/nguye/Downloads/nhan oval 11.91x8.37x4.97.3dm`, 6,553,713 bytes; SHA256 `5cdd84533c2dca20ef441fcbe2f1edd0226cc3ab02805caa4af60ef3dbba9997`.
 - Modeling import produced 29 CAD objects, 439 faces and 963 edges. All 29 passed the separately measured native shape validity checks.
 - Ryzen 9 5900X, 12 cores / 24 logical processors. Windows reports an RTX 3060 and a Remote Display Adapter; actual OpenGL renderer was not established.
-- Diagnostic processes used separate user/system configuration and profiles under `H:/FreeCAD-src/build/om9-ring-perf-20261013/`. The user's unsaved live document was not edited or closed.
+- Diagnostic processes used separate user/system configuration and profiles under `H:/FreeCAD-src/build/lamynus-ring-perf-20261013/`. The user's unsaved live document was not edited or closed.
 
 ## Measurements
 
@@ -40,8 +40,8 @@ Secondary source observation: a 100 ms timer refreshes Gumball, and overlay rend
 
 ## Receipts and limits
 
-- `build/om9-ring-perf-20261013/installed-stock-visible/results.json`: completed, 8 integrity/fixture checks passed.
-- `build/om9-ring-perf-20261013/installed-stock-three/results.json`: completed, 9 integrity/fixture checks passed.
+- `build/lamynus-ring-perf-20261013/installed-stock-visible/results.json`: completed, 8 integrity/fixture checks passed.
+- `build/lamynus-ring-perf-20261013/installed-stock-three/results.json`: completed, 9 integrity/fixture checks passed.
 - Both cases verified private staging/cancel left shapes unchanged, created no Undo entry, and left the original 3DM hash unchanged. These checks do not certify all modeling commands.
 - `installed-stock/results.json` retains the initial failed diagnostic: selecting all objects included hidden/uneditable objects and was rejected. Its idle samples are not accepted as a valid selected-Gumball benchmark.
 - Computer Use captured the live four-view ring window. Subsequent activation/input failed with `GetCursorPos failed: Access is denied. (0x80070005)`, including after the user unlocked the desktop and the JS session was reinitialized. Direct live-window dragging was therefore not tested.

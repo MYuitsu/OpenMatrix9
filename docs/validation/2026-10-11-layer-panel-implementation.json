@@ -1,9 +1,9 @@
 {
-  "feature_id": "OM9-LAYER-001",
+  "feature_id": "LAMYNUS-LAYER-001",
   "validated_at": "2026-10-11T07:03:15+07:00",
   "implementation_status": "partially_implemented",
   "validation_status": "validated_supported_slice",
-  "scope": "32 model slots plus Lights slot33; separate current/Assign, swatch selection, lock and OM9 pick/Region/edit guards, independent Hidden/layer visibility, group toggles, Hide/Show left/right, collapsed Advanced rename/color with modal generation guards. Supported root Curve/Solid/Surface/Edit/Rebuild outputs use current layer; Explode preserves source ownership. Rust and matching-host native workflows validated. MatrixArt/material, general hierarchy/import inheritance and session-time layer binding remain outside this slice. Footer omitted by explicit user request.",
+  "scope": "32 model slots plus Lights slot33; separate current/Assign, swatch selection, lock and LAMYNUS pick/Region/edit guards, independent Hidden/layer visibility, group toggles, Hide/Show left/right, collapsed Advanced rename/color with modal generation guards. Supported root Curve/Solid/Surface/Edit/Rebuild outputs use current layer; Explode preserves source ownership. Rust and matching-host native workflows validated. MatrixArt/material, general hierarchy/import inheritance and session-time layer binding remain outside this slice. Footer omitted by explicit user request.",
   "source_sha256": {
     "rust/src/layers.rs": "5ac2849871e0a2fd5483017404f60910d7c72e22c4b2a16772cfb297d5805a7d",
     "rust/tests/layers.rs": "e12548f21db0408598d938697d7058ccba296fc2a2835016490d4cc7f13fd024",
@@ -29,8 +29,8 @@
   },
   "module_sha256": "2eaaa9829e19cc389dc27385d063d92c67479bfb42fdc64aa89db35a9d162ac9",
   "sdk": "H:/FreeCAD-src/build/relWithDebInfo",
-  "plugin_runtime": "H:\\FreeCAD-src\\build\\om9-layer-panel-runtime-20261011",
-  "build_command": "build/build-om9-plugin.ps1 -BuildDirectory build/openmatrix9-history-cage (existing configuration; OpenMatrix9Gui only), plugin-only validation copy",
+  "plugin_runtime": "H:\\FreeCAD-src\\build\\lamynus-layer-panel-runtime-20261011",
+  "build_command": "build/build-lamynus-plugin.ps1 -BuildDirectory build/lamynus-history-cage (existing configuration; LamynusGui only), plugin-only validation copy",
   "rust_tests": {
     "command": "cargo test --manifest-path rust/Cargo.toml --locked --offline --test layer_panel --test layers",
     "passed": 11,
@@ -46,7 +46,7 @@
       "ok": true,
       "fresh_run": true,
       "runner_exit_code": 0,
-      "module": "H:\\FreeCAD-src\\build\\om9-layer-panel-runtime-20261011\\bin\\OpenMatrix9Gui.pyd"
+      "module": "H:\\FreeCAD-src\\build\\lamynus-layer-panel-runtime-20261011\\bin\\LamynusGui.pyd"
     },
     "outputs": {
       "report": "H:\\FreeCAD-src\\build\\shared-host-tests\\layer-outputs-complete-20261011\\results.json",
@@ -56,7 +56,7 @@
       "ok": true,
       "fresh_run": true,
       "runner_exit_code": 0,
-      "module": "H:\\FreeCAD-src\\build\\om9-layer-panel-runtime-20261011\\bin\\OpenMatrix9Gui.pyd"
+      "module": "H:\\FreeCAD-src\\build\\lamynus-layer-panel-runtime-20261011\\bin\\LamynusGui.pyd"
     },
     "permission": {
       "report": "H:\\FreeCAD-src\\build\\shared-host-tests\\layer-permission-complete-20261011\\results.json",
@@ -66,7 +66,7 @@
       "ok": true,
       "fresh_run": true,
       "runner_exit_code": 0,
-      "module": "H:\\FreeCAD-src\\build\\om9-layer-panel-runtime-20261011\\bin\\OpenMatrix9Gui.pyd"
+      "module": "H:\\FreeCAD-src\\build\\lamynus-layer-panel-runtime-20261011\\bin\\LamynusGui.pyd"
     },
     "modal": {
       "report": "H:\\FreeCAD-src\\build\\shared-host-tests\\layer-modal-complete-20261011\\results.json",
@@ -76,7 +76,7 @@
       "ok": true,
       "fresh_run": true,
       "runner_exit_code": 0,
-      "module": "H:\\FreeCAD-src\\build\\om9-layer-panel-runtime-20261011\\bin\\OpenMatrix9Gui.pyd"
+      "module": "H:\\FreeCAD-src\\build\\lamynus-layer-panel-runtime-20261011\\bin\\LamynusGui.pyd"
     },
     "circle": {
       "report": "H:\\FreeCAD-src\\build\\shared-host-tests\\circle-layer-complete-20261011\\results.json",
@@ -86,7 +86,7 @@
       "ok": true,
       "fresh_run": true,
       "runner_exit_code": 0,
-      "module": "H:\\FreeCAD-src\\build\\om9-layer-panel-runtime-20261011\\bin\\OpenMatrix9Gui.pyd"
+      "module": "H:\\FreeCAD-src\\build\\lamynus-layer-panel-runtime-20261011\\bin\\LamynusGui.pyd"
     },
     "mouse": {
       "report": "H:\\FreeCAD-src\\build\\shared-host-tests\\layer-mouse-complete-20261011\\results.json",
@@ -96,7 +96,7 @@
       "ok": true,
       "fresh_run": true,
       "runner_exit_code": 0,
-      "module": "H:\\FreeCAD-src\\build\\om9-layer-panel-runtime-20261011\\bin\\OpenMatrix9Gui.pyd"
+      "module": "H:\\FreeCAD-src\\build\\lamynus-layer-panel-runtime-20261011\\bin\\LamynusGui.pyd"
     }
   },
   "native_checks": 204,
@@ -109,7 +109,7 @@
   "review": {
     "assessment": "With fixes; both Important issues reproduced RED and fixed; second source review found no remaining Important issues",
     "reproductions": [
-      "layer-outputs-review-red-20261011: default DeleteInput incorrectly rejected OM9 layer membership",
+      "layer-outputs-review-red-20261011: default DeleteInput incorrectly rejected LAMYNUS layer membership",
       "layer-permission-review-red-20261011: native Tree Show lost Selectable permission"
     ],
     "fixes": [
@@ -132,9 +132,9 @@
     "status": "saved",
     "approved_at": "2026-10-11T07:17:34+07:00",
     "authorization": "có lưu trong skill mới",
-    "skill": "openmatrix9-layers-contract",
-    "source": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\skills\\openmatrix9-layers-contract",
-    "installed": "C:\\Users\\nguye\\.codex\\skills\\openmatrix9-layers-contract"
+    "skill": "lamynus-layers-contract",
+    "source": "H:\\FreeCAD-src\\Mod\\Lamynus\\skills\\lamynus-layers-contract",
+    "installed": "C:\\Users\\nguye\\.codex\\skills\\lamynus-layers-contract"
   },
   "documentation_verification": {
     "ok": true,
@@ -188,7 +188,7 @@
         "passed": true
       },
       {
-        "name": "Manifest hash/bytes specs/01-core/om9-layer-001-layer-management.md",
+        "name": "Manifest hash/bytes specs/01-core/lamynus-layer-001-layer-management.md",
         "passed": true
       },
       {

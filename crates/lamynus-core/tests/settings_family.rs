@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! End-to-end regression for `OM9-L2-04-15`: one gem row feeds every setting part.
+//! End-to-end regression for `LAMYNUS-L2-04-15`: one gem row feeds every setting part.
 //!
 //! The test is the acceptance oracle for the port: the same `GemRow` is consumed by the prong
 //! builder/editor, Metal from Gems, the channel border curve, the beads and the associative

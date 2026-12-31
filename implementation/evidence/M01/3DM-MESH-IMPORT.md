@@ -1,11 +1,11 @@
-# 3DM (openNURBS) → OM9 mesh → viewport
+# 3DM (openNURBS) → LAMYNUS mesh → viewport
 
-Ngày: 2026-10-18. Crate: `crates/om9-3dm`. Link: openNURBS pin `eb92af3b…` (static) + zlib/Shlwapi/Usp10/shell32/advapi32.
+Ngày: 2026-10-18. Crate: `crates/lamynus-3dm`. Link: openNURBS pin `eb92af3b…` (static) + zlib/Shlwapi/Usp10/shell32/advapi32.
 
 ## Đường đi
 
 1. `write_fixture(path, n)` — openNURBS ghi archive version 5 với `n` mesh (cube 8 đỉnh / 12 tam giác).
-2. `read_meshes(path)` — C ABI đếm trước rồi đọc một lần; mỗi mesh thành `om9_core::geometry::Mesh`
+2. `read_meshes(path)` — C ABI đếm trước rồi đọc một lần; mỗi mesh thành `lamynus_core::geometry::Mesh`
    (`vertices`, `faces` tam giác; quad của openNURBS được tách đôi).
 3. `flatten(mesh)` — `[f32;3]` + `u32` cho `SceneBatch`.
 4. `SceneBatch::render_into` — một pass, một arena.
@@ -29,12 +29,12 @@ Ngày: 2026-10-18. Crate: `crates/om9-3dm`. Link: openNURBS pin `eb92af3b…` (s
 
 - Đọc cả file hai lượt (đếm rồi fill); file rất lớn nên cache handle nếu cần.
 - Chưa đọc UV/material/layer: mới có hình học tam giác.
-- Chuẩn hoá về `f32` cho GPU; `om9_core::Mesh` giữ `f64`.
+- Chuẩn hoá về `f32` cho GPU; `lamynus_core::Mesh` giữ `f64`.
 
 ## Ngân sách import — vì sao là những con số đó
 
 Bản đầu tôi đặt `20M đỉnh / 60M corner` chỉ vì tròn số. Hai con số đó **không suy ra từ đâu**, và chúng
-vượt xa ngân sách của repo (`om9_core::budget::Limits::default().max_bytes = 256 MiB`, `max_points = 2M`).
+vượt xa ngân sách của repo (`lamynus_core::budget::Limits::default().max_bytes = 256 MiB`, `max_points = 2M`).
 Đã sửa thành suy ra từ bộ nhớ:
 
 | Hạng mục | Byte mỗi đơn vị | Ghi chú |
@@ -67,14 +67,14 @@ Test: `the_budget_is_derived_from_memory_and_rejects_an_oversized_import`,
 - File bị chặn theo byte **trước khi đọc**; hình học bị chặn ngay sau lần đếm (chưa cấp phát mảng lớn).
 
 Test: `the_default_budget_takes_three_quarters_of_the_free_physical_memory`,
-`a_refused_import_names_both_limits_for_the_user` (7 test tổng trong `om9-3dm`).
+`a_refused_import_names_both_limits_for_the_user` (7 test tổng trong `lamynus-3dm`).
 
 ## Jewelry scene: nhiều nhẫn + nhiều kiêm cương, 4 view
 
 Generator: `write_jewelry_fixture(path, rings, stones, ring_u, ring_v)` — mỗi nhẫn là **torus** (`ring_u` ×
 `ring_v`), mỗi kiêm cương là **bipyramid 16 cạnh**; đặt trên lưới 12 mm.
 
-Test: `crates/om9-3dm/tests/jewelry_scene.rs`, tham số theo env `OM9_JEWELRY_RINGS/STONES/U/V`.
+Test: `crates/lamynus-3dm/tests/jewelry_scene.rs`, tham số theo env `LAMYNUS_JEWELRY_RINGS/STONES/U/V`.
 
 - Đo: ghi file, đọc file (import), upload vào arena, rồi **4 camera khác nhau** mỗi frame **xoay 3°** và
   **zoom 0,92/1,08** xen kẽ — mô phỏng rotate/move/zoom thật.

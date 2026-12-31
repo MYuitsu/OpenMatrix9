@@ -34,7 +34,7 @@ Resolve checkout Lamynus rồi xem `docs/validation/2026-10-26-rectangle-diagnos
 
 ## Nhấp phải trong lệnh Curve
 
-- Curve `OM9-L2-03-16`: với lệnh Curve đang chạy, nhấp phải không kèm phím bổ trợ trong viewport gửi input theo cùng đường xử lý như Enter; kéo phải vẫn điều hướng. Lệnh giữ kiểm tra dữ liệu và không hoàn tất khi chưa đủ input hợp lệ. Quy tắc áp dụng cho phiên đang chờ; lệnh đã thực thi xong không có bước xác nhận giả. Người dùng duyệt 2026-10-28; đây là quy tắc Lamynus, không tự chứng nhận hành vi Matrix gốc. Kiểm cả Enter/nhấp phải, kéo phải, input thiếu và kết quả thực theo từng command/stage; evidence một phần không chứng minh toàn bộ command.
+- Curve `LAMYNUS-L2-03-16`: với lệnh Curve đang chạy, nhấp phải không kèm phím bổ trợ trong viewport gửi input theo cùng đường xử lý như Enter; kéo phải vẫn điều hướng. Lệnh giữ kiểm tra dữ liệu và không hoàn tất khi chưa đủ input hợp lệ. Quy tắc áp dụng cho phiên đang chờ; lệnh đã thực thi xong không có bước xác nhận giả. Người dùng duyệt 2026-10-28; đây là quy tắc Lamynus, không tự chứng nhận hành vi Matrix gốc. Kiểm cả Enter/nhấp phải, kéo phải, input thiếu và kết quả thực theo từng command/stage; evidence một phần không chứng minh toàn bộ command.
 
 Xem [toàn bộ quy tắc chuột và phím tắt của Curve](../../lamynus-ui/references/curve-input.md) đã duyệt ngày 27/12/2026. Khi nhấp phải, giữ nguyên cả số, toạ độ và tuỳ chọn đang gõ. Tra riêng biến thể trên biểu tượng và thao tác kéo của từng lệnh.
 

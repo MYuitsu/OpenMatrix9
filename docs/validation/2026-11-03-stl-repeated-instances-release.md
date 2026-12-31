@@ -1,6 +1,6 @@
 # Repeated B-rep STL export: release baseline
 
-Windows x64, OCCT 8.0.1, optimized release build with `CARGO_TARGET_DIR=E:/om9-surface-snap-validation` and `-j 2`. The same test executable was run once per fixture in fresh processes. Each exports a radius 5 mm sphere at 0.005 mm linear tolerance and 0.3 rad angular criterion; selected copies are separated by 15 mm. All STL destinations were temporary, triangle/file lengths were checked, then files were removed. The user's OM9 window was not touched.
+Windows x64, OCCT 8.0.1, optimized release build with `CARGO_TARGET_DIR=E:/lamynus-surface-snap-validation` and `-j 2`. The same test executable was run once per fixture in fresh processes. Each exports a radius 5 mm sphere at 0.005 mm linear tolerance and 0.3 rad angular criterion; selected copies are separated by 15 mm. All STL destinations were temporary, triangle/file lengths were checked, then files were removed. The user's LAMYNUS window was not touched.
 
 | Fixture | Triangles | Export elapsed | Process peak commit (MiB) | Peak working set (MiB) |
 |---|---:|---:|---:|

@@ -108,9 +108,9 @@
                                191
                            ],
     "ok":  true,
-    "module":  "H:\\FreeCAD-src\\build\\om9-cad-wire-sdk\\bin\\OpenMatrix9Gui.pyd",
+    "module":  "H:\\FreeCAD-src\\build\\lamynus-cad-wire-sdk\\bin\\LamynusGui.pyd",
     "source_sha256":  "5cdd84533c2dca20ef441fcbe2f1edd0226cc3ab02805caa4af60ef3dbba9997",
     "top_level_objects":  29
 }
-Artifacts: H:\FreeCAD-src\build\om9-dev\build\cad_wireframe_smoke-1\bdc2788d11a34e33b60047412e5977c3
+Artifacts: H:\FreeCAD-src\build\lamynus-dev\build\cad_wireframe_smoke-1\bdc2788d11a34e33b60047412e5977c3
 

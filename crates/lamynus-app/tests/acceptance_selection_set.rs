@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Acceptance oracles for the selection set, from `OM9-L3-01-07-002`:
+//! Acceptance oracles for the selection set, from `LAMYNUS-L3-01-07-002`:
 //!
 //! * positive: "Click ID A rồi Ctrl click ID B trả set {A,B}, toggle A trả {B}".
 //! * negative: "ID đã xóa hoặc layer khóa bị loại và không lưu stale ID".

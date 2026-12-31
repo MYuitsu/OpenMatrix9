@@ -1,6 +1,6 @@
 # Picking RAM: unused quota, recency và đọc bounds thụ động — 2026-11-05
 
-Phạm vi: tiếp tục R1 trên weak owner index và tài khoản RAM production đã có. Không đổi Undo/document, độ chính xác hình học, profile mesh hoặc chính sách chất lượng viewport. Không mở, đóng hoặc sửa phiên OM9 người dùng. Bàn giao trước: [pressure reclamation và read handles](2026-11-05-picking-cache-pressure-reclamation.md).
+Phạm vi: tiếp tục R1 trên weak owner index và tài khoản RAM production đã có. Không đổi Undo/document, độ chính xác hình học, profile mesh hoặc chính sách chất lượng viewport. Không mở, đóng hoặc sửa phiên LAMYNUS người dùng. Bàn giao trước: [pressure reclamation và read handles](2026-11-05-picking-cache-pressure-reclamation.md).
 
 ## Lỗi tái hiện và thay đổi
 
@@ -14,7 +14,7 @@ Hai helper đọc spheres của GPU đã chuyển sang đường thụ động. 
 
 ## Oracle và cấu hình
 
-Windows x64, default features, target riêng `E:\om9-surface-snap-validation`, Cargo `-j 2`, dev debug=0/incremental=0; OCCT 8.0.1 SDK cùng TBB/jemalloc như bàn giao trước. Không thay native C++/SDK. Headless và GPU offscreen không thay release/desktop/WPR.
+Windows x64, default features, target riêng `E:\lamynus-surface-snap-validation`, Cargo `-j 2`, dev debug=0/incremental=0; OCCT 8.0.1 SDK cùng TBB/jemalloc như bàn giao trước. Không thay native C++/SDK. Headless và GPU offscreen không thay release/desktop/WPR.
 
 Bộ managed-cache hiện có 15 tests, 16 canonical document fixtures, mỗi fixture 200 point objects; bốn render snapshots là bốn owner của cùng nguồn, không phải bốn fixture canonical mới. Năm test mới kiểm:
 
@@ -44,13 +44,13 @@ Một overlay responsiveness measurement vẫn ignored theo cấu hình sẵn c�
 Fingerprint SHA-256 `ac3ec21687db660124b499b2331d78f91dd90b1c7a612419d20112509a39e9e5`: nối theo thứ tự UTF-8 path + NUL + raw bytes của bảy file dưới đây; không phải Git commit hay fingerprint toàn repo:
 
 ```text
-crates/om9-core/src/transaction.rs
-crates/om9-core/src/transaction/cache_pressure.rs
-crates/om9-scene/src/scene.rs
-crates/om9-scene/src/scene/picking_cache.rs
-crates/om9-scene/tests/managed_picking_cache.rs
-crates/om9-app/src/gpu_viewport.rs
-crates/om9-app/tests/gpu_navigation_publication.rs
+crates/lamynus-core/src/transaction.rs
+crates/lamynus-core/src/transaction/cache_pressure.rs
+crates/lamynus-scene/src/scene.rs
+crates/lamynus-scene/src/scene/picking_cache.rs
+crates/lamynus-scene/tests/managed_picking_cache.rs
+crates/lamynus-app/src/gpu_viewport.rs
+crates/lamynus-app/tests/gpu_navigation_publication.rs
 ```
 
 Plan/alias, README, live ledger, runtime owner M01 L2-01-02/03/06 và L3 shared graphics được đồng bộ theo phạm vi này. `tools/public_source_audit.py` exit 0: 15.181 source files, 594 icon bindings, 593 SVG, errors rỗng. JSON, fingerprint, terminal summaries và 43 local Markdown links đã kiểm tra; `git diff --check` không có lỗi whitespace trong phạm vi bàn giao (chỉ cảnh báo CRLF/LF sẵn có). Prune `tools/prune_build_artifacts.py --apply` sau kiểm tra đích trong checkout: không có run đủ điều kiện xóa, giữ 10 mới nhất mỗi root và các run được dẫn; không xóa target ngoài checkout. Không nâng toàn R1 hoặc milestone thành complete từ các kết quả trên; không chạy lại Rust sau thay đổi chỉ ở hồ sơ.

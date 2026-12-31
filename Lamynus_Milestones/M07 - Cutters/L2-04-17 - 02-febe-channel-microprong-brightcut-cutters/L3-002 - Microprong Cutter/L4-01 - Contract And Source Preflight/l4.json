@@ -1,8 +1,8 @@
 {
   "schema_version": "lamynus.m07.l4.v1",
-  "task_id": "OM9-L4-04-17-002-01",
-  "parent_l3_id": "OM9-L3-04-17-002",
-  "owner_module_id": "OM9-L2-04-17",
+  "task_id": "LAMYNUS-L4-04-17-002-01",
+  "parent_l3_id": "LAMYNUS-L3-04-17-002",
+  "owner_module_id": "LAMYNUS-L2-04-17",
   "parent_capability_id": "cap.04-17.microprong-cutter",
   "milestone_id": "M07",
   "target_milestone": "M07",
@@ -51,73 +51,73 @@
     "missing_option_count": 0,
     "domain_input_count": 3,
     "implementation_l4": null,
-    "parent_l3": "OM9-L3-04-17-002",
+    "parent_l3": "LAMYNUS-L3-04-17-002",
     "command_options": [
       {
         "option": "Radius=",
         "unit": "mm",
         "description": "the scallop radius",
-        "evidence": "implementation/design/M07/OM9-L3-04-17-002/api.md"
+        "evidence": "implementation/design/M07/LAMYNUS-L3-04-17-002/api.md"
       },
       {
         "option": "Depth=",
         "unit": "mm",
         "description": "the scallop depth below the girdle",
-        "evidence": "implementation/design/M07/OM9-L3-04-17-002/api.md"
+        "evidence": "implementation/design/M07/LAMYNUS-L3-04-17-002/api.md"
       },
       {
         "option": "Height=",
         "unit": "mm",
         "description": "the scallop height above the girdle",
-        "evidence": "implementation/design/M07/OM9-L3-04-17-002/api.md"
+        "evidence": "implementation/design/M07/LAMYNUS-L3-04-17-002/api.md"
       },
       {
         "option": "Count=",
         "unit": "count",
         "description": "0 = one scallop per gap",
-        "evidence": "implementation/design/M07/OM9-L3-04-17-002/api.md"
+        "evidence": "implementation/design/M07/LAMYNUS-L3-04-17-002/api.md"
       },
       {
         "option": "Spacing=",
         "unit": "mm",
         "description": "the inset between scallops",
-        "evidence": "implementation/design/M07/OM9-L3-04-17-002/api.md"
+        "evidence": "implementation/design/M07/LAMYNUS-L3-04-17-002/api.md"
       },
       {
         "option": "Angle=",
         "unit": "degrees",
         "description": "the lean of the scallop along the row",
-        "evidence": "implementation/design/M07/OM9-L3-04-17-002/api.md"
+        "evidence": "implementation/design/M07/LAMYNUS-L3-04-17-002/api.md"
       },
       {
         "option": "Boolean=",
         "unit": "enum:off,on,one",
         "description": "cut the selected metal bodies",
-        "evidence": "implementation/design/M07/OM9-L3-04-17-002/api.md"
+        "evidence": "implementation/design/M07/LAMYNUS-L3-04-17-002/api.md"
       },
       {
         "option": "Preserve=",
         "unit": "enum:preserve,remove",
         "description": "keep or remove the committed cutter bodies",
-        "evidence": "implementation/design/M07/OM9-L3-04-17-002/api.md"
+        "evidence": "implementation/design/M07/LAMYNUS-L3-04-17-002/api.md"
       },
       {
         "option": "Reset",
         "unit": "",
         "description": "restore the row defaults",
-        "evidence": "implementation/design/M07/OM9-L3-04-17-002/api.md"
+        "evidence": "implementation/design/M07/LAMYNUS-L3-04-17-002/api.md"
       },
       {
         "option": "Enter",
         "unit": "",
         "description": "commit one transaction",
-        "evidence": "implementation/design/M07/OM9-L3-04-17-002/api.md"
+        "evidence": "implementation/design/M07/LAMYNUS-L3-04-17-002/api.md"
       },
       {
         "option": "Cancel",
         "unit": "",
         "description": "drop the preview",
-        "evidence": "implementation/design/M07/OM9-L3-04-17-002/api.md"
+        "evidence": "implementation/design/M07/LAMYNUS-L3-04-17-002/api.md"
       }
     ],
     "missing": []
@@ -136,14 +136,14 @@
   ],
   "expected_domain_inputs": "Gem row, microprong profile/scallop parameters, optional metal target.",
   "outputs": [
-    "implementation/evidence/M07/OM9-L4-04-17-002-01/source-audit.md",
-    "implementation/evidence/M07/OM9-L4-04-17-002-01/contract-review.md"
+    "implementation/evidence/M07/LAMYNUS-L4-04-17-002-01/source-audit.md",
+    "implementation/evidence/M07/LAMYNUS-L4-04-17-002-01/contract-review.md"
   ],
   "api_contract_and_callers": [
-    "Caller capability: cap.04-17.microprong-cutter; owner OM9-L2-04-17.",
-    "Related modules: OM9-L2-04-16, OM9-L2-04-15.",
+    "Caller capability: cap.04-17.microprong-cutter; owner LAMYNUS-L2-04-17.",
+    "Related modules: LAMYNUS-L2-04-16, LAMYNUS-L2-04-15.",
     "Final source-level function names must be pinned from local checkout before code; candidates are NOT claims.",
-    "Canonical geometry owner is OM9-L2-01-10; F6/menu/builder must call shared service not implement BRep/Boolean themselves."
+    "Canonical geometry owner is LAMYNUS-L2-01-10; F6/menu/builder must call shared service not implement BRep/Boolean themselves."
   ],
   "steps": [
     "Đối chiếu manual đúng từng trang và nội dung L3; ghi điểm lệch/version giới hạn.",
@@ -160,8 +160,8 @@
   ],
   "depends_on_task_ids": [],
   "depends_on_module_ids": [
-    "OM9-L2-04-16",
-    "OM9-L2-04-15"
+    "LAMYNUS-L2-04-16",
+    "LAMYNUS-L2-04-15"
   ],
   "geometry_invariants": [
     "BRep truth stays in OCCT, never GPU/render mesh.",
@@ -184,7 +184,7 @@
     "specs/07-ms07-cutters-manufacturing-check/02-febe-channel-microprong-brightcut-cutters/module.json (READ ONLY for ownership/contract check)",
     "specs/07-ms07-cutters-manufacturing-check/02-febe-channel-microprong-brightcut-cutters/002-febe-microprong-cutter/l3.json (READ ONLY; canonical requirement)",
     "VERIFIED_SOURCE_PATHS_TO_BE_FILLED_AFTER_LOCAL_AUDIT (no invented crate/file paths)",
-    "implementation/evidence/M07/OM9-L4-04-17-002-01/*",
+    "implementation/evidence/M07/LAMYNUS-L4-04-17-002-01/*",
     "tests/fixtures/m07/* (self-authored; proposed destination, create only after repo layout audit)"
   ],
   "automated_tests": [
@@ -230,12 +230,12 @@
   "task_relpath": "planning/M07/04-17-002/01-01-contract-source-preflight/l4.json",
   "manual_command_verified_in_pdf": "gvMicroProngCutter",
   "manual_command_verification_status": "EXACT_COMMAND_IN_MATRIX8_BOOK2",
-  "id": "OM9-L4-04-17-002-01",
+  "id": "LAMYNUS-L4-04-17-002-01",
   "level": "L4",
   "task_role": "CONTRACT_FIXTURE",
-  "overlay_task_id": "OM9-L4-04-17-002-01",
+  "overlay_task_id": "LAMYNUS-L4-04-17-002-01",
   "overlay_work_kind": "SOURCE_AND_CONTRACT",
-  "owner_l2_id": "OM9-L2-04-17",
+  "owner_l2_id": "LAMYNUS-L2-04-17",
   "depends_on_l4_ids": [],
   "reference_policy": "Planning-only record: no build, runtime or geometry evidence is claimed. Anchor supplements are added by tools/apply_matrix_ref_supplements.py.",
   "reference_supplements": {
@@ -421,7 +421,7 @@
     "role": "CONTRACT_TEST",
     "role_label_on_record": "CONTRACT_FIXTURE",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-04-17",
+    "owner_boundary": "LAMYNUS-L2-04-17",
     "goal": "Chốt hình học scalloped và controlling params theo manual, không lẫn cutter vs decorative setting; đảm bảo không xâm phạm stone keepout.",
     "algorithm_on_record": "BRep truth stays in OCCT, never GPU/render mesh. Document EntityId/FeatureId/LayerId/InstanceId stability, world units mm at manufacturing export. No unapproved geometry tweak (move/scale) to force Boolean; warn and block instead. Preview/cancel cannot mutate canonical document. One commit = one undoable transaction. Unexpected naked edges/non-manifold/crossing surfaces fail pre-export validation. Gem spacing rộng/hẹp, flipped normal, row curved, count, microprong clearance and BRep validity. None",
     "proposed_signature_on_record": "",
@@ -429,7 +429,7 @@
     "not_runtime_evidence": true,
     "must_not_be_reported_as_implemented": true,
     "reference_note": "the fixture is authored data; upstream code is read, never executed as proof",
-    "sketch": "// Microprong Cutter — Khóa giao diện dữ liệu, nguồn và ranh giới module\n// ROLE: CONTRACT_TEST - freeze the contract, then write a test that fails first.\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n// Owner: OM9-L2-04-17\n//\n// 1. Freeze the typed signature and the error enum in the owner crate.\n// 2. Write the fixture harness for M07-FX-04-17-002:\n//      input:  Validate schema & invariants for Micro Prong Cutter: invalid/null inputs and unit types; do not claim actual code tests unless run.\n//      expect: Validate schema & invariants for Micro Prong Cutter: invalid/null inputs and unit types; do not claim actual code tests unless run.\n//      negative input: invalid, empty or degenerate input\n//      negative expect: No geometry / empty selection\n// 3. Run it: it must fail for the right reason (missing behaviour), not a compile accident.\n// 4. Only then hand the frozen type to the IMPLEMENT task of the same L3.\n\n#[test]\nfn lamynus_l4_04_17_002_01_contract_is_red_first() {\n    // Arrange: build the fixture input from authored data, not from the implementation.\n    // Act: call the frozen entry point.\n    // Assert: expected == actual for the positive fixture, and a typed error for the negative one.\n    // Record the failing output as the RED receipt for this task.\n    unimplemented!()\n}",
+    "sketch": "// Microprong Cutter — Khóa giao diện dữ liệu, nguồn và ranh giới module\n// ROLE: CONTRACT_TEST - freeze the contract, then write a test that fails first.\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n// Owner: LAMYNUS-L2-04-17\n//\n// 1. Freeze the typed signature and the error enum in the owner crate.\n// 2. Write the fixture harness for M07-FX-04-17-002:\n//      input:  Validate schema & invariants for Micro Prong Cutter: invalid/null inputs and unit types; do not claim actual code tests unless run.\n//      expect: Validate schema & invariants for Micro Prong Cutter: invalid/null inputs and unit types; do not claim actual code tests unless run.\n//      negative input: invalid, empty or degenerate input\n//      negative expect: No geometry / empty selection\n// 3. Run it: it must fail for the right reason (missing behaviour), not a compile accident.\n// 4. Only then hand the frozen type to the IMPLEMENT task of the same L3.\n\n#[test]\nfn lamynus_l4_04_17_002_01_contract_is_red_first() {\n    // Arrange: build the fixture input from authored data, not from the implementation.\n    // Act: call the frozen entry point.\n    // Assert: expected == actual for the positive fixture, and a typed error for the negative one.\n    // Record the failing output as the RED receipt for this task.\n    unimplemented!()\n}",
     "domain_algorithm_reference": {
       "note_id": "algo.cutter.is-library-data",
       "stage": "8. Cutter - PHÁT HIỆN: không có thuật toán cutter trong mã",

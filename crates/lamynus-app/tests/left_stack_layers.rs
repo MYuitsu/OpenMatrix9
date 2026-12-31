@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Left-column parity evidence for plan task OM9-L3-01-01-002 (FEAT-002).
+//! Left-column parity evidence for plan task LAMYNUS-L3-01-01-002 (FEAT-002).
 //!
 //! The user's Matrix9 screenshot (2026-10-16) shows one left column, top to
 //! bottom: ICON HISTORY, MAIN MENU, DISPLAY, SNAPS, INFO & SETTINGS, LAYERS,

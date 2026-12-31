@@ -16,15 +16,15 @@ surface. The selected guide pass uses the existing on-top GPU overlay and follow
 the selected object's preview transform; it shares the box overlay's limitation
 that guides can show through an unrelated object in front.
 
-Validation on the OCCT-enabled target, `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`:
+Validation on the OCCT-enabled target, `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`:
 
-- `cargo test -p om9-app --lib box_guide_tests`: two tests passed, including
+- `cargo test -p lamynus-app --lib box_guide_tests`: two tests passed, including
   actual sphere BRep, 288 line segments in three great circles, translated
   input, ellipsoid rejection and incomplete spherical mesh rejection.
-- `cargo test -p om9-app --test gpu_navigation_publication`: five tests passed;
+- `cargo test -p lamynus-app --test gpu_navigation_publication`: five tests passed;
   the focused sphere test was repeated with two spheres, one selected and one
   unselected, and passed without changing the document.
-- The existing `om9-render` depth-overlay GPU test verifies on-top lines remain
+- The existing `lamynus-render` depth-overlay GPU test verifies on-top lines remain
   visible behind depth. No new actual desktop screenshot or image comparison was
   performed, and the material highlight in the supplied image was not matched.
 

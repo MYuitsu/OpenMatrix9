@@ -1,17 +1,17 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-09-003",
+  "id": "LAMYNUS-L3-03-09-003",
   "milestone": "M02",
-  "parent_l2_id": "OM9-L2-03-09",
+  "parent_l2_id": "LAMYNUS-L2-03-09",
   "title": "F6 Curve And Surface Modes",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-03-09-003",
+    "l3_id": "LAMYNUS-L3-03-09-003",
     "capability_id": "cap.03-09.f6-curve-and-surface-modes",
-    "stable_owner_key": "OM9-L2-03-09/f6-curve-and-surface-modes",
+    "stable_owner_key": "LAMYNUS-L2-03-09/f6-curve-and-surface-modes",
     "title": "F6 Curve And Surface Modes",
     "slug": "f6-curve-and-surface-modes",
-    "module_id": "OM9-L2-03-09",
+    "module_id": "LAMYNUS-L2-03-09",
     "tag": "febe",
     "implementation_role": "ui_command_adapter",
     "milestone_id": "M02",
@@ -23,13 +23,13 @@
     "parent_scope": "F6 menu theo selection type, auto-prefill builder",
     "parent_exclusions": "Không xây selection backend mới.",
     "depends_on_module_ids": [
-      "OM9-L2-01-02",
-      "OM9-L2-03-07",
-      "OM9-L2-01-07"
+      "LAMYNUS-L2-01-02",
+      "LAMYNUS-L2-03-07",
+      "LAMYNUS-L2-01-07"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-01-02",
-      "OM9-L2-01-07"
+      "LAMYNUS-L2-01-02",
+      "LAMYNUS-L2-01-07"
     ],
     "downstream_consumers": [
       "command-f6-adapter"
@@ -81,9 +81,9 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-03-09-003",
+    "l3_id": "LAMYNUS-L3-03-09-003",
     "title": "F6 Curve And Surface Modes",
-    "owner_module_id": "OM9-L2-03-09",
+    "owner_module_id": "LAMYNUS-L2-03-09",
     "tag": "febe",
     "risk": "HIGH",
     "mini_gate_id": "G02-E",
@@ -130,7 +130,7 @@
       }
     ],
     "depends_on_l3_ids": [
-      "OM9-L3-03-09-001"
+      "LAMYNUS-L3-03-09-001"
     ],
     "deferred_integration": {
       "stage": "M03",
@@ -139,47 +139,47 @@
       "mandatory_for_m02_mvp": false
     },
     "l4_task_ids": [
-      "OM9-L4-03-09-003-01",
-      "OM9-L4-03-09-003-02",
-      "OM9-L4-03-09-003-03",
-      "OM9-L4-03-09-003-04",
-      "OM9-L4-03-09-003-06"
+      "LAMYNUS-L4-03-09-003-01",
+      "LAMYNUS-L4-03-09-003-02",
+      "LAMYNUS-L4-03-09-003-03",
+      "LAMYNUS-L4-03-09-003-04",
+      "LAMYNUS-L4-03-09-003-06"
     ],
     "l4_count": 5,
     "qymcad_symbol_candidate_hints_not_proven_feature_equivalence": "qymcad/src/command_catalog.rs: Launch, Command, by_code; qymcad-ui-state/src/selection.rs: Sel"
   },
   "task_ids": [
-    "OM9-L4-03-09-003-01",
-    "OM9-L4-03-09-003-02",
-    "OM9-L4-03-09-003-03",
-    "OM9-L4-03-09-003-04",
-    "OM9-L4-03-09-003-06"
+    "LAMYNUS-L4-03-09-003-01",
+    "LAMYNUS-L4-03-09-003-02",
+    "LAMYNUS-L4-03-09-003-03",
+    "LAMYNUS-L4-03-09-003-04",
+    "LAMYNUS-L4-03-09-003-06"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-03-09-003-01",
+      "id": "LAMYNUS-L4-03-09-003-01",
       "file": "M02 - Viewport, Gumball/L2-03-09 - Febe Matrix F6 Context Actions/L3-003 - F6 Curve And Surface Modes/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-03-09-003-02",
+      "id": "LAMYNUS-L4-03-09-003-02",
       "file": "M02 - Viewport, Gumball/L2-03-09 - Febe Matrix F6 Context Actions/L3-003 - F6 Curve And Surface Modes/L4-02 - API Contract and Test Design/l4.json"
     },
     {
-      "id": "OM9-L4-03-09-003-03",
+      "id": "LAMYNUS-L4-03-09-003-03",
       "file": "M02 - Viewport, Gumball/L2-03-09 - Febe Matrix F6 Context Actions/L3-003 - F6 Curve And Surface Modes/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-03-09-003-04",
+      "id": "LAMYNUS-L4-03-09-003-04",
       "file": "M02 - Viewport, Gumball/L2-03-09 - Febe Matrix F6 Context Actions/L3-003 - F6 Curve And Surface Modes/L4-04 - Integration/l4.json"
     },
     {
-      "id": "OM9-L4-03-09-003-06",
+      "id": "LAMYNUS-L4-03-09-003-06",
       "file": "M02 - Viewport, Gumball/L2-03-09 - Febe Matrix F6 Context Actions/L3-003 - F6 Curve And Surface Modes/L4-06 - Acceptance Test/l4.json"
     }
   ],
   "proposed_fixture": {
     "fixture_id": "G02-E-03-09-003",
-    "l3_id": "OM9-L3-03-09-003",
+    "l3_id": "LAMYNUS-L3-03-09-003",
     "fixture_status": "REFERENCE_BLUEPRINT_NOT_RUNTIME",
     "positive": {
       "setup": "F6 với curve/surface có đúng edit command; action available gọi command engine",
@@ -206,10 +206,10 @@
     "target": "standalone Rust Lamynus",
     "scope": "Curve/Surface contexts register edit entries whose state is Enabled only when the M03 provider flag is present; otherwise they are REGISTERED_DISABLED.",
     "evidence": [
-      "implementation/design/M02/OM9-L3-03-09-003/api.md",
-      "implementation/evidence/M02/OM9-L3-03-09-003/OM9-L4-03-09-003-03-implementation.json",
-      "implementation/evidence/M02/OM9-L3-03-09-003/OM9-L4-03-09-003-04-integration.json",
-      "implementation/evidence/M02/OM9-L3-03-09-003/OM9-L4-03-09-003-06-acceptance.md"
+      "implementation/design/M02/LAMYNUS-L3-03-09-003/api.md",
+      "implementation/evidence/M02/LAMYNUS-L3-03-09-003/LAMYNUS-L4-03-09-003-03-implementation.json",
+      "implementation/evidence/M02/LAMYNUS-L3-03-09-003/LAMYNUS-L4-03-09-003-04-integration.json",
+      "implementation/evidence/M02/LAMYNUS-L3-03-09-003/LAMYNUS-L4-03-09-003-06-acceptance.md"
     ],
     "tests": [
       "lamynus-app f6 unit: 7 passed"
@@ -222,15 +222,15 @@
       "date": "2026-10-22",
       "status": "AUTOMATED_TARGET_VALIDATED",
       "manual_gate": "M02-UI",
-      "design": "implementation/design/M02/OM9-L3-03-09-003/api.md",
+      "design": "implementation/design/M02/LAMYNUS-L3-03-09-003/api.md",
       "fixtures": [
-        "implementation/fixtures/M02/OM9-L3-03-09-003/positive.json",
-        "implementation/fixtures/M02/OM9-L3-03-09-003/negative.json"
+        "implementation/fixtures/M02/LAMYNUS-L3-03-09-003/positive.json",
+        "implementation/fixtures/M02/LAMYNUS-L3-03-09-003/negative.json"
       ],
       "evidence": [
-        "implementation/evidence/M02/OM9-L3-03-09-003/OM9-L4-03-09-003-03-implementation.json",
-        "implementation/evidence/M02/OM9-L3-03-09-003/OM9-L4-03-09-003-04-integration.json",
-        "implementation/evidence/M02/OM9-L3-03-09-003/OM9-L4-03-09-003-06-acceptance.md"
+        "implementation/evidence/M02/LAMYNUS-L3-03-09-003/LAMYNUS-L4-03-09-003-03-implementation.json",
+        "implementation/evidence/M02/LAMYNUS-L3-03-09-003/LAMYNUS-L4-03-09-003-04-integration.json",
+        "implementation/evidence/M02/LAMYNUS-L3-03-09-003/LAMYNUS-L4-03-09-003-06-acceptance.md"
       ],
       "acceptance": "Curve/surface groups show the correct edit entries; without M03 they are disabled rather than calling a success stub."
     }

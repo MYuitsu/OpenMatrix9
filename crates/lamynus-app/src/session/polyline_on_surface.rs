@@ -1,10 +1,10 @@
-//! Polyline on Surface (`PolylineOnSrf`, OM9-CURVE-048).
+//! Polyline on Surface (`PolylineOnSrf`, LAMYNUS-CURVE-048).
 
 use lamynus_core::geometry::Geometry;
 
 use super::{Controller, Error};
 
-pub const POLYLINE_ON_SURFACE: &str = "OM9-CURVE-048";
+pub const POLYLINE_ON_SURFACE: &str = "LAMYNUS-CURVE-048";
 
 impl Controller {
     pub fn dispatch_polyline_on_surface(&mut self) -> Result<(), Error> {

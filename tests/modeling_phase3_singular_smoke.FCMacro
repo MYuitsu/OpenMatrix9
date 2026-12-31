@@ -40,9 +40,9 @@ def run():
         cutter=feature(doc,'Cutter',Part.makeBox(10,10,10,App.Vector(-5,-5,-1)));before=(len(doc.Objects),len(doc.UndoNames),shell.Shape.exportBrepToString())
         select([shell]);enter('BooleanDifference');enter();enter(cutter.Name);enter()
         check('imported open shell Boolean rejected without mutation',dialog() is None and before==(len(doc.Objects),len(doc.UndoNames),shell.Shape.exportBrepToString()));enter('Cancel')
-        select([shell]);enter('Explode');enter();accept();pieces=[o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-TOP11-005']
+        select([shell]);enter('Explode');enter();accept();pieces=[o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOP11-005']
         check('imported polysurface Explode preserves two native faces',len(pieces)==2 and all(o.Shape.isValid() and o.Shape.ShapeType=='Face' for o in pieces) and abs(sum(measure(o.Shape,out/(o.Name+'.brep'))['area'] for o in pieces)-51*math.pi)<1e-5)
-        select(pieces);enter('Join');enter();accept();joined=[o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-TOP11-008'][-1]
+        select(pieces);enter('Join');enter();accept();joined=[o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOP11-008'][-1]
         check('imported open faces Join preserves original shell',joined.Shape.isValid() and joined.Shape.ShapeType=='Shell' and not joined.Shape.isClosed() and abs(measure(joined.Shape,out/'joined.brep')['area']-51*math.pi)<1e-5)
         # Both rail and profile are genuine rational arcs received through 3DM.
         arc=Part.makeCircle(10,App.Vector(),App.Vector(0,0,1),0,90)
@@ -50,7 +50,7 @@ def run():
         rail,profile=imported(doc,'rational-rail-profile',[arc,section]);select([rail,profile]);enter('Sweep1');enter()
         d=next((d for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'LamynusSurfaceOptions') if d.isVisible()),None);check('imported rational rail and profile Sweep preview',d is not None and d.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).isEnabled())
         d.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).click();settle()
-        sweep=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-SURFACE-001');m=measure(sweep.Shape,out/'rational-sweep.brep');report['rational_sweep']=m
+        sweep=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-SURFACE-001');m=measure(sweep.Shape,out/'rational-sweep.brep');report['rational_sweep']=m
         check('rational quarter torus Sweep analytic area',sweep.Shape.isValid() and abs(m['area']-10*math.pi*math.pi)<1e-5)
         exchange('rational-sweep',sweep,10*math.pi*math.pi,[0,0,-1,11,11,1])
         sphere=Part.makeSphere(5,App.Vector(),App.Vector(0,0,1),-90,90,180)
@@ -60,7 +60,7 @@ def run():
             plane=feature(doc,'TrimPlane',Part.makePlane(40,40,App.Vector(0,-20,-20),App.Vector(1,0,0),App.Vector(0,1,0)) if name=='pole-trim' else Part.makePlane(40,40,App.Vector(-20,0,20),App.Vector(0,1,0),App.Vector(1,0,0)))
             select([target,plane]);enter('Trim');enter();check(name+' singular preview valid',dialog() is not None)
             enter(target.Name+'@'+','.join(str(v) for v in pick));accept()
-            output=[o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-TOP11-010' and len(o.Shape.Faces)>0 and (o.Shape.BoundBox.XMax<1e-5 if name=='pole-trim' else o.Shape.BoundBox.YMax<1e-5)]
+            output=[o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOP11-010' and len(o.Shape.Faces)>0 and (o.Shape.BoundBox.XMax<1e-5 if name=='pole-trim' else o.Shape.BoundBox.YMax<1e-5)]
             matches=[]
             for o in output:
                 m=measure(o.Shape,out/(name+'-'+o.Name+'.brep'))

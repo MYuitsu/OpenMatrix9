@@ -1,6 +1,6 @@
 # STL: admission theo giai đoạn trên tài khoản RAM chung — 2026-11-05
 
-Phạm vi: bỏ reservation toàn headroom trên hai đường Controller/captured và detached STL; nối kiểm tra allocation hiện có vào tài khoản production. Không hoàn tất toàn R1/R2 hoặc plan viewport/export. Không mở/đóng OM9 hoặc sửa bản vẽ người dùng.
+Phạm vi: bỏ reservation toàn headroom trên hai đường Controller/captured và detached STL; nối kiểm tra allocation hiện có vào tài khoản production. Không hoàn tất toàn R1/R2 hoặc plan viewport/export. Không mở/đóng LAMYNUS hoặc sửa bản vẽ người dùng.
 
 ## Thay đổi
 
@@ -22,7 +22,7 @@ Không thay deflection tuyến tính/góc, tolerance scaling, mesher, source-edg
 
 ## Kiểm chứng đã chạy
 
-Windows x64; root workspace, Cargo default features; `CARGO_TARGET_DIR=E:\om9-surface-snap-validation`, `-j 2`, dev debug=0/incremental=0; PATH gồm OCCT 8.0.1 SDK, TBB và jemalloc runtime của checkout. Không thay SDK/backend hoặc profile dung sai để chạy test.
+Windows x64; root workspace, Cargo default features; `CARGO_TARGET_DIR=E:\lamynus-surface-snap-validation`, `-j 2`, dev debug=0/incremental=0; PATH gồm OCCT 8.0.1 SDK, TBB và jemalloc runtime của checkout. Không thay SDK/backend hoặc profile dung sai để chạy test.
 
 Batch `build/standalone-validation/ui-artifacts/stl-phases-20261105-031935`, script `build/standalone-validation/run-stl-phases-20261105.ps1`: source admission 2, snapshot copy 4, STL lifecycle 46, orientation 10, STL integration 60 pass. Integration chạy 112,62 s, build + run 135,59 s. Sau đó chỉ bổ sung test hai luồng, assertion về scene growth/selection phase và typed copy refusal; không đổi production pipeline sau lượt integration này.
 
@@ -45,7 +45,7 @@ Oracle bổ sung:
 4. Native source copy bị từ chối trước khi tạo Rust buffer; callback panic được bắt. Snapshot được chấp nhận có points/triangles/shell groups giống wrapper tham chiếu. Core Budget đi qua kernel callback vẫn giữ loại lỗi và output soup chưa cấp phát.
 5. Corpus integration giữ các oracle hình cầu (mọi triangle và sampled surface points), B-rep/display independence, NativeBrep canonical payload, NURBS trims/periodicity, unit/scale/mirror, tiny triangles, quantization, topology và destination preservation đã có. Sampling không thành chứng nhận global deviation.
 
-Compile lần đầu phát hiện lifetime callback dùng chung với context; đã tách lifetime của borrow context và callback. Một lần check thiếu import `Usage`, đã sửa. `cargo check -p om9-app -j 2` và các test sau đó pass. Không coi lượt compile lỗi là runtime pass.
+Compile lần đầu phát hiện lifetime callback dùng chung với context; đã tách lifetime của borrow context và callback. Một lần check thiếu import `Usage`, đã sửa. `cargo check -p lamynus-app -j 2` và các test sau đó pass. Không coi lượt compile lỗi là runtime pass.
 
 ## Bàn giao
 
@@ -56,7 +56,7 @@ Kiểm tra cuối: fingerprint khớp bốn file dưới, terminal summaries kh�
 
 Source fingerprint SHA-256: `a5342a43fac840207497b1d1f775f636a3eb5fc7662adfff99c243f3d05eedf5`. Nối lần lượt UTF-8 repo path, NUL, bytes file gốc theo thứ tự dưới; không phải Git commit hoặc hash toàn checkout.
 
-- `crates/om9-app/src/session/stl.rs`
-- `crates/om9-kernel/src/brep.rs`
-- `crates/om9-kernel/src/measurement.rs`
-- `crates/om9-app/tests/stl_export.rs`
+- `crates/lamynus-app/src/session/stl.rs`
+- `crates/lamynus-kernel/src/brep.rs`
+- `crates/lamynus-kernel/src/measurement.rs`
+- `crates/lamynus-app/tests/stl_export.rs`

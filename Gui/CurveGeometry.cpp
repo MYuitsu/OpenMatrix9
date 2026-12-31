@@ -86,7 +86,7 @@ std::string curveGeometryResult(App::Document& doc,PyObject* shape,const std::st
     }
 }
 CurvePyRef publishedSplineShape() {
-    // OM9-CURVE-003/009: Rust fits poles; OCCT constructs the native B-spline.
+    // LAMYNUS-CURVE-003/009: Rust fits poles; OCCT constructs the native B-spline.
     const auto count=lamynus_spline_pole_count(), degree=lamynus_spline_degree(), knots=lamynus_spline_knot_count();
     if(count<=degree||count>256||!degree||knots<2)throw std::runtime_error("Invalid Rust spline output");
     CurvePyRef app(PyImport_ImportModule("FreeCAD")),part(PyImport_ImportModule("Part"));

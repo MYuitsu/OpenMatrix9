@@ -1,9 +1,9 @@
-# Viewport point limits: OM9, Rhino 5 and Blender
+# Viewport point limits: LAMYNUS, Rhino 5 and Blender
 
 Research checked 2026-11-16 during M1-R console testing. This records evidence,
 not authorization to replace the product's structural or memory limits.
 
-OM9's `Limits::default().max_points` is 2,000,000. The physical-console High
+LAMYNUS's `Limits::default().max_points` is 2,000,000. The physical-console High
 fixture committed and presented 648 spheres, then failed Sphere 649 twice.
 A direct native Controller probe independently returned `Budget("points")`
 for its radius input, preserving 648 objects and 648 Undo entries:
@@ -27,7 +27,7 @@ That is a two-billion vertex ceiling declaration for a mesh, not a whole-scene
 FPS guarantee, available-memory guarantee or an equivalent limit on CAD
 control points. Positions, edges, face corners, attributes, modifiers, Undo and
 GPU resources have additional costs and constraints. It is 1,000 times the
-OM9 two-million setting, but those scopes differ.
+LAMYNUS two-million setting, but those scopes differ.
 
 For Rhino 5, the [bounded private-decompile investigation](2026-11-16-rhino5-mesh-capacity.md)
 checks the managed Count/SetVertex path, native dynamic arrays and allocator.
@@ -47,7 +47,7 @@ uses integer vertex counts. An integer indexing range is not proof that Rhino
 5 can construct, display or edit a mesh at that range. Do not promote an
 inferred approximately 2^31 indexing bound into a verified Rhino 5 product cap.
 
-Implication for the OM9 plan: a fixed whole-scene point ceiling is a different
+Implication for the LAMYNUS plan: a fixed whole-scene point ceiling is a different
 policy from parser/per-geometry structural guards and RAM/VRAM admission.
 Separate their scopes before considering a larger product default. A larger
 configured test allowance alone does not improve the algorithms, remove

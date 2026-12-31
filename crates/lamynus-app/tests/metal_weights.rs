@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Metal Weights (`OM9-L2-04-19`): closed volumes, material density, grams/dwt, multi-material
+//! Metal Weights (`LAMYNUS-L2-04-19`): closed volumes, material density, grams/dwt, multi-material
 //! breakdown and the open-shell refusal that leaves the previous report intact.
 #![cfg(feature = "occt-brep")]
 
@@ -182,7 +182,7 @@ fn object_materials_resolve_instance_parent_object_and_layer_without_partial_rep
     controller.select_objects(&[root_id]).unwrap();
     let before = controller.document().clone();
     let undo = controller.coordinator().undo_len();
-    controller.dispatch("OM9-TOOLS-006", InvocationOrigin::Menu).unwrap();
+    controller.dispatch("LAMYNUS-TOOLS-006", InvocationOrigin::Menu).unwrap();
     controller.calculate_metal_weights(None).unwrap();
     let prior = controller.metal_report().unwrap().clone();
     controller.bind_metal_material(gold, Some("gold_18k_yellow")).unwrap();
@@ -246,7 +246,7 @@ fn nested_instance_selection_routes_and_refusals_keep_document_and_undo() {
     controller.select_objects(&[root_id]).unwrap();
     let before = controller.document().clone();
     let undo = controller.coordinator().undo_len();
-    controller.dispatch("OM9-TOOLS-006", InvocationOrigin::Menu).unwrap();
+    controller.dispatch("LAMYNUS-TOOLS-006", InvocationOrigin::Menu).unwrap();
     assert!(controller.metal_report().is_none());
     calculate_gold(&mut controller).unwrap();
     let report = controller.metal_report().unwrap().clone();
@@ -283,7 +283,7 @@ fn the_icon_reports_a_closed_box_in_grams_and_pennyweights_without_editing() {
     controller.select_objects(&[id]).unwrap();
 
     controller
-        .dispatch("OM9-TOOLS-006", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-TOOLS-006", InvocationOrigin::Menu)
         .expect("metal weights icon");
     assert!(controller.metal_report().is_none(), "opening waits for Calculate");
     calculate_gold(&mut controller).unwrap();
@@ -343,7 +343,7 @@ fn an_open_shell_is_refused_and_the_previous_report_is_preserved() {
     let undo = controller.coordinator().undo_len();
     controller.select_objects(&[closed_id]).unwrap();
     controller
-        .dispatch("OM9-TOOLS-006", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-TOOLS-006", InvocationOrigin::Menu)
         .expect("closed report");
     calculate_gold(&mut controller).unwrap();
     let previous = controller.metal_report().expect("report").clone();
@@ -367,7 +367,7 @@ fn a_missing_density_is_a_typed_refusal_not_a_zero_mass() {
     let undo = controller.coordinator().undo_len();
     controller.select_objects(&[id]).unwrap();
     controller
-        .dispatch("OM9-TOOLS-006", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-TOOLS-006", InvocationOrigin::Menu)
         .expect("valid report");
     calculate_gold(&mut controller).unwrap();
     let previous = controller.metal_report().expect("report").clone();
@@ -493,7 +493,7 @@ fn catalog_command_reports_all_densities_and_refuses_without_losing_report() {
     assert_close(fixture.total_grams, 3.);
     assert_close(fixture.total_dwt, 3. / 1.555_173_84);
     assert!(report.text.contains("fixture_10"));
-    controller.dispatch("OM9-TOOLS-006", InvocationOrigin::Menu).unwrap();
+    controller.dispatch("LAMYNUS-TOOLS-006", InvocationOrigin::Menu).unwrap();
     controller.set_metal_panel_filters(false, true);
     controller.submit("Calculate").unwrap();
     let filtered = controller.metal_catalog_report().unwrap().clone();
@@ -521,7 +521,7 @@ fn background_measurement_publishes_only_current_selection_and_cancels_cleanly()
     let second_id = second.id;
     let mut controller = controller_with(vec![first, second]);
     controller.select_objects(&[first_id]).unwrap();
-    controller.dispatch("OM9-TOOLS-006", InvocationOrigin::Menu).unwrap();
+    controller.dispatch("LAMYNUS-TOOLS-006", InvocationOrigin::Menu).unwrap();
     controller.set_metal_panel_material(Some(DEFAULT_MATERIAL_ID)).unwrap();
     controller.enable_background_metal_weights();
     let document = controller.document().clone();
@@ -564,7 +564,7 @@ fn background_measurement_rejects_changed_material_state() {
     let id = body.id;
     let mut controller = controller_with(vec![body]);
     controller.select_objects(&[id]).unwrap();
-    controller.dispatch("OM9-TOOLS-006", InvocationOrigin::Menu).unwrap();
+    controller.dispatch("LAMYNUS-TOOLS-006", InvocationOrigin::Menu).unwrap();
     controller.enable_background_metal_weights();
     controller.submit("Calculate").unwrap();
     controller.set_metal_panel_material(Some("platinum_950")).unwrap();
@@ -589,7 +589,7 @@ fn background_measurement_rejects_document_changes_before_publication() {
     let id = body.id;
     let mut controller = controller_with(vec![body]);
     controller.select_objects(&[id]).unwrap();
-    controller.dispatch("OM9-TOOLS-006", InvocationOrigin::Menu).unwrap();
+    controller.dispatch("LAMYNUS-TOOLS-006", InvocationOrigin::Menu).unwrap();
     controller.calculate_metal_weights(None).unwrap();
     let previous = controller.metal_report().unwrap().clone();
     controller.enable_background_metal_weights();
@@ -613,7 +613,7 @@ fn background_result_does_not_overwrite_a_newer_synchronous_report() {
     let id = body.id;
     let mut controller = controller_with(vec![body]);
     controller.select_objects(&[id]).unwrap();
-    controller.dispatch("OM9-TOOLS-006", InvocationOrigin::Menu).unwrap();
+    controller.dispatch("LAMYNUS-TOOLS-006", InvocationOrigin::Menu).unwrap();
     controller.enable_background_metal_weights();
     controller.submit("Calculate").unwrap();
     let newer = controller.calculate_metal_weights(Some("platinum_950")).unwrap();
@@ -632,7 +632,7 @@ fn background_measurement_refuses_unavailable_reservation_before_starting() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&[id]).unwrap();
     let before = controller.document().clone();
-    controller.dispatch("OM9-TOOLS-006", InvocationOrigin::Menu).unwrap();
+    controller.dispatch("LAMYNUS-TOOLS-006", InvocationOrigin::Menu).unwrap();
     controller.enable_background_metal_weights();
     assert!(matches!(controller.submit("Calculate"), Err(Error::Budget(_))));
     assert!(!controller.metal_worker_pending());
@@ -683,7 +683,7 @@ fn native_3dm_brep_and_closed_mesh_measure_accurately() {
     let mut controller = fixtures.controller(document, limits).unwrap();
 
     controller.select_objects(&[native_id, mesh_id]).unwrap();
-    controller.dispatch("OM9-TOOLS-006", InvocationOrigin::Menu).unwrap();
+    controller.dispatch("LAMYNUS-TOOLS-006", InvocationOrigin::Menu).unwrap();
     calculate_gold(&mut controller).unwrap();
     let report = controller.metal_report().unwrap().clone();
     assert_close(report.volume_mm3, 300.0);

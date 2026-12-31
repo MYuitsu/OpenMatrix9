@@ -6,7 +6,7 @@
 The original RCORE-00 plus screenshot goal remains active. No complete File,
 Layers, M9IMG, M01–M12,607-feature or148-capability gate is promoted.
 
-Native `.om9` New/Open/Save/Save As now share controller effects across the File
+Native `.lamx` New/Open/Save/Save As now share controller effects across the File
 menu, CMD, F6 and Standard New/Open/Save icons. Ctrl+N/O/S and Ctrl+Shift+S use
 the same operations. Unsupported `.3dm` Import/Export stays visible and disabled.
 Typed File literals are consumed as commands; toolbar/menu/shortcuts preserve
@@ -40,7 +40,7 @@ test logs belong to the main verifier.
 The release native-window replay verifies8 File checks across toolbar, File
 menu, F6 and CMD. It actually opens3 Windows common dialogs (Save, Open, Save As)
 through the synchronous adapter. An explicit audit probe enumerates only the
-verified OM9 root UI thread, requires same PID/thread, direct owner, `#32770`
+verified LAMYNUS root UI thread, requires same PID/thread, direct owner, `#32770`
 class and exact application-supplied title, then posts `WM_CLOSE`. Each dialog
 is observed, returns Cancel, is destroyed within5 seconds and its probe is
 joined. No desktop input or other application is controlled. Loaded modules,
@@ -73,15 +73,15 @@ Its closure uses existing log/raw-window-handle/windows-sys dependencies;
 raw-window-handle0.6.2 is also pinned directly for the audit parent handle.
 The unchanged MIT notice is [preserved](../../Resources/licenses/rfd-0.17.2.txt),
 SHA256 `65fc947f4bac882a2cd104ef73c246b1b037059df9f2b3a58b7f77f0b9e56071`.
-Safe OM9 Rust owns document/transaction authority and owned paths; rfd invokes
-unsafe Win32 COM. Narrow audit Win32 handle code lives in om9-native-owner;
+Safe LAMYNUS Rust owns document/transaction authority and owned paths; rfd invokes
+unsafe Win32 COM. Narrow audit Win32 handle code lives in lamynus-native-owner;
 application/core/archive model logic remains safe Rust. No third-party/native
 memory-safety certificate is implied. See [rfd API](https://docs.rs/rfd/0.17.2/rfd/struct.FileDialog.html).
 
 Known adapter limitations remain explicit: rfd collapses COM/build/Show/result
 HRESULT errors into `None`, so the current wrapper cannot distinguish those
 failures from Cancel (catch_unwind only reports panic). Windows Save defaults
-to overwrite confirmation; OM9 retains its own fresh owned confirmation because
+to overwrite confirmation; LAMYNUS retains its own fresh owned confirmation because
 a chooser result must not blindly approve a destination created after selection.
 An existing destination can therefore prompt twice. This preserves confirmation
 but remains a UX/API continuation. See [Win32 dialog options](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/ne-shobjidl_core-_fileopendialogoptions).

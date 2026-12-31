@@ -217,7 +217,7 @@ def write_asset(output_root, key, tooltip=None):
     record = {'symbol': key, 'label': label, 'meaning': meaning, 'style': STYLE,
               'mapping': metadata['mapping'], 'sha256': hashlib.sha256(raw).hexdigest(),
               'palette': [c for c in (ORANGE, LIGHT, WHITE, RED) if c in raw.decode()],
-              'spec_id': f'OM9-TRANSFORM-{spec:03}' if spec else 'OM9-MATRIXTOOLS-001',
+              'spec_id': f'LAMYNUS-TRANSFORM-{spec:03}' if spec else 'LAMYNUS-MATRIXTOOLS-001',
               'semantic_source': 'local Transform spec' if spec else 'local Matrix Tools Smart Pattern spec',
               'design_note': DESIGNS[spec][1]}
     return metadata, {k:v for k,v in record.items() if k not in ('reference_image','reference_type','reference_images','palette_reference','reference_palette')}

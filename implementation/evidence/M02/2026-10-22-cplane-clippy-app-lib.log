@@ -1,15 +1,15 @@
-    Checking om9-core v0.1.0 (H:\OpenMatrix9\crates\om9-core)
-   Compiling om9-kernel v0.1.0 (H:\OpenMatrix9\crates\om9-kernel)
-    Checking om9-sdk v0.1.0 (H:\OpenMatrix9\crates\om9-sdk)
-    Checking om9-render v0.1.0 (H:\OpenMatrix9\crates\om9-render)
-    Checking om9-native-owner v0.1.0 (H:\OpenMatrix9\crates\om9-native-owner)
-    Checking om9-scene v0.1.0 (H:\OpenMatrix9\crates\om9-scene)
-    Checking om9-plugin-host v0.1.0 (H:\OpenMatrix9\crates\om9-plugin-host)
-    Checking om9-archive v0.1.0 (H:\OpenMatrix9\crates\om9-archive)
-    Checking om9-exchange v0.1.0 (H:\OpenMatrix9\crates\om9-exchange)
-    Checking om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+    Checking lamynus-core v0.1.0 (H:\Lamynus\crates\lamynus-core)
+   Compiling lamynus-kernel v0.1.0 (H:\Lamynus\crates\lamynus-kernel)
+    Checking lamynus-sdk v0.1.0 (H:\Lamynus\crates\lamynus-sdk)
+    Checking lamynus-render v0.1.0 (H:\Lamynus\crates\lamynus-render)
+    Checking lamynus-native-owner v0.1.0 (H:\Lamynus\crates\lamynus-native-owner)
+    Checking lamynus-scene v0.1.0 (H:\Lamynus\crates\lamynus-scene)
+    Checking lamynus-plugin-host v0.1.0 (H:\Lamynus\crates\lamynus-plugin-host)
+    Checking lamynus-archive v0.1.0 (H:\Lamynus\crates\lamynus-archive)
+    Checking lamynus-exchange v0.1.0 (H:\Lamynus\crates\lamynus-exchange)
+    Checking lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
 error: empty lines after doc comment
-   --> crates\om9-app\src\gpu_viewport.rs:211:1
+   --> crates\lamynus-app\src\gpu_viewport.rs:211:1
     |
 211 | / /// one per object, at the cost of one colour for the merged group.
 212 | |
@@ -27,7 +27,7 @@ error: empty lines after doc comment
     = help: if the empty lines are unintentional, remove them
 
 error: this `if` statement can be collapsed
-   --> crates\om9-app\src\gpu_viewport.rs:403:9
+   --> crates\lamynus-app\src\gpu_viewport.rs:403:9
     |
 403 | /         if let Some(id) = self.texture_id.take() {
 404 | |             if Some(id) != self.published_id {
@@ -48,7 +48,7 @@ help: collapse nested if block
     |
 
 error: this `if` statement can be collapsed
-   --> crates\om9-app\src\gpu_viewport.rs:716:17
+   --> crates\lamynus-app\src\gpu_viewport.rs:716:17
     |
 716 | /                 if close && !selected.contains(&object.root) {
 717 | |                     if let Some((centre, radius)) = spheres.get(object_index) {
@@ -70,7 +70,7 @@ help: collapse nested if block
     |
 
 error: this `if` statement can be collapsed
-   --> crates\om9-app\src\gpu_viewport.rs:878:9
+   --> crates\lamynus-app\src\gpu_viewport.rs:878:9
     |
 878 | /         if let Some(frame) = self.timer_frame.take() {
 879 | |             if let Some(timer) = self.timer.as_mut() {
@@ -89,7 +89,7 @@ help: collapse nested if block
     |
 
 error: this `if` statement can be collapsed
-   --> crates\om9-app\src\gpu_viewport.rs:883:9
+   --> crates\lamynus-app\src\gpu_viewport.rs:883:9
     |
 883 | /         if let Some(pending) = self.pending_publication.as_mut() {
 884 | |             if !pending.submitted {
@@ -111,7 +111,7 @@ help: collapse nested if block
     |
 
 error: this `if` statement can be collapsed
-    --> crates\om9-app\src\gpu_viewport.rs:1201:9
+    --> crates\lamynus-app\src\gpu_viewport.rs:1201:9
      |
 1201 | /         if let Some(timer) = self.timer.as_mut() {
 1202 | |             if let Some(sample) = timer.poll(&state.device, &state.queue) {
@@ -130,7 +130,7 @@ help: collapse nested if block
      |
 
 error: this `if` statement can be collapsed
-    --> crates\om9-app\src\gpu_viewport.rs:1241:13
+    --> crates\lamynus-app\src\gpu_viewport.rs:1241:13
      |
 1241 | /             if let Some(id) = self.published_id.take() {
 1242 | |                 if Some(id) != self.texture_id {
@@ -149,7 +149,7 @@ help: collapse nested if block
      |
 
 error: this `if` statement can be collapsed
-    --> crates\om9-app\src\gpu_viewport.rs:1279:13
+    --> crates\lamynus-app\src\gpu_viewport.rs:1279:13
      |
 1279 | /             if !self.request.moving && !self.rendered_final {
 1280 | |                 if let Some(key) = key {
@@ -171,7 +171,7 @@ help: collapse nested if block
      |
 
 error: this `if` statement can be collapsed
-    --> crates\om9-app\src\gpu_viewport.rs:1280:17
+    --> crates\lamynus-app\src\gpu_viewport.rs:1280:17
      |
 1280 | /                 if let Some(key) = key {
 1281 | |                     if self.refinement.as_ref().is_none_or(|(old, _)| *old != key) {
@@ -190,7 +190,7 @@ help: collapse nested if block
      |
 
 error: this `if` statement can be collapsed
-    --> crates\om9-app\src\gpu_viewport.rs:1286:13
+    --> crates\lamynus-app\src\gpu_viewport.rs:1286:13
      |
 1286 | /             if let Some(pending) = self.pending_publication.take() {
 1287 | |                 if Some(pending.key) == key
@@ -212,7 +212,7 @@ help: collapse nested if block
      |
 
 error: this `if` statement can be collapsed
-    --> crates\om9-app\src\gpu_viewport.rs:1292:25
+    --> crates\lamynus-app\src\gpu_viewport.rs:1292:25
      |
 1292 | /                         if let Some(old) = self.published_id.replace(pending.texture) {
 1293 | |                             if old != pending.texture {
@@ -231,9 +231,9 @@ help: collapse nested if block
      |
 
 error: this `if` statement can be collapsed
-    --> crates\om9-app\src\gpu_viewport.rs:1437:17
+    --> crates\lamynus-app\src\gpu_viewport.rs:1437:17
      |
-1437 | /                 if delta.0 != om9_core::geometry::Transform::identity().0 {
+1437 | /                 if delta.0 != lamynus_core::geometry::Transform::identity().0 {
 1438 | |                     if let Some(ghost) = gpu.ghost.as_mut() {
 1439 | |                         ghost
 1440 | |                             .encode_pass(
@@ -244,7 +244,7 @@ error: this `if` statement can be collapsed
      = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#collapsible_if
 help: collapse nested if block
      |
-1437 ~                 if delta.0 != om9_core::geometry::Transform::identity().0
+1437 ~                 if delta.0 != lamynus_core::geometry::Transform::identity().0
 1438 ~                     && let Some(ghost) = gpu.ghost.as_mut() {
 1439 |                         ghost
  ...
@@ -253,7 +253,7 @@ help: collapse nested if block
      |
 
 error: this `if` statement can be collapsed
-    --> crates\om9-app\src\gpu_viewport.rs:1500:21
+    --> crates\lamynus-app\src\gpu_viewport.rs:1500:21
      |
 1500 | /                     if let Some(old) = self.published_id.replace(texture_id) {
 1501 | |                         if old != texture_id {
@@ -272,7 +272,7 @@ help: collapse nested if block
      |
 
 error: this `if` statement can be collapsed
-   --> crates\om9-app\src\ui\chrome.rs:893:17
+   --> crates\lamynus-app\src\ui\chrome.rs:893:17
     |
 893 | /                 if response.clicked() {
 894 | |                     if let Err(error) = self.project_manager.select(id) {
@@ -291,7 +291,7 @@ help: collapse nested if block
     |
 
 error: this `if` statement can be collapsed
-   --> crates\om9-app\src\ui\chrome.rs:922:13
+   --> crates\lamynus-app\src\ui\chrome.rs:922:13
     |
 922 | /             if response.changed() {
 923 | |                 if let Err(error) = self.project_manager.rename_project(active_id, &name) {
@@ -310,7 +310,7 @@ help: collapse nested if block
     |
 
 error: this `if` statement can be collapsed
-   --> crates\om9-app\src\ui\chrome.rs:935:13
+   --> crates\lamynus-app\src\ui\chrome.rs:935:13
     |
 935 | /             if response.changed() {
 936 | |                 if let Err(error) = self.project_manager.set_customer(&customer) {
@@ -329,7 +329,7 @@ help: collapse nested if block
     |
 
 error: this `if` statement can be collapsed
-   --> crates\om9-app\src\ui\chrome.rs:947:9
+   --> crates\lamynus-app\src\ui\chrome.rs:947:9
     |
 947 | /         if notes_response.changed() {
 948 | |             if let Err(error) = self.project_manager.set_notes(&notes) {
@@ -348,7 +348,7 @@ help: collapse nested if block
     |
 
 error: very complex type used. Consider factoring parts into `type` definitions
-   --> crates\om9-app\src\ui\chrome.rs:952:20
+   --> crates\lamynus-app\src\ui\chrome.rs:952:20
     |
 952 |         let slots: Vec<(usize, Option<(String, usize, String, u64)>, bool)> = (0..3)
     |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -358,22 +358,22 @@ error: very complex type used. Consider factoring parts into `type` definitions
     = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
 
 error: very complex type used. Consider factoring parts into `type` definitions
-   --> crates\om9-app\src\ui.rs:240:16
+   --> crates\lamynus-app\src\ui.rs:240:16
     |
 240 |       hover_job: Option<(
     |  ________________^
-241 | |         om9_core::identity::DocumentId,
-242 | |         om9_scene::camera::Camera,
+241 | |         lamynus_core::identity::DocumentId,
+242 | |         lamynus_scene::camera::Camera,
 243 | |         u64,
 ...   |
-246 | |         std::sync::mpsc::Receiver<Option<om9_core::identity::ObjectId>>,
+246 | |         std::sync::mpsc::Receiver<Option<lamynus_core::identity::ObjectId>>,
 247 | |     )>,
     | |______^
     |
     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#type_complexity
 
 error: this `if` statement can be collapsed
-    --> crates\om9-app\src\ui.rs:1090:9
+    --> crates\lamynus-app\src\ui.rs:1090:9
      |
 1090 | /         if crate::file_lifecycle::FileKind::from_feature(id).is_some_and(|kind| {
 1091 | |             matches!(
@@ -394,7 +394,7 @@ help: collapse nested if block
      |
 
 error: this `if` statement can be collapsed
-    --> crates\om9-app\src\ui.rs:1123:9
+    --> crates\lamynus-app\src\ui.rs:1123:9
      |
 1123 | /         if crate::file_lifecycle::FileKind::from_command(&draft).is_some_and(|kind| {
 1124 | |             matches!(
@@ -415,7 +415,7 @@ help: collapse nested if block
      |
 
 error: clamp-like pattern without using clamp function
-    --> crates\om9-app\src\ui.rs:2145:59
+    --> crates\lamynus-app\src\ui.rs:2145:59
      |
 2145 |             origin.1 + std::time::Duration::from_secs_f64((input_time - origin.0).max(0.).min(1e9))
      |                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace with clamp: `(input_time - origin.0).clamp(0., 1e9)`
@@ -427,7 +427,7 @@ error: clamp-like pattern without using clamp function
      = help: to override `-D warnings` add `#[allow(clippy::manual_clamp)]`
 
 error: this `if` statement can be collapsed
-    --> crates\om9-app\src\ui.rs:2176:9
+    --> crates\lamynus-app\src\ui.rs:2176:9
      |
 2176 | / ...   if self.navigation_audit.is_some() {
 2177 | | ...       if let Some(log) = self.interaction_log.as_mut() {
@@ -446,7 +446,7 @@ help: collapse nested if block
      |
 
 error: this `if` statement can be collapsed
-    --> crates\om9-app\src\ui.rs:2226:13
+    --> crates\lamynus-app\src\ui.rs:2226:13
      |
 2226 | /             if matches!(
 2227 | |                 &event,
@@ -466,7 +466,7 @@ help: collapse nested if block
      |
 
 error: this `if` statement can be collapsed
-    --> crates\om9-app\src\ui.rs:2253:21
+    --> crates\lamynus-app\src\ui.rs:2253:21
      |
 2253 | /                     if pressed
 2254 | |                         && !blocked
@@ -488,7 +488,7 @@ help: collapse nested if block
      |
 
 error: this `if` statement can be collapsed
-    --> crates\om9-app\src\ui.rs:2261:25
+    --> crates\lamynus-app\src\ui.rs:2261:25
      |
 2261 | /                         if let Some((id, _, _)) = panes.iter().find(|(_, r, response)| {
 2262 | |                             pos.y >= r.min.y + 18.
@@ -510,7 +510,7 @@ help: collapse nested if block
      |
 
 error: this `if` statement can be collapsed
-    --> crates\om9-app\src\ui.rs:2266:29
+    --> crates\lamynus-app\src\ui.rs:2266:29
      |
 2266 | / ...                   if self.navigation.gesture.is_none() {
 2267 | | ...                       if let Some(v) = self.controller.workspace.views.get_mut(id) {
@@ -532,7 +532,7 @@ help: collapse nested if block
      |
 
 error: this `if` statement can be collapsed
-    --> crates\om9-app\src\ui.rs:2329:21
+    --> crates\lamynus-app\src\ui.rs:2329:21
      |
 2329 | /                     if let Some(pos) = cursor {
 2330 | |                         if let Some((id, rect, _response)) = panes
@@ -554,7 +554,7 @@ help: collapse nested if block
      |
 
 error: using `clone` on type `InputOptions` which implements the `Copy` trait
-    --> crates\om9-app\src\ui.rs:2334:64
+    --> crates\lamynus-app\src\ui.rs:2334:64
      |
 2334 | ...                   let options = ui.ctx().options(|o| o.input_options.clone());
      |                                                          ^^^^^^^^^^^^^^^^^^^^^^^ help: try removing the `clone` call: `o.input_options`
@@ -564,7 +564,7 @@ error: using `clone` on type `InputOptions` which implements the `Copy` trait
      = help: to override `-D warnings` add `#[allow(clippy::clone_on_copy)]`
 
 error: this `if` statement can be collapsed
-    --> crates\om9-app\src\ui.rs:2393:17
+    --> crates\lamynus-app\src\ui.rs:2393:17
      |
 2393 | /                 if let Some(view) = self.controller.workspace.views.get_mut(&id) {
 2394 | |                     if self.nav_camera_sources.remove(&id) == Some(view.camera.revision) {
@@ -583,7 +583,7 @@ help: collapse nested if block
      |
 
 error: this `if` statement can be collapsed
-    --> crates\om9-app\src\ui.rs:2400:17
+    --> crates\lamynus-app\src\ui.rs:2400:17
      |
 2400 | /                 if let Some(view) = self.controller.workspace.views.get(id) {
 2401 | |                     if let Some(camera) = self.navigation.tick(*id, &view.camera, now) {
@@ -604,7 +604,7 @@ help: collapse nested if block
      |
 
 error: method `mul` can be confused for the standard trait method `std::ops::Mul::mul`
-  --> crates\om9-app\src\camera_rig.rs:88:5
+  --> crates\lamynus-app\src\camera_rig.rs:88:5
    |
 88 | /     pub fn mul(self, other: Self) -> Self {
 89 | |         Self {
@@ -621,7 +621,7 @@ error: method `mul` can be confused for the standard trait method `std::ops::Mul
    = help: to override `-D warnings` add `#[allow(clippy::should_implement_trait)]`
 
 error: the loop variable `axis` is used to index `delta`
-   --> crates\om9-app\src\camera_rig.rs:251:21
+   --> crates\lamynus-app\src\camera_rig.rs:251:21
     |
 251 |         for axis in 0..3 {
     |                     ^^^^
@@ -636,7 +636,7 @@ help: consider using an iterator and enumerate()
     |
 
 error: the loop variable `axis` is used to index `cursor`
-   --> crates\om9-app\src\camera_rig.rs:275:21
+   --> crates\lamynus-app\src\camera_rig.rs:275:21
     |
 275 |         for axis in 0..3 {
     |                     ^^^^
@@ -649,7 +649,7 @@ help: consider using an iterator and enumerate()
     |
 
 error: this `if` statement can be collapsed
-   --> crates\om9-app\src\navigation.rs:186:9
+   --> crates\lamynus-app\src\navigation.rs:186:9
     |
 186 | /         if let Some(g) = self.gesture.take() {
 187 | |             if let Some(s) = self.views.get_mut(&g.view) {
@@ -668,7 +668,7 @@ help: collapse nested if block
     |
 
 error: this function has too many arguments (8/7)
-   --> crates\om9-app\src\navigation.rs:229:5
+   --> crates\lamynus-app\src\navigation.rs:229:5
     |
 229 | /     pub fn wheel(
 230 | |         &mut self,
@@ -684,7 +684,7 @@ error: this function has too many arguments (8/7)
     = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
 
 error: this function has too many arguments (9/7)
-   --> crates\om9-app\src\navigation.rs:241:5
+   --> crates\lamynus-app\src\navigation.rs:241:5
     |
 241 | /     pub fn wheel_displayed(
 242 | |         &mut self,
@@ -698,7 +698,7 @@ error: this function has too many arguments (9/7)
     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#too_many_arguments
 
 error: this `if` statement can be collapsed
-   --> crates\om9-app\src\navigation.rs:327:9
+   --> crates\lamynus-app\src\navigation.rs:327:9
     |
 327 | /         if let Some(s) = self.views.get_mut(&id) {
 328 | |             if s.generation == generation && s.phase == NavigationPhase::Refining {
@@ -716,4 +716,4 @@ help: collapse nested if block
 330 ~             }
     |
 
-error: could not compile `om9-app` (lib) due to 38 previous errors
+error: could not compile `lamynus-app` (lib) due to 38 previous errors

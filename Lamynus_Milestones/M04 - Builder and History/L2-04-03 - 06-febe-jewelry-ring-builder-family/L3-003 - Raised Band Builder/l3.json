@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-04-03-003",
+  "id": "LAMYNUS-L3-04-03-003",
   "milestone": "M04",
-  "parent_l2_id": "OM9-L2-04-03",
+  "parent_l2_id": "LAMYNUS-L2-04-03",
   "title": "Raised Band Builder",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -55,12 +55,12 @@
   "source_original_path": "specs/04-ms04-builder-history-ring/06-febe-jewelry-ring-builder-family/003-febe-raised-band-builder/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-03-003",
+    "l3_id": "LAMYNUS-L3-04-03-003",
     "capability_id": "cap.04-03.raised-band-builder",
-    "stable_owner_key": "OM9-L2-04-03/raised-band-builder",
+    "stable_owner_key": "LAMYNUS-L2-04-03/raised-band-builder",
     "title": "Raised Band Builder",
     "slug": "raised-band-builder",
-    "module_id": "OM9-L2-04-03",
+    "module_id": "LAMYNUS-L2-04-03",
     "module_path": "specs/04-ms04-builder-history-ring/06-febe-jewelry-ring-builder-family/",
     "l3_path": "specs/04-ms04-builder-history-ring/06-febe-jewelry-ring-builder-family/003-febe-raised-band-builder/",
     "tag": "febe",
@@ -75,9 +75,9 @@
     "parent_scope": "Eternity/Signet/Raised/Award ring builders theo NURBS",
     "parent_exclusions": "T-Spline Signet builder được hoãn sang 09 organic.",
     "depends_on_module_ids": [
-      "OM9-L2-04-02",
-      "OM9-L2-03-11",
-      "OM9-L2-01-04"
+      "LAMYNUS-L2-04-02",
+      "LAMYNUS-L2-03-11",
+      "LAMYNUS-L2-01-04"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -139,70 +139,70 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-04-03-003-01",
+      "id": "LAMYNUS-L4-04-03-003-01",
       "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-003 - Raised Band Builder/L4-01 - Source Map/l4.json",
       "title": "Source Map — Raised Band Builder",
       "role": "SOURCE_MAP",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-04-03-003-02",
+      "id": "LAMYNUS-L4-04-03-003-02",
       "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-003 - Raised Band Builder/L4-02 - API Contract And Fixtures/l4.json",
       "title": "API Contract And Fixtures — Raised Band Builder",
       "role": "API_FIXTURE",
       "depends_on_l4_ids": [
-        "OM9-L4-04-03-003-01",
-        "OM9-L4-04-02-008-06"
+        "LAMYNUS-L4-04-03-003-01",
+        "LAMYNUS-L4-04-02-008-06"
       ]
     },
     {
-      "id": "OM9-L4-04-03-003-03",
+      "id": "LAMYNUS-L4-04-03-003-03",
       "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-003 - Raised Band Builder/L4-03 - Implementation/l4.json",
       "title": "Implementation — Raised Band Builder",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-04-03-003-02",
-        "OM9-L4-04-02-008-06"
+        "LAMYNUS-L4-04-03-003-02",
+        "LAMYNUS-L4-04-02-008-06"
       ]
     },
     {
-      "id": "OM9-L4-04-03-003-04",
+      "id": "LAMYNUS-L4-04-03-003-04",
       "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-003 - Raised Band Builder/L4-04 - Integration/l4.json",
       "title": "Integration — Raised Band Builder",
       "role": "INTEGRATE",
       "depends_on_l4_ids": [
-        "OM9-L4-04-03-003-03",
-        "OM9-L4-04-02-008-06"
+        "LAMYNUS-L4-04-03-003-03",
+        "LAMYNUS-L4-04-02-008-06"
       ]
     },
     {
-      "id": "OM9-L4-04-03-003-05",
+      "id": "LAMYNUS-L4-04-03-003-05",
       "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-003 - Raised Band Builder/L4-05 - Regression Tests/l4.json",
       "title": "Regression Tests — Raised Band Builder",
       "role": "REGRESSION",
       "depends_on_l4_ids": [
-        "OM9-L4-04-03-003-04",
-        "OM9-L4-04-02-008-06"
+        "LAMYNUS-L4-04-03-003-04",
+        "LAMYNUS-L4-04-02-008-06"
       ]
     },
     {
-      "id": "OM9-L4-04-03-003-07",
+      "id": "LAMYNUS-L4-04-03-003-07",
       "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-003 - Raised Band Builder/L4-07 - Adversarial And Recovery Tests/l4.json",
       "title": "Adversarial And Recovery Tests — Raised Band Builder",
       "role": "ADVERSARIAL",
       "depends_on_l4_ids": [
-        "OM9-L4-04-03-003-05",
-        "OM9-L4-04-02-008-06"
+        "LAMYNUS-L4-04-03-003-05",
+        "LAMYNUS-L4-04-02-008-06"
       ]
     },
     {
-      "id": "OM9-L4-04-03-003-06",
+      "id": "LAMYNUS-L4-04-03-003-06",
       "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-003 - Raised Band Builder/L4-06 - Acceptance And Evidence/l4.json",
       "title": "Acceptance And Evidence — Raised Band Builder",
       "role": "ACCEPT",
       "depends_on_l4_ids": [
-        "OM9-L4-04-03-003-07",
-        "OM9-L4-04-02-008-06"
+        "LAMYNUS-L4-04-03-003-07",
+        "LAMYNUS-L4-04-02-008-06"
       ]
     }
   ],
@@ -215,7 +215,7 @@
     "l4_count": 7,
     "l4_verified_count": 0,
     "required_prior_l3_acceptance_ids": [
-      "OM9-L3-04-02-008"
+      "LAMYNUS-L3-04-02-008"
     ],
     "positive_fixture": {
       "input": "size rail 18 mm; raised band height_mm=3 width_mm=4",
@@ -229,13 +229,13 @@
     "special_manual_flags": []
   },
   "task_ids": [
-    "OM9-L4-04-03-003-01",
-    "OM9-L4-04-03-003-02",
-    "OM9-L4-04-03-003-03",
-    "OM9-L4-04-03-003-04",
-    "OM9-L4-04-03-003-05",
-    "OM9-L4-04-03-003-07",
-    "OM9-L4-04-03-003-06"
+    "LAMYNUS-L4-04-03-003-01",
+    "LAMYNUS-L4-04-03-003-02",
+    "LAMYNUS-L4-04-03-003-03",
+    "LAMYNUS-L4-04-03-003-04",
+    "LAMYNUS-L4-04-03-003-05",
+    "LAMYNUS-L4-04-03-003-07",
+    "LAMYNUS-L4-04-03-003-06"
   ],
   "runtime_implementation": {
     "three_route_replay_20261230": {
@@ -249,7 +249,7 @@
       "scope": "Standard band with negative relief produces a separate band and cutting solids. Checked explicit Boolean Difference with two letters, closure, solid count and volume reduction. Pick Surface retains its separate workflow.",
       "evidence": "docs/validation/2026-12-17-pr11-integration.md"
     },
-    "target": "standalone_om9",
+    "target": "standalone_lamynus",
     "status": "partial",
     "checked": "2026-12-12",
     "command": "BuilderRaised",

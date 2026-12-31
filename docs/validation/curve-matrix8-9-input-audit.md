@@ -4,24 +4,24 @@
 
 ## Phạm vi
 
-Đã đối chiếu 58 ô Curve và lệnh Mean Curve. Kiểm thử giao diện bằng sự kiện egui so sánh nhấp phải với Enter ở lời nhắc đầu tiên của cả 59 lệnh Matrix. Kiểm tra các bước tiếp theo theo từng nhóm đưa ra bên dưới. Đây chưa phải kết quả thử tay toàn bộ trên Matrix và OM9.
+Đã đối chiếu 58 ô Curve và lệnh Mean Curve. Kiểm thử giao diện bằng sự kiện egui so sánh nhấp phải với Enter ở lời nhắc đầu tiên của cả 59 lệnh Matrix. Kiểm tra các bước tiếp theo theo từng nhóm đưa ra bên dưới. Đây chưa phải kết quả thử tay toàn bộ trên Matrix và LAMYNUS.
 
 - Mốc ban đầu là `3d386294d` trong thư mục làm việc. Tài liệu chính là [Matrix 8 Book 1](../../manuals/matrix8_book_1.pdf), trang PDF 132–175 (trang in 122–165) và trang PDF 12, 14, 19–26, 72, 75 về tương tác chung.
 - [Matrix 8 Book 2](../../manuals/matrix_8_book_2.pdf) và [Matrix 9 Addendum](../../manuals/matrix9.0_addendum.pdf) không cung cấp bảng thay thế cho chương Curve trong phần đã rà. Text on Curve ở phụ lục 9, PDF 88–89 thuộc nhóm khác. Ví dụ Rectangle nhập lần lượt góc đầu, chiều dài và chiều rộng dựa trên ảnh Matrix 9 của người dùng.
 
 ## Cách kiểm tra
 
-1. Tại [vùng vẽ](../../crates/om9-app/src/ui.rs), nhập lần lượt `20,20`, `10`, `6` trong Rectangle. Dùng Enter, nhấp phải và xen kẽ hai cách. Hình phải đi qua (30, 26) và khép ở (20, 20). Dùng `10` lần hai hoặc để trống chiều rộng để tạo hình vuông. Không nhầm thao tác kéo phải để điều hướng với xác nhận. Thử huỷ, nhập sai rồi sửa, lặp lệnh và hoàn tác.
-2. Thử [10 biến thể nhấp phải trên biểu tượng](../../crates/om9-app/src/curve_menu.rs) khi bật và tắt Matrix. Ô menu và mã tính năng có thể khác nhau. Ví dụ ô Point là 31, mã 034. Xác nhận Multiple Points tạo cả nhóm trong một lần. So sánh với nhấp trái đặt một điểm.
-3. Kiểm tra [tuỳ chọn trong dòng lệnh](../../crates/om9-app/src/ui/command.rs) khi đổi ngôn ngữ. Dùng C hoặc S rồi Enter sau ba điểm của Interp Curve. Thử Alt gần điểm đầu, Shift với Rectangle và Blend, A/D sau khi nhập góc, F4 khi đợi toạ độ, F5 để đưa tâm nhìn về gốc, Ctrl+Z và Ctrl+Y sau khi kết thúc. Bước 1° cho A/D là lựa chọn của OM9 vì sách không ghi bước tăng.
-4. Thử Shift thêm, Ctrl bỏ chọn, quét hai hướng, Ctrl+Shift chọn cạnh. Kiểm tra cùng một nguồn ở lúc chọn, xem trước và sau khi tạo. Thử kéo tay nắm, thả ngoài khung, đổi góc nhìn và Esc giữa nét theo [bộ xử lý kéo](../../crates/om9-app/src/ui/curve_pointer.rs). Kiểm tra một Undo cho mỗi lần hoàn tất.
+1. Tại [vùng vẽ](../../crates/lamynus-app/src/ui.rs), nhập lần lượt `20,20`, `10`, `6` trong Rectangle. Dùng Enter, nhấp phải và xen kẽ hai cách. Hình phải đi qua (30, 26) và khép ở (20, 20). Dùng `10` lần hai hoặc để trống chiều rộng để tạo hình vuông. Không nhầm thao tác kéo phải để điều hướng với xác nhận. Thử huỷ, nhập sai rồi sửa, lặp lệnh và hoàn tác.
+2. Thử [10 biến thể nhấp phải trên biểu tượng](../../crates/lamynus-app/src/curve_menu.rs) khi bật và tắt Matrix. Ô menu và mã tính năng có thể khác nhau. Ví dụ ô Point là 31, mã 034. Xác nhận Multiple Points tạo cả nhóm trong một lần. So sánh với nhấp trái đặt một điểm.
+3. Kiểm tra [tuỳ chọn trong dòng lệnh](../../crates/lamynus-app/src/ui/command.rs) khi đổi ngôn ngữ. Dùng C hoặc S rồi Enter sau ba điểm của Interp Curve. Thử Alt gần điểm đầu, Shift với Rectangle và Blend, A/D sau khi nhập góc, F4 khi đợi toạ độ, F5 để đưa tâm nhìn về gốc, Ctrl+Z và Ctrl+Y sau khi kết thúc. Bước 1° cho A/D là lựa chọn của LAMYNUS vì sách không ghi bước tăng.
+4. Thử Shift thêm, Ctrl bỏ chọn, quét hai hướng, Ctrl+Shift chọn cạnh. Kiểm tra cùng một nguồn ở lúc chọn, xem trước và sau khi tạo. Thử kéo tay nắm, thả ngoài khung, đổi góc nhìn và Esc giữa nét theo [bộ xử lý kéo](../../crates/lamynus-app/src/ui/curve_pointer.rs). Kiểm tra một Undo cho mỗi lần hoàn tất.
 5. Kiểm tra riêng BRep thật, snap trên mặt cong có đường nối, điểm giao của nhiều cạnh và chuyển khung nhìn. Thử nhiều mức DPI và cấu hình GPU. Đối chiếu từng bước còn ghi “Cần thử” với sách và bản Matrix chạy thực tế.
 
 ## Bảng kiểm từng lệnh
 
 ID là ba chữ số cuối của mã tính năng tích hợp. Số trang là trang PDF. “Đã bổ sung” chỉ phần thao tác được nêu. “Có bước tương ứng” dựa trên luồng trong mã. “Cần thử” chỉ ca cần đối chiếu thêm ngoài kiểm tra chung Enter và chuột phải.
 
-| Ô | ID | Hướng dẫn OM9 | PDF | Đánh giá | Thao tác cần đối chiếu |
+| Ô | ID | Hướng dẫn LAMYNUS | PDF | Đánh giá | Thao tác cần đối chiếu |
 |---|---|---|---|---|---|
 | 1 | 001 | [Polyline](../../addons/matrix/addon/commands/Curve/CurvePolylinePolyline.md) | 132–133 | Đã bổ sung Alt | Đặt các đỉnh, đổi Line/Arc, lùi một đỉnh, giữ Alt sát điểm đầu, thả Alt rồi khép hoặc Enter để mở. |
 | 2 | 002 | [Single Line](../../addons/matrix/addon/commands/Curve/CurveLineSingleLine.md) | 133–135 | Đã bổ sung BothSides | BothSides lấy điểm bấm đầu làm trung điểm. Đổi hướng sau khi nhập chiều dài. |
@@ -85,19 +85,19 @@ ID là ba chữ số cuối của mã tính năng tích hợp. Số trang là tr
 
 ## Kết quả kiểm tra ngày 27/12/2026
 
-Windows x64, Rust 1.98.1, checkout `L:/OpenMatrix9` tại `3d386294d` cùng thay đổi trong thư mục làm việc. Dùng `L:/om9-target`, tính năng mặc định OCCT, DLL phụ thuộc trong `target/release`, ngăn xếp luồng kiểm thử 16 MiB. Chạy riêng các gói để tránh xuất trùng ký hiệu DLL của Matrix và Curves. Dùng một tiến trình biên dịch sau khi gặp giới hạn bộ nhớ với hai tiến trình.
+Windows x64, Rust 1.98.1, checkout `L:/Lamynus` tại `3d386294d` cùng thay đổi trong thư mục làm việc. Dùng `L:/lamynus-target`, tính năng mặc định OCCT, DLL phụ thuộc trong `target/release`, ngăn xếp luồng kiểm thử 16 MiB. Chạy riêng các gói để tránh xuất trùng ký hiệu DLL của Matrix và Curves. Dùng một tiến trình biên dịch sau khi gặp giới hạn bộ nhớ với hai tiến trình.
 
 | Nhóm | Kết quả | Phạm vi |
 |---|---|---|
-| `om9-addon-curves`, `om9-addon-curve-tools` | 87/87 | 43 ca dựng đường và 44 ca công cụ. Có kiểm tra nhiều điểm, Shift, Alt, chỉnh riêng vị trí nối, chia đảo chiều, kéo tay nắm, A/D, đo Soft Edit, nhiều khoảng offset, hai hình chiếu và cạnh BRep qua dữ liệu mẫu. |
-| `om9-addon-matrix` · `package` | 6/6 | Khớp nguồn, manifest, hướng dẫn và bảng dịch. Kiểm tra thêm liên kết của 59 trang. |
-| `om9-app` · `navigation_drag` | 11/11 | Điều hướng, Enter và nhấp phải với lệnh tích hợp đang chạy, từ chối khi thiếu điểm, gõ số, kéo Sketch và một Undo. |
-| `om9-app` · `chrome_actions` | 5 ca chọn lọc | 10 biến thể nhấp phải trên menu khi không gắn Matrix. Kiểm tra thêm lịch sử dòng lệnh, F2, Between và snap. |
-| `om9-app` · `addon_session` | 6 ca chọn lọc | So sánh lời nhắc, trạng thái và lỗi của 59 lệnh với Matrix nạp trong tiến trình. Rectangle 10 × 6 qua nhấp phải và Undo, kéo phải không gửi số, C và nhấp Sharp, chọn đường, Sketch, Sweep2. Thử riêng DLL native bằng `native_addon_polyline_commits_viewport_end_snap_preview`. |
+| `lamynus-addon-curves`, `lamynus-addon-curve-tools` | 87/87 | 43 ca dựng đường và 44 ca công cụ. Có kiểm tra nhiều điểm, Shift, Alt, chỉnh riêng vị trí nối, chia đảo chiều, kéo tay nắm, A/D, đo Soft Edit, nhiều khoảng offset, hai hình chiếu và cạnh BRep qua dữ liệu mẫu. |
+| `lamynus-addon-matrix` · `package` | 6/6 | Khớp nguồn, manifest, hướng dẫn và bảng dịch. Kiểm tra thêm liên kết của 59 trang. |
+| `lamynus-app` · `navigation_drag` | 11/11 | Điều hướng, Enter và nhấp phải với lệnh tích hợp đang chạy, từ chối khi thiếu điểm, gõ số, kéo Sketch và một Undo. |
+| `lamynus-app` · `chrome_actions` | 5 ca chọn lọc | 10 biến thể nhấp phải trên menu khi không gắn Matrix. Kiểm tra thêm lịch sử dòng lệnh, F2, Between và snap. |
+| `lamynus-app` · `addon_session` | 6 ca chọn lọc | So sánh lời nhắc, trạng thái và lỗi của 59 lệnh với Matrix nạp trong tiến trình. Rectangle 10 × 6 qua nhấp phải và Undo, kéo phải không gửi số, C và nhấp Sharp, chọn đường, Sketch, Sweep2. Thử riêng DLL native bằng `native_addon_polyline_commits_viewport_end_snap_preview`. |
 
 ### Kiểm tra ứng dụng và gói thử
 
-- Tạo DLL bằng `cargo build --locked -p om9-addon-matrix --lib`, công cụ đóng gói bằng `cargo build --locked -p om9-addons --features native --bin om9-addon`. Công cụ release cũ từ chối một số tuỳ chọn trùng tên thuộc lệnh khác. Công cụ cùng mã nguồn xác nhận gói Matrix 0.9.26 có 374 tệp và 353 lệnh.
-- Thư mục thử riêng `L:/om9-target/curve-preview-20261227` có `OM9-Curve.cmd`, `om9.exe`, cấu hình Matrix, `rectangles.om9`, `replies.jsonl`, `curve-preview.om9` và `curve-preview.png`. Chạy ứng dụng bằng `--mcp` với cấu hình thử. Đọc lại bằng `--inspect` thấy ba đường khép bậc 1. Các góc đối diện lần lượt là (30,30), (10,6), (30,10) ứng với góc đầu (20,20), (0,0), (20,0). Ca cuối dùng chiều rộng trống. Undo và Redo cho số đối tượng 3 → 2 → 3. Dùng `--render-4` với ba hình đặt lại gần gốc, thấy đủ ba hình ở góc nhìn trên và phối cảnh.
+- Tạo DLL bằng `cargo build --locked -p lamynus-addon-matrix --lib`, công cụ đóng gói bằng `cargo build --locked -p lamynus-addons --features native --bin lamynus-addon`. Công cụ release cũ từ chối một số tuỳ chọn trùng tên thuộc lệnh khác. Công cụ cùng mã nguồn xác nhận gói Matrix 0.9.26 có 374 tệp và 353 lệnh.
+- Thư mục thử riêng `L:/lamynus-target/curve-preview-20261227` có `LAMYNUS-Curve.cmd`, `lamynus.exe`, cấu hình Matrix, `rectangles.lamx`, `replies.jsonl`, `curve-preview.lamx` và `curve-preview.png`. Chạy ứng dụng bằng `--mcp` với cấu hình thử. Đọc lại bằng `--inspect` thấy ba đường khép bậc 1. Các góc đối diện lần lượt là (30,30), (10,6), (30,10) ứng với góc đầu (20,20), (0,0), (20,0). Ca cuối dùng chiều rộng trống. Undo và Redo cho số đối tượng 3 → 2 → 3. Dùng `--render-4` với ba hình đặt lại gần gốc, thấy đủ ba hình ở góc nhìn trên và phối cảnh.
 - SHA-256 của EXE là `a767c337beccdbf388c567b2cb2b38fc0adc43939e01ad53ac6f36fa311637d2`. DLL là `09637c43792c37fcfed483a93249e65b36435af54329f17cfc983747d3edc5e1`. ZIP là `70f3ce2e15f1eb80711f7bc84c07b3851a79f9e66c267b9542aa40875b1a1c66`.
 - Bản thử debug chưa thay bản cài. Chưa kiểm tra trực tiếp cửa sổ desktop với chuột thật. Chưa chứng minh tương đương BRep trên mọi mặt, đặc biệt hướng AtAngle hiện tính theo mặt phẳng dựng. Full tính hai nhánh từ các mẫu hình chiếu, chưa có kiểm chứng liên kết History khi đổi nguồn. Cần thử tay hướng mũi tên, snap qua đường nối, quét chọn và từng bước ngoài bộ ca trên.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Record M04 ``OM9-L2-01-04`` evidence from real test runs.
+"""Record M04 ``LAMYNUS-L2-01-04`` evidence from real test runs.
 
 The M04 history backend was a W7 kernel port with no L3 acceptance record. This tool
 turns the current implementation into the artefact set the milestone dashboard reads:
@@ -51,7 +51,7 @@ SOURCE_REVISION_COMMAND = ["git", "rev-parse", "HEAD"]
 # The whole associative surface, one entry per L3. ``tests`` is the exact set of Rust
 # tests that proves the L3 oracle in ``crates/lamynus-core/tests/associative_rebuild.rs``.
 L3 = {
-    "OM9-L3-01-04-001": {
+    "LAMYNUS-L3-01-04-001": {
         "title": "Feature Record And Typed Dependency Edges",
         "goal": "stable feature graph node with typed inputs and outputs",
         "positive": {
@@ -99,7 +99,7 @@ L3 = {
             },
         ],
     },
-    "OM9-L3-01-04-002": {
+    "LAMYNUS-L3-01-04-002": {
         "title": "Feature Provenance From Command",
         "goal": "record the generating command and the user parameters for each result",
         "positive": {
@@ -136,7 +136,7 @@ L3 = {
             },
         ],
     },
-    "OM9-L3-01-04-003": {
+    "LAMYNUS-L3-01-04-003": {
         "title": "Dirty Propagation And Topological Order",
         "goal": "invalidate dependent outputs and recompute in DAG order",
         "positive": {
@@ -182,7 +182,7 @@ L3 = {
             },
         ],
     },
-    "OM9-L3-01-04-004": {
+    "LAMYNUS-L3-01-04-004": {
         "title": "Stable Semantic Reference Linking",
         "goal": "preserve rail/profile/gem attachment under recompute",
         "positive": {
@@ -230,7 +230,7 @@ L3 = {
             },
         ],
     },
-    "OM9-L3-01-04-005": {
+    "LAMYNUS-L3-01-04-005": {
         "title": "Incremental Recompute And Cache",
         "goal": "only recompute affected features and cache unchanged outputs",
         "positive": {
@@ -267,7 +267,7 @@ L3 = {
             },
         ],
     },
-    "OM9-L3-01-04-006": {
+    "LAMYNUS-L3-01-04-006": {
         "title": "Builder Preview Vs Committed Features",
         "goal": "discard preview graph state without affecting the saved design",
         "positive": {
@@ -305,7 +305,7 @@ L3 = {
             },
         ],
     },
-    "OM9-L3-01-04-007": {
+    "LAMYNUS-L3-01-04-007": {
         "title": "History Recompute Failure Rollback",
         "goal": "keep the last valid result and report the failed feature",
         "positive": {
@@ -343,7 +343,7 @@ L3 = {
             },
         ],
     },
-    "OM9-L3-01-04-008": {
+    "LAMYNUS-L3-01-04-008": {
         "title": "Delete Parent Or Change Input Policy",
         "goal": "behaviour for missing inputs and changed output topology",
         "positive": {
@@ -389,7 +389,7 @@ L3 = {
             },
         ],
     },
-    "OM9-L3-01-04-009": {
+    "LAMYNUS-L3-01-04-009": {
         "title": "Associative Rebuild Geometry Fixtures",
         "goal": "reference ring/gem/settings history regression fixtures",
         "positive": {
@@ -585,10 +585,10 @@ def main() -> int:
             json.dumps(
                 {
                     "schema": "lamynus.m04.source_crosswalk.v1",
-                    "task_id": f"{l3_id.replace('OM9-L3', 'OM9-L4')}-01",
+                    "task_id": f"{l3_id.replace('LAMYNUS-L3', 'LAMYNUS-L4')}-01",
                     "l3_id": l3_id,
                     "l3_title": meta["title"],
-                    "owner_module_id": "OM9-L2-01-04",
+                    "owner_module_id": "LAMYNUS-L2-01-04",
                     "milestone": "M04",
                     "gate": "AUTO_ONLY",
                     "goal": meta["goal"],
@@ -628,7 +628,7 @@ def main() -> int:
             design_dir / "api.md",
             f"""# {meta['title']}
 
-**Owner:** `OM9-L2-01-04` · **Milestone:** M04 · **Gate:** AUTO_ONLY
+**Owner:** `LAMYNUS-L2-01-04` · **Milestone:** M04 · **Gate:** AUTO_ONLY
 
 {meta['goal']}.
 
@@ -717,7 +717,7 @@ record of the same oracles; the Rust tests are the executable form and are the a
         for l4 in planned[l3_id]:
             suffix = l4["id"].rsplit("-", 1)[-1]
             kind, description = L4_KIND.get(suffix, ("evidence", l4.get("title", "")))
-            l3_prefix = l3_id.replace("OM9-L3", "OM9-L4")
+            l3_prefix = l3_id.replace("LAMYNUS-L3", "LAMYNUS-L4")
             if kind in {"source_crosswalk", "contract"}:
                 continue
             prefix = l4["id"]
@@ -841,7 +841,7 @@ Tests: {', '.join(meta['tests'])}
                                 "status": "AUTOMATED_EVIDENCE_ONLY",
                                 "role": "plan gate: this item requires no manual test",
                                 "date_utc": today,
-                                "statement": "The plan records manual_test_gate=AUTO_ONLY and acceptance_gate=AUTO for every L3 of OM9-L2-01-04, so acceptance rests on the automated checks below; no human item is requested and no human approval is claimed.",
+                                "statement": "The plan records manual_test_gate=AUTO_ONLY and acceptance_gate=AUTO for every L3 of LAMYNUS-L2-01-04, so acceptance rests on the automated checks below; no human item is requested and no human approval is claimed.",
                                 "scope": "history backend: no on-screen behaviour of its own",
                             },
                             "checks_run": checks,
@@ -875,7 +875,7 @@ Tests: {', '.join(meta['tests'])}
 
         # Remove a stale review from an earlier L4 numbering, so the bucket has one gate.
         for stale in evidence_dir.glob("*.ui-review.json"):
-            if not stale.name.startswith(f"{l3_id.replace('OM9-L3', 'OM9-L4')}-06"):
+            if not stale.name.startswith(f"{l3_id.replace('LAMYNUS-L3', 'LAMYNUS-L4')}-06"):
                 stale.unlink()
 
     if failures:
@@ -890,10 +890,10 @@ Tests: {', '.join(meta['tests'])}
         for l3_id, meta in L3.items()
     )
     write(
-        DESIGN / "OM9-L2-01-04" / "README.md",
-        f"""# M04 `OM9-L2-01-04` — associative dependency rebuild
+        DESIGN / "LAMYNUS-L2-01-04" / "README.md",
+        f"""# M04 `LAMYNUS-L2-01-04` — associative dependency rebuild
 
-**Milestone:** M04 Builder and History · **Gate:** AUTO_ONLY · **Evidence:** `implementation/evidence/M04/OM9-L3-01-04-001..009/`
+**Milestone:** M04 Builder and History · **Gate:** AUTO_ONLY · **Evidence:** `implementation/evidence/M04/LAMYNUS-L3-01-04-001..009/`
 
 ## What was already there
 
@@ -982,7 +982,7 @@ mutation route.
 ## Still outside this owner
 
 - The builder UI that calls the chain (live handles, panels, the command frame) belongs to
-  the M04 builder owner (`OM9-L2-03-11`, `OM9-L2-04-02`); this owner exposes the headless
+  the M04 builder owner (`LAMYNUS-L2-03-11`, `LAMYNUS-L2-04-02`); this owner exposes the headless
   producer and rebuild service it calls.
 - A host transaction mutation for a rebuilt history recipe is not added: the application
   owner decides how a recompute is journaled, and the current app replay path still edits
@@ -1008,9 +1008,9 @@ python tools/lamynus_milestone_dashboard.py
         "stage": "feature-port",
         "status": "implemented_core_verified_l3_evidence_recorded",
         "target": f"Standalone Rust Lamynus history backend (lamynus-core); Windows x64, CARGO_TARGET_DIR={TARGET_DIR}, -j 2",
-        "feature_ids": ["OM9-L2-01-04"] + sorted(L3),
+        "feature_ids": ["LAMYNUS-L2-01-04"] + sorted(L3),
         "scope": (
-            "M04 OM9-L2-01-04: hoàn tất backend DAG/history còn thiếu sau W7 — typed input/output ports, "
+            "M04 LAMYNUS-L2-01-04: hoàn tất backend DAG/history còn thiếu sau W7 — typed input/output ports, "
             "command provenance, dirty propagation/topological order, stable semantic references, incremental "
             "cache, preview vs committed, failed-recompute rollback, delete-parent policy và deterministic "
             "rebuild baselines. Không sửa cây kế hoạch; trạng thái L3 do evidence quyết định."
@@ -1023,15 +1023,15 @@ python tools/lamynus_milestone_dashboard.py
             "crates/lamynus-core/src/model.rs",
             "crates/lamynus-core/tests/associative_rebuild.rs",
             "tools/record_m04_l2_01_04_evidence.py",
-            "implementation/design/M04/OM9-L3-01-04-001..009/api.md + source_crosswalk.json",
-            "implementation/fixtures/M04/OM9-L3-01-04-001..009/{positive,negative}.json",
-            "implementation/evidence/M04/OM9-L3-01-04-001..009/",
+            "implementation/design/M04/LAMYNUS-L3-01-04-001..009/api.md + source_crosswalk.json",
+            "implementation/fixtures/M04/LAMYNUS-L3-01-04-001..009/{positive,negative}.json",
+            "implementation/evidence/M04/LAMYNUS-L3-01-04-001..009/",
         ],
         "evidence": [
-            "implementation/evidence/M04/OM9-L3-01-04-001..009/*.target-test.log",
-            "implementation/evidence/M04/OM9-L3-01-04-001..009/*.integration.log",
-            "implementation/evidence/M04/OM9-L3-01-04-001..009/*.regression.log",
-            "implementation/evidence/M04/OM9-L3-01-04-001..009/*.ui-review.json",
+            "implementation/evidence/M04/LAMYNUS-L3-01-04-001..009/*.target-test.log",
+            "implementation/evidence/M04/LAMYNUS-L3-01-04-001..009/*.integration.log",
+            "implementation/evidence/M04/LAMYNUS-L3-01-04-001..009/*.regression.log",
+            "implementation/evidence/M04/LAMYNUS-L3-01-04-001..009/*.ui-review.json",
         ],
         "tests": {
             "associative_rebuild": summary,
@@ -1075,7 +1075,7 @@ python tools/lamynus_milestone_dashboard.py
         json.dumps(ledger, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
 
-    print(f"recorded M04 OM9-L2-01-04 evidence at revision {revision} (dirty={dirty})")
+    print(f"recorded M04 LAMYNUS-L2-01-04 evidence at revision {revision} (dirty={dirty})")
     print(f"target suite: {summary}")
     print(f"ledger: {ledger_path.relative_to(ROOT)} ({len(ledger['items'])} items)")
     return 0

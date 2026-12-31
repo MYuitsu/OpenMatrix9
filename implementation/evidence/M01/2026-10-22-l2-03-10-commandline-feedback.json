@@ -1,24 +1,24 @@
 {
-  "schema": "om9.m01.checks.v1",
+  "schema": "lamynus.m01.checks.v1",
   "work_item": "m01-l2-03-10-commandline-feedback-2026-10-22",
   "date": "2026-10-22",
-  "target": "standalone Rust OM9",
-  "milestone": "OM9-L2-03-10",
+  "target": "standalone Rust LAMYNUS",
+  "milestone": "LAMYNUS-L2-03-10",
   "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
   "summary": "Verified the existing command-line entry/submit, prompt, option-token, numeric feedback, history and Escape/repeat implementation; no new feature code was required.",
   "implementation": {
-    "transcript": "crates/om9-app/src/transcript.rs",
-    "ui": "crates/om9-app/src/ui.rs",
-    "status": "crates/om9-app/src/status_surface.rs",
+    "transcript": "crates/lamynus-app/src/transcript.rs",
+    "ui": "crates/lamynus-app/src/ui.rs",
+    "status": "crates/lamynus-app/src/status_surface.rs",
     "tests": [
-      "crates/om9-app/tests/command_feedback_adapter.rs",
-      "crates/om9-app/tests/command_options_and_repeat.rs",
-      "crates/om9-app/tests/command_shortcuts.rs",
-      "crates/om9-app/tests/command_state_machine.rs",
-      "crates/om9-app/tests/command_tokens.rs",
-      "crates/om9-app/tests/command_transcript.rs",
-      "crates/om9-app/tests/command_sessions.rs",
-      "crates/om9-app/tests/status_bar_overlap.rs"
+      "crates/lamynus-app/tests/command_feedback_adapter.rs",
+      "crates/lamynus-app/tests/command_options_and_repeat.rs",
+      "crates/lamynus-app/tests/command_shortcuts.rs",
+      "crates/lamynus-app/tests/command_state_machine.rs",
+      "crates/lamynus-app/tests/command_tokens.rs",
+      "crates/lamynus-app/tests/command_transcript.rs",
+      "crates/lamynus-app/tests/command_sessions.rs",
+      "crates/lamynus-app/tests/status_bar_overlap.rs"
     ]
   },
   "checks": {

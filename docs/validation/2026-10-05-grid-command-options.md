@@ -14,7 +14,7 @@ This styles the implemented Line/Polyline options; Arc, Helpers and continuously
 
 ## Verification
 
-Rust 61 tests, fmt, Clippy all-targets -D warnings and release passed. Matching native MSVC 14.44/C++23, Qt6.11.2, Python3.13 and Coin4 compiled and linked. Runtime host: `build/host-camera-diagnostic/bin/FreeCAD.exe`; latest module: `build/matrix-grid-command-runtime/OpenMatrix9Gui.pyd`.
+Rust 61 tests, fmt, Clippy all-targets -D warnings and release passed. Matching native MSVC 14.44/C++23, Qt6.11.2, Python3.13 and Coin4 compiled and linked. Runtime host: `build/host-camera-diagnostic/bin/FreeCAD.exe`; latest module: `build/matrix-grid-command-runtime/LamynusGui.pyd`.
 
 Module SHA-256: `a7f443f43b1a40b85582537c4fe62053ebf699e292d3f421f7ae8d234483e55f`.
 
@@ -41,6 +41,6 @@ The separator fixture now sends hover before press, matching Qt's native separat
 
 No business rules were written into source or installed skills for this task. A concrete before/after and exact text proposal is recorded in `2026-10-05-grid-command-options-skill-proposal.md`, pending the user's post-verification decision. Technical protection fixes restore the prior agreed behavior and do not need a separate business consent question.
 
-Preview launched with Normal window style, separate profile and matching module: document `OpenMatrix9GridCommand`, PID19248, launcher `build/matrix-grid-preview.FCMacro`. No physical desktop trial or live screenshot is claimed.
+Preview launched with Normal window style, separate profile and matching module: document `LamynusGridCommand`, PID19248, launcher `build/matrix-grid-preview.FCMacro`. No physical desktop trial or live screenshot is claimed.
 
 2026-10-06 follow-up: the user explicitly approved saving these rules into the new workspace-group skill and committing/pushing this work. The pending-consent statements above describe the state when this slice was first verified. See [approval and skill verification](2026-10-06-workspace-skill-push.md).

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Focused acceptance tests for M03 `OM9-L2-01-13` — 14-febe-import-rhino-3dm.
+//! Focused acceptance tests for M03 `LAMYNUS-L2-01-13` — 14-febe-import-rhino-3dm.
 //!
 //! Each test maps to one L3 owner and drives the public host contract: the admitted native
 //! openNURBS reader/writer, the Rust import transaction, the scene/publication path and the
@@ -324,7 +324,7 @@ fn text_positions(output: &egui::FullOutput, label: &str) -> Vec<Pos2> {
         .collect()
 }
 
-/* ------------------------ OM9-L3-01-13-001 signature/version ------------------------ */
+/* ------------------------ LAMYNUS-L3-01-13-001 signature/version ------------------------ */
 
 #[test]
 #[ignore = "requires an admitted native reader and the authored source fixture builder"]
@@ -353,7 +353,7 @@ fn m03_01_13_001() {
     assert_eq!(controller.coordinator().undo_len(), before_undo);
 }
 
-/* --------------------- OM9-L3-01-13-002 reader bridge contract --------------------- */
+/* --------------------- LAMYNUS-L3-01-13-002 reader bridge contract --------------------- */
 
 #[test]
 #[ignore = "requires an admitted native reader and the authored source fixture builder"]
@@ -402,7 +402,7 @@ fn m03_01_13_002() {
     assert_eq!(second.world().documents[&second_id].entities.len(), before);
 }
 
-/* ---------------------- OM9-L3-01-13-003 units and tolerance ---------------------- */
+/* ---------------------- LAMYNUS-L3-01-13-003 units and tolerance ---------------------- */
 
 #[test]
 #[ignore = "requires an admitted native reader and the authored source fixture builder"]
@@ -461,7 +461,7 @@ fn m03_01_13_003() {
     );
 }
 
-/* ------------------- OM9-L3-01-13-004 layer and attribute mapping ------------------- */
+/* ------------------- LAMYNUS-L3-01-13-004 layer and attribute mapping ------------------- */
 
 #[test]
 #[ignore = "requires an admitted native reader and the authored source fixture builder"]
@@ -524,7 +524,7 @@ fn m03_01_13_004() {
     assert_eq!(imported.current_layer, None);
 }
 
-/* --------------------- OM9-L3-01-13-005 analytic and NURBS curves --------------------- */
+/* --------------------- LAMYNUS-L3-01-13-005 analytic and NURBS curves --------------------- */
 
 #[test]
 #[ignore = "requires an admitted native reader and the authored source fixture builder"]
@@ -626,7 +626,7 @@ fn m03_01_13_005() {
     }
 }
 
-/* -------------------- OM9-L3-01-13-006 NURBS surface and trimmed B-Rep -------------------- */
+/* -------------------- LAMYNUS-L3-01-13-006 NURBS surface and trimmed B-Rep -------------------- */
 
 #[test]
 #[ignore = "requires an admitted native reader, OCCT runtime and the source fixture builder"]
@@ -674,7 +674,7 @@ fn m03_01_13_006() {
     );
 }
 
-/* --------------------- OM9-L3-01-13-007 mesh and instance blocks --------------------- */
+/* --------------------- LAMYNUS-L3-01-13-007 mesh and instance blocks --------------------- */
 
 #[test]
 #[ignore = "requires an admitted native reader and the authored source fixture builder"]
@@ -747,7 +747,7 @@ fn m03_01_13_007() {
     assert!(close(x[0], 0.0, 1e-12) && close(x[1], 50.0, 1e-12), "{x:?}");
 }
 
-/* ----------------- OM9-L3-01-13-008 unsupported proprietary object policy ----------------- */
+/* ----------------- LAMYNUS-L3-01-13-008 unsupported proprietary object policy ----------------- */
 
 #[test]
 #[ignore = "requires an admitted native reader and the authored source fixture builder"]
@@ -835,7 +835,7 @@ fn m03_01_13_008_r5a_proxy_display_without_conversion() {
     assert!(!mesh.faces.is_empty());
 }
 
-/* -------------------- OM9-L3-01-13-009 atomic scene transaction -------------------- */
+/* -------------------- LAMYNUS-L3-01-13-009 atomic scene transaction -------------------- */
 
 #[test]
 #[ignore = "requires an admitted native reader and the authored source fixture builder"]
@@ -881,7 +881,7 @@ fn m03_01_13_009() {
     assert!(controller.document().entities.contains_key(&existing_id));
 }
 
-/* ------------------- OM9-L3-01-13-010 file picker and options dialog ------------------- */
+/* ------------------- LAMYNUS-L3-01-13-010 file picker and options dialog ------------------- */
 
 #[test]
 #[ignore = "requires an admitted native reader and the authored source fixture builder"]
@@ -942,7 +942,7 @@ fn m03_01_13_010() {
     );
 }
 
-/* --------------------- OM9-L3-01-13-011 import summary warning UI --------------------- */
+/* --------------------- LAMYNUS-L3-01-13-011 import summary warning UI --------------------- */
 
 #[test]
 #[ignore = "requires an admitted native reader and the authored source fixture builder"]
@@ -1125,7 +1125,7 @@ fn m03_01_13_receipt() {
     println!("{receipt}");
 }
 
-/* --------------------- OM9-L3-01-13-012 golden roundtrip fixtures --------------------- */
+/* --------------------- LAMYNUS-L3-01-13-012 golden roundtrip fixtures --------------------- */
 
 #[test]
 #[ignore = "requires an admitted native reader, OCCT runtime and the source fixture builder"]

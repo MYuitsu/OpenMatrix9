@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Contract tests for `lamynus_app::panel_ops` (L3-003), driven by the fixtures in
-//! `implementation/fixtures/M01/OM9-L3-01-01-003/`.
+//! `implementation/fixtures/M01/LAMYNUS-L3-01-01-003/`.
 //!
 //! The fixtures are read from disk at run time, so the expectations recorded
 //! there are the spec: a silent drift fails here.
@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 
 fn fixture(name: &str) -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../implementation/fixtures/M01/OM9-L3-01-01-003")
+        .join("../../implementation/fixtures/M01/LAMYNUS-L3-01-01-003")
         .join(name);
     let bytes = std::fs::read(&path)
         .unwrap_or_else(|error| panic!("{} must be readable: {error}", path.display()));
@@ -787,7 +787,7 @@ fn every_error_leaves_the_serialized_layout_identical() {
 #[test]
 fn fixture_directory_is_the_expected_one() {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../implementation/fixtures/M01/OM9-L3-01-01-003/positive.json");
+        .join("../../implementation/fixtures/M01/LAMYNUS-L3-01-01-003/positive.json");
     assert!(path.exists(), "{}", path.display());
 }
 
@@ -1056,7 +1056,7 @@ fn n34_menu_placement_has_exactly_one_door_in_the_ui() {
         }
     }
     // What the UI may call on the layout model, with the reason on record
-    // (OM9-L4-01-01-003-05.single-door.json).
+    // (LAMYNUS-L4-01-01-003-05.single-door.json).
     let allowlist = [
         ".clone(", // snapshot presentation for atomic profile changes
         ".section(",

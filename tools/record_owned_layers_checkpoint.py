@@ -23,7 +23,7 @@ def main():
     report="""# Owned layer transaction primitives — 2026-10-14
 
 This implements Task1 of [the complete Layers plan](../superpowers/plans/2026-10-14-owned-layers.md),
-within RCORE-00 and OM9-LAYER-001. Whole Layers, M9IMG-04 and M01–M12 remain open.
+within RCORE-00 and LAMYNUS-LAYER-001. Whole Layers, M9IMG-04 and M01–M12 remain open.
 
 `LayerPlan` captures coordinator/caller context and document owner, epoch,
 session generation, revision and unit-context revision. Create/current, Update,
@@ -71,17 +71,17 @@ primitive batch. No feature/capability or full acceptance gate is promoted.
     ledger=json.loads(ledger_path.read_text(encoding="utf-8"));ledger["foundation_implementation"]["owned_layers_primitives"]=meta;write(ledger_path,ledger)
     for filename in ["FEATURES.json","FEATURE_LOOKUP.json"]:
         path=package/filename; data=json.loads(path.read_text(encoding="utf-8"))
-        feature=next(f for f in data if f["id"]=="OM9-LAYER-001") if isinstance(data,list) else data["OM9-LAYER-001"]
+        feature=next(f for f in data if f["id"]=="LAMYNUS-LAYER-001") if isinstance(data,list) else data["LAMYNUS-LAYER-001"]
         assert feature["implementation_status"]=="not_implemented_on_standalone_lamynus"
         feature["standalone_primitive_evidence"]=meta;write(path,data)
         if filename=="FEATURES.json":(package/"FEATURES.yaml").write_text(yaml.safe_dump(data,allow_unicode=True,sort_keys=False,width=120),encoding="utf-8")
-    feature_path=package/"specs/01-core/om9-layer-001-layer-management.md"
+    feature_path=package/"specs/01-core/lamynus-layer-001-layer-management.md"
     text=feature_path.read_text(encoding="utf-8"); marker="## Standalone primitive evidence — 2026-10-14"
     section=marker+"\n\nOwned Rust Create/Update/current/Assign primitives, stale/session/retired UUID/Cancel/budget/Undo/Redo guards and independent cold metadata have a [measured receipt](../../../docs/validation/2026-10-14-owned-layer-primitives.json). 15 focused checks are included in 375 workspace tests. Preset/Hidden schema, actual panel/CMD/modal/current-output and complete Layer acceptance remain open; feature status and every full checklist stay unchanged.\n\n"
     if marker not in text:text=text.replace("## Hợp đồng thiết kế",section+"## Hợp đồng thiết kế",1)
     feature_path.write_text(text,encoding="utf-8")
     status=package/"IMPLEMENTATION_STATUS.md";text=status.read_text(encoding="utf-8")
-    note="\n\nLayers primitive checkpoint mới: 375 workspace tests; 15 kiểm tra tập trung là subset, một tiến trình Lamynus mở lạnh giữ metadata. [Bằng chứng](../docs/validation/2026-10-14-owned-layer-primitives.md). Preset/Hidden schema và panel/CMD/đầy đủ OM9-LAYER-001 còn mở; các receipt native/UI trước giữ checkpoint nguồn cũ."
+    note="\n\nLayers primitive checkpoint mới: 375 workspace tests; 15 kiểm tra tập trung là subset, một tiến trình Lamynus mở lạnh giữ metadata. [Bằng chứng](../docs/validation/2026-10-14-owned-layer-primitives.md). Preset/Hidden schema và panel/CMD/đầy đủ LAMYNUS-LAYER-001 còn mở; các receipt native/UI trước giữ checkpoint nguồn cũ."
     if note not in text:text=text.rstrip()+note+"\n"
     status.write_text(text,encoding="utf-8")
     path=ROOT/"README.md";text=path.read_text(encoding="utf-8")
@@ -95,7 +95,7 @@ primitive batch. No feature/capability or full acceptance gate is promoted.
     prefix="Owned Layers primitive;"
     item["evidence"]=[e for e in item["evidence"] if not e.startswith(prefix)]
     item["evidence"].append(prefix+" 375 workspace tests, 15 focused subsets, source-frozen receipt and one bounded actual cold Lamynus child. Core Create/current/Update/plain Assign have session/retired UUID/caller/batch/permission/Cancel/budget/Undo/Redo guards; by-layer scene color and explicit preferences persist. Whole Layers/preset/Hidden/UI/current-output remain open; earlier SDK/native UI checkpoints are historical for the changed source.")
-    item["next_document"]="Lamynus_Codex_Spec_v2/specs/01-core/om9-layer-001-layer-management.md"
+    item["next_document"]="Lamynus_Codex_Spec_v2/specs/01-core/lamynus-layer-001-layer-management.md"
     item["next_action"]="Implement durable preset-slot and independent Hidden schema with explicit migration, then connect complete Layers panel/CMD/current-output/modal/selection behavior; continue full RCORE-00 acceptance."
     write(path,data)
     path=ROOT/"docs/validation/opennurbs-test-roadmap.json";data=json.loads(path.read_text(encoding="utf-8"))

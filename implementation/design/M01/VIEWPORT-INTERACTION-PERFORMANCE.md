@@ -1,7 +1,7 @@
 # Viewport interaction performance (2026-10-20)
 
 Plan and measured progress for smooth orbit/zoom/pan with many objects. Full phase plan is recorded in
-the session plan and summarized here; this file is linked from `OM9-L2-01-06/L2.json` and
+the session plan and summarized here; this file is linked from `LAMYNUS-L2-01-06/L2.json` and
 `L3-002/l3.json`.
 
 ## Targets (RTX 3060 12 GB, 1600x1000, 4 views, 4x MSAA)

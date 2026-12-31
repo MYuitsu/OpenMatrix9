@@ -1,4 +1,4 @@
-// Spec: OM9-FILE-012 — Rhino 5 archive exchange.
+// Spec: LAMYNUS-FILE-012 — Rhino 5 archive exchange.
 use lamynus_rust::{command_completion, core_3dm, ffi};
 use std::ffi::CStr;
 

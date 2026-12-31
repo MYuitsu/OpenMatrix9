@@ -5,7 +5,7 @@ selected parents. Its reply protocol does not create an associative recipe. Unti
 host can create and replay that recipe from canonical curves, the add-on now refuses
 the operation rather than publishing a non-associative result or deleting the inputs.
 
-On 2026-11-16, `CARGO_TARGET_DIR=L:/om9-target cargo test -p om9-addon-tools --lib
+On 2026-11-16, `CARGO_TARGET_DIR=L:/lamynus-target cargo test -p lamynus-addon-tools --lib
 -j 2` passed 11 tests, including a new add-on event regression asserting refusal and
 empty create/delete lists for two touching lines. `python tools/public_source_audit.py`
 passed (16122 source files, 594 icon bindings, 593 SVGs). This is add-on unit evidence
@@ -33,9 +33,9 @@ alone does not implement automatic propagation or a user-facing command.
 The new core test first failed with `Unsupported("history producer")`, then passed
 after registration. It checks two line parents, one translated, the child's endpoints
 after a source edit and explicit recompute, and retention of the last good child on a
-disconnected input. All 9 `om9-core --test producers` tests passed; the 7 matching
-`om9-core --test top11 join` tests passed, and `cargo check -p om9-kernel -j 2`
-passed. All used `L:/om9-target` and `-j 2`. These are core/compile checks, not host
+disconnected input. All 9 `lamynus-core --test producers` tests passed; the 7 matching
+`lamynus-core --test top11 join` tests passed, and `cargo check -p lamynus-kernel -j 2`
+passed. All used `L:/lamynus-target` and `-j 2`. These are core/compile checks, not host
 transaction, display, persistence, automatic propagation, or desktop evidence. The
 producer currently follows the existing registry's default-limits convention; host
 admission and cancellation must be checked when the command is wired.
@@ -57,7 +57,7 @@ and unchanged Undo. Both pass in the default OCCT-enabled build and in the porta
 source stamp: rebuilt results carried old recipe stamps even though the producer used
 the current source. The shared recompute path now publishes the current stamps and
 records the same stamps on the recipe. The 25 `associative_rebuild`, 9 `producers`,
-and 2 `crv2view` tests pass. All runs used `L:/om9-target` and `-j 2`.
+and 2 `crv2view` tests pass. All runs used `L:/lamynus-target` and `-j 2`.
 
 The test calls explicit recompute; it does **not** show that editing a parent
 automatically updates its child, or that the parent edit and child update share one

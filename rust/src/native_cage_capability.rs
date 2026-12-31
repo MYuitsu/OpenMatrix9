@@ -115,7 +115,7 @@ pub(crate) fn policy(operation:OperationId,input:RepresentationKind,r:&Request)
                 ||r.input_count==0||!r.has_control||r.retained{return unsupported();}
         }
     }
-    let id=match r.kind{Kind::Create=>"OM9-TRANSFORM-041",Kind::Capture=>"OM9-TRANSFORM-020",Kind::Release=>"OM9-TRANSFORM-022",Kind::None=>unreachable!()};
+    let id=match r.kind{Kind::Create=>"LAMYNUS-TRANSFORM-041",Kind::Capture=>"LAMYNUS-TRANSFORM-020",Kind::Release=>"LAMYNUS-TRANSFORM-022",Kind::None=>unreachable!()};
     Ok((Backend::NativeCageAdapters,&[OperationConstraint::ValidateSourceStamp,OperationConstraint::ValidateNativeInput,
         OperationConstraint::PrivateOwnedInput,OperationConstraint::ReportConversionFacts],id))
 }

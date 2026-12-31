@@ -1,10 +1,10 @@
 # RAM diagnostics theo yêu cầu — 2026-11-05
 
-Phạm vi R1: projection chỉ đọc trên tài khoản RAM hiện có và MCP `om9_memory`. Không đổi quota/Undo, geometry, meshing/export, Gumball hay phiên OM9 đang mở. Nền tảng trước: [account roots/Weak](2026-11-05-account-root-and-weak-document-memory.md), [cache recency](2026-11-05-picking-cache-recency-qos.md). [Checklist còn lại](../../implementation/design/M01/viewport-export-separation-20261102/PLAN.md).
+Phạm vi R1: projection chỉ đọc trên tài khoản RAM hiện có và MCP `lamynus_memory`. Không đổi quota/Undo, geometry, meshing/export, Gumball hay phiên LAMYNUS đang mở. Nền tảng trước: [account roots/Weak](2026-11-05-account-root-and-weak-document-memory.md), [cache recency](2026-11-05-picking-cache-recency-qos.md). [Checklist còn lại](../../implementation/design/M01/viewport-export-separation-20261102/PLAN.md).
 
 ## Đường sử dụng và semantics
 
-Tool `om9_memory` có trong catalog headless và catalog của proxy live. Cả hai gọi cùng `Controller`/shared account. New/Open vẫn theo cơ chế hiện hành; không tự tạo document để có report. Arguments là `{}` hoặc `{"additional_pending_bytes": 1048576}`. Chỉ số nguyên u64 không âm được nhận; unknown fields, null/string/fraction/negative bị từ chối. Tool không trả danh sách object, geometry, lịch sử recipe hoặc path file; không đính report vào mọi `om9_state` hoặc frame.
+Tool `lamynus_memory` có trong catalog headless và catalog của proxy live. Cả hai gọi cùng `Controller`/shared account. New/Open vẫn theo cơ chế hiện hành; không tự tạo document để có report. Arguments là `{}` hoặc `{"additional_pending_bytes": 1048576}`. Chỉ số nguyên u64 không âm được nhận; unknown fields, null/string/fraction/negative bị từ chối. Tool không trả danh sách object, geometry, lịch sử recipe hoặc path file; không đính report vào mọi `lamynus_state` hoặc frame.
 
 Report gồm configured/effective byte limit và learned 60% ceiling nếu đã có; bộ nhớ coordinator/document/history, external documents/controls/reservations và caller-held riêng. Ba khoản này tạo `tracked_total_bytes`; `external_classes` là chi tiết của khoản external đã tính, không cộng thêm lần nữa. Các class Document/Undo ở bảng external chỉ là reservation external (thường 0), không phải toàn bộ document/history bằng 0. Materialized/pending được tách; Undo policy 1024 MiB không phải allocation cấp sẵn. Undo inventory là cached estimate có growth/capture-change flag, không tự kiểm kê lại hay cắt lịch sử.
 
@@ -18,7 +18,7 @@ API core dùng lại storage-only projection thay vì validation/admission. Gi�
 
 ## Kiểm chứng
 
-Windows x64, default features, `CARGO_TARGET_DIR=E:\om9-surface-snap-validation`, Cargo `-j 2`, dev debug=0/incremental=0, OCCT 8.0.1 SDK/TBB/jemalloc runtime như trước. Không khởi động hoặc đổi binary phiên desktop hiện tại.
+Windows x64, default features, `CARGO_TARGET_DIR=E:\lamynus-surface-snap-validation`, Cargo `-j 2`, dev debug=0/incremental=0, OCCT 8.0.1 SDK/TBB/jemalloc runtime như trước. Không khởi động hoặc đổi binary phiên desktop hiện tại.
 
 Sáu test core mới kiểm:
 
@@ -47,7 +47,7 @@ Batch cuối `build/standalone-validation/ui-artifacts/memory-diagnostics-202611
 
 Không cộng lại 6/2 focused tests thành test riêng. Không chạy lại toàn native STL accuracy matrix hoặc large RAM batch vì thay đổi chỉ thêm diagnostics và tách storage helper dùng chung, không đổi mesher/export. Những gate đó vẫn theo phạm vi bằng chứng đã có, không được nhận là nghiệm thu mới ở lượt này.
 
-CLI acceptance `build/standalone-validation/ui-artifacts/memory-diagnostics-cli-20261105-051556`: build default dev binary tại target riêng (`-j 2`), process `om9.exe --mcp` exit 0, 9 JSON-RPC replies, một Point fixture, typed state trước/sau bằng nhau. `memory.json` và request/response JSONL được giữ trong run. Hai lần thử cùng fixture definition: script đầu dùng Int32 để lookup request ID Int64 nên assertion đọc nhầm null; response thực đã có Point. Đã sửa khóa script sang string và chạy lại; source/binary sản phẩm không đổi.
+CLI acceptance `build/standalone-validation/ui-artifacts/memory-diagnostics-cli-20261105-051556`: build default dev binary tại target riêng (`-j 2`), process `lamynus.exe --mcp` exit 0, 9 JSON-RPC replies, một Point fixture, typed state trước/sau bằng nhau. `memory.json` và request/response JSONL được giữ trong run. Hai lần thử cùng fixture definition: script đầu dùng Int32 để lookup request ID Int64 nên assertion đọc nhầm null; response thực đã có Point. Đã sửa khóa script sang string và chạy lại; source/binary sản phẩm không đổi.
 
 Số quan sát thực từ lượt CLI thành công:
 
@@ -60,21 +60,21 @@ Số quan sát thực từ lượt CLI thành công:
 | Physical Available / dự phòng | 24.740.933.632 / 6.863.531.622 |
 | Commit limit / used / dự phòng | 77.023.924.224 / 49.417.502.720 / 268.435.456 |
 
-Physical sample age 114 µs, commit age 46 µs, collection 118 µs trên **fixture một Point**. Undo policy 1024 MiB, hardware cap 32.727 MiB. Đây không phải RAM/RSS của cả app hoặc benchmark model thật, latency desktop hay FPS. Không triển khai binary vào phiên OM9 đang mở và chưa kiểm client connector đang chạy nhận tool mới.
+Physical sample age 114 µs, commit age 46 µs, collection 118 µs trên **fixture một Point**. Undo policy 1024 MiB, hardware cap 32.727 MiB. Đây không phải RAM/RSS của cả app hoặc benchmark model thật, latency desktop hay FPS. Không triển khai binary vào phiên LAMYNUS đang mở và chưa kiểm client connector đang chạy nhận tool mới.
 
 Fingerprint source SHA-256 `7f4b4d7c7e5fae648ec2fc08958867f100e017174f8bf7ac7924107b18948c46`: nối lần lượt UTF-8 path + NUL + raw bytes của bảy file dưới đây; đây không phải Git commit hoặc fingerprint toàn workspace:
 
 ```text
-crates/om9-core/src/transaction.rs
-crates/om9-core/src/transaction/memory_diagnostics.rs
-crates/om9-app/src/mcp.rs
-crates/om9-app/src/mcp/state.rs
-crates/om9-app/src/mcp/tools.rs
-crates/om9-app/src/mcp/live.rs
-crates/om9-app/tests/mcp_stdio.rs
+crates/lamynus-core/src/transaction.rs
+crates/lamynus-core/src/transaction/memory_diagnostics.rs
+crates/lamynus-app/src/mcp.rs
+crates/lamynus-app/src/mcp/state.rs
+crates/lamynus-app/src/mcp/tools.rs
+crates/lamynus-app/src/mcp/live.rs
+crates/lamynus-app/tests/mcp_stdio.rs
 ```
 
-Binary dev được chạy: `E:\om9-surface-snap-validation\debug\om9.exe`, SHA-256 `ded81c7172d51a31cc6872b645a716c85d7891d33f944953a6269dc55e8e339c` tại thời điểm acceptance. Binary target có thể được build lượt sau; hash này là receipt lịch sử, không nói bản đang mở đã được thay. Plan/alias, README, live ledger và runtime owner M01 L2-01-02/03/06 đã đồng bộ phạm vi. Audit/JSON/links và prune chốt bên dưới; không nâng toàn R1 thành complete.
+Binary dev được chạy: `E:\lamynus-surface-snap-validation\debug\lamynus.exe`, SHA-256 `ded81c7172d51a31cc6872b645a716c85d7891d33f944953a6269dc55e8e339c` tại thời điểm acceptance. Binary target có thể được build lượt sau; hash này là receipt lịch sử, không nói bản đang mở đã được thay. Plan/alias, README, live ledger và runtime owner M01 L2-01-02/03/06 đã đồng bộ phạm vi. Audit/JSON/links và prune chốt bên dưới; không nâng toàn R1 thành complete.
 
 `tools/public_source_audit.py` exit 0: 15.184 source files, 594 icon bindings, 593 SVG, errors rỗng. JSON, source/binary fingerprints, terminal/CLI receipts và 50 local Markdown links đã kiểm tra. `git diff --check` không lỗi whitespace trong scope, chỉ cảnh báo CRLF/LF sẵn có. Prune qua `tools/prune_build_artifacts.py --apply` sau kiểm tra đích trong checkout, giữ 10 run mới nhất mỗi root cùng các run được dẫn; không xóa target ngoài checkout. Không chạy lại Rust sau thay đổi chỉ ở hồ sơ.
 

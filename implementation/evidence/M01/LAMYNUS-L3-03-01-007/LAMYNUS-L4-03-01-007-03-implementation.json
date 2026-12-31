@@ -1,0 +1,14 @@
+{
+  "l4": "LAMYNUS-L4-03-01-007-03",
+  "l3": "LAMYNUS-L3-03-01-007",
+  "date": "2026-10-22",
+  "status": "IMPLEMENTED_AND_TESTED",
+  "source_paths": [
+    "crates/lamynus-app/src/ui.rs",
+    "crates/lamynus-scene/src/workspace.rs"
+  ],
+  "tests": [
+    "crates/lamynus-app/tests/chrome_actions.rs"
+  ],
+  "oracle": "view_tab_switches_active_and_maximized_view"
+}

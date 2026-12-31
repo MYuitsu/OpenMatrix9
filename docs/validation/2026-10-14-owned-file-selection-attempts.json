@@ -5,7 +5,7 @@
       "result": "failed_audit_comparison",
       "reason": "Native dialog selected Save/SaveAs/Open paths and restored geometry. Final full Document equality incorrectly included renewed runtime owner/session fields; correction must compare all persistent content and separately require renewed runtime authority.",
       "receipt": {
-        "active_file_path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\build\\standalone-validation\\om9-ui-profile-9q17g5bx\\selected.om9",
+        "active_file_path": "H:\\FreeCAD-src\\Mod\\Lamynus\\build\\standalone-validation\\lamynus-ui-profile-9q17g5bx\\selected.lamx",
         "adapter": "AdapterInfo { name: \"NVIDIA GeForce RTX 3060\", vendor: 4318, device: 9476, device_type: DiscreteGpu, device_pci_bus_id: \"0000:0b:00.0\", driver: \"NVIDIA\", driver_info: \"610.88\", backend: Vulkan, subgroup_min_size: 32, subgroup_max_size: 32, transient_saves_memory: Some(false), limit_bucket: None }",
         "checks": [
           "real Windows Save selection writes exact owned document",
@@ -141,7 +141,7 @@
             "observed": true,
             "phase": "SavePath",
             "pid": 32104,
-            "returned_path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\build\\standalone-validation\\om9-ui-profile-9q17g5bx\\selected.om9",
+            "returned_path": "H:\\FreeCAD-src\\Mod\\Lamynus\\build\\standalone-validation\\lamynus-ui-profile-9q17g5bx\\selected.lamx",
             "ui_thread": 16040
           },
           {
@@ -153,7 +153,7 @@
             "observed": true,
             "phase": "SavePath",
             "pid": 32104,
-            "returned_path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\build\\standalone-validation\\om9-ui-profile-9q17g5bx\\selected.om9",
+            "returned_path": "H:\\FreeCAD-src\\Mod\\Lamynus\\build\\standalone-validation\\lamynus-ui-profile-9q17g5bx\\selected.lamx",
             "ui_thread": 16040
           },
           {
@@ -165,7 +165,7 @@
             "observed": true,
             "phase": "OpenPath",
             "pid": 32104,
-            "returned_path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\build\\standalone-validation\\om9-ui-profile-9q17g5bx\\selected.om9",
+            "returned_path": "H:\\FreeCAD-src\\Mod\\Lamynus\\build\\standalone-validation\\lamynus-ui-profile-9q17g5bx\\selected.lamx",
             "ui_thread": 16040
           }
         ],
@@ -408,7 +408,7 @@
         "passes": 31,
         "saved_document_id": "edc7dc32-a2a6-439d-922c-6e9a87ff62a8",
         "scope": "owned_file_native_selection_slice",
-        "screenshot": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\build\\standalone-validation\\om9-ui-profile-9q17g5bx\\workspace.png",
+        "screenshot": "H:\\FreeCAD-src\\Mod\\Lamynus\\build\\standalone-validation\\lamynus-ui-profile-9q17g5bx\\workspace.png",
         "screenshot_saved": true,
         "undo": 0,
         "view_rects": {

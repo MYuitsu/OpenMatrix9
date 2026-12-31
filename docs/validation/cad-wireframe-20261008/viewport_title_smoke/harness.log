@@ -9,7 +9,7 @@
                        "passed":  true
                    },
                    {
-                       "name":  "native MDI title chrome is suppressed inside OM9",
+                       "name":  "native MDI title chrome is suppressed inside LAMYNUS",
                        "passed":  true
                    },
                    {
@@ -195,5 +195,5 @@
                      ],
     "ok":  true
 }
-Artifacts: H:\FreeCAD-src\build\om9-dev\build\viewport_title_smoke-1\7b06bc5c1e2e4fb9bdd3300ad6dc30d7
+Artifacts: H:\FreeCAD-src\build\lamynus-dev\build\viewport_title_smoke-1\7b06bc5c1e2e4fb9bdd3300ad6dc30d7
 

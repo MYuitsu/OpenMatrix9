@@ -1824,7 +1824,7 @@ fn tools_input_four_profile_folded_rails_sweep_the_selected_branch() {
     assert_eq!(profiles.len(), 2);
     c.set_history_record(true).unwrap();
     c.select_objects(&profiles).unwrap();
-    c.dispatch("OM9-SURFACE-119", InvocationOrigin::Menu).unwrap();
+    c.dispatch("LAMYNUS-SURFACE-119", InvocationOrigin::Menu).unwrap();
     let recipe = *c.document().history.recipes.keys().next().unwrap();
     assert_eq!(c.document().history.recipes[&recipe].inputs.len(), 6);
     let mut desktop = lamynus_app::ui::MatrixApp::from_controller(c).unwrap();
@@ -1966,7 +1966,7 @@ fn tools_input_four_profile_move_keeps_other_sections_and_sweep_sources() {
     }
     c.set_history_record(true).unwrap();
     c.select_objects(&profiles).unwrap();
-    c.dispatch("OM9-SURFACE-119", InvocationOrigin::Menu).unwrap();
+    c.dispatch("LAMYNUS-SURFACE-119", InvocationOrigin::Menu).unwrap();
     let result = c.document().entities.values().find(|e| !placed.entities.contains_key(&e.id)).unwrap();
     assert!(matches!(result.geometry, Geometry::Brep(_) | Geometry::NativeBrep(_)));
     let output = result.id;
@@ -2548,7 +2548,7 @@ fn join_history_creation_is_visible_and_enabled() {
         c.attach_addons(addon.clone(), &names);
         let target = c.icon_target("gvJoinHistory", None).unwrap();
         assert!(target.addon && target.enabled);
-        for name in ["gvJoinHistory", "JoinHistory", "OM9-TOOLS-017"] {
+        for name in ["gvJoinHistory", "JoinHistory", "LAMYNUS-TOOLS-017"] {
             assert!(c.is_available(name), "{name}");
         }
         c.select_objects(&[a_id, b_id]).unwrap();
@@ -3133,7 +3133,7 @@ fn original_tools_aliases_match_menu_routes_and_geometry() {
         addon.lock().unwrap().disable(package).unwrap();
         let mut c = Controller::new(Document::with_template_tolerance("disabled tools"), Limits::default()).unwrap();
         c.attach_addons(addon.clone(), &names);
-        for (code, alias, fallback, enabled) in [("BuilderOutsideRingRail", "gvOutsideRingRail", "OM9-TOOLS-003", true), ("BuilderImageTrace", "gvImageTrace", "OM9-TOOLS-016", false)] {
+        for (code, alias, fallback, enabled) in [("BuilderOutsideRingRail", "gvOutsideRingRail", "LAMYNUS-TOOLS-003", true), ("BuilderImageTrace", "gvImageTrace", "LAMYNUS-TOOLS-016", false)] {
             assert!(c.addon_code(alias).is_none());
             let target = c.icon_target(code, None).expect("visible builtin fallback");
             assert!(!target.addon);
@@ -3306,7 +3306,7 @@ fn benchmark_builtin_vs_addon_curve_commands() {
             if addon {
                 c.run_addon_command(if case == 0 { "CurveLineSingleLine" } else { "CurveCircleCenterRadius" }).unwrap();
             } else {
-                c.submit(if case == 0 { "OM9-CURVE-002" } else { "OM9-CURVE-005" }).unwrap();
+                c.submit(if case == 0 { "LAMYNUS-CURVE-002" } else { "LAMYNUS-CURVE-005" }).unwrap();
             }
             if case == 0 {
                 c.submit("0,0,0").unwrap();
@@ -3490,7 +3490,7 @@ fn transform_commands_act_on_the_selection() {
         .collect();
     let mut c = Controller::new(Document::new("transform"), Limits::default()).unwrap();
     c.attach_addons(host_with(&tmp, &["curves", "transform"]), &names);
-    assert!(c.is_available("OM9-TOP11-006"), "Top 11 Move icon");
+    assert!(c.is_available("LAMYNUS-TOP11-006"), "Top 11 Move icon");
     assert_eq!(c.addon_code("move").as_deref(), Some("TopIconMove"));
     // A circle to work on.
     c.run_addon_command("CurveCircleCenterRadius").unwrap();

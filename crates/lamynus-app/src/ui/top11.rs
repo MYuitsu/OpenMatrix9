@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Top 11 toolbar adapter (OM9-L2-03-08): one click path, one status line.
+//! Top 11 toolbar adapter (LAMYNUS-L2-03-08): one click path, one status line.
 use super::*;
 use lamynus_core::top11::{GripHandle, Top11Action};
 

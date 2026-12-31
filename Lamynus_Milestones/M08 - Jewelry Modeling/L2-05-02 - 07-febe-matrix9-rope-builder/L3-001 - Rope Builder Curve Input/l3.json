@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-05-02-001",
+  "id": "LAMYNUS-L3-05-02-001",
   "milestone": "M08",
-  "parent_l2_id": "OM9-L2-05-02",
+  "parent_l2_id": "LAMYNUS-L2-05-02",
   "title": "Rope Builder Curve Input",
   "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
   "target_implementation_milestone": "M08",
@@ -10,12 +10,12 @@
   "source_original_path": "specs/08-ms08-advanced-jewelry-modeling/07-febe-matrix9-rope-builder/001-febe-rope-builder-curve-input/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-05-02-001",
+    "l3_id": "LAMYNUS-L3-05-02-001",
     "capability_id": "cap.05-02.rope-builder-curve-input",
-    "stable_owner_key": "OM9-L2-05-02/rope-builder-curve-input",
+    "stable_owner_key": "LAMYNUS-L2-05-02/rope-builder-curve-input",
     "title": "Rope Builder Curve Input",
     "slug": "rope-builder-curve-input",
-    "module_id": "OM9-L2-05-02",
+    "module_id": "LAMYNUS-L2-05-02",
     "module_path": "specs/08-ms08-advanced-jewelry-modeling/07-febe-matrix9-rope-builder/",
     "l3_path": "specs/08-ms08-advanced-jewelry-modeling/07-febe-matrix9-rope-builder/001-febe-rope-builder-curve-input/",
     "tag": "febe",
@@ -30,8 +30,8 @@
     "parent_scope": "Rope Builder: braided rope quanh rail curve; cỡ sợi, xoắn, spacing, cap.",
     "parent_exclusions": "Không viết lại Pipe/Curve sweep nền.",
     "depends_on_module_ids": [
-      "OM9-L2-02-04",
-      "OM9-L2-03-11"
+      "LAMYNUS-L2-02-04",
+      "LAMYNUS-L2-03-11"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -93,28 +93,28 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-05-02-001-01",
+      "id": "LAMYNUS-L4-05-02-001-01",
       "file": "M08 - Jewelry Modeling/L2-05-02 - 07-febe-matrix9-rope-builder/L3-001 - Rope Builder Curve Input/L4-01 - Source And Interface Contract/l4.json",
       "title": "Source And Interface Contract — Rope Builder Curve Input",
       "role": "CONTRACT_FIXTURE",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-05-02-001-02",
+      "id": "LAMYNUS-L4-05-02-001-02",
       "file": "M08 - Jewelry Modeling/L2-05-02 - 07-febe-matrix9-rope-builder/L3-001 - Rope Builder Curve Input/L4-02 - Owner Operation Or Dispatch/l4.json",
       "title": "Owner Operation Or Dispatch — Rope Builder Curve Input",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-05-02-001-01"
+        "LAMYNUS-L4-05-02-001-01"
       ]
     },
     {
-      "id": "OM9-L4-05-02-001-03",
+      "id": "LAMYNUS-L4-05-02-001-03",
       "file": "M08 - Jewelry Modeling/L2-05-02 - 07-febe-matrix9-rope-builder/L3-001 - Rope Builder Curve Input/L4-03 - Transaction And UI Acceptance/l4.json",
       "title": "Transaction And UI Acceptance — Rope Builder Curve Input",
       "role": "ACCEPTANCE",
       "depends_on_l4_ids": [
-        "OM9-L4-05-02-001-02"
+        "LAMYNUS-L4-05-02-001-02"
       ]
     }
   ],
@@ -126,7 +126,7 @@
       "evidence": "docs/validation/2026-12-30-three-routes.md",
       "traceability": "docs/validation/2026-12-30-command-routes.md"
     },
-    "target": "standalone_om9",
+    "target": "standalone_lamynus",
     "status": "partial",
     "checked": "2026-12-12",
     "command": "Builder_Rope",

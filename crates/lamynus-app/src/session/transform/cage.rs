@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Cage rows: Create Cage (`OM9-TRANSFORM-041`), Cage Edit (`OM9-TRANSFORM-020`) and
-//! ReleaseFromCage (`OM9-TRANSFORM-021`). The mathematical owner is `lamynus_core::cage`
-//! (OM9-L3-04-08-005).
+//! Cage rows: Create Cage (`LAMYNUS-TRANSFORM-041`), Cage Edit (`LAMYNUS-TRANSFORM-020`) and
+//! ReleaseFromCage (`LAMYNUS-TRANSFORM-021`). The mathematical owner is `lamynus_core::cage`
+//! (LAMYNUS-L3-04-08-005).
 //!
 //! A cage is an ordinary document object: a mesh box whose eight vertices are the cage corners,
 //! plus one semantic extension that keeps the corners the cage was created with. A caged object
@@ -14,12 +14,12 @@ use lamynus_core::model::{Entity, Extension};
 use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
 
-/// Matrix `Transform > Create Cage` (OM9-TRANSFORM-041).
-pub const CAGE: &str = "OM9-TRANSFORM-041";
-/// Matrix `Transform > Cage Edit` (OM9-TRANSFORM-020).
-pub const CAGE_EDIT: &str = "OM9-TRANSFORM-020";
-/// Matrix `Transform > ReleaseFromCage` (OM9-TRANSFORM-021).
-pub const RELEASE_CAGE: &str = "OM9-TRANSFORM-022";
+/// Matrix `Transform > Create Cage` (LAMYNUS-TRANSFORM-041).
+pub const CAGE: &str = "LAMYNUS-TRANSFORM-041";
+/// Matrix `Transform > Cage Edit` (LAMYNUS-TRANSFORM-020).
+pub const CAGE_EDIT: &str = "LAMYNUS-TRANSFORM-020";
+/// Matrix `Transform > ReleaseFromCage` (LAMYNUS-TRANSFORM-021).
+pub const RELEASE_CAGE: &str = "LAMYNUS-TRANSFORM-022";
 
 /// The one extension slot these rows own on an entity.
 const CAGE_SLOT: &str = lamynus_core::model::CAGE_EXTENSION_SLOT;

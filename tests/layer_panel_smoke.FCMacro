@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-# OM9-LAYER-001: real Qt gestures, durable object/layer state and transactions.
+# LAMYNUS-LAYER-001: real Qt gestures, durable object/layer state and transactions.
 import json, os, sys, time, traceback
 from pathlib import Path
 import FreeCAD as App, FreeCADGui as Gui, Part
@@ -7,7 +7,7 @@ from PySide6 import QtCore, QtGui, QtWidgets, QtTest
 sys.path.insert(0,str(Path(__file__).parent))
 from command_console_support import command_input
 out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT']); out.mkdir(parents=True, exist_ok=True)
-result = {'feature_id':'OM9-LAYER-001','checks':[]}
+result = {'feature_id':'LAMYNUS-LAYER-001','checks':[]}
 started=time.perf_counter()
 def check(name, ok):
     result['checks'].append({'name':name,'passed':bool(ok),'elapsed_seconds':round(time.perf_counter()-started,3)})
@@ -149,7 +149,7 @@ def run():
         dialog=window.findChild(QtWidgets.QDialog,'LamynusSurfaceOptions')
         check('Layered Loft preview opens',dialog is not None and dialog.isVisible())
         dialog.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).click();settle()
-        loft=[o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-SURFACE-009']
+        loft=[o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-SURFACE-009']
         check('Loft inherits current layer',len(loft)==1 and loft[0] in group(1).Group and loft[0].Shape.isValid())
         select();button('LamynusLightsCurrent').click();settle()
         select(a); button('LamynusLayerHide').click(); settle(); click('Lock',17)

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `OM9-L3-03-05-001/005`: display mode switching is presentation-only and preserves selection.
+//! `LAMYNUS-L3-03-05-001/005`: display mode switching is presentation-only and preserves selection.
 use lamynus_app::{
     display::DisplayPreferences,
     session::Controller,

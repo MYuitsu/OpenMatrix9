@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-01-12-008",
+  "id": "LAMYNUS-L3-01-12-008",
   "milestone": "M01",
-  "parent_l2_id": "OM9-L2-01-12",
+  "parent_l2_id": "LAMYNUS-L2-01-12",
   "title": "STL Tessellation Export Codec",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "target_implementation_milestone": "M07",
@@ -11,12 +11,12 @@
   "source_original_path": "specs/01-ms01-workbench-shell/05-be-native-project-codec-stl-export/008-be-stl-tessellation-export-codec/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-01-12-008",
+    "l3_id": "LAMYNUS-L3-01-12-008",
     "capability_id": "cap.01-12.stl-tessellation-export-codec",
-    "stable_owner_key": "OM9-L2-01-12/stl-tessellation-export-codec",
+    "stable_owner_key": "LAMYNUS-L2-01-12/stl-tessellation-export-codec",
     "title": "STL Tessellation Export Codec",
     "slug": "stl-tessellation-export-codec",
-    "module_id": "OM9-L2-01-12",
+    "module_id": "LAMYNUS-L2-01-12",
     "module_path": "specs/01-ms01-workbench-shell/05-be-native-project-codec-stl-export/",
     "l3_path": "specs/01-ms01-workbench-shell/05-be-native-project-codec-stl-export/008-be-stl-tessellation-export-codec/",
     "tag": "be",
@@ -31,7 +31,7 @@
     "parent_scope": "Save/load native document đầy đủ geometry/history/layer/gem instance; xuất STL watertight và báo lỗi hình học.",
     "parent_exclusions": "Không xây thêm 3DM reader trong codec native; không làm STEP/IGES ở giai đoạn này.",
     "depends_on_module_ids": [
-      "OM9-L2-01-03"
+      "LAMYNUS-L2-01-03"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [
@@ -387,7 +387,7 @@
     "target": "standalone Rust Lamynus",
     "evidence": [
       "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-01-12 - Be Native Project Codec Stl Export/L3-008 - STL Tessellation Export Codec/l3.json:8-10",
-      "implementation/design/M01/OM9-L2-01-12/crosswalk.json"
+      "implementation/design/M01/LAMYNUS-L2-01-12/crosswalk.json"
     ],
     "human_approval": null,
     "remaining": [

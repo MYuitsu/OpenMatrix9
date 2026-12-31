@@ -1,7 +1,7 @@
 # Surface constraints, Refit, Add Slash and History — 2026-10-09
 
-Verified supported slices: OM9-SURFACE-001/002/003/004/009 and the Surface
-dependency graph within OM9-HISTORY-001. Full features remain partial.
+Verified supported slices: LAMYNUS-SURFACE-001/002/003/004/009 and the Surface
+dependency graph within LAMYNUS-HISTORY-001. Full features remain partial.
 The user explicitly requested these missing options and spec_v1 synchronization.
 
 ## Reference and implementation
@@ -11,7 +11,7 @@ printed174–176 (Sweep2 and History), PDF193–195 / printed183–185 (Loft).
 The supplied PDF SHA256 is
 `8595cc94deaf53144210686439de29b90aa776472eaee0271d34d767cab6e246`.
 Manual continuations were inspected. Graph detachment/Undo behavior comes from
-the exact OM9-HISTORY-001 shared contract, not an invented Addendum chapter.
+the exact LAMYNUS-HISTORY-001 shared contract, not an invented Addendum chapter.
 
 Rust owns adaptive section fitting and bounded paired-rail parameter mapping.
 C++/Qt owns native support-face constraints, curve hull bounds, picking and
@@ -19,20 +19,20 @@ document dependency execution. Python is bootstrap/host test code. Sources are
 copied independently before geometric operations. Exact algorithms/defaults and
 remaining combinations: [advanced contract](../features/surface-advanced-options.md),
 [Surface History graph](../features/surface-history-workflow.md),
-[Sweep1](../features/OM9-SURFACE-001.md), [Sweep2](../features/OM9-SURFACE-003.md),
-[Loft](../features/OM9-SURFACE-009.md),
-[History002](../features/OM9-SURFACE-002.md), [History004](../features/OM9-SURFACE-004.md).
+[Sweep1](../features/LAMYNUS-SURFACE-001.md), [Sweep2](../features/LAMYNUS-SURFACE-003.md),
+[Loft](../features/LAMYNUS-SURFACE-009.md),
+[History002](../features/LAMYNUS-SURFACE-002.md), [History004](../features/LAMYNUS-SURFACE-004.md).
 
 ## Native build and runtime
 
 Matching MSVC x64/Ninja/Qt6/OpenCascade SDK in `H:/FreeCAD-src/build/relWithDebInfo`,
 dependency prefix `H:/FreeCAD-src/.pixi/envs/default/Library`. Isolated native
-target `cmake --build H:/FreeCAD-src/build/om9-surface-options --target OpenMatrix9Gui --parallel 4`
+target `cmake --build H:/FreeCAD-src/build/lamynus-surface-options --target LamynusGui --parallel 4`
 completed with exit0. The module now links the native Part SDK for persistent
-`OpenMatrix9Gui::SurfaceHistory`; workbench initialization loads Part first.
+`LamynusGui::SurfaceHistory`; workbench initialization loads Part first.
 Build emits OCCT deprecated-header warnings.
 
-Validated module: `H:/FreeCAD-src/build/om9-surface-options/bin/OpenMatrix9Gui.pyd`.
+Validated module: `H:/FreeCAD-src/build/lamynus-surface-options/bin/LamynusGui.pyd`.
 SHA256: `1c0e6d930d3a5f91683fec1d72136e9619e3d800dea652ec074c6f0b9bb69b49`.
 Each main macro asserts its actual import path. Validation uses private profiles,
 documents and processes; it does not replace an already-loaded user module.
@@ -40,11 +40,11 @@ documents and processes; it does not replace an already-loaded user module.
 Run from `H:/FreeCAD-src`, substituting the Macro name for each suite:
 
 ```powershell
-rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File Mod/OpenMatrix9/tests/run_menu_smoke.ps1 -FreeCADExe H:/FreeCAD-src/build/relWithDebInfo/bin/FreeCAD.exe -DependencyPrefix H:/FreeCAD-src/.pixi/envs/default/Library -Macro surface_advanced_smoke.FCMacro -NativeModuleDirectory H:/FreeCAD-src/build/om9-surface-options/bin -TimeoutSeconds 120
+rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File Mod/Lamynus/tests/run_menu_smoke.ps1 -FreeCADExe H:/FreeCAD-src/build/relWithDebInfo/bin/FreeCAD.exe -DependencyPrefix H:/FreeCAD-src/.pixi/envs/default/Library -Macro surface_advanced_smoke.FCMacro -NativeModuleDirectory H:/FreeCAD-src/build/lamynus-surface-options/bin -TimeoutSeconds 120
 ```
 
 All six final native suites exit0, **530/530 checks passed**. Artifact paths
-below are relative to `Mod/OpenMatrix9`.
+below are relative to `Mod/Lamynus`.
 
 | Suite | Passed | Artifact |
 |---|---:|---|
@@ -55,7 +55,7 @@ below are relative to `Mod/OpenMatrix9`.
 | Existing Surface option regression | 180 | `build/surface_options_smoke-1/4ccd74c2744044d6b0062bc82e108583/results.json` |
 | Existing Surface baseline regression | 97 | `build/surface_commands_smoke-1/095f6e3de0c74bae9fb9ba5c96bb5a8c/results.json` |
 
-Cold restore sets `OM9_HISTORY_RESTORE_FILE` to the main History suite's
+Cold restore sets `LAMYNUS_HISTORY_RESTORE_FILE` to the main History suite's
 `surface-history-3.FCStd`, invokes the same macro in a fresh process/profile,
 then restores that environment variable. The native module was absent before
 opening the document, restored the correct native type automatically, and a

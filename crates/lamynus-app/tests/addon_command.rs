@@ -174,8 +174,8 @@ fn gem_builders_use_the_host_with_and_without_the_legacy_add_on() {
             controller.attach_addons(host(&tmp), &names);
         }
         for (feature, tool) in [
-            ("OM9-GEM-002", GemPlacementTool::OnCurve),
-            ("OM9-GEM-011", GemPlacementTool::OnSurface),
+            ("LAMYNUS-GEM-002", GemPlacementTool::OnCurve),
+            ("LAMYNUS-GEM-011", GemPlacementTool::OnSurface),
         ] {
             assert!(controller.is_available(feature), "{feature}");
             controller.dispatch(feature, InvocationOrigin::Menu).unwrap();
@@ -183,7 +183,7 @@ fn gem_builders_use_the_host_with_and_without_the_legacy_add_on() {
             assert!(controller.addon_builder().is_none());
             controller.cancel();
         }
-        for command in ["_gvGemOnCrv", "OM9-GEM-002"] {
+        for command in ["_gvGemOnCrv", "LAMYNUS-GEM-002"] {
             controller.select_objects(&[rail]).unwrap();
             controller.submit(command).unwrap();
             controller.submit("Size=2").unwrap();
@@ -221,7 +221,7 @@ fn gem_builders_use_the_host_with_and_without_the_legacy_add_on() {
     assert!(controller.addon_host().is_some(), "add-on survives File > Open");
     controller.addon_host().unwrap().lock().unwrap().disable("gem_on_curve").unwrap();
     controller.refresh_addon_names(&names);
-    assert!(controller.is_available("OM9-GEM-002"));
-    assert!(controller.is_available("OM9-GEM-011"));
+    assert!(controller.is_available("LAMYNUS-GEM-002"));
+    assert!(controller.is_available("LAMYNUS-GEM-011"));
     fs::remove_dir_all(&tmp).unwrap();
 }

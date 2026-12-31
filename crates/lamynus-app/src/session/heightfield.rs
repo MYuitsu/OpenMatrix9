@@ -1,10 +1,10 @@
-//! Heightfield from Image (`Heightfield`, OM9-SURFACE-031).
+//! Heightfield from Image (`Heightfield`, LAMYNUS-SURFACE-031).
 
 use lamynus_core::geometry::{Geometry, NurbsSurface};
 
 use super::{Controller, Error};
 
-pub const HEIGHTFIELD: &str = "OM9-SURFACE-031";
+pub const HEIGHTFIELD: &str = "LAMYNUS-SURFACE-031";
 
 #[derive(Debug, Clone)]
 pub struct HeightfieldPending {

@@ -10,8 +10,8 @@
 
 **Spec:**
 
-- [RCORE-04 Command Line Options](../../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/04-command-engine.md#command-line-options).
-- [Builder Framework](../../../OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-buildercore-001-builder-framework.md#command-line-options).
+- [RCORE-04 Command Line Options](../../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/04-command-engine.md#command-line-options).
+- [Builder Framework](../../../Lamynus_Codex_Spec_v1/specs/01-core/lamynus-buildercore-001-builder-framework.md#command-line-options).
 - Các supported slices của Curve, Rebuild và Surface trong Spec v1 giữ nguyên điều kiện geometry và defaults đã công bố.
 
 ## Global Constraints
@@ -22,8 +22,8 @@
 - CMD và Builder có thể có tập option riêng; shared option dùng cùng key/state/validator. Không giữ hai accepted values độc lập.
 - Input sai giữ accepted values và preview trước đó; draft không bị ghi đè. Snapshot refresh không phát lại user event.
 - Một transaction cho geometry+parameters+metadata theo feature. Cancel không output/Undo document; stale generation/revision không publish.
-- Dùng duy nhất SDK `H:/FreeCAD-src/build/relWithDebInfo`, cache plugin `H:/FreeCAD-src/build/openmatrix9-history-cage` và target `OpenMatrix9Gui` qua `build/build-om9-plugin.ps1`.
-- Runtime đề xuất `H:/FreeCAD-src/build/command-options-runtime-20261012`; launcher `build/run-om9-plugin.ps1`, profile riêng từng run. Không build/configure FreeCAD root hoặc sao chép nguyên host.
+- Dùng duy nhất SDK `H:/FreeCAD-src/build/relWithDebInfo`, cache plugin `H:/FreeCAD-src/build/lamynus-history-cage` và target `LamynusGui` qua `build/build-lamynus-plugin.ps1`.
+- Runtime đề xuất `H:/FreeCAD-src/build/command-options-runtime-20261012`; launcher `build/run-lamynus-plugin.ps1`, profile riêng từng run. Không build/configure FreeCAD root hoặc sao chép nguyên host.
 - Worker default vẫn 60% logical CPUs, làm tròn xuống, tối thiểu một. Không cleanup recursive, không đổi branch hoặc ghi đè thay đổi khác.
 - Không thêm dependencies Rust mới cho option UI. FFI dùng owned data phía Rust và caller-owned buffers phía Qt, có bounds và error status.
 
@@ -39,13 +39,13 @@ Mỗi mục được kiểm ở Rust và/hoặc native trong các task sở hữ
 
 ## Baseline và phạm vi consumer
 
-- Checkout: `H:/FreeCAD-src/Mod/OpenMatrix9`, branch tại thời điểm lập kế hoạch `codex/rhino-core-object-foundations`; có nhiều thay đổi đang làm từ các công việc khác. Không commit/stage cả checkout.
+- Checkout: `H:/FreeCAD-src/Mod/Lamynus`, branch tại thời điểm lập kế hoạch `codex/rhino-core-object-foundations`; có nhiều thay đổi đang làm từ các công việc khác. Không commit/stage cả checkout.
 - CMake cache đã đối chiếu đúng source checkout và SDK chung; runtime hiện hành là `initial-parameters-runtime109-20261012`. Runtime mới phải được chọn qua script có build-cache mutex.
 - `CommandConsole` hiện dùng regex cố định cho sáu tên và biến click Mode thành Mode=Line. `CurveController::acceptInput` lấy draft trước khi biết input hợp lệ, còn `cancelInput` hủy toàn command; cần sửa theo option phase.
 - `SurfaceController` có native options UI và solver thật cho Sweep1/Sweep2/Loft. Controls hiện ghi thẳng vào C++ `SurfaceOptions`; CMD chưa có đường nhập shared option values.
 - CoreRebuild có controls Degree/PointCount/DeleteInput và preview/publication hiện hữu. Tích hợp vào schema chung, giữ guards và transaction hiện có.
 - Native consumers dùng Curve đang hỗ trợ và Surface/Rebuild controls thật. Các option chưa có geometry adapter vẫn disabled; không bật gvGemOnCrvAdvanced hoặc suy defaults từ ảnh.
-- Baseline `rtk cargo test --manifest-path Mod/OpenMatrix9/rust/Cargo.toml` dừng ở lib tests: 120 pass, 1 fail. Lỗi `support_snapshot::evaluation_tests::owned_curve_jets_match_native_value_and_three_derivatives_for_nineteen_families` với OffsetBezier parameter 0.1, derivative 3; rerun exact test cũng fail. Chưa sửa product code Command Line Options khi lỗi này xuất hiện; integration suites chưa chạy sau lib failure. Kiểm tra lại baseline lúc bắt đầu execution và ghi riêng nếu còn lỗi, không báo full Rust pass khi test này vẫn fail.
+- Baseline `rtk cargo test --manifest-path Mod/Lamynus/rust/Cargo.toml` dừng ở lib tests: 120 pass, 1 fail. Lỗi `support_snapshot::evaluation_tests::owned_curve_jets_match_native_value_and_three_derivatives_for_nineteen_families` với OffsetBezier parameter 0.1, derivative 3; rerun exact test cũng fail. Chưa sửa product code Command Line Options khi lỗi này xuất hiện; integration suites chưa chạy sau lib failure. Kiểm tra lại baseline lúc bắt đầu execution và ghi riêng nếu còn lỗi, không báo full Rust pass khi test này vẫn fail.
 
 ## File Structure
 
@@ -61,7 +61,7 @@ Mỗi mục được kiểm ở Rust và/hoặc native trong các task sở hữ
 | `Gui/RustBridge.h`, `Gui/CMakeLists.txt` | ABI declarations và plugin source registration. |
 | `rust/tests/command_options.rs`, `command_options_ffi.rs` | Semantic và ABI regression. |
 | `tests/command_line_options_smoke.FCMacro`, `builder_command_options_smoke.FCMacro` | Native UI, geometry, preview, persistence và lifetime. |
-| `docs/features/RCORE-04.md`, `docs/features/OM9-BUILDERCORE-001.md` | Implementation records, native exceptions/ownership và supported scope của hạ tầng mới. |
+| `docs/features/RCORE-04.md`, `docs/features/LAMYNUS-BUILDERCORE-001.md` | Implementation records, native exceptions/ownership và supported scope của hạ tầng mới. |
 
 ## Task 1: Rust option reducer, schemas và ABI
 
@@ -73,7 +73,7 @@ Mỗi mục được kiểm ở Rust và/hoặc native trong các task sở hữ
 - `OptionSession::new(schema: Vec<OptionSpec>, values: BTreeMap<OptionKey, OptionValue>, context: OptionContext) -> Result<Self, OptionError>`.
 - `OptionSession::dispatch(&mut self, event: OptionEvent) -> Result<OptionOutcome, OptionError>`; outcome separates cursor-only navigation, candidate value change, action and unhandled command input.
 - Candidate contains base generation/revision plus typed values; `accept(candidate)` checks the same identity before publication. Native rejection discards candidate without changing accepted values; immutable snapshot is the renderer/solver source.
-- C ABI functions in `command_options_ffi.rs`: `om9_options_open`, `om9_options_event`, `om9_options_accept`, `om9_options_snapshot`, `om9_options_close`. Handles and revisions are `u64`; value-kind/event/status discriminants are `u32`, number is `f64`; strings are bounded caller-owned UTF-8 buffers. Concrete mirrored structs and safety contracts are defined together in `RustBridge.h` before use.
+- C ABI functions in `command_options_ffi.rs`: `lamynus_options_open`, `lamynus_options_event`, `lamynus_options_accept`, `lamynus_options_snapshot`, `lamynus_options_close`. Handles and revisions are `u64`; value-kind/event/status discriminants are `u32`, number is `f64`; strings are bounded caller-owned UTF-8 buffers. Concrete mirrored structs and safety contracts are defined together in `RustBridge.h` before use.
 
 - [ ] Write tests first: `toggle_click_once_explicit_set_idempotent`, `choice_nested_escape_keeps_accepted`, `choice_collision_and_disabled_rejected`, `number_enter_does_not_finish`, `invalid_number_preserves_values_and_draft`, `generation_and_revision_reject_stale_candidate`.
 - [ ] Run the new Rust tests and preserve RED output for the missing production module/behavior before implementation.
@@ -81,7 +81,7 @@ Mỗi mục được kiểm ở Rust và/hoặc native trong các task sở hữ
 - [ ] Test existing values/ranges: Surface pointCount 2–256 and tolerance 1e-7–1e6 mm; native cross constraints remain enforced. Empty Enter uses only a displayed, valid current/default allowed by the descriptor. Do not invent source defaults.
 - [ ] Bind supported option keys to original Curve/Surface/Rebuild session values; legacy native structures become derived snapshots, with no independent mutable accepted copy.
 - [ ] Add ABI tests for malformed UTF-8, null/short buffers, wrong discriminants, invalid handles, stale tokens and close/reopen; check layout agreement and no retained foreign pointers.
-- [ ] Run `rtk cargo test --manifest-path Mod/OpenMatrix9/rust/Cargo.toml --test command_options` and `--test command_options_ffi`; expected all new semantic/ABI tests pass. Keep the unrelated baseline test status separate.
+- [ ] Run `rtk cargo test --manifest-path Mod/Lamynus/rust/Cargo.toml --test command_options` and `--test command_options_ffi`; expected all new semantic/ABI tests pass. Keep the unrelated baseline test status separate.
 
 ## Task 2: Schema-driven Command surface và Curve consumers
 
@@ -118,10 +118,10 @@ Mỗi mục được kiểm ở Rust và/hoặc native trong các task sở hữ
 
 ## Task 4: Build, independent review và evidence synchronization
 
-- [ ] Run full `rtk cargo test --manifest-path Mod/OpenMatrix9/rust/Cargo.toml`, formatting checks on changed Rust files, targeted Clippy and release build. Name all baseline/new failures; do not report full-suite success if any test remains red.
-- [ ] Build only the plugin with `rtk proxy pwsh -NoProfile -ExecutionPolicy Bypass -File H:/FreeCAD-src/build/build-om9-plugin.ps1 -SourceDirectory H:/FreeCAD-src/Mod/OpenMatrix9 -BuildDirectory H:/FreeCAD-src/build/openmatrix9-history-cage -RuntimeDirectory H:/FreeCAD-src/build/command-options-runtime-20261012`.
-- [ ] Run the Command fixture: `rtk proxy pwsh -NoProfile -ExecutionPolicy Bypass -File H:/FreeCAD-src/build/run-om9-plugin.ps1 -PluginRuntime H:/FreeCAD-src/build/command-options-runtime-20261012 -Macro H:/FreeCAD-src/Mod/OpenMatrix9/tests/command_line_options_smoke.FCMacro -OutputDirectory H:/FreeCAD-src/build/shared-host-tests/command-line-options-20261012/run01`.
-- [ ] Run the Builder fixture: `rtk proxy pwsh -NoProfile -ExecutionPolicy Bypass -File H:/FreeCAD-src/build/run-om9-plugin.ps1 -PluginRuntime H:/FreeCAD-src/build/command-options-runtime-20261012 -Macro H:/FreeCAD-src/Mod/OpenMatrix9/tests/builder_command_options_smoke.FCMacro -OutputDirectory H:/FreeCAD-src/build/shared-host-tests/builder-command-options-20261012/run01`. If a run directory already exists, preserve it and select the next unused run ordinal for the fresh run; record the actual command.
+- [ ] Run full `rtk cargo test --manifest-path Mod/Lamynus/rust/Cargo.toml`, formatting checks on changed Rust files, targeted Clippy and release build. Name all baseline/new failures; do not report full-suite success if any test remains red.
+- [ ] Build only the plugin with `rtk proxy pwsh -NoProfile -ExecutionPolicy Bypass -File H:/FreeCAD-src/build/build-lamynus-plugin.ps1 -SourceDirectory H:/FreeCAD-src/Mod/Lamynus -BuildDirectory H:/FreeCAD-src/build/lamynus-history-cage -RuntimeDirectory H:/FreeCAD-src/build/command-options-runtime-20261012`.
+- [ ] Run the Command fixture: `rtk proxy pwsh -NoProfile -ExecutionPolicy Bypass -File H:/FreeCAD-src/build/run-lamynus-plugin.ps1 -PluginRuntime H:/FreeCAD-src/build/command-options-runtime-20261012 -Macro H:/FreeCAD-src/Mod/Lamynus/tests/command_line_options_smoke.FCMacro -OutputDirectory H:/FreeCAD-src/build/shared-host-tests/command-line-options-20261012/run01`.
+- [ ] Run the Builder fixture: `rtk proxy pwsh -NoProfile -ExecutionPolicy Bypass -File H:/FreeCAD-src/build/run-lamynus-plugin.ps1 -PluginRuntime H:/FreeCAD-src/build/command-options-runtime-20261012 -Macro H:/FreeCAD-src/Mod/Lamynus/tests/builder_command_options_smoke.FCMacro -OutputDirectory H:/FreeCAD-src/build/shared-host-tests/builder-command-options-20261012/run01`. If a run directory already exists, preserve it and select the next unused run ordinal for the fresh run; record the actual command.
 - [ ] Require actual host exit 0, loaded module path/hash, source fingerprints, fixture results and native screenshots. Read every failed check and fix within the changed behavior before rerunning; preserve reports/profiles/models.
 - [ ] Review the change against both specs and the ten RCORE/seven Builder fixture requirements; for native execution use the final independent reviewer required by the execution skill, after the user selects that method.
 - [ ] Run applicable Python tool tests, `rtk proxy python tools/public_source_audit.py` and scoped `git diff --check`. Stage/checkpoint only task-owned hunks if committing; no push/publication.

@@ -6,9 +6,9 @@ The [McNeel openNURBS 9.x SDK](https://github.com/mcneel/opennurbs/tree/v9.2.263
 
 - The native reader now accepts 45/45 samples, up from 38/45. Four v5 files first request explicit units. Three previously exceeded the reader budget. The larger desktop profile is available at a document ceiling of at least 2 GiB. It allows 512 MiB in the native process and 64 MiB of projection output. Other ceilings still apply.
 - Open and Import ask separately for missing model and page units. Only the missing choices appear. There is no default. Select mm, cm, m, in or ft, or cancel. The pending document is checked before retry. An Open produces a new unsaved project. Import is one undoable change.
-- Supported SubDs become editable OM9 cages with crease and corner information. N-gons can require one refinement. Smooth evaluation can differ. Three previously unavailable clipping planes become editable rectangular surfaces. Viewport IDs, participation and section parameters are retained. Live clipping and cut hatching are inactive.
-- Supported annotation witnesses are rebuilt with OM9 formatting. Leader bends can be simplified. Detail views produce boundary curves. Page-space geometry is overlaid with page units. Full Rhino layout and typography remain in the source.
-- Editable BReps keep the topology evidence from the conversion snapshot for .om9 save and restore. Singular optional isocurves can be omitted while keeping face and edge buffers. Two v5_clip BReps failed SDK validation after scaling. Their complete cached meshes are scaled once and reported as substitutions. Opaque BReps retain native geometry and have limited editing.
+- Supported SubDs become editable LAMYNUS cages with crease and corner information. N-gons can require one refinement. Smooth evaluation can differ. Three previously unavailable clipping planes become editable rectangular surfaces. Viewport IDs, participation and section parameters are retained. Live clipping and cut hatching are inactive.
+- Supported annotation witnesses are rebuilt with LAMYNUS formatting. Leader bends can be simplified. Detail views produce boundary curves. Page-space geometry is overlaid with page units. Full Rhino layout and typography remain in the source.
+- Editable BReps keep the topology evidence from the conversion snapshot for .lamx save and restore. Singular optional isocurves can be omitted while keeping face and edge buffers. Two v5_clip BReps failed SDK validation after scaling. Their complete cached meshes are scaled once and reported as substitutions. Opaque BReps retain native geometry and have limited editing.
 
 ## Fixture measurements
 
@@ -20,14 +20,14 @@ The [McNeel openNURBS 9.x SDK](https://github.com/mcneel/opennurbs/tree/v9.2.263
 | Rhino 8 | 3 | 39 | 39 | 9 | 0 | 0 | 3 | 3 |
 | **Total** | **45** | **320** | **320** | **127** | **11** | **2** | **15** | **3** |
 
-Counts refer to the same files at different stages. Roots count objects in the document and do not imply identical Rhino behavior. The v5 application sweep exercises Import and Undo. The v6–8 sweep exercises Open, Import and Undo. The v7 SubD logo and v8 section sample also check .om9 save and reopen. The latter checks section hatch scales 2 and 3, plus a separate save and reopen after Import.
+Counts refer to the same files at different stages. Roots count objects in the document and do not imply identical Rhino behavior. The v5 application sweep exercises Import and Undo. The v6–8 sweep exercises Open, Import and Undo. The v7 SubD logo and v8 section sample also check .lamx save and reopen. The latter checks section hatch scales 2 and 3, plus a separate save and reopen after Import.
 
 | Batch | Input and result |
 |---|---|
 | rhino-sdk-corpus | 45 files remeasured. All 45 passed native projection, Import and Undo. No objects were reported unavailable. |
 | rhino-units | Four reused v5 inputs. v5_disk_brake requested model and page units. v5_my_mesh, v5_my_surfaces and v5_my_trimmed_surface requested model units. Tests supplied mm explicitly. Opening the mesh in inches produced 25.4 times the extent of importing in mm. Cancel and Escape leave the document unchanged. |
 | rhino-versions | 5/5 generated files passed Open, Save, reopen, Import, Undo and Redo with unchanged source bytes. |
-| rhino9-populated-tables | 1/1 additional archive with five objects. SectionStyle, Markup and PageViewGroup each retain a record in the source namespace after .om9 reopen. This new regression covers populated tables absent in the version-only check. Live editing of arbitrary table content is unverified. |
+| rhino9-populated-tables | 1/1 additional archive with five objects. SectionStyle, Markup and PageViewGroup each retain a record in the source namespace after .lamx reopen. This new regression covers populated tables absent in the version-only check. Live editing of arbitrary table content is unverified. |
 | rhino-partial-block | 1/1 archive. Twenty placements still reference the same partial definition after reopen. |
 | rhino-truncated | 1/1 expected refusal with the original world intact. |
 
@@ -35,14 +35,14 @@ Counts refer to the same files at different stages. Roots count objects in the d
 
 The C++ exception to Rust-first ownership is limited to SDK class access, archive serialization, geometry extraction and test-file generation. Rust owns unit selection, validation, memory admission, document transactions, history, UI and restore orchestration. The SDK and OCCT remain native dependencies. Adapter SHA-256 is `bd563cd178d8fea670e6d2acf257f52cc2cef26c58eeced423cc30eb3dc18321`.
 
-Run with the pinned probe, source fixture and adapter paths as in the [previous report](2026-12-24-rhino-5-9.md). Build both isolated workers first. Supply matching OM9_BREP_WORKER_SHA256 and OM9_NATIVE_BREP_WORKER_SHA256 values and the OCCT runtime on PATH. Run from the checkout.
+Run with the pinned probe, source fixture and adapter paths as in the [previous report](2026-12-24-rhino-5-9.md). Build both isolated workers first. Supply matching LAMYNUS_BREP_WORKER_SHA256 and LAMYNUS_NATIVE_BREP_WORKER_SHA256 values and the OCCT runtime on PATH. Run from the checkout.
 
 ```text
-python tools/cargo_logged.py build -p om9-kernel --features isolated-brep-worker --bin om9-brep-restore-worker --bin om9-native-brep-worker -j 2
-python tools/cargo_logged.py test -p om9-exchange --lib -j 2
-python tools/cargo_logged.py test -p om9-app --features test-fixtures --lib --config profile.test.package.om9-app.codegen-units=256 -j 2 -- rhino_ --test-threads=1
-python tools/cargo_logged.py test -p om9-app --features test-fixtures --test rhino_versions --test l2_01_13 --config profile.test.package.om9-app.codegen-units=256 -j 2 -- --ignored --test-threads=1 --nocapture m03_01_13_0 legacy_page_annotations sdk_legacy sdk_examples unitless_open populated_rhino9 invalid_rhino open_import_and_reopen partial_block_remains
-python tools/cargo_logged.py build -p om9-app --bin om9 --config profile.dev.package.om9-app.codegen-units=256 -j 2
+python tools/cargo_logged.py build -p lamynus-kernel --features isolated-brep-worker --bin lamynus-brep-restore-worker --bin lamynus-native-brep-worker -j 2
+python tools/cargo_logged.py test -p lamynus-exchange --lib -j 2
+python tools/cargo_logged.py test -p lamynus-app --features test-fixtures --lib --config profile.test.package.lamynus-app.codegen-units=256 -j 2 -- rhino_ --test-threads=1
+python tools/cargo_logged.py test -p lamynus-app --features test-fixtures --test rhino_versions --test l2_01_13 --config profile.test.package.lamynus-app.codegen-units=256 -j 2 -- --ignored --test-threads=1 --nocapture m03_01_13_0 legacy_page_annotations sdk_legacy sdk_examples unitless_open populated_rhino9 invalid_rhino open_import_and_reopen partial_block_remains
+python tools/cargo_logged.py build -p lamynus-app --bin lamynus --config profile.dev.package.lamynus-app.codegen-units=256 -j 2
 ```
 
 Local logs under `build/logs` include `rhino9-adapter9.log`, `rhino-20261225-final.jsonl`, `rhino9-legacy25.log` and Cargo logs dated 20261225 starting 095019 (47 exchange tests), 095159 (4 filtered app tests), 095123 (13 previous 3DM tests), 095517 (split SDK test), 095823 (v5 layout and annotation check), 095826 (exchange rerun) and 095829 (Windows debug build). A simultaneous relink first hit a Windows file lock. The combined SDK test later exhausted the test thread stack. Open and Import assertions were separated and rerun with the default stack. These retries do not add fixtures. The v5 import log predates a diagnostic correction. Its v5_example_file entry counted only three annotations. The additional Open check verifies seven annotations including four leaders, five page-space objects and 35 total roots. The object total did not change. All 16 packaging tests passed in `rhino9-package25.log`.

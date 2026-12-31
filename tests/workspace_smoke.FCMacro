@@ -1,4 +1,4 @@
-# OM9-IFACE-001 / OM9-VIEW-006 / OM9-VIEW-007: real documents, transactions and cameras.
+# LAMYNUS-IFACE-001 / LAMYNUS-VIEW-006 / LAMYNUS-VIEW-007: real documents, transactions and cameras.
 import configparser, hashlib, json, os, traceback
 from pathlib import Path
 import FreeCAD as App

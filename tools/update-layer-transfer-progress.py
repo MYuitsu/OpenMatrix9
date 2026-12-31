@@ -8,7 +8,7 @@ data = json.loads(path.read_text(encoding='utf-8-sig'))
 key = 'layer-session-handoff-20261010'
 data['updated_at'] = datetime.now(timezone.utc).isoformat()
 data['active_item'] = key
-item = dict(key=key, stage='build-validation', feature_ids=['OM9-LAYER-001'],
+item = dict(key=key, stage='build-validation', feature_ids=['LAMYNUS-LAYER-001'],
     status='in_progress', implementation_verified=False, application_accepted=False,
     outputs=['docs/superpowers/plans/2026-10-10-layer-session-handoff.md',
              'docs/validation/layer-session/execution-ledger.md',

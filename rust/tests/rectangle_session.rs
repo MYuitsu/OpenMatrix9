@@ -1,4 +1,4 @@
-//! OM9-CURVE-004: exact corners, construction frames and recoverable failures.
+//! LAMYNUS-CURVE-004: exact corners, construction frames and recoverable failures.
 use lamynus_rust::curve::{CurveSession, Effect};
 
 fn session() -> CurveSession {

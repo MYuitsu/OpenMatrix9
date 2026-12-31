@@ -7,8 +7,8 @@ L3 đã ký: 2/2 · L4 có bằng chứng nghiệm thu: 8/8 · L4 có artefact: 
 
 | L3 | Trạng thái | L4 | Ký bởi |
 | --- | --- | ---: | --- |
-| `OM9-M00-L3-06-01` Software license and reuse strategy | DONE | 3 | project owner |
-| `OM9-M00-L3-06-02` Assets, trademarks and release notices | DONE | 2 | project owner |
+| `LAMYNUS-M00-L3-06-01` Software license and reuse strategy | DONE | 3 | project owner |
+| `LAMYNUS-M00-L3-06-02` Assets, trademarks and release notices | DONE | 2 | project owner |
 
 ## Sự thật đã kiểm
 

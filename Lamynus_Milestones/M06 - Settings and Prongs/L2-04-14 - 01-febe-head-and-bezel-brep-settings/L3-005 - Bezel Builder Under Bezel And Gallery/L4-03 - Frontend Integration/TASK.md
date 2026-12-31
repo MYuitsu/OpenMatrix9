@@ -1,6 +1,6 @@
-# OM9-M06-L4-14-005-03 — Bezel Builder Under Bezel And Gallery: Tích hợp lệnh, preview, giao diện
+# LAMYNUS-M06-L4-14-005-03 — Bezel Builder Under Bezel And Gallery: Tích hợp lệnh, preview, giao diện
 
-**Owner:** `OM9-L2-04-14` · **L3:** `OM9-L3-04-14-005` · **capability:** `cap.04-14.bezel-builder-under-bezel-and-gallery` · **E11/M06**
+**Owner:** `LAMYNUS-L2-04-14` · **L3:** `LAMYNUS-L3-04-14-005` · **capability:** `cap.04-14.bezel-builder-under-bezel-and-gallery` · **E11/M06**
 **Stack:** Rust + OCCT qua FFI đã được audit; đọc `planning/M06/M06_IMPLEMENTATION_CONTRACT.md`.
 **State:** `PLANNED_NOT_EXECUTED`; G00/E10 chưa được chứng minh PASS. Không có source implementation được xác nhận từ ZIP.
 
@@ -20,7 +20,7 @@ Gắn command/service vào UI hiện có qua một owner, typed params, responsi
 
 ## Thứ tự làm, từng bước
 
-1. Use exactly one command owner OM9-L2-04-14; map from Settings/F6/CLI through existing registry.
+1. Use exactly one command owner LAMYNUS-L2-04-14; map from Settings/F6/CLI through existing registry.
 2. Expose parameters bezel height, base/top thickness, profile, vertical placement in typed builder state, preserving the controls described in manual.
 3. Perform manual flow: Builder chuyển 3 mode Bezel/Under Bezel/Gallery Rail, preview cả 3.
 4. No-op actions must be disabled with reason; all errors visible; preview transient only; Enter commits, Escape cancels.
@@ -29,7 +29,7 @@ Gắn command/service vào UI hiện có qua một owner, typed params, responsi
 ## Dependencies
 
 - Gate ngoài: G00_PASS + E10_PASS + frozen gem input contract.
-- L4 nội bộ: `OM9-M06-L4-14-005-02`, `OM9-M06-L4-14-004-03`
+- L4 nội bộ: `LAMYNUS-M06-L4-14-005-02`, `LAMYNUS-M06-L4-14-004-03`
 
 ## Acceptance / tests
 
@@ -55,7 +55,7 @@ Gắn command/service vào UI hiện có qua một owner, typed params, responsi
 - [ ] Preview/Commit/Cancel/Undo shown by real automated/manual UI evidence
 - [ ] FEBE not DONE without named human reviewer
 
-**Evidence paths (planned, not created):** `implementation/evidence/M06/OM9-L3-04-14-005/ui-integration-and-transaction.json`
+**Evidence paths (planned, not created):** `implementation/evidence/M06/LAMYNUS-L3-04-14-005/ui-integration-and-transaction.json`
 
 **Khi thiếu điều kiện:** ghi `BLOCKED_SOURCE`, `BLOCKED_GATE`, `BLOCKED_REFERENCE` hoặc `BLOCKED_TOOLCHAIN`, lưu thông tin có thể tái hiện; không viết mock/stub để tuyên bố PASS.
 

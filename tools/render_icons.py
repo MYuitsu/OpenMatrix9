@@ -182,9 +182,9 @@ def write_asset(output_root, key, tooltip=None):
     record = {'symbol': key, 'label': label, 'meaning': meaning, 'style': STYLE,
               'mapping': metadata['mapping'], 'sha256': hashlib.sha256(raw).hexdigest(),
               'palette': [c for c in (TEAL, DARK, LIGHT, BRIGHT, MOVIE, CAPTURE, SAVE, WEB, ENGINE, WHITE) if c in raw.decode()],
-              'spec_id': f'OM9-RENDER-{spec:03}' if spec else None,
+              'spec_id': f'LAMYNUS-RENDER-{spec:03}' if spec else None,
               'semantic_source': ('local Render subfeature workflow; parent mapping inferred' if key=='BuilderRenderVrayRenderStyler' else 'local spec matched by command meaning') if spec else 'reference-cue-only',
-              'related_spec_ids': [f'OM9-RENDER-{n:03}' for n in range(1,9)] if key=='BuilderRenderVrayRenderStyler' else [],
+              'related_spec_ids': [f'LAMYNUS-RENDER-{n:03}' for n in range(1,9)] if key=='BuilderRenderVrayRenderStyler' else [],
               'reference_image': f'icons/rgb-plus5/ButtonIcons/{key}_1.png',
               'reference_type': 'selected Matrix90 RGB+5 derivative',
               'design_note': NOTES[key]}

@@ -2,7 +2,7 @@
 
 The standalone surface scene draws all four parameter-domain sides. For a closed axis, two of those sides coincide and depict the same seam. Previously ExtractWireframe refused a closed cylinder entirely. Unlike DupBorder, which returns only true boundaries, ExtractWireframe now returns the visible seam once alongside the other displayed domain sides, when closure is certified by the existing exact clamped-row or repeated-periodic-basis checks. A periodic axis whose closure cannot be certified is refused; unexpected coincident corners remain a refusal. A partial periodic domain is not newly supported.
 
-A translated closed cylinder saved and reopened produced three distinct curves: two analytic radius-2 circular ends at the expected heights and one length-5 seam. Both CMD and menu dispatcher routes, sampled source-space geometry and Undo/Redo passed. A certified periodic surface produced three source-matching curves, including one seam; this comparison uses OM9 evaluation on both sides and is not an independent proof for all parameters. An uncertified periodic surface retained the document and existing Redo. A reopened closed cylinder plus a triangle mesh produced six curves in one Undo/Redo transaction. Simulated pressure on both planar and closed-cylinder surfaces retained document/Redo and succeeded after release.
+A translated closed cylinder saved and reopened produced three distinct curves: two analytic radius-2 circular ends at the expected heights and one length-5 seam. Both CMD and menu dispatcher routes, sampled source-space geometry and Undo/Redo passed. A certified periodic surface produced three source-matching curves, including one seam; this comparison uses LAMYNUS evaluation on both sides and is not an independent proof for all parameters. An uncertified periodic surface retained the document and existing Redo. A reopened closed cylinder plus a triangle mesh produced six curves in one Undo/Redo transaction. Simulated pressure on both planar and closed-cylinder surfaces retained document/Redo and succeeded after release.
 
 Wireframe: 54 passed, four diagnostics ignored; DupBorder: 17 passed; Curve menu: 6 passed. The debug application build and no-default-features check passed, and the public-source audit reported no errors. These fixtures do not certify all closed/periodic representations, self-intersections, all placements, physical mouse interaction, physical RAM pressure or native peak memory. The original batch did not include doubly closed surfaces; a later fixture is described below. No source-only restoration or display eviction is implemented here.
 
@@ -31,7 +31,7 @@ document and prior Redo intact and retry succeeds. The mixed fixture checks
 counts and placement, not independent samples of each output; neither case
 certifies arbitrary surfaces, output roundtrip, desktop or physical RAM pressure.
 
-On the existing `L:/om9-target` with `-j 2`, Curve menu, DupBorder, Isocurve
+On the existing `L:/lamynus-target` with `-j 2`, Curve menu, DupBorder, Isocurve
 and Wireframe passed 6, 17, 20 and 70 tests; four Wireframe diagnostics were
 ignored. The targeted tests, no-default check, debug build and public-source
 audit passed. No new build directory was created.

@@ -1,9 +1,9 @@
 {
   "level": "L4",
-  "id": "OM9-L4-01-10-009-05",
+  "id": "LAMYNUS-L4-01-10-009-05",
   "milestone": "M03",
-  "parent_l3_id": "OM9-L3-01-10-009",
-  "owner_l2_id": "OM9-L2-01-10",
+  "parent_l3_id": "LAMYNUS-L3-01-10-009",
+  "owner_l2_id": "LAMYNUS-L2-01-10",
   "title": "Acceptance — Geometry Health And Naked Edge Query",
   "task_role": "ACCEPTANCE",
   "planning_state": "NOT_STARTED",
@@ -32,7 +32,7 @@
   "preconditions": {
     "milestone": "M00,M01,M02 approved and passing actual tests; previous M03 mini-gates approved",
     "required_l4_verified_ids": [
-      "OM9-L4-01-10-009-04"
+      "LAMYNUS-L4-01-10-009-04"
     ],
     "technical_environment": "Real Lamynus fork, pinned QymCAD audit checkout, Rust/OCCT toolchain, test fixtures",
     "owners": [],
@@ -96,16 +96,16 @@
     "focused_test_command_status": "PLANNED_NOT_REGISTERED_NOT_RUN"
   },
   "acceptance": {
-    "positive_fixture_id": "OM9-L3-01-10-009-POSITIVE",
-    "negative_fixture_id": "OM9-L3-01-10-009-NEGATIVE",
+    "positive_fixture_id": "LAMYNUS-L3-01-10-009-POSITIVE",
+    "negative_fixture_id": "LAMYNUS-L3-01-10-009-NEGATIVE",
     "required_receipts": [
       "accept_positive",
       "accept_negative",
       "scope_evidence",
       "human_approval_if_applicable"
     ],
-    "required_artifact_after_execution": "implementation/M03/OM9-L3-01-10-009/05_acceptance.json",
-    "required_evidence_after_execution": "implementation/evidence/M03/OM9-L4-01-10-009-05.json",
+    "required_artifact_after_execution": "implementation/M03/LAMYNUS-L3-01-10-009/05_acceptance.json",
+    "required_evidence_after_execution": "implementation/evidence/M03/LAMYNUS-L4-01-10-009-05.json",
     "expected_observable": "Build exact valid BRep; compare topology, bounding box and area/volume against independent geometry oracle, then save and reopen.",
     "negative_observable": "Explicit domain error; document IDs, BRep cache, selection and undo journal unchanged",
     "gate": "RUNTIME_RECEIPTS_REQUIRED",
@@ -121,7 +121,7 @@
     "runtime_feature_success_required_for_this_role": true,
     "design_complete_does_not_mark_feature_implemented": true,
     "evidence_schema_at_execution": {
-      "task_id": "OM9-L4-01-10-009-05",
+      "task_id": "LAMYNUS-L4-01-10-009-05",
       "source_revision": "actual checkout sha",
       "artifact_paths": [
         "actual output path(s)"
@@ -210,8 +210,8 @@
       "license approval pending",
       "unverified previous-gate approval"
     ],
-    "output_location_after_execution": "implementation/M03/OM9-L3-01-10-009/05_acceptance.json",
-    "evidence_location_after_execution": "implementation/evidence/M03/OM9-L4-01-10-009-05.json",
+    "output_location_after_execution": "implementation/M03/LAMYNUS-L3-01-10-009/05_acceptance.json",
+    "evidence_location_after_execution": "implementation/evidence/M03/LAMYNUS-L4-01-10-009-05.json",
     "not_executed": true
   },
   "reference_supplements": {
@@ -311,7 +311,7 @@
         "path": "Matrix/Utilities/UtilGeometry.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "UtilGeometry",
-        "role_for_this_task": "M03 OM9-L2-01-10 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-01-10 reference source",
         "source_role": "geometry/validation utility layer",
         "detail": "Shared geometry helpers: UtilGeometry (surface/curve evaluation, validity and measurement helpers), UtilMath, UtilGem, UtilGemOnCurve, UtilDisplay.",
         "observed_identifiers": [
@@ -331,7 +331,7 @@
         "path": "Matrix/Utilities/BrepEdgeCurves.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "BrepEdgeCurves",
-        "role_for_this_task": "M03 OM9-L2-01-10 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-01-10 reference source",
         "source_role": "B-Rep edge extraction",
         "detail": "Extracts curves from B-Rep edges - the managed counterpart of duplicate edge / duplicate border / edge curves commands.",
         "observed_identifiers": [
@@ -494,7 +494,7 @@
     "role": "ACCEPTANCE",
     "role_label_on_record": "ACCEPTANCE",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-01-10",
+    "owner_boundary": "LAMYNUS-L2-01-10",
     "goal": "Independently review golden results and failure path",
     "algorithm_on_record": "None",
     "proposed_signature_on_record": "",

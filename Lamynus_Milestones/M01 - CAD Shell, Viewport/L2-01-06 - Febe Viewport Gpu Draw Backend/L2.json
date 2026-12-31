@@ -1,12 +1,12 @@
 {
   "level": "L2",
-  "id": "OM9-L2-01-06",
+  "id": "LAMYNUS-L2-01-06",
   "milestone": "M01",
   "title": "Febe Viewport Gpu Draw Backend",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "GPU viewport wireframe/shaded, gem display, camera draw, overlays và mesh tessellation.",
   "definition": {
-    "module_id": "OM9-L2-01-06",
+    "module_id": "LAMYNUS-L2-01-06",
     "milestone_id": "M01",
     "tag": "febe",
     "delivery": "mainline",
@@ -40,8 +40,8 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-01-01",
-      "OM9-L2-01-05"
+      "LAMYNUS-L2-01-01",
+      "LAMYNUS-L2-01-05"
     ],
     "downstream_contracts": [
       "viewport-render-and-overlay"
@@ -53,39 +53,39 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-01-06-001",
+      "id": "LAMYNUS-L3-01-06-001",
       "file": "M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-001 - GPU Device And Render Loop/l3.json"
     },
     {
-      "id": "OM9-L3-01-06-002",
+      "id": "LAMYNUS-L3-01-06-002",
       "file": "M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-002 - Shared Scene Graphics Resources/l3.json"
     },
     {
-      "id": "OM9-L3-01-06-003",
+      "id": "LAMYNUS-L3-01-06-003",
       "file": "M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-003 - NURBS B-Rep Display Tessellation Cache/l3.json"
     },
     {
-      "id": "OM9-L3-01-06-004",
+      "id": "LAMYNUS-L3-01-06-004",
       "file": "M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-004 - Wireframe And Isocurve Pass/l3.json"
     },
     {
-      "id": "OM9-L3-01-06-005",
+      "id": "LAMYNUS-L3-01-06-005",
       "file": "M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-005 - Shaded Face And Solid Pass/l3.json"
     },
     {
-      "id": "OM9-L3-01-06-006",
+      "id": "LAMYNUS-L3-01-06-006",
       "file": "M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-006 - Depth Clipping And Grid Overlays/l3.json"
     },
     {
-      "id": "OM9-L3-01-06-007",
+      "id": "LAMYNUS-L3-01-06-007",
       "file": "M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-007 - Selection Highlight Render Pass/l3.json"
     },
     {
-      "id": "OM9-L3-01-06-008",
+      "id": "LAMYNUS-L3-01-06-008",
       "file": "M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-008 - Viewport Invalidation And Redraw/l3.json"
     },
     {
-      "id": "OM9-L3-01-06-009",
+      "id": "LAMYNUS-L3-01-06-009",
       "file": "M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-009 - GPU Device Loss Graceful Recovery/l3.json"
     }
   ],
@@ -96,7 +96,7 @@
       "evidence": "docs/validation/2026-11-22-round-wire-palette.md"
     },
     "wireframe_depth_2026_11_22": {
-      "owner": "OM9-L3-01-06-004",
+      "owner": "LAMYNUS-L3-01-06-004",
       "status": "GPU_READBACK_AND_WINDOWS_CAPTURE_VERIFIED",
       "evidence": "docs/validation/2026-11-22-wireframe-depth.md"
     },
@@ -498,7 +498,7 @@
       "review": "implementation/design/M01/VIEWPORT-NAVIGATION-FORENSICS-REVIEW-2026-10-21.md",
       "evidence": "implementation/evidence/M01/2026-10-21-navigation-forensics-review.json",
       "checks": "implementation/evidence/M01/2026-10-21-navigation-forensics-review-checks.json",
-      "qualification": "Existing dt/frame counters do not establish continuous-frame or GPU/present timing. Per-view state with a single nonblocking window scheduler is proposed; no new implementation or manual gate promotion. Navigation behavior owner remains M02 OM9-L2-03-02."
+      "qualification": "Existing dt/frame counters do not establish continuous-frame or GPU/present timing. Per-view state with a single nonblocking window scheduler is proposed; no new implementation or manual gate promotion. Navigation behavior owner remains M02 LAMYNUS-L2-03-02."
     },
     "desktop_viewport_backend": "GPU_ONLY",
     "gpu_only_evidence": [
@@ -638,8 +638,8 @@
         "implementation/evidence/M01/2026-10-21-navigation-implementation.md"
       ],
       "ledger_key": "viewport-navigation-runtime-2026-10-21",
-      "navigation_owner": "OM9-L2-03-02",
-      "render_owner": "OM9-L2-01-06",
+      "navigation_owner": "LAMYNUS-L2-03-02",
+      "render_owner": "LAMYNUS-L2-01-06",
       "manual_gate_promoted": false,
       "preview_mesh_policy": "LOD0 for all occurrences; resolution/MSAA adapt; certified decimation not integrated",
       "presentation_acceptance": "NOT_PROVED"
@@ -695,7 +695,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-01-06",
+    "delivery_owner": "LAMYNUS-L2-01-06",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M01",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -716,15 +716,15 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-01-06-001",
-      "OM9-L3-01-06-002",
-      "OM9-L3-01-06-003",
-      "OM9-L3-01-06-004",
-      "OM9-L3-01-06-005",
-      "OM9-L3-01-06-006",
-      "OM9-L3-01-06-007",
-      "OM9-L3-01-06-008",
-      "OM9-L3-01-06-009"
+      "LAMYNUS-L3-01-06-001",
+      "LAMYNUS-L3-01-06-002",
+      "LAMYNUS-L3-01-06-003",
+      "LAMYNUS-L3-01-06-004",
+      "LAMYNUS-L3-01-06-005",
+      "LAMYNUS-L3-01-06-006",
+      "LAMYNUS-L3-01-06-007",
+      "LAMYNUS-L3-01-06-008",
+      "LAMYNUS-L3-01-06-009"
     ]
   }
 }

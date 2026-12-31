@@ -1,4 +1,4 @@
-//! OM9-VIEW-001: image aspect and corner-based placement in a native C-plane.
+//! LAMYNUS-VIEW-001: image aspect and corner-based placement in a native C-plane.
 //! Lamynus limits: positive dimensions >=1e-7 mm, coordinates/dimensions <=1e9 mm.
 #[derive(Clone, Copy, Debug)]
 pub struct Frame {

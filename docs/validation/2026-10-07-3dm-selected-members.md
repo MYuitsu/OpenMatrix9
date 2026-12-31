@@ -2,7 +2,7 @@
 
 Standard selected export now accepts supported canonical native definition members and their physical shared proxies, including independent source-backed copies. Export creates an independent native top-level record with a stable UUID derived from the import namespace, original native UUID and physical internal host Name. Original member IDs, definition membership, provenance signatures and included source bytes stay intact; export adds no document objects or source properties. Renaming labels does not redefine the identity. Selecting a member alongside its placed block retains both the original canonical member and the independent selected root. Unrelated ancestor definitions and placements are omitted. Selecting a nested reference retains only its current required target closure, including a verified new definition target.
 
-This is an OpenMatrix9 selection policy for whole tree objects. Coordinates use the selected physical host's document/world frame, including its definition container Placement and its own native delta. A placed block's matrix is not guessed for a member shared by several instances. Sub-element/path selection and link arrays require separate representation/export support. Existing subelement guards remain; selected link arrays explicitly refuse.
+This is an Lamynus selection policy for whole tree objects. Coordinates use the selected physical host's document/world frame, including its definition container Placement and its own native delta. A placed block's matrix is not guessed for a member shared by several instances. Sub-element/path selection and link arrays require separate representation/export support. Existing subelement guards remain; selected link arrays explicitly refuse.
 
 Unchanged CAD/native curves preserve the original native payload and apply the physical parent/proxy matrix. Changed supported CAD/mesh uses the actual current local payload followed by that matrix. Retained TextDot/PointCloud uses its explicit native delta, supported metadata and original payload; arbitrary opaque payload edits refuse. Native nested references use verified current native instance overlays and target dependencies. A reflected/scaled shared proxy applies its own matrix; LinkTransform=False cancels the canonical Placement exactly once. Current copy overlays remain independent of simultaneously exported canonical edits. Explicitly identified new CAD/mesh members can also be selected alone or with their block; their selected-root UUID is separate from their membership UUID and remains stable without a retained import namespace.
 
@@ -23,7 +23,7 @@ Tests found that native ON_Curve::Transform on a2D curve can discard transformed
 
 ## Remaining scope
 
-These fixtures establish the named class/selection interactions, not class-wide display/edit/field/resource compatibility. Arbitrary retained/plugin graphs, undocumented userdata identity remapping, link arrays/subelements, large graph performance, remaining legacy adapters, linked/external resources and complete appearance/document/history/reference/version semantics remain pending. Existing source-version rejection protects incompatible newer content; actual Rhino5 application behavior remains untested. Final whole-package review, primary/public integration and the full openNURBS goal remain in progress. Source is build/om9-dev; runtime is build/3dm-preservation-sdk.
+These fixtures establish the named class/selection interactions, not class-wide display/edit/field/resource compatibility. Arbitrary retained/plugin graphs, undocumented userdata identity remapping, link arrays/subelements, large graph performance, remaining legacy adapters, linked/external resources and complete appearance/document/history/reference/version semantics remain pending. Existing source-version rejection protects incompatible newer content; actual Rhino5 application behavior remains untested. Final whole-package review, primary/public integration and the full openNURBS goal remain in progress. Source is build/lamynus-dev; runtime is build/3dm-preservation-sdk.
 
 ## Reproduction
 
@@ -116,11 +116,11 @@ Curve integration evidence:
 - `tests/three_dm_selected_member_smoke.FCMacro` SHA256 `1aeb0d0658b338bb137b09e307000d2e65baa1a7abf9c006c8e69409c3cee119`
 - `docs/3dm-coverage.json` SHA256 `60cec1c6e6e009fa3ae6888eae6c0836bf41f8856a05340a8789d8be14fa932a`
 - `docs/development/3dm-structural-blocks.md` SHA256 `7c26ca96f51b47d66fc8b37673f0fed48182447453749ed7d46864236c71a573`
-- `docs/features/OM9-FILE-012.md` SHA256 `0ce703a80a8e5d2efee928c5695f24acb8cd34fef8c407fcabbf90abc2ec3dca`
+- `docs/features/LAMYNUS-FILE-012.md` SHA256 `0ce703a80a8e5d2efee928c5695f24acb8cd34fef8c407fcabbf90abc2ec3dca`
 - `docs/features/3dm-support-matrix.md` SHA256 `a6ea16eb58a1ecfd39261694547fe4c3f8ce478544a82f54bf7dfde0046b1e5a`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-file-012-rhino5-3dm-exchange.md` SHA256 `32256bf2cae3c6e72224f09ae03451d7936444f8659a58d1d888d9faa4075e5c`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/MANIFEST.json` SHA256 `b8f93e4043c75478ae805f97f3a75e22815703cc98bd5560e00109f049211d2e`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/specs/01-core/lamynus-file-012-rhino5-3dm-exchange.md` SHA256 `32256bf2cae3c6e72224f09ae03451d7936444f8659a58d1d888d9faa4075e5c`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/MANIFEST.json` SHA256 `b8f93e4043c75478ae805f97f3a75e22815703cc98bd5560e00109f049211d2e`
 - `docs/superpowers/specs/2026-10-06-full-opennurbs-design.md` SHA256 `f436497b36ec76b04302c1a72199790130ed85271f9f1b333aa712de27105527`
 - `docs/superpowers/plans/2026-10-06-3dm-merge-blocks.md` SHA256 `e296623ca7b794a2b4ad8a35123f38be097b85b8f2348dee2803a99ccf52f5d7`
 - `README.md` SHA256 `1686b724002d07f83ba68f9ecc98ad2cb778b3055697084e6f126ab4dee49b55`
-- Isolated `OpenMatrix9Gui.pyd` SHA256 `7486c1dce968326e8e63ef9985f190601a7febf38096a8988fcf22f26d157354`
+- Isolated `LamynusGui.pyd` SHA256 `7486c1dce968326e8e63ef9985f190601a7febf38096a8988fcf22f26d157354`

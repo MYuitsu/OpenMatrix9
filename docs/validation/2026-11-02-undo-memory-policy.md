@@ -6,7 +6,7 @@ Implemented at the user's request on 2026-11-02, following their Rhino 5 General
 
 ## Behavior and ownership
 
-- `om9-core::transaction::UndoPolicy` configures retention at the common publication boundary. Successful recorded edits prune the oldest Undo entries only while tracked memory exceeds the budget and more than the minimum remain. There is no 256-step product cap; other preexisting admission limits still apply. A minimum larger than the available history does not manufacture entries.
+- `lamynus-core::transaction::UndoPolicy` configures retention at the common publication boundary. Successful recorded edits prune the oldest Undo entries only while tracked memory exceeds the budget and more than the minimum remain. There is no 256-step product cap; other preexisting admission limits still apply. A minimum larger than the available history does not manufacture entries.
 - An explicit policy update trims immediately without changing document geometry, associative recipes, publication epoch or the valid Redo branch. Policy changes are refused during an active editing scope/command. Failed transactions, canceled preparations and empty/no-op commits do not prune history. New/Open/Master replacements retain this application preference through the shared controller adoption path.
 - Inventory estimates the journal vectors, entry metadata and distinct immutable document owners. It deduplicates document Arcs and embedded resource payloads and excludes owners/payloads already required by live documents or editing scopes. It does not measure process RSS, GPU VRAM, allocator overhead or memory held by independent external snapshots. Dropping journal references does not force an externally retained owner to free its buffers.
 - Existing hard admission limits are unchanged. In particular the default aggregate byte limit is 256 MB unless explicitly configured otherwise; it can reject an allocation before a 1024 MB soft Undo budget is reached. This change does not promise a 1 GB allocation or remove application safety limits. Keeping the minimum can leave history above the soft budget.
@@ -17,12 +17,12 @@ The existing `RhinoOptions` icon in Info & Settings and the Standard toolbar ope
 
 ## Verification
 
-Built and tested default features on Windows with `CARGO_TARGET_DIR=L:/om9-target`, Cargo `-j 2`.
+Built and tested default features on Windows with `CARGO_TARGET_DIR=L:/lamynus-target`, Cargo `-j 2`.
 
-- `om9-core --test undo_memory`: 5 passed. Covers eviction/contiguous Undo-Redo, minimum-over-budget, unchanged document/epoch/Redo and failure atomicity, 260 retained steps under budget, invalid preferences, and shared embedded payload ownership.
-- `om9-core --test atomic_transactions`: 17 passed; `transaction_scopes`: 9 passed; `resource_transactions`: 12 passed.
-- `om9-app --lib undo_settings::tests`: 3 passed. Simulated actual icon and OK-button clicks, preference persistence/corruption, typed submission routing, unchanged document snapshot and application preference retention across replacement. These are headless egui checks, not physical mouse evidence.
-- Default `cargo build -p om9-app --bin om9 -j 2` could not replace the in-use `L:/om9-target/debug/om9.exe`. The active process was left untouched.
-- `cargo rustc -p om9-app --bin om9 -j 2 -- --emit=link=L:/om9-target/debug/om9-undo.exe` succeeded. Separate debug executable SHA-256: `e848d5a2c50e8bfaa30e1c1d9cc57c9e89ee206f331befba3fe97985afc125c5`. Its isolated `--mcp` initialization passed; no live window/document was controlled. No release performance or desktop appearance claim.
+- `lamynus-core --test undo_memory`: 5 passed. Covers eviction/contiguous Undo-Redo, minimum-over-budget, unchanged document/epoch/Redo and failure atomicity, 260 retained steps under budget, invalid preferences, and shared embedded payload ownership.
+- `lamynus-core --test atomic_transactions`: 17 passed; `transaction_scopes`: 9 passed; `resource_transactions`: 12 passed.
+- `lamynus-app --lib undo_settings::tests`: 3 passed. Simulated actual icon and OK-button clicks, preference persistence/corruption, typed submission routing, unchanged document snapshot and application preference retention across replacement. These are headless egui checks, not physical mouse evidence.
+- Default `cargo build -p lamynus-app --bin lamynus -j 2` could not replace the in-use `L:/lamynus-target/debug/lamynus.exe`. The active process was left untouched.
+- `cargo rustc -p lamynus-app --bin lamynus -j 2 -- --emit=link=L:/lamynus-target/debug/lamynus-undo.exe` succeeded. Separate debug executable SHA-256: `e848d5a2c50e8bfaa30e1c1d9cc57c9e89ee206f331befba3fe97985afc125c5`. Its isolated `--mcp` initialization passed; no live window/document was controlled. No release performance or desktop appearance claim.
 
 Business-rule text has not been added to reusable skills; the project requires separate consent for that recording step.

@@ -1,6 +1,6 @@
 # Shared Polyline parameter interface — 2026-10-25
 
-Scope: the eight existing Polyline parameters. The implementation stays in standalone safe Rust OM9. Other command families and their option interfaces are unchanged.
+Scope: the eight existing Polyline parameters. The implementation stays in standalone safe Rust LAMYNUS. Other command families and their option interfaces are unchanged.
 
 ## Delivered interface
 
@@ -30,7 +30,7 @@ Accepted Length and picked Direction/Center values now appear in the prompt, e.g
 - [Native debug replay](native-debug.json) records real Windows P/H/Length/Mode/Direction/Center/Undo input and clean Escape cancellation on an isolated own-app profile.
 - [Length value](../../../implementation/evidence/M01/polyline-parameter-interface-20261025/length-value.png), [Direction value](../../../implementation/evidence/M01/polyline-parameter-interface-20261025/direction-value.png), [Center value](../../../implementation/evidence/M01/polyline-parameter-interface-20261025/center-value.png).
 
-The default-feature release build passed with `CARGO_TARGET_DIR=L:/om9-target` and `-j 2`. The release window separately accepted typed `Polyline`, a viewport point, a click on Length, numeric entry and immediate `Length=5` feedback; Escape returned to idle Command. [Release replay](native-release.json), [release screenshot](../../../implementation/evidence/M01/polyline-parameter-interface-20261025/release-length-value.png).
+The default-feature release build passed with `CARGO_TARGET_DIR=L:/lamynus-target` and `-j 2`. The release window separately accepted typed `Polyline`, a viewport point, a click on Length, numeric entry and immediate `Length=5` feedback; Escape returned to idle Command. [Release replay](native-release.json), [release screenshot](../../../implementation/evidence/M01/polyline-parameter-interface-20261025/release-length-value.png).
 
 Owned replay profiles: `build/standalone-validation/ui-artifacts/polyline-parameter-interface-debug-20261025` and `build/standalone-validation/ui-artifacts/polyline-parameter-interface-release-20261025`. The clean debug window was closed; the release window was left open. Human M01/M03 sign-off remains unsigned.
 

@@ -1,6 +1,6 @@
 {
   "level": "L1",
-  "id": "OM9-M04",
+  "id": "LAMYNUS-M04",
   "milestone": "M04",
   "title": "Builder, History và Ring",
   "planning_state": "L1_L4_SPECIFIED_NOT_IMPLEMENTED",
@@ -10,31 +10,31 @@
   "l4_count": 341,
   "modules": [
     {
-      "id": "OM9-L2-01-04",
+      "id": "LAMYNUS-L2-01-04",
       "file": "M04 - Builder and History/L2-01-04 - 01-be-associative-dependency-rebuild/L2.json"
     },
     {
-      "id": "OM9-L2-03-11",
+      "id": "LAMYNUS-L2-03-11",
       "file": "M04 - Builder and History/L2-03-11 - 02-febe-matrix-builder-ui-and-live-handles/L2.json"
     },
     {
-      "id": "OM9-L2-03-12",
+      "id": "LAMYNUS-L2-03-12",
       "file": "M04 - Builder and History/L2-03-12 - 03-febe-matrix-builder-styles-and-presets/L2.json"
     },
     {
-      "id": "OM9-L2-03-13",
+      "id": "LAMYNUS-L2-03-13",
       "file": "M04 - Builder and History/L2-03-13 - 04-febe-matrix-history/L2.json"
     },
     {
-      "id": "OM9-L2-04-02",
+      "id": "LAMYNUS-L2-04-02",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L2.json"
     },
     {
-      "id": "OM9-L2-04-03",
+      "id": "LAMYNUS-L2-04-03",
       "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L2.json"
     },
     {
-      "id": "OM9-L2-04-19",
+      "id": "LAMYNUS-L2-04-19",
       "file": "M04 - Builder and History/L2-04-19 - 07-be-jewelry-metal-weight-calculations/L2.json"
     }
   ],
@@ -59,7 +59,7 @@
       "G04-E": "History UI, weight, Top11 dispatch"
     },
     "m04_external_delegated_l3": [
-      "OM9-L3-03-08-005"
+      "LAMYNUS-L3-03-08-005"
     ],
     "blocked_until": "M00–M03 actual runtime gates approved; specs themselves grant no PASS",
     "notes": [
@@ -79,13 +79,13 @@
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_MILESTONE_AND_OWNERS",
     "responsibility": "DAG/History/Builder/preset/ring/weight tích hợp contract plugin ngay trong owner hiện tại; không để Builder hoạt động xong rồi lập một dự án SDK khác.",
     "owner_ids": [
-      "OM9-L2-01-04",
-      "OM9-L2-03-11",
-      "OM9-L2-03-12",
-      "OM9-L2-03-13",
-      "OM9-L2-04-02",
-      "OM9-L2-04-03",
-      "OM9-L2-04-19"
+      "LAMYNUS-L2-01-04",
+      "LAMYNUS-L2-03-11",
+      "LAMYNUS-L2-03-12",
+      "LAMYNUS-L2-03-13",
+      "LAMYNUS-L2-04-02",
+      "LAMYNUS-L2-04-03",
+      "LAMYNUS-L2-04-19"
     ],
     "already_implemented_rule": "Add the missing public SDK contract/adapter/proof to the existing owner backlog; preserve validated core evidence and reuse its implementation.",
     "not_yet_implemented_rule": "Deliver shared Rust service and SDK adapter/proof together inside the same canonical L3/L2 milestone owner; do not defer SDK to a separate delivery track.",

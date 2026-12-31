@@ -1,0 +1,10 @@
+{
+  "schema": "lamynus.fixture.v1",
+  "l3_id": "LAMYNUS-L3-01-05-011",
+  "cases": [
+    {
+      "id": "LAMYNUS-L3-01-05-011-NEG",
+      "expected": "a zero radius is refused with InvalidInput"
+    }
+  ]
+}

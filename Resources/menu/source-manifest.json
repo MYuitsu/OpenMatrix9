@@ -534,7 +534,7 @@
       "label": "Duplicate",
       "meaning": "Copy selected objects",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-TOP11-002",
+      "spec_id": "LAMYNUS-TOP11-002",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -549,7 +549,7 @@
       "label": "Edit Points",
       "meaning": "Show points on a curve",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-TOP11-003",
+      "spec_id": "LAMYNUS-TOP11-003",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -564,7 +564,7 @@
       "label": "Control Points",
       "meaning": "Show curve control handles",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-TOP11-001",
+      "spec_id": "LAMYNUS-TOP11-001",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -579,7 +579,7 @@
       "label": "Mirror",
       "meaning": "Reflect objects across a plane",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-TOP11-004",
+      "spec_id": "LAMYNUS-TOP11-004",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -595,7 +595,7 @@
       "label": "Move",
       "meaning": "Translate selected objects",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-TOP11-006",
+      "spec_id": "LAMYNUS-TOP11-006",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -609,7 +609,7 @@
       "label": "Rotate",
       "meaning": "Rotate selected objects",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-TOP11-007",
+      "spec_id": "LAMYNUS-TOP11-007",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -624,7 +624,7 @@
       "label": "Explode",
       "meaning": "Separate joined components",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-TOP11-005",
+      "spec_id": "LAMYNUS-TOP11-005",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -639,7 +639,7 @@
       "label": "Join",
       "meaning": "Join compatible objects",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-TOP11-008",
+      "spec_id": "LAMYNUS-TOP11-008",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -654,7 +654,7 @@
       "label": "Split",
       "meaning": "Split objects with a cutter",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-TOP11-009",
+      "spec_id": "LAMYNUS-TOP11-009",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -669,7 +669,7 @@
       "label": "Trim",
       "meaning": "Remove geometry beyond a cutting boundary",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-TOP11-010",
+      "spec_id": "LAMYNUS-TOP11-010",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -684,7 +684,7 @@
       "label": "Ring Rail",
       "meaning": "Create a ring construction rail",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-TOP11-011",
+      "spec_id": "LAMYNUS-TOP11-011",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1413,7 +1413,7 @@
       "label": "New",
       "meaning": "Create a document",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-FILE-002",
+      "spec_id": "LAMYNUS-FILE-002",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1428,7 +1428,7 @@
       "label": "Open",
       "meaning": "Open a saved document",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-FILE-003",
+      "spec_id": "LAMYNUS-FILE-003",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1443,7 +1443,7 @@
       "label": "Export Selected",
       "meaning": "Export selected objects",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-FILE-001",
+      "spec_id": "LAMYNUS-FILE-001",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1458,7 +1458,7 @@
       "label": "Import",
       "meaning": "Import objects into the document",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-FILE-004",
+      "spec_id": "LAMYNUS-FILE-004",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1473,7 +1473,7 @@
       "label": "Save",
       "meaning": "Save the current document",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-FILE-005",
+      "spec_id": "LAMYNUS-FILE-005",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1488,7 +1488,7 @@
       "label": "Save As",
       "meaning": "Save under a chosen filename",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-FILE-006",
+      "spec_id": "LAMYNUS-FILE-006",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1503,7 +1503,7 @@
       "label": "Save Small",
       "meaning": "Save without cached render meshes",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-FILE-007",
+      "spec_id": "LAMYNUS-FILE-007",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1518,7 +1518,7 @@
       "label": "Save Small As",
       "meaning": "Save under a chosen filename without cached render meshes",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-FILE-010",
+      "spec_id": "LAMYNUS-FILE-010",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1563,7 +1563,7 @@
       "label": "Manufacturing Service",
       "meaning": "Access the external manufacturing service workflow",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-FILE-011",
+      "spec_id": "LAMYNUS-FILE-011",
       "semantic_source": "local behavior specification",
       "design_note": "Neutral globe/outgoing cue replaces the proprietary S logo; no service connection implemented.",
       "palette": [
@@ -1578,7 +1578,7 @@
       "label": "Notes",
       "meaning": "Edit document notes",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-FILE-008",
+      "spec_id": "LAMYNUS-FILE-008",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1593,7 +1593,7 @@
       "label": "Print",
       "meaning": "Print document views",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-FILE-009",
+      "spec_id": "LAMYNUS-FILE-009",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1608,7 +1608,7 @@
       "label": "Picture Frame",
       "meaning": "Place an image plane",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-VIEW-001",
+      "spec_id": "LAMYNUS-VIEW-001",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1623,7 +1623,7 @@
       "label": "Restore Viewports",
       "meaning": "Restore the viewport layout",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-VIEW-002",
+      "spec_id": "LAMYNUS-VIEW-002",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1638,7 +1638,7 @@
       "label": "Synchronize Views",
       "meaning": "Synchronize view settings",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-VIEW-003",
+      "spec_id": "LAMYNUS-VIEW-003",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1653,7 +1653,7 @@
       "label": "Dynamic Zoom",
       "meaning": "Interactively adjust magnification",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-VIEW-004",
+      "spec_id": "LAMYNUS-VIEW-004",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1668,7 +1668,7 @@
       "label": "Zoom Extents",
       "meaning": "Fit object extents in the view",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-VIEW-006",
+      "spec_id": "LAMYNUS-VIEW-006",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1683,7 +1683,7 @@
       "label": "Zoom Selected",
       "meaning": "Fit selected objects in the view",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-VIEW-007",
+      "spec_id": "LAMYNUS-VIEW-007",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1698,7 +1698,7 @@
       "label": "Zoom Window",
       "meaning": "Magnify a chosen rectangular region",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-VIEW-008",
+      "spec_id": "LAMYNUS-VIEW-008",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1728,7 +1728,7 @@
       "label": "Capture to File",
       "meaning": "Save a viewport image",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-VIEW-005",
+      "spec_id": "LAMYNUS-VIEW-005",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1743,7 +1743,7 @@
       "label": "Crosshairs",
       "meaning": "Toggle crosshairs in the view",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-VIEW-009",
+      "spec_id": "LAMYNUS-VIEW-009",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1758,7 +1758,7 @@
       "label": "Zoom 1:1",
       "meaning": "Set the calibrated actual-size view",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-VIEW-011",
+      "spec_id": "LAMYNUS-VIEW-011",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1773,7 +1773,7 @@
       "label": "Calibrate 1:1",
       "meaning": "Calibrate screen scale for actual-size viewing",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-VIEW-013",
+      "spec_id": "LAMYNUS-VIEW-013",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1788,7 +1788,7 @@
       "label": "Center Viewport",
       "meaning": "Center the view using a target",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-VIEW-012",
+      "spec_id": "LAMYNUS-VIEW-012",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1804,7 +1804,7 @@
       "label": "Blueprint",
       "meaning": "Prepare modeling reference images",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-MATRIXTOOLS-007",
+      "spec_id": "LAMYNUS-MATRIXTOOLS-007",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1820,7 +1820,7 @@
       "label": "Three-view Image",
       "meaning": "Load a three-view camera image for modeling",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-VIEW-010",
+      "spec_id": "LAMYNUS-VIEW-010",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1835,7 +1835,7 @@
       "label": "Direction",
       "meaning": "Inspect object directions",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-001",
+      "spec_id": "LAMYNUS-UTIL-001",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1851,7 +1851,7 @@
       "label": "Select Bad Objects",
       "meaning": "Select invalid objects",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-003",
+      "spec_id": "LAMYNUS-UTIL-003",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1867,7 +1867,7 @@
       "label": "Check Objects",
       "meaning": "Check object validity",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-002",
+      "spec_id": "LAMYNUS-UTIL-002",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1881,7 +1881,7 @@
       "label": "Show Edges",
       "meaning": "Inspect object boundaries",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-004",
+      "spec_id": "LAMYNUS-UTIL-004",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1896,7 +1896,7 @@
       "label": "Split Edge",
       "meaning": "Divide an edge at a chosen point",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-006",
+      "spec_id": "LAMYNUS-UTIL-006",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1912,7 +1912,7 @@
       "label": "Merge Edge",
       "meaning": "Merge adjacent edge segments",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-005",
+      "spec_id": "LAMYNUS-UTIL-005",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1928,7 +1928,7 @@
       "label": "Join Naked Edges",
       "meaning": "Join two matching open boundaries",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-007",
+      "spec_id": "LAMYNUS-UTIL-007",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1943,7 +1943,7 @@
       "label": "Unjoin Edge",
       "meaning": "Separate joined boundaries",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-009",
+      "spec_id": "LAMYNUS-UTIL-009",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1958,7 +1958,7 @@
       "label": "Make 2D Drawing",
       "meaning": "Generate a flat drawing from spatial geometry",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-008",
+      "spec_id": "LAMYNUS-UTIL-008",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1973,7 +1973,7 @@
       "label": "Bounding Box",
       "meaning": "Create a bounding volume",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-010",
+      "spec_id": "LAMYNUS-UTIL-010",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -1988,7 +1988,7 @@
       "label": "Center Point",
       "meaning": "Find the center of an object",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-011",
+      "spec_id": "LAMYNUS-UTIL-011",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2004,7 +2004,7 @@
       "label": "Group",
       "meaning": "Group selected objects",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-012",
+      "spec_id": "LAMYNUS-UTIL-012",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2018,7 +2018,7 @@
       "label": "Ungroup",
       "meaning": "Release objects from their group",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-015",
+      "spec_id": "LAMYNUS-UTIL-015",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2033,7 +2033,7 @@
       "label": "Extract Bad Surface",
       "meaning": "Separate invalid surfaces for repair",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-013",
+      "spec_id": "LAMYNUS-UTIL-013",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2049,7 +2049,7 @@
       "label": "Z Buffer",
       "meaning": "Display view-depth information",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-014",
+      "spec_id": "LAMYNUS-UTIL-014",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2066,7 +2066,7 @@
       "label": "Fill Hole",
       "meaning": "Fill a selected mesh opening",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-017",
+      "spec_id": "LAMYNUS-UTIL-017",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2082,7 +2082,7 @@
       "label": "Fill Holes",
       "meaning": "Fill mesh openings",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-018",
+      "spec_id": "LAMYNUS-UTIL-018",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2098,7 +2098,7 @@
       "label": "Align Mesh Vertices",
       "meaning": "Align mesh vertices",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-016",
+      "spec_id": "LAMYNUS-UTIL-016",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2113,7 +2113,7 @@
       "label": "Mesh from Surface",
       "meaning": "Generate a mesh from surface geometry",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-019",
+      "spec_id": "LAMYNUS-UTIL-019",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2129,7 +2129,7 @@
       "label": "Reduce Mesh",
       "meaning": "Reduce mesh complexity",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-021",
+      "spec_id": "LAMYNUS-UTIL-021",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2144,7 +2144,7 @@
       "label": "Apply Mesh UVN",
       "meaning": "Fit mesh geometry onto a target surface",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-020",
+      "spec_id": "LAMYNUS-UTIL-020",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2160,7 +2160,7 @@
       "label": "Extract Render Mesh",
       "meaning": "Extract the object display mesh",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-UTIL-022",
+      "spec_id": "LAMYNUS-UTIL-022",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2175,7 +2175,7 @@
       "label": "Angle",
       "meaning": "Measure an angle",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-MEASURE-001",
+      "spec_id": "LAMYNUS-MEASURE-001",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2190,7 +2190,7 @@
       "label": "Distance",
       "meaning": "Measure point-to-point distance",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-MEASURE-002",
+      "spec_id": "LAMYNUS-MEASURE-002",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2205,7 +2205,7 @@
       "label": "Length",
       "meaning": "Measure curve length",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-MEASURE-003",
+      "spec_id": "LAMYNUS-MEASURE-003",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2220,7 +2220,7 @@
       "label": "Radius",
       "meaning": "Measure arc or circle radius",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-MEASURE-005",
+      "spec_id": "LAMYNUS-MEASURE-005",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2235,7 +2235,7 @@
       "label": "Horizontal Dimension",
       "meaning": "Create a horizontal dimension",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-MEASURE-004",
+      "spec_id": "LAMYNUS-MEASURE-004",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2250,7 +2250,7 @@
       "label": "Vertical Dimension",
       "meaning": "Create a vertical dimension",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-MEASURE-006",
+      "spec_id": "LAMYNUS-MEASURE-006",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2265,7 +2265,7 @@
       "label": "Angular Dimension",
       "meaning": "Create an angular annotation",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-MEASURE-007",
+      "spec_id": "LAMYNUS-MEASURE-007",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2280,7 +2280,7 @@
       "label": "Rotated Dimension",
       "meaning": "Create a dimension at a specified rotation",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-MEASURE-008",
+      "spec_id": "LAMYNUS-MEASURE-008",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2295,7 +2295,7 @@
       "label": "Aligned Dimension",
       "meaning": "Annotate along two chosen points",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-MEASURE-009",
+      "spec_id": "LAMYNUS-MEASURE-009",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2310,7 +2310,7 @@
       "label": "Diameter Dimension",
       "meaning": "Annotate a circle diameter",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-MEASURE-010",
+      "spec_id": "LAMYNUS-MEASURE-010",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2325,7 +2325,7 @@
       "label": "Radial Dimension",
       "meaning": "Annotate a circle radius",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-MEASURE-011",
+      "spec_id": "LAMYNUS-MEASURE-011",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2340,7 +2340,7 @@
       "label": "Leader",
       "meaning": "Create a leader annotation",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-MEASURE-012",
+      "spec_id": "LAMYNUS-MEASURE-012",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2354,7 +2354,7 @@
       "label": "Text",
       "meaning": "Create a text annotation",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-MEASURE-013",
+      "spec_id": "LAMYNUS-MEASURE-013",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2368,7 +2368,7 @@
       "label": "Edit Text",
       "meaning": "Edit annotation text",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-MEASURE-015",
+      "spec_id": "LAMYNUS-MEASURE-015",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2383,7 +2383,7 @@
       "label": "Edit Dimension",
       "meaning": "Edit a dimension annotation",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-MEASURE-014",
+      "spec_id": "LAMYNUS-MEASURE-014",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2398,7 +2398,7 @@
       "label": "Recenter Dimension Text",
       "meaning": "Center annotation text between extension lines",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-MEASURE-017",
+      "spec_id": "LAMYNUS-MEASURE-017",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2413,7 +2413,7 @@
       "label": "Dimension Options",
       "meaning": "Configure dimension annotation settings",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-MEASURE-016",
+      "spec_id": "LAMYNUS-MEASURE-016",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -2435,7 +2435,7 @@
         "#0A6C0A",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-001",
+      "spec_id": "LAMYNUS-SURFACE-001",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2451,7 +2451,7 @@
         "#0A6C0A",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-003",
+      "spec_id": "LAMYNUS-SURFACE-003",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2467,7 +2467,7 @@
         "#FFFFFF",
         "#FFD705"
       ],
-      "spec_id": "OM9-SURFACE-005",
+      "spec_id": "LAMYNUS-SURFACE-005",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2482,7 +2482,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-013",
+      "spec_id": "LAMYNUS-SURFACE-013",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2498,7 +2498,7 @@
         "#0A6C0A",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-015",
+      "spec_id": "LAMYNUS-SURFACE-015",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2514,7 +2514,7 @@
         "#0A6C0A",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-006",
+      "spec_id": "LAMYNUS-SURFACE-006",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2529,7 +2529,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-007",
+      "spec_id": "LAMYNUS-SURFACE-007",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2544,7 +2544,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-008",
+      "spec_id": "LAMYNUS-SURFACE-008",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2559,7 +2559,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-009",
+      "spec_id": "LAMYNUS-SURFACE-009",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2574,7 +2574,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-010",
+      "spec_id": "LAMYNUS-SURFACE-010",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2590,7 +2590,7 @@
         "#0A6C0A",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-012",
+      "spec_id": "LAMYNUS-SURFACE-012",
       "semantic_source": "local Surface spec; Shrink clarified by official Rhino docs",
       "source_url": "https://docs.mcneel.com/rhino/8/help/en-us/commands/shrinktrimmedsrf.htm"
     },
@@ -2606,7 +2606,7 @@
         "#0A6C0A",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-011",
+      "spec_id": "LAMYNUS-SURFACE-011",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2622,7 +2622,7 @@
         "#0A6C0A",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-014",
+      "spec_id": "LAMYNUS-SURFACE-014",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2637,7 +2637,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-017",
+      "spec_id": "LAMYNUS-SURFACE-017",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2652,7 +2652,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-016",
+      "spec_id": "LAMYNUS-SURFACE-016",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2667,7 +2667,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-018",
+      "spec_id": "LAMYNUS-SURFACE-018",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2682,7 +2682,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-019",
+      "spec_id": "LAMYNUS-SURFACE-019",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2698,7 +2698,7 @@
         "#0A6C0A",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-021",
+      "spec_id": "LAMYNUS-SURFACE-021",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2714,7 +2714,7 @@
         "#FFFFFF",
         "#FFD705"
       ],
-      "spec_id": "OM9-SURFACE-032",
+      "spec_id": "LAMYNUS-SURFACE-032",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2729,7 +2729,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-027",
+      "spec_id": "LAMYNUS-SURFACE-027",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2744,7 +2744,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-020",
+      "spec_id": "LAMYNUS-SURFACE-020",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2759,7 +2759,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-022",
+      "spec_id": "LAMYNUS-SURFACE-022",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2774,7 +2774,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-023",
+      "spec_id": "LAMYNUS-SURFACE-023",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2789,7 +2789,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-024",
+      "spec_id": "LAMYNUS-SURFACE-024",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2804,7 +2804,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-025",
+      "spec_id": "LAMYNUS-SURFACE-025",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2819,7 +2819,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-026",
+      "spec_id": "LAMYNUS-SURFACE-026",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2834,7 +2834,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-029",
+      "spec_id": "LAMYNUS-SURFACE-029",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2849,7 +2849,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-028",
+      "spec_id": "LAMYNUS-SURFACE-028",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2865,7 +2865,7 @@
         "#0A6C0A",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-030",
+      "spec_id": "LAMYNUS-SURFACE-030",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2881,7 +2881,7 @@
         "#0A6C0A",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-031",
+      "spec_id": "LAMYNUS-SURFACE-031",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2897,7 +2897,7 @@
         "#0A6C0A",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-034",
+      "spec_id": "LAMYNUS-SURFACE-034",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2912,7 +2912,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-033",
+      "spec_id": "LAMYNUS-SURFACE-033",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2927,7 +2927,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-035",
+      "spec_id": "LAMYNUS-SURFACE-035",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2942,7 +2942,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-036",
+      "spec_id": "LAMYNUS-SURFACE-036",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2973,7 +2973,7 @@
         "#0A6C0A",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-037",
+      "spec_id": "LAMYNUS-SURFACE-037",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -2988,7 +2988,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-039",
+      "spec_id": "LAMYNUS-SURFACE-039",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -3003,7 +3003,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-038",
+      "spec_id": "LAMYNUS-SURFACE-038",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -3018,7 +3018,7 @@
         "#5FCB62",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SURFACE-040",
+      "spec_id": "LAMYNUS-SURFACE-040",
       "semantic_source": "local Surface spec",
       "source_url": null
     },
@@ -3049,7 +3049,7 @@
         "#FFD166",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SOLID-003",
+      "spec_id": "LAMYNUS-SOLID-003",
       "semantic_source": "local Solid spec"
     },
     "SolidDifference": {
@@ -3064,7 +3064,7 @@
         "#FFD166",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SOLID-001",
+      "spec_id": "LAMYNUS-SOLID-001",
       "semantic_source": "local Solid spec"
     },
     "SolidIntersection": {
@@ -3078,7 +3078,7 @@
         "#A668D1",
         "#FFD166"
       ],
-      "spec_id": "OM9-SOLID-002",
+      "spec_id": "LAMYNUS-SOLID-002",
       "semantic_source": "local Solid spec"
     },
     "SolidBooleanTwoObjects": {
@@ -3093,7 +3093,7 @@
         "#FFD166",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SOLID-004",
+      "spec_id": "LAMYNUS-SOLID-004",
       "semantic_source": "local Solid spec"
     },
     "SolidCapPlanarHoles": {
@@ -3108,7 +3108,7 @@
         "#FFD166",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SOLID-005",
+      "spec_id": "LAMYNUS-SOLID-005",
       "semantic_source": "local Solid spec"
     },
     "SolidExtractSurface": {
@@ -3123,7 +3123,7 @@
         "#FFD166",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SOLID-006",
+      "spec_id": "LAMYNUS-SOLID-006",
       "semantic_source": "local Solid spec"
     },
     "SolidFilletEdgeFilletEdge": {
@@ -3137,7 +3137,7 @@
         "#A668D1",
         "#FFD166"
       ],
-      "spec_id": "OM9-SOLID-007",
+      "spec_id": "LAMYNUS-SOLID-007",
       "semantic_source": "local Solid spec"
     },
     "SolidText": {
@@ -3151,7 +3151,7 @@
         "#A668D1",
         "#FFD166"
       ],
-      "spec_id": "OM9-SOLID-008",
+      "spec_id": "LAMYNUS-SOLID-008",
       "semantic_source": "local Solid spec"
     },
     "SolidExtrudePlanarCurveStraight": {
@@ -3166,7 +3166,7 @@
         "#FFD166",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SOLID-009",
+      "spec_id": "LAMYNUS-SOLID-009",
       "semantic_source": "local Solid spec"
     },
     "SolidGVDAllExtrude": {
@@ -3181,7 +3181,7 @@
         "#FFD166",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SOLID-010",
+      "spec_id": "LAMYNUS-SOLID-010",
       "semantic_source": "local Solid spec"
     },
     "SolidPipe": {
@@ -3195,7 +3195,7 @@
         "#A668D1",
         "#FFD166"
       ],
-      "spec_id": "OM9-SOLID-011",
+      "spec_id": "LAMYNUS-SOLID-011",
       "semantic_source": "local Solid spec"
     },
     "SolidBoxCornertoCornerHeight": {
@@ -3208,7 +3208,7 @@
       "palette": [
         "#A668D1"
       ],
-      "spec_id": "OM9-SOLID-012",
+      "spec_id": "LAMYNUS-SOLID-012",
       "semantic_source": "local Solid spec"
     },
     "SolidSphereCenterRadius": {
@@ -3221,7 +3221,7 @@
       "palette": [
         "#A668D1"
       ],
-      "spec_id": "OM9-SOLID-014",
+      "spec_id": "LAMYNUS-SOLID-014",
       "semantic_source": "local Solid spec"
     },
     "SolidEllipsoidFromCenter": {
@@ -3234,7 +3234,7 @@
       "palette": [
         "#A668D1"
       ],
-      "spec_id": "OM9-SOLID-013",
+      "spec_id": "LAMYNUS-SOLID-013",
       "semantic_source": "local Solid spec"
     },
     "SolidTorus": {
@@ -3247,7 +3247,7 @@
       "palette": [
         "#A668D1"
       ],
-      "spec_id": "OM9-SOLID-015",
+      "spec_id": "LAMYNUS-SOLID-015",
       "semantic_source": "local Solid spec"
     },
     "SolidCylinder": {
@@ -3260,7 +3260,7 @@
       "palette": [
         "#A668D1"
       ],
-      "spec_id": "OM9-SOLID-016",
+      "spec_id": "LAMYNUS-SOLID-016",
       "semantic_source": "local Solid spec"
     },
     "SolidTube": {
@@ -3274,7 +3274,7 @@
         "#A668D1",
         "#FFD166"
       ],
-      "spec_id": "OM9-SOLID-017",
+      "spec_id": "LAMYNUS-SOLID-017",
       "semantic_source": "local Solid spec"
     },
     "SolidPyramid": {
@@ -3287,7 +3287,7 @@
       "palette": [
         "#A668D1"
       ],
-      "spec_id": "OM9-SOLID-018",
+      "spec_id": "LAMYNUS-SOLID-018",
       "semantic_source": "local Solid spec"
     },
     "SolidCone": {
@@ -3300,7 +3300,7 @@
       "palette": [
         "#A668D1"
       ],
-      "spec_id": "OM9-SOLID-019",
+      "spec_id": "LAMYNUS-SOLID-019",
       "semantic_source": "local Solid spec"
     },
     "SolidTruncatedCone": {
@@ -3314,7 +3314,7 @@
         "#A668D1",
         "#FFD166"
       ],
-      "spec_id": "OM9-SOLID-020",
+      "spec_id": "LAMYNUS-SOLID-020",
       "semantic_source": "local Solid spec"
     },
     "SolidBoss": {
@@ -3329,7 +3329,7 @@
         "#FFD166",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SOLID-021",
+      "spec_id": "LAMYNUS-SOLID-021",
       "semantic_source": "local Solid spec"
     },
     "SolidRib": {
@@ -3343,7 +3343,7 @@
         "#A668D1",
         "#FFD166"
       ],
-      "spec_id": "OM9-SOLID-022",
+      "spec_id": "LAMYNUS-SOLID-022",
       "semantic_source": "local Solid spec"
     },
     "SolidSlab": {
@@ -3358,7 +3358,7 @@
         "#FFD166",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SOLID-024",
+      "spec_id": "LAMYNUS-SOLID-024",
       "semantic_source": "local Solid spec"
     },
     "SolidSolidEditToolsHolesMakeHole": {
@@ -3373,7 +3373,7 @@
         "#FFD166",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SOLID-023",
+      "spec_id": "LAMYNUS-SOLID-023",
       "semantic_source": "local Solid spec"
     },
     "SolidSolidEditToolsHolesArrayHole": {
@@ -3387,7 +3387,7 @@
         "#A668D1",
         "#FFD166"
       ],
-      "spec_id": "OM9-SOLID-025",
+      "spec_id": "LAMYNUS-SOLID-025",
       "semantic_source": "local Solid spec"
     },
     "SolidSolidEditToolsHolesArrayHolePolar": {
@@ -3402,7 +3402,7 @@
         "#FFD166",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SOLID-026",
+      "spec_id": "LAMYNUS-SOLID-026",
       "semantic_source": "local Solid spec"
     },
     "SolidSolidEditToolsHolesMoveHole": {
@@ -3417,7 +3417,7 @@
         "#FFD166",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SOLID-027",
+      "spec_id": "LAMYNUS-SOLID-027",
       "semantic_source": "local Solid spec"
     },
     "SolidSolidEditToolsFacesMoveFace": {
@@ -3432,7 +3432,7 @@
         "#FFD166",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SOLID-028",
+      "spec_id": "LAMYNUS-SOLID-028",
       "semantic_source": "local Solid spec"
     },
     "SolidShell": {
@@ -3446,7 +3446,7 @@
         "#A668D1",
         "#FFD166"
       ],
-      "spec_id": "OM9-SOLID-029",
+      "spec_id": "LAMYNUS-SOLID-029",
       "semantic_source": "local Solid spec"
     },
     "SolidPtOn": {
@@ -3475,7 +3475,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-001",
+      "spec_id": "LAMYNUS-TRANSFORM-001",
       "semantic_source": "local Transform spec",
       "design_note": "Use a white source cube inside an orange three-dimensional envelope; remove tiny detached diamond"
     },
@@ -3491,7 +3491,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-002",
+      "spec_id": "LAMYNUS-TRANSFORM-002",
       "semantic_source": "local Transform spec",
       "design_note": "Uniform factor2 in both footprint directions: width4.5 to9, depth2.7 to5.4; front height10 stays unchanged. White source and orange result share the same front baseline"
     },
@@ -3507,7 +3507,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-004",
+      "spec_id": "LAMYNUS-TRANSFORM-004",
       "semantic_source": "local Transform spec",
       "design_note": "Use an elongated prism with a white unchanged center and one directional scale cue"
     },
@@ -3523,7 +3523,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-003",
+      "spec_id": "LAMYNUS-TRANSFORM-003",
       "semantic_source": "local Transform spec",
       "design_note": "Use visibly unequal width, depth and height; white source remains a cube"
     },
@@ -3538,7 +3538,7 @@
         "#FF5B05",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-005",
+      "spec_id": "LAMYNUS-TRANSFORM-005",
       "semantic_source": "local Transform spec",
       "design_note": "Show an object plane and both two-point reference/target segments; the points define orientation"
     },
@@ -3553,7 +3553,7 @@
         "#FF5B05",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-006",
+      "spec_id": "LAMYNUS-TRANSFORM-006",
       "semantic_source": "local Transform spec",
       "design_note": "Show two three-point triangles on an object context; retain three-point rotation cue"
     },
@@ -3568,7 +3568,7 @@
         "#FF5B05",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-008",
+      "spec_id": "LAMYNUS-TRANSFORM-008",
       "semantic_source": "local Transform spec",
       "design_note": "Restore perpendicular axis/object and a large quarter-turn arc, avoiding an unspecified cube orbit"
     },
@@ -3584,7 +3584,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-007",
+      "spec_id": "LAMYNUS-TRANSFORM-007",
       "semantic_source": "local Transform spec",
       "design_note": "Straight source bar beside a segmented bent bar, preserving bend rather than a plain curve"
     },
@@ -3600,7 +3600,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-009",
+      "spec_id": "LAMYNUS-TRANSFORM-009",
       "semantic_source": "local Transform spec",
       "design_note": "Use actual tiny cubes around a center; distinguish source from copied objects"
     },
@@ -3615,7 +3615,7 @@
         "#FF5B05",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-010",
+      "spec_id": "LAMYNUS-TRANSFORM-010",
       "semantic_source": "local Transform spec",
       "design_note": "Retain vertical construction-plane scaffold, lifted solid and flattened orange result"
     },
@@ -3630,7 +3630,7 @@
         "#FF5B05",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-011",
+      "spec_id": "LAMYNUS-TRANSFORM-011",
       "semantic_source": "local Transform spec",
       "design_note": "Show two flat source motifs becoming curved motifs between base and destination surfaces"
     },
@@ -3645,7 +3645,7 @@
         "#FF5B05",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-012",
+      "spec_id": "LAMYNUS-TRANSFORM-012",
       "semantic_source": "local Transform spec",
       "design_note": "Use the same undistorted capsule on both surfaces to make rigid placement explicit"
     },
@@ -3661,7 +3661,7 @@
         "#FFFFFF",
         "#B1050F"
       ],
-      "spec_id": "OM9-TRANSFORM-014",
+      "spec_id": "LAMYNUS-TRANSFORM-014",
       "semantic_source": "local Transform spec",
       "design_note": "Keep mapped geometry visible and show the original red break/update-off cue separately"
     },
@@ -3677,7 +3677,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-015",
+      "spec_id": "LAMYNUS-TRANSFORM-015",
       "semantic_source": "local Transform spec",
       "design_note": "Use curved Flow surface above flat Base surface with curves pulled down, following command meaning"
     },
@@ -3692,7 +3692,7 @@
         "#FF5B05",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-MATRIXTOOLS-001",
+      "spec_id": "LAMYNUS-MATRIXTOOLS-001",
       "semantic_source": "local Matrix Tools Smart Pattern spec",
       "design_note": "Use a repeating five-motif panel with a center motif; distinguish pattern from a simple four-cell array"
     },
@@ -3708,7 +3708,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-013",
+      "spec_id": "LAMYNUS-TRANSFORM-013",
       "semantic_source": "local Transform spec",
       "design_note": "Seat a solid on a perspective surface and show its local normal direction"
     },
@@ -3724,7 +3724,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-016",
+      "spec_id": "LAMYNUS-TRANSFORM-016",
       "semantic_source": "local Transform spec",
       "design_note": "Use solid upright to the local curve tangent with a right-angle cue"
     },
@@ -3740,7 +3740,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-018",
+      "spec_id": "LAMYNUS-TRANSFORM-018",
       "semantic_source": "local Transform spec",
       "design_note": "Keep the mirrored bent halves and central mirror plane; matching curvature signals symmetry"
     },
@@ -3756,7 +3756,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-019",
+      "spec_id": "LAMYNUS-TRANSFORM-019",
       "semantic_source": "local Transform spec",
       "design_note": "Use a filled prism with distinct grip points on actual corners instead of a hollow wire cube"
     },
@@ -3771,7 +3771,7 @@
         "#FF5B05",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-020",
+      "spec_id": "LAMYNUS-TRANSFORM-020",
       "semantic_source": "local Transform spec",
       "design_note": "Warp cage edges and captured object together; align all cage lines with the deformed outline"
     },
@@ -3787,7 +3787,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-021",
+      "spec_id": "LAMYNUS-TRANSFORM-021",
       "semantic_source": "local Transform spec",
       "design_note": "Use source and copied solids sitting on one visible path; remove flat pixel squares"
     },
@@ -3803,7 +3803,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-024",
+      "spec_id": "LAMYNUS-TRANSFORM-024",
       "semantic_source": "local Transform spec",
       "design_note": "Three identical cubes in a straight diagonal sequence, closer to the familiar linear array cue"
     },
@@ -3819,7 +3819,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-023",
+      "spec_id": "LAMYNUS-TRANSFORM-023",
       "semantic_source": "local Transform spec",
       "design_note": "Show four separated solids in surface rows/columns; broad spacing avoids merging at menu size"
     },
@@ -3835,7 +3835,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-026",
+      "spec_id": "LAMYNUS-TRANSFORM-026",
       "semantic_source": "local Transform spec",
       "design_note": "Keep surface boundary and curved copy path together so this differs from array along a curve alone"
     },
@@ -3851,7 +3851,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-025",
+      "spec_id": "LAMYNUS-TRANSFORM-025",
       "semantic_source": "local Transform spec",
       "design_note": "Replace skinny diamonds with four proportional cubes; regular rows/columns remain visible"
     },
@@ -3867,7 +3867,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-027",
+      "spec_id": "LAMYNUS-TRANSFORM-027",
       "semantic_source": "local Transform spec",
       "design_note": "Straight source spine and band following curved target; show actual deformation rather than a transfer arrow"
     },
@@ -3883,7 +3883,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-028",
+      "spec_id": "LAMYNUS-TRANSFORM-028",
       "semantic_source": "local Transform spec",
       "design_note": "Source surface grid and warped target grid explicitly distinguish surface mapping from curve mapping"
     },
@@ -3899,7 +3899,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-029",
+      "spec_id": "LAMYNUS-TRANSFORM-029",
       "semantic_source": "local Transform spec",
       "design_note": "Restore a large reference sphere seated on surface; avoid a floating arc that resembles rotate"
     },
@@ -3914,7 +3914,7 @@
         "#FF5B05",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-030",
+      "spec_id": "LAMYNUS-TRANSFORM-030",
       "semantic_source": "local Transform spec",
       "design_note": "Scattered source points align to a datum with separated orange target points"
     },
@@ -3929,7 +3929,7 @@
         "#FF5B05",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-031",
+      "spec_id": "LAMYNUS-TRANSFORM-031",
       "semantic_source": "local Transform spec",
       "design_note": "Retain planar square and reference corner; enlarge unequal two-axis rectangle instead of only a diagonal arrow"
     },
@@ -3945,7 +3945,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-032",
+      "spec_id": "LAMYNUS-TRANSFORM-032",
       "semantic_source": "local Transform spec",
       "design_note": "Orange selected end of a white elongated solid; contrast selection with whole-object scaling"
     },
@@ -3961,7 +3961,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-033",
+      "spec_id": "LAMYNUS-TRANSFORM-033",
       "semantic_source": "local Transform spec",
       "design_note": "Use tapered solid silhouette against straight reference; preserve original taper-on-plane cue"
     },
@@ -3977,7 +3977,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-034",
+      "spec_id": "LAMYNUS-TRANSFORM-034",
       "semantic_source": "local Transform spec",
       "design_note": "Skewed slab against vertical source frame; remove generic arrow that crowds the corner"
     },
@@ -3993,7 +3993,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-036",
+      "spec_id": "LAMYNUS-TRANSFORM-036",
       "semantic_source": "local Transform spec",
       "design_note": "Twisted column with rotated cross-section stations, replacing misleading hourglass silhouette"
     },
@@ -4009,7 +4009,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-035",
+      "spec_id": "LAMYNUS-TRANSFORM-035",
       "semantic_source": "local Transform spec",
       "design_note": "Show planar warp within boundary and two reference-circle arcs; distinguish Maelstrom from a free spiral curve"
     },
@@ -4024,7 +4024,7 @@
         "#FF5B05",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-037",
+      "spec_id": "LAMYNUS-TRANSFORM-037",
       "semantic_source": "local Transform spec",
       "design_note": "Tilted object is placed down on a selected flat face; floor is an actual plane, not only a line"
     },
@@ -4039,7 +4039,7 @@
         "#FF5B05",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-038",
+      "spec_id": "LAMYNUS-TRANSFORM-038",
       "semantic_source": "local Transform spec",
       "design_note": "Two explicit perpendicular construction planes carrying the same object before and after remapping"
     },
@@ -4054,7 +4054,7 @@
         "#FF5B05",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-039",
+      "spec_id": "LAMYNUS-TRANSFORM-039",
       "semantic_source": "local Transform spec",
       "design_note": "Selected control point and three separate local directions on a surface; reduce patch-arrow overlap"
     },
@@ -4070,7 +4070,7 @@
         "#FF9566",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-040",
+      "spec_id": "LAMYNUS-TRANSFORM-040",
       "semantic_source": "local Transform spec",
       "design_note": "Show a graded deformation of a point-rich surface rather than another curve-edit icon"
     },
@@ -4085,7 +4085,7 @@
         "#FF5B05",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-041",
+      "spec_id": "LAMYNUS-TRANSFORM-041",
       "semantic_source": "local Transform spec",
       "design_note": "Regular box cage enclosing an undeformed object with corner controls; distinguish from cage edit by shape"
     },
@@ -4101,7 +4101,7 @@
         "#05B3FF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-001",
+      "spec_id": "LAMYNUS-SUBD-001",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4121,7 +4121,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-006",
+      "spec_id": "LAMYNUS-SUBD-006",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4141,7 +4141,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-009",
+      "spec_id": "LAMYNUS-SUBD-009",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4161,7 +4161,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-008",
+      "spec_id": "LAMYNUS-SUBD-008",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4181,7 +4181,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-011",
+      "spec_id": "LAMYNUS-SUBD-011",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4200,7 +4200,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-013",
+      "spec_id": "LAMYNUS-SUBD-013",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4219,7 +4219,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-010",
+      "spec_id": "LAMYNUS-SUBD-010",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4238,7 +4238,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-012",
+      "spec_id": "LAMYNUS-SUBD-012",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4257,7 +4257,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-014",
+      "spec_id": "LAMYNUS-SUBD-014",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4275,7 +4275,7 @@
         "#FF6A68",
         "#FFB5A2"
       ],
-      "spec_id": "OM9-SUBD-015",
+      "spec_id": "LAMYNUS-SUBD-015",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4294,7 +4294,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-016",
+      "spec_id": "LAMYNUS-SUBD-016",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4313,7 +4313,7 @@
         "#F2BEA9",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-017",
+      "spec_id": "LAMYNUS-SUBD-017",
       "semantic_source": "local spec matched by command meaning",
       "semantic_status": "local-spec-reviewed",
       "source_url": null,
@@ -4331,7 +4331,7 @@
         "#F2BEA9",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-018",
+      "spec_id": "LAMYNUS-SUBD-018",
       "semantic_source": "local spec matched by command meaning",
       "semantic_status": "local-spec-reviewed",
       "source_url": null,
@@ -4350,7 +4350,7 @@
         "#05B3FF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-020",
+      "spec_id": "LAMYNUS-SUBD-020",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4369,7 +4369,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-041",
+      "spec_id": "LAMYNUS-SUBD-041",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4388,7 +4388,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-019",
+      "spec_id": "LAMYNUS-SUBD-019",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4408,7 +4408,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-022",
+      "spec_id": "LAMYNUS-SUBD-022",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4427,7 +4427,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-023",
+      "spec_id": "LAMYNUS-SUBD-023",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4447,7 +4447,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-025",
+      "spec_id": "LAMYNUS-SUBD-025",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4466,7 +4466,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-024",
+      "spec_id": "LAMYNUS-SUBD-024",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4485,7 +4485,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-026",
+      "spec_id": "LAMYNUS-SUBD-026",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4504,7 +4504,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-027",
+      "spec_id": "LAMYNUS-SUBD-027",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4523,7 +4523,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-028",
+      "spec_id": "LAMYNUS-SUBD-028",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4542,7 +4542,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-029",
+      "spec_id": "LAMYNUS-SUBD-029",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4579,7 +4579,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-030",
+      "spec_id": "LAMYNUS-SUBD-030",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4599,7 +4599,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-031",
+      "spec_id": "LAMYNUS-SUBD-031",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4619,7 +4619,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-032",
+      "spec_id": "LAMYNUS-SUBD-032",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4638,7 +4638,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-033",
+      "spec_id": "LAMYNUS-SUBD-033",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4657,7 +4657,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-034",
+      "spec_id": "LAMYNUS-SUBD-034",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4676,7 +4676,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-035",
+      "spec_id": "LAMYNUS-SUBD-035",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4695,7 +4695,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-036",
+      "spec_id": "LAMYNUS-SUBD-036",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4714,7 +4714,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-037",
+      "spec_id": "LAMYNUS-SUBD-037",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4733,7 +4733,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-039",
+      "spec_id": "LAMYNUS-SUBD-039",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4752,7 +4752,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-040",
+      "spec_id": "LAMYNUS-SUBD-040",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4771,7 +4771,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-038",
+      "spec_id": "LAMYNUS-SUBD-038",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4790,7 +4790,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-042",
+      "spec_id": "LAMYNUS-SUBD-042",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4810,7 +4810,7 @@
         "#05FF05",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-043",
+      "spec_id": "LAMYNUS-SUBD-043",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4829,7 +4829,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-045",
+      "spec_id": "LAMYNUS-SUBD-045",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4848,7 +4848,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-044",
+      "spec_id": "LAMYNUS-SUBD-044",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4868,7 +4868,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-046",
+      "spec_id": "LAMYNUS-SUBD-046",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4888,7 +4888,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-048",
+      "spec_id": "LAMYNUS-SUBD-048",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4908,7 +4908,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-047",
+      "spec_id": "LAMYNUS-SUBD-047",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4927,10 +4927,10 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-049",
+      "spec_id": "LAMYNUS-SUBD-049",
       "related_spec_ids": [
-        "OM9-SUBD-049",
-        "OM9-SUBD-050"
+        "LAMYNUS-SUBD-049",
+        "LAMYNUS-SUBD-050"
       ],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4949,7 +4949,7 @@
         "#FF6A68",
         "#FFB5A2"
       ],
-      "spec_id": "OM9-SUBD-052",
+      "spec_id": "LAMYNUS-SUBD-052",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4967,7 +4967,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-053",
+      "spec_id": "LAMYNUS-SUBD-053",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -4987,7 +4987,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-051",
+      "spec_id": "LAMYNUS-SUBD-051",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -5007,7 +5007,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-055",
+      "spec_id": "LAMYNUS-SUBD-055",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -5027,7 +5027,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-056",
+      "spec_id": "LAMYNUS-SUBD-056",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -5046,7 +5046,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-054",
+      "spec_id": "LAMYNUS-SUBD-054",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -5066,7 +5066,7 @@
         "#05B3FF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-057",
+      "spec_id": "LAMYNUS-SUBD-057",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -5086,7 +5086,7 @@
         "#FF60AF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-058",
+      "spec_id": "LAMYNUS-SUBD-058",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -5106,7 +5106,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-061",
+      "spec_id": "LAMYNUS-SUBD-061",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -5125,7 +5125,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-062",
+      "spec_id": "LAMYNUS-SUBD-062",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -5144,7 +5144,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-060",
+      "spec_id": "LAMYNUS-SUBD-060",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",
@@ -5221,7 +5221,7 @@
         "#05B677",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-ART-001",
+      "spec_id": "LAMYNUS-ART-001",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Keep paired white/green relief silhouettes and show a flat back; no generic paint palette."
     },
@@ -5237,7 +5237,7 @@
         "#FFFFFF",
         "#DCDCDC"
       ],
-      "spec_id": "OM9-EMBOSS-013",
+      "spec_id": "LAMYNUS-EMBOSS-013",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Gray geometry transfers to a framed gray height map; does not suggest terrain generation from an image."
     },
@@ -5253,7 +5253,7 @@
         "#FFE057",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-MATRIXTOOLS-002",
+      "spec_id": "LAMYNUS-MATRIXTOOLS-002",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Broad yellow ridges on a surface indicate applied texture; no bitmap tracing."
     },
@@ -5269,7 +5269,7 @@
         "#FFE057",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-EMBOSS-001",
+      "spec_id": "LAMYNUS-EMBOSS-001",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "White circular family cue with a raised yellow motif and offset base contour."
     },
@@ -5285,7 +5285,7 @@
         "#FFE057",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-EMBOSS-012",
+      "spec_id": "LAMYNUS-EMBOSS-012",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "White circular mesh and a large brush contacting the gold surface distinguish it from Emboss."
     },
@@ -5301,7 +5301,7 @@
         "#FFE057",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-EMBOSS-015",
+      "spec_id": "LAMYNUS-EMBOSS-015",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Two matching mesh silhouettes, fewer internal edges on the result and a transfer arrow."
     },
@@ -5317,7 +5317,7 @@
         "#FFE057",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-EMBOSS-014",
+      "spec_id": "LAMYNUS-EMBOSS-014",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Retain pale yellow folder cue and add a profile curve representing the resource library."
     },
@@ -5333,7 +5333,7 @@
         "#FF6065",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-BUILDER-001",
+      "spec_id": "LAMYNUS-BUILDER-001",
       "semantic_source": "local spec matched by command meaning",
       "semantic_status": "local-spec-reviewed",
       "source_url": null,
@@ -5351,7 +5351,7 @@
         "#FF6065",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-BUILDER-002",
+      "spec_id": "LAMYNUS-BUILDER-002",
       "semantic_source": "local spec matched by command meaning",
       "semantic_status": "local-spec-reviewed",
       "source_url": null,
@@ -5368,7 +5368,7 @@
         "#FF7168",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-MATRIXTOOLS-004",
+      "spec_id": "LAMYNUS-MATRIXTOOLS-004",
       "semantic_source": "local spec matched by command meaning",
       "semantic_status": "local-spec-reviewed",
       "source_url": null,
@@ -5387,7 +5387,7 @@
         "#990505",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-BUILDER-004",
+      "spec_id": "LAMYNUS-BUILDER-004",
       "semantic_source": "local spec matched by command meaning",
       "semantic_status": "local-spec-reviewed",
       "source_url": null,
@@ -5405,7 +5405,7 @@
         "#FF6065",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-BUILDER-005",
+      "spec_id": "LAMYNUS-BUILDER-005",
       "semantic_source": "local spec matched by command meaning",
       "semantic_status": "local-spec-reviewed",
       "source_url": null,
@@ -5423,7 +5423,7 @@
         "#FF6065",
         "#C82623"
       ],
-      "spec_id": "OM9-MATRIXTOOLS-003",
+      "spec_id": "LAMYNUS-MATRIXTOOLS-003",
       "semantic_source": "local spec matched by command meaning",
       "semantic_status": "local-spec-reviewed",
       "source_url": null,
@@ -5440,7 +5440,7 @@
         "#D92D32",
         "#FF6065"
       ],
-      "spec_id": "OM9-BUILDER-008",
+      "spec_id": "LAMYNUS-BUILDER-008",
       "semantic_source": "local spec matched by command meaning",
       "semantic_status": "local-spec-reviewed",
       "source_url": null,
@@ -5457,7 +5457,7 @@
         "#D92D32",
         "#FF6065"
       ],
-      "spec_id": "OM9-BUILDER-007",
+      "spec_id": "LAMYNUS-BUILDER-007",
       "semantic_source": "local spec matched by command meaning",
       "semantic_status": "local-spec-reviewed",
       "source_url": null,
@@ -5474,7 +5474,7 @@
         "#D92D32",
         "#FF6065"
       ],
-      "spec_id": "OM9-BUILDER-006",
+      "spec_id": "LAMYNUS-BUILDER-006",
       "semantic_source": "local spec matched by command meaning",
       "semantic_status": "local-spec-reviewed",
       "source_url": null,
@@ -5491,7 +5491,7 @@
         "#D92D32",
         "#FF6065"
       ],
-      "spec_id": "OM9-BUILDER-009",
+      "spec_id": "LAMYNUS-BUILDER-009",
       "semantic_source": "local spec matched by command meaning",
       "semantic_status": "local-spec-reviewed",
       "source_url": null,
@@ -5508,7 +5508,7 @@
         "#D92D32",
         "#FF6065"
       ],
-      "spec_id": "OM9-BUILDER-010",
+      "spec_id": "LAMYNUS-BUILDER-010",
       "semantic_source": "local spec matched by command meaning",
       "semantic_status": "local-spec-reviewed",
       "source_url": null,
@@ -5578,7 +5578,7 @@
         "#4260FF",
         "#9ABFFF"
       ],
-      "spec_id": "OM9-TOOLS-001",
+      "spec_id": "LAMYNUS-TOOLS-001",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Single blue rail with light highlight; distinct from a solid ring builder."
     },
@@ -5593,7 +5593,7 @@
         "#4260FF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-002",
+      "spec_id": "LAMYNUS-TOOLS-002",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Several blue section curves placed along one white rail."
     },
@@ -5609,7 +5609,7 @@
         "#9ABFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-003",
+      "spec_id": "LAMYNUS-TOOLS-003",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Blue outside rail around a separate white ring reference."
     },
@@ -5624,7 +5624,7 @@
         "#4260FF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-004",
+      "spec_id": "LAMYNUS-TOOLS-004",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Deformed custom rail with white ring reference; no invented generic transform arrows."
     },
@@ -5639,7 +5639,7 @@
         "#4260FF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-005",
+      "spec_id": "LAMYNUS-TOOLS-005",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Four separate blue rails and one common white profile."
     },
@@ -5655,7 +5655,7 @@
         "#9ABFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-006",
+      "spec_id": "LAMYNUS-TOOLS-006",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Blue scale balance; assigned materials determine calculated weight, not a fixed metal."
     },
@@ -5671,7 +5671,7 @@
         "#9ABFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-007",
+      "spec_id": "LAMYNUS-TOOLS-007",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Blue ring reference with white dimension brackets and outward resize arrows."
     },
@@ -5687,7 +5687,7 @@
         "#9ABFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-008",
+      "spec_id": "LAMYNUS-TOOLS-008",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Closed shield-shaped inset on a bowed jewelry surface; not curve projection."
     },
@@ -5703,7 +5703,7 @@
         "#9ABFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-009",
+      "spec_id": "LAMYNUS-TOOLS-009",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Authored blue book with geometric B identifying the design library; no copied logo."
     },
@@ -5719,7 +5719,7 @@
         "#9ABFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-010",
+      "spec_id": "LAMYNUS-TOOLS-010",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Authored blue book with geometric S identifying the findings library; no copied logo."
     },
@@ -5733,7 +5733,7 @@
       "palette": [
         "#FF0CA1"
       ],
-      "spec_id": "OM9-TOOLS-011",
+      "spec_id": "LAMYNUS-TOOLS-011",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Retain the pink cross; center represents blend point and arms direction handles."
     },
@@ -5748,7 +5748,7 @@
         "#FF0CA1",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-013",
+      "spec_id": "LAMYNUS-TOOLS-013",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Additional pink direction and a separate white plus badge."
     },
@@ -5763,7 +5763,7 @@
         "#FF0CA1",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-014",
+      "spec_id": "LAMYNUS-TOOLS-014",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "White curve ends at the pink target; curve does not pass through the target."
     },
@@ -5778,7 +5778,7 @@
         "#FF0CA1",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-012",
+      "spec_id": "LAMYNUS-TOOLS-012",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "White blended curve between two pink target stations."
     },
@@ -5793,7 +5793,7 @@
         "#FF0CA1",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-015",
+      "spec_id": "LAMYNUS-TOOLS-015",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Pink target, white selection brackets and cursor preserve selection-filter meaning."
     },
@@ -5810,7 +5810,7 @@
         "#FFD705",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-017",
+      "spec_id": "LAMYNUS-TOOLS-017",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Separate white source segments and a single blue child curve, with gold History marker."
     },
@@ -5826,7 +5826,7 @@
         "#FF05FF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-016",
+      "spec_id": "LAMYNUS-TOOLS-016",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Framed input-image outline and magenta vector points/curve; retain its unique magenta accent."
     },
@@ -5842,7 +5842,7 @@
         "#9ABFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-018",
+      "spec_id": "LAMYNUS-TOOLS-018",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Blue check next to a checked object; validation action rather than a guarantee of valid input."
     },
@@ -5858,7 +5858,7 @@
         "#9ABFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-020",
+      "spec_id": "LAMYNUS-TOOLS-020",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "White repair tool across a blue triangular mesh."
     },
@@ -5874,7 +5874,7 @@
         "#9ABFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-019",
+      "spec_id": "LAMYNUS-TOOLS-019",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "White model above blue support branches and bed; depicts support preparation."
     },
@@ -5890,7 +5890,7 @@
         "#FFDE2A",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-032",
+      "spec_id": "LAMYNUS-TOOLS-032",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Yellow-bordered blue section with white control handles."
     },
@@ -5906,7 +5906,7 @@
         "#FFDE2A",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-034",
+      "spec_id": "LAMYNUS-TOOLS-034",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Yellow result boundary around two overlapping section shapes; internal white source edges remain."
     },
@@ -5922,7 +5922,7 @@
         "#9ABFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-033",
+      "spec_id": "LAMYNUS-TOOLS-033",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Blue blended dome above the white profile boundary."
     },
@@ -5938,7 +5938,7 @@
         "#FFD705",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-035",
+      "spec_id": "LAMYNUS-TOOLS-035",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Same rail family plus white editable points and gold History cue."
     },
@@ -5953,7 +5953,7 @@
         "#4260FF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-036",
+      "spec_id": "LAMYNUS-TOOLS-036",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Repeated blue objects follow a white curved path; not just a single-object transfer arrow."
     },
@@ -5969,7 +5969,7 @@
         "#9ABFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-038",
+      "spec_id": "LAMYNUS-TOOLS-038",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "White inner boundary and inset region on a blue surface-bearing volume."
     },
@@ -5985,7 +5985,7 @@
         "#9ABFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-037",
+      "spec_id": "LAMYNUS-TOOLS-037",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Dense mesh source and sparse mesh result, kept separate by transfer direction."
     },
@@ -6001,7 +6001,7 @@
         "#9ABFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-039",
+      "spec_id": "LAMYNUS-TOOLS-039",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Different source/result contexts show mapping a mesh to a bowed surface; not generic mesh creation."
     },
@@ -6017,7 +6017,7 @@
         "#9ABFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-040",
+      "spec_id": "LAMYNUS-TOOLS-040",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Held endpoint and bent result compared with a white straight reference."
     },
@@ -6033,7 +6033,7 @@
         "#9ABFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-042",
+      "spec_id": "LAMYNUS-TOOLS-042",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Two separated white curves on a faint surface, blue line between them."
     },
@@ -6049,7 +6049,7 @@
         "#9ABFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TOOLS-041",
+      "spec_id": "LAMYNUS-TOOLS-041",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Overlapping object/cutter contexts and plus/minus operation cues represent the selectable Boolean builder modes."
     },
@@ -6064,7 +6064,7 @@
         "#7CB8F5",
         "#CDE7FF"
       ],
-      "spec_id": "OM9-GEM-001",
+      "spec_id": "LAMYNUS-GEM-001",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Broad crown/table and pavilion facets retain the blue gemstone silhouette."
     },
@@ -6080,7 +6080,7 @@
         "#CDE7FF",
         "#FFE81A"
       ],
-      "spec_id": "OM9-GEM-002",
+      "spec_id": "LAMYNUS-GEM-002",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Three gems on one yellow curve; no surface context."
     },
@@ -6097,7 +6097,7 @@
         "#FFE81A",
         "#FFF305"
       ],
-      "spec_id": "OM9-GEM-003",
+      "spec_id": "LAMYNUS-GEM-003",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Offset gem row and vertical yellow control distinguish advanced placement."
     },
@@ -6115,7 +6115,7 @@
         "#FFF305",
         "#352B05"
       ],
-      "spec_id": "OM9-GEM-004",
+      "spec_id": "LAMYNUS-GEM-004",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Yellow count badge and three gem stations; the displayed count is a symbolic example."
     },
@@ -6132,7 +6132,7 @@
         "#FFE81A",
         "#FFF305"
       ],
-      "spec_id": "OM9-GEM-005",
+      "spec_id": "LAMYNUS-GEM-005",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Yellow list and a sequence of different gem sizes distinguish an explicit gem list."
     },
@@ -6147,7 +6147,7 @@
         "#7CB8F5",
         "#FFE81A"
       ],
-      "spec_id": "OM9-GEM-006",
+      "spec_id": "LAMYNUS-GEM-006",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Two separate yellow curves with two rows of blue gems."
     },
@@ -6163,7 +6163,7 @@
         "#CDE7FF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-GEM-007",
+      "spec_id": "LAMYNUS-GEM-007",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "White closed profile surrounds the girdle of a tilted blue top-view gem; no pavilion crossing."
     },
@@ -6180,7 +6180,7 @@
         "#FFE81A",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-GEM-008",
+      "spec_id": "LAMYNUS-GEM-008",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Direction ticks and guide corners surround a gem."
     },
@@ -6196,7 +6196,7 @@
         "#CDE7FF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-GEM-009",
+      "spec_id": "LAMYNUS-GEM-009",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "White source object is transferred to a blue target gem."
     },
@@ -6212,7 +6212,7 @@
         "#3E88C8",
         "#CDE7FF"
       ],
-      "spec_id": "OM9-GEM-010",
+      "spec_id": "LAMYNUS-GEM-010",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Small blue gems form a complete halo around a separate central stone."
     },
@@ -6229,7 +6229,7 @@
         "#CDE7FF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-GEM-011",
+      "spec_id": "LAMYNUS-GEM-011",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Single gem and picking cursor on a blue bowed surface."
     },
@@ -6245,7 +6245,7 @@
         "#4987FF",
         "#90B0FF"
       ],
-      "spec_id": "OM9-GEM-012",
+      "spec_id": "LAMYNUS-GEM-012",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Custom blue outline and light-blue facet stations, distinct from the standard loader palette."
     },
@@ -6261,7 +6261,7 @@
         "#3E88C8",
         "#CDE7FF"
       ],
-      "spec_id": "OM9-GEM-013",
+      "spec_id": "LAMYNUS-GEM-013",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Clipped corners and stepped rectangular table distinguish emerald cut."
     },
@@ -6277,7 +6277,7 @@
         "#3E88C8",
         "#CDE7FF"
       ],
-      "spec_id": "OM9-GEM-014",
+      "spec_id": "LAMYNUS-GEM-014",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Long tapered rectangular outline and table distinguish baguette cut."
     },
@@ -6293,7 +6293,7 @@
         "#3E88C8",
         "#CDE7FF"
       ],
-      "spec_id": "OM9-GEM-015",
+      "spec_id": "LAMYNUS-GEM-015",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Multiple baguettes inside broad channel walls."
     },
@@ -6326,7 +6326,7 @@
         "#CDE7FF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-GEM-016",
+      "spec_id": "LAMYNUS-GEM-016",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Round stones touching two white curve boundaries."
     },
@@ -6343,7 +6343,7 @@
         "#CDE7FF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-GEM-017",
+      "spec_id": "LAMYNUS-GEM-017",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Blue center gem with white surrounding head/edge-gem cues; distinct from all-blue halo."
     },
@@ -6360,7 +6360,7 @@
         "#CDE7FF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-GEM-019",
+      "spec_id": "LAMYNUS-GEM-019",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Gem symbol on a white report document with tabular rows."
     },
@@ -6378,7 +6378,7 @@
         "#74E2CB",
         "#CD7586"
       ],
-      "spec_id": "OM9-GEM-018",
+      "spec_id": "LAMYNUS-GEM-018",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Spatial gem diagram with original mint and pink accents, not surface mapping."
     },
@@ -6394,7 +6394,7 @@
         "#CDE7FF",
         "#FFE81A"
       ],
-      "spec_id": "OM9-GEM-020",
+      "spec_id": "LAMYNUS-GEM-020",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Full layout with yellow corner controls distinguishes automatic interactive pave."
     },
@@ -6410,7 +6410,7 @@
         "#3E88C8",
         "#CDE7FF"
       ],
-      "spec_id": "OM9-GEM-021",
+      "spec_id": "LAMYNUS-GEM-021",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Staggered gem stations on a surface retain the hexagonal packing cue."
     },
@@ -6426,7 +6426,7 @@
         "#3E88C8",
         "#CDE7FF"
       ],
-      "spec_id": "OM9-GEM-022",
+      "spec_id": "LAMYNUS-GEM-022",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Underside openings in a thick blue face distinguish azure holes from added prongs."
     },
@@ -6442,7 +6442,7 @@
         "#CDE7FF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-GEM-023",
+      "spec_id": "LAMYNUS-GEM-023",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "White shared prong points between three separated blue gems."
     },
@@ -6458,7 +6458,7 @@
         "#CDE7FF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-GEM-025",
+      "spec_id": "LAMYNUS-GEM-025",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Displaced center gem and connected neighbors depict responsive layout editing, not a mechanical spring builder."
     },
@@ -6474,7 +6474,7 @@
         "#CDE7FF",
         "#FFE105"
       ],
-      "spec_id": "OM9-GEM-024",
+      "spec_id": "LAMYNUS-GEM-024",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Gold north-axis path connects consecutive gems."
     },
@@ -6490,7 +6490,7 @@
         "#CDE7FF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-GEM-026",
+      "spec_id": "LAMYNUS-GEM-026",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Two gems point toward an external white control point; no invented fixed axis behavior."
     },
@@ -6506,7 +6506,7 @@
         "#CDE7FF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-GEM-027",
+      "spec_id": "LAMYNUS-GEM-027",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Gem-to-gem transfer with white setting bases."
     },
@@ -6524,7 +6524,7 @@
         "#FFE105",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-GEM-028",
+      "spec_id": "LAMYNUS-GEM-028",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Gold arrow enters the style document."
     },
@@ -6542,7 +6542,7 @@
         "#FFE105",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-GEM-030",
+      "spec_id": "LAMYNUS-GEM-030",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Opposite gold arrow leaves the style document."
     },
@@ -6558,7 +6558,7 @@
         "#FFE105",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-GEM-029",
+      "spec_id": "LAMYNUS-GEM-029",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Straight and curved gold contexts with source and result gem stations."
     },
@@ -6575,7 +6575,7 @@
         "#CDE7FF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-GEM-031",
+      "spec_id": "LAMYNUS-GEM-031",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Reference sphere around a gem on the target surface."
     },
@@ -6591,7 +6591,7 @@
         "#3E88C8",
         "#CDE7FF"
       ],
-      "spec_id": "OM9-GEM-032",
+      "spec_id": "LAMYNUS-GEM-032",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Curved sphere outline filled with distributed gem stations."
     },
@@ -6607,7 +6607,7 @@
         "#CDE7FF",
         "#FFE105"
       ],
-      "spec_id": "OM9-GEM-034",
+      "spec_id": "LAMYNUS-GEM-034",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Blue gem and gold restored-link cue; detailed updater internals unverified."
     },
@@ -6623,7 +6623,7 @@
         "#CDE7FF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-GEM-033",
+      "spec_id": "LAMYNUS-GEM-033",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Single gem with translation arrows, rotation arc and scale handle."
     },
@@ -6639,7 +6639,7 @@
         "#F6C3E6",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SETTING-001",
+      "spec_id": "LAMYNUS-SETTING-001",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Faceted white stone inside separate pink basket posts and gallery rail; distinct from continuous bezel walls."
     },
@@ -6657,7 +6657,7 @@
         "#FFD705",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SETTING-002",
+      "spec_id": "LAMYNUS-SETTING-002",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Continuous pink wall and closed upper rim surrounding a white stone, with gold History cue."
     },
@@ -6673,7 +6673,7 @@
         "#F6C3E6",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SETTING-005",
+      "spec_id": "LAMYNUS-SETTING-005",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Pink head posts meet the white finger rail; downward arrow depicts reaching the rail, not curve projection."
     },
@@ -6689,7 +6689,7 @@
         "#FF9C5C",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SETTING-006",
+      "spec_id": "LAMYNUS-SETTING-006",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Orange scalloped openings and light-orange cutter stations retain this command’s separate cutter palette."
     },
@@ -6706,7 +6706,7 @@
         "#F6C3E6",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SETTING-007",
+      "spec_id": "LAMYNUS-SETTING-007",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Multiple pink prongs around a line of two white stones, rather than one edited prong."
     },
@@ -6723,7 +6723,7 @@
         "#F6C3E6",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SETTING-008",
+      "spec_id": "LAMYNUS-SETTING-008",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "One large pink prong with white grips, a dimension arrow and scale handle."
     },
@@ -6739,7 +6739,7 @@
         "#A73283",
         "#F6C3E6"
       ],
-      "spec_id": "OM9-SETTING-009",
+      "spec_id": "LAMYNUS-SETTING-009",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Tall pink post rises from a bowed pink surface."
     },
@@ -6756,7 +6756,7 @@
         "#F6C3E6",
         "#FF67D0"
       ],
-      "spec_id": "OM9-SETTING-010",
+      "spec_id": "LAMYNUS-SETTING-010",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Round bright-pink bead sits on the same surface context; distinct from a tall prong."
     },
@@ -6774,7 +6774,7 @@
         "#FFD705",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SETTING-011",
+      "spec_id": "LAMYNUS-SETTING-011",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "White gems enclosed by a thick pink metal body with a gold History cue."
     },
@@ -6791,7 +6791,7 @@
         "#FF67D0",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SETTING-012",
+      "spec_id": "LAMYNUS-SETTING-012",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Separated pink spherical beads follow a white curve; no faceted gem substitution."
     },
@@ -6807,7 +6807,7 @@
         "#F6C3E6",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SETTING-013",
+      "spec_id": "LAMYNUS-SETTING-013",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Closed pink offset border surrounds two separate white gem-profile curves."
     },
@@ -6824,7 +6824,7 @@
         "#FFC88E",
         "#FFFFCF"
       ],
-      "spec_id": "OM9-CUTTER-001",
+      "spec_id": "LAMYNUS-CUTTER-001",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Stepped orange cutter stem and a broad cream seat collar retain the single cutter silhouette."
     },
@@ -6841,7 +6841,7 @@
         "#FFC88E",
         "#FFFFCF"
       ],
-      "spec_id": "OM9-CUTTER-002",
+      "spec_id": "LAMYNUS-CUTTER-002",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Orange library book with a small stepped cutter distinguishes selecting cutter styles."
     },
@@ -6858,7 +6858,7 @@
         "#FFC88E",
         "#FFFFCF"
       ],
-      "spec_id": "OM9-CUTTER-003",
+      "spec_id": "LAMYNUS-CUTTER-003",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "One continuous cream groove on an orange cutter volume."
     },
@@ -6875,7 +6875,7 @@
         "#FFC88E",
         "#FFFFCF"
       ],
-      "spec_id": "OM9-CUTTER-004",
+      "spec_id": "LAMYNUS-CUTTER-004",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Separated transverse cream cuts across a tilted orange volume; different from a continuous channel."
     },
@@ -6892,7 +6892,7 @@
         "#FFC88E",
         "#FFFFCF"
       ],
-      "spec_id": "OM9-CUTTER-005",
+      "spec_id": "LAMYNUS-CUTTER-005",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Repeated angular cream cut faces on a channel-length orange volume; not a generic straight groove."
     },
@@ -6909,7 +6909,7 @@
         "#FFC88E",
         "#FFFFCF"
       ],
-      "spec_id": "OM9-CUTTER-006",
+      "spec_id": "LAMYNUS-CUTTER-006",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "One large angular bright-cut face on an orange volume, distinct from the repeated channel cutter."
     },
@@ -6927,7 +6927,7 @@
         "#FFFFCF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-CUTTER-008",
+      "spec_id": "LAMYNUS-CUTTER-008",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Orange material conforms to the upper arc of a white finger rail, retaining the circular rail reference cue."
     },
@@ -6944,7 +6944,7 @@
         "#FFC88E",
         "#FFFFCF"
       ],
-      "spec_id": "OM9-CUTTER-009",
+      "spec_id": "LAMYNUS-CUTTER-009",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "A separate cream cutting plane intersects the orange cube context; no specific plane choice implied."
     },
@@ -6960,7 +6960,7 @@
         "#FF6605",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-CUTTER-011",
+      "spec_id": "LAMYNUS-CUTTER-011",
       "semantic_source": "local spec matched by command meaning",
       "design_note": "Four mirrored quadrant lobes around a white F4 cross; pale source quadrant and orange mirrored results."
     },
@@ -6977,17 +6977,17 @@
         "#CEFFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-RENDER-005",
+      "spec_id": "LAMYNUS-RENDER-005",
       "semantic_source": "local Render subfeature workflow; parent mapping inferred",
       "related_spec_ids": [
-        "OM9-RENDER-001",
-        "OM9-RENDER-002",
-        "OM9-RENDER-003",
-        "OM9-RENDER-004",
-        "OM9-RENDER-005",
-        "OM9-RENDER-006",
-        "OM9-RENDER-007",
-        "OM9-RENDER-008"
+        "LAMYNUS-RENDER-001",
+        "LAMYNUS-RENDER-002",
+        "LAMYNUS-RENDER-003",
+        "LAMYNUS-RENDER-004",
+        "LAMYNUS-RENDER-005",
+        "LAMYNUS-RENDER-006",
+        "LAMYNUS-RENDER-007",
+        "LAMYNUS-RENDER-008"
       ],
       "design_note": "Independent teal jewelry/ground-plane symbol for the Render Styler parent; local subfeature specs support the scene/material workflow, but the parent mapping is inferred."
     },
@@ -7002,7 +7002,7 @@
         "#59C5C5",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-RENDER-009",
+      "spec_id": "LAMYNUS-RENDER-009",
       "semantic_source": "local spec matched by command meaning",
       "related_spec_ids": [],
       "design_note": "Teal source and white cone with an elliptical light base."
@@ -7017,7 +7017,7 @@
       "palette": [
         "#FFFFFF"
       ],
-      "spec_id": "OM9-RENDER-011",
+      "spec_id": "LAMYNUS-RENDER-011",
       "semantic_source": "local spec matched by command meaning",
       "related_spec_ids": [],
       "design_note": "White radial rays around one point; no teal recoloring of this originally white command."
@@ -7033,7 +7033,7 @@
         "#59C5C5",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-RENDER-010",
+      "spec_id": "LAMYNUS-RENDER-010",
       "semantic_source": "local spec matched by command meaning",
       "related_spec_ids": [],
       "design_note": "Separate parallel white rays retain a teal directional source cue."
@@ -7048,7 +7048,7 @@
       "palette": [
         "#FFFFFF"
       ],
-      "spec_id": "OM9-RENDER-013",
+      "spec_id": "LAMYNUS-RENDER-013",
       "semantic_source": "local spec matched by command meaning",
       "related_spec_ids": [],
       "design_note": "White camera, spotlight cone and transfer direction; camera follows the light, not light following camera."
@@ -7063,7 +7063,7 @@
       "palette": [
         "#FFFFFF"
       ],
-      "spec_id": "OM9-RENDER-012",
+      "spec_id": "LAMYNUS-RENDER-012",
       "semantic_source": "local spec matched by command meaning",
       "related_spec_ids": [],
       "design_note": "White area boundary and distributed outward ticks distinguish an area light."
@@ -7078,7 +7078,7 @@
       "palette": [
         "#FFFFFF"
       ],
-      "spec_id": "OM9-RENDER-014",
+      "spec_id": "LAMYNUS-RENDER-014",
       "semantic_source": "local spec matched by command meaning",
       "related_spec_ids": [],
       "design_note": "White long tube and emission ticks, not a generic line creation command."
@@ -7095,7 +7095,7 @@
         "#1C4B4B",
         "#CEFFFF"
       ],
-      "spec_id": "OM9-RENDER-015",
+      "spec_id": "LAMYNUS-RENDER-015",
       "semantic_source": "local spec matched by command meaning",
       "related_spec_ids": [],
       "design_note": "Teal library book containing an authored jewelry prop; no copied product logo."
@@ -7112,7 +7112,7 @@
         "#2BFFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-RENDER-016",
+      "spec_id": "LAMYNUS-RENDER-016",
       "semantic_source": "local spec matched by command meaning",
       "related_spec_ids": [],
       "design_note": "Bright-teal brush and white dropdown cue retain the reference while indicating engine selection."
@@ -7129,7 +7129,7 @@
         "#CEFFFF",
         "#42EBEB"
       ],
-      "spec_id": "OM9-RENDER-018",
+      "spec_id": "LAMYNUS-RENDER-018",
       "semantic_source": "local spec matched by command meaning",
       "related_spec_ids": [],
       "design_note": "Reflected white bands on a bright-teal surface sphere indicate smoothness analysis, not HDR scene selection."
@@ -7146,7 +7146,7 @@
         "#1C4B4B",
         "#CEFFFF"
       ],
-      "spec_id": "OM9-RENDER-017",
+      "spec_id": "LAMYNUS-RENDER-017",
       "semantic_source": "local spec matched by command meaning",
       "related_spec_ids": [],
       "design_note": "Rounded display-cube edges, without claiming a modeling fillet changes topology."
@@ -7162,7 +7162,7 @@
         "#59C5C5",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-RENDER-019",
+      "spec_id": "LAMYNUS-RENDER-019",
       "semantic_source": "local spec matched by command meaning",
       "related_spec_ids": [],
       "design_note": "Jewelry object and circular motion path; sequence rendering rather than a generic movie player."
@@ -7179,7 +7179,7 @@
         "#CEFFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-RENDER-020",
+      "spec_id": "LAMYNUS-RENDER-020",
       "semantic_source": "local spec matched by command meaning",
       "related_spec_ids": [],
       "design_note": "Custom motion path and large frame stations distinguish advanced template/keyframe controls."
@@ -7196,7 +7196,7 @@
         "#1EBEC3",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-RENDER-021",
+      "spec_id": "LAMYNUS-RENDER-021",
       "semantic_source": "local spec matched by command meaning",
       "related_spec_ids": [],
       "design_note": "Teal film strip and white play cue identify assembling image sequences."
@@ -7214,7 +7214,7 @@
         "#CEFFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-RENDER-022",
+      "spec_id": "LAMYNUS-RENDER-022",
       "semantic_source": "local spec matched by command meaning",
       "related_spec_ids": [],
       "design_note": "Image frame and foreground pencil identify image composition editing."
@@ -7230,7 +7230,7 @@
         "#59C5C5",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-RENDER-023",
+      "spec_id": "LAMYNUS-RENDER-023",
       "semantic_source": "local spec matched by command meaning",
       "related_spec_ids": [],
       "design_note": "Stacked frames with a common model distinguish material variants from scheduled multi-file jobs."
@@ -7247,7 +7247,7 @@
         "#CEFFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-RENDER-024",
+      "spec_id": "LAMYNUS-RENDER-024",
       "semantic_source": "local spec matched by command meaning",
       "related_spec_ids": [],
       "design_note": "Page with graphic regions and text lines, distinct from four equal viewport panes."
@@ -7264,7 +7264,7 @@
         "#71E6E1",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-RENDER-025",
+      "spec_id": "LAMYNUS-RENDER-025",
       "semantic_source": "local spec matched by command meaning",
       "related_spec_ids": [],
       "design_note": "Four framed quadrants show orthographic outlines and one perspective cube; avoid unrelated mathematical operation glyphs."
@@ -7281,7 +7281,7 @@
         "#CEFFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-RENDER-026",
+      "spec_id": "LAMYNUS-RENDER-026",
       "semantic_source": "local spec matched by command meaning",
       "related_spec_ids": [],
       "design_note": "Saved model document and large white clock distinguish scheduled render jobs."
@@ -7298,7 +7298,7 @@
         "#CEFFFF",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-RENDER-027",
+      "spec_id": "LAMYNUS-RENDER-027",
       "semantic_source": "local spec matched by command meaning",
       "related_spec_ids": [],
       "design_note": "Checkerboard and eraser identify alpha-background processing; no assertion that every mode creates transparency."
@@ -7316,7 +7316,7 @@
         "#60D0D0",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-RENDER-029",
+      "spec_id": "LAMYNUS-RENDER-029",
       "semantic_source": "local spec matched by command meaning",
       "related_spec_ids": [],
       "design_note": "Teal floppy with light save slot and white lower label retains the original save cue."
@@ -7350,7 +7350,7 @@
         "#1C4B4B",
         "#CEFFFF"
       ],
-      "spec_id": "OM9-RENDER-028",
+      "spec_id": "LAMYNUS-RENDER-028",
       "semantic_source": "local spec matched by command meaning",
       "related_spec_ids": [],
       "design_note": "Rounded bumps along a teal sphere and broad undulating surface lines show displacement, distinct from edge softening and faceted gems."
@@ -7537,7 +7537,7 @@
       "label": "End Snap",
       "meaning": "Snap to end geometry",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-SNAP-002",
+      "spec_id": "LAMYNUS-SNAP-002",
       "semantic_source": "local behavior specification",
       "design_note": "Reference snap cue; knot has no dedicated core spec.",
       "palette": [
@@ -7552,7 +7552,7 @@
       "label": "Near Snap",
       "meaning": "Snap to near geometry",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-SNAP-006",
+      "spec_id": "LAMYNUS-SNAP-006",
       "semantic_source": "local behavior specification",
       "design_note": "Reference snap cue; knot has no dedicated core spec.",
       "palette": [
@@ -7567,7 +7567,7 @@
       "label": "Point Snap",
       "meaning": "Snap to point geometry",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-SNAP-007",
+      "spec_id": "LAMYNUS-SNAP-007",
       "semantic_source": "local behavior specification",
       "design_note": "Reference snap cue; knot has no dedicated core spec.",
       "palette": [
@@ -7581,7 +7581,7 @@
       "label": "Midpoint Snap",
       "meaning": "Snap to midpoint geometry",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-SNAP-003",
+      "spec_id": "LAMYNUS-SNAP-003",
       "semantic_source": "local behavior specification",
       "design_note": "Reference snap cue; knot has no dedicated core spec.",
       "palette": [
@@ -7596,7 +7596,7 @@
       "label": "Center Snap",
       "meaning": "Snap to center geometry",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-SNAP-001",
+      "spec_id": "LAMYNUS-SNAP-001",
       "semantic_source": "local behavior specification",
       "design_note": "Reference snap cue; knot has no dedicated core spec.",
       "palette": [
@@ -7611,7 +7611,7 @@
       "label": "Intersection Snap",
       "meaning": "Snap to intersection geometry",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-SNAP-005",
+      "spec_id": "LAMYNUS-SNAP-005",
       "semantic_source": "local behavior specification",
       "design_note": "Reference snap cue; knot has no dedicated core spec.",
       "palette": [
@@ -7626,7 +7626,7 @@
       "label": "Perpendicular Snap",
       "meaning": "Snap to perpendicular geometry",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-SNAP-010",
+      "spec_id": "LAMYNUS-SNAP-010",
       "semantic_source": "local behavior specification",
       "design_note": "Reference snap cue; knot has no dedicated core spec.",
       "palette": [
@@ -7641,7 +7641,7 @@
       "label": "Tangent Snap",
       "meaning": "Snap to tangent geometry",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-SNAP-008",
+      "spec_id": "LAMYNUS-SNAP-008",
       "semantic_source": "local behavior specification",
       "design_note": "Reference snap cue; knot has no dedicated core spec.",
       "palette": [
@@ -7656,7 +7656,7 @@
       "label": "Quadrant Snap",
       "meaning": "Snap to quadrant geometry",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-SNAP-004",
+      "spec_id": "LAMYNUS-SNAP-004",
       "semantic_source": "local behavior specification",
       "design_note": "Reference snap cue; knot has no dedicated core spec.",
       "palette": [
@@ -7686,7 +7686,7 @@
       "label": "O-Snap",
       "meaning": "Toggle persistent object snaps",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-L3-03-04-001",
+      "spec_id": "LAMYNUS-L3-03-04-001",
       "semantic_source": "local behavior specification",
       "design_note": "A magnet and snap point use the blue and white of the SNAPS palette.",
       "palette": [
@@ -7702,7 +7702,7 @@
       "label": "Between Snap",
       "meaning": "Find a position between picked points",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-SNAP-009",
+      "spec_id": "LAMYNUS-SNAP-009",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -7717,7 +7717,7 @@
       "label": "Surface Snap",
       "meaning": "Snap to a selected surface",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-SNAP-012",
+      "spec_id": "LAMYNUS-SNAP-012",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -7733,7 +7733,7 @@
       "label": "Polysurface Snap",
       "meaning": "Snap to a selected polysurface",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-SNAP-011",
+      "spec_id": "LAMYNUS-SNAP-011",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -7748,7 +7748,7 @@
       "label": "Grid Snap",
       "meaning": "Snap to construction grid points",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-SNAP-013",
+      "spec_id": "LAMYNUS-SNAP-013",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -7763,7 +7763,7 @@
       "label": "Ortho",
       "meaning": "Constrain orthogonal directions",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-SNAP-014",
+      "spec_id": "LAMYNUS-SNAP-014",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -7778,7 +7778,7 @@
       "label": "Planar",
       "meaning": "Constrain subsequent points to a plane",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-SNAP-015",
+      "spec_id": "LAMYNUS-SNAP-015",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -7794,7 +7794,7 @@
       "label": "Project Snap",
       "meaning": "Project snap positions onto the construction plane",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-SNAP-016",
+      "spec_id": "LAMYNUS-SNAP-016",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -7810,7 +7810,7 @@
       "label": "Display Properties",
       "meaning": "Configure display properties",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-010",
+      "spec_id": "LAMYNUS-INFO-010",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -7825,7 +7825,7 @@
       "label": "Application Options",
       "meaning": "Open application options",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-002",
+      "spec_id": "LAMYNUS-INFO-002",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -7840,7 +7840,7 @@
       "label": "Object Info",
       "meaning": "Inspect object information",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-005",
+      "spec_id": "LAMYNUS-INFO-005",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -7870,7 +7870,7 @@
       "label": "Object Properties",
       "meaning": "Edit selected object properties",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-001",
+      "spec_id": "LAMYNUS-INFO-001",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -7885,7 +7885,7 @@
       "label": "All Object Info",
       "meaning": "Inspect information for all objects",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-003",
+      "spec_id": "LAMYNUS-INFO-003",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -7900,7 +7900,7 @@
       "label": "Command History",
       "meaning": "Display prior command entries",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-004",
+      "spec_id": "LAMYNUS-INFO-004",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -7915,7 +7915,7 @@
       "label": "Project Notes",
       "meaning": "Edit project notes",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-006",
+      "spec_id": "LAMYNUS-INFO-006",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -7930,7 +7930,7 @@
       "label": "Super Select",
       "meaning": "Select objects using filtering criteria",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-007",
+      "spec_id": "LAMYNUS-INFO-007",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -7946,7 +7946,7 @@
       "label": "Viewport Tabs",
       "meaning": "Show or hide viewport tabs",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-008",
+      "spec_id": "LAMYNUS-INFO-008",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -7961,7 +7961,7 @@
       "label": "Box Edit",
       "meaning": "Edit objects using a bounding box",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-009",
+      "spec_id": "LAMYNUS-INFO-009",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -7976,7 +7976,7 @@
       "label": "Libraries",
       "meaning": "Access object libraries",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-011",
+      "spec_id": "LAMYNUS-INFO-011",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -7991,7 +7991,7 @@
       "label": "Selection Filter",
       "meaning": "Configure selectable object types",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-012",
+      "spec_id": "LAMYNUS-INFO-012",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -8005,7 +8005,7 @@
       "label": "Design Report",
       "meaning": "Generate a design report",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-014",
+      "spec_id": "LAMYNUS-INFO-014",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -8020,7 +8020,7 @@
       "label": "Gumball Alignment",
       "meaning": "Set manipulator alignment",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-021",
+      "spec_id": "LAMYNUS-INFO-021",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -8037,7 +8037,7 @@
       "label": "Relocate Gumball",
       "meaning": "Move the manipulator origin",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-022",
+      "spec_id": "LAMYNUS-INFO-022",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -8054,7 +8054,7 @@
       "label": "Gumball",
       "meaning": "Toggle the object manipulator",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-020",
+      "spec_id": "LAMYNUS-INFO-020",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -8071,7 +8071,7 @@
       "label": "Smart Targets",
       "meaning": "Enable smart target manipulator",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-019",
+      "spec_id": "LAMYNUS-INFO-019",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -8085,7 +8085,7 @@
       "label": "Smart Track",
       "meaning": "Track temporary snap references",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-013",
+      "spec_id": "LAMYNUS-INFO-013",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -8100,7 +8100,7 @@
       "label": "History",
       "meaning": "Toggle dependency history",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-015",
+      "spec_id": "LAMYNUS-INFO-015",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -8115,7 +8115,7 @@
       "label": "History Update",
       "meaning": "Toggle dependency updates",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-018",
+      "spec_id": "LAMYNUS-INFO-018",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -8130,7 +8130,7 @@
       "label": "History Record",
       "meaning": "Toggle recording object dependencies",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-017",
+      "spec_id": "LAMYNUS-INFO-017",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -8145,7 +8145,7 @@
       "label": "Clear History",
       "meaning": "Remove object dependency history",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-INFO-016",
+      "spec_id": "LAMYNUS-INFO-016",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -8160,7 +8160,7 @@
       "label": "Show Grid",
       "meaning": "Toggle the construction grid",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-DISPLAY-004",
+      "spec_id": "LAMYNUS-DISPLAY-004",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -8176,7 +8176,7 @@
       "label": "Show Cutters",
       "meaning": "Toggle cutter preview",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-DISPLAY-003",
+      "spec_id": "LAMYNUS-DISPLAY-003",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -8192,7 +8192,7 @@
       "label": "Preview Shade",
       "meaning": "Toggle shaded preview",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-DISPLAY-001",
+      "spec_id": "LAMYNUS-DISPLAY-001",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -8206,7 +8206,7 @@
       "label": "Shade Selected",
       "meaning": "Shade only selected objects",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-DISPLAY-002",
+      "spec_id": "LAMYNUS-DISPLAY-002",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -8221,7 +8221,7 @@
       "label": "Gem View",
       "meaning": "Toggle gem display mode",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-DISPLAY-005",
+      "spec_id": "LAMYNUS-DISPLAY-005",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -8236,7 +8236,7 @@
       "label": "Surface View",
       "meaning": "Toggle surface display mode",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-DISPLAY-007",
+      "spec_id": "LAMYNUS-DISPLAY-007",
       "semantic_source": "local behavior specification",
       "design_note": "Functional geometry; reference color family preserved.",
       "palette": [
@@ -8431,7 +8431,7 @@
       "label": "Wireframe",
       "meaning": "Set wireframe display mode",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-DISPLAY-008",
+      "spec_id": "LAMYNUS-DISPLAY-008",
       "semantic_source": "local behavior specification",
       "design_note": "Independent ring primitives preserve green/purple or warm render accents; no bitmap tracing.",
       "palette": [
@@ -8446,7 +8446,7 @@
       "label": "Shaded",
       "meaning": "Set shaded display mode",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-DISPLAY-008",
+      "spec_id": "LAMYNUS-DISPLAY-008",
       "semantic_source": "local behavior specification",
       "design_note": "Independent ring primitives preserve green/purple or warm render accents; no bitmap tracing.",
       "palette": [
@@ -8461,7 +8461,7 @@
       "label": "Working Shade",
       "meaning": "Set working shade display mode",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-DISPLAY-008",
+      "spec_id": "LAMYNUS-DISPLAY-008",
       "semantic_source": "local behavior specification",
       "design_note": "Independent ring primitives preserve green/purple or warm render accents; no bitmap tracing.",
       "palette": [
@@ -8477,7 +8477,7 @@
       "label": "Working Render",
       "meaning": "Set working render display mode",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-DISPLAY-008",
+      "spec_id": "LAMYNUS-DISPLAY-008",
       "semantic_source": "local behavior specification",
       "design_note": "Independent ring primitives preserve green/purple or warm render accents; no bitmap tracing.",
       "palette": [
@@ -8493,7 +8493,7 @@
       "label": "Ghosted",
       "meaning": "Set ghosted display mode",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-DISPLAY-008",
+      "spec_id": "LAMYNUS-DISPLAY-008",
       "semantic_source": "local behavior specification",
       "design_note": "Independent ring primitives preserve green/purple or warm render accents; no bitmap tracing.",
       "palette": [
@@ -8509,7 +8509,7 @@
       "label": "Technical Shade",
       "meaning": "Set technical shade display mode",
       "style": "minimal-core-v1",
-      "spec_id": "OM9-DISPLAY-008",
+      "spec_id": "LAMYNUS-DISPLAY-008",
       "semantic_source": "local behavior specification",
       "design_note": "Independent ring primitives preserve green/purple or warm render accents; no bitmap tracing.",
       "palette": [
@@ -8531,7 +8531,7 @@
         "#FF5B05",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-TRANSFORM-022",
+      "spec_id": "LAMYNUS-TRANSFORM-022",
       "semantic_source": "local Transform spec",
       "design_note": "Warp cage edges and captured object together; align all cage lines with the deformed outline"
     },
@@ -9550,7 +9550,7 @@
         "#FFD166",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SOLID-011",
+      "spec_id": "LAMYNUS-SOLID-011",
       "semantic_source": "local Solid spec"
     },
     "SolidBoxDiagonal": {
@@ -9564,7 +9564,7 @@
         "#A668D1",
         "#FFD166"
       ],
-      "spec_id": "OM9-SOLID-012",
+      "spec_id": "LAMYNUS-SOLID-012",
       "semantic_source": "local Solid spec"
     },
     "SolidBox3PointsHeight": {
@@ -9578,7 +9578,7 @@
         "#A668D1",
         "#FFD166"
       ],
-      "spec_id": "OM9-SOLID-012",
+      "spec_id": "LAMYNUS-SOLID-012",
       "semantic_source": "local Solid spec"
     },
     "SolidBoxVerticalBase": {
@@ -9592,7 +9592,7 @@
         "#A668D1",
         "#FFD166"
       ],
-      "spec_id": "OM9-SOLID-012",
+      "spec_id": "LAMYNUS-SOLID-012",
       "semantic_source": "local Solid spec"
     },
     "SolidBoxCenterofBaseCornerHeight": {
@@ -9606,7 +9606,7 @@
         "#A668D1",
         "#FFD166"
       ],
-      "spec_id": "OM9-SOLID-012",
+      "spec_id": "LAMYNUS-SOLID-012",
       "semantic_source": "local Solid spec"
     },
     "SolidSphere2Points": {
@@ -9620,7 +9620,7 @@
         "#A668D1",
         "#FFD166"
       ],
-      "spec_id": "OM9-SOLID-014",
+      "spec_id": "LAMYNUS-SOLID-014",
       "semantic_source": "local Solid spec"
     },
     "SolidSphere3Points": {
@@ -9634,7 +9634,7 @@
         "#A668D1",
         "#FFD166"
       ],
-      "spec_id": "OM9-SOLID-014",
+      "spec_id": "LAMYNUS-SOLID-014",
       "semantic_source": "local Solid spec"
     },
     "SolidSphere4Points": {
@@ -9648,7 +9648,7 @@
         "#A668D1",
         "#FFD166"
       ],
-      "spec_id": "OM9-SOLID-014",
+      "spec_id": "LAMYNUS-SOLID-014",
       "semantic_source": "local Solid spec"
     },
     "SolidSphereAroundCurve": {
@@ -9662,7 +9662,7 @@
         "#A668D1",
         "#FFD166"
       ],
-      "spec_id": "OM9-SOLID-014",
+      "spec_id": "LAMYNUS-SOLID-014",
       "semantic_source": "local Solid spec"
     },
     "SolidSphereTangenttoCurves": {
@@ -9677,7 +9677,7 @@
         "#FFD166",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SOLID-014",
+      "spec_id": "LAMYNUS-SOLID-014",
       "semantic_source": "local Solid spec"
     },
     "SolidSphereFitSpheretoPoints": {
@@ -9691,7 +9691,7 @@
         "#A668D1",
         "#FFD166"
       ],
-      "spec_id": "OM9-SOLID-014",
+      "spec_id": "LAMYNUS-SOLID-014",
       "semantic_source": "local Solid spec"
     },
     "CurveMeanCurve": {
@@ -9748,7 +9748,7 @@
         "#FFB5A2",
         "#FFFFFF"
       ],
-      "spec_id": "OM9-SUBD-060",
+      "spec_id": "LAMYNUS-SUBD-060",
       "related_spec_ids": [],
       "semantic_source": "local SubD spec",
       "semantic_status": "local-spec-reviewed",

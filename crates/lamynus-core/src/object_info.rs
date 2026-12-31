@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! What the Object Info overlay is allowed to say about one object
-//! (OM9-L3-03-14-005).
+//! (LAMYNUS-L3-03-14-005).
 //!
 //! Matrix8 book 1, pages 32-34: "Object Info displays a quick pop up label beside
 //! a selected object … It displays the type of object and important information

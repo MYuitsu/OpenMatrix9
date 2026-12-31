@@ -22,7 +22,7 @@
                    }
                ],
     "ok":  true,
-    "module":  "H:\\FreeCAD-src\\build\\om9-cad-wire-sdk\\bin\\OpenMatrix9Gui.pyd"
+    "module":  "H:\\FreeCAD-src\\build\\lamynus-cad-wire-sdk\\bin\\LamynusGui.pyd"
 }
-Artifacts: H:\FreeCAD-src\build\om9-dev\build\cad_geometry_density_smoke-1\80b3403130164ba6af7c8e5f2436c90d
+Artifacts: H:\FreeCAD-src\build\lamynus-dev\build\cad_geometry_density_smoke-1\80b3403130164ba6af7c8e5f2436c90d
 

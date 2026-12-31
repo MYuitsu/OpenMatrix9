@@ -46,7 +46,7 @@
   },
   "validation": {
     "rust": {
-      "command": "rtk cargo test --manifest-path H:/FreeCAD-src/Mod/OpenMatrix9/rust/Cargo.toml",
+      "command": "rtk cargo test --manifest-path H:/FreeCAD-src/Mod/Lamynus/rust/Cargo.toml",
       "passed": 572,
       "failed": 0,
       "suites": 73,
@@ -97,12 +97,12 @@
         "passed": 6,
         "failed": 0,
         "names": [
-          "OM9-FILE-012.CurveOnSurfaceArchive",
+          "LAMYNUS-FILE-012.CurveOnSurfaceArchive",
           "RCORE-01.NativeInputTree",
-          "OM9-FILE-012.NativeTransform",
-          "OM9-FILE-012.Preservation",
-          "OM9-FILE-012.Archive",
-          "OM9-FILE-012.Blocks"
+          "LAMYNUS-FILE-012.NativeTransform",
+          "LAMYNUS-FILE-012.Preservation",
+          "LAMYNUS-FILE-012.Archive",
+          "LAMYNUS-FILE-012.Blocks"
         ],
         "test_log": "H:/FreeCAD-src/build/rcore-native/Testing/Temporary/LastTest.log"
       }
@@ -113,20 +113,20 @@
       "process_exit_code": 0,
       "host": "H:/FreeCAD-src/build/relWithDebInfo/bin/FreeCAD.exe",
       "host_sha256": "98eef899354a8aa84cfa2934e6e1a3c8558c7e6fff3b89c347c06731f06018a8",
-      "plugin": "H:/FreeCAD-src/build/reusable-history-runtime/bin/OpenMatrix9Gui.pyd",
+      "plugin": "H:/FreeCAD-src/build/reusable-history-runtime/bin/LamynusGui.pyd",
       "plugin_sha256": "85f1ed567d3a68097cb264972b4bee109719560365182fbc0a680b25279fbff2",
-      "module_root": "H:/FreeCAD-src/build/reusable-history-runtime/Mod/OpenMatrix9",
+      "module_root": "H:/FreeCAD-src/build/reusable-history-runtime/Mod/Lamynus",
       "run_directory": "H:/FreeCAD-src/build/native-input-tree-mesh-cloud-current-plugin-20261010",
       "results": "H:/FreeCAD-src/build/native-input-tree-mesh-cloud-current-plugin-20261010/results.json",
       "launch_record": "H:/FreeCAD-src/build/native-input-tree-mesh-cloud-current-plugin-20261010/shared-host-launch.json"
     },
     "plugin_build": {
-      "script": "H:/FreeCAD-src/build/build-om9-plugin.ps1",
-      "plugin_cache": "H:/FreeCAD-src/build/openmatrix9-history-cage",
+      "script": "H:/FreeCAD-src/build/build-lamynus-plugin.ps1",
+      "plugin_cache": "H:/FreeCAD-src/build/lamynus-history-cage",
       "shared_sdk": "H:/FreeCAD-src/build/relWithDebInfo",
       "runtime": "H:/FreeCAD-src/build/reusable-history-runtime",
-      "scope": "OM9 plugin target only; no FreeCAD root reconfigure/build",
-      "result": "Plugin-only target built successfully against the shared SDK; NativeInputTree, ThreeDmMeshes and ThreeDmPointCloud rebuilt and OpenMatrix9Gui linked into the isolated runtime."
+      "scope": "LAMYNUS plugin target only; no FreeCAD root reconfigure/build",
+      "result": "Plugin-only target built successfully against the shared SDK; NativeInputTree, ThreeDmMeshes and ThreeDmPointCloud rebuilt and LamynusGui linked into the isolated runtime."
     }
   },
   "explode_cage": {
@@ -150,7 +150,7 @@
       ]
     },
     "positive_integration": {
-      "target": "OM9ThreeDmExplodeTest",
+      "target": "LamynusThreeDmExplodeTest",
       "result": "pass",
       "run_output": "3DM Explode PASS; text contours available"
     },
@@ -161,7 +161,7 @@
     }
   },
   "reuse_audit": {
-    "line_polyline": "Existing OM9 command/session/controller and Part.makePolygon construction in Gui/CurveController.cpp are reused. No duplicate wire solver or geometry implementation was added.",
+    "line_polyline": "Existing LAMYNUS command/session/controller and Part.makePolygon construction in Gui/CurveController.cpp are reused. No duplicate wire solver or geometry implementation was added.",
     "converters": "Existing openNURBS/OCCT conversion paths and shared Rust NURBS basis validator remain authoritative."
   },
   "mesh_cloud_review": {

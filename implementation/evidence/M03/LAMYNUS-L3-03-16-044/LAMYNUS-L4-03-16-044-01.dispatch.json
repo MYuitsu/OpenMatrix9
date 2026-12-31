@@ -1,0 +1,24 @@
+{
+  "schema": "lamynus.m03.l2-03-16.l4.receipt.v1",
+  "task_id": "LAMYNUS-L4-03-16-044-01",
+  "role": "DISPATCH_CONTRACT",
+  "l3": "LAMYNUS-L3-03-16-044",
+  "date": "2026-10-26",
+  "status": "DISPATCH_CONTRACT_READY",
+  "command_id": "LAMYNUS-CURVE-043",
+  "source_command": "Cross Section Profiles",
+  "menu_icon": "CurveCrossSectionProfiles",
+  "owner_candidate": "",
+  "binding_state": "IMPLEMENTED",
+  "disabled_reason": "",
+  "artifact_paths": [
+    "implementation/design/M03/LAMYNUS-L3-03-16-044/dispatch_contract.json",
+    "implementation/design/M03/LAMYNUS-L3-03-16-044/dispatch_contract.md"
+  ],
+  "artifact_sha256": {
+    "implementation/design/M03/LAMYNUS-L3-03-16-044/dispatch_contract.json": "f9406b696f2133b6b8b5548609f2ac1b451ceedba8d1a15154000bf8862c8f03",
+    "implementation/design/M03/LAMYNUS-L3-03-16-044/dispatch_contract.md": "31cc0465c367b9b06657dc4aa0d073cc4b81323869f5aae1cac10eee06156bf0"
+  },
+  "reviewer": "document review only; not a runtime feature claim",
+  "documented_script": "CSec"
+}

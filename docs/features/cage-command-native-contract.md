@@ -1,10 +1,10 @@
-> **Current target: specs v2 (2026-10-13).** [OM9-TRANSFORM-020](../../Lamynus_Codex_Spec_v2/specs/05-transform/lamynus-transform-020-cage-edit.md) · [OM9-TRANSFORM-022](../../Lamynus_Codex_Spec_v2/specs/05-transform/lamynus-transform-022-releasefromcage.md) · [OM9-TRANSFORM-041](../../Lamynus_Codex_Spec_v2/specs/05-transform/lamynus-transform-041-create-cage.md)
+> **Current target: specs v2 (2026-10-13).** [LAMYNUS-TRANSFORM-020](../../Lamynus_Codex_Spec_v2/specs/05-transform/lamynus-transform-020-cage-edit.md) · [LAMYNUS-TRANSFORM-022](../../Lamynus_Codex_Spec_v2/specs/05-transform/lamynus-transform-022-releasefromcage.md) · [LAMYNUS-TRANSFORM-041](../../Lamynus_Codex_Spec_v2/specs/05-transform/lamynus-transform-041-create-cage.md)
 > Use standalone Lamynus and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
 
 # Native Cage command contract — 2026-10-09
 
-Applies to OM9-TRANSFORM-041 Create Cage, OM9-TRANSFORM-020 Cage Edit and
-OM9-TRANSFORM-022 ReleaseFromCage. This records the implemented command slice;
+Applies to LAMYNUS-TRANSFORM-041 Create Cage, LAMYNUS-TRANSFORM-020 Cage Edit and
+LAMYNUS-TRANSFORM-022 ReleaseFromCage. This records the implemented command slice;
 native command acceptance passed against the matching private SDK build.
 
 ## Sources and command routes

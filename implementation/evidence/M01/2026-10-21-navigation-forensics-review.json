@@ -14,7 +14,7 @@
       "camera": 326
     },
     "first": {
-      "document": "bong-125-whole-stone.om9",
+      "document": "bong-125-whole-stone.lamx",
       "event": "session_start",
       "max_bytes": 268435456,
       "max_objects": 500000,
@@ -26,7 +26,7 @@
     "last_t_ms": 77569
   },
   "inventory_scope": {
-    "root": "H:\\OpenMatrix9",
+    "root": "H:\\Lamynus",
     "excluded_directory_names": [
       ".git",
       ".venv",
@@ -1613,42 +1613,42 @@
       "sha256": "951e31bda83c4e91206e27151a44c81dd757147a97e8c75eb4ef331e106b525c"
     },
     {
-      "path": "crates/om9-app/src/ui.rs",
+      "path": "crates/lamynus-app/src/ui.rs",
       "bytes": 194600,
       "sha256": "2916ec5e9a0600d8568717e4e0a76f0bc6c54bbad9e3aa917cad01778c57f934"
     },
     {
-      "path": "crates/om9-app/src/frame_pace.rs",
+      "path": "crates/lamynus-app/src/frame_pace.rs",
       "bytes": 3025,
       "sha256": "e682182e2383a15cb7fcb1eb7a57b50c0759bc629eedd23ccd451632ea76d7b6"
     },
     {
-      "path": "crates/om9-app/src/camera_rig.rs",
+      "path": "crates/lamynus-app/src/camera_rig.rs",
       "bytes": 13527,
       "sha256": "dc61e7e97e34c8ff8241d8ad6c92c42666ce72ba931da30c3ee6632b4e6d51a3"
     },
     {
-      "path": "crates/om9-app/src/camera_transition.rs",
+      "path": "crates/lamynus-app/src/camera_transition.rs",
       "bytes": 6380,
       "sha256": "c32379752c9b80c9fca356b62ba72ec6ba7675a693e303bd0706937fa4c311e6"
     },
     {
-      "path": "crates/om9-app/src/interaction_log.rs",
+      "path": "crates/lamynus-app/src/interaction_log.rs",
       "bytes": 3542,
       "sha256": "d06a22fc05556bb030f945a0741a9f5c1809cb4b93b48512d4640a8867bf515f"
     },
     {
-      "path": "crates/om9-app/src/gpu_viewport.rs",
+      "path": "crates/lamynus-app/src/gpu_viewport.rs",
       "bytes": 56346,
       "sha256": "19dbcfe95d77c39799d6d9614282953a34d61ea6cb3c9ae31874598054b2b9da"
     },
     {
-      "path": "crates/om9-scene/src/camera.rs",
+      "path": "crates/lamynus-scene/src/camera.rs",
       "bytes": 14624,
       "sha256": "beb973a2a49b6f3b5b3c01c26027b68ca2c123e25f40cef440ddf9e742a56271"
     },
     {
-      "path": "crates/om9-app/tests/navigation_input.rs",
+      "path": "crates/lamynus-app/tests/navigation_input.rs",
       "bytes": 2340,
       "sha256": "3368672638d4ffb7b234acbd9e0d33999a46c06478ccab6a307db68009f15d89"
     },

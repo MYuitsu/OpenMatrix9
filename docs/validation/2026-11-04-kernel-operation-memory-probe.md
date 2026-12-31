@@ -1,6 +1,6 @@
 # Boolean, Fillet and Loft process-memory probes
 
-The opt-in Windows release fixture `crates/om9-app/tests/kernel_memory_probe.rs` runs one operation in a fresh process, samples `PROCESS_MEMORY_COUNTERS_EX` immediately before and after the call, then verifies a closed result, zero naked edges and an independently expected volume. The OCCT 8.0.1 adapter uses display deflection 0.01 mm. Setup occurs before the first sample; both input and output remain alive during the operation. The sampled peak is the process-lifetime `PeakPagefileUsage` commit high-water, not an isolated OCCT allocation or GPU memory.
+The opt-in Windows release fixture `crates/lamynus-app/tests/kernel_memory_probe.rs` runs one operation in a fresh process, samples `PROCESS_MEMORY_COUNTERS_EX` immediately before and after the call, then verifies a closed result, zero naked edges and an independently expected volume. The OCCT 8.0.1 adapter uses display deflection 0.01 mm. Setup occurs before the first sample; both input and output remain alive during the operation. The sampled peak is the process-lifetime `PeakPagefileUsage` commit high-water, not an isolated OCCT allocation or GPU memory.
 
 The executable was built on E: with default product features and `-j 2` (SHA-256 `8A462D8ADA8570446A06A3B0D772A77CD8F5D794F9761AE7A1FCCA38007D182B`). An initial set passed; the table records a second set of fresh processes, one run per case, under uncontrolled system load.
 
@@ -16,7 +16,7 @@ These are small synthetic cases, not upper bounds or safe reservation factors. P
 
 ## More detailed Boolean and loft fixtures
 
-The same opt-in probe was extended with a 20 × 20 × 10 mm solid drilled with 16 radius-0.7 mm holes during setup; the measured operation cuts a seventeenth hole at the center. Another fixture lofts 32 closed square sections over 10 mm. Each ran once in a fresh Windows process with OCCT 8.0.1 and deflection 0.01 mm. The current release test executable, built externally with Cargo `-j 2`, had SHA-256 `7C1A7E4D8AFF9B4449BAAC463ADD31E6313B877DB786DCE56EC9F70527C91D17`; the build took 7m41s. The user's OM9 session was not operated.
+The same opt-in probe was extended with a 20 × 20 × 10 mm solid drilled with 16 radius-0.7 mm holes during setup; the measured operation cuts a seventeenth hole at the center. Another fixture lofts 32 closed square sections over 10 mm. Each ran once in a fresh Windows process with OCCT 8.0.1 and deflection 0.01 mm. The current release test executable, built externally with Cargo `-j 2`, had SHA-256 `7C1A7E4D8AFF9B4449BAAC463ADD31E6313B877DB786DCE56EC9F70527C91D17`; the build took 7m41s. The user's LAMYNUS session was not operated.
 
 | Fixture | Output volume (mm³) | Output faces | Peak commit before (MiB) | Peak commit after (MiB) | High-water difference (MiB) | Call time (ms) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -29,7 +29,7 @@ Both results were closed, had zero naked edges and matched their analytic volume
 
 The same isolated probe now includes a 10 mm cube filleted on all 12 edges at radius 1 mm, and a solid loft through 32 equal 10 mm square sections whose centres follow a 2 mm sinusoidal x displacement over 10 mm height. The fillet volume is independently calculated as the rounded-box volume; the loft preserves a constant 100 mm² horizontal cross-section, so its expected volume is 1000 mm³. Both results were closed with no naked edges and matched the stated volume within `1e-5 mm³`; the loft's sampled display bounds also reached beyond x=-1.9 and x=11.9 mm. This check shows the result follows the curved path, not a full surface-accuracy certification.
 
-Each case ran three times in separate default-feature Windows release test processes with OCCT 8.0.1, deflection 0.01 mm, external target `E:\om9-surface-snap-validation` and Cargo `-j 2`. The build took 5m32s. Executable SHA-256 `64267B34692CC7BA0D447496A9C9FF3A88077ECF379757D0801E0FC0ADCB8EBF`. System load was uncontrolled; raw values are bytes and times are milliseconds:
+Each case ran three times in separate default-feature Windows release test processes with OCCT 8.0.1, deflection 0.01 mm, external target `E:\lamynus-surface-snap-validation` and Cargo `-j 2`. The build took 5m32s. Executable SHA-256 `64267B34692CC7BA0D447496A9C9FF3A88077ECF379757D0801E0FC0ADCB8EBF`. System load was uncontrolled; raw values are bytes and times are milliseconds:
 
 | Fixture | Result faces | Peak commit before → after (three runs) | Call times |
 | --- | ---: | --- | --- |

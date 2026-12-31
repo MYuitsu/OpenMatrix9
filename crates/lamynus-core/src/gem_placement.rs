@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Gems on curves and surfaces (`OM9-L2-04-10`).
+//! Gems on curves and surfaces (`LAMYNUS-L2-04-10`).
 //!
 //! The module owns the placement family of the M05 gem tools: evenly spaced stones on a
 //! selected curve, variable/tapered and heterogeneous lists, several curves at once, the
@@ -10,21 +10,21 @@
 //! Ownership split:
 //!
 //! * [`place_on_curve`] / [`place_on_curve_variable`] — ordered stations derived from the
-//!   **arc length** of the curve (`OM9-L3-04-10-001`, `-002`, `-004`).
+//!   **arc length** of the curve (`LAMYNUS-L3-04-10-001`, `-002`, `-004`).
 //! * [`count_on_curve`] — the feasible count and pitch for a stone/gap/end allowance
-//!   (`OM9-L3-04-10-003`).
-//! * [`place_on_curves`] — one atomic result for several paths (`OM9-L3-04-10-005`).
+//!   (`LAMYNUS-L3-04-10-003`).
+//! * [`place_on_curves`] — one atomic result for several paths (`LAMYNUS-L3-04-10-005`).
 //! * [`profile_and_guides`] — non-destructive profile/girdle/guide curves
-//!   (`OM9-L3-04-10-006`).
-//! * [`place_on_surface`] — UV frames on a surface (`OM9-L3-04-10-007`).
+//!   (`LAMYNUS-L3-04-10-006`).
+//! * [`place_on_surface`] — UV frames on a surface (`LAMYNUS-L3-04-10-007`).
 //! * [`follow_placement`] — recompute the stations after the source curve changed
-//!   (`OM9-L3-04-10-008`).
+//!   (`LAMYNUS-L3-04-10-008`).
 //! * [`flow_placement`] / [`flow_surface_placement`] — carry the rigid gem frames from a
-//!   base path/surface to a target path/surface (`OM9-L3-04-10-009`).
+//!   base path/surface to a target path/surface (`LAMYNUS-L3-04-10-009`).
 //! * [`splop_station`] / [`splop_placement`] — rigid projection onto a surface with the
-//!   surface normal as the gem axis (`OM9-L3-04-10-010`).
+//!   surface normal as the gem axis (`LAMYNUS-L3-04-10-010`).
 //! * [`PlacementLink`] — the persisted `lamynus.gem.placement` record with its version and
-//!   `ACTIVE`/`BROKEN`/`CONFLICT` state (`OM9-L3-04-10-011`).
+//!   `ACTIVE`/`BROKEN`/`CONFLICT` state (`LAMYNUS-L3-04-10-011`).
 //!
 //! Rules shared by every entry point:
 //!
@@ -286,7 +286,7 @@ impl CurvePlacement {
     }
 }
 
-/// Several paths placed in one atomic run (`OM9-L3-04-10-005`).
+/// Several paths placed in one atomic run (`LAMYNUS-L3-04-10-005`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MultiPlacement {
     pub groups: Vec<CurvePlacement>,
@@ -301,7 +301,7 @@ impl MultiPlacement {
     }
 }
 
-/// The feasible count for a stone on a curve (`OM9-L3-04-10-003`).
+/// The feasible count for a stone on a curve (`LAMYNUS-L3-04-10-003`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct CurveFit {
     /// Number of stones that fit with the requested gap and end allowance.
@@ -317,7 +317,7 @@ pub struct CurveFit {
     pub last_center_mm: f64,
 }
 
-/// Profile, girdle and guide curves built from a placement (`OM9-L3-04-10-006`).
+/// Profile, girdle and guide curves built from a placement (`LAMYNUS-L3-04-10-006`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct PlacementGuides {
     /// Curve through the gem tables (the profile of the row).
@@ -395,7 +395,7 @@ pub struct FollowConflict {
     pub reason: &'static str,
 }
 
-/// The result of a follow (`OM9-L3-04-10-008`).
+/// The result of a follow (`LAMYNUS-L3-04-10-008`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct FollowOutcome {
     /// Recomputed placement; `gem` ids are carried over for every surviving station.
@@ -406,7 +406,7 @@ pub struct FollowOutcome {
     pub movement_mm: Vec<f64>,
 }
 
-/// How a swatch of placed gems is projected back onto a surface (`OM9-L3-04-10-010`).
+/// How a swatch of placed gems is projected back onto a surface (`LAMYNUS-L3-04-10-010`).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SplopParams {
     /// Offset along the surface normal, in millimetres.
@@ -547,7 +547,7 @@ impl LinkState {
     }
 }
 
-/// The persisted `lamynus.gem.placement` record (`OM9-L3-04-10-011`).
+/// The persisted `lamynus.gem.placement` record (`LAMYNUS-L3-04-10-011`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PlacementLink {
@@ -1535,7 +1535,7 @@ pub fn scale_gem_spec(spec: &GemSpec, factor: f64) -> Result<GemSpec> {
     Ok(result)
 }
 
-/// Build the one station at a given arc length on a curve (`OM9-L3-04-10-008`).
+/// Build the one station at a given arc length on a curve (`LAMYNUS-L3-04-10-008`).
 ///
 /// This is the primitive a link-based follow uses: the gem keeps its recorded arc length,
 /// while the point, tangent and frame are re-evaluated from the edited source. A station
@@ -1580,7 +1580,7 @@ pub fn station_at_arc(
     })
 }
 
-/// Place evenly spaced stones on one curve (`OM9-L3-04-10-001`).
+/// Place evenly spaced stones on one curve (`LAMYNUS-L3-04-10-001`).
 ///
 /// Stations are measured in arc length, so a NURBS curve with an uneven parameterisation
 /// still gets an even row. A closed curve's seam station is dropped when `skip_seam` is set,
@@ -1598,7 +1598,7 @@ pub fn place_on_curve(
     assemble(None, params, total, closed, range, &samples, &specs)
 }
 
-/// Place a list of stones in order (`OM9-L3-04-10-002`, `-004`).
+/// Place a list of stones in order (`LAMYNUS-L3-04-10-002`, `-004`).
 ///
 /// A one-element list is broadcast; any other length must match the station count exactly,
 /// so a caller cannot silently lose or duplicate a stone.
@@ -1925,7 +1925,7 @@ pub fn tilt_curve_station(station: &mut GemStation, tilt_deg: f64) -> Result<()>
     Ok(())
 }
 
-/// A tapering ladder of stones from `start` to `end` (`OM9-L3-04-10-002`).
+/// A tapering ladder of stones from `start` to `end` (`LAMYNUS-L3-04-10-002`).
 ///
 /// Dimensions interpolate linearly and every produced stone is validated by the owner, so a
 /// taper can never reach a zero diameter. One stone yields the start size.
@@ -1961,7 +1961,7 @@ pub fn taper_specs(start: &GemSpec, end: &GemSpec, count: usize) -> Result<Vec<G
     Ok(specs)
 }
 
-/// The feasible count for `spec` with a gap and an end allowance (`OM9-L3-04-10-003`).
+/// The feasible count for `spec` with a gap and an end allowance (`LAMYNUS-L3-04-10-003`).
 ///
 /// The answer is the largest `n` with `n*length + (n-1)*gap <= total - 2*allowance`; a curve
 /// that cannot hold one stone reports `count = 0, fits = false` instead of a negative count.
@@ -2012,7 +2012,7 @@ pub fn count_on_curve(
     })
 }
 
-/// Place the same stone on several curves in one atomic run (`OM9-L3-04-10-005`).
+/// Place the same stone on several curves in one atomic run (`LAMYNUS-L3-04-10-005`).
 ///
 /// The whole call fails when any path fails, so the caller never receives a half-filled
 /// result. Each group keeps its own station order and identities are created by the caller,
@@ -2036,7 +2036,7 @@ pub fn place_on_curves(
     Ok(MultiPlacement { groups })
 }
 
-/// Profile, girdle and guide curves for a placement (`OM9-L3-04-10-006`).
+/// Profile, girdle and guide curves for a placement (`LAMYNUS-L3-04-10-006`).
 ///
 /// The curves are new geometry owned by the caller; the placement and the source curve are
 /// not modified, so Cancel cannot leave a half-built guide behind.
@@ -2121,7 +2121,7 @@ pub fn station_on_surface_frame(
         spin_deg: rotation_deg, surface_flipped: flipped, gem: None })
 }
 
-/// Place stones at explicit surface parameters (`OM9-L3-04-10-007`).
+/// Place stones at explicit surface parameters (`LAMYNUS-L3-04-10-007`).
 ///
 /// A parameter outside the surface domain, or a station where the surface has no normal
 /// (a pole or a degenerate patch), is refused by name; the frame is always orthonormal.
@@ -2179,7 +2179,7 @@ pub fn place_on_surface(
 
 /* ---------------------------------- follow ---------------------------------- */
 
-/// Recompute a placement after its source curve changed (`OM9-L3-04-10-008`).
+/// Recompute a placement after its source curve changed (`LAMYNUS-L3-04-10-008`).
 ///
 /// Surviving stations keep their gem identity and report how far they moved. A stone whose
 /// station no longer exists becomes an explicit [`FollowConflict`]; it is never dropped.
@@ -2286,7 +2286,7 @@ fn rotate_from_to(value: Point3, from: Point3, to: Point3) -> Result<Point3> {
     Ok(add(add(term1, term2), term3))
 }
 
-/// Carry one station from a source curve to a target curve (`OM9-L3-04-10-009`).
+/// Carry one station from a source curve to a target curve (`LAMYNUS-L3-04-10-009`).
 ///
 /// The station keeps its share of the arc length and its stone; the rigid frame follows the
 /// target tangent, so the gem is never stretched.
@@ -2325,7 +2325,7 @@ pub fn flow_station(
     Ok(flowed)
 }
 
-/// Flow a whole placement from a source curve to a target curve (`OM9-L3-04-10-009`).
+/// Flow a whole placement from a source curve to a target curve (`LAMYNUS-L3-04-10-009`).
 pub fn flow_placement(
     source: &Curve,
     target: &Curve,
@@ -2368,7 +2368,7 @@ pub fn flow_placement(
     })
 }
 
-/// Flow a placement from a base surface to a target surface (`OM9-L3-04-10-009`).
+/// Flow a placement from a base surface to a target surface (`LAMYNUS-L3-04-10-009`).
 ///
 /// The rigid transport of [`crate::deform::rigid_flow`] keeps each gem's share of the
 /// surface and turns its frame from the base normal onto the target normal, so the stone is
@@ -2415,7 +2415,7 @@ pub fn flow_surface_placement(
 
 /* ---------------------------------- splop ----------------------------------- */
 
-/// Project one gem onto a surface with the surface normal as its axis (`OM9-L3-04-10-010`).
+/// Project one gem onto a surface with the surface normal as its axis (`LAMYNUS-L3-04-10-010`).
 ///
 /// The gem is moved rigidly: only its frame changes. The projection is the closest point of
 /// the surface, the table axis is the surface normal there, and the local X axis follows the
@@ -2465,7 +2465,7 @@ pub fn splop_station(
     })
 }
 
-/// Splop every station of a placement onto a surface (`OM9-L3-04-10-010`).
+/// Splop every station of a placement onto a surface (`LAMYNUS-L3-04-10-010`).
 pub fn splop_placement(
     surface: &NurbsSurface,
     placement: &CurvePlacement,

@@ -32,26 +32,26 @@
       "passed": 6,
       "failed": 0,
       "names": [
-        "OM9-FILE-012.CurveOnSurfaceArchive",
+        "LAMYNUS-FILE-012.CurveOnSurfaceArchive",
         "RCORE-01.NativeInputTree",
-        "OM9-FILE-012.NativeTransform",
-        "OM9-FILE-012.Preservation",
-        "OM9-FILE-012.Archive",
-        "OM9-FILE-012.Blocks"
+        "LAMYNUS-FILE-012.NativeTransform",
+        "LAMYNUS-FILE-012.Preservation",
+        "LAMYNUS-FILE-012.Archive",
+        "LAMYNUS-FILE-012.Blocks"
       ],
       "test_log": "H:/FreeCAD-src/build/rcore-native/Testing/Temporary/LastTest.log"
     },
     "positive_explode_integration": {
-      "target": "OM9ThreeDmExplodeTest",
+      "target": "LamynusThreeDmExplodeTest",
       "result": "pass",
       "output": "3DM Explode PASS; text contours available; valid nested transforms, cage boundaries/lattice and morph-control cage retained"
     },
     "plugin_build": {
-      "script": "H:/FreeCAD-src/build/build-om9-plugin.ps1",
-      "plugin_cache": "H:/FreeCAD-src/build/openmatrix9-history-cage",
+      "script": "H:/FreeCAD-src/build/build-lamynus-plugin.ps1",
+      "plugin_cache": "H:/FreeCAD-src/build/lamynus-history-cage",
       "shared_sdk": "H:/FreeCAD-src/build/relWithDebInfo",
       "runtime": "H:/FreeCAD-src/build/reusable-history-runtime",
-      "result": "OpenMatrix9Gui built successfully; only the plugin target and dependencies were rebuilt; FreeCAD root was not rebuilt",
+      "result": "LamynusGui built successfully; only the plugin target and dependencies were rebuilt; FreeCAD root was not rebuilt",
       "plugin_sha256": "ab8c29cc1fed70e9f29cf9754725a65cbfc42f77a0eccf496632ca25765d570e"
     },
     "freecad_shared_host": {
@@ -60,7 +60,7 @@
       "process_exit_code": 0,
       "host": "H:/FreeCAD-src/build/relWithDebInfo/bin/FreeCAD.exe",
       "host_sha256": "98eef899354a8aa84cfa2934e6e1a3c8558c7e6fff3b89c347c06731f06018a8",
-      "plugin": "H:/FreeCAD-src/build/reusable-history-runtime/bin/OpenMatrix9Gui.pyd",
+      "plugin": "H:/FreeCAD-src/build/reusable-history-runtime/bin/LamynusGui.pyd",
       "plugin_sha256": "ab8c29cc1fed70e9f29cf9754725a65cbfc42f77a0eccf496632ca25765d570e",
       "run_directory": "H:/FreeCAD-src/build/native-input-tree-explode-final2-20261010",
       "results": "H:/FreeCAD-src/build/native-input-tree-explode-final2-20261010/results.json"
@@ -72,7 +72,7 @@
     "closed_finding": "Finite cage knot values can still overflow when adjacent differences or active domain width are computed; both are now checked before OpenNURBS IsValid/IsoSurface."
   },
   "reuse_audit": {
-    "line_polyline": "Existing OM9 command/session/controller and Part.makePolygon construction are reused. No duplicate wire constructor or solver was added.",
+    "line_polyline": "Existing LAMYNUS command/session/controller and Part.makePolygon construction are reused. No duplicate wire constructor or solver was added.",
     "geometry_conversion": "Existing openNURBS/OCCT converter and shared Rust basis validator remain authoritative."
   },
   "remaining_open": [

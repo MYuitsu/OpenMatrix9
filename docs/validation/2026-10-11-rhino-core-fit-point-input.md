@@ -49,7 +49,7 @@ preserved separately from the successful fitinput2 runs.
 
 Read exact Rhino5 Windows [Circle](https://docs.mcneel.com/rhino/5/help/en-us/commands/circle.htm)
 and [Sphere](https://docs.mcneel.com/rhino/5/help/en-us/commands/sphere.htm) Help; the
-pinned Guide object-type pages25–31 remain the chapter reference. Current OM9
+pinned Guide object-type pages25–31 remain the chapter reference. Current LAMYNUS
 specs/fixtures and approved Solid contract govern this technical migration;
 this is not a new Matrix default or complete Rhino parity claim.
 

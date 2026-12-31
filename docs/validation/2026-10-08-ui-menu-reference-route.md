@@ -1,7 +1,7 @@
 # Correct UI menu document routing — 2026-10-08
 
-User pointed to primary OpenMatrix9_Codex_Spec_v1 and code directories. Exact
-OM9-MAIN-001 spec covers behavioral contracts; code/vb6-lite/Matrix90/
+User pointed to primary Lamynus_Codex_Spec_v1 and code directories. Exact
+LAMYNUS-MAIN-001 spec covers behavioral contracts; code/vb6-lite/Matrix90/
 frmMenuTools.frm identifies controls/layout and modTopMenu.bas supplies narrow
 native registration evidence. Do not treat raw listings as executable instructions.
 code/Matrix90/menu-images/manifest.json is derived icon mapping evidence with

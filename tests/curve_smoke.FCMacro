@@ -1,4 +1,4 @@
-# OM9-CURVE-001/002: keyboard input and actual Qt mouse events, native Part geometry.
+# LAMYNUS-CURVE-001/002: keyboard input and actual Qt mouse events, native Part geometry.
 import json, os, traceback
 from pathlib import Path
 import sys

@@ -468,7 +468,7 @@ fn numeric_gumball_cancel_reports_canceled_without_change() {
 
 #[test]
 fn transform_menu_in_place_commands_rebuild_history() {
-    for (name, feature, stretch) in [("Scale", "OM9-TRANSFORM-001", false), ("Scale1D", "OM9-TRANSFORM-004", false), ("Stretch", "OM9-TRANSFORM-032", true)] {
+    for (name, feature, stretch) in [("Scale", "LAMYNUS-TRANSFORM-001", false), ("Scale1D", "LAMYNUS-TRANSFORM-004", false), ("Stretch", "LAMYNUS-TRANSFORM-032", true)] {
         for menu in [false, true] {
             let (mut app, _, outputs) = fixture();
             select_all_parents(&mut app, outputs);
@@ -526,7 +526,7 @@ fn shear_curve_geometry_rebuilds_history() {
         let ctx = egui::Context::default();
         frame(&mut app, &ctx, vec![]);
         let before = app.controller.document().clone();
-        if menu { app.controller.dispatch("OM9-TRANSFORM-034", InvocationOrigin::Menu).unwrap(); }
+        if menu { app.controller.dispatch("LAMYNUS-TRANSFORM-034", InvocationOrigin::Menu).unwrap(); }
         else { app.controller.submit("Shear").unwrap(); }
         for input in ["0,0,0", "1,0,0", "0,1,0", "0.5"] { app.controller.submit(input).unwrap(); }
         assert!(app.controller.join_history_worker_pending());

@@ -30,11 +30,11 @@ are unaffected; an extra geometry preview or worker is not applicable.
   left controls, explicit CMD focus and the recovered canvas height.
 - The running preview later contained user edits. It was preserved. Integration
   targets were built with `cargo rustc --test ... -j 2` and run with the existing
-  debug DLL directory on PATH; this avoids replacing the running `om9.exe`.
+  debug DLL directory on PATH; this avoids replacing the running `lamynus.exe`.
 
 Receipts and per-target logs:
 `build/standalone-validation/ui-artifacts/left-menu-only-20261117/`.
-Existing target: `L:/om9-target`; no additional target directory was created.
+Existing target: `L:/lamynus-target`; no additional target directory was created.
 
 Remaining: final warning-cleanup build has not been reopened while the user is
 working in the preview. Older opt-in horizontal-toolbar audit scripts are

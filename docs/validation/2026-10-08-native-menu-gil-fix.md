@@ -17,6 +17,6 @@ Test UI trước đó gọi `Gui.runCommand` bên trong Python nên có GIL sẵ
 - Hồi quy giao diện: **18 kiểm tra FreeCAD thật** đạt, dialog/cancel/selection/menu/toolbar và API roundtrip hộp. Process exit 0 ở cả hai GREEN.
 - Source hash trước/sau giữ nguyên. [RED](native-menu-gil-20261008/red-results.json), [GREEN](native-menu-gil-20261008/green-results.json), [UI](native-menu-gil-20261008/ui-results.json), [hashes](native-menu-gil-20261008/manifest.json).
 
-Build/runtime riêng: `H:/FreeCAD-src/build/om9-ui-3dm-gil-sdk`. Không ghi đè DLL mà cửa sổ người dùng đang tải. Launcher `H:/FreeCAD-src/build/launch-om9-ring.ps1` đã trỏ tới bản sửa; có tham số `-ThreeDmPath` để mở file nhẫn mới. Cửa sổ đã mở trước đó vẫn dùng binary cũ và cần mở lại bằng launcher mới.
+Build/runtime riêng: `H:/FreeCAD-src/build/lamynus-ui-3dm-gil-sdk`. Không ghi đè DLL mà cửa sổ người dùng đang tải. Launcher `H:/FreeCAD-src/build/launch-lamynus-ring.ps1` đã trỏ tới bản sửa; có tham số `-ThreeDmPath` để mở file nhẫn mới. Cửa sổ đã mở trước đó vẫn dùng binary cũ và cần mở lại bằng launcher mới.
 
 Đợt regression native menu này thêm do lỗi thực tế người dùng. 0 bộ Rhino đã chuẩn bị đang chờ; 7 đợt openNURBS chưa đóng; tổng số bộ tương lai chưa xác định. Đây là kiểm chứng crash/menu trên binary mới, không thay bằng chứng 51 suite native/39 báo cáo hình học của checkpoint trước. Source chính chưa tích hợp, không push.

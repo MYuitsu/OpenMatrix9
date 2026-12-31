@@ -1,0 +1,50 @@
+{
+  "schema": "lamynus.evidence.implement.v1",
+  "l4": "LAMYNUS-L4-04-17-002-03",
+  "l3": "LAMYNUS-L3-04-17-002",
+  "recorded_at": "2026-10-28",
+  "status": "IMPLEMENTED_AUTOMATED_EVIDENCE_RECORDED",
+  "changed_files": [
+    "crates/lamynus-core/src/cutters/microprong.rs",
+    "crates/lamynus-app/src/session/channel_cutters.rs"
+  ],
+  "implementation": [
+    "cutters::microprong::MicroProngParams",
+    "cutters::microprong::build_row",
+    "cutters::microprong::MicroProngCutter"
+  ],
+  "command_options": [
+    "Radius=<mm>",
+    "Depth=<mm>",
+    "Height=<mm>",
+    "Count=<n> (0 = one per gap)",
+    "Spacing=<mm>",
+    "Angle=<degrees>",
+    "Boolean=off|on|one",
+    "Preserve=preserve|remove",
+    "Reset",
+    "Enter",
+    "Cancel"
+  ],
+  "verification": {
+    "commands": [
+      "cargo test -p lamynus-core --test channel_cutters microprongs_land_in_every_gap_and_stay_closed",
+      "cargo test -p lamynus-app --test channel_cutters micro_prong_builds_one_scallop_per_gap_and_records_the_count"
+    ],
+    "results": {
+      "cargo check -p lamynus-core -j 2": 0,
+      "cargo check -p lamynus-app -j 2": 0,
+      "cargo test -p lamynus-core --test channel_cutters -j 2": "10 passed",
+      "cargo test -p lamynus-app --test channel_cutters -j 2": "7 passed",
+      "cargo test -p lamynus-core -j 2": "911 passed, 0 failed",
+      "cargo test -p lamynus-app --lib -j 2": "202 passed, 2 failed (ui::icon_size_audit, pre-existing)",
+      "cargo test -p lamynus-app --test gem_cutters -j 2": "7 passed, 0 failed",
+      "cargo test -p lamynus-app --test head_commands -j 2": "9 passed, 0 failed"
+    }
+  },
+  "limitations": [
+    "A scallop is a rounded cap (5 rings, 16 segments by default) lofted into one closed body.",
+    "Count=0 follows the gaps; a positive Count distributes the scallops along the row, so the spacing stops following the stones.",
+    "Micro prongs are cutter bodies only: the bead itself belongs to the M06 prong/channel owner."
+  ]
+}

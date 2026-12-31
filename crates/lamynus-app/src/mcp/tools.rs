@@ -42,7 +42,7 @@ pub(super) fn schema() -> Value {
         },
         {
             "name": "lamynus_dispatch",
-            "description": "Start a command through its menu/icon entry by feature id (for example OM9-CURVE-005), to test the menu route.",
+            "description": "Start a command through its menu/icon entry by feature id (for example LAMYNUS-CURVE-005), to test the menu route.",
             "inputSchema": {
                 "type": "object",
                 "properties": {

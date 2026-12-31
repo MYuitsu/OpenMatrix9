@@ -7,7 +7,7 @@ fn empty_enter_finishes_polyline_and_delete_removes_it() {
     let limits = Limits::default();
     let mut controller = Controller::new(Document::new("polyline"), limits).unwrap();
     controller
-        .dispatch("OM9-CURVE-001", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-CURVE-001", InvocationOrigin::Menu)
         .expect("polyline");
     controller.accept_world_point([0.0, 0.0, 0.0]).unwrap();
     controller.accept_world_point([10.0, 0.0, 0.0]).unwrap();
@@ -27,7 +27,7 @@ fn polyline_options_persistent_close_length_and_helpers() {
     let limits = Limits::default();
     let mut controller = Controller::new(Document::new("options"), limits).unwrap();
     controller
-        .dispatch("OM9-CURVE-001", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-CURVE-001", InvocationOrigin::Menu)
         .expect("polyline");
     controller.submit("P=Y").unwrap();
     assert!(controller.prompt().contains("PersistentClose=Yes"));

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L2-01 wave W5: layer clipboard, exchange and codec ported from the legacy bridge.
+//! LAMYNUS-L2-01 wave W5: layer clipboard, exchange and codec ported from the legacy bridge.
 //!
 //! Oracles are structural: a copy carries the layer subtree and its entities, a paste gives
 //! every record a fresh identity and re-parents the subtree, an exchange only changes

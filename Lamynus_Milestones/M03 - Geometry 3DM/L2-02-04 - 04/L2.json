@@ -1,13 +1,13 @@
 {
   "level": "L2",
-  "id": "OM9-L2-02-04",
+  "id": "LAMYNUS-L2-02-04",
   "milestone": "M03",
   "title": "04-febe-freeform-curve-modeling",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "Line/Polyline/InterpCurve/Circle/Arc/Offset/Fillet/Blend/Rebuild/Match và point edit, G0/G1/G2 theo scope Curve cần cho Matrix.",
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/04-febe-freeform-curve-modeling/module.json",
   "definition": {
-    "module_id": "OM9-L2-02-04",
+    "module_id": "LAMYNUS-L2-02-04",
     "milestone_id": "M03",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/04-febe-freeform-curve-modeling/",
     "tag": "febe",
@@ -43,9 +43,9 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-01-09",
-      "OM9-L2-01-07",
-      "OM9-L2-02-02"
+      "LAMYNUS-L2-01-09",
+      "LAMYNUS-L2-01-07",
+      "LAMYNUS-L2-02-02"
     ],
     "downstream_contracts": [
       "rhino-freeform-curves"
@@ -64,62 +64,62 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-02-04-001",
+      "id": "LAMYNUS-L3-02-04-001",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-001 - Line Polyline Point Creation/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-02-04-002",
+      "id": "LAMYNUS-L3-02-04-002",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-002 - Circle Arc Ellipse Polygon Creation/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-02-04-003",
+      "id": "LAMYNUS-L3-02-04-003",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-003 - Interpolated And Controlpoint NURBS Curve/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-02-04-004",
+      "id": "LAMYNUS-L3-02-04-004",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-004 - Curve Edit Points And Grips/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-02-04-005",
+      "id": "LAMYNUS-L3-02-04-005",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-005 - Join Explode Close And Split Curves/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-02-04-006",
+      "id": "LAMYNUS-L3-02-04-006",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-006 - Offset Fillet Chamfer Curves/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-02-04-007",
+      "id": "LAMYNUS-L3-02-04-007",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-007 - Blend Arcblend And Match Curve Continuity/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-02-04-008",
+      "id": "LAMYNUS-L3-02-04-008",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-008 - Rebuild Refit And Knot Operations/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-02-04-009",
+      "id": "LAMYNUS-L3-02-04-009",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-009 - Project Pullback And Curve Intersections/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-02-04-010",
+      "id": "LAMYNUS-L3-02-04-010",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-010 - Duplicate Edge Border Isocurve/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-02-04-011",
+      "id": "LAMYNUS-L3-02-04-011",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-011 - Curve Seams Directions And Divisions/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-02-04-012",
+      "id": "LAMYNUS-L3-02-04-012",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-012 - Sketch On Surface Mesh And Two Views/l3.json",
       "target_implementation_milestone": "M03"
     }
@@ -131,7 +131,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-02-04",
+    "delivery_owner": "LAMYNUS-L2-02-04",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M03",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -152,25 +152,25 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-02-04-001",
-      "OM9-L3-02-04-002",
-      "OM9-L3-02-04-003",
-      "OM9-L3-02-04-004",
-      "OM9-L3-02-04-005",
-      "OM9-L3-02-04-006",
-      "OM9-L3-02-04-007",
-      "OM9-L3-02-04-008",
-      "OM9-L3-02-04-009",
-      "OM9-L3-02-04-010",
-      "OM9-L3-02-04-011",
-      "OM9-L3-02-04-012"
+      "LAMYNUS-L3-02-04-001",
+      "LAMYNUS-L3-02-04-002",
+      "LAMYNUS-L3-02-04-003",
+      "LAMYNUS-L3-02-04-004",
+      "LAMYNUS-L3-02-04-005",
+      "LAMYNUS-L3-02-04-006",
+      "LAMYNUS-L3-02-04-007",
+      "LAMYNUS-L3-02-04-008",
+      "LAMYNUS-L3-02-04-009",
+      "LAMYNUS-L3-02-04-010",
+      "LAMYNUS-L3-02-04-011",
+      "LAMYNUS-L3-02-04-012"
     ]
   },
   "sdk_implementation_progress": [
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-02-04",
+      "owner": "LAMYNUS-L2-02-04",
       "milestone": "M03",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Arc and interpolated-curve construction: add_arc uses curve_build::arc_through (circle with an increasing angle domain) and add_interpolated_curve uses curve_build::interpolate (odd degree 1..=11, chord-length or uniform knots). Both stage one object through the shared add-output path on the current layer, so permissions, budgets and the single transaction/Undo stay with the document owner.",
@@ -180,8 +180,8 @@
         "KnotMode"
       ],
       "l3_covered": [
-        "OM9-L3-02-04-002",
-        "OM9-L3-02-04-003"
+        "LAMYNUS-L3-02-04-002",
+        "LAMYNUS-L3-02-04-003"
       ],
       "l3_open": [
         "control-point NURBS creation and point/knot editing",
@@ -203,7 +203,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-02-04",
+      "owner": "LAMYNUS-L2-02-04",
       "milestone": "M03",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Control-point NURBS construction: add_nurbs_curve validates one weight per pole, poles + degree + 1 non-decreasing knots, finite positive weights and a clamped domain, then publishes through the shared output path. Periodic/reversed/seam construction is not exposed; control data is bounded.",
@@ -211,7 +211,7 @@
         "Host::add_nurbs_curve"
       ],
       "l3_covered": [
-        "OM9-L3-02-04-003"
+        "LAMYNUS-L3-02-04-003"
       ],
       "l3_open": [
         "periodic/reversed/seam NURBS construction",
@@ -233,7 +233,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-02-04",
+      "owner": "LAMYNUS-L2-02-04",
       "milestone": "M03",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Ellipse and rectangle creation: add_ellipse publishes a rational-quadratic NURBS ellipse (curve_build::ellipse) and add_rectangle publishes a closed four-segment polycurve (curve_build::rectangle) from a caller-supplied orthonormal frame; a malformed frame or non-positive size is a curve refusal. Both stage through the shared output path in one transaction.",
@@ -242,7 +242,7 @@
         "Host::add_rectangle"
       ],
       "l3_covered": [
-        "OM9-L3-02-04-002"
+        "LAMYNUS-L3-02-04-002"
       ],
       "l3_open": [
         "polygon-by-points helper",
@@ -264,7 +264,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-02-04",
+      "owner": "LAMYNUS-L2-02-04",
       "milestone": "M03",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Polygon creation: add_polygon closes a point list through curve_build::polyline, appending the first point only when the caller did not repeat it; fewer than three distinct points, duplicate consecutive points or a zero-length edge are curve refusals. One transaction output and one Undo.",
@@ -272,7 +272,7 @@
         "Host::add_polygon"
       ],
       "l3_covered": [
-        "OM9-L3-02-04-002"
+        "LAMYNUS-L3-02-04-002"
       ],
       "l3_open": [
         "spiral and helix creation",
@@ -293,7 +293,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-02-04",
+      "owner": "LAMYNUS-L2-02-04",
       "milestone": "M03",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Framed circle creation: add_circle_on_frame builds Curve::Circle on an orthonormal frame with domain [0,tau]; malformed frame or non-positive radius is a curve refusal; one transaction/Undo.",
@@ -301,7 +301,7 @@
         "Host::add_circle_on_frame"
       ],
       "l3_covered": [
-        "OM9-L3-02-04-002"
+        "LAMYNUS-L3-02-04-002"
       ],
       "l3_open": [
         "arbitrary-frame ellipse",
@@ -322,7 +322,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-02-04",
+      "owner": "LAMYNUS-L2-02-04",
       "milestone": "M03",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Curve segment inspection and evaluation: list a polycurve's segments, evaluate one by index with the same local-mm/D0-D3/sample rules; nested polycurve and out-of-range index refused.",
@@ -331,7 +331,7 @@
         "Host::evaluate_curve_segment"
       ],
       "l3_covered": [
-        "OM9-L3-02-04-005"
+        "LAMYNUS-L3-02-04-005"
       ],
       "l3_open": [
         "segment explode/split editing",
@@ -363,20 +363,20 @@
     "target": "standalone Rust Lamynus, Windows x64",
     "scope": "Twelve free-form curve owners: point/line/polyline creation, framed circle/arc/ellipse/polygon, interpolated and control-point NURBS, grips, join/explode/close/split, offset/fillet/chamfer, blend/ArcBlend/match, rebuild/refit/knot operations, project/pullback/intersections, duplicate edge/border/isocurve, seams/directions/divisions and sketch on surface/mesh/two views.",
     "evidence": [
-      "implementation/design/M03/OM9-L2-02-04/README.md",
-      "implementation/design/M03/OM9-L2-02-04/W2-CURVE-KERNEL.md",
-      "implementation/evidence/M03/OM9-L3-02-04-001",
-      "implementation/evidence/M03/OM9-L3-02-04-002",
-      "implementation/evidence/M03/OM9-L3-02-04-003",
-      "implementation/evidence/M03/OM9-L3-02-04-004",
-      "implementation/evidence/M03/OM9-L3-02-04-005",
-      "implementation/evidence/M03/OM9-L3-02-04-006",
-      "implementation/evidence/M03/OM9-L3-02-04-007",
-      "implementation/evidence/M03/OM9-L3-02-04-008",
-      "implementation/evidence/M03/OM9-L3-02-04-009",
-      "implementation/evidence/M03/OM9-L3-02-04-010",
-      "implementation/evidence/M03/OM9-L3-02-04-011",
-      "implementation/evidence/M03/OM9-L3-02-04-012"
+      "implementation/design/M03/LAMYNUS-L2-02-04/README.md",
+      "implementation/design/M03/LAMYNUS-L2-02-04/W2-CURVE-KERNEL.md",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-001",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-002",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-003",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-004",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-005",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-006",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-007",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-008",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-009",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-010",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-011",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-012"
     ],
     "l3_with_verified_supported_scope": 12,
     "full_l3_acceptance_promoted": 0,
@@ -393,7 +393,7 @@
     "latest_verification": {
       "date": "2026-10-22",
       "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
-      "receipt": "implementation/evidence/M03/OM9-L3-02-04-001/OM9-L4-02-04-001-03.focused-test.log",
+      "receipt": "implementation/evidence/M03/LAMYNUS-L3-02-04-001/LAMYNUS-L4-02-04-001-03.focused-test.log",
       "tests": {
         "l2_02_04": "15 passed, 0 failed (12 L3 + 3 integration stress)",
         "lamynus-core suite": "447 passed, 0 failed (52 suites)",
@@ -402,18 +402,18 @@
         "workspace check": "exit 0"
       },
       "l4_evidence": {
-        "OM9-L3-02-04-001": "5/5",
-        "OM9-L3-02-04-002": "5/5",
-        "OM9-L3-02-04-003": "6/6",
-        "OM9-L3-02-04-004": "5/5",
-        "OM9-L3-02-04-005": "6/6",
-        "OM9-L3-02-04-006": "6/6",
-        "OM9-L3-02-04-007": "5/5",
-        "OM9-L3-02-04-008": "5/5",
-        "OM9-L3-02-04-009": "5/5",
-        "OM9-L3-02-04-010": "5/5",
-        "OM9-L3-02-04-011": "5/5",
-        "OM9-L3-02-04-012": "5/5"
+        "LAMYNUS-L3-02-04-001": "5/5",
+        "LAMYNUS-L3-02-04-002": "5/5",
+        "LAMYNUS-L3-02-04-003": "6/6",
+        "LAMYNUS-L3-02-04-004": "5/5",
+        "LAMYNUS-L3-02-04-005": "6/6",
+        "LAMYNUS-L3-02-04-006": "6/6",
+        "LAMYNUS-L3-02-04-007": "5/5",
+        "LAMYNUS-L3-02-04-008": "5/5",
+        "LAMYNUS-L3-02-04-009": "5/5",
+        "LAMYNUS-L3-02-04-010": "5/5",
+        "LAMYNUS-L3-02-04-011": "5/5",
+        "LAMYNUS-L3-02-04-012": "5/5"
       }
     },
     "command_options_2026_10_25": {

@@ -1,0 +1,14 @@
+{
+  "l3_id": "LAMYNUS-L3-03-20-002",
+  "title": "Angle And Radius Measurement",
+  "owner": "LAMYNUS-L2-03-20",
+  "date": "2026-10-26",
+  "sources": [
+    "Lamynus_Milestones/M03 - Geometry 3DM/L2-03-20 - 12-febe-matrix/L3-002 - Angle And Radius Measurement/l3.json",
+    "crates/lamynus-core/src/measure.rs",
+    "crates/lamynus-app/src/session/measure.rs",
+    "crates/lamynus-app/src/session.rs",
+    "crates/lamynus-app/tests/measure.rs"
+  ],
+  "qymcad_source_paths_verified": []
+}

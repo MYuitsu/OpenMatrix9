@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-09-01-002",
+  "id": "LAMYNUS-L3-09-01-002",
   "milestone": "AFTER",
-  "parent_l2_id": "OM9-L2-09-01",
+  "parent_l2_id": "LAMYNUS-L2-09-01",
   "title": "T-Splines Select Vertex Edge Face Object Mode",
   "runtime_implementation": {
     "status": "PARTIAL_RUNTIME",
@@ -15,12 +15,12 @@
   "source_original_path": "specs/90-after/04-organic-clayoo-tsplines-after/01-febe-tsplines-legacy-hud-command-compat/002-febe-tsplines-select-vertex-edge-face-object-mode/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-09-01-002",
+    "l3_id": "LAMYNUS-L3-09-01-002",
     "capability_id": "cap.09-01.tsplines-select-vertex-edge-face-object-mode",
-    "stable_owner_key": "OM9-L2-09-01/tsplines-select-vertex-edge-face-object-mode",
+    "stable_owner_key": "LAMYNUS-L2-09-01/tsplines-select-vertex-edge-face-object-mode",
     "title": "T-Splines Select Vertex Edge Face Object Mode",
     "slug": "tsplines-select-vertex-edge-face-object-mode",
-    "module_id": "OM9-L2-09-01",
+    "module_id": "LAMYNUS-L2-09-01",
     "module_path": "specs/90-after/04-organic-clayoo-tsplines-after/01-febe-tsplines-legacy-hud-command-compat/",
     "l3_path": "specs/90-after/04-organic-clayoo-tsplines-after/01-febe-tsplines-legacy-hud-command-compat/002-febe-tsplines-select-vertex-edge-face-object-mode/",
     "tag": "febe",

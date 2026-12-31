@@ -1,6 +1,6 @@
 # Execution ledger — plan: docs/superpowers/plans/2026-10-07-full-opennurbs-completion.md
 
-2026-10-07: User authorized all eight packages; use existing isolated build/om9-dev source, no push/publication. Existing native/runtime evidence is historical until rerun against changed sources.
+2026-10-07: User authorized all eight packages; use existing isolated build/lamynus-dev source, no push/publication. Existing native/runtime evidence is historical until rerun against changed sources.
 
 Pre-flight: packages share schema1 archive persistence, stable namespaced identities, reference owner graph and selected closure. Preserve public entrypoints; additive capability evidence must not relabel old scoped tests as class-wide completion.
 
@@ -34,7 +34,7 @@ Task 1: complete for normalized coverage/runtime/property evidence contract. Act
 
 Task 2 target profiles expanded only after actual evidence: Rhino5 File3dm read/write/reread5/5 then30/30. Independent native/FreeCAD decoded reimport35 sources retains UUID/class/child fields; BRep graph CRC exact and volumes48/784/792mm3. Frozen source/resaved files, native oracle and actual JSON in docs/validation/rhino5-exchange-profiles-20261007. Thirty selected unchanged/moved writer profiles RED under old plane-only guard, GREEN71 total native profile checks after five UV types and five surface types enabled. Nested surface curves/opaque userdata remain explicit refusals. Runtime305 checks cover all35 sources, coupled native placement, Undo/Redo, independent UUID copies, deleting original and FCStd reopening.
 
-Task 3 host representation correction RED→GREEN: valid inward native-only cavity had class-level editable inventory but no explicit host placement. Native-only host applicability now receives OM9BlockMemberPlacement and stages a native transform without rewriting immutable OM9SourceRecord. Runtime46 checks pass; inward V5 guard remains atomic. Definition-member/copy paths still require their own effective-applicability validation.
+Task 3 host representation correction RED→GREEN: valid inward native-only cavity had class-level editable inventory but no explicit host placement. Native-only host applicability now receives LamynusBlockMemberPlacement and stages a native transform without rewriting immutable LamynusSourceRecord. Runtime46 checks pass; inward V5 guard remains atomic. Definition-member/copy paths still require their own effective-applicability validation.
 
 Regression current: full native41/41 passed, mapper152 checks and profile71 checks included. First attempt39/41 failed because C: test temp exhausted (legacy report write,512MiB boundary fixture resize); same sources/thresholds passed after process-local TMP/TEMP redirected to H: isolated test-temp. Runtime registry3, multi-shell46, V5 guard23, trim176 and Rhino reimport/current operations305 all process0/oktrue. Current proof includes installed hashes, source hashes and run paths. Do not relabel historical1910 GUI checks as this fresh run.
 
@@ -100,7 +100,7 @@ GUI measurement replay 2 and evidence binding 3 Python tests pass. Current
 source/module hashes and installed Python policy agree with captured proof.
 Counts describe tests, not a percentage of openNURBS completion.
 
-Twelve unchanged/moved OM9 writer files, independent oracle and exact GUI probe
+Twelve unchanged/moved LAMYNUS writer files, independent oracle and exact GUI probe
 are frozen in `rhino5-nested-writer-20261008/`. Actual Rhino5 GUI Open/SaveAs,
 decoded reimport of these outputs, global reference mapping/remap, general shell
 applicability, packages 4–7 and final review/integration remain pending.
@@ -165,7 +165,7 @@ resolution and inventory dependency adapter. Existing CurveOnSurface-contained
 reference resolver does not establish standalone support. Native generator adds
 12 direct SDK V5 controls: two root classes x line/edge/trim owners x directions;
 independent17-point interiors and preserved native class/owner UUID. Actual
-Rhino5 document resolution/SaveAs still pending; public OM9 admission unchanged.
+Rhino5 document resolution/SaveAs still pending; public LAMYNUS admission unchanged.
 
 Ruling: test standalone native reference classes in actual document Open/SaveAs
 before extending admission — File3dm deferred references and active document
@@ -216,7 +216,7 @@ batches unknown. See roadmap. No repeat of failed standalone target for false pa
 
 ## Mixed parent/reference target result and repair — 2026-10-08
 
-Actual GUI6/6 completed0 pass, all roots invalid/Unset and owners valid. SaveAs child classes flattened6, child wrapper metadata lost6, reversal flags lost3. Those3 saved parents disconnected; import rejected atomically. New typed parent/child/owner inventory and bounded immutable resolver, retained reader and recursive common writer guard RED→GREEN363 native checks. Host64 checks passed source-deleted FCStd and atomic target/document handling. This closes the known OM9 parent adapter gap, not actual Rhino target geometry. Broad installed regression pending;0 manual batches pending,7 packages unclosed,total future batches unknown. Ruling: preserve original tree and refuse proven unsafe V5 loss; cost is unavailable native exchange for this scoped profile. No tolerance relaxation or implicit conversion; ordinary polycurve remains editable. See [evidence](2026-10-08-opennurbs-mixed-reference-support.md).
+Actual GUI6/6 completed0 pass, all roots invalid/Unset and owners valid. SaveAs child classes flattened6, child wrapper metadata lost6, reversal flags lost3. Those3 saved parents disconnected; import rejected atomically. New typed parent/child/owner inventory and bounded immutable resolver, retained reader and recursive common writer guard RED→GREEN363 native checks. Host64 checks passed source-deleted FCStd and atomic target/document handling. This closes the known LAMYNUS parent adapter gap, not actual Rhino target geometry. Broad installed regression pending;0 manual batches pending,7 packages unclosed,total future batches unknown. Ruling: preserve original tree and refuse proven unsafe V5 loss; cost is unavailable native exchange for this scoped profile. No tolerance relaxation or implicit conversion; ordinary polycurve remains editable. See [evidence](2026-10-08-opennurbs-mixed-reference-support.md).
 
 Final mixed checkpoint: native44/44, rebuilt/linked/installed isolated module,
 serial33 FreeCAD reports/4731 checks pass; mixed64 and standalone121 refreshed;

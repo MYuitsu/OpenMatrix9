@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Bead on Curve / Milgrain and Bead on Surface (`OM9-L3-04-15-006/007`).
+//! Bead on Curve / Milgrain and Bead on Surface (`LAMYNUS-L3-04-15-006/007`).
 //!
 //! Bead on Curve distributes a sphere (or a caller-supplied object frame) along one guide
 //! curve: start/end position as a fraction of arc length, spacing in millimetres, start/end

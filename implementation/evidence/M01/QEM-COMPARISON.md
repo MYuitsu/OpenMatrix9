@@ -1,7 +1,7 @@
 # So sánh simplifier (QEM 1997 vs clustering vs memoryless)
 
 Ngày: 2026-10-18, release. Nguồn: torus 48×16 = 1 536 tam giác, area 187,945, volume 110,482.
-Lệnh: `cargo test --release -p om9-render --lib the_three_simplifiers -- --nocapture`.
+Lệnh: `cargo test --release -p lamynus-render --lib the_three_simplifiers -- --nocapture`.
 
 | Target | Thuật toán | Tam giác | Thời gian | Sai số diện tích | Sai số thể tích |
 | --- | --- | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ Một mảnh QEM vẽ **không chậm hơn** mảnh gốc. Nhưng ở mức scen
 
 ## Thuật toán mới hơn QEM — danh sách để đánh giá tiếp
 
-| Thuật toán | Năm | Ý tưởng | Ghi chú cho OM9 |
+| Thuật toán | Năm | Ý tưởng | Ghi chú cho LAMYNUS |
 | --- | --- | --- | --- |
 | Progressive meshes (Hoppe) | 1996 | chuỗi split/collapse, LOD liên tục | cần cấu trúc lưu chuỗi; tốt cho streaming |
 | Memoryless (Lindstrom–Turk) | 1998 | quên quadric cũ, tính lại | đã thử: không thắng ở đây |

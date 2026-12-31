@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-// Spec: OM9-SOLID-012 (Box), OM9-SOLID-014 (Sphere).
+// Spec: LAMYNUS-SOLID-012 (Box), LAMYNUS-SOLID-014 (Sphere).
 #include "SolidController.h"
 #include "CoreLayers.h"
 #include "RustBridge.h"
@@ -343,7 +343,7 @@ void SolidController::commit(){
     const auto geometryResult=solidGeometryResult(*target,shape.p,evidence,outputName);verify();
     Ref expectedPlacement(PyObject_GetAttrString(shape.p,"Placement"));const auto expectedFrame=solidPlacement(expectedPlacement.p);
     Ref expectedBrep(solidSolverFingerprint(shape.p)),expectedOrientation(PyObject_GetAttrString(shape.p,"Orientation"));
-    const char* feature=kind==1?"OM9-SOLID-012":"OM9-SOLID-014";
+    const char* feature=kind==1?"LAMYNUS-SOLID-012":"LAMYNUS-SOLID-014";
     std::ostringstream settings;settings<<std::setprecision(17)<<"mm;mode="<<lamynus_solid_mode_name()<<";origin="<<b[0]<<","<<b[1]<<","<<b[2]<<";dimensions="<<b[12]<<","<<b[13]<<","<<b[14]<<";axes=";for(unsigned i=3;i<12;++i)settings<<b[i]<<",";if(path)settings<<";path="<<path->input.name<<"."<<path->sub;for(const auto& [i,ref]:refs)settings<<";tangent"<<i<<"="<<ref.input.name<<"."<<ref.sub;
     const auto layer=CoreLayers::captureCircle(*target);verify();
     if(!target->openTransactionPreservingRedo(name))throw std::runtime_error(staleContext+"Solid publication transaction could not be opened");

@@ -16,7 +16,7 @@ The32 curved domain fixtures retain15 verified interior samples and explicit num
 
 Actual Rhino5.14.522.8390 read four coherent controls. The no-C3 plane/line control retained its UUID/domain and all17 physical samples with zero deviation. All three controls containing `m_c3`, including geometrically exact approximations and references, lost the CurveOnSurface object. Exact source files, native oracle and application JSON are archived in `rhino5-coherent-reference-20261007/`.
 
-**This is observed Rhino5 reader incompatibility, not proof that the V5 archive format cannot encode `m_c3`.** Native/repaired readers do retain it. OM9 keeps the complete source and refuses actual-Rhino5 export rather than remove the optional child or change the native class.
+**This is observed Rhino5 reader incompatibility, not proof that the V5 archive format cannot encode `m_c3`.** Native/repaired readers do retain it. LAMYNUS keeps the complete source and refuses actual-Rhino5 export rather than remove the optional child or change the native class.
 
 The writable profile now includes five2D UV curve types (Line/Arc/Nurbs/Polyline/PolyCurve) on Nurbs/Plane/Rev/Sum/Extrusion surfaces without C3 and with safe userdata. All30 coherent child profiles, including2D rational surfaces, passed actual Rhino5 File3dm read/write/reread and exact decoded child comparisons on native reimport. Selected unchanged/moved exports pass71 native checks. Actual Rhino GUI Open/SaveAs/reopen passed35/35 profiles with zero bad objects. Fresh FreeCAD484 checks across35 API and35 GUI outputs cover exact native values and the supported coupled placement, Undo/Redo, independent UUID copy/delete and FCStd reopening paths. The separate23-check C3 guard suite remains green. Nested surface curves remain refused pending their own evidence.
 
@@ -85,7 +85,7 @@ GUI measurement replay 2 and evidence binding 3 Python tests pass. Current
 source/module hashes and installed Python policy agree with captured proof.
 Counts describe tests, not a percentage of openNURBS completion.
 
-Twelve unchanged/moved OM9 writer files, independent oracle and exact GUI probe
+Twelve unchanged/moved LAMYNUS writer files, independent oracle and exact GUI probe
 are frozen in `rhino5-nested-writer-20261008/`. Actual Rhino5 GUI Open/SaveAs,
 decoded reimport of these outputs, global reference mapping/remap, general shell
 applicability, packages 4–7 and final review/integration remain pending.

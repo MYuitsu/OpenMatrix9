@@ -22,7 +22,7 @@ không ghi đè kết quả mới bằng bằng chứng ngày 28/11.
 
 Bảng này đối chiếu từng lệnh trong `docs/matrix9-commands.md` với một ca tự động đã có kết quả `ok` trong hai log ngày 28/11. Đây là bằng chứng cho **ca được nêu**, không phải chứng nhận lệnh hoàn chỉnh hoặc tương đương Matrix9. Toàn bộ 35 lệnh đã có mã UI theo `2026-11-28-gems-ui-inventory.md`; kiểm tra giao diện và nghiệm thu Matrix còn mở. Sau các thay đổi mới chưa có lượt test tổng thể cuối cùng.
 
-Nguồn log: `L:/om9-gems-desktop-20261128/gems-batch-app-20261128-final.log` và `L:/om9-gems-desktop-20261128/gems-placement-browser-20261128.log`. Xem thêm `2026-11-28-gem-command-batch.md` và `command-source-viewport-checklist.md` để biết phạm vi và hạn chế.
+Nguồn log: `L:/lamynus-gems-desktop-20261128/gems-batch-app-20261128-final.log` và `L:/lamynus-gems-desktop-20261128/gems-placement-browser-20261128.log`. Xem thêm `2026-11-28-gem-command-batch.md` và `command-source-viewport-checklist.md` để biết phạm vi và hạn chế.
 
 | # | Lệnh | Ca tự động đã đạt trong log cũ | Nghiệm thu đầy đủ bản hiện tại |
 |---|---|---|---|

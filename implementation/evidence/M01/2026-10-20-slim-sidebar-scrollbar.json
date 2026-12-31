@@ -1,6 +1,6 @@
 {
   "date": "2026-10-20",
-  "target": "standalone Rust OM9",
+  "target": "standalone Rust LAMYNUS",
   "scope": "Fix left-sidebar scrollbar covering buttons: always-visible solid 4pt bar, 2pt gap, no hover expansion and actual retained scroll offset.",
   "before": "Default floating/auto-visibility scrollbar overlaid rightmost buttons. An unwritten temporary offset key also reset scrolling on subsequent frames.",
   "after": {
@@ -17,25 +17,25 @@
   },
   "sources": [
     {
-      "path": "crates/om9-app/src/ui.rs",
+      "path": "crates/lamynus-app/src/ui.rs",
       "sha256": "19b801d828eaa34c4513bbdcdd98d3e464335b3687bfda92fe3bb0abe6495ce9"
     },
     {
-      "path": "crates/om9-app/src/ui/chrome.rs",
+      "path": "crates/lamynus-app/src/ui/chrome.rs",
       "sha256": "4b693820d3b6a8349ab5fae52be27e5fa14f4abb09f5aca4a3f34978f8f2ec8b"
     },
     {
-      "path": "crates/om9-app/src/ui/sidebar_scroll_audit.rs",
+      "path": "crates/lamynus-app/src/ui/sidebar_scroll_audit.rs",
       "sha256": "94ed983d497d7acefee38a1144d38f556d7abf5e938ef5307fe1ea89917a8a6b"
     }
   ],
   "binary": {
-    "path": "L:\\om9-target\\debug\\om9-slim-scroll.exe",
+    "path": "L:\\lamynus-target\\debug\\lamynus-slim-scroll.exe",
     "sha256": "313f3961f8688dda1688b75768a415e014a06bdbc52ca36c177d6523499e6a9f"
   },
   "build": {
     "result": "PASS",
-    "command": "cargo rustc -p om9-app --bin om9 --target-dir L:/om9-target -j 2 -- -o L:/om9-target/debug/om9-slim-scroll.exe"
+    "command": "cargo rustc -p lamynus-app --bin lamynus --target-dir L:/lamynus-target -j 2 -- -o L:/lamynus-target/debug/lamynus-slim-scroll.exe"
   },
   "tests": {
     "result": "PASS",

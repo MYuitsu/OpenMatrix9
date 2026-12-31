@@ -1,6 +1,6 @@
-   Compiling om9-core v0.1.0 (H:\OpenMatrix9\crates\om9-core)
+   Compiling lamynus-core v0.1.0 (H:\Lamynus\crates\lamynus-core)
     Finished `release` profile [optimized] target(s) in 57.30s
-     Running tests\mesh_csg.rs (L:/om9-target\release\deps\mesh_csg-46c2699bbc657f33.exe)
+     Running tests\mesh_csg.rs (L:/lamynus-target\release\deps\mesh_csg-46c2699bbc657f33.exe)
 
 running 17 tests
 test connected_self_crossing_pentagram_prism_rebuilds_material_boundary ... connected pentagram: input signed volume 5.877852522924732, repaired 4.490279765795853, expected 4.4902797657958535, triangles 100

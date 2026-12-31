@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Project Manager and Job Bag surface checks for OM9-L2-03-15.
+//! Project Manager and Job Bag surface checks for LAMYNUS-L2-03-15.
 use eframe::egui::{self, Pos2, Rect, Vec2};
 use lamynus_app::ui::MatrixApp;
 use lamynus_core::{

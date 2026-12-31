@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Matrix Top 11 command adapters (OM9-L2-03-08).
+//! Matrix Top 11 command adapters (LAMYNUS-L2-03-08).
 //!
 //! The toolbar, its command names and the `top11` command line share one execution
 //! path. Move/Rotate/Mirror collect their points through the same `accept_world_point`

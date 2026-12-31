@@ -3,9 +3,9 @@
   "scope": "Startup-only release checking and user-triggered automatic download/install/reopen",
   "ci": {
     "ok": true,
-    "run": "https://github.com/MYuitsu/OpenMatrix9/actions/runs/38222547986",
+    "run": "https://github.com/MYuitsu/Lamynus/actions/runs/38222547986",
     "source_commit": "8c9232461b75f206108f8d9fbcab4252f8490df1",
-    "archive": "C:\\Users\\nguye\\.codex\\OM9Validation\\startup-update-20261012\\ci-artifact\\om9-launcher-package\\OpenMatrix9-0.3.4-202610120606-SetupLauncher-r2-Windows-x64.zip",
+    "archive": "C:\\Users\\nguye\\.codex\\LamynusValidation\\startup-update-20261012\\ci-artifact\\lamynus-launcher-package\\Lamynus-0.3.4-202610120606-SetupLauncher-r2-Windows-x64.zip",
     "sha256": "ff0cfe46b9fcd1f14c096dc462789e1f988b2a3869207d893e12f7f491ff7ebb",
     "provenance_verified": true,
     "ci_checks": [
@@ -28,18 +28,18 @@
       "version": "0.3.4-202610120606",
       "revision": 1,
       "prerelease": true,
-      "release_url": "https://github.com/MYuitsu/OpenMatrix9/releases/tag/v0.3.4-202610120606",
-      "download_url": "https://github.com/MYuitsu/OpenMatrix9/releases/download/v0.3.4-202610120606/OpenMatrix9-0.3.4-202610120606-SetupLauncher-Windows-x64.zip",
-      "checksum_url": "https://github.com/MYuitsu/OpenMatrix9/releases/download/v0.3.4-202610120606/SHA256SUMS.txt",
-      "asset_name": "OpenMatrix9-0.3.4-202610120606-SetupLauncher-Windows-x64.zip",
+      "release_url": "https://github.com/MYuitsu/Lamynus/releases/tag/v0.3.4-202610120606",
+      "download_url": "https://github.com/MYuitsu/Lamynus/releases/download/v0.3.4-202610120606/Lamynus-0.3.4-202610120606-SetupLauncher-Windows-x64.zip",
+      "checksum_url": "https://github.com/MYuitsu/Lamynus/releases/download/v0.3.4-202610120606/SHA256SUMS.txt",
+      "asset_name": "Lamynus-0.3.4-202610120606-SetupLauncher-Windows-x64.zip",
       "digest": "sha256:aaacc3e17798a0eb6b0d5c8618d3f75918a03200245a58b20d5bedbc31c80ced",
       "key": "0.3.4-202610120606/r1"
     },
     "ok": true,
     "startup": {
       "ok": true,
-      "workbench": "OpenMatrix9Workbench",
-      "module": "C:\\Users\\nguye\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\OM9Validation\\startup-update-20261012\\live\\b305c804f1a5466984bd701fdacea3e3\\profile\\v1-1\\Mod\\OpenMatrix9\\bin\\OpenMatrix9Gui.pyd",
+      "workbench": "LamynusWorkbench",
+      "module": "C:\\Users\\nguye\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\LamynusValidation\\startup-update-20261012\\live\\b305c804f1a5466984bd701fdacea3e3\\profile\\v1-1\\Mod\\Lamynus\\bin\\LamynusGui.pyd",
       "version": [
         "1",
         "1",
@@ -50,7 +50,7 @@
         "(HEAD detached at 4fd3bf320)",
         "4fd3bf320d9566a27e60069fc8387448aaa3a094"
       ],
-      "user_data": "C:\\Users\\nguye\\AppData\\Local\\OM9Validation\\startup-update-20261012\\live\\b305c804f1a5466984bd701fdacea3e3\\profile\\v1-1\\"
+      "user_data": "C:\\Users\\nguye\\AppData\\Local\\LamynusValidation\\startup-update-20261012\\live\\b305c804f1a5466984bd701fdacea3e3\\profile\\v1-1\\"
     },
     "checks": [
       {
@@ -70,7 +70,7 @@
         "passed": true
       },
       {
-        "name": "reopened application activates OM9 from the isolated updated profile",
+        "name": "reopened application activates LAMYNUS from the isolated updated profile",
         "passed": true
       },
       {
@@ -90,7 +90,7 @@
     "update_status": "current",
     "checks": [
       {
-        "name": "actual GUI activates OM9 workbench",
+        "name": "actual GUI activates LAMYNUS workbench",
         "passed": true
       },
       {
@@ -110,7 +110,7 @@
         "passed": true
       },
       {
-        "name": "shortcut has OM9 icon",
+        "name": "shortcut has LAMYNUS icon",
         "passed": true
       },
       {
@@ -130,7 +130,7 @@
         "passed": true
       },
       {
-        "name": "actual GUI activates OM9 workbench",
+        "name": "actual GUI activates LAMYNUS workbench",
         "passed": true
       },
       {
@@ -142,7 +142,7 @@
         "passed": true
       },
       {
-        "name": "actual GUI activates OM9 workbench",
+        "name": "actual GUI activates LAMYNUS workbench",
         "passed": true
       },
       {
@@ -162,7 +162,7 @@
         "passed": true
       },
       {
-        "name": "actual GUI activates OM9 workbench",
+        "name": "actual GUI activates LAMYNUS workbench",
         "passed": true
       },
       {
@@ -176,27 +176,27 @@
     ],
     "startup": [
       {
-        "workbench": "OpenMatrix9Workbench",
-        "module": "C:\\Users\\nguye\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\OM9Validation\\startup-update-20261012\\native-b3afefeb4cf44c50aa3d41ea883e4ad1\\profile\\v1-1\\Mod\\OpenMatrix9\\bin\\OpenMatrix9Gui.pyd",
-        "report": "C:\\Users\\nguye\\AppData\\Local\\OM9Validation\\startup-update-20261012\\native-b3afefeb4cf44c50aa3d41ea883e4ad1\\profile\\v1-1\\OM9-launcher\\start-a3ecd38aadce4c3e9f5c7d70831e5deb.json"
+        "workbench": "LamynusWorkbench",
+        "module": "C:\\Users\\nguye\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\LamynusValidation\\startup-update-20261012\\native-b3afefeb4cf44c50aa3d41ea883e4ad1\\profile\\v1-1\\Mod\\Lamynus\\bin\\LamynusGui.pyd",
+        "report": "C:\\Users\\nguye\\AppData\\Local\\LamynusValidation\\startup-update-20261012\\native-b3afefeb4cf44c50aa3d41ea883e4ad1\\profile\\v1-1\\LAMYNUS-launcher\\start-a3ecd38aadce4c3e9f5c7d70831e5deb.json"
       },
       {
-        "workbench": "OpenMatrix9Workbench",
-        "module": "C:\\Users\\nguye\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\OM9Validation\\startup-update-20261012\\native-b3afefeb4cf44c50aa3d41ea883e4ad1\\profile\\v1-1\\Mod\\OpenMatrix9\\bin\\OpenMatrix9Gui.pyd",
-        "report": "C:\\Users\\nguye\\AppData\\Local\\OM9Validation\\startup-update-20261012\\native-b3afefeb4cf44c50aa3d41ea883e4ad1\\profile\\v1-1\\OM9-launcher\\start-5721cf8bfaf142259cd456a54c6d78fe.json"
+        "workbench": "LamynusWorkbench",
+        "module": "C:\\Users\\nguye\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\LamynusValidation\\startup-update-20261012\\native-b3afefeb4cf44c50aa3d41ea883e4ad1\\profile\\v1-1\\Mod\\Lamynus\\bin\\LamynusGui.pyd",
+        "report": "C:\\Users\\nguye\\AppData\\Local\\LamynusValidation\\startup-update-20261012\\native-b3afefeb4cf44c50aa3d41ea883e4ad1\\profile\\v1-1\\LAMYNUS-launcher\\start-5721cf8bfaf142259cd456a54c6d78fe.json"
       },
       {
-        "workbench": "OpenMatrix9Workbench",
-        "module": "C:\\Users\\nguye\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\OM9Validation\\startup-update-20261012\\native-b3afefeb4cf44c50aa3d41ea883e4ad1\\profile\\v1-1\\Mod\\OpenMatrix9\\bin\\OpenMatrix9Gui.pyd",
-        "report": "C:\\Users\\nguye\\AppData\\Local\\OM9Validation\\startup-update-20261012\\native-b3afefeb4cf44c50aa3d41ea883e4ad1\\profile\\v1-1\\OM9-launcher\\start-b058d8acb9db41a4bac91a97a2bf4d4f.json"
+        "workbench": "LamynusWorkbench",
+        "module": "C:\\Users\\nguye\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\LamynusValidation\\startup-update-20261012\\native-b3afefeb4cf44c50aa3d41ea883e4ad1\\profile\\v1-1\\Mod\\Lamynus\\bin\\LamynusGui.pyd",
+        "report": "C:\\Users\\nguye\\AppData\\Local\\LamynusValidation\\startup-update-20261012\\native-b3afefeb4cf44c50aa3d41ea883e4ad1\\profile\\v1-1\\LAMYNUS-launcher\\start-b058d8acb9db41a4bac91a97a2bf4d4f.json"
       },
       {
-        "workbench": "OpenMatrix9Workbench",
-        "module": "C:\\Users\\nguye\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\OM9Validation\\startup-update-20261012\\native-b3afefeb4cf44c50aa3d41ea883e4ad1\\profile\\v1-1\\Mod\\OpenMatrix9\\bin\\OpenMatrix9Gui.pyd",
-        "report": "C:\\Users\\nguye\\AppData\\Local\\OM9Validation\\startup-update-20261012\\native-b3afefeb4cf44c50aa3d41ea883e4ad1\\profile\\v1-1\\OM9-launcher\\start-8c46db0f94e8423e8e66898c1da0cfa5.json"
+        "workbench": "LamynusWorkbench",
+        "module": "C:\\Users\\nguye\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\LamynusValidation\\startup-update-20261012\\native-b3afefeb4cf44c50aa3d41ea883e4ad1\\profile\\v1-1\\Mod\\Lamynus\\bin\\LamynusGui.pyd",
+        "report": "C:\\Users\\nguye\\AppData\\Local\\LamynusValidation\\startup-update-20261012\\native-b3afefeb4cf44c50aa3d41ea883e4ad1\\profile\\v1-1\\LAMYNUS-launcher\\start-8c46db0f94e8423e8e66898c1da0cfa5.json"
       }
     ],
-    "output": "C:\\Users\\nguye\\AppData\\Local\\OM9Validation\\startup-update-20261012\\native-b3afefeb4cf44c50aa3d41ea883e4ad1"
+    "output": "C:\\Users\\nguye\\AppData\\Local\\LamynusValidation\\startup-update-20261012\\native-b3afefeb4cf44c50aa3d41ea883e4ad1"
   },
   "launcher_sha256": "b144029f9a59220f3fe2dee9d578ec7683ac9a00bf07a4c21efc5bf48ae3e8e5",
   "broader_tooling": {

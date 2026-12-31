@@ -1,6 +1,6 @@
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 6.10s
-     Running tests\osnap_brep.rs (L:/om9-target\debug\deps\osnap_brep-0d7271373faec77a.exe)
+     Running tests\osnap_brep.rs (L:/lamynus-target\debug\deps\osnap_brep-0d7271373faec77a.exe)
 
 running 1 test
 test a_ray_through_a_brep_face_returns_a_surface_snap_on_the_trimmed_face ... ok

@@ -1,6 +1,6 @@
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 36.29s
-     Running tests\angle_isocurve.rs (L:\om9-target\debug\deps\angle_isocurve-e0366bdf1f3f4108.exe)
+     Running tests\angle_isocurve.rs (L:\lamynus-target\debug\deps\angle_isocurve-e0366bdf1f3f4108.exe)
 
 running 2 tests
 test angle_isocurve_options_use_the_shared_snapshot ... ok
@@ -8,14 +8,14 @@ test angle_isocurve_extracts_at_the_requested_angle ... ok
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests\apply_crv.rs (L:\om9-target\debug\deps\apply_crv-e9596e98bade272c.exe)
+     Running tests\apply_crv.rs (L:\lamynus-target\debug\deps\apply_crv-e9596e98bade272c.exe)
 
 running 1 test
 test apply_crv_maps_a_curve_onto_the_surface ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 
-     Running tests\arc.rs (L:\om9-target\debug\deps\arc-d29a8f67515c6e62.exe)
+     Running tests\arc.rs (L:\lamynus-target\debug\deps\arc-d29a8f67515c6e62.exe)
 
 running 13 tests
 test arc_start_point_preview_follows_the_active_cplane ... ok
@@ -34,7 +34,7 @@ test arc_center_follows_the_active_cplane ... ok
 
 test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests\arc_blend.rs (L:\om9-target\debug\deps\arc_blend-0efecb8592bda7db.exe)
+     Running tests\arc_blend.rs (L:\lamynus-target\debug\deps\arc_blend-0efecb8592bda7db.exe)
 
 running 2 tests
 test arc_blend_follows_the_active_cplane ... ok
@@ -42,7 +42,7 @@ test arc_blend_connects_two_curve_ends ... ok
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\blend.rs (L:\om9-target\debug\deps\blend-bf2dd82b06e343f2.exe)
+     Running tests\blend.rs (L:\lamynus-target\debug\deps\blend-bf2dd82b06e343f2.exe)
 
 running 5 tests
 test blend_exposes_scale_tokens ... ok
@@ -53,7 +53,7 @@ test match_uses_the_blend_builder_with_the_match_label ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests\circle.rs (L:\om9-target\debug\deps\circle-ddb82b5a84b7520a.exe)
+     Running tests\circle.rs (L:\lamynus-target\debug\deps\circle-ddb82b5a84b7520a.exe)
 
 running 29 tests
 test circle_fit_points_preview_is_a_ring ... ok
@@ -88,7 +88,7 @@ test circle_deformable_rebuilds_to_point_count ... ok
 
 test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
-     Running tests\command_sessions.rs (L:\om9-target\debug\deps\command_sessions-42703811ec818c73.exe)
+     Running tests\command_sessions.rs (L:\lamynus-target\debug\deps\command_sessions-42703811ec818c73.exe)
 
 running 6 tests
 test unavailable_command_and_unknown_options_cannot_publish_or_replace_active_session ... ok
@@ -100,7 +100,7 @@ test scene_is_derived_from_published_document_and_recent_icons_hold_nine_complet
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
-     Running tests\command_shortcuts.rs (L:\om9-target\debug\deps\command_shortcuts-4f0d0c635134895d.exe)
+     Running tests\command_shortcuts.rs (L:\lamynus-target\debug\deps\command_shortcuts-4f0d0c635134895d.exe)
 
 running 3 tests
 test space_while_editing_the_command_line_does_not_repeat ... ok
@@ -109,14 +109,14 @@ test escape_aborts_the_running_command_and_keeps_the_document ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
 
-     Running tests\command_tokens.rs (L:\om9-target\debug\deps\command_tokens-af9e3befc9344a2c.exe)
+     Running tests\command_tokens.rs (L:\lamynus-target\debug\deps\command_tokens-af9e3befc9344a2c.exe)
 
 running 1 test
 test clicking_the_both_sides_token_toggles_through_the_typed_option_path ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
 
-     Running tests\command_transactions.rs (L:\om9-target\debug\deps\command_transactions-f0064ba042adbc0b.exe)
+     Running tests\command_transactions.rs (L:\lamynus-target\debug\deps\command_transactions-f0064ba042adbc0b.exe)
 
 running 5 tests
 test fixture_design_pairs_are_present ... ok
@@ -127,7 +127,7 @@ test v1_to_v2_and_w1_to_w4_the_journal_walks_back_and_forward ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests\command_values.rs (L:\om9-target\debug\deps\command_values-682dbf160fbc3510.exe)
+     Running tests\command_values.rs (L:\lamynus-target\debug\deps\command_values-682dbf160fbc3510.exe)
 
 running 7 tests
 test interp_snapshot_carries_degree_and_close ... ok

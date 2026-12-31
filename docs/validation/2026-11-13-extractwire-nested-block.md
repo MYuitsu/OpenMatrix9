@@ -9,7 +9,7 @@ output limits. An invisible, unselectable, unsupported or empty member causes
 the whole extraction to be refused rather than silently leaving out part of the
 selected block.
 
-After `.om9` save/reopen, a two-level block with a triangle mesh and box and
+After `.lamx` save/reopen, a two-level block with a triangle mesh and box and
 two differently translated instances produced 30 distinct expected edge
 midpoints under nested shear/scale. CMD and menu paths, output save/reopen and
 one Undo/Redo passed. A separate nested trimmed plane produced four expected
@@ -32,11 +32,11 @@ all ExtractWireframe modes or Plan A.
 
 One authored openNURBS quarter-cylinder 3DM fixture was imported using the
 P1 Release native exchange adapter as an opaque NativeBrep. A copy of its
-geometry was placed in a newly authored two-level `.om9` block definition;
+geometry was placed in a newly authored two-level `.lamx` block definition;
 two instances under affine placement produced eight edges (two arcs and two
 lines each). Five samples per edge matched the quarter-cylinder oracle in
 source coordinates, each output had the expected composed placement, and the
-result survived save/reopen and one Undo/Redo. This is an authored `.om9`
+result survived save/reopen and one Undo/Redo. This is an authored `.lamx`
 block containing imported geometry, not a 3DM file containing an imported
 block or proof of a general import-to-block operation.
 
@@ -70,15 +70,15 @@ allocations.
 
 ## Nested 3DM block import
 
-An authored `.om9` two-level block containing a box was exported to 3DM with
+An authored `.lamx` two-level block containing a box was exported to 3DM with
 two root instances and a nested shear/scale. The resulting 3DM file was
 imported separately as `EditableStrict` and `RetainOpaque`; the test confirmed
-the leaf type in each import, saved/reopened each `.om9` document, and ran
+the leaf type in each import, saved/reopened each `.lamx` document, and ran
 ExtractWireframe on both instances. Each import produced 24 distinct edges
 whose endpoints matched the analytic transformed box corners; outputs survived
 another save/reopen and one Undo/Redo. This batch used one authored 3DM fixture
 in three successive test executions; all passed, with the final execution
-including the explicit source-type and `.om9` roundtrip checks. Arbitrary
+including the explicit source-type and `.lamx` roundtrip checks. Arbitrary
 third-party nested blocks, curved B-reps, desktop and native peak remain open.
 
 ## Curved nested 3DM block
@@ -87,7 +87,7 @@ The project-authored quarter-cylinder 3DM source was imported as NativeBrep,
 copied into a new two-level block with two instances and nested affine
 placement, and exported as a new 3DM block. That block was imported in both
 `EditableStrict` and `RetainOpaque` modes, with each leaf type verified, then
-saved/reopened as `.om9` before extraction. Each instance produced two arcs
+saved/reopened as `.lamx` before extraction. Each instance produced two arcs
 and two side edges with no duplicate edge. Five samples per edge, the arc
 endpoints and side endpoints were compared with the analytic source after
 independently undoing the known world placement. The output also passed

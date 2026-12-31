@@ -12,7 +12,7 @@ def native(snapshot):
  s=Part.Shape();s.importBrepFromString(snapshot['geometry_data']['native_master']['payload']);return s
 def inspect(h,sources,kind,area):
  value=result(h);snapshots=value['output_snapshots'];inputs=value['input_snapshots'];context=value['operation_context']
- check('actual Surface operation and exact feature',value['schema_version']==1 and value['status']=='accepted' and value['operation']=='EditSurface' and context['feature_id']=={1:'OM9-SURFACE-002',2:'OM9-SURFACE-004',3:'OM9-SURFACE-009'}[kind])
+ check('actual Surface operation and exact feature',value['schema_version']==1 and value['status']=='accepted' and value['operation']=='EditSurface' and context['feature_id']=={1:'LAMYNUS-SURFACE-002',2:'LAMYNUS-SURFACE-004',3:'LAMYNUS-SURFACE-009'}[kind])
  check('independent CAD master restores actual surface',len(snapshots)==1 and native(snapshots[0]).isValid() and abs(native(snapshots[0]).Area-area)<1e-6)
  check('output has geometry topology attributes',all(k in snapshots[0] for k in ['geometry_data','topology_data','source_attributes','unit_context_revision']))
  check('constructed output attributes not invented',snapshots[0]['source_attributes']==dict(schema_version=1,availability='not_applicable_constructed_output'))

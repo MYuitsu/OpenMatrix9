@@ -1,0 +1,11 @@
+{
+  "l4": "LAMYNUS-L4-02-03-004-04",
+  "role": "INTEGRATE",
+  "l3": "LAMYNUS-L3-02-03-004",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "integration": "Surface candidates join the same SnapState ranking and marker path; native BRep display uses the same triangle rule.",
+  "tests": [
+    "lamynus-app osnap BRep: 1 passed"
+  ]
+}

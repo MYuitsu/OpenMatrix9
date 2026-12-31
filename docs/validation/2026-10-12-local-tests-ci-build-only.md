@@ -4,7 +4,7 @@ The user requested that tests run on the local machine and GitHub Actions only
 build, to avoid repeating the slow suite on the runner. This supersedes the
 earlier requirement to repeat all runtime tests on CI for this candidate.
 
-The three approved core specifications OM9-INFO-020/021/022 retain their supported
+The three approved core specifications LAMYNUS-INFO-020/021/022 retain their supported
 scope and documented host limits. The native implementation is unchanged by this
 workflow adjustment. Current official-stock local evidence is **30 processes /
 955 checks**, including parametric Scale, Object Alignment, component input and
@@ -15,14 +15,14 @@ four-view Relocate, plus Undo/Redo and fresh-process FCStd restoration.
 - Suite SHA256: `eb8e76a4698e17e7ffccf895d6f510bc761af48bf6a3fba3b32858c054b679f1`.
 - [Local stock fixture report](2026-10-12-gumball-ci-window-fixture.md).
 
-The prior [Action 38196279682](https://github.com/MYuitsu/OpenMatrix9/actions/runs/38196279682)
+The prior [Action 38196279682](https://github.com/MYuitsu/Lamynus/actions/runs/38196279682)
 compiled successfully and failed in the Ctrl+Shift component-pointer fixture.
 Its first-pointer native geometry/projection matched the passing local case;
 the expected Qt mouse-press observation was missing. This remains a runner
 fixture evidence gap. Removing CI tests does not convert that failed run into a
 passing test result.
 
-The revised workflow compiles only the standalone OM9 plugin and dependencies,
+The revised workflow compiles only the standalone LAMYNUS plugin and dependencies,
 records the exact checkout and binary hashes, then creates two ZIPs,
 SHA256SUMS and GitHub provenance. It never executes `verify-windows.ps1`,
 `cargo test`, native test targets or GUI macros. The public source audit and

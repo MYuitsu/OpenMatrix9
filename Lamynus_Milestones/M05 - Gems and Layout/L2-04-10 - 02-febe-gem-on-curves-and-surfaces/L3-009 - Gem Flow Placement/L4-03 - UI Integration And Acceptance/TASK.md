@@ -1,6 +1,6 @@
-# OM9-M05-L4-10-009-03 — Gem Flow Placement
+# LAMYNUS-M05-L4-10-009-03 — Gem Flow Placement
 
-**Stage:** E10 (M05) | **Owner:** `OM9-L2-04-10` | **Parent:** `OM9-L3-04-10-009` | **Phase:** `UI_INTEGRATION_AND_ACCEPTANCE`.
+**Stage:** E10 (M05) | **Owner:** `LAMYNUS-L2-04-10` | **Parent:** `LAMYNUS-L3-04-10-009` | **Phase:** `UI_INTEGRATION_AND_ACCEPTANCE`.
 
 **Trạng thái:** `PLANNED_BLOCKED_G00_E09`. Đây là **kế hoạch**, không phải code hay test đã chạy.
 
@@ -39,7 +39,7 @@ flow gem instances from base to target mapping.
 
 ## Phụ thuộc task trong M05
 
-`OM9-M05-L4-10-009-02`, `OM9-M05-L4-10-007-03`, `OM9-M05-L4-10-011-03`
+`LAMYNUS-M05-L4-10-009-02`, `LAMYNUS-M05-L4-10-007-03`, `LAMYNUS-M05-L4-10-011-03`
 
 ## Hướng dẫn test tay
 

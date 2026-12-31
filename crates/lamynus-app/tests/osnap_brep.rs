@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `OM9-L3-02-03-004`: surface snap on a trimmed BRep display face.
+//! `LAMYNUS-L3-02-03-004`: surface snap on a trimmed BRep display face.
 #![cfg(all(windows, feature = "occt-brep"))]
 
 use lamynus_core::{

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L3-01-12-009 acceptance: the public STL export policy states millimetre
+//! LAMYNUS-L3-01-12-009 acceptance: the public STL export policy states millimetre
 //! scale and winding in the file itself, and refuses geometry a slicer would
 //! silently misread.
 //!
-//! The real document-to-mesh STL command is M07 (`OM9-L3-01-12-008` is deferred
+//! The real document-to-mesh STL command is M07 (`LAMYNUS-L3-01-12-008` is deferred
 //! to M07); this test only pins the codec policy the command will call.
 
 use lamynus_exchange::stl::{StlError, StlOptions, TriangleSoup, open_edges, write_binary_stl};

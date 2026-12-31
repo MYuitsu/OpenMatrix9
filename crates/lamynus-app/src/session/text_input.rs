@@ -239,7 +239,7 @@ impl Controller {
                 }
                 crate::option_parser::OptionValue::Number { value_mm, .. } => {
                     // `Length` fixes the end point's distance from the start; the
-                    // click then chooses the direction (OM9-L3-01-02-005).
+                    // click then chooses the direction (LAMYNUS-L3-01-02-005).
                     self.session.as_mut().expect("session").length_mm = Some(value_mm);
                 }
             }

@@ -1,4 +1,4 @@
-"""OM9-HISTORY-001 / OM9-GEM-027 durable native Builder History contracts."""
+"""LAMYNUS-HISTORY-001 / LAMYNUS-GEM-027 durable native Builder History contracts."""
 import os,sys,json,traceback
 from pathlib import Path
 import FreeCAD as App, FreeCADGui as Gui, Part
@@ -45,11 +45,11 @@ def run():
         except Exception:rejected=True
         check('invalid exact feature identity rejects without writes',rejected and before=={o.Name for o in doc.Objects})
         otherdoc=App.newDocument('OtherBuilderDocument');before={o.Name for o in doc.Objects};rejected=False
-        try:OM.createBuilderRecord(gem,'OM9-SETTING-001',raw,[seed])
+        try:OM.createBuilderRecord(gem,'LAMYNUS-SETTING-001',raw,[seed])
         except Exception:rejected=True
         check('inactive document API refuses writes',rejected and before=={o.Name for o in doc.Objects})
         App.closeDocument(otherdoc.Name);App.setActiveDocument(doc.Name)
-        rec=OM.createBuilderRecord(gem,'OM9-SETTING-001',raw,[seed],True)
+        rec=OM.createBuilderRecord(gem,'LAMYNUS-SETTING-001',raw,[seed],True)
         child=doc.getObject(rec.OutputNames[0]);doc.removeObject(seed.Name);doc.recompute()
         check('native durable record independent of outputs',rec.TypeId=='LamynusGui::BuilderRecord' and rec.SourceGem==gem and rec.Parameters==raw and child.TypeId=='LamynusGui::BuilderOutput')
         check('initial independent geometry',abs(child.Shape.CenterOfGravity.x-2.5)<1e-7 and abs(child.Shape.Volume-1)<1e-7)
@@ -65,7 +65,7 @@ def run():
         settings.Record=False;gem.Placement.Base=App.Vector(30,0,0);doc.recompute()
         check('global Record Off permits existing output updates',abs(child.Shape.CenterOfGravity.x-35)<1e-7)
         offseed=doc.addObject('Part::Feature','OffSeed');offseed.Shape=Part.makeBox(1,1,1,App.Vector(32,0,0))
-        offrec=OM.createBuilderRecord(gem,'OM9-SETTING-001',raw,[offseed]);offchild=doc.getObject(offrec.OutputNames[0])
+        offrec=OM.createBuilderRecord(gem,'LAMYNUS-SETTING-001',raw,[offseed]);offchild=doc.getObject(offrec.OutputNames[0])
         check('Record Off creates permanently unrecorded output',not offrec.Recorded and not offchild.Recorded and offchild.ParentRecord is None)
         restoredOff=OM.restoreBuilderOutputs(offrec)
         check('Record Off existing detached slot restores without false failure',restoredOff[0]==offchild and not offchild.Recorded)
@@ -115,7 +115,7 @@ def run():
         check('parent frame removal refreshes dependencies',abs(child.Shape.CenterOfGravity.x-15)<1e-7)
         extra=doc.addObject('Part::Feature','Extra');extra.Shape=Part.makeBox(.5,.5,.5,App.Vector(10,0,2))
         extra2=doc.addObject('Part::Feature','Extra2');extra2.Shape=Part.makeBox(.25,.25,.25,App.Vector(11,0,3))
-        rec2=OM.createBuilderRecord(gem,'OM9-CUTTER-001',raw,[extra,extra2],False)
+        rec2=OM.createBuilderRecord(gem,'LAMYNUS-CUTTER-001',raw,[extra,extra2],False)
         for o in [extra,extra2]:doc.removeObject(o.Name)
         check('multiple independent settings/cutters records per gem',rec2!=rec and rec2.SourceGem==gem)
         survivor=doc.getObject(rec2.OutputNames[1]);survivorname=survivor.Name
@@ -151,7 +151,7 @@ def run():
         except Exception:rejected=True
         check('missing source restore refuses without writes',rejected and before=={o.Name for o in doc.Objects})
         rejected=False
-        try:OM.createBuilderRecord(gem,'OM9-SETTING-001',raw,[child])
+        try:OM.createBuilderRecord(gem,'LAMYNUS-SETTING-001',raw,[child])
         except Exception:rejected=True
         check('deleted native source wrapper safely rejects',rejected and before=={o.Name for o in doc.Objects})
         doc.undo();doc.recompute()

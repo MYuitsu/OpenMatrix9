@@ -5,17 +5,17 @@ Bổ sung sau khi người dùng yêu cầu làm hết các giới hạn còn l�
 ## STL
 
 ### Nguồn hình học
-- Mesh, editable OCCT B-Rep (tái tessellate qua `om9_kernel::brep::read_brep`), **retained
+- Mesh, editable OCCT B-Rep (tái tessellate qua `lamynus_kernel::brep::read_brep`), **retained
   `NativeBrep`** (payload ON_Brep được đưa lại qua `OcctBrepBridge` để tessellate canonical —
   không dùng display mesh làm hình học thay thế) và **NurbsSurface** (chia lưới thích nghi
   ước lượng sai số chord, 8–128 bước mỗi chiều thay vì cố định 32×32).
 - Vertex được weld, tam giác suy biến ở cực cầu bị loại. B-Rep/mesh kín ghi strict
   watertight; surface/mesh hở ghi non-strict kèm `open_edges` và cảnh báo, không giả báo kín.
 - File thay thế atomic; receipt có `triangles`, `bytes`, `open_edges`, `watertight`, `skipped`,
-  `warnings`; MCP `om9_export_stl` trả cùng các trường này.
+  `warnings`; MCP `lamynus_export_stl` trả cùng các trường này.
 
 ### Independent viewer
-- `tools/om9_stl_independent_viewer.py` dùng **trimesh** (không dùng writer OM9) đọc lại file
+- `tools/lamynus_stl_independent_viewer.py` dùng **trimesh** (không dùng writer LAMYNUS) đọc lại file
   STL, kiểm tra triangle count, bounds, thể tích, watertight, winding và tam giác suy biến.
 - Kết quả: `docs/validation/2026-11-01-stl-independent-viewer.json` — box 10 mm: 12 tam giác,
   V=1000 mm³, bounds 0..10, watertight/winding OK; cầu r=5 mm: 5006 tam giác, V=522,09 mm³
@@ -24,16 +24,16 @@ Bổ sung sau khi người dùng yêu cầu làm hết các giới hạn còn l�
   reviewer và viewer độc lập được định danh theo quy trình.
 
 ### Hộp thoại Windows thật
-- `om9-native-owner` thêm `DialogFilter::Stl` / `choose_stl` và `DialogKind::SaveStl`.
+- `lamynus-native-owner` thêm `DialogFilter::Stl` / `choose_stl` và `DialogKind::SaveStl`.
 - Test `real_stl_save_dialog_accepts_an_owned_fixture` mở dialog Save thật với owner HWND tạo
   trên thread test, probe bấm IDOK, nhận lại đường dẫn `audit.stl` đúng thư mục. Test được đánh
   dấu `#[ignore]` vì cần desktop tương tác; đã chạy riêng:
-  `cargo test -p om9-native-owner --lib real_stl_save_dialog_accepts_an_owned_fixture -- --ignored`
+  `cargo test -p lamynus-native-owner --lib real_stl_save_dialog_accepts_an_owned_fixture -- --ignored`
   → **1 passed**.
 
 ### GPU render
 - Tạo project bằng MCP (box 10³ + sphere r=5), render 4 viewport bằng
-  `om9 --render-4 build/command-audit/gpu-acceptance.om9 build/command-audit/gpu-acceptance.png 640x400`.
+  `lamynus --render-4 build/command-audit/gpu-acceptance.lamx build/command-audit/gpu-acceptance.png 640x400`.
 - Ảnh local 1280×800 RGBA, 238.492 bytes, SHA-256
   `040ae89006d02df3e4d4856ae40ff7971957f4c2728166617d2b2c57aa643da1`; cả bốn view hiển thị box
   và sphere. Đây là GPU renderer thật (cùng `Renderer` của viewport), không phải painter.
@@ -82,7 +82,7 @@ Bổ sung sau khi người dùng yêu cầu làm hết các giới hạn còn l�
   `drag_started=true`, `app_focused=true`, `done.status=ok`, ảnh GPU
   `build/gumball-os-audit/gumball-os-audit.png` (SHA-256
   `91872306…c2d3e`). Record: [2026-11-01-gumball-os-gpu.json](../2026-11-01-gumball-os-gpu.json).
-- Audit mode bỏ qua điều kiện `input.focused` khi `OM9_GUMBALL_OS_AUDIT` bật, vì desktop tự động
+- Audit mode bỏ qua điều kiện `input.focused` khi `LAMYNUS_GUMBALL_OS_AUDIT` bật, vì desktop tự động
   không cấp foreground theo cách một người dùng thật làm; mọi đường sản phẩm khác vẫn giữ điều
   kiện focus.
 
@@ -90,17 +90,17 @@ Bổ sung sau khi người dùng yêu cầu làm hết các giới hạn còn l�
 
 | Bộ | Kết quả |
 |----|---------|
-| `om9-app --test stl_export` | 10 passed (native payload, surface thích nghi, surface hở, watertight) |
-| `om9-app --test gumball_viewport` | 7 passed (thêm strength, defaults, settings menu icon) |
-| `om9-app --test mcp_stdio` | 2 passed |
+| `lamynus-app --test stl_export` | 10 passed (native payload, surface thích nghi, surface hở, watertight) |
+| `lamynus-app --test gumball_viewport` | 7 passed (thêm strength, defaults, settings menu icon) |
+| `lamynus-app --test mcp_stdio` | 2 passed |
 | `ui::tests::gumball_settings_window_renders_and_stays_open` | 1 passed |
 | `ui::tests::gumball_settings_persist_and_reload` | 1 passed |
 | `tools/gumball-os-audit.ps1` | 3 consecutive runs PASS: OS drag lands on the 3D snap point, GPU screenshot saved |
-| `om9-native-owner --lib real_stl_save_dialog... -- --ignored` | 1 passed |
+| `lamynus-native-owner --lib real_stl_save_dialog... -- --ignored` | 1 passed |
 | Independent trimesh record | all_passed=true |
 | GPU `--render-4` | ảnh 1280×800 hợp lệ |
 
-`om9-app --lib` vẫn còn 3 fail có sẵn từ working tree trước phiên này (2 icon-size oracle
+`lamynus-app --lib` vẫn còn 3 fail có sẵn từ working tree trước phiên này (2 icon-size oracle
 31 vs 20, 1 Split widget); không thêm fail mới từ các thay đổi này.
 
 ## Giới hạn còn lại

@@ -35,18 +35,18 @@
   },
   "failed_attempts": [
     {
-      "artifact": "H:/OpenMatrix9/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/shared-large/native-768-high",
+      "artifact": "H:/Lamynus/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/shared-large/native-768-high",
       "created_presented": 648,
       "failed_command": 649,
       "reason": "Default 2M point ceiling; independent native probe returned Budget(points) at sphere 649 with 648 objects/Undo intact. No completed 768 performance/source audit.",
-      "receipt": "H:/OpenMatrix9/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/shared-large/native-768-high/audit-failure.json"
+      "receipt": "H:/Lamynus/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/shared-large/native-768-high/audit-failure.json"
     },
     {
-      "artifact": "H:/OpenMatrix9/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/shared-retry/native-768-high",
+      "artifact": "H:/Lamynus/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/shared-retry/native-768-high",
       "created_presented": 648,
       "failed_command": 649,
       "reason": "Default 2M point ceiling; independent native probe returned Budget(points) at sphere 649 with 648 objects/Undo intact. No completed 768 performance/source audit.",
-      "receipt": "H:/OpenMatrix9/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/shared-retry/native-768-high/audit-failure.json"
+      "receipt": "H:/Lamynus/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/shared-retry/native-768-high/audit-failure.json"
     }
   ],
   "notes": [
@@ -55,7 +55,7 @@
     "Process peak WS is recorded before final verification; private/GPU samples are 1 Hz. GPU memory belongs to the whole adapter.",
     "Every sphere publishes in all four viewports before the next command. Unpaced burst testing remains open.",
     "Full Undo steps remain; the desktop audit executes the final Undo/Redo pair, not every step. Core tests exhaust smaller histories.",
-    "Fixture uses OM9_MAX_OBJECTS=400000 above 16 spheres, 100000 at 16. All final configurations explicitly use 4M points to admit the full High scene. Product default 2M point guard remains unchanged; Undo soft quota is 1024 MiB with no Undo-depth override.",
+    "Fixture uses LAMYNUS_MAX_OBJECTS=400000 above 16 spheres, 100000 at 16. All final configurations explicitly use 4M points to admit the full High scene. Product default 2M point guard remains unchanged; Undo soft quota is 1024 MiB with no Undo-depth override.",
     "The all-source geometry checks and explicit final history census run after the performance window.",
     "Native window was maximized at startup with a 1600x1000 client. Resize/scale regression is not resolved by this test.",
     "Full allocation delta registry, per-call census removal and M1-R latency gates remain open."
@@ -65,7 +65,7 @@
       "objects": 16,
       "profile": "high",
       "strict_source_history_publication": "passed",
-      "artifact": "H:/OpenMatrix9/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/attribution-small/native-16-high",
+      "artifact": "H:/Lamynus/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/attribution-small/native-16-high",
       "binary_sha256": "cf6c4d9c424abcac85f7fd0bc9e8a011f711f1fe981bd3774a12ac2da1291bd0",
       "fps": {
         "scene": {
@@ -918,7 +918,7 @@
       "objects": 16,
       "profile": "light",
       "strict_source_history_publication": "passed",
-      "artifact": "H:/OpenMatrix9/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/attribution-small/native-16-light",
+      "artifact": "H:/Lamynus/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/attribution-small/native-16-light",
       "binary_sha256": "cf6c4d9c424abcac85f7fd0bc9e8a011f711f1fe981bd3774a12ac2da1291bd0",
       "fps": {
         "scene": {
@@ -1771,7 +1771,7 @@
       "objects": 64,
       "profile": "high",
       "strict_source_history_publication": "passed",
-      "artifact": "H:/OpenMatrix9/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/attribution-small/native-64-high",
+      "artifact": "H:/Lamynus/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/attribution-small/native-64-high",
       "binary_sha256": "cf6c4d9c424abcac85f7fd0bc9e8a011f711f1fe981bd3774a12ac2da1291bd0",
       "fps": {
         "scene": {
@@ -2614,7 +2614,7 @@
       "objects": 64,
       "profile": "light",
       "strict_source_history_publication": "passed",
-      "artifact": "H:/OpenMatrix9/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/attribution-small/native-64-light",
+      "artifact": "H:/Lamynus/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/attribution-small/native-64-light",
       "binary_sha256": "cf6c4d9c424abcac85f7fd0bc9e8a011f711f1fe981bd3774a12ac2da1291bd0",
       "fps": {
         "scene": {
@@ -3457,7 +3457,7 @@
       "objects": 128,
       "profile": "high",
       "strict_source_history_publication": "passed",
-      "artifact": "H:/OpenMatrix9/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/attribution-small/native-128-high",
+      "artifact": "H:/Lamynus/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/attribution-small/native-128-high",
       "binary_sha256": "cf6c4d9c424abcac85f7fd0bc9e8a011f711f1fe981bd3774a12ac2da1291bd0",
       "fps": {
         "scene": {
@@ -4300,7 +4300,7 @@
       "objects": 128,
       "profile": "light",
       "strict_source_history_publication": "passed",
-      "artifact": "H:/OpenMatrix9/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/attribution-small/native-128-light",
+      "artifact": "H:/Lamynus/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/attribution-small/native-128-light",
       "binary_sha256": "cf6c4d9c424abcac85f7fd0bc9e8a011f711f1fe981bd3774a12ac2da1291bd0",
       "fps": {
         "scene": {
@@ -5143,7 +5143,7 @@
       "objects": 512,
       "profile": "high",
       "strict_source_history_publication": "passed",
-      "artifact": "H:/OpenMatrix9/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/attribution-large/native-512-high",
+      "artifact": "H:/Lamynus/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/attribution-large/native-512-high",
       "binary_sha256": "cf6c4d9c424abcac85f7fd0bc9e8a011f711f1fe981bd3774a12ac2da1291bd0",
       "fps": {
         "scene": {
@@ -5986,7 +5986,7 @@
       "objects": 512,
       "profile": "light",
       "strict_source_history_publication": "passed",
-      "artifact": "H:/OpenMatrix9/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/attribution-large/native-512-light",
+      "artifact": "H:/Lamynus/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/attribution-large/native-512-light",
       "binary_sha256": "cf6c4d9c424abcac85f7fd0bc9e8a011f711f1fe981bd3774a12ac2da1291bd0",
       "fps": {
         "scene": {
@@ -6829,7 +6829,7 @@
       "objects": 768,
       "profile": "high",
       "strict_source_history_publication": "passed",
-      "artifact": "H:/OpenMatrix9/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/attribution-large/native-768-high",
+      "artifact": "H:/Lamynus/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/attribution-large/native-768-high",
       "binary_sha256": "cf6c4d9c424abcac85f7fd0bc9e8a011f711f1fe981bd3774a12ac2da1291bd0",
       "fps": {
         "scene": {
@@ -7681,7 +7681,7 @@
       "objects": 768,
       "profile": "light",
       "strict_source_history_publication": "passed",
-      "artifact": "H:/OpenMatrix9/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/attribution-large/native-768-light",
+      "artifact": "H:/Lamynus/build/standalone-validation/ui-artifacts/m1r-receipts-20261116/attribution-large/native-768-light",
       "binary_sha256": "cf6c4d9c424abcac85f7fd0bc9e8a011f711f1fe981bd3774a12ac2da1291bd0",
       "fps": {
         "scene": {

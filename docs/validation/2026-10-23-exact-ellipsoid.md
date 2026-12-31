@@ -1,7 +1,7 @@
 # Exact rational ellipsoid — 2026-10-23
 
-Target: standalone Rust OM9 on Windows x64, OCCT 8.0.1. Owners:
-`OM9-L3-01-09-001` (construction) and `OM9-L3-03-18-014` (Solid menu/CMD).
+Target: standalone Rust LAMYNUS on Windows x64, OCCT 8.0.1. Owners:
+`LAMYNUS-L3-01-09-001` (construction) and `LAMYNUS-L3-03-18-014` (Solid menu/CMD).
 Logs and fingerprints: `implementation/evidence/M03/ellipsoid-exact-2026-10-23/`.
 
 ## Change and ownership
@@ -67,14 +67,14 @@ also corrects the former mistyped constant to `4*pi*24/3`.
 
 ## Validation and remaining acceptance
 
-Build/test commands use `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`, and the pinned SDK
+Build/test commands use `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`, and the pinned SDK
 DLL directory on PATH. The receipt records the dirty checkout fingerprints, commands,
 test results and native executable. Existing historical records retain their dates.
 
 Full kernel regression: 69 passed, 0 failed, 1 pre-existing ignored lifetime probe.
 App library: 176 passed; Solid: 7 passed. Native build and kernel Clippy (`--tests`,
 warnings denied) pass. A separate explicitly invoked fixture test cold-opens the
-`.om9` saved through the real Windows Save dialog: one closed solid, no naked edges,
+`.lamx` saved through the real Windows Save dialog: one closed solid, no naked edges,
 volume `100.530964913938 mm³`. That test is ignored in ordinary runs because it
 requires an explicitly supplied native UI artifact; its measured invocation passed.
 

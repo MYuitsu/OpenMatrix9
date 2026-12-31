@@ -1,5 +1,5 @@
 {
-  "feature_id": "OM9-LAYER-001",
+  "feature_id": "LAMYNUS-LAYER-001",
   "reviewed_at": "2026-10-11T06:07:56+07:00",
   "scope": "Specification and current-source audit; no product behavior changed or native binary rerun.",
   "implementation_status": "partially_implemented",
@@ -48,7 +48,7 @@
     "checks": 52,
     "passed": 52,
     "fresh_run": false,
-    "scope": "OM9-CURVE-005 Circle active-layer slice; not full OM9-LAYER-001 acceptance"
+    "scope": "LAMYNUS-CURVE-005 Circle active-layer slice; not full LAMYNUS-LAYER-001 acceptance"
   },
   "gaps": [
     "Assign selection vs current arrow",
@@ -112,7 +112,7 @@
         "passed": true
       },
       {
-        "name": "Manifest bytes/hash: specs/01-core/om9-layer-001-layer-management.md",
+        "name": "Manifest bytes/hash: specs/01-core/lamynus-layer-001-layer-management.md",
         "passed": true
       },
       {

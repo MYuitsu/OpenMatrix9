@@ -47,7 +47,7 @@ def main():
 
 [Measured source-bound receipt](2026-10-14-owned-layers-ui.json) covers a part of
 Task3 in [the complete Layers plan](../superpowers/plans/2026-10-14-owned-layers.md).
-Full OM9-LAYER-001, M9IMG-04 and RCORE M01–M12 remain open.
+Full LAMYNUS-LAYER-001, M9IMG-04 and RCORE M01–M12 remain open.
 
 Safe Rust owns current layer, assignment, lazy groups, selection, Hidden and
 permissions. Basic rows keep Metal/Gem at left and User01–04/Heads/Finger/Cutting/
@@ -148,14 +148,14 @@ No full feature/capability/catalog implementation status is promoted.
     for filename in ["FEATURES.json", "FEATURE_LOOKUP.json"]:
         path = PACKAGE / filename
         data = json.loads(path.read_text(encoding="utf-8"))
-        feature = next(f for f in data if f["id"] == "OM9-LAYER-001") if isinstance(data, list) else data["OM9-LAYER-001"]
+        feature = next(f for f in data if f["id"] == "LAMYNUS-LAYER-001") if isinstance(data, list) else data["LAMYNUS-LAYER-001"]
         assert feature["implementation_status"] == "not_implemented_on_standalone_lamynus"
         feature["standalone_layers_ui_evidence"] = meta
         write(path, data)
         if filename == "FEATURES.json":
             (PACKAGE / "FEATURES.yaml").write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False, width=120), encoding="utf-8")
     marker = "## Standalone Layers widget evidence — 2026-10-14"
-    append_once(PACKAGE / "specs/01-core/om9-layer-001-layer-management.md", marker,
+    append_once(PACKAGE / "specs/01-core/lamynus-layer-001-layer-management.md", marker,
                 marker + f"\n\nCurrent/CMD/lazy Assign, basic/Advanced/Lights controls, selection and Hidden/permission actions now have [measured widget/scene evidence](../../../{REPORT}). {passed} portable workspace tests/{focused} focused subsets;13 native Layers checks and6 native viewport regressions. Advanced rename/color/selective-Show dialogs and complete feature acceptance remain open. For an existing custom label equal to a reserved CMD token, quote the label; unquoted numeric/None/0 keeps reserved slot/current semantics. Older layer primitives/schema receipts retain historical source checkpoints.")
     screenshot = PACKAGE / "specs/00-rhino-core/MATRIX9_SCREENSHOT_DETAILS_2026-10-14.md"
     append_once(screenshot, "## Bằng chứng panel Layers — 2026-10-14",

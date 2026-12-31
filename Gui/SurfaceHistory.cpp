@@ -168,8 +168,8 @@ App::DocumentObjectExecReturn* SurfaceHistory::execute() {
         }
         catch(...){Py_DECREF(result);throw;}
         Py_DECREF(result);
-        const char* id=options.kind==1?(options.historyCommand?"OM9-SURFACE-002":"OM9-SURFACE-001"):
-                       options.kind==2?(options.historyCommand?"OM9-SURFACE-004":"OM9-SURFACE-003"):"OM9-SURFACE-009";
+        const char* id=options.kind==1?(options.historyCommand?"LAMYNUS-SURFACE-002":"LAMYNUS-SURFACE-001"):
+                       options.kind==2?(options.historyCommand?"LAMYNUS-SURFACE-004":"LAMYNUS-SURFACE-003"):"LAMYNUS-SURFACE-009";
         LamynusFeatureId.setValue(id);
         LamynusCommand.setValue(options.kind==1?(options.historyCommand?"gvSweepHistory":"Sweep1"):
                             options.kind==2?(options.historyCommand?"gvSweep2History":"Sweep2"):"Loft");
@@ -272,8 +272,8 @@ void SurfaceHistory::initialize(const PreparedSurfaceOutput& prepared,const std:
     parse(*getDocument(),SurfaceOptions.getStrValue(),SourceCurves,getNameInDocument(),parsedInputs,parsedOptions);
     {ChangeGuard guard(changing);Shape.setValue(prepared.shape);LamynusGeometryResult.setValue(prepared.result);HistoryEnabled.setValue(true);UpdateHistory.setValue(true);}
     refreshPlacements();
-    LamynusFeatureId.setValue(options.kind==1?(options.historyCommand?"OM9-SURFACE-002":"OM9-SURFACE-001"):
-                         options.kind==2?(options.historyCommand?"OM9-SURFACE-004":"OM9-SURFACE-003"):"OM9-SURFACE-009");
+    LamynusFeatureId.setValue(options.kind==1?(options.historyCommand?"LAMYNUS-SURFACE-002":"LAMYNUS-SURFACE-001"):
+                         options.kind==2?(options.historyCommand?"LAMYNUS-SURFACE-004":"LAMYNUS-SURFACE-003"):"LAMYNUS-SURFACE-009");
     LamynusCommand.setValue(options.kind==1?(options.historyCommand?"gvSweepHistory":"Sweep1"):
                         options.kind==2?(options.historyCommand?"gvSweep2History":"Sweep2"):"Loft");
     if(!historyRecordingEnabled(*getDocument()))HistoryEnabled.setValue(false);

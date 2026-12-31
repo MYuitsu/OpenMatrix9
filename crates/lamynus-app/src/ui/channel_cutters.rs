@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Floating panels and viewport previews/VCH handles for Channel Builder, Micro Prong Cutter,
-//! Bright Cut Channel, and Bright Cutter (`OM9-L2-04-17`, manual book 2 pp. 280–286).
+//! Bright Cut Channel, and Bright Cutter (`LAMYNUS-L2-04-17`, manual book 2 pp. 280–286).
 
 use eframe::egui;
 use lamynus_core::cutters::{

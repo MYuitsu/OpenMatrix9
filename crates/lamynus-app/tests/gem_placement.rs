@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Application contract tests for gems on curves and surfaces (`OM9-L2-04-10`).
+//! Application contract tests for gems on curves and surfaces (`LAMYNUS-L2-04-10`).
 //!
 //! Every test drives the same command surface the palette icons and the command line use. The
 //! geometry oracle lives in `crates/lamynus-core/tests/gem_placement.rs`; this file proves the

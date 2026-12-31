@@ -15,12 +15,12 @@ fn families()->Vec<Options>{vec![Options::Line{both_sides:true,length:None},
 #[test]
 fn evidence_ids_match_original_feature_specs(){
     let specs=[
-        ("OM9-CURVE-002",include_str!("../../Lamynus_Codex_Spec_v1/specs/02-curve/om9-curve-002-line.md")),
-        ("OM9-CURVE-001",include_str!("../../Lamynus_Codex_Spec_v1/specs/02-curve/om9-curve-001-polyline.md")),
-        ("OM9-CURVE-003",include_str!("../../Lamynus_Codex_Spec_v1/specs/02-curve/om9-curve-003-interp-curve.md")),
-        ("OM9-CURVE-004",include_str!("../../Lamynus_Codex_Spec_v1/specs/02-curve/om9-curve-004-rectangle.md")),
-        ("OM9-CURVE-005",include_str!("../../Lamynus_Codex_Spec_v1/specs/02-curve/om9-curve-005-circle.md")),
-        ("OM9-CURVE-006",include_str!("../../Lamynus_Codex_Spec_v1/specs/02-curve/om9-curve-006-ellipse.md")),
+        ("LAMYNUS-CURVE-002",include_str!("../../Lamynus_Codex_Spec_v1/specs/02-curve/lamynus-curve-002-line.md")),
+        ("LAMYNUS-CURVE-001",include_str!("../../Lamynus_Codex_Spec_v1/specs/02-curve/lamynus-curve-001-polyline.md")),
+        ("LAMYNUS-CURVE-003",include_str!("../../Lamynus_Codex_Spec_v1/specs/02-curve/lamynus-curve-003-interp-curve.md")),
+        ("LAMYNUS-CURVE-004",include_str!("../../Lamynus_Codex_Spec_v1/specs/02-curve/lamynus-curve-004-rectangle.md")),
+        ("LAMYNUS-CURVE-005",include_str!("../../Lamynus_Codex_Spec_v1/specs/02-curve/lamynus-curve-005-circle.md")),
+        ("LAMYNUS-CURVE-006",include_str!("../../Lamynus_Codex_Spec_v1/specs/02-curve/lamynus-curve-006-ellipse.md")),
     ];
     for (options,(id,spec)) in families().into_iter().zip(specs){
         assert!(spec.lines().any(|line|line==format!("id: {id}")));

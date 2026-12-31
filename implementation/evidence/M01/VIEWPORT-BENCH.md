@@ -1,7 +1,7 @@
 # Viewport batch benchmark — đo thật
 
 Ngày: 2026-10-18. Máy: RTX 3060 (Vulkan), MSVC 14.44, build **release**.
-Lệnh: `cargo test --release -p om9-render --test scene_bench -- --nocapture`
+Lệnh: `cargo test --release -p lamynus-render --test scene_bench -- --nocapture`
 Target: 960×540, depth `Depth32Float`, mỗi object = cube 8 đỉnh/12 tam giác, một arena chung.
 
 | Object | Hiển thị | Bị cull | Draw call | ms/khung (CPU+submit, có poll) | FPS tương đương |
@@ -30,7 +30,7 @@ Con số là **cpu+submit** (đo tới khi `device.poll(Wait)` trả về), tứ
 | 200 | **1 001 600** | 71 | 129 | 0,31 |
 | 400 | **2 003 200** | 86 | 314 | 0,32 |
 
-Lệnh: `$env:OM9_BENCH_DEFLECTION='0.002'; cargo test --release -p om9-render --test scene_bench bench_heavy -- --nocapture`.
+Lệnh: `$env:LAMYNUS_BENCH_DEFLECTION='0.002'; cargo test --release -p lamynus-render --test scene_bench bench_heavy -- --nocapture`.
 Lưu ý: culling cắt phần lớn object nên số tam giác **được vẽ** nhỏ hơn nhiều; đo thông lượng thô cần cờ tắt culling.
 
 ## Partial vertex update (sculpt)

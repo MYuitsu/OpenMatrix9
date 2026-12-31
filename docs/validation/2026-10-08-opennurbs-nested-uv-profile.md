@@ -43,7 +43,7 @@ layer components. Old random output UUIDs were not stored in projects and cannot
 be reconstructed from those projects.
 
 This is scoped API/native/FreeCAD evidence. Actual Rhino GUI Open/SaveAs and the
-OM9 unchanged/moved writer outputs require their next separate target run. Full
+LAMYNUS unchanged/moved writer outputs require their next separate target run. Full
 reference remap/global mapping and the remaining approved packages remain open.
 Primary source is not integrated or pushed; SDK and all existing tolerances stay
 unchanged. Final regression/binary evidence is recorded in the current proof
@@ -57,7 +57,7 @@ The V5 nested suite includes 143 native checks; all 11 coverage/measurement/
 evidence Python tests pass. Captured source hashes and installed Python bytes
 agree. These counts do not measure full exchange completion.
 
-Twelve OM9 unchanged/moved writer outputs and the independent point oracle are
+Twelve LAMYNUS unchanged/moved writer outputs and the independent point oracle are
 frozen in `rhino5-nested-writer-20261008/`; actual GUI Open/SaveAs and decoded
 reimport remain pending. Metadata preflight is scoped to GUI RhinoObject and
 ObjectTable aliases, with two negative controls. The earlier File3dm-only

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! B-Rep kernel bridge (M01 `OM9-L2-01-05`): the Rust half of the OCCT adapter.
+//! B-Rep kernel bridge (M01 `LAMYNUS-L2-01-05`): the Rust half of the OCCT adapter.
 //!
 //! The L2 owns the *adapter*: B-Rep records and their validation, safe handle lifetime, the
 //! geometry-operation error contract, and the kernel thread/transaction policy. The native

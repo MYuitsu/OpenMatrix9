@@ -1,4 +1,4 @@
-# OM9-FILE-012 — CurveOnSurface source native schema
+# LAMYNUS-FILE-012 — CurveOnSurface source native schema
 
 Read-only source-unit schema now exposes the native owned parameter/optional
 approximation/surface tree, raw fields and stable metadata. Source records retain

@@ -8,7 +8,7 @@ The remaining Boolean request transition includes a four-pane `selection_frame` 
 
 Safe Rust now prepares a borrowed immutable `PointProjector` once per pane. It shares the original per-point projection arithmetic and retains finite-point/arithmetic checks, near/far clipping, exact transform validation, every selected vertex, pixel conversion, margin, clipping and the original selection-frame cache key. It introduces no source/GPU-buffer copy, worker, persistent cache, bounding-box approximation, sampling, precision change or CAD transaction. The canonical document, BRep, topology, source-based picking/snap, native Boolean operation/tolerance, display tessellation, request batching, publication and RDP presentation remain unchanged.
 
-`OM9_SELECTION_FRAME_BASELINE=1` selects the former per-point camera preparation in the same executable. It is an opt-in diagnostic, not a product setting. With the existing interaction log enabled, each cache miss records its actual path, pane, vertex count, calculation duration and resulting frame. The native benchmark aggregates the four rebuilds within the Boolean request transition separately from the complete callback gap, synchronous request call, final UI poll, total background Boolean wait and steady encoded FPS.
+`LAMYNUS_SELECTION_FRAME_BASELINE=1` selects the former per-point camera preparation in the same executable. It is an opt-in diagnostic, not a product setting. With the existing interaction log enabled, each cache miss records its actual path, pane, vertex count, calculation duration and resulting frame. The native benchmark aggregates the four rebuilds within the Boolean request transition separately from the complete callback gap, synchronous request call, final UI poll, total background Boolean wait and steady encoded FPS.
 
 ## Validation design
 
@@ -71,7 +71,7 @@ Large native measurements cover independent intersecting sphere pairs and Union;
 
 ## Commands and artifacts
 
-Build: `cargo build -p om9-app --bin om9 --release --target-dir L:/om9-target -j 2`. Tests: `cargo test -p om9-scene --target-dir L:/om9-target -j 2 --test point_projector --test camera_grid --test camera_orbit --test camera_fit`; `cargo test -p om9-app --target-dir L:/om9-target -j 2 --test selection_projection --test boolean_publication --test viewport_detail --test navigation_deadlines --test display_modes`.
+Build: `cargo build -p lamynus-app --bin lamynus --release --target-dir L:/lamynus-target -j 2`. Tests: `cargo test -p lamynus-scene --target-dir L:/lamynus-target -j 2 --test point_projector --test camera_grid --test camera_orbit --test camera_fit`; `cargo test -p lamynus-app --target-dir L:/lamynus-target -j 2 --test selection_projection --test boolean_publication --test viewport_detail --test navigation_deadlines --test display_modes`.
 
 Reproduce with `python tools/benchmark_sphere_viewport.py --selection-comparison --pairs 32 --repeats 2 --present-mode auto-no-vsync --output <new-directory>`, substituting 64 pairs for 128 spheres. Python orchestrates Windows processes/log analysis; Rust owns commands, geometry, UI/rendering, assertions and timing witnesses.
 

@@ -1,13 +1,13 @@
 {
   "level": "L2",
-  "id": "OM9-L2-09-10",
+  "id": "LAMYNUS-L2-09-10",
   "milestone": "AFTER",
   "title": "10-febe-clayoo-crease-weld-symmetry",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "Clayoo crease/weld/symmetry.",
   "source_original_path": "specs/90-after/04-organic-clayoo-tsplines-after/10-febe-clayoo-crease-weld-symmetry/module.json",
   "definition": {
-    "module_id": "OM9-L2-09-10",
+    "module_id": "LAMYNUS-L2-09-10",
     "milestone_id": "AFTER",
     "module_path": "specs/90-after/04-organic-clayoo-tsplines-after/10-febe-clayoo-crease-weld-symmetry/",
     "tag": "febe",
@@ -43,32 +43,32 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-09-10-001",
+      "id": "LAMYNUS-L3-09-10-001",
       "file": "AFTER - Post-Release Extensions/L2-09-10 - 10-febe-clayoo-crease-weld-symmetry/L3-001 - Clayoo Crease And Uncrease Edges/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-09-10-002",
+      "id": "LAMYNUS-L3-09-10-002",
       "file": "AFTER - Post-Release Extensions/L2-09-10 - 10-febe-clayoo-crease-weld-symmetry/L3-002 - Clayoo Weld Vertices With Tolerance/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-09-10-003",
+      "id": "LAMYNUS-L3-09-10-003",
       "file": "AFTER - Post-Release Extensions/L2-09-10 - 10-febe-clayoo-crease-weld-symmetry/L3-003 - Clayoo Match Edges To Curve/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-09-10-004",
+      "id": "LAMYNUS-L3-09-10-004",
       "file": "AFTER - Post-Release Extensions/L2-09-10 - 10-febe-clayoo-crease-weld-symmetry/L3-004 - Clayoo Symmetry Plane And Loop/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-09-10-005",
+      "id": "LAMYNUS-L3-09-10-005",
       "file": "AFTER - Post-Release Extensions/L2-09-10 - 10-febe-clayoo-crease-weld-symmetry/L3-005 - Clayoo Project To Plane/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-09-10-006",
+      "id": "LAMYNUS-L3-09-10-006",
       "file": "AFTER - Post-Release Extensions/L2-09-10 - 10-febe-clayoo-crease-weld-symmetry/L3-006 - Clayoo Flip Normals And Winding/l3.json",
       "target_implementation_milestone": "AFTER"
     }
@@ -77,7 +77,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-09-10",
+    "delivery_owner": "LAMYNUS-L2-09-10",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "AFTER",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -98,41 +98,41 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-09-10-001",
-      "OM9-L3-09-10-002",
-      "OM9-L3-09-10-003",
-      "OM9-L3-09-10-004",
-      "OM9-L3-09-10-005",
-      "OM9-L3-09-10-006"
+      "LAMYNUS-L3-09-10-001",
+      "LAMYNUS-L3-09-10-002",
+      "LAMYNUS-L3-09-10-003",
+      "LAMYNUS-L3-09-10-004",
+      "LAMYNUS-L3-09-10-005",
+      "LAMYNUS-L3-09-10-006"
     ],
     "deferred_execution": [
       {
-        "l3_id": "OM9-L3-09-10-001",
+        "l3_id": "LAMYNUS-L3-09-10-001",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-09-10-002",
+        "l3_id": "LAMYNUS-L3-09-10-002",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-09-10-003",
+        "l3_id": "LAMYNUS-L3-09-10-003",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-09-10-004",
+        "l3_id": "LAMYNUS-L3-09-10-004",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-09-10-005",
+        "l3_id": "LAMYNUS-L3-09-10-005",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-09-10-006",
+        "l3_id": "LAMYNUS-L3-09-10-006",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       }

@@ -5,9 +5,9 @@
     "scope": "The all command compares registered densities; validated user entries and document/material bindings persist through startup and filter separately from Lamynus reference entries. Actual GV catalog, concurrent settings writers and real BRep archive reopen remain open."
   },
   "level": "L3",
-  "id": "OM9-L3-04-19-002",
+  "id": "LAMYNUS-L3-04-19-002",
   "milestone": "M04",
-  "parent_l2_id": "OM9-L2-04-19",
+  "parent_l2_id": "LAMYNUS-L2-04-19",
   "title": "Metal Material Density Registry",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -60,12 +60,12 @@
   "source_original_path": "specs/04-ms04-builder-history-ring/07-be-jewelry-metal-weight-calculations/002-be-metal-material-density-registry/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-19-002",
+    "l3_id": "LAMYNUS-L3-04-19-002",
     "capability_id": "cap.04-19.metal-material-density-registry",
-    "stable_owner_key": "OM9-L2-04-19/metal-material-density-registry",
+    "stable_owner_key": "LAMYNUS-L2-04-19/metal-material-density-registry",
     "title": "Metal Material Density Registry",
     "slug": "metal-material-density-registry",
-    "module_id": "OM9-L2-04-19",
+    "module_id": "LAMYNUS-L2-04-19",
     "module_path": "specs/04-ms04-builder-history-ring/07-be-jewelry-metal-weight-calculations/",
     "l3_path": "specs/04-ms04-builder-history-ring/07-be-jewelry-metal-weight-calculations/002-be-metal-material-density-registry/",
     "tag": "be",
@@ -80,8 +80,8 @@
     "parent_scope": "Tính thể tích, vật liệu, trọng lượng kim loại trang sức",
     "parent_exclusions": "Không yêu cầu offline render hay báo giá vendor.",
     "depends_on_module_ids": [
-      "OM9-L2-01-05",
-      "OM9-L2-04-03"
+      "LAMYNUS-L2-01-05",
+      "LAMYNUS-L2-04-03"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -133,55 +133,55 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-04-19-002-01",
+      "id": "LAMYNUS-L4-04-19-002-01",
       "file": "M04 - Builder and History/L2-04-19 - 07-be-jewelry-metal-weight-calculations/L3-002 - Metal Material Density Registry/L4-01 - Source Map/l4.json",
       "title": "Source Map — Metal Material Density Registry",
       "role": "SOURCE_MAP",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-04-19-002-02",
+      "id": "LAMYNUS-L4-04-19-002-02",
       "file": "M04 - Builder and History/L2-04-19 - 07-be-jewelry-metal-weight-calculations/L3-002 - Metal Material Density Registry/L4-02 - API Contract And Fixtures/l4.json",
       "title": "API Contract And Fixtures — Metal Material Density Registry",
       "role": "API_FIXTURE",
       "depends_on_l4_ids": [
-        "OM9-L4-04-19-002-01"
+        "LAMYNUS-L4-04-19-002-01"
       ]
     },
     {
-      "id": "OM9-L4-04-19-002-03",
+      "id": "LAMYNUS-L4-04-19-002-03",
       "file": "M04 - Builder and History/L2-04-19 - 07-be-jewelry-metal-weight-calculations/L3-002 - Metal Material Density Registry/L4-03 - Implementation/l4.json",
       "title": "Implementation — Metal Material Density Registry",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-04-19-002-02"
+        "LAMYNUS-L4-04-19-002-02"
       ]
     },
     {
-      "id": "OM9-L4-04-19-002-04",
+      "id": "LAMYNUS-L4-04-19-002-04",
       "file": "M04 - Builder and History/L2-04-19 - 07-be-jewelry-metal-weight-calculations/L3-002 - Metal Material Density Registry/L4-04 - Integration/l4.json",
       "title": "Integration — Metal Material Density Registry",
       "role": "INTEGRATE",
       "depends_on_l4_ids": [
-        "OM9-L4-04-19-002-03"
+        "LAMYNUS-L4-04-19-002-03"
       ]
     },
     {
-      "id": "OM9-L4-04-19-002-05",
+      "id": "LAMYNUS-L4-04-19-002-05",
       "file": "M04 - Builder and History/L2-04-19 - 07-be-jewelry-metal-weight-calculations/L3-002 - Metal Material Density Registry/L4-05 - Regression Tests/l4.json",
       "title": "Regression Tests — Metal Material Density Registry",
       "role": "REGRESSION",
       "depends_on_l4_ids": [
-        "OM9-L4-04-19-002-04"
+        "LAMYNUS-L4-04-19-002-04"
       ]
     },
     {
-      "id": "OM9-L4-04-19-002-06",
+      "id": "LAMYNUS-L4-04-19-002-06",
       "file": "M04 - Builder and History/L2-04-19 - 07-be-jewelry-metal-weight-calculations/L3-002 - Metal Material Density Registry/L4-06 - Acceptance And Evidence/l4.json",
       "title": "Acceptance And Evidence — Metal Material Density Registry",
       "role": "ACCEPT",
       "depends_on_l4_ids": [
-        "OM9-L4-04-19-002-05"
+        "LAMYNUS-L4-04-19-002-05"
       ]
     }
   ],
@@ -206,11 +206,11 @@
     "special_manual_flags": []
   },
   "task_ids": [
-    "OM9-L4-04-19-002-01",
-    "OM9-L4-04-19-002-02",
-    "OM9-L4-04-19-002-03",
-    "OM9-L4-04-19-002-04",
-    "OM9-L4-04-19-002-05",
-    "OM9-L4-04-19-002-06"
+    "LAMYNUS-L4-04-19-002-01",
+    "LAMYNUS-L4-04-19-002-02",
+    "LAMYNUS-L4-04-19-002-03",
+    "LAMYNUS-L4-04-19-002-04",
+    "LAMYNUS-L4-04-19-002-05",
+    "LAMYNUS-L4-04-19-002-06"
   ]
 }

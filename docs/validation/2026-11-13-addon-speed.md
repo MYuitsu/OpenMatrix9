@@ -4,10 +4,10 @@ Measured on Linux x86-64 in a cloud container, release build. Windows times diff
 
 ## How
 
-**Through the controller (`crates/om9-app/tests/addon_bench.rs`, ignored benches).**
+**Through the controller (`crates/lamynus-app/tests/addon_bench.rs`, ignored benches).**
 - A whole command with its one commit, and one pointer move.
 - Each is run in a document pre-filled with 0, 5,000 and 20,000 objects.
-- The same steps are run with OM9's own built-in commands for comparison.
+- The same steps are run with LAMYNUS's own built-in commands for comparison.
 
 **Every add-on step (scratch timing hook, not committed).**
 - Each crate's `Interactive::step` was wrapped with a timer, and the Curve, Curve tools, Surface and Solid test suites were run through it:
@@ -55,7 +55,7 @@ Pointer moves that lagged (median per move), before → after this change:
 Offset Curve on Surface's click also went from 690 ms to 0.5 ms: it now reuses the previewed offset.
 
 How:
-- **Steady previews** (`om9_addon_geom::memo::steady_hover`). The commands listed in `STEADY_PREVIEW` never read the pointer of a `Hover` input; this was checked in their code. A pointer move with the same command, state, settings, plane, pick and selected geometry returns the previous move's reply.
+- **Steady previews** (`lamynus_addon_geom::memo::steady_hover`). The commands listed in `STEADY_PREVIEW` never read the pointer of a `Hover` input; this was checked in their code. A pointer move with the same command, state, settings, plane, pick and selected geometry returns the previous move's reply.
 - **Warm-started closest points** (`Srf::closest_st_near`). Points along a curve, and a walk across a surface, search from the last answer instead of sampling the whole surface (33 × 33) every time. The results are as close or closer: within 1e-4 mm of the whole-surface search, which stops at about 1e-5 mm.
 - **Kept results.** Each side's offset on the surface is kept. For the normal offset, the curve's points on the surface and the normals there are kept, so a new distance only scales them.
 
@@ -89,7 +89,7 @@ Sewing add-on faces back into a body:
 
 `sew_faces` now uses `sew_many`. A plate with 6 × 6 holes, read face by face and sewn back (42 faces), takes 1.16 s in total on the Windows CI, most of it building the 42 faces. `sew_all`, which Join uses, is unchanged.
 
-## For OM9's core (not add-on code)
+## For LAMYNUS's core (not add-on code)
 
 Committing one new object takes about 50 ms in a 5,000-object document and 270 ms in a 20,000-object document; Undo takes 170–250 ms. Built-in commands take the same time. Callgrind on one commit in the 20,000-object document (inclusive shares):
 

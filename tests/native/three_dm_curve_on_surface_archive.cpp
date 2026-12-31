@@ -1,4 +1,4 @@
-// OM9-FILE-012: exact native child archive recovery, not curve approximation.
+// LAMYNUS-FILE-012: exact native child archive recovery, not curve approximation.
 #include "ThreeDmArchive.h"
 #include "ThreeDmInventory.h"
 #include "opennurbs_polyedgecurve.h"

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Enter/Space repeat rules for OM9-L3-03-10-006.
+//! Enter/Space repeat rules for LAMYNUS-L3-03-10-006.
 use eframe::egui::{self, Event, Key, Modifiers, Pos2, Rect, Vec2};
 use lamynus_app::session::CmdPhase;
 use lamynus_app::ui::MatrixApp;

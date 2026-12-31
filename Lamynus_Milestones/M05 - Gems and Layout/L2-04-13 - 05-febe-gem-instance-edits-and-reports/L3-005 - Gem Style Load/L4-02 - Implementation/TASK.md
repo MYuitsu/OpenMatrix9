@@ -1,6 +1,6 @@
-# OM9-M05-L4-13-005-02 — Gem Style Load
+# LAMYNUS-M05-L4-13-005-02 — Gem Style Load
 
-**Stage:** E10 (M05) | **Owner:** `OM9-L2-04-13` | **Parent:** `OM9-L3-04-13-005` | **Phase:** `DOMAIN_IMPLEMENTATION`.
+**Stage:** E10 (M05) | **Owner:** `LAMYNUS-L2-04-13` | **Parent:** `LAMYNUS-L3-04-13-005` | **Phase:** `DOMAIN_IMPLEMENTATION`.
 
 **Trạng thái:** `PLANNED_BLOCKED_G00_E09`. Đây là **kế hoạch**, không phải code hay test đã chạy.
 
@@ -39,7 +39,7 @@ load gem attributes from shared builder preset store.
 
 ## Phụ thuộc task trong M05
 
-`OM9-M05-L4-13-005-01`, `OM9-M05-L4-13-004-02`
+`LAMYNUS-M05-L4-13-005-01`, `LAMYNUS-M05-L4-13-004-02`
 
 ## Hướng dẫn test tay
 

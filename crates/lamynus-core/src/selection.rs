@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Document selection contract (OM9-L3-01-03-010).
+//! Document selection contract (LAMYNUS-L3-01-03-010).
 //!
 //! A selection is typed document identity, never a UI index: every entry is an
 //! `ObjectId` (plus an optional typed subshape reference), and an entry whose

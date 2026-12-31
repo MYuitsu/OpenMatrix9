@@ -1,4 +1,4 @@
-# OM9-FILE-012 — CurveOnSurface archive recovery prerequisite
+# LAMYNUS-FILE-012 — CurveOnSurface archive recovery prerequisite
 
 The current module recovers parameter curve, optional approximation and surface
 without replacing the native class or dropping children. Preservation import
@@ -51,8 +51,8 @@ optional-child exact recovery failure. RED GUI artifact
 `build/three_dm_curve_on_surface_smoke-1/bc4b01956a6841d994e7c3b8d51becb1`
 shows selected export incorrectly succeeded and replaced the destination sentinel
 before the pending-adapter gate. The final gate preserves destination and host.
-The first FCStd test incorrectly referred to OM9ArchiveSnapshot; the test now uses
-the production FileIncluded property OM9SourceArchive and passes all four cases.
+The first FCStd test incorrectly referred to LamynusArchiveSnapshot; the test now uses
+the production FileIncluded property LamynusSourceArchive and passes all four cases.
 
 ## Required remaining work
 

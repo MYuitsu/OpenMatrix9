@@ -1,10 +1,10 @@
-//! Offset Curve on Surface (`OffsetCrvOnSrf`, OM9-CURVE-020).
+//! Offset Curve on Surface (`OffsetCrvOnSrf`, LAMYNUS-CURVE-020).
 
 use lamynus_core::geometry::{Curve, Geometry, NurbsSurface};
 
 use super::{Controller, Error};
 
-pub const OFFSET_ON_SURFACE: &str = "OM9-CURVE-020";
+pub const OFFSET_ON_SURFACE: &str = "LAMYNUS-CURVE-020";
 
 #[derive(Debug, Clone)]
 pub struct OffsetOnSurfacePending {

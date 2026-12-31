@@ -1,10 +1,10 @@
-# OM9-FILE-012 — comprehensive openNURBS exchange
+# LAMYNUS-FILE-012 — comprehensive openNURBS exchange
 
 Status: written specification approved for continuation on 2026-10-06 by the user’s instruction to continue after the written-spec review handoff. The preservation writer/structural-block plan proceeds inline under the existing selected execution method. Current partial evidence includes source-preserved/native structural exchange and explicit origin/affine-target migration and supported recursive namespace forks/shared CAD/mesh/native NURBS graphs shared standard/menu/CMD preservation routing and supported explicit legacy host upgrades and scoped native TextDot/PointCloud placements and independent selected members/proxies/2D-to3D transforms: see `docs/validation/2026-10-07-3dm-hatch-affine.md`. Comprehensive class/category coverage, later semantic packages and final integration/acceptance remain in progress.
 
 ## User objective and completion meaning
 
-The user primarily works with 3DM files and requests complete openNURBS support in OpenMatrix9/FreeCAD. The design keeps Rhino 5 as the export target and adds both editable native representations and preservation of data that FreeCAD cannot edit. This is an OpenMatrix9 extension, not reconstructed Matrix behavior.
+The user primarily works with 3DM files and requests complete openNURBS support in Lamynus/FreeCAD. The design keeps Rhino 5 as the export target and adds both editable native representations and preservation of data that FreeCAD cannot edit. This is an Lamynus extension, not reconstructed Matrix behavior.
 
 “Complete” means a versioned coverage inventory accounts for every geometry and model-component category exposed by the pinned openNURBS revision. Each row must have implemented and tested handling, or a documented compatibility rejection when the target format cannot represent it. No successful exchange may silently discard input data within its advertised scope. An opaque preserved record is not an editable FreeCAD feature and must never be reported as such.
 

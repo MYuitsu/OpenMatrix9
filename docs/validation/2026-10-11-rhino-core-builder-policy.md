@@ -43,7 +43,7 @@ remain original requirements rather than being implied by input admission.
 - Rust bounded FFI meaningful RED0/3 -> GREEN3/3: explicit bytes, concrete
   representations, null/overflow/misaligned headers, invalid UTF-8/stages/flags
   and nonfinite dimensions. Actual RED cargo exits101; GREEN exits0.
-- Full Rust744 tests/108 suites, actual exit0. Standalone OpenMatrix9Gui build
+- Full Rust744 tests/108 suites, actual exit0. Standalone LamynusGui build
   exit0; the shared FreeCAD SDK/host was reused without a root build.
 - Native meaningful RED4/9 on the previous Circle History plugin: a BSpline
   seed with pole1e151 was accepted and consumed executable Redo; Mesh rejection

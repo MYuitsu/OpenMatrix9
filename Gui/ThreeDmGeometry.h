@@ -1,5 +1,5 @@
 #pragma once
-// OM9-FILE-012: exact kernel conversion; no tessellation fallback.
+// LAMYNUS-FILE-012: exact kernel conversion; no tessellation fallback.
 #if defined(_WIN64) && defined(WIN32)
 #undef WIN32
 #endif

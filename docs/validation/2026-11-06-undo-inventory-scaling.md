@@ -7,9 +7,9 @@ at most once while the same allocation across documents is still shared. The
 larger map entries are included in the already admitted scratch bound. No RAM
 or commit admission guard was disabled for either measurement.
 
-Manual command, Windows x64, `CARGO_TARGET_DIR=L:\om9-target`,
+Manual command, Windows x64, `CARGO_TARGET_DIR=L:\lamynus-target`,
 `CARGO_INCREMENTAL=0`, `-j 2`:
-`cargo test --release --locked -p om9-core --test undo_inventory_bench -j 2 -- --ignored --nocapture`.
+`cargo test --release --locked -p lamynus-core --test undo_inventory_bench -j 2 -- --ignored --nocapture`.
 The fixture has eight placement-history entries and tiny synthetic B-reps; it
 uses either one shared source or distinct source allocations. Each number is
 the median of five samples, in microseconds. Runs before and after the dedup
@@ -32,9 +32,9 @@ The distinct-source growth remains approximately quadratic. In particular,
 work does not claim to fix that broader scaling or measure desktop latency,
 native geometry, RAM peak, or model sizes beyond these fixtures.
 
-`cargo test -p om9-core --lib -j 2`: 353 passed;
-`cargo test -p om9-core --test atomic_transactions -j 2`: 29 passed;
-`cargo test -p om9-app --lib incremental_scene_memory_tests -j 2`: 12 passed.
+`cargo test -p lamynus-core --lib -j 2`: 353 passed;
+`cargo test -p lamynus-core --test atomic_transactions -j 2`: 29 passed;
+`cargo test -p lamynus-app --lib incremental_scene_memory_tests -j 2`: 12 passed.
 The optimized `undo_memory.rs` SHA-256 is
 `e024ad36d2df895c307e52c2f378178d7e19a5a31e89d6227f82b05eeaf39638`;
 the benchmark SHA-256 is

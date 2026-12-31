@@ -13,7 +13,7 @@ The Lamynus start column lists the tokens the command publishes at its first pro
 ## Art (0 commands)
 
 The Art menu icons exist in `menu_catalog::ART`, but this build maps no command-line
-command for them (`assets/features.json` has no `command` for `OM9-ART-*` except
+command for them (`assets/features.json` has no `command` for `LAMYNUS-ART-*` except
 `SaveScreenAreaAsHeightfield`, which is listed under Render/Tools). Treat Art as
 icon/menu-only until a command mapping exists.
 

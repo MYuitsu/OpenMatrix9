@@ -22,11 +22,11 @@ See Microsoft [SetFileName](https://learn.microsoft.com/en-us/windows/win32/api/
 and [GetResult](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nf-shobjidl_core-ifiledialog-getresult).
 
 The actual native replay authors a Point, invokes Save through CMD and obtains
-`selected.om9` through the real Windows dialog. Its archive equals the owned
-document. The audit makes an exact owned copy as existing `alternate.om9`, then
+`selected.lamx` through the real Windows dialog. Its archive equals the owned
+document. The audit makes an exact owned copy as existing `alternate.lamx`, then
 authors another Point and invokes SaveAs. Native dialog acceptance returns the
 alternate path but leaves both files and the active path unchanged until the
-owned OM9 Replace button is clicked. SHA256 captures require both copies equal
+owned LAMYNUS Replace button is clicked. SHA256 captures require both copies equal
 and non-null at seeding, both unchanged before Replace, original unchanged
 afterward/finally, and replaced alternate bytes different from the seed.
 Replace adopts alternate path after archive acceptance without adding geometry

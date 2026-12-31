@@ -28,4 +28,4 @@ Source-member proxy creation/copy, legacy owner/source/proxy migration, linked/e
 
 - `Gui/ThreeDmMerge.cpp` SHA256 `f5d0962e6016776524c40f7c0dcbfefe35caafa3efa52d437f62d8fe212e33a5`
 - `tests/native/three_dm_merge.cpp` SHA256 `9ce34ed07dc16cd62ba52cce32fd1f9dfb3d1f2327e7b99b66b25cff85da6535`
-- Isolated `bin/OpenMatrix9Gui.pyd` SHA256 `a67dc12a30bb5b30df61c02d4bffebcacf9030530ac2a2c09c33c5fbd772c854`
+- Isolated `bin/LamynusGui.pyd` SHA256 `a67dc12a30bb5b30df61c02d4bffebcacf9030530ac2a2c09c33c5fbd772c854`

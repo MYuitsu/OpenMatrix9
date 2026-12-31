@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Acceptance oracles for `OM9-L2-01-07`, taken from the L4 task text in
+//! Acceptance oracles for `LAMYNUS-L2-01-07`, taken from the L4 task text in
 //! `Lamynus_Milestones/M02 - Viewport, Gumball/L2-01-07/...`:
 //!
 //! * L3-001 positive: "Box tại tâm tia, điểm click ở viewport P trúng BodyId của box".

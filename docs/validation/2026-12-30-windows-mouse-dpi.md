@@ -1,27 +1,27 @@
-# Kiểm tra chuột Windows, DPI và tùy chọn OM9
+# Kiểm tra chuột Windows, DPI và tùy chọn LAMYNUS
 
 Ngày 30/12/2026. Xem [từng lệnh và tiêu chí hình học](2026-12-30-command-routes.md), [từng nút trong lời nhắc đầu](2026-12-30-first-prompt-options.md) và [cách kiểm ba đường gọi](2026-12-30-three-routes.md). Chín nhóm gồm 289 vị trí với 285 mã riêng. Phạm vi bỏ qua menu SubD, Art và Render.
 
-## Trên cửa sổ OM9
+## Trên cửa sổ LAMYNUS
 
-Cửa sổ Windows của bản debug mở tài liệu Untitled mới, vùng ứng dụng 1600 × 1000 px. Bản chạy ban đầu thiếu gói Matrix tại thư mục add-on của bản build. Đã đặt bản DLL có hàm xuất ở `target/debug/addons/om9_matrix/` và kiểm tra mã băm. Điều khiển con trỏ và bàn phím bằng sự kiện Windows SendInput. OM9 Live chỉ đọc lại trạng thái và tọa độ. Không thay đổi DPI toàn hệ thống. Mức phóng giao diện được trả về ban đầu, các đối tượng thử đã được Undo trước khi đóng.
+Cửa sổ Windows của bản debug mở tài liệu Untitled mới, vùng ứng dụng 1600 × 1000 px. Bản chạy ban đầu thiếu gói Matrix tại thư mục add-on của bản build. Đã đặt bản DLL có hàm xuất ở `target/debug/addons/lamynus_matrix/` và kiểm tra mã băm. Điều khiển con trỏ và bàn phím bằng sự kiện Windows SendInput. LAMYNUS Live chỉ đọc lại trạng thái và tọa độ. Không thay đổi DPI toàn hệ thống. Mức phóng giao diện được trả về ban đầu, các đối tượng thử đã được Undo trước khi đóng.
 
 1. Chọn Solid, Box và bấm Center trên dòng lệnh. Đặt tâm và góc trong Looking Down rồi chốt chiều cao trong Through Finger. Khối có kích thước xấp xỉ 19,991 × 12,032 × 8,006 mm.
 2. Trước khi sửa, gọi DupEdge từ CMD rồi bấm hai cạnh mặt trên. Bấm trái trượt ra nền làm mất cả hai cạnh. Enter sau đó tạo một đường theo lưới hiển thị. Đã tách trường hợp chọn cạnh BRep khỏi trường hợp trích cạnh đặc trưng của lưới theo [hướng dẫn DupEdge](../../addons/matrix/addon/commands/Curve/CurveCurveFromObjectsDuplicateEdge.md).
 3. Sau khi sửa, bấm Curve trang 2 ô 19, chọn hai cạnh trong Perspective, bấm trượt rồi nhấp phải. Undo một bước và gọi từ chính biểu tượng History vừa tạo. Enter khi chỉ mới chọn cả khối vẫn chờ chọn cạnh. Chọn hai cạnh rồi Enter. Undo rồi nhập DupEdge vào CMD, phóng giao diện từ 100% lên 150% trong khi đang chọn, chọn lại hai cạnh, bấm trượt rồi Enter.
-4. Mỗi lần có một BRep nguồn và hai đường NURBS bậc 1. So trực tiếp dữ liệu của ba kết quả sau khi sắp theo độ dài cho cùng hai đoạn dài 12,031602709 và 19,990970655 mm. Đỉnh chung ở (−10,050437359, 6,062076749, 8,005643341) mm. Mỗi lần chỉ thêm một bước Undo. Dữ liệu cục bộ trong `build/logs/om9-mouse-20261230-fixed-{menu,history,cmd150}.json`.
+4. Mỗi lần có một BRep nguồn và hai đường NURBS bậc 1. So trực tiếp dữ liệu của ba kết quả sau khi sắp theo độ dài cho cùng hai đoạn dài 12,031602709 và 19,990970655 mm. Đỉnh chung ở (−10,050437359, 6,062076749, 8,005643341) mm. Mỗi lần chỉ thêm một bước Undo. Dữ liệu cục bộ trong `build/logs/lamynus-mouse-20261230-fixed-{menu,history,cmd150}.json`.
 
 Bấm trượt giữ cạnh đã chọn. Gumball và nhãn khối tạm ẩn khi lấy cạnh. Thanh trạng thái đếm cạnh. Sau lượt trên còn phát hiện lỗi báo thiếu cạnh không tự hết và thông báo dời Command Search lặp khi zoom. Đã chuyển riêng nhắc chọn cạnh sang cảnh báo có thể tiếp tục, giữ nguyên cơ chế xác nhận lỗi khác và ngừng dời hộp tìm kiếm đang ẩn. Bài kiểm tra tự động xác nhận bộ đếm sau khi sửa lựa chọn, thao tác bỏ chọn và tọa độ các đầu mút với dung sai 10⁻⁷ mm.
 
-Trong một tài liệu trống khác, phóng OM9 lên 150%, mở Gems → Gem Loader, mở Material and body và cuộn danh sách đến Tanzanite. Chọn Emerald Square, bấm Apply. History trở về đúng vị trí. Kiểm tra bản ghi cho thấy một BRep trên Gem 01, kiểu diamond và hình emeraldsquare, dài và rộng 6 mm, độ sâu 3,8466640949 mm, góc 1,32 mm, vật liệu tanzanite. Chỉ có một giao dịch. Undo và bấm lại biểu tượng History. Bấm Material trên CMD, nhập tanzanite rồi Enter. Bộ chọn bên trái đổi đúng. Nhập Shape=Asscher lúc này phát hiện lỗi “invalid gem shape” dù Cut=Asscher đã đạt trước đó.
+Trong một tài liệu trống khác, phóng LAMYNUS lên 150%, mở Gems → Gem Loader, mở Material and body và cuộn danh sách đến Tanzanite. Chọn Emerald Square, bấm Apply. History trở về đúng vị trí. Kiểm tra bản ghi cho thấy một BRep trên Gem 01, kiểu diamond và hình emeraldsquare, dài và rộng 6 mm, độ sâu 3,8466640949 mm, góc 1,32 mm, vật liệu tanzanite. Chỉ có một giao dịch. Undo và bấm lại biểu tượng History. Bấm Material trên CMD, nhập tanzanite rồi Enter. Bộ chọn bên trái đổi đúng. Nhập Shape=Asscher lúc này phát hiện lỗi “invalid gem shape” dù Cut=Asscher đã đạt trước đó.
 
 Đã cho trình đọc GemShape nhận tên Asscher và dùng cùng thao tác chọn mẫu cho ô hình, Shape và Cut trong Loader. Mẫu quyết định độ sâu và bán kính góc khi đổi hình. Trang kích thước giữ mục đang chọn. Thêm bài kiểm cả ba cách viết Shape=Asscher, Cut=Asscher và Shape=Emerald Square qua Menu, CMD và History, không ghi đè Size để tránh che lỗi độ sâu. Đã loại hàng soạn thảo ẩn khỏi phép tính vùng cuộn lịch sử chữ. Bảy bài kiểm vùng nhập bao gồm kéo chọn, gõ Unicode, IME và dán văn bản dài.
 
-Kiểm lại trên bản Windows đã sửa. Từ CMD ở 100%, nhập _gvBuilderGemLoader _Material=tanzanite _Shape=Asscher rồi bấm Enter trên dòng lệnh. Undo, phóng lên 150%, bấm Icon History, nhập riêng Shape=Asscher và Material=tanzanite, xác nhận bằng phím Enter. So với lần chọn trực tiếp từ menu, cả ba có cùng thông số gem, màu, vị trí, lớp và số đỉnh, cạnh, mặt là 57, 112, 57. Mã riêng của đá, mặt, cạnh khác nhau theo từng lần tạo. OM9 Live chỉ trả số lượng phần tử topo của BRep. Kiểm tra này không so sánh các mặt theo từng điểm. Nhật ký cục bộ trong build/logs/om9-mouse-20261230-gem-{window,cmd,history}.json.
+Kiểm lại trên bản Windows đã sửa. Từ CMD ở 100%, nhập _gvBuilderGemLoader _Material=tanzanite _Shape=Asscher rồi bấm Enter trên dòng lệnh. Undo, phóng lên 150%, bấm Icon History, nhập riêng Shape=Asscher và Material=tanzanite, xác nhận bằng phím Enter. So với lần chọn trực tiếp từ menu, cả ba có cùng thông số gem, màu, vị trí, lớp và số đỉnh, cạnh, mặt là 57, 112, 57. Mã riêng của đá, mặt, cạnh khác nhau theo từng lần tạo. LAMYNUS Live chỉ trả số lượng phần tử topo của BRep. Kiểm tra này không so sánh các mặt theo từng điểm. Nhật ký cục bộ trong build/logs/lamynus-mouse-20261230-gem-{window,cmd,history}.json.
 
 ## Tỷ lệ và vùng bấm
 
-[Khung kiểm thử](../../crates/om9-app/tests/addon_session/menu_finish.rs) đặt `OM9_TEST_MENU_DPI` với số điểm logic bằng 1600 × 1000 chia cho tỷ lệ. Kiểm tra tỉ lệ egui nhận được ở từng khung hình. Bộ kiểm giao diện Rust nạp Matrix DLL khi đặt OM9_TEST_MATRIX_DLL. Một số lượt riêng dùng add-on liên kết trực tiếp, ghi rõ bên dưới. Sự kiện egui do bộ kiểm thử phát, còn các thao tác trên cửa sổ Windows được liệt kê riêng ở trên.
+[Khung kiểm thử](../../crates/lamynus-app/tests/addon_session/menu_finish.rs) đặt `LAMYNUS_TEST_MENU_DPI` với số điểm logic bằng 1600 × 1000 chia cho tỷ lệ. Kiểm tra tỉ lệ egui nhận được ở từng khung hình. Bộ kiểm giao diện Rust nạp Matrix DLL khi đặt LAMYNUS_TEST_MATRIX_DLL. Một số lượt riêng dùng add-on liên kết trực tiếp, ghi rõ bên dưới. Sự kiện egui do bộ kiểm thử phát, còn các thao tác trên cửa sổ Windows được liệt kê riêng ở trên.
 
 | Phạm vi | Kết quả | Nhật ký trong build/logs |
 |---|---|---|
@@ -48,7 +48,7 @@ Lượt rộng ở 200% đạt 268/276 trong `menu-dpi-200all-20261230-133911.lo
 
 ## Tùy chọn và thao tác tiếp theo
 
-[Bài kiểm tra lựa chọn](../../crates/om9-app/tests/addon_session/menu_finish/option_routes.rs) chạy với bản vẽ trống mới cho từng nút ở từng đường gọi. CMD gửi tên qua bộ điều khiển. Menu bấm biểu tượng thật trong egui. History nạp sẵn mã để vào đúng bước đầu. So kết quả gồm lời nhắc, nội dung đang nhập, danh sách lựa chọn, số đối tượng và trạng thái lệnh. Một số nút như Undo hoặc Enter có thể yêu cầu thêm dữ liệu. Lựa chọn dạng số có thể chỉ điền tên trường.
+[Bài kiểm tra lựa chọn](../../crates/lamynus-app/tests/addon_session/menu_finish/option_routes.rs) chạy với bản vẽ trống mới cho từng nút ở từng đường gọi. CMD gửi tên qua bộ điều khiển. Menu bấm biểu tượng thật trong egui. History nạp sẵn mã để vào đúng bước đầu. So kết quả gồm lời nhắc, nội dung đang nhập, danh sách lựa chọn, số đối tượng và trạng thái lệnh. Một số nút như Undo hoặc Enter có thể yêu cầu thêm dữ liệu. Lựa chọn dạng số có thể chỉ điền tên trường.
 
 | Nhóm | Ô có tùy chọn / tổng số ô | Chữ trong lời nhắc | Nút trên CMD | Lượt bấm cả ba đường |
 |---|---:|---:|---:|---:|
@@ -87,9 +87,9 @@ Quan sát trạng thái còn phát hiện lựa chọn nhận chuột nhưng gi�
 | [Soft Edit Surface](../../addons/matrix/addon/commands/Surface/SurfaceSurfaceEditToolsSoftEdit.md) | DirConstraint sang SrfNormal |
 | [Adjust Closed Surface Seam](../../addons/matrix/addon/commands/Surface/SurfaceSurfaceEditToolsAdjustClosedSurfaceSeam.md) | Direction sang V |
 
-Hai bài mới tái hiện lỗi trong cargo-20261230-142853-397773-35224.log. [Through Points](../../crates/om9-app/tests/addon_session/menu_finish/three_routes.rs) dùng ba điểm tại (−4, 0, 0), (0, 2, 0), (4, 0, 0) và bậc 2. Nội suy phải qua (0, 2, 0) trong dung sai 10⁻⁶ mm. Đường dùng ba điểm làm điểm điều khiển chỉ đạt y = 1 ở giữa.
+Hai bài mới tái hiện lỗi trong cargo-20261230-142853-397773-35224.log. [Through Points](../../crates/lamynus-app/tests/addon_session/menu_finish/three_routes.rs) dùng ba điểm tại (−4, 0, 0), (0, 2, 0), (4, 0, 0) và bậc 2. Nội suy phải qua (0, 2, 0) trong dung sai 10⁻⁶ mm. Đường dùng ba điểm làm điểm điều khiển chỉ đạt y = 1 ở giữa.
 
-Ở [Scale](../../crates/om9-app/tests/addon_session/menu_finish/transforms.rs), cú bấm thứ hai từng bị lấy làm điểm gốc. Ba kiểu Scale bây giờ nhận nhiều nguồn, chờ Enter hoặc nhấp phải để chốt rồi mới lấy gốc. Nguồn chọn sẵn vẫn đi thẳng sang chọn gốc. Scale 1D còn cho nhập hệ số sau khi chỉ phương. Với Copy bật, nhân hai một đoạn từ gốc đến (2, 3, 4) và điểm (−3, 2, 1). Kiểm cả bản gốc, số bản sao, hai đầu đoạn, độ dài, tọa độ điểm trong dung sai 0,001 mm và Undo/Redo. Ở Scale 1D, hướng Y dùng đoạn tham chiếu dài 3 mm. Hệ số 2 cho đầu đoạn (2, 6, 4) và điểm (−3, 4, 1). Bài riêng thử gốc khác 0 và kiểm hệ số 0 bị từ chối.
+Ở [Scale](../../crates/lamynus-app/tests/addon_session/menu_finish/transforms.rs), cú bấm thứ hai từng bị lấy làm điểm gốc. Ba kiểu Scale bây giờ nhận nhiều nguồn, chờ Enter hoặc nhấp phải để chốt rồi mới lấy gốc. Nguồn chọn sẵn vẫn đi thẳng sang chọn gốc. Scale 1D còn cho nhập hệ số sau khi chỉ phương. Với Copy bật, nhân hai một đoạn từ gốc đến (2, 3, 4) và điểm (−3, 2, 1). Kiểm cả bản gốc, số bản sao, hai đầu đoạn, độ dài, tọa độ điểm trong dung sai 0,001 mm và Undo/Redo. Ở Scale 1D, hướng Y dùng đoạn tham chiếu dài 3 mm. Hệ số 2 cho đầu đoạn (2, 6, 4) và điểm (−3, 4, 1). Bài riêng thử gốc khác 0 và kiểm hệ số 0 bị từ chối.
 
 Lượt đầu sau khi sửa đạt 49/50 bài nhưng làm Move chờ thêm Enter, xem cargo-20261230-143214-571759-21484.log. Đã giới hạn thay đổi bước chọn nguồn ở ba lệnh Scale. Lượt kiểm lại tại 200% đạt 50/50 bài trong cargo-20261230-143459-738922-39416.log. Bộ kiểm CMD và menu Transform đạt 57/57 trong cargo-20261230-143416-272359-45736.log. Trước khi thu hẹp thay đổi, bốn thư viện geom, curve-tools, surfaces và transform đã đạt 223/223 trong cargo-20261230-143106-935077-15520.log.
 
@@ -105,7 +105,7 @@ Bốn bài ở 200% trong menu-dpi-values200-20261230-143347.log đạt 366 lư�
 
 **Trên Windows có khác biệt với cấu hình kiểm thử.** Chiều cao khung Command đã lưu là 64 điểm logic, mặc định của khung kiểm là 90. Trên bản trước, ở 200% chữ Reset hiện trong hướng dẫn nhưng bấm chỉ đặt con trỏ, còn danh sách nút thật bị đẩy ra dưới. Khi chưa có đường cong, Advanced và Multi giờ hỏi chọn đường và hiển thị lựa chọn như các lệnh đặt đá dọc đường khác. Với lời nhắc dài hơn khung, cho cuộn phần lời nhắc độc lập, bắt đầu ở cuối để thấy nút. Vùng bấm dùng cùng độ dời với văn bản. Giữ nguyên chiều cao lưu trên máy.
 
-Mở lại bản Windows cuối với tài liệu mới ở 200%, vào Gems ô 3. Lời nhắc còn hai dòng. Bấm Reset trong CMD thấy bản ghi Reset, bấm Enter khi không có nguồn thấy thông báo thiếu vị trí đặt đá, bấm Cancel trở lại Command với bốn khung nhìn trống. Đóng thông báo, trả về 100%, đóng cửa sổ. [Bài kiểm khung 64 điểm](../../crates/om9-app/tests/addon_session/menu_finish/gems.rs) còn thử trường hợp có đường chọn sẵn, cuộn hai chiều ở 200%, bấm Cancel, xác nhận bản vẽ không đổi và không có bước Undo.
+Mở lại bản Windows cuối với tài liệu mới ở 200%, vào Gems ô 3. Lời nhắc còn hai dòng. Bấm Reset trong CMD thấy bản ghi Reset, bấm Enter khi không có nguồn thấy thông báo thiếu vị trí đặt đá, bấm Cancel trở lại Command với bốn khung nhìn trống. Đóng thông báo, trả về 100%, đóng cửa sổ. [Bài kiểm khung 64 điểm](../../crates/lamynus-app/tests/addon_session/menu_finish/gems.rs) còn thử trường hợp có đường chọn sẵn, cuộn hai chiều ở 200%, bấm Cancel, xác nhận bản vẽ không đổi và không có bước Undo.
 
 | Lượt kiểm sau khi sửa khung 64 điểm | Kết quả | Nhật ký trong build/logs |
 |---|---|---|
@@ -113,10 +113,10 @@ Mở lại bản Windows cuối với tài liệu mới ở 200%, vào Gems ô 3
 | Khung 64 điểm, đặt đá, nội suy, Scale với DLL ở 100%, 125%, 150% và 200% | 5/5 ở từng tỷ lệ | menu-dpi-short100-20261230-144339.log, menu-dpi-short125-20261230-144349.log, menu-dpi-short150-20261230-144400.log, menu-dpi-short200-20261230-144410.log |
 | Đặt đá, lời nhắc, nhập liệu | 281 đạt, 9 bỏ qua mặc định | cargo-20261230-144159-871048-35116.log |
 | Chạy riêng tám bài BRep cần worker | 8/8 | menu-final-workers-20261230-144502.log |
-| Bản debug OM9 và DLL có hàm xuất | Biên dịch thành công | cargo-20261230-144258-206259-24912.log, cargo-20261230-144508-432858-14312.log |
+| Bản debug LAMYNUS và DLL có hàm xuất | Biên dịch thành công | cargo-20261230-144258-206259-24912.log, cargo-20261230-144508-432858-14312.log |
 | Gói DLL cuối ở 200%, gồm các ca mới và chọn nút phải của Transform | 12/12 | menu-dpi-final200-20261230-144539.log |
 
-Bản chạy cuối dùng target/debug/om9.exe và target/debug/addons/om9_matrix/om9_matrix.dll. SHA-256 của DLL là 357E62C24544D85C412D8E65F13F68739FBDDF3BB4D52B4E9505D4AB7C4602A5. Không thay bản release. Bài flow_carries_imported_bezel_and_remaps_copy chạy riêng với mẫu có sẵn trên máy và đạt 1/1 trong menu-final-style-20261230-144748.log. Đã kiểm đủ chín bài bỏ qua mặc định. Không đưa mẫu riêng vào kho mã nguồn.
+Bản chạy cuối dùng target/debug/lamynus.exe và target/debug/addons/lamynus_matrix/lamynus_matrix.dll. SHA-256 của DLL là 357E62C24544D85C412D8E65F13F68739FBDDF3BB4D52B4E9505D4AB7C4602A5. Không thay bản release. Bài flow_carries_imported_bezel_and_remaps_copy chạy riêng với mẫu có sẵn trên máy và đạt 1/1 trong menu-final-style-20261230-144748.log. Đã kiểm đủ chín bài bỏ qua mặc định. Không đưa mẫu riêng vào kho mã nguồn.
 
 ## Giới hạn
 

@@ -1,6 +1,6 @@
-   Compiling om9-scene v0.1.0 (H:\OpenMatrix9\crates\om9-scene)
+   Compiling lamynus-scene v0.1.0 (H:\Lamynus\crates\lamynus-scene)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.65s
-     Running tests\camera_fit.rs (L:/om9-target\debug\deps\camera_fit-c7f9a576164e10f9.exe)
+     Running tests\camera_fit.rs (L:/lamynus-target\debug\deps\camera_fit-c7f9a576164e10f9.exe)
 
 running 4 tests
 test center_preserves_rotation_zoom_and_projection ... ok

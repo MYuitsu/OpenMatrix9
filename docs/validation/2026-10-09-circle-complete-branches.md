@@ -1,7 +1,7 @@
 # Circle remaining branches — 2026-10-09
 
-Feature `OM9-CURVE-005` remains `partially_implemented` / `validated_supported_slice`.
-[Current scope](../features/OM9-CURVE-005.md). Source: Matrix8 Book1 PDF138–140,
+Feature `LAMYNUS-CURVE-005` remains `partially_implemented` / `validated_supported_slice`.
+[Current scope](../features/LAMYNUS-CURVE-005.md). Source: Matrix8 Book1 PDF138–140,
 printed128–130. Original engineering contract and Rust example remain unchanged.
 
 ## Native evidence

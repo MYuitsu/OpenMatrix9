@@ -4,19 +4,19 @@ Trạng thái: **runtime đã thay đổi; nghiệm thu hiệu năng và UI đ�
 app/submit để tự chứng nhận presented frames. Hồ sơ forensic trước đó là lịch sử, giữ nguyên.
 
 Kế hoạch được người dùng chấp thuận: [implementation plan](../../design/M01/VIEWPORT-NAVIGATION-IMPLEMENTATION-PLAN.md).
-Owner navigation: M02 `OM9-L2-03-02`; render/resources/invalidation: M01 `OM9-L2-01-06`.
+Owner navigation: M02 `LAMYNUS-L2-03-02`; render/resources/invalidation: M01 `LAMYNUS-L2-01-06`.
 
 ## Code và hành vi
 
 | Phần | Thay đổi thực tế |
 | --- | --- |
-| `om9-app/navigation.rs` | State từng pane, một gesture owner, direct orbit/pan, không inertia; wheel raw → log target → nghiệm critically damped, chốt 180 ms/speed; hủy tail khi drag; rig đồng bộ toàn bộ camera workspace, kể cả restore pose có cùng revision |
-| `om9-app/frame_scheduler.rs`, `ui.rs` | Một clock cho cửa sổ; deadline không sleep; input một lần qua nhiều layout passes; giữ capture qua pane, kết thúc khi focus/Escape/modal/pane biến mất; bỏ state của pane ẩn để không tick vô hạn |
+| `lamynus-app/navigation.rs` | State từng pane, một gesture owner, direct orbit/pan, không inertia; wheel raw → log target → nghiệm critically damped, chốt 180 ms/speed; hủy tail khi drag; rig đồng bộ toàn bộ camera workspace, kể cả restore pose có cùng revision |
+| `lamynus-app/frame_scheduler.rs`, `ui.rs` | Một clock cho cửa sổ; deadline không sleep; input một lần qua nhiều layout passes; giữ capture qua pane, kết thúc khi focus/Escape/modal/pane biến mất; bỏ state của pane ẩn để không tick vô hạn |
 | `camera_rig.rs` | Clamp góc trước khi qua pole; clamp zoom trước khi bù anchor để dùng cùng scale thực; quaternion/f64 được giữ |
 | `gpu_viewport.rs` | Q0–Q3 resolution/MSAA; camera/scene/selection/size/generation guards; worker sở hữu snapshot; resource upload chung 8 MiB/2 ms mỗi lượt; cache theo document identity; texture chốt chỉ publish sau GPU queue completion |
-| `om9-render/scene.rs` | Mesh unique + occurrences; GPU draw instanced; snapshot camera và instance buffer riêng mỗi pass; encoder API dùng chung cho cửa sổ, wrapper headless được giữ |
-| `om9-render/overlay.rs` | Upload tăng dần; camera/model uniforms bất biến theo pass; chia sẻ resident buffers khi đổi MSAA, không dựng lại tất cả curves |
-| `om9-render/timing.rs` | Timestamp queries tùy capability, readback không chờ CPU; tag frame gốc; không gọi timestamp là presentation |
+| `lamynus-render/scene.rs` | Mesh unique + occurrences; GPU draw instanced; snapshot camera và instance buffer riêng mỗi pass; encoder API dùng chung cho cửa sổ, wrapper headless được giữ |
+| `lamynus-render/overlay.rs` | Upload tăng dần; camera/model uniforms bất biến theo pass; chia sẻ resident buffers khi đổi MSAA, không dựng lại tất cả curves |
+| `lamynus-render/timing.rs` | Timestamp queries tùy capability, readback không chờ CPU; tag frame gốc; không gọi timestamp là presentation |
 | `interaction_log.rs` | Queue giới hạn 4096, BufWriter 64 KiB, flush định kỳ, session/executable/source fingerprints, dropped records; raw navigation sequence, deadline, phase, requested/displayed camera, encoded/published/GPU frame IDs |
 | Hover | Dừng hover khi camera chuyển động; truy vấn hover lớn chạy trên owned snapshot, không chặn UI sau release; kết quả được kiểm tra document/camera/scene/viewport |
 | Picking bounds | Sửa enclosing sphere bị thiếu góc hộp và bỏ qua scale/shear. GPU culling dùng cùng quy ước row-major với dynamic model; static API cũ vẫn column-major |
@@ -41,7 +41,7 @@ cơ hội tối ưu tiếp theo, chưa được tuyên bố đã có.
 - Render retained camera/timestamps/fallback + AA + render loop: 15 passed trong 3 suites.
 - Scene bench + retained camera: 17 passed trước khi thêm ca timestamp fallback; 4 benchmark đo riêng
   được ignore theo cấu hình. Không cộng các lượt chạy lặp thành số test độc lập.
-- Build/check dùng `--target-dir L:/om9-target -j 2`; release `opt-level=3`, thin LTO.
+- Build/check dùng `--target-dir L:/lamynus-target -j 2`; release `opt-level=3`, thin LTO.
 - `tools/public_source_audit.py`: 8724 source files, 511 bindings, 510 SVG, 0 errors ở checkpoint.
 
 Các số cuối và command receipts được cập nhật trong JSON đi kèm sau batch hoàn tất.
@@ -102,7 +102,7 @@ cửa sổ và khung chốt được kiểm tra identity + GPU completion.
 > khi document/scene/camera/selection/size/generation khớp, full resolution/4×/LOD0. Không suy app
 > timing thành presentation acceptance và không nâng manual gate từ test tự động.
 
-Theo `AGENTS.md` và `skills/openmatrix9-workflow/references/business-rule-updates.md`, văn bản này
+Theo `AGENTS.md` và `skills/lamynus-workflow/references/business-rule-updates.md`, văn bản này
 chỉ là đề xuất; bản skill nguồn và bản cài đặt chưa được sửa.
 
 ### Initial matrix (before DPI guard)
@@ -115,11 +115,11 @@ Native traces revealed a strict-deadline boundary issue: an event-loop delivery 
 
 ### Timing definitions
 
-Benchmark schema v2 reports `geometry_submit_interval_ms` from monotonic logger timestamp differences (1 ms resolution, interval quantization up to ±1 ms) between actual encoded frames within each continuous moving phase. Scheduler dt alone is insufficient because it also advances while resources are pending. Both metrics and all raw records are retained. `active_frames` counts OM9 geometry submissions, while `active_app_records` includes moving frames that reused a cached texture; neither is claimed to be a physical presentation count. Receive-to-submit samples describe the latest received input batch incorporated in a submission, not OS device-to-photon latency.
+Benchmark schema v2 reports `geometry_submit_interval_ms` from monotonic logger timestamp differences (1 ms resolution, interval quantization up to ±1 ms) between actual encoded frames within each continuous moving phase. Scheduler dt alone is insufficient because it also advances while resources are pending. Both metrics and all raw records are retained. `active_frames` counts LAMYNUS geometry submissions, while `active_app_records` includes moving frames that reused a cached texture; neither is claimed to be a physical presentation count. Receive-to-submit samples describe the latest received input batch incorporated in a submission, not OS device-to-photon latency.
 
 ### GPU bridge regression
 
-`om9-app/tests/gpu_navigation_publication.rs`: 2 hardware-backed tests pass with timestamp queries disabled. They render through the actual egui/wgpu bridge, reject an obsolete generation, force a new encode for a restored pose with an unchanged revision, invalidate equal-epoch/equal-camera caches when document identity changes, reject an oversized texture request before allocation and recover on resize without changing the document. These tests complement the independent four-camera pixel comparison in om9-render.
+`lamynus-app/tests/gpu_navigation_publication.rs`: 2 hardware-backed tests pass with timestamp queries disabled. They render through the actual egui/wgpu bridge, reject an obsolete generation, force a new encode for a restored pose with an unchanged revision, invalidate equal-epoch/equal-camera caches when document identity changes, reject an oversized texture request before allocation and recover on resize without changing the document. These tests complement the independent four-camera pixel comparison in lamynus-render.
 
 ### Corrected DPI matrix and input-cadence checkpoint
 

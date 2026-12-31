@@ -1,6 +1,6 @@
 # 3DM — kế hoạch import đủ object (Rhino 5 jewelry)
 
-Ngày: 2026-10-20 · Trạng thái: **R5-B CORE E2E GREEN — MANUAL UI VÀ EXTENDED V5 CÒN MỞ** · Owner nghiệp vụ: `OM9-L2-01-13` (M03)
+Ngày: 2026-10-20 · Trạng thái: **R5-B CORE E2E GREEN — MANUAL UI VÀ EXTENDED V5 CÒN MỞ** · Owner nghiệp vụ: `LAMYNUS-L2-01-13` (M03)
 
 Tài liệu này là kế hoạch thi công cho yêu cầu "import 3DM này cho đủ object". Nó dựa trên chẩn đoán
 thực tế file `bong 5X7.3dm`, không dựa trên kế hoạch cũ hay giả định.
@@ -49,7 +49,7 @@ Có hai mức, cần chốt trước khi code:
 | Mức | Kết quả | Chi phí | Khuyến nghị |
 |---|---|---|---|
 | **A. Đủ object nhìn thấy/select/export được** | 44/44 native object có host entity; BRep vẫn là `NativeBrep` opaque, có display mesh để vẽ; sửa topology BRep vẫn chưa có | Trung bình, không cần OCCT | Fallback feature-off; không còn claim hiển thị BRep |
-| **B. Đủ object chỉnh sửa hình học** | BRep thành `Geometry::Brep` thật trong OCCT, trim/surface/boolean dùng được | Lớn, phụ thuộc `OM9-L2-01-05` + M00-OCCT chưa duyệt | **Đã chọn cho release Rhino 5** |
+| **B. Đủ object chỉnh sửa hình học** | BRep thành `Geometry::Brep` thật trong OCCT, trim/surface/boolean dùng được | Lớn, phụ thuộc `LAMYNUS-L2-01-05` + M00-OCCT chưa duyệt | **Đã chọn cho release Rhino 5** |
 
 Kế hoạch dưới đây là ladder A → B. R5-B đã được triển khai và đo bằng file thật; R5-A vẫn là fallback
 cho build không có OCCT, nhưng hiện không tự tessellate được BRep không có cached mesh.
@@ -105,7 +105,7 @@ Các kết quả đã đo:
 
 - Không chuyển `NativeBrep` thành OCCT `Geometry::Brep` editable; không làm trim/boolean/solid edit.
 - Không khôi phục userdata proprietary của Matrix/Clayoo vào host entity; chỉ giữ trong retained source
-  và báo loss rõ ràng (đúng exclusion của `OM9-L2-01-13`).
+  và báo loss rõ ràng (đúng exclusion của `LAMYNUS-L2-01-13`).
 - Không material/linetype/dimstyle table vào host document.
 - Không commit file `bong 5X7.3dm` vào repo; chỉ dùng làm fixture local có SHA/provenance.
 
@@ -290,7 +290,7 @@ khi đó ghi rõ "import đủ để xem, export block instance chưa xong".
    - không treo, không mất document cũ, Undo một entry.
 3. Evidence/ledger:
    - lưu log lệnh, SHA file, native SHA, số object/layer/node/display;
-   - cập nhật `OM9-L2-01-13` runtime_implementation và `docs/lamynus-progress.json`;
+   - cập nhật `LAMYNUS-L2-01-13` runtime_implementation và `docs/lamynus-progress.json`;
    - không commit file người dùng; ghi provenance/SHA theo `docs/private-reference-policy.md`.
 
 ## 4. Test matrix
@@ -341,7 +341,7 @@ S1+S2+S3 là điều kiện tối thiểu để **host document có đủ 44 obj
    Kế hoạch này giả định **A**.
 2. Export full document có phải điều kiện hoàn tất của đợt này, hay chỉ cần import đủ để xem?
 3. Có chấp nhận bỏ userdata proprietary khỏi host entity (giữ trong retained source + báo loss) không?
-   Đây là exclusion đã ghi trong `OM9-L2-01-13`.
+   Đây là exclusion đã ghi trong `LAMYNUS-L2-01-13`.
 
 ## 8. Tài liệu tham chiếu
 

@@ -5,17 +5,17 @@
   "status": "in_progress",
   "scope": "Rust-owned accepted numerical Solid construction state, atomic Shape/metadata publication and independent cold FCStd restore; full RCORE-01 remains required",
   "plugin": {
-    "path": "H:/FreeCAD-src/build/solid-construction-runtime35-20261011/bin/OpenMatrix9Gui.pyd",
+    "path": "H:/FreeCAD-src/build/solid-construction-runtime35-20261011/bin/LamynusGui.pyd",
     "bytes": 15826432,
     "sha256": "c695720ecc0f0062143301ea835ddcd78f84816c53591692b28a733ff638b291"
   },
   "previous_plugin": {
-    "path": "H:/FreeCAD-src/build/solid-construction-runtime34-20261011/bin/OpenMatrix9Gui.pyd",
+    "path": "H:/FreeCAD-src/build/solid-construction-runtime34-20261011/bin/LamynusGui.pyd",
     "bytes": 15826432,
     "sha256": "ad96f71f6371da2abcc9e02868a7bb4c3f3576dac4917b7b9785eae8747d1939"
   },
   "baseline_plugin": {
-    "path": "H:/FreeCAD-src/build/solid-publication-runtime33-20261011/bin/OpenMatrix9Gui.pyd",
+    "path": "H:/FreeCAD-src/build/solid-publication-runtime33-20261011/bin/LamynusGui.pyd",
     "bytes": 15797248,
     "sha256": "0763215778d3ec5e0c1fdff72955daaf49fa2d541235f8c78bb279b0d649f5cd"
   },
@@ -30,7 +30,7 @@
     "sha256": "8819fc482151dfef1964d7d3071ebd67ab3137a5a9d660b99a708ce13c395677"
   },
   "host_executable": {
-    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
     "bytes": 743424,
     "sha256": "edacc467a1bbf247b7339496ea3e7a6fd81d73dd0dca1e33647aa3a6abd351da"
   },
@@ -57,48 +57,48 @@
     }
   ],
   "probe": {
-    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/OM9PublicationFault.pyd",
+    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/LamynusPublicationFault.pyd",
     "bytes": 50688,
     "sha256": "9ddd7dea35932a00ea8fecbc96e0d5bd4f71b114589eac1520205ad638aa1530"
   },
   "sources": [
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/solid.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/solid.rs",
       "bytes": 48240,
       "sha256": "9257a927ac06f5cb085a7b576850845281f8f5420b942c77013667200d483ffa"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/prepared_result.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/prepared_result.rs",
       "bytes": 17742,
       "sha256": "c4bf82ba87949cc41db74d8fd4db7f2ee595e45e7bbf0edc595cee862f04e1e4"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/tests/solid_construction_capture.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/tests/solid_construction_capture.rs",
       "bytes": 5163,
       "sha256": "37471d79980cd81d6249e7269db446ae2af306620026e9b98bcab6cdcca03938"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/SolidController.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/SolidController.cpp",
       "bytes": 31860,
       "sha256": "2b6856f7cc7dcde1da7f648df150a23475652f87aa7fd36b5afbf620a6812ee9"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/SolidController.h",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/SolidController.h",
       "bytes": 1505,
       "sha256": "2c2e761e6890d2e6760573646c71163ed3d66e8319c491cc902d8d4e42255452"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/RustBridge.h",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/RustBridge.h",
       "bytes": 13429,
       "sha256": "b4428621f495782ecd7236ff89a07b7983cd7efe16b8871fd1787b060e532bc3"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/tests/rhino_core_solid_construction_smoke.FCMacro",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/tests/rhino_core_solid_construction_smoke.FCMacro",
       "bytes": 9692,
       "sha256": "82c2d5833146226bdeeab944687a5fb054ef9894d66d8f0de8676ebe89982b72"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/tests/rhino_core_solid_construction_cold_smoke.FCMacro",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/tests/rhino_core_solid_construction_cold_smoke.FCMacro",
       "bytes": 2723,
       "sha256": "c770ac39e3ffa9aa442a90e5f43ef05650d7b189516c57532de1fa40e2372a13"
     }
@@ -149,12 +149,12 @@
       "passed": 67,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C695720ECC0F0062143301EA835DDCD78F84816C53591692B28A733FF638B291",
         "pid": 9952,
-        "module_root": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-construction-green35-20261011",
         "exit_code": 0
       },
@@ -170,12 +170,12 @@
         }
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/solid-construction-runtime35-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/solid-construction-runtime35-20261011/bin/LamynusGui.pyd",
         "bytes": 15826432,
         "sha256": "c695720ecc0f0062143301ea835ddcd78f84816c53591692b28a733ff638b291"
       },
       "probe": {
-        "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/OM9PublicationFault.pyd",
+        "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/LamynusPublicationFault.pyd",
         "bytes": 50688,
         "sha256": "9ddd7dea35932a00ea8fecbc96e0d5bd4f71b114589eac1520205ad638aa1530"
       },
@@ -223,12 +223,12 @@
       "passed": 21,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C695720ECC0F0062143301EA835DDCD78F84816C53591692B28A733FF638B291",
         "pid": 40152,
-        "module_root": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-construction-cold35-20261011",
         "exit_code": 0
       },
@@ -244,7 +244,7 @@
         }
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/solid-construction-runtime35-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/solid-construction-runtime35-20261011/bin/LamynusGui.pyd",
         "bytes": 15826432,
         "sha256": "c695720ecc0f0062143301ea835ddcd78f84816c53591692b28a733ff638b291"
       },
@@ -293,12 +293,12 @@
       "passed": 150,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C695720ECC0F0062143301EA835DDCD78F84816C53591692B28A733FF638B291",
         "pid": 43148,
-        "module_root": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-callback-green35-20261011",
         "exit_code": 0
       },
@@ -314,12 +314,12 @@
         }
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/solid-construction-runtime35-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/solid-construction-runtime35-20261011/bin/LamynusGui.pyd",
         "bytes": 15826432,
         "sha256": "c695720ecc0f0062143301ea835ddcd78f84816c53591692b28a733ff638b291"
       },
       "probe": {
-        "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/OM9PublicationFault.pyd",
+        "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/LamynusPublicationFault.pyd",
         "bytes": 50688,
         "sha256": "9ddd7dea35932a00ea8fecbc96e0d5bd4f71b114589eac1520205ad638aa1530"
       },
@@ -367,12 +367,12 @@
       "passed": 86,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C695720ECC0F0062143301EA835DDCD78F84816C53591692B28A733FF638B291",
         "pid": 21076,
-        "module_root": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-publication-green35-20261011",
         "exit_code": 0
       },
@@ -388,12 +388,12 @@
         }
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/solid-construction-runtime35-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/solid-construction-runtime35-20261011/bin/LamynusGui.pyd",
         "bytes": 15826432,
         "sha256": "c695720ecc0f0062143301ea835ddcd78f84816c53591692b28a733ff638b291"
       },
       "probe": {
-        "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/OM9PublicationFault.pyd",
+        "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/LamynusPublicationFault.pyd",
         "bytes": 50688,
         "sha256": "9ddd7dea35932a00ea8fecbc96e0d5bd4f71b114589eac1520205ad638aa1530"
       },
@@ -441,12 +441,12 @@
       "passed": 70,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C695720ECC0F0062143301EA835DDCD78F84816C53591692B28A733FF638B291",
         "pid": 11156,
-        "module_root": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-commands35-20261011",
         "exit_code": 0
       },
@@ -462,7 +462,7 @@
         }
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/solid-construction-runtime35-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/solid-construction-runtime35-20261011/bin/LamynusGui.pyd",
         "bytes": 15826432,
         "sha256": "c695720ecc0f0062143301ea835ddcd78f84816c53591692b28a733ff638b291"
       },
@@ -511,12 +511,12 @@
       "passed": 252,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C695720ECC0F0062143301EA835DDCD78F84816C53591692B28A733FF638B291",
         "pid": 28464,
-        "module_root": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-options35-20261011",
         "exit_code": 0
       },
@@ -532,7 +532,7 @@
         }
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/solid-construction-runtime35-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/solid-construction-runtime35-20261011/bin/LamynusGui.pyd",
         "bytes": 15826432,
         "sha256": "c695720ecc0f0062143301ea835ddcd78f84816c53591692b28a733ff638b291"
       },
@@ -581,12 +581,12 @@
       "passed": 93,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C695720ECC0F0062143301EA835DDCD78F84816C53591692B28A733FF638B291",
         "pid": 79512,
-        "module_root": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-binding35-20261011",
         "exit_code": 0
       },
@@ -602,7 +602,7 @@
         }
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/solid-construction-runtime35-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/solid-construction-runtime35-20261011/bin/LamynusGui.pyd",
         "bytes": 15826432,
         "sha256": "c695720ecc0f0062143301ea835ddcd78f84816c53591692b28a733ff638b291"
       },
@@ -651,12 +651,12 @@
       "passed": 18,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C695720ECC0F0062143301EA835DDCD78F84816C53591692B28A733FF638B291",
         "pid": 60388,
-        "module_root": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\solid-construction-runtime35-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-policy35-20261011",
         "exit_code": 0
       },
@@ -672,7 +672,7 @@
         }
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/solid-construction-runtime35-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/solid-construction-runtime35-20261011/bin/LamynusGui.pyd",
         "bytes": 15826432,
         "sha256": "c695720ecc0f0062143301ea835ddcd78f84816c53591692b28a733ff638b291"
       },
@@ -780,12 +780,12 @@
       "unit-context original Box input diagnostic"
     ],
     "launch": {
-      "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+      "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
       "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-      "plugin": "H:\\FreeCAD-src\\build\\solid-publication-runtime33-20261011\\bin\\OpenMatrix9Gui.pyd",
+      "plugin": "H:\\FreeCAD-src\\build\\solid-publication-runtime33-20261011\\bin\\LamynusGui.pyd",
       "plugin_sha256": "0763215778D3EC5E0C1FDFF72955DAAF49FA2D541235F8C78BB279B0D649F5CD",
       "pid": 33204,
-      "module_root": "H:\\FreeCAD-src\\build\\solid-publication-runtime33-20261011\\Mod\\OpenMatrix9",
+      "module_root": "H:\\FreeCAD-src\\build\\solid-publication-runtime33-20261011\\Mod\\Lamynus",
       "output": "H:/FreeCAD-src/build/solid-regression-construction-red33-5-20261011",
       "exit_code": 0
     },
@@ -801,12 +801,12 @@
       }
     },
     "plugin": {
-      "path": "H:/FreeCAD-src/build/solid-publication-runtime33-20261011/bin/OpenMatrix9Gui.pyd",
+      "path": "H:/FreeCAD-src/build/solid-publication-runtime33-20261011/bin/LamynusGui.pyd",
       "bytes": 15797248,
       "sha256": "0763215778d3ec5e0c1fdff72955daaf49fa2d541235f8c78bb279b0d649f5cd"
     },
     "probe": {
-      "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/OM9PublicationFault.pyd",
+      "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/LamynusPublicationFault.pyd",
       "bytes": 50688,
       "sha256": "9ddd7dea35932a00ea8fecbc96e0d5bd4f71b114589eac1520205ad638aa1530"
     },
@@ -856,12 +856,12 @@
       "remove typed original operation and input diagnostic"
     ],
     "launch": {
-      "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+      "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
       "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-      "plugin": "H:\\FreeCAD-src\\build\\solid-construction-runtime34-20261011\\bin\\OpenMatrix9Gui.pyd",
+      "plugin": "H:\\FreeCAD-src\\build\\solid-construction-runtime34-20261011\\bin\\LamynusGui.pyd",
       "plugin_sha256": "AD96F71F6371DA2ABCC9E02868A7BB4C3F3576DAC4917B7B9785EAE8747D1939",
       "pid": 49536,
-      "module_root": "H:\\FreeCAD-src\\build\\solid-construction-runtime34-20261011\\Mod\\OpenMatrix9",
+      "module_root": "H:\\FreeCAD-src\\build\\solid-construction-runtime34-20261011\\Mod\\Lamynus",
       "output": "H:/FreeCAD-src/build/solid-regression-construction-green34-2-20261011",
       "exit_code": 0
     },
@@ -877,12 +877,12 @@
       }
     },
     "plugin": {
-      "path": "H:/FreeCAD-src/build/solid-construction-runtime34-20261011/bin/OpenMatrix9Gui.pyd",
+      "path": "H:/FreeCAD-src/build/solid-construction-runtime34-20261011/bin/LamynusGui.pyd",
       "bytes": 15826432,
       "sha256": "ad96f71f6371da2abcc9e02868a7bb4c3f3576dac4917b7b9785eae8747d1939"
     },
     "probe": {
-      "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/OM9PublicationFault.pyd",
+      "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/LamynusPublicationFault.pyd",
       "bytes": 50688,
       "sha256": "9ddd7dea35932a00ea8fecbc96e0d5bd4f71b114589eac1520205ad638aa1530"
     },
@@ -959,12 +959,12 @@
       "passed": 69,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "93477220ACAC688694DEC86327992C24655FF5F4FF32CE06C946CEB7B8DD84FA",
         "pid": 61428,
-        "module_root": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-builder-fault32-20261011",
         "exit_code": 0
       },
@@ -980,12 +980,12 @@
         }
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/solid-publication-runtime32-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/solid-publication-runtime32-20261011/bin/LamynusGui.pyd",
         "bytes": 15796224,
         "sha256": "93477220acac688694dec86327992c24655ff5f4ff32ce06c946ceb7b8dd84fa"
       },
       "probe": {
-        "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/OM9PublicationFault.pyd",
+        "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/LamynusPublicationFault.pyd",
         "bytes": 50688,
         "sha256": "9ddd7dea35932a00ea8fecbc96e0d5bd4f71b114589eac1520205ad638aa1530"
       },
@@ -1033,12 +1033,12 @@
       "passed": 72,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "93477220ACAC688694DEC86327992C24655FF5F4FF32CE06C946CEB7B8DD84FA",
         "pid": 82268,
-        "module_root": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-surface-fault32-20261011",
         "exit_code": 0
       },
@@ -1054,12 +1054,12 @@
         }
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/solid-publication-runtime32-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/solid-publication-runtime32-20261011/bin/LamynusGui.pyd",
         "bytes": 15796224,
         "sha256": "93477220acac688694dec86327992c24655ff5f4ff32ce06c946ceb7b8dd84fa"
       },
       "probe": {
-        "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/OM9PublicationFault.pyd",
+        "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/LamynusPublicationFault.pyd",
         "bytes": 50688,
         "sha256": "9ddd7dea35932a00ea8fecbc96e0d5bd4f71b114589eac1520205ad638aa1530"
       },
@@ -1107,12 +1107,12 @@
       "passed": 18,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "93477220ACAC688694DEC86327992C24655FF5F4FF32CE06C946CEB7B8DD84FA",
         "pid": 47944,
-        "module_root": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-builder-publication32-20261011",
         "exit_code": 0
       },
@@ -1128,7 +1128,7 @@
         }
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/solid-publication-runtime32-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/solid-publication-runtime32-20261011/bin/LamynusGui.pyd",
         "bytes": 15796224,
         "sha256": "93477220acac688694dec86327992c24655ff5f4ff32ce06c946ceb7b8dd84fa"
       },
@@ -1177,12 +1177,12 @@
       "passed": 30,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "93477220ACAC688694DEC86327992C24655FF5F4FF32CE06C946CEB7B8DD84FA",
         "pid": 72644,
-        "module_root": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-surface-publication32-20261011",
         "exit_code": 0
       },
@@ -1198,7 +1198,7 @@
         }
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/solid-publication-runtime32-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/solid-publication-runtime32-20261011/bin/LamynusGui.pyd",
         "bytes": 15796224,
         "sha256": "93477220acac688694dec86327992c24655ff5f4ff32ce06c946ceb7b8dd84fa"
       },
@@ -1247,12 +1247,12 @@
       "passed": 5,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "93477220ACAC688694DEC86327992C24655FF5F4FF32CE06C946CEB7B8DD84FA",
         "pid": 34956,
-        "module_root": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-edit-callback32-20261011",
         "exit_code": 0
       },
@@ -1268,7 +1268,7 @@
         }
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/solid-publication-runtime32-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/solid-publication-runtime32-20261011/bin/LamynusGui.pyd",
         "bytes": 15796224,
         "sha256": "93477220acac688694dec86327992c24655ff5f4ff32ce06c946ceb7b8dd84fa"
       },
@@ -1317,12 +1317,12 @@
       "passed": 23,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "93477220ACAC688694DEC86327992C24655FF5F4FF32CE06C946CEB7B8DD84FA",
         "pid": 31160,
-        "module_root": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-atomic-api32-20261011",
         "exit_code": 0
       },
@@ -1338,7 +1338,7 @@
         }
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/solid-publication-runtime32-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/solid-publication-runtime32-20261011/bin/LamynusGui.pyd",
         "bytes": 15796224,
         "sha256": "93477220acac688694dec86327992c24655ff5f4ff32ce06c946ceb7b8dd84fa"
       },
@@ -1387,12 +1387,12 @@
       "passed": 468,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "93477220ACAC688694DEC86327992C24655FF5F4FF32CE06C946CEB7B8DD84FA",
         "pid": 83028,
-        "module_root": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-surface-preview32-20261011",
         "exit_code": 0
       },
@@ -1408,12 +1408,12 @@
         }
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/solid-publication-runtime32-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/solid-publication-runtime32-20261011/bin/LamynusGui.pyd",
         "bytes": 15796224,
         "sha256": "93477220acac688694dec86327992c24655ff5f4ff32ce06c946ceb7b8dd84fa"
       },
       "probe": {
-        "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/OM9PublicationFault.pyd",
+        "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/LamynusPublicationFault.pyd",
         "bytes": 50688,
         "sha256": "9ddd7dea35932a00ea8fecbc96e0d5bd4f71b114589eac1520205ad638aa1530"
       },
@@ -1461,12 +1461,12 @@
       "passed": 18,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "93477220ACAC688694DEC86327992C24655FF5F4FF32CE06C946CEB7B8DD84FA",
         "pid": 25824,
-        "module_root": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\solid-publication-runtime32-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-camera32-20261011",
         "exit_code": 0
       },
@@ -1482,7 +1482,7 @@
         }
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/solid-publication-runtime32-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/solid-publication-runtime32-20261011/bin/LamynusGui.pyd",
         "bytes": 15796224,
         "sha256": "93477220acac688694dec86327992c24655ff5f4ff32ce06c946ceb7b8dd84fa"
       },
@@ -1527,7 +1527,7 @@
     }
   ],
   "prior_plugin": {
-    "path": "H:/FreeCAD-src/build/solid-publication-runtime32-20261011/bin/OpenMatrix9Gui.pyd",
+    "path": "H:/FreeCAD-src/build/solid-publication-runtime32-20261011/bin/LamynusGui.pyd",
     "bytes": 15796224,
     "sha256": "93477220acac688694dec86327992c24655ff5f4ff32ce06c946ceb7b8dd84fa"
   },
@@ -1542,7 +1542,7 @@
     "Production deployment/ABI acceptance remains pending. Tests use the isolated App19/camera-guard GUI host; shared SDK binaries are unchanged. Current Runtime35 has757 assertions/8 actual host exits0. Historical Runtime32 caller703/8 remains a separate cohort, not a Runtime35 rerun.",
     "One prior owned test launcher attempt terminated with ntdll invalid-handle c0000008 before recorded bootstrap telemetry; identical-binary retry passes, underlying startup cause remains unproven. Early new camera fixtures lacked pivy initialization or the checked-action argument; these attempts are retained and excluded from final proof.",
     "The Solid owned solver fingerprint excludes only native Checked cache bits on an independent copy. This is a tested publication-integrity guard, not a global geometric equivalence, deviation, conversion or topology-map certificate. Full Solid GeometryResult/conversion/maps remain required.",
-    "OM9SolidConstruction is Rust-owned numerical input evidence only. Full Solid GeometryResult, complete source attributes/master/provenance, selected FitPoints native source guards, conversion/deviation and parameter/topology maps remain required. It does not certify current/live validity or preserve every original numeric input token.",
+    "LamynusSolidConstruction is Rust-owned numerical input evidence only. Full Solid GeometryResult, complete source attributes/master/provenance, selected FitPoints native source guards, conversion/deviation and parameter/topology maps remain required. It does not certify current/live validity or preserve every original numeric input token.",
     "The captured frame is the session input frame at capture, not a promised initial frame. Existing Solid math still uses document-world mm and existing solver tolerances; storing and latching the unit-context revision does not establish tolerance-driven solver behavior.",
     "Warm and cold archives cover the five named command recipes. No actual Solid preview was constructed; preview leases, worker dispatch, arbitrary later callbacks and every original family/adapter/C01–C12/T01–T11 still require evidence."
   ],

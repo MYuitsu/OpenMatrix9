@@ -1,4 +1,4 @@
-    Checking openmatrix9_rust v0.1.0 (H:\FreeCAD-src\build\om9-perf-dev\rust)
+    Checking lamynus_rust v0.1.0 (H:\FreeCAD-src\build\lamynus-perf-dev\rust)
 warning: this looks like you are trying to use `.. *= ..`, but you really are doing `.. = (* ..)`
    --> src\spline.rs:154:67
     |
@@ -115,8 +115,8 @@ help: elide the lifetimes
 67 + fn query(s: &mut Store, h: u64) -> Result<&mut SnapQuery, String> {
    |
 
-warning: `openmatrix9_rust` (lib test) generated 11 warnings (1 duplicate) (run `cargo clippy --fix --lib -p openmatrix9_rust --tests -- ` to apply 8 suggestions)
-warning: `openmatrix9_rust` (lib) generated 11 warnings (10 duplicates)
+warning: `lamynus_rust` (lib test) generated 11 warnings (1 duplicate) (run `cargo clippy --fix --lib -p lamynus_rust --tests -- ` to apply 8 suggestions)
+warning: `lamynus_rust` (lib) generated 11 warnings (10 duplicates)
 warning: value assigned to `p` is never read
    --> tests\phase2_ffi_contract.rs:110:9
     |
@@ -135,7 +135,7 @@ warning: manual creation of a dangling pointer
    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#manual_dangling_ptr
    = note: `#[warn(clippy::manual_dangling_ptr)]` on by default
 
-warning: `openmatrix9_rust` (test "phase2_ffi_contract") generated 2 warnings (run `cargo clippy --fix --test "phase2_ffi_contract" -p openmatrix9_rust -- ` to apply 1 suggestion)
+warning: `lamynus_rust` (test "phase2_ffi_contract") generated 2 warnings (run `cargo clippy --fix --test "phase2_ffi_contract" -p lamynus_rust -- ` to apply 1 suggestion)
 warning: unnecessary use of `clone` to create a slice from a reference
    --> tests\phase2_curve_core.rs:139:33
     |
@@ -153,5 +153,5 @@ warning: unnecessary use of `clone` to create a slice from a reference
     |
     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#cloned_ref_to_slice_refs
 
-warning: `openmatrix9_rust` (test "phase2_curve_core") generated 2 warnings (run `cargo clippy --fix --test "phase2_curve_core" -p openmatrix9_rust -- ` to apply 2 suggestions)
+warning: `lamynus_rust` (test "phase2_curve_core") generated 2 warnings (run `cargo clippy --fix --test "phase2_curve_core" -p lamynus_rust -- ` to apply 2 suggestions)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.11s

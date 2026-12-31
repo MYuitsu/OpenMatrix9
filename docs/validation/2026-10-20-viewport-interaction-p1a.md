@@ -6,7 +6,7 @@ not implemented.
 
 ## Change
 
-- `crates/om9-render/src/scene.rs`
+- `crates/lamynus-render/src/scene.rs`
   - `chunk_capacity_for`: chunks grow in `2/8/32/128/256 MB` classes, never at the device's maximum
     buffer size. The old path opened a ~2 GB chunk when a 1 MB chunk filled, once per view.
   - `pending_vertices` / `pending_indices`: `add_mesh` and `add_static` append bytes; `flush_uploads`
@@ -28,7 +28,7 @@ Open time was polled until the window responded; VRAM is
 
 ## Tests
 
-- `cargo test --release -p om9-render --test scene_bench -j 2` (serial direct run): 15 passed, 4 ignored;
+- `cargo test --release -p lamynus-render --test scene_bench -j 2` (serial direct run): 15 passed, 4 ignored;
   2000 objects 1.07 ms/frame, heavy meshes 0.18 ms/frame.
 - The same suite run once hung for >10 minutes with the app's release binary also running; the serial
   direct run completed in 8 s. Treat that as a transient GPU/driver/parallel-run condition and re-run
@@ -51,14 +51,14 @@ Measured on the same 1,000-earring scene:
 | P1b full detail | 10 s | 2.05 GB | 2.39 GB | 19.3 / 18.9 / 18.7 ms |
 | P1b + LOD 1200 | ~10 s | **1.05 GB** | **1.36 GB** | **16.7 / 16.6 / 16.7 ms** |
 
-Tests: `om9-app --lib` 116 passed, `interaction_log` 1 passed. P1b therefore meets the 1k VRAM/open
+Tests: `lamynus-app --lib` 116 passed, `interaction_log` 1 passed. P1b therefore meets the 1k VRAM/open
 targets; the remaining 60 fps p95 for full detail needs P2 LOD/instancing.
 
 ## P2a — automatic display LOD (same day)
 
 Without any environment variable, a document scene above the triangle budget is decimated per unique
-mesh by `OM9_VIEWPORT_TRI_BUDGET` (default 12,000,000 displayed triangles), scaled by the number of
-root occurrences (not expanded object count). Manual `OM9_VIEWPORT_LOD=<triangles>` still overrides,
+mesh by `LAMYNUS_VIEWPORT_TRI_BUDGET` (default 12,000,000 displayed triangles), scaled by the number of
+root occurrences (not expanded object count). Manual `LAMYNUS_VIEWPORT_LOD=<triangles>` still overrides,
 `off` disables. Measured 1,000 earrings: open 3 s, VRAM 0.55 GB, private 1.03 GB, orbit/zoom/pan p95
 17.4/17.0/17.1 ms; screenshot `build/stress-27000/auto-lod-1k.png`. Tests: app lib 116 passed,
 interaction_log 1 passed. Instancing (P2b) is still needed for 8k/500k; automatic LOD alone does not
@@ -73,10 +73,10 @@ needed for this gate. 500,000 objects remain untested.
 
 ## 500,000-object gate — blocked at fixture generation (2026-10-20)
 
-Generating a real 500,000-entity `.om9` fixture with `stress_instances` did not finish within 10
+Generating a real 500,000-entity `.lamx` fixture with `stress_instances` did not finish within 10
 minutes (killed; no viewport measurement). The failure is in the document/archive writer path for
 500k entities, before the renderer is reached, not in the viewport. `document_limits` had to be raised
-to `OM9_MAX_OBJECTS=600000` and `OM9_MAX_BYTES=4 GB` just to admit it.
+to `LAMYNUS_MAX_OBJECTS=600000` and `LAMYNUS_MAX_BYTES=4 GB` just to admit it.
 
 Next step for the 500k gate: measure with an instanced/virtual scene (one definition, N occurrences is
 already what the fixture uses, but the document still serializes 500k entities) or profile
@@ -88,7 +88,7 @@ fixture opens and camera-audit numbers exist.
 Implemented and unit-tested: locked QEM (`simplify_with_error_locked`), automatic feature locks
 (open boundaries and sharp edges > 30 degrees), per-level `ClusterGroup.errors_world`, feature-locked
 display LOD, selected objects forced to LOD 0, cluster coarse-pixel threshold wired to the shader
-(`OM9_CLUSTER_PIXELS`), and `OM9_LOD_SHARP_DEGREES` for jewellery-specific sharpness. Tests: QEM 6,
+(`LAMYNUS_CLUSTER_PIXELS`), and `LAMYNUS_LOD_SHARP_DEGREES` for jewellery-specific sharpness. Tests: QEM 6,
 meshlet 7, app LOD 2, all passing. Still missing: multi-level shader selection, instance path, and the
 image-diff/zoom-matrix accuracy evidence.
 
@@ -96,7 +96,7 @@ image-diff/zoom-matrix accuracy evidence.
 
 - `qem::accuracy_tests`: sphere 1024 -> 512 triangles, area error 1.41%, volume 3.12%.
 - `qem::prong_accuracy_tests`: 0.4 mm x 2 mm prong, 1024 -> tiles at 50%, bounding box moves < 1e-4 mm.
-- `om9-app/tests/accuracy_fixture.rs` on `bong.om9`: area error over 8 BReps worst 0.49% at 50% LOD;
+- `lamynus-app/tests/accuracy_fixture.rs` on `bong.lamx`: area error over 8 BReps worst 0.49% at 50% LOD;
   image diff at 75% LOD worst 0.34%, while 50% LOD reaches 3.07% (too much for close-up).
 - Decision: LOD 0-75% near/selected; 50% only for small projected objects.
 
@@ -117,9 +117,9 @@ draw to GPU (cluster compute + indirect) for any further gain.
 ## Picking 27k baseline (2026-10-20)
 
 BVH is integrated into `pick_candidates` (fat ray using tolerance x world-per-pixel) and all 7
-`world_picking` tests pass. On `bong-27k.om9`, a pick through the dense cloud averaged **1214.89 ms**
+`world_picking` tests pass. On `bong-27k.lamx`, a pick through the dense cloud averaged **1214.89 ms**
 over 20 picks: the BVH rejects off-ray objects, but the ray still crosses thousands of objects and the
-exact geometry tests dominate. `om9-app/tests/pick_27k.rs` records this RED baseline. Next: distance
+exact geometry tests dominate. `lamynus-app/tests/pick_27k.rs` records this RED baseline. Next: distance
 ordered traversal with early out for a single pick, and screen-space AABB candidates for the ambiguity
 list.
 
@@ -141,15 +141,15 @@ picking, or leaf-level triangle AABBs inside the CPU BVH.
 
 `MatrixApp` now keeps an ephemeral per-view `CameraMotion` (pose = target, azimuth, elevation, radius,
 ortho span). Manual orbit/pan/zoom update the target; each frame eases the current pose towards it
-(`1 - exp(-dt/tau)`, default tau 60 ms, `OM9_CAMERA_SMOOTH_MS`, 0 disables). Zoom interpolates in log
+(`1 - exp(-dt/tau)`, default tau 60 ms, `LAMYNUS_CAMERA_SMOOTH_MS`, 0 disables). Zoom interpolates in log
 distance, azimuth takes the shortest path, and the final frame equals the requested camera. Hover
 picking is skipped while the camera is moving, so the 27k pick cannot run every animated frame.
 
-Evidence on `bong-729-whole.om9` with `OM9_INTERACTION_LOG`: a 30-step drag produced 11 camera events
+Evidence on `bong-729-whole.lamx` with `LAMYNUS_INTERACTION_LOG`: a 30-step drag produced 11 camera events
 with monotone revisions (2..7) and no single-frame jump to the final target; `tau_ms=60`. The scripted
-`OM9_CAMERA_AUDIT` path bypasses smoothing and keeps its deterministic camera numbers.
+`LAMYNUS_CAMERA_AUDIT` path bypasses smoothing and keeps its deterministic camera numbers.
 
-Tests: `camera_motion` 5/5, `om9-app --lib` 122/122.
+Tests: `camera_motion` 5/5, `lamynus-app --lib` 122/122.
 
 ## Manual gesture log: zoom burst diagnosis (2026-10-20)
 
@@ -170,9 +170,9 @@ raise the display rate.
 `frame_pace::FramePacer` schedules the next frame from an absolute deadline and sleeps out early
 input-driven wakeups, so the interval is stable instead of bursting.
 
-- 729 whole earrings, synthetic right-drag, `OM9_FRAME_HZ=30`: 28 logged frames, dt min/median/p95/max
+- 729 whole earrings, synthetic right-drag, `LAMYNUS_FRAME_HZ=30`: 28 logged frames, dt min/median/p95/max
   **33.3 / 33.6 / 33.8 / 33.9 ms**, 0 frames under 25 ms or over 40 ms.
-- `OM9_FRAME_HZ=60` on the same scene: median **31.2 ms** (not 16.7), and `OM9_MSAA=1` does not change
+- `LAMYNUS_FRAME_HZ=60` on the same scene: median **31.2 ms** (not 16.7), and `LAMYNUS_MSAA=1` does not change
   it (31.1 ms). The 60 Hz floor is therefore not MSAA or triangle budget; it is the per-frame
   present/compositor cost of this session (RDP is 30 Hz-class) and needs the GPU timestamp / local
   console test before further quality changes.
@@ -184,7 +184,7 @@ Outliers in `pace30-final.jsonl` (dt 36-455 ms) happened when the drag button wa
 motion settled and the paced loop stopped, so the next pointer move inherited the idle gap. The loop
 now stays paced while the button is still down, and only stops after release.
 
-Log `hold30-729.jsonl` (729 scene, OM9_FRAME_HZ=30, 500 ms hold then 40-step drag): 18 frames, dt
+Log `hold30-729.jsonl` (729 scene, LAMYNUS_FRAME_HZ=30, 500 ms hold then 40-step drag): 18 frames, dt
 min/median/p95/max **33.3 / 33.7 / 33.8 / 33.8 ms**, 0 frames over 40 ms.
 
 ## Residual 30 Hz outliers (2026-10-20)
@@ -208,7 +208,7 @@ the fixed 0.01 near plane.
 The wheel clamp that dropped input was removed: the whole burst is applied to the target and the
 camera spring spreads it over frames. Synthetic wheel at the perspective pane, 729 scene: radius
 100 -> 59.8 -> 45.2 -> 31.6 -> 25.9, then 20.3 -> 10.1 with further wheel; 30 Hz pacing stays at
-33.3-33.9 ms. `camera_motion` tests 6/6; `om9-app --lib` 125/125.
+33.3-33.9 ms. `camera_motion` tests 6/6; `lamynus-app --lib` 125/125.
 
 ## Deep zoom follow-up (2026-10-21)
 
@@ -224,7 +224,7 @@ camera spring spreads it over frames. Synthetic wheel at the perspective pane, 7
 
 ## Deep zoom audit (2026-10-21)
 
-`OM9_CAMERA_AUDIT=120`, `OM9_AUDIT_ZOOM_FACTOR=0.9`, 729 scene:
+`LAMYNUS_CAMERA_AUDIT=120`, `LAMYNUS_AUDIT_ZOOM_FACTOR=0.9`, 729 scene:
 
 - fit zoom frames: 4.7-5.0 ms, prepare 0.1 ms, draw 0.2 ms.
 - deep zoom (radius 1.1 -> 0.9 mm): frame 652-693 ms, **prepare 216-230 ms**, draw 38-47 ms.
@@ -238,7 +238,7 @@ The close-range toggle was computed per viewport camera, so four panes fought ov
 rebuilt the batch every frame. `GpuViewport::close_mode` is now computed once from the active view and
 passed to all panes.
 
-Audit `OM9_CAMERA_AUDIT=120`, `OM9_AUDIT_ZOOM_FACTOR=0.9`, 729 scene:
+Audit `LAMYNUS_CAMERA_AUDIT=120`, `LAMYNUS_AUDIT_ZOOM_FACTOR=0.9`, 729 scene:
 
 - radius 54.6 -> 1.1 -> 0.896 mm: frame **4.8-5.1 ms** (max 219.7 ms for the one-time rebuild),
   prepare **0.02 ms**, draw **0.24 ms**.

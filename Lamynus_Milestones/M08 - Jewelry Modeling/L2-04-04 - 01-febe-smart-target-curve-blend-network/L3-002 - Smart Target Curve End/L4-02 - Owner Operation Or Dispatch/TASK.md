@@ -1,8 +1,8 @@
 {
   "schema_version": "lamynus.m08.l4.v1",
-  "task_id": "OM9-L4-04-04-002-02",
-  "parent_l3_id": "OM9-L3-04-04-002",
-  "owner_module_id": "OM9-L2-04-04",
+  "task_id": "LAMYNUS-L4-04-04-002-02",
+  "parent_l3_id": "LAMYNUS-L3-04-04-002",
+  "owner_module_id": "LAMYNUS-L2-04-04",
   "parent_capability_id": "cap.04-04.smart-target-curve-end",
   "milestone_id": "M08",
   "target_milestone": "M08",
@@ -65,12 +65,12 @@
     "CurveRef, selected end (start/end), SmartTargetId, direction vector"
   ],
   "outputs": [
-    "implementation/evidence/M08/OM9-L4-04-04-002-02/build-and-tests.json",
-    "implementation/evidence/M08/OM9-L4-04-04-002-02/operation-review.md"
+    "implementation/evidence/M08/LAMYNUS-L4-04-04-002-02/build-and-tests.json",
+    "implementation/evidence/M08/LAMYNUS-L4-04-04-002-02/operation-review.md"
   ],
   "api_contract_and_callers": [
-    "Canonical owner: OM9-L2-04-04; capability: cap.04-04.smart-target-curve-end; role: interactive_feature.",
-    "Dependent owner modules (check actual API after source audit): OM9-L2-01-04, OM9-L2-02-04.",
+    "Canonical owner: LAMYNUS-L2-04-04; capability: cap.04-04.smart-target-curve-end; role: interactive_feature.",
+    "Dependent owner modules (check actual API after source audit): LAMYNUS-L2-01-04, LAMYNUS-L2-02-04.",
     "Typed contract MUST include IDs/units/frames/tolerance/transaction/errors, and preview snapshot; specific Rust structs/functions not asserted until local inspection.",
     "Only this L3 owns described feature. Other menus/services are callers; use shared kernel and feature graph."
   ],
@@ -89,12 +89,12 @@
     "Every depends_on_task_ids task PASS with evidence; if not stop BLOCKED_DEPENDENCY"
   ],
   "depends_on_task_ids": [
-    "OM9-L4-04-04-002-01",
-    "OM9-L4-04-04-001-02"
+    "LAMYNUS-L4-04-04-002-01",
+    "LAMYNUS-L4-04-04-001-02"
   ],
   "depends_on_module_ids": [
-    "OM9-L2-01-04",
-    "OM9-L2-02-04"
+    "LAMYNUS-L2-01-04",
+    "LAMYNUS-L2-02-04"
   ],
   "geometry_invariants": [
     "Canonical shapes/curves via Rust domain + OCCT FFI; never treat renderer tessellation or viewport cache as authoritative BRep.",
@@ -116,7 +116,7 @@
     "specs/08-ms08-advanced-jewelry-modeling/01-febe-smart-target-curve-blend-network/002-febe-smart-target-curve-end/l3.json (READ ONLY)",
     "specs/08-ms08-advanced-jewelry-modeling/01-febe-smart-target-curve-blend-network/module.json (READ ONLY)",
     "REAL_SOURCE_FILES_MUST_BE_DISCOVERED_AND_LOGGED_IN_PHASE_01 (no invented crate paths)",
-    "implementation/evidence/M08/OM9-L4-04-04-002-02/*",
+    "implementation/evidence/M08/LAMYNUS-L4-04-04-002-02/*",
     "tests/fixtures/m08/* (proposed only; create in actual implementation workspace after checkout)"
   ],
   "automated_tests": [

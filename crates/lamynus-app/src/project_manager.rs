@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Matrix Project Manager and Job Bag state (OM9-L2-03-15).
+//! Matrix Project Manager and Job Bag state (LAMYNUS-L2-03-15).
 //!
 //! This module owns project rows, numbered job-bag slots, the Master
 //! job bag and project notes. It is deliberately independent of egui and of the

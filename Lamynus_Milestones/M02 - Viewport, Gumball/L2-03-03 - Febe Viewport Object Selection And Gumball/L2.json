@@ -1,12 +1,12 @@
 {
   "level": "L2",
-  "id": "OM9-L2-03-03",
+  "id": "LAMYNUS-L2-03-03",
   "milestone": "M02",
   "title": "Febe Viewport Object Selection And Gumball",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "Chọn đối tượng theo khung và Gumball trực quan",
   "definition": {
-    "module_id": "OM9-L2-03-03",
+    "module_id": "LAMYNUS-L2-03-03",
     "milestone_id": "M02",
     "tag": "febe",
     "delivery": "mainline",
@@ -40,8 +40,8 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-01-07",
-      "OM9-L2-03-01"
+      "LAMYNUS-L2-01-07",
+      "LAMYNUS-L2-03-01"
     ],
     "downstream_contracts": [],
     "early_slices": [],
@@ -51,27 +51,27 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-03-03-001",
+      "id": "LAMYNUS-L3-03-03-001",
       "file": "M02 - Viewport, Gumball/L2-03-03 - Febe Viewport Object Selection And Gumball/L3-001 - Matrix Click Shift Ctrl Select/l3.json"
     },
     {
-      "id": "OM9-L3-03-03-002",
+      "id": "LAMYNUS-L3-03-03-002",
       "file": "M02 - Viewport, Gumball/L2-03-03 - Febe Viewport Object Selection And Gumball/L3-002 - Matrix Left Right Drag Selection/l3.json"
     },
     {
-      "id": "OM9-L3-03-03-003",
+      "id": "LAMYNUS-L3-03-03-003",
       "file": "M02 - Viewport, Gumball/L2-03-03 - Febe Viewport Object Selection And Gumball/L3-003 - Matrix Ambiguous Selection Popup/l3.json"
     },
     {
-      "id": "OM9-L3-03-03-004",
+      "id": "LAMYNUS-L3-03-03-004",
       "file": "M02 - Viewport, Gumball/L2-03-03 - Febe Viewport Object Selection And Gumball/L3-004 - Matrix Gumball Axis Drag/l3.json"
     },
     {
-      "id": "OM9-L3-03-03-005",
+      "id": "LAMYNUS-L3-03-03-005",
       "file": "M02 - Viewport, Gumball/L2-03-03 - Febe Viewport Object Selection And Gumball/L3-005 - Matrix Gumball Alignment And Relocate/l3.json"
     },
     {
-      "id": "OM9-L3-03-03-006",
+      "id": "LAMYNUS-L3-03-03-006",
       "file": "M02 - Viewport, Gumball/L2-03-03 - Febe Viewport Object Selection And Gumball/L3-006 - Matrix Gumball Numeric Edit/l3.json"
     }
   ],
@@ -79,7 +79,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-03-03",
+    "delivery_owner": "LAMYNUS-L2-03-03",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M02",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -100,12 +100,12 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-03-03-001",
-      "OM9-L3-03-03-002",
-      "OM9-L3-03-03-003",
-      "OM9-L3-03-03-004",
-      "OM9-L3-03-03-005",
-      "OM9-L3-03-03-006"
+      "LAMYNUS-L3-03-03-001",
+      "LAMYNUS-L3-03-03-002",
+      "LAMYNUS-L3-03-03-003",
+      "LAMYNUS-L3-03-03-004",
+      "LAMYNUS-L3-03-03-005",
+      "LAMYNUS-L3-03-03-006"
     ]
   },
   "runtime_implementation": {
@@ -300,7 +300,7 @@
     "target": "standalone Rust Lamynus",
     "scope": "Matrix click/Shift/Ctrl selection, window/crossing marquee, type+layer-swatch popup, Gumball axis drag, alignment/relocate and numeric edit.",
     "evidence": [
-      "implementation/design/M02/OM9-L2-03-03/README.md",
+      "implementation/design/M02/LAMYNUS-L2-03-03/README.md",
       "implementation/evidence/M02/2026-10-22-l2-03-03-selection-gumball-checks.json",
       "crates/lamynus-app/src/ui.rs",
       "crates/lamynus-app/src/session/gumball.rs",
@@ -321,7 +321,7 @@
       "date": "2026-10-22",
       "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
       "checks": "implementation/evidence/M02/2026-10-22-l2-03-03-selection-gumball-checks.json",
-      "readme": "implementation/design/M02/OM9-L2-03-03/README.md",
+      "readme": "implementation/design/M02/LAMYNUS-L2-03-03/README.md",
       "tests": {
         "lamynus-scene": "103 passed, 21 suites",
         "lamynus-app matrix_selection_sequence": "2 passed",
@@ -332,12 +332,12 @@
         "lamynus-app gpu library": "148 passed"
       },
       "l4_evidence": {
-        "OM9-L3-03-03-001": "5/5",
-        "OM9-L3-03-03-002": "5/5",
-        "OM9-L3-03-03-003": "5/5",
-        "OM9-L3-03-03-004": "6/6",
-        "OM9-L3-03-03-005": "6/6",
-        "OM9-L3-03-03-006": "6/6"
+        "LAMYNUS-L3-03-03-001": "5/5",
+        "LAMYNUS-L3-03-03-002": "5/5",
+        "LAMYNUS-L3-03-03-003": "5/5",
+        "LAMYNUS-L3-03-03-004": "6/6",
+        "LAMYNUS-L3-03-03-005": "6/6",
+        "LAMYNUS-L3-03-03-006": "6/6"
       },
       "manual_gate": "M02-UI"
     }

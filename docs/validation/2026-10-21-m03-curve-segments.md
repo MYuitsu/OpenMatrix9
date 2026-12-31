@@ -2,7 +2,7 @@
 
 A plugin can now list a curve's segments and evaluate one segment by index, so a polycurve
 (rectangle, polygon, joined curve) no longer needs an opaque refusal. A native curve is one
-segment. Owner: `OM9-L2-02-04` (`OM9-L3-02-04-005`).
+segment. Owner: `LAMYNUS-L2-02-04` (`LAMYNUS-L3-02-04-005`).
 
 ## Changed
 
@@ -25,17 +25,17 @@ segment. Owner: `OM9-L2-02-04` (`OM9-L3-02-04-005`).
 
 ## Measured batch
 
-Windows x64, rustc 1.98.1, `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`,
-`om9-app --no-default-features` (standalone path; no OCCT adapter and no FreeCAD/Rhino host).
+Windows x64, rustc 1.98.1, `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`,
+`lamynus-app --no-default-features` (standalone path; no OCCT adapter and no FreeCAD/Rhino host).
 
 | Batch | Result | What it establishes |
 |---|---|---|
-| `cargo test -p om9-sdk -p om9-plugin-host -j 2` | 61 passed, 8 suites | Segment listing/evaluation and the index refusal. |
-| `cargo test -p om9-core -j 2` | 403 passed, 47 suites | No core change. |
-| `cargo test -p om9-app --no-default-features --lib session::plugins -j 2` | 5 passed, 135 filtered | Controller publication/Undo boundary holds. |
-| `cargo test -p om9-app --no-default-features --test plugin_native -j 2 -- --ignored` | 19 passed | Real `.om9p`: the rectangle reports 4 segments and segment 0 midpoint `[5,0,0]`. |
-| `python tools/validate_plugin_sdk.py --target-dir L:/om9-target --output build/standalone-validation/ui-artifacts/20261021-plugin-sdk-segments` | PASS, 10 commands | Package/inspect, cold hash equality, cancel/unknown preserving bytes, offline SDK build. |
-| `cargo check -p om9-app -p om9-plugin-host -j 2` (default features) | exit 0 | Product-feature build compiles. |
+| `cargo test -p lamynus-sdk -p lamynus-plugin-host -j 2` | 61 passed, 8 suites | Segment listing/evaluation and the index refusal. |
+| `cargo test -p lamynus-core -j 2` | 403 passed, 47 suites | No core change. |
+| `cargo test -p lamynus-app --no-default-features --lib session::plugins -j 2` | 5 passed, 135 filtered | Controller publication/Undo boundary holds. |
+| `cargo test -p lamynus-app --no-default-features --test plugin_native -j 2 -- --ignored` | 19 passed | Real `.lamplugin`: the rectangle reports 4 segments and segment 0 midpoint `[5,0,0]`. |
+| `python tools/validate_plugin_sdk.py --target-dir L:/lamynus-target --output build/standalone-validation/ui-artifacts/20261021-plugin-sdk-segments` | PASS, 10 commands | Package/inspect, cold hash equality, cancel/unknown preserving bytes, offline SDK build. |
+| `cargo check -p lamynus-app -p lamynus-plugin-host -j 2` (default features) | exit 0 | Product-feature build compiles. |
 | `python tools/public_source_audit.py` | 8825 source files, 511 icon bindings, 510 SVG, 0 errors | No private/commercial source or binary. |
 | `rustfmt --check` + `git diff --check` | PASS | Formatting/whitespace clean. |
 
@@ -52,6 +52,6 @@ The [JSON receipt](2026-10-21-m03-curve-segments.json) records hashes and artifa
 
 ## Next exact reference and action
 
-Next document: [`SDK-INTEGRATION-PLAN.md`](../../OM9_Milestones/SDK-INTEGRATION-PLAN.md).
+Next document: [`SDK-INTEGRATION-PLAN.md`](../../LAMYNUS_Milestones/SDK-INTEGRATION-PLAN.md).
 Next action: broaden the recorded feed to host commands, or return to M02 for subobject/pick
 query services.

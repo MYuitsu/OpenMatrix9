@@ -41,4 +41,4 @@ class SubDExportTests(unittest.TestCase):
             report=export_assets(ref,output,allow_original=True)
             ini=configparser.ConfigParser();ini.read(output/'menu/icons.ini')
             self.assertEqual(ini[key]['image'],'icons/builder-minimal/'+key+'.svg')
-            self.assertEqual(report['authored_symbols'][key]['spec_id'],'OM9-SUBD-017')
+            self.assertEqual(report['authored_symbols'][key]['spec_id'],'LAMYNUS-SUBD-017')

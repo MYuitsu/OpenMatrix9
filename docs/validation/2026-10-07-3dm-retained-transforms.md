@@ -1,6 +1,6 @@
 # Native retained geometry transforms
 
-The development preservation route now exports current native TextDot and PointCloud transforms using an explicit `OM9BlockMemberPlacement` on retained host objects. Retained geometry without a CAD/Mesh payload is not manufactured into a fake editable shape. A selected top-level object composes its parent world Placement with this delta once, after native source unit normalization to mm. A canonical definition member uses the delta in definition-local mm; the selected root instance keeps its separate native matrix. Original source bytes, original payload signatures and canonical native UUIDs remain immutable. Payload changes still refuse; this feature changes placement, not arbitrary native text/point editing.
+The development preservation route now exports current native TextDot and PointCloud transforms using an explicit `LamynusBlockMemberPlacement` on retained host objects. Retained geometry without a CAD/Mesh payload is not manufactured into a fake editable shape. A selected top-level object composes its parent world Placement with this delta once, after native source unit normalization to mm. A canonical definition member uses the delta in definition-local mm; the selected root instance keeps its separate native matrix. Original source bytes, original payload signatures and canonical native UUIDs remain immutable. Payload changes still refuse; this feature changes placement, not arbitrary native text/point editing.
 
 Rust action4 permits known non-instance native transform overlays and rejects incompatible/unknown capabilities, unknown references and instance payloads. The native writer validates a finite invertible affine4x4 matrix, strict overlay fields, reachability and userdata before staged export. Dependency transforms remain members rather than becoming selection roots. Copied output-member deltas follow the copy's local matrix; canonical source edits feed canonical-follow copies first. Native definition/reference bounds refresh after geometry transforms. The existing complete native serialized payload/attribute digests and semantic manifest reread checks remain required before destination replacement.
 
@@ -20,7 +20,7 @@ These fixtures validate Rhino5 file reread through the pinned openNURBS library,
 
 Rhino5 TextDot serialization in this pinned writer does not retain nonempty secondary text. The test compares output to text fields actually present in the reread authoritative Rhino5 source; a separate Rhino6 fixture retains its secondary text and is rejected by the existing source-version gate before overwriting the destination. No silent Rhino6-to-Rhino5 secondary-text loss is accepted. Native `rhino5_write` class-wide coverage cells remain unverified; only the scoped file-write evidence below is recorded.
 
-Selecting an existing native definition member alone still requires a separate selection/promotion policy. A promoted original top-level retained source selection now has verified direct native transform support. Top-level duplication allocates a distinct output UUID but this slice does not establish stable duplicate IDs across repeated exports. Broad legacy/script/plugin/array/subelement layouts, linked resources, full components/document/history/reference/version coverage, final package review/public integration and actual Rhino5 application acceptance remain pending. The full goal remains in progress. Source is build/om9-dev; isolated runtime is build/3dm-preservation-sdk.
+Selecting an existing native definition member alone still requires a separate selection/promotion policy. A promoted original top-level retained source selection now has verified direct native transform support. Top-level duplication allocates a distinct output UUID but this slice does not establish stable duplicate IDs across repeated exports. Broad legacy/script/plugin/array/subelement layouts, linked resources, full components/document/history/reference/version coverage, final package review/public integration and actual Rhino5 application acceptance remain pending. The full goal remains in progress. Source is build/lamynus-dev; isolated runtime is build/3dm-preservation-sdk.
 
 ## Reproduction
 
@@ -30,7 +30,7 @@ Selecting an existing native definition member alone still requires a separate s
 
 `rtk proxy H:/FreeCAD-src/.pixi/envs/default/python.exe H:/FreeCAD-src/build/run-retained-transform-regressions.py`
 
-`rtk proxy cargo test --manifest-path H:/FreeCAD-src/build/om9-dev/rust/Cargo.toml`
+`rtk proxy cargo test --manifest-path H:/FreeCAD-src/build/lamynus-dev/rust/Cargo.toml`
 
 Finish native fixture generation before GUI regressions. A timeout is not process completion. The initial misrouted macro launch used an absolute Macro argument that the helper prefixed again; its owned process was stopped after inspecting the malformed command line. The corrected basename launch supplies the actual RED/GREEN evidence.
 
@@ -93,11 +93,11 @@ Finish native fixture generation before GUI regressions. A timeout is not proces
 - `tests/three_dm_source_members_smoke.FCMacro` SHA256 `dc52848f56cc960fa82bd409c4b66e05481c8d42efab492a2f17304f57d7394a`
 - `docs/3dm-coverage.json` SHA256 `18ea555b73b364e972f92c246688080371d8cb422f0874a794b7e5fd406b9be7`
 - `docs/development/3dm-structural-blocks.md` SHA256 `b73da91926a6feacea6dec7778e6bf78fd297e4f2bfda20ffcc811a4c37e0bcb`
-- `docs/features/OM9-FILE-012.md` SHA256 `2b80437e8e004e7e0b62a20cf9ca19c4799269a528405a08f40cdc4bb77e902c`
+- `docs/features/LAMYNUS-FILE-012.md` SHA256 `2b80437e8e004e7e0b62a20cf9ca19c4799269a528405a08f40cdc4bb77e902c`
 - `docs/features/3dm-support-matrix.md` SHA256 `bf742bd8adad3bf2fa99aaccb7c97a8b43756bf06d7ccda8030e30d31390bcaa`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-file-012-rhino5-3dm-exchange.md` SHA256 `72e2cc79de1b3028cabc47025c7b06ed51910b4db93c8107c17d4cb64a2e7ed8`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/MANIFEST.json` SHA256 `b3e1347368fdb8b9506c7867545d0494b28e2575ad6a51a6816773cfe7e7a71d`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/specs/01-core/lamynus-file-012-rhino5-3dm-exchange.md` SHA256 `72e2cc79de1b3028cabc47025c7b06ed51910b4db93c8107c17d4cb64a2e7ed8`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/MANIFEST.json` SHA256 `b3e1347368fdb8b9506c7867545d0494b28e2575ad6a51a6816773cfe7e7a71d`
 - `docs/superpowers/specs/2026-10-06-full-opennurbs-design.md` SHA256 `0aef69abed0df917dd6af0782f75e8f19363182ef15168d16def74dbe1fab7ca`
 - `docs/superpowers/plans/2026-10-06-3dm-merge-blocks.md` SHA256 `80638c7955366b433b31e6d3491a2419d86a1956d57794c4b0a5c621b1ec475c`
 - `README.md` SHA256 `3ca745892f2ff48392f3f35df6bb9892a9b375adc6bba679d8eb53055ab2af9a`
-- Isolated `OpenMatrix9Gui.pyd` SHA256 `eab47f4f72bf3bdbbbe2436d500c12463cda2f7e6112a8e77a8ced6f6b0fe3ff`
+- Isolated `LamynusGui.pyd` SHA256 `eab47f4f72bf3bdbbbe2436d500c12463cda2f7e6112a8e77a8ced6f6b0fe3ff`

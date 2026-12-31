@@ -59,7 +59,7 @@ fn move_snapshot_exposes_the_vertical_option() {
 fn polyline_snapshot_owner_and_stage_options_match_the_owner() {
     use lamynus_app::session::InvocationOrigin;
     let mut c = Controller::new(Document::new("polyline snapshot"), Limits::default()).unwrap();
-    c.dispatch("OM9-CURVE-001", InvocationOrigin::Menu).unwrap();
+    c.dispatch("LAMYNUS-CURVE-001", InvocationOrigin::Menu).unwrap();
     let start = c.active_command_input_snapshot();
     assert_eq!(start.owner, Some("polyline"));
     assert_eq!(start.phase, CmdPhase::AwaitPoint);

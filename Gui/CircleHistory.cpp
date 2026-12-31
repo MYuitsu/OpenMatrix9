@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-// OM9-CURVE-005 analytic AroundCurve dependency adapter; Rust validates the plan.
+// LAMYNUS-CURVE-005 analytic AroundCurve dependency adapter; Rust validates the plan.
 #include "CircleHistory.h"
 #include "HistoryFeature.h"
 #include "RustBridge.h"
@@ -152,7 +152,7 @@ std::string replayResult(CircleHistory& child,PyObject* shape,const std::vector<
     if(nativePlan)for(unsigned i=0;i<7;++i)nativeInput.append(nativePlan[i]);
     const QJsonObject plan{{"center",QJsonArray{output[0],output[1],output[2]}},{"normal",QJsonArray{output[3],output[4],output[5]}},
         {"radius",output[6]},{"fit_deviation",output[7]},{"approx_deviation",output[8]}};
-    const QJsonObject context{{"schema_version",1},{"operation","ReplayCircleHistory"},{"feature_id","OM9-CURVE-005"},
+    const QJsonObject context{{"schema_version",1},{"operation","ReplayCircleHistory"},{"feature_id","LAMYNUS-CURVE-005"},
         {"storage",legacy?"legacy_around_curve":"recipe_v2"},{"recipe",recipe},{"points_world",xyz},{"native_plan",nativePlan?QJsonValue(nativeInput):QJsonValue()},
         {"resolved_plan",plan},{"recorded_recipe",nativeRecipe},{"recorded_points_world",recordedPoints},{"recorded_source_roles",roles},{"recorded_source_parameters",parameters},
         {"resolved_contact_fractions",config[1]==6.?QJsonValue(contacts):QJsonValue()},

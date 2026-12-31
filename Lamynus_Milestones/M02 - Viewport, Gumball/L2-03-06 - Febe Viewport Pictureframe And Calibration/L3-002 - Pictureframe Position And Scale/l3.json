@@ -1,17 +1,17 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-06-002",
+  "id": "LAMYNUS-L3-03-06-002",
   "milestone": "M02",
-  "parent_l2_id": "OM9-L2-03-06",
+  "parent_l2_id": "LAMYNUS-L2-03-06",
   "title": "Pictureframe Position And Scale",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-03-06-002",
+    "l3_id": "LAMYNUS-L3-03-06-002",
     "capability_id": "cap.03-06.pictureframe-position-and-scale",
-    "stable_owner_key": "OM9-L2-03-06/pictureframe-position-and-scale",
+    "stable_owner_key": "LAMYNUS-L2-03-06/pictureframe-position-and-scale",
     "title": "Pictureframe Position And Scale",
     "slug": "pictureframe-position-and-scale",
-    "module_id": "OM9-L2-03-06",
+    "module_id": "LAMYNUS-L2-03-06",
     "tag": "febe",
     "implementation_role": "interactive_feature",
     "milestone_id": "M02",
@@ -23,7 +23,7 @@
     "parent_scope": "Picture Frame và scale tham chiếu ảnh",
     "parent_exclusions": "Không phải Blueprint Clayoo.",
     "depends_on_module_ids": [
-      "OM9-L2-03-01"
+      "LAMYNUS-L2-03-01"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -74,9 +74,9 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-03-06-002",
+    "l3_id": "LAMYNUS-L3-03-06-002",
     "title": "Pictureframe Position And Scale",
-    "owner_module_id": "OM9-L2-03-06",
+    "owner_module_id": "LAMYNUS-L2-03-06",
     "tag": "febe",
     "risk": "NORMAL",
     "mini_gate_id": "G02-D",
@@ -123,51 +123,51 @@
       }
     ],
     "depends_on_l3_ids": [
-      "OM9-L3-03-06-001"
+      "LAMYNUS-L3-03-06-001"
     ],
     "deferred_integration": null,
     "l4_task_ids": [
-      "OM9-L4-03-06-002-01",
-      "OM9-L4-03-06-002-02",
-      "OM9-L4-03-06-002-03",
-      "OM9-L4-03-06-002-04",
-      "OM9-L4-03-06-002-06"
+      "LAMYNUS-L4-03-06-002-01",
+      "LAMYNUS-L4-03-06-002-02",
+      "LAMYNUS-L4-03-06-002-03",
+      "LAMYNUS-L4-03-06-002-04",
+      "LAMYNUS-L4-03-06-002-06"
     ],
     "l4_count": 5,
     "qymcad_symbol_candidate_hints_not_proven_feature_equivalence": "qymcad-core/src/model.rs: Project; qymcad-io/src/project_file.rs: save_project_with_brep"
   },
   "task_ids": [
-    "OM9-L4-03-06-002-01",
-    "OM9-L4-03-06-002-02",
-    "OM9-L4-03-06-002-03",
-    "OM9-L4-03-06-002-04",
-    "OM9-L4-03-06-002-06"
+    "LAMYNUS-L4-03-06-002-01",
+    "LAMYNUS-L4-03-06-002-02",
+    "LAMYNUS-L4-03-06-002-03",
+    "LAMYNUS-L4-03-06-002-04",
+    "LAMYNUS-L4-03-06-002-06"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-03-06-002-01",
+      "id": "LAMYNUS-L4-03-06-002-01",
       "file": "M02 - Viewport, Gumball/L2-03-06 - Febe Viewport Pictureframe And Calibration/L3-002 - Pictureframe Position And Scale/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-03-06-002-02",
+      "id": "LAMYNUS-L4-03-06-002-02",
       "file": "M02 - Viewport, Gumball/L2-03-06 - Febe Viewport Pictureframe And Calibration/L3-002 - Pictureframe Position And Scale/L4-02 - API Contract and Test/l4.json"
     },
     {
-      "id": "OM9-L4-03-06-002-03",
+      "id": "LAMYNUS-L4-03-06-002-03",
       "file": "M02 - Viewport, Gumball/L2-03-06 - Febe Viewport Pictureframe And Calibration/L3-002 - Pictureframe Position And Scale/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-03-06-002-04",
+      "id": "LAMYNUS-L4-03-06-002-04",
       "file": "M02 - Viewport, Gumball/L2-03-06 - Febe Viewport Pictureframe And Calibration/L3-002 - Pictureframe Position And Scale/L4-04 - Integration/l4.json"
     },
     {
-      "id": "OM9-L4-03-06-002-06",
+      "id": "LAMYNUS-L4-03-06-002-06",
       "file": "M02 - Viewport, Gumball/L2-03-06 - Febe Viewport Pictureframe And Calibration/L3-002 - Pictureframe Position And Scale/L4-06 - Acceptance Test/l4.json"
     }
   ],
   "proposed_fixture": {
     "fixture_id": "G02-D-03-06-002",
-    "l3_id": "OM9-L3-03-06-002",
+    "l3_id": "LAMYNUS-L3-03-06-002",
     "fixture_status": "REFERENCE_BLUEPRINT_NOT_RUNTIME",
     "positive": {
       "setup": "Move/scale quad theo viewport, bounding rect và anchor nhất quán",
@@ -194,10 +194,10 @@
     "target": "standalone Rust Lamynus",
     "scope": "translate and set_width update the quad; width/height validate >0 and the source aspect ratio is recomputed on every change.",
     "evidence": [
-      "implementation/design/M02/OM9-L3-03-06-002/api.md",
-      "implementation/evidence/M02/OM9-L3-03-06-002/OM9-L4-03-06-002-03-implementation.json",
-      "implementation/evidence/M02/OM9-L3-03-06-002/OM9-L4-03-06-002-04-integration.json",
-      "implementation/evidence/M02/OM9-L3-03-06-002/OM9-L4-03-06-002-06-acceptance.md"
+      "implementation/design/M02/LAMYNUS-L3-03-06-002/api.md",
+      "implementation/evidence/M02/LAMYNUS-L3-03-06-002/LAMYNUS-L4-03-06-002-03-implementation.json",
+      "implementation/evidence/M02/LAMYNUS-L3-03-06-002/LAMYNUS-L4-03-06-002-04-integration.json",
+      "implementation/evidence/M02/LAMYNUS-L3-03-06-002/LAMYNUS-L4-03-06-002-06-acceptance.md"
     ],
     "tests": [
       "lamynus-app pictureframe unit: 6 passed"
@@ -210,15 +210,15 @@
       "date": "2026-10-22",
       "status": "AUTOMATED_TARGET_VALIDATED",
       "manual_gate": "M02-UI",
-      "design": "implementation/design/M02/OM9-L3-03-06-002/api.md",
+      "design": "implementation/design/M02/LAMYNUS-L3-03-06-002/api.md",
       "fixtures": [
-        "implementation/fixtures/M02/OM9-L3-03-06-002/positive.json",
-        "implementation/fixtures/M02/OM9-L3-03-06-002/negative.json"
+        "implementation/fixtures/M02/LAMYNUS-L3-03-06-002/positive.json",
+        "implementation/fixtures/M02/LAMYNUS-L3-03-06-002/negative.json"
       ],
       "evidence": [
-        "implementation/evidence/M02/OM9-L3-03-06-002/OM9-L4-03-06-002-03-implementation.json",
-        "implementation/evidence/M02/OM9-L3-03-06-002/OM9-L4-03-06-002-04-integration.json",
-        "implementation/evidence/M02/OM9-L3-03-06-002/OM9-L4-03-06-002-06-acceptance.md"
+        "implementation/evidence/M02/LAMYNUS-L3-03-06-002/LAMYNUS-L4-03-06-002-03-implementation.json",
+        "implementation/evidence/M02/LAMYNUS-L3-03-06-002/LAMYNUS-L4-03-06-002-04-integration.json",
+        "implementation/evidence/M02/LAMYNUS-L3-03-06-002/LAMYNUS-L4-03-06-002-06-acceptance.md"
       ],
       "acceptance": "Moving changes origin, uniform scaling keeps aspect, and zero/negative widths are refused without changing the frame."
     }

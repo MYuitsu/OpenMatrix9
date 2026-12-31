@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `OM9-L3-03-04-002/003/004/005`: Project mode, one-shot feedback, SmartTrack state and
+//! `LAMYNUS-L3-03-04-002/003/004/005`: Project mode, one-shot feedback, SmartTrack state and
 //! keyboard snap shortcuts.
 use eframe::egui::{self, Event, Key, Modifiers, PointerButton, Pos2, Rect, Vec2};
 use lamynus_app::session::Controller;
@@ -2861,7 +2861,7 @@ fn pipe_curve_pick_focuses_the_radius_prompt() {
     let mut app = MatrixApp::new(document).unwrap();
     frame(&mut app, &context, vec![]);
     frame(&mut app, &context, vec![]);
-    app.controller.dispatch("OM9-SOLID-011", lamynus_app::session::InvocationOrigin::Menu).unwrap();
+    app.controller.dispatch("LAMYNUS-SOLID-011", lamynus_app::session::InvocationOrigin::Menu).unwrap();
     assert!(app.controller.solid_pipe_needs_curve());
     let at = app.view_rects[&ViewId::LookingDown].center();
     click(&mut app, &context, at);

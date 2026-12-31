@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! The jewelry ring builder family through the controller (`OM9-L2-04-03`): the command
+//! The jewelry ring builder family through the controller (`LAMYNUS-L2-04-03`): the command
 //! line opens each mode, Apply commits the body in one undoable step, and a preset or an
 //! invalid parameter goes through the same typed path the panel uses. The product build
 //! commits an OCCT B-Rep; the portable build (no `occt-brep`) commits the mesh of the same

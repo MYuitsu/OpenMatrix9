@@ -1,10 +1,10 @@
-# Matrix reference options vs the OM9 command bar (derived, 2026-11-02)
+# Matrix reference options vs the LAMYNUS command bar (derived, 2026-11-02)
 
-Comparison of the option words recorded in the per-L3 reference texts with the options the OM9 commands publish (start / after one point / after two points). Automated extraction can include sub-options from descriptions, so rows need a per-command read before changes.
+Comparison of the option words recorded in the per-L3 reference texts with the options the LAMYNUS commands publish (start / after one point / after two points). Automated extraction can include sub-options from descriptions, so rows need a per-command read before changes.
 
 Commands compared: 26; with differences: 26.
 
-| Command | Reference options OM9 does not offer | OM9 options not in the reference | Reference |
+| Command | Reference options LAMYNUS does not offer | LAMYNUS options not in the reference | Reference |
 |---|---|---|---|
 | `ExtrudeCrv` | alongcurve, autochainyes, bothsides, corners, deleteinput, direction, draftangle, flipangle, no, round, smooth, solid, splitattangents, subcurve, toboundary, topoint | - | p229 |
 | `FilletEdge` | addhandle, all, angletolerance, autochainyes, chaincontinuity, copy, copyhandle, direction, fromcurve, fromtwopoints, gaptolerance, next, no, previousedgeselection, trimandjoin | cancel | p227 |

@@ -4,8 +4,8 @@ Historical scaling checkpoint. The later [16K curved-fixture fix](2026-10-23-mes
 resolves the specific refusal recorded below, at the same tolerance and budgets.
 The original logs and timings in this checkpoint remain unchanged.
 
-Standalone safe Rust `om9-core`, Windows x64. Owner remains AFTER
-`OM9-L2-10-02` / `OM9-L3-10-02-002`. This is a performance follow-up to the
+Standalone safe Rust `lamynus-core`, Windows x64. Owner remains AFTER
+`LAMYNUS-L2-10-02` / `LAMYNUS-L3-10-02-002`. This is a performance follow-up to the
 [initial kernel](2026-10-23-mesh-csg.md), preserving nonzero winding, tolerance,
 UV seams and checked-output semantics. It does not add a UI/SDK command or sign
 the manual gate.
@@ -40,7 +40,7 @@ The work budget increases from **10 million to 20 million units**; live-fragment
 and output-triangle limits remain **50,000**. This admits input for an attempt,
 not a promise every 25K mesh fits the other geometric/resource constraints.
 
-Measurements use `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`, release optimization,
+Measurements use `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`, release optimization,
 one test thread, and authored fixtures. Planar timings cover the kernel call plus
 the independent edge/volume check (both before and after optimization); curved
 timings stop after the union call, before the extra intersection/volume checks.

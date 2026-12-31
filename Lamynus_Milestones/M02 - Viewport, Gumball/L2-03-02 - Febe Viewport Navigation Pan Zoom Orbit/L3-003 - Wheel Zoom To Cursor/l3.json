@@ -1,17 +1,17 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-02-003",
+  "id": "LAMYNUS-L3-03-02-003",
   "milestone": "M02",
-  "parent_l2_id": "OM9-L2-03-02",
+  "parent_l2_id": "LAMYNUS-L2-03-02",
   "title": "Wheel Zoom To Cursor",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-03-02-003",
+    "l3_id": "LAMYNUS-L3-03-02-003",
     "capability_id": "cap.03-02.wheel-zoom-to-cursor",
-    "stable_owner_key": "OM9-L2-03-02/wheel-zoom-to-cursor",
+    "stable_owner_key": "LAMYNUS-L2-03-02/wheel-zoom-to-cursor",
     "title": "Wheel Zoom To Cursor",
     "slug": "wheel-zoom-to-cursor",
-    "module_id": "OM9-L2-03-02",
+    "module_id": "LAMYNUS-L2-03-02",
     "tag": "febe",
     "implementation_role": "interactive_feature",
     "milestone_id": "M02",
@@ -23,7 +23,7 @@
     "parent_scope": "Pan/Zoom/Orbit, double-click maximize, view resets",
     "parent_exclusions": "Không viết camera math thứ hai.",
     "depends_on_module_ids": [
-      "OM9-L2-03-01"
+      "LAMYNUS-L2-03-01"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -74,9 +74,9 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-03-02-003",
+    "l3_id": "LAMYNUS-L3-03-02-003",
     "title": "Wheel Zoom To Cursor",
-    "owner_module_id": "OM9-L2-03-02",
+    "owner_module_id": "LAMYNUS-L2-03-02",
     "tag": "febe",
     "risk": "HIGH",
     "mini_gate_id": "G02-A",
@@ -125,47 +125,47 @@
     "depends_on_l3_ids": [],
     "deferred_integration": null,
     "l4_task_ids": [
-      "OM9-L4-03-02-003-01",
-      "OM9-L4-03-02-003-02",
-      "OM9-L4-03-02-003-03",
-      "OM9-L4-03-02-003-04",
-      "OM9-L4-03-02-003-06"
+      "LAMYNUS-L4-03-02-003-01",
+      "LAMYNUS-L4-03-02-003-02",
+      "LAMYNUS-L4-03-02-003-03",
+      "LAMYNUS-L4-03-02-003-04",
+      "LAMYNUS-L4-03-02-003-06"
     ],
     "l4_count": 5,
     "qymcad_symbol_candidate_hints_not_proven_feature_equivalence": "qymcad-ui-state/src/navigation.rs: ZoomAt, OrbitAbout; qymcad-ui-state/src/scene.rs: camera helpers"
   },
   "task_ids": [
-    "OM9-L4-03-02-003-01",
-    "OM9-L4-03-02-003-02",
-    "OM9-L4-03-02-003-03",
-    "OM9-L4-03-02-003-04",
-    "OM9-L4-03-02-003-06"
+    "LAMYNUS-L4-03-02-003-01",
+    "LAMYNUS-L4-03-02-003-02",
+    "LAMYNUS-L4-03-02-003-03",
+    "LAMYNUS-L4-03-02-003-04",
+    "LAMYNUS-L4-03-02-003-06"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-03-02-003-01",
+      "id": "LAMYNUS-L4-03-02-003-01",
       "file": "M02 - Viewport, Gumball/L2-03-02 - Febe Viewport Navigation Pan Zoom Orbit/L3-003 - Wheel Zoom To Cursor/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-03-02-003-02",
+      "id": "LAMYNUS-L4-03-02-003-02",
       "file": "M02 - Viewport, Gumball/L2-03-02 - Febe Viewport Navigation Pan Zoom Orbit/L3-003 - Wheel Zoom To Cursor/L4-02 - API Contract and Test Design/l4.json"
     },
     {
-      "id": "OM9-L4-03-02-003-03",
+      "id": "LAMYNUS-L4-03-02-003-03",
       "file": "M02 - Viewport, Gumball/L2-03-02 - Febe Viewport Navigation Pan Zoom Orbit/L3-003 - Wheel Zoom To Cursor/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-03-02-003-04",
+      "id": "LAMYNUS-L4-03-02-003-04",
       "file": "M02 - Viewport, Gumball/L2-03-02 - Febe Viewport Navigation Pan Zoom Orbit/L3-003 - Wheel Zoom To Cursor/L4-04 - Integration/l4.json"
     },
     {
-      "id": "OM9-L4-03-02-003-06",
+      "id": "LAMYNUS-L4-03-02-003-06",
       "file": "M02 - Viewport, Gumball/L2-03-02 - Febe Viewport Navigation Pan Zoom Orbit/L3-003 - Wheel Zoom To Cursor/L4-06 - Acceptance Test/l4.json"
     }
   ],
   "proposed_fixture": {
     "fixture_id": "G02-A-03-02-003",
-    "l3_id": "OM9-L3-03-02-003",
+    "l3_id": "LAMYNUS-L3-03-02-003",
     "fixture_status": "REFERENCE_BLUEPRINT_NOT_RUNTIME",
     "positive": {
       "setup": "Wheel zoom tại pixel (x,y) giữ điểm world dưới cursor tại cùng pixel sau zoom",
@@ -185,10 +185,10 @@
     "target": "standalone Rust Lamynus",
     "scope": "Wheel points feed a scalar analytic zoom response anchored at the cursor world point; camera zoom validates positive finite factors.",
     "evidence": [
-      "implementation/design/M02/OM9-L3-03-02-003/api.md",
-      "implementation/evidence/M02/OM9-L3-03-02-003/OM9-L4-03-02-003-03-implementation.json",
-      "implementation/evidence/M02/OM9-L3-03-02-003/OM9-L4-03-02-003-04-integration.json",
-      "implementation/evidence/M02/OM9-L3-03-02-003/OM9-L4-03-02-003-06-acceptance.md"
+      "implementation/design/M02/LAMYNUS-L3-03-02-003/api.md",
+      "implementation/evidence/M02/LAMYNUS-L3-03-02-003/LAMYNUS-L4-03-02-003-03-implementation.json",
+      "implementation/evidence/M02/LAMYNUS-L3-03-02-003/LAMYNUS-L4-03-02-003-04-integration.json",
+      "implementation/evidence/M02/LAMYNUS-L3-03-02-003/LAMYNUS-L4-03-02-003-06-acceptance.md"
     ],
     "tests": [
       "lamynus-app navigation_input: 1 passed",
@@ -203,15 +203,15 @@
       "date": "2026-10-22",
       "status": "AUTOMATED_TARGET_VALIDATED",
       "manual_gate": "M02-UI",
-      "design": "implementation/design/M02/OM9-L3-03-02-003/api.md",
+      "design": "implementation/design/M02/LAMYNUS-L3-03-02-003/api.md",
       "fixtures": [
-        "implementation/fixtures/M02/OM9-L3-03-02-003/positive.json",
-        "implementation/fixtures/M02/OM9-L3-03-02-003/negative.json"
+        "implementation/fixtures/M02/LAMYNUS-L3-03-02-003/positive.json",
+        "implementation/fixtures/M02/LAMYNUS-L3-03-02-003/negative.json"
       ],
       "evidence": [
-        "implementation/evidence/M02/OM9-L3-03-02-003/OM9-L4-03-02-003-03-implementation.json",
-        "implementation/evidence/M02/OM9-L3-03-02-003/OM9-L4-03-02-003-04-integration.json",
-        "implementation/evidence/M02/OM9-L3-03-02-003/OM9-L4-03-02-003-06-acceptance.md"
+        "implementation/evidence/M02/LAMYNUS-L3-03-02-003/LAMYNUS-L4-03-02-003-03-implementation.json",
+        "implementation/evidence/M02/LAMYNUS-L3-03-02-003/LAMYNUS-L4-03-02-003-04-integration.json",
+        "implementation/evidence/M02/LAMYNUS-L3-03-02-003/LAMYNUS-L4-03-02-003-06-acceptance.md"
       ],
       "acceptance": "A wheel burst keeps the cursor world anchor at the same pixel; zero/NaN/negative zoom factors are typed errors."
     }

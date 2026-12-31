@@ -1,6 +1,6 @@
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 19.59s
-     Running tests\builder_slot.rs (L:\om9-target\debug\deps\builder_slot-9ec03b25ef03a0e6.exe)
+     Running tests\builder_slot.rs (L:\lamynus-target\debug\deps\builder_slot-9ec03b25ef03a0e6.exe)
 
 running 9 tests
 test fixture_design_pair_is_present ... ok
@@ -15,7 +15,7 @@ test y1_a_click_on_the_bar_is_refused ... ok
 
 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
 
-     Running tests\chrome_actions.rs (L:\om9-target\debug\deps\chrome_actions-d2a72f8b3f88912e.exe)
+     Running tests\chrome_actions.rs (L:\lamynus-target\debug\deps\chrome_actions-d2a72f8b3f88912e.exe)
 
 running 13 tests
 test every_reference_menu_has_its_full_icon_list ... ok
@@ -34,7 +34,7 @@ test snaps_are_noninvoking_even_where_the_old_sidebar_displayed_point_and_line .
 
 test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
 
-     Running tests\command_context.rs (L:\om9-target\debug\deps\command_context-cadbd7465bf6ca22.exe)
+     Running tests\command_context.rs (L:\lamynus-target\debug\deps\command_context-cadbd7465bf6ca22.exe)
 
 running 5 tests
 test fixture_design_pair_is_present ... ok
@@ -45,7 +45,7 @@ test c4_a_command_keeps_the_context_it_started_against ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\command_inline_options.rs (L:\om9-target\debug\deps\command_inline_options-60a27bfd3dca4c68.exe)
+     Running tests\command_inline_options.rs (L:\lamynus-target\debug\deps\command_inline_options-60a27bfd3dca4c68.exe)
 
 running 4 tests
 test idle_prompt_never_gains_an_option_signature ... ok
@@ -55,7 +55,7 @@ test the_command_bar_underlines_interp_options_inside_the_prompt ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
 
-     Running tests\f6_context.rs (L:\om9-target\debug\deps\f6_context-261513675ea976b2.exe)
+     Running tests\f6_context.rs (L:\lamynus-target\debug\deps\f6_context-261513675ea976b2.exe)
 
 running 2 tests
 test f6_uses_the_selected_class_and_empty_general_context ... ok
@@ -63,7 +63,7 @@ test a_custom_menu_persists_in_the_project_with_stable_order_and_stale_disable .
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests\surface_menu.rs (L:\om9-target\debug\deps\surface_menu-a54d54ca9421cfb4.exe)
+     Running tests\surface_menu.rs (L:\lamynus-target\debug\deps\surface_menu-a54d54ca9421cfb4.exe)
 
 running 62 tests
 test enabled_rows_dispatch_and_the_remaining_rows_stay_visible_disabled ... ok

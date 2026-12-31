@@ -734,7 +734,7 @@ impl Controller {
                 if pending.extract_face_picks.len() != receipt.entries.len() { return Err(Error::Stale("face verification command")); }
                 for selection in &pending.extract_face_picks { receipt.accept_for(self, selection)?; }
             } else { receipt.accept(self)?; }
-            if receipt.expected_feature == Some("OM9-SOLID-029") {
+            if receipt.expected_feature == Some("LAMYNUS-SOLID-029") {
                 #[cfg(test)]
                 assert!(receipt.shell_worker_thread.is_some_and(|thread| thread != std::thread::current().id()), "Shell must be built on the worker thread");
                 let thickness = receipt.shell_thickness.ok_or(Error::Stale("shell thickness"))?;
@@ -750,7 +750,7 @@ impl Controller {
                 let (output, mut source_guard) = register_worker_output(&self.coordinator, output, &mut receipt.reservation, held)?;
                 let pending = self.solid_pending.take();
                 let revision = self.document().revision;
-                let result = self.commit_solid_result_with_reserved_sources("OM9-SOLID-029", "Shell", vec![super::Mutation::Geometry {
+                let result = self.commit_solid_result_with_reserved_sources("LAMYNUS-SOLID-029", "Shell", vec![super::Mutation::Geometry {
                     source, geometry: super::Geometry::Brep(output),
                 }], Some(vec![root]), std::slice::from_mut(&mut source_guard));
                 if result.is_err() && self.document().revision == revision { self.solid_pending = pending; }
@@ -758,7 +758,7 @@ impl Controller {
                 if result.is_err() { self.coordinator.prune_orphaned_brep_representations(); }
                 return result;
             }
-            if receipt.expected_feature == Some("OM9-SOLID-006") {
+            if receipt.expected_feature == Some("LAMYNUS-SOLID-006") {
                 #[cfg(test)]
                 assert!(receipt.extract_worker_thread.is_some_and(|thread| thread != std::thread::current().id()), "Extract Surface must be built on the worker thread");
                 let options = receipt.extract_options.ok_or(Error::Stale("extract options"))?;
@@ -820,9 +820,9 @@ impl Controller {
                 let pending = self.solid_pending.take();
                 let revision = self.document().revision;
                 let result = if source_guards.is_empty() {
-                    self.commit_solid_result("OM9-SOLID-006", "Extract Surface", mutations, Some(ids))
+                    self.commit_solid_result("LAMYNUS-SOLID-006", "Extract Surface", mutations, Some(ids))
                 } else {
-                    self.commit_solid_result_with_reserved_sources("OM9-SOLID-006", "Extract Surface", mutations, Some(ids), &mut source_guards)
+                    self.commit_solid_result_with_reserved_sources("LAMYNUS-SOLID-006", "Extract Surface", mutations, Some(ids), &mut source_guards)
                 };
                 if result.is_err() && self.document().revision == revision { self.solid_pending = pending; }
                 else { self.clear_subselection(); }

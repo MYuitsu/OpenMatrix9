@@ -1,15 +1,15 @@
 # Curve add-on vs built-in — 2026-11-05
 
 Source `dc2d4dfd665e14d1a68aa9c30f1fd59daca6db02` plus the local benchmark
-in `crates/om9-app/tests/addon_session.rs`. Windows 10.0.26300.9818,
+in `crates/lamynus-app/tests/addon_session.rs`. Windows 10.0.26300.9818,
 AMD Ryzen 9 5900X, rustc 1.98.1; default workspace features; release profile
-(`opt-level=3`, thin LTO), `CARGO_TARGET_DIR=L:\om9-target`, `-j 2`.
+(`opt-level=3`, thin LTO), `CARGO_TARGET_DIR=L:\lamynus-target`, `-j 2`.
 
 Command (run twice):
 
 ```powershell
-$env:CARGO_TARGET_DIR = 'L:\om9-target'
-rtk cargo test --release -p om9-app --test addon_session benchmark_builtin_vs_addon_curve_commands -j 2 -- --ignored --nocapture
+$env:CARGO_TARGET_DIR = 'L:\lamynus-target'
+rtk cargo test --release -p lamynus-app --test addon_session benchmark_builtin_vs_addon_curve_commands -j 2 -- --ignored --nocapture
 ```
 
 Both runs passed. Each run used five warm-ups then 40 timed samples per case,

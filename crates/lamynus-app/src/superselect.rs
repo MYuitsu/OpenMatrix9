@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! SuperSelect: choose objects by a TYPED property (OM9-L3-03-14-006).
+//! SuperSelect: choose objects by a TYPED property (LAMYNUS-L3-03-14-006).
 //!
 //! Matrix8 book 1, pages 32-34: "Super Select — This tool determines what types of
 //! objects you …". The plan adds the rule that matters here: a gem is a

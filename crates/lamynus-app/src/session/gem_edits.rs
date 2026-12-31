@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Gem instance edits and reports command surface (`OM9-L2-04-13`).
+//! Gem instance edits and reports command surface (`LAMYNUS-L2-04-13`).
 //!
 //! Nine Matrix commands reach this module: Gem Positioner/Control/Match Attributes/Save+Load
 //! Styles/Gem Update/Gem Map/Gem Report, plus the attribute-history report. Positioner and the
@@ -42,21 +42,21 @@ fn update_requires_link_replay(entity: &Entity) -> bool {
                 .map_or(true, |link| link.surface_deformed))
 }
 
-/// `Builder Gem Control` palette icon / `gvGemControl` (`OM9-L3-04-13-002`).
+/// `Builder Gem Control` palette icon / `gvGemControl` (`LAMYNUS-L3-04-13-002`).
 pub const CONTROL: &str = "BuilderGemControl";
-/// `Others Match Attributes` palette icon / `gvMatchAttributes` (`OM9-L3-04-13-003`).
+/// `Others Match Attributes` palette icon / `gvMatchAttributes` (`LAMYNUS-L3-04-13-003`).
 pub const MATCH: &str = "OthersMatchAttributes";
-/// `Others Save Style` palette icon / `gvSaveStyle` (`OM9-L3-04-13-004`).
+/// `Others Save Style` palette icon / `gvSaveStyle` (`LAMYNUS-L3-04-13-004`).
 pub const SAVE_STYLE: &str = "OthersSaveStyle";
-/// `Others Load Style` palette icon / `gvLoadStyle` (`OM9-L3-04-13-005`).
+/// `Others Load Style` palette icon / `gvLoadStyle` (`LAMYNUS-L3-04-13-005`).
 pub const LOAD_STYLE: &str = "OthersLoadStyle";
-/// `Builder Gem Update` palette icon / `gvGemUpdate` (`OM9-L3-04-13-006`).
+/// `Builder Gem Update` palette icon / `gvGemUpdate` (`LAMYNUS-L3-04-13-006`).
 pub const UPDATE: &str = "BuilderGemUpdate";
-/// `Builder Gem Map` palette icon / `gvGemMap` (`OM9-L3-04-13-007`).
+/// `Builder Gem Map` palette icon / `gvGemMap` (`LAMYNUS-L3-04-13-007`).
 pub const MAP: &str = "BuilderGemMap";
-/// `Builder Gem Reporter` palette icon / `gvGemReport` (`OM9-L3-04-13-008`).
+/// `Builder Gem Reporter` palette icon / `gvGemReport` (`LAMYNUS-L3-04-13-008`).
 pub const REPORTER: &str = "BuilderGemReporter";
-/// Attribute-history report of the selected stones (`OM9-L3-04-13-009`).
+/// Attribute-history report of the selected stones (`LAMYNUS-L3-04-13-009`).
 pub const HISTORY: &str = "GemAttributeHistory";
 
 pub(crate) fn estimate_carats(spec: &GemSpec) -> f64 {

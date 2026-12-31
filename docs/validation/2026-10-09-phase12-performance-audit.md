@@ -14,7 +14,7 @@ Yêu cầu: tăng hiệu năng Phase1 và Phase2, Rust là ưu tiên số1, gi�
 
 ## Phép đo mới
 
-Runtime: `H:/FreeCAD-src/build/om9-phase2-rust-sdk`; source/runtime manifest được kiểm trước mỗi launch và report được bind sau exit0. Các benchmark chạy tuần tự, có profile riêng, không sửa bản vẽ của người dùng. [Tổng hợp lần chạy](H:/FreeCAD-src/build/phase12-performance-baseline/b335de75890f428aa078c4708e6bf278/summary.json).
+Runtime: `H:/FreeCAD-src/build/lamynus-phase2-rust-sdk`; source/runtime manifest được kiểm trước mỗi launch và report được bind sau exit0. Các benchmark chạy tuần tự, có profile riêng, không sửa bản vẽ của người dùng. [Tổng hợp lần chạy](H:/FreeCAD-src/build/phase12-performance-baseline/b335de75890f428aa078c4708e6bf278/summary.json).
 
 | Batch hiện hữu chạy lại | Dataset/scenario | Kết quả |
 |---|---|---|
@@ -26,9 +26,9 @@ Tổng: **3 batch hiện hữu được đo lại, 4 dataset/scenario chính, 48
 
 Các report:
 
-- [Profile](H:/FreeCAD-src/build/om9-dev/build/modeling_clipboard_profile-1/915593bd64b8484ea11b458c136abdee/results.json).
-- [Snap CAD](H:/FreeCAD-src/build/om9-dev/build/modeling_snap_performance_smoke-1/6e86fdc37ec54ff189e708edb9f72a30/results.json).
-- [Snap mesh/cloud](H:/FreeCAD-src/build/om9-dev/build/modeling_snap_heavy_smoke-1/8859b7ed79254418b6ef04805990d21d/results.json).
+- [Profile](H:/FreeCAD-src/build/lamynus-dev/build/modeling_clipboard_profile-1/915593bd64b8484ea11b458c136abdee/results.json).
+- [Snap CAD](H:/FreeCAD-src/build/lamynus-dev/build/modeling_snap_performance_smoke-1/6e86fdc37ec54ff189e708edb9f72a30/results.json).
+- [Snap mesh/cloud](H:/FreeCAD-src/build/lamynus-dev/build/modeling_snap_heavy_smoke-1/8859b7ed79254418b6ef04805990d21d/results.json).
 
 | Metric | Baseline mới |
 |---|---:|

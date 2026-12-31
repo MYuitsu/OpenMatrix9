@@ -36,7 +36,7 @@ Polyline presentation — options inside the prompt — in every command.
 
 ## Evidence
 
-Filed as tests in `crates/om9-app`:
+Filed as tests in `crates/lamynus-app`:
 
 - `command_inline_options` (9): every starter publishes an inline-only prompt; Polyline
   keeps its own signature; Idle never gains one; suggestions drop below the row; a
@@ -53,7 +53,7 @@ Filed as tests in `crates/om9-app`:
 ## Limitations
 
 - No manual M01-UI gate; the product window was not driven by a human after the change.
-- Full `cargo test -p om9-app --tests --no-fail-fast` passes every command-option suite but
+- Full `cargo test -p lamynus-app --tests --no-fail-fast` passes every command-option suite but
   ends with 9 failing targets: `--lib` (icon-size audit), `command_transactions` (panic in
   `session.rs:2837`), `escape_commands` (dropped texture deltas in its own helper),
   `file_widgets` (7, already recorded as a baseline failure in the 2026-10-26 checkpoint),

@@ -1,5 +1,5 @@
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
-     Running tests\gumball.rs (L:/om9-target\debug\deps\gumball-31bd22809bbe8326.exe)
+     Running tests\gumball.rs (L:/lamynus-target\debug\deps\gumball-31bd22809bbe8326.exe)
 
 running 15 tests
 test a_handle_refuses_the_wrong_kind_of_drag_input ... ok

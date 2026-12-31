@@ -6,13 +6,13 @@ This slice registers the 11 defaults explicitly documented in the local `01-core
 
 See `docs/matrix9-shortcuts.md` for each key, original command and feature ID. No PDFs were reread. F6 uses a packaged byte-identical copy of `ref/ContextMenu.xml` at `Resources/menu/ContextMenu.xml`; SHA-256: `50EDA7D08B260AFBD33CFEBB490045A976B19FF5E80D0239096DB13B1A3A122D`.
 
-F2 displays typed CMD inputs and the native Report view. Ctrl+T raises the selected object's native property inspector. F7 works with CMD focus and toggles only the active viewport. F8 saves its state in OpenMatrix9/Keyboard/Ortho preferences. Mouse Line/Polyline and PictureFrame preview/commit use Main O-Snap AND (saved Ortho XOR Shift); typed coordinates stay exact. F4 input excludes modifiers, autorepeat, dialogs and popups in Curve, Distance/Angle and PictureFrame.
+F2 displays typed CMD inputs and the native Report view. Ctrl+T raises the selected object's native property inspector. F7 works with CMD focus and toggles only the active viewport. F8 saves its state in Lamynus/Keyboard/Ortho preferences. Mouse Line/Polyline and PictureFrame preview/commit use Main O-Snap AND (saved Ortho XOR Shift); typed coordinates stay exact. F4 input excludes modifiers, autorepeat, dialogs and popups in Curve, Distance/Angle and PictureFrame.
 
 F6 preserves eight mode titles and original action labels/order. It classifies Empty, one Curve, Surface, Polysurface and Default, then chooses the source group or its Default fallback. Unsupported and parameterized actions stay disabled; enabled actions use the shared native handler.
 
 ## Verification
 
-The module was compiled with MSVC14.44, Qt6.11.2, Python3.13 and matching FreeCAD/Coin SDK, linked at `build/keyboard-runtime/OpenMatrix9Gui.pyd`. Native tests use the clean patched host `build/host-camera-diagnostic/bin/FreeCAD.exe`, isolated profiles and sequential runs. Directory names do not imply a diagnostic binary. A result requires both `ok=true` and process exit 0.
+The module was compiled with MSVC14.44, Qt6.11.2, Python3.13 and matching FreeCAD/Coin SDK, linked at `build/keyboard-runtime/LamynusGui.pyd`. Native tests use the clean patched host `build/host-camera-diagnostic/bin/FreeCAD.exe`, isolated profiles and sequential runs. Directory names do not imply a diagnostic binary. A result requires both `ok=true` and process exit 0.
 
 - Rust: all 55 tests passed; format check, Clippy all-targets with `-D warnings` and release build passed. Test log: `build/keyboard-rust-tests.log`.
 - Initial missing F2 regression: `build/keyboard-isolated-1/8c367e49eb5642839b76cce48aae2a8c/results.json`.
@@ -27,7 +27,7 @@ Checks use Qt-generated key and mouse input; they do not establish physical desk
 
 ## Remaining scope
 
-F10/PointsOn, Ctrl+Q/Group, Ctrl+W/UnGroup and Ctrl+Alt+C/gvCenterObjects have their original names and bindings reserved; their CAD handlers remain unavailable. Ctrl+Q/W no longer invoke host quit/close while OpenMatrix9 input is active. This is binding coverage, not implementation of the four tools.
+F10/PointsOn, Ctrl+Q/Group, Ctrl+W/UnGroup and Ctrl+Alt+C/gvCenterObjects have their original names and bindings reserved; their CAD handlers remain unavailable. Ctrl+Q/W no longer invoke host quit/close while Lamynus input is active. This is binding coverage, not implementation of the four tools.
 
 Ortho still requires native verification of persisted state in a separate process. Distance/Angle mouse constraints and other drawing tools are not wired to it. F2 does not implement unlimited/chronological Rhino history or all original options. Ctrl+T uses native object properties; complete Matrix material/custom property workflows remain missing. F6 does not yet cover gem/grip/specialized selection predicates, customization, builders, reports or materials. No reliable complete Rhino/custom keyboard map was recovered for the unspecified function keys.
 

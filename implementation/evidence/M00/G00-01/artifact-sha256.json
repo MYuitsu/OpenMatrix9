@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m00.l2_01.artifact_digests.v1",
+  "schema": "lamynus.m00.l2_01.artifact_digests.v1",
   "timestamp_utc": "2026-10-15T23:37:30Z",
   "planned_pin": "746a17f127897e921a57118b6caad08968602bf5",
   "executed_pin_found_in_repo": "09a7f09ebeb87fab7c43e26774f7eb0eb88907dd",
@@ -85,7 +85,7 @@
       "sha256": "be61cb0c3f447a49f0e71a0fda2a81310ad9a5d60d56fc6387bd3bfe8469a4cf"
     },
     {
-      "path": "OM9_Milestones/M00 - Feasibility, QymCAD Source, OCCT, Legal and Environment/L1.json",
+      "path": "LAMYNUS_Milestones/M00 - Feasibility, QymCAD Source, OCCT, Legal and Environment/L1.json",
       "exists": true,
       "sha256": "f1417cd67c487a3f39ed0030e2f6ec5bb7bdc817734b87244f4ccbca34670583"
     },

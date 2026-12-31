@@ -1,6 +1,6 @@
 # Measure, model-space annotation and Transform corrections — 2026-10-27
 
-Standalone Rust OM9, Windows x64, product default OCCT features. The user authorized
+Standalone Rust LAMYNUS, Windows x64, product default OCCT features. The user authorized
 L2-03-20 completion, all thirteen annotation commands, and the L2-04-01 corrections.
 This is scoped implementation evidence, not a signed M03-UI or Rhino interchange gate.
 
@@ -20,13 +20,13 @@ This is scoped implementation evidence, not a signed M03-UI or Rhino interchange
   read-only, with the same points as commit and no journal/event spam per frame.
 - Analyze menu includes Area, Volume and Object Summary. Summary groups root objects by
   layer and placed definition; totals exclude unplaced definitions. Gem weights sum explicit
-  nonnegative finite `om9.gem.carat` values per placed occurrence and report missing weights;
+  nonnegative finite `lamynus.gem.carat` values per placed occurrence and report missing weights;
   no density, volume-to-carat or unknown-field inference.
 - All 13 annotation ids have an owner under L2-03-21, their original authored icon bindings,
   a Dimension menu entry, and one dispatcher. See
   `implementation/design/M03/measure-completion-20261026/ANNOTATION-CONTRACT.md` for inputs,
-  aliases, OM9 defaults and scope. The typed annotation extension, canonical strokes/point,
-  style, edits, Unicode, identity and native `.om9` roundtrip are tested. Transaction insertion
+  aliases, LAMYNUS defaults and scope. The typed annotation extension, canonical strokes/point,
+  style, edits, Unicode, identity and native `.lamx` roundtrip are tested. Transaction insertion
   now reserves extension storage. Scene wire buffers draw disconnected annotation strokes
   explicitly without inventing connectors.
 - ArrayCrv adds positive `Spacing=10mm` or Count, Basepoint, NoRotation/Freeform/Roadlike,
@@ -42,7 +42,7 @@ This is scoped implementation evidence, not a signed M03-UI or Rhino interchange
 
 - L3-019 Solid Points ON remains disabled: curve/surface grip routines are not a solid
   control-point selection/edit owner.
-- L3-025 (feature OM9-TRANSFORM-026) remains disabled. The earlier claim that only forward
+- L3-025 (feature LAMYNUS-TRANSFORM-026) remains disabled. The earlier claim that only forward
   surface evaluation exists was incorrect: closest-point and pullback routines exist and a
   projection fixture passes. A verified command adapter for curve/surface selection,
   on-surface tolerance, station placement and normal orientation is still missing. A fitted
@@ -68,7 +68,7 @@ This is scoped implementation evidence, not a signed M03-UI or Rhino interchange
 
 `combined-tests.log`: 65/65 tests passed in eight app suites before the final minor refusal/color
 adjustments. `final-focused.log`, `core-regressions.log`, `scene-regressions.log`, `build.log`
-and `check-results.json` record the final batch, using CARGO_TARGET_DIR=L:/om9-target and -j 2.
+and `check-results.json` record the final batch, using CARGO_TARGET_DIR=L:/lamynus-target and -j 2.
 Do not count retries as additional cases. See `receipt.json` for final counts/fingerprints and
 `runtime-launch.json` for the separately staged executable and actual UI scope.
 
@@ -90,7 +90,7 @@ fixture groups and zero openNURBS fixtures; see measurement-fixtures.json. The f
 followup checks all 12 selected edge UUIDs and nonuniformly placed box length/area/volume.
 The 18-test final-guards followup covers later finite/trim refusals; it is a subset, not extra tests.
 
-Final executable: `build/standalone-validation/ui-artifacts/measure-transform-20261027/om9-verified.exe`.
+Final executable: `build/standalone-validation/ui-artifacts/measure-transform-20261027/lamynus-verified.exe`.
 Its hash matches the built target and runtime-verified-launch.json records the live process.
 Windows was unlocked by the user, but the helper still could not inject input and returned a
 black capture/window chrome only. The application is launched; native GPU/menu replay is **not verified**.

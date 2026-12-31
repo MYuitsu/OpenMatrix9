@@ -12,7 +12,7 @@ Sửa production dùng trực tiếp `self.coordinator.memory_admission_peer()?`
 
 ## Kiểm chứng
 
-Windows x64, default Cargo features, OCCT 8.0.1 SDK/TBB/jemalloc như trước; target riêng `E:\om9-surface-snap-validation`, `-j 2`, dev debug=0/incremental=0. Không thay kernel hoặc profile dung sai. Script `build/run-stl-peer-20261105.ps1 -Full` giữ log trong `build/standalone-validation/ui-artifacts/stl-peer-20261105-061229`.
+Windows x64, default Cargo features, OCCT 8.0.1 SDK/TBB/jemalloc như trước; target riêng `E:\lamynus-surface-snap-validation`, `-j 2`, dev debug=0/incremental=0. Không thay kernel hoặc profile dung sai. Script `build/run-stl-peer-20261105.ps1 -Full` giữ log trong `build/standalone-validation/ui-artifacts/stl-peer-20261105-061229`.
 
 | Nhóm | Kết quả cuối |
 |---|---:|
@@ -28,7 +28,7 @@ Oracle mới: cùng yêu cầu sát ceiling không làm mất quota cache; autho
 
 Runtime elapsed được lưu trong terminal receipts của lượt: peer gồm build 26,59 s, STL unit 1,67 s, replacement 4,63 s, lifecycle gồm build 29,47 s; STL integration 115,22 s gồm build, runtime 111,54 s. Không đo hiệu năng release/desktop mới hoặc so tốc độ tạo peer. Không chạy GPU vì không đổi renderer/input/picking; hồi quy STL thật được chạy vì thay đường admission dùng chung.
 
-Source raw-file SHA-256 của `crates/om9-app/src/session/stl.rs`: `52372d09cc12b9a74b58f0cab97875131334e4c7691bf3facdeda93754c685c4`. Đây không phải Git commit hoặc fingerprint toàn worktree. Plan/alias, README, live ledger và M01 runtime records được đồng bộ đúng phạm vi. Public-source audit exit 0: 15.189 source files, 594 icon bindings, 593 SVG, errors rỗng. Đã kiểm tra fingerprint, terminal summaries, 37 local links, JSON ledger và ba runtime owner files; `git diff --check` trong scope đạt. Prune qua tool dự án sau kiểm tra resolved targets trong checkout đã bỏ 2 run không còn được dẫn, giữ 10 mới nhất mỗi root cùng các run được hồ sơ dẫn; không xóa target ngoài checkout. Log: `build/standalone-validation/stl-peer-prune-20261105.log`. Không chạy lại Rust sau thay đổi chỉ ở hồ sơ.
+Source raw-file SHA-256 của `crates/lamynus-app/src/session/stl.rs`: `52372d09cc12b9a74b58f0cab97875131334e4c7691bf3facdeda93754c685c4`. Đây không phải Git commit hoặc fingerprint toàn worktree. Plan/alias, README, live ledger và M01 runtime records được đồng bộ đúng phạm vi. Public-source audit exit 0: 15.189 source files, 594 icon bindings, 593 SVG, errors rỗng. Đã kiểm tra fingerprint, terminal summaries, 37 local links, JSON ledger và ba runtime owner files; `git diff --check` trong scope đạt. Prune qua tool dự án sau kiểm tra resolved targets trong checkout đã bỏ 2 run không còn được dẫn, giữ 10 mới nhất mỗi root cùng các run được hồ sơ dẫn; không xóa target ngoài checkout. Log: `build/standalone-validation/stl-peer-prune-20261105.log`. Không chạy lại Rust sau thay đổi chỉ ở hồ sơ.
 
 ## Còn mở và bước tiếp theo
 

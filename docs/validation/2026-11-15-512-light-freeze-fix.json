@@ -46,7 +46,7 @@
     "boolean_after_s": 1312.1390851000003
   },
   "receipt": {
-    "exe": "L:\\om9-target\\release\\om9.exe",
+    "exe": "L:\\lamynus-target\\release\\lamynus.exe",
     "sha256": "8fdee846b5407f7f3814e00de4ef5aeba4b3187ba7b7f5da0eac5e71c830932e",
     "pairs": 256,
     "repeats": 1,
@@ -67,25 +67,25 @@
     "wgpu_backend_override": null,
     "frame_latency_override": null,
     "source_sha256": {
-      "crates/om9-app/src/ui/sphere_boolean_audit.rs": "40a266c2f21780bf624a5c50cd3caf3fa93a4778c585c0f36646b8fe255cb70b",
-      "crates/om9-app/src/ui.rs": "cde1c41f5dd27c358de47da09f97cee9ec4a1388ce2977597488459b3a6f4d4b",
-      "crates/om9-app/src/display.rs": "743fea54199fb9c26858999a2d75b2b11e3ac322c2ebf5e4bd0c876f89b343aa",
-      "crates/om9-app/src/gpu_viewport.rs": "7b69b5ad559cb3376aaa5ba819f73a877fbd782e91e5da2fa64bae8fb5401893",
-      "crates/om9-app/src/session.rs": "19047ea84ebb1fd4557be460af657f8c49e4bf7a21dcdbf76b3678765568c55a",
-      "crates/om9-app/src/session/solid.rs": "c9b4334e23bcf772ae65f2b11bf6abcb47de2ceea0810bcee3bf33317f8322bd",
-      "crates/om9-app/src/session/topology_remesh.rs": "dca4f1b6463f79b96ecb32a9f4c3dce1e9d62e01bdf2855fe104d2c9d006a711",
-      "crates/om9-app/src/session/plugins.rs": "1825bb38d9a4a437ebb091e98aa9b4193981bb355c6bea273b8b147b92222f23",
-      "crates/om9-scene/src/scene.rs": "61441ed9beaecc513f1b911437e29664fe35ff7b8d140058d9a13df4c7c44aa2",
-      "crates/om9-native-owner/src/lib.rs": "7d4388d3d07dbed98eba24795b09c8c1c19cfae61fd33738d66083b98505894f",
-      "crates/om9-app/src/frame_scheduler.rs": "2c1ef9fa5a21494df731ce0c7336893cb16c0baff1e7c68e541393615fbb1849",
-      "crates/om9-core/src/brep.rs": "0fe4dcdfa74a9227ea54a358bacdd0ce9da855dcd2b63ea4ac81264655c01590",
-      "crates/om9-core/src/transaction.rs": "5b7aa470223134b31ba900f205f7028591fafe1934f7b35da9c24c8a1e5c9957",
-      "crates/om9-scene/src/scene/admission.rs": "767e877937439826cca1d2d9e6af7834051796387f6f5c882766796f3db946e2",
-      "crates/om9-app/src/session/boolean_union_worker.rs": "1febc592f61500be0715ef36c4d1d038909316c01f5fb714899a93c9cebef03c",
-      "crates/om9-scene/src/camera.rs": "e97970d8c8fd0ff1dba8a6731f5fc371b229923a51b045f5c679b87e10239451",
-      "crates/om9-core/src/transaction/undo_memory.rs": "c93e73d5921f61d30b3b141408587ff0dabf54529f41b9500b10e887751d30c5",
-      "crates/om9-native-owner/src/system_memory.rs": "33e33306d9fc83d8139b2e4847b077bb03aef1b7422e0f08ab0a90fe188bcefa",
-      "crates/om9-app/src/ui/undo_settings.rs": "e834b1fd8809dfefdd89ee2aac53fe9532e42ceb1261da5dc579f344bb5d810a",
+      "crates/lamynus-app/src/ui/sphere_boolean_audit.rs": "40a266c2f21780bf624a5c50cd3caf3fa93a4778c585c0f36646b8fe255cb70b",
+      "crates/lamynus-app/src/ui.rs": "cde1c41f5dd27c358de47da09f97cee9ec4a1388ce2977597488459b3a6f4d4b",
+      "crates/lamynus-app/src/display.rs": "743fea54199fb9c26858999a2d75b2b11e3ac322c2ebf5e4bd0c876f89b343aa",
+      "crates/lamynus-app/src/gpu_viewport.rs": "7b69b5ad559cb3376aaa5ba819f73a877fbd782e91e5da2fa64bae8fb5401893",
+      "crates/lamynus-app/src/session.rs": "19047ea84ebb1fd4557be460af657f8c49e4bf7a21dcdbf76b3678765568c55a",
+      "crates/lamynus-app/src/session/solid.rs": "c9b4334e23bcf772ae65f2b11bf6abcb47de2ceea0810bcee3bf33317f8322bd",
+      "crates/lamynus-app/src/session/topology_remesh.rs": "dca4f1b6463f79b96ecb32a9f4c3dce1e9d62e01bdf2855fe104d2c9d006a711",
+      "crates/lamynus-app/src/session/plugins.rs": "1825bb38d9a4a437ebb091e98aa9b4193981bb355c6bea273b8b147b92222f23",
+      "crates/lamynus-scene/src/scene.rs": "61441ed9beaecc513f1b911437e29664fe35ff7b8d140058d9a13df4c7c44aa2",
+      "crates/lamynus-native-owner/src/lib.rs": "7d4388d3d07dbed98eba24795b09c8c1c19cfae61fd33738d66083b98505894f",
+      "crates/lamynus-app/src/frame_scheduler.rs": "2c1ef9fa5a21494df731ce0c7336893cb16c0baff1e7c68e541393615fbb1849",
+      "crates/lamynus-core/src/brep.rs": "0fe4dcdfa74a9227ea54a358bacdd0ce9da855dcd2b63ea4ac81264655c01590",
+      "crates/lamynus-core/src/transaction.rs": "5b7aa470223134b31ba900f205f7028591fafe1934f7b35da9c24c8a1e5c9957",
+      "crates/lamynus-scene/src/scene/admission.rs": "767e877937439826cca1d2d9e6af7834051796387f6f5c882766796f3db946e2",
+      "crates/lamynus-app/src/session/boolean_union_worker.rs": "1febc592f61500be0715ef36c4d1d038909316c01f5fb714899a93c9cebef03c",
+      "crates/lamynus-scene/src/camera.rs": "e97970d8c8fd0ff1dba8a6731f5fc371b229923a51b045f5c679b87e10239451",
+      "crates/lamynus-core/src/transaction/undo_memory.rs": "c93e73d5921f61d30b3b141408587ff0dabf54529f41b9500b10e887751d30c5",
+      "crates/lamynus-native-owner/src/system_memory.rs": "33e33306d9fc83d8139b2e4847b077bb03aef1b7422e0f08ab0a90fe188bcefa",
+      "crates/lamynus-app/src/ui/undo_settings.rs": "e834b1fd8809dfefdd89ee2aac53fe9532e42ceb1261da5dc579f344bb5d810a",
       "tools/benchmark_sphere_viewport.py": "28a947068023a82b7fea6064948333907589bba97a77a348b75344d608ecb357"
     }
   },
@@ -73607,7 +73607,7 @@
     }
   ],
   "focused": {
-    "dll_root": "L:\\om9-target\\debug",
+    "dll_root": "L:\\lamynus-target\\debug",
     "dlls": {
       "jemalloc.dll": {
         "sha256": "ea0cfcf6a12bb3863961074547c958fd978aa3f800244cc4fe2847b127c4df5e",
@@ -73686,7 +73686,7 @@
     "app_tests_passed": 12,
     "manual_core_probe_ignored_in_final_suite": 1,
     "first_release_test_launch": "STATUS_DLL_NOT_FOUND; no test ran until PATH was corrected",
-    "path_prefix": "L:/om9-target/debug;L:/om9-target/release"
+    "path_prefix": "L:/lamynus-target/debug;L:/lamynus-target/release"
   },
   "scope": "One release run/profile at 64 with stricter object cap 3000, one Light 512 at cap 200000 matching the prior fixture. Byte/point/Undo/tolerance and exact kernel remain unchanged; default-cap 512 acceptance is not claimed.",
   "limitations": "Individual samples; remaining creation and worker pauses, RDP client video FPS, all-overlap/general geometry, replay of every Undo and High 512 snapshot-point refusal remain outside closure.",
@@ -73704,7 +73704,7 @@
     "reference_mirrors_identical": true,
     "scoped_inverse_patch_verified": true,
     "changed_runtime_paths": [
-      "crates/om9-core/src/transaction.rs",
+      "crates/lamynus-core/src/transaction.rs",
       "tools/benchmark_sphere_viewport.py"
     ],
     "artifact_pruning": {

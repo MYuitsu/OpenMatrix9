@@ -1,9 +1,9 @@
 {
   "level": "L4",
-  "id": "OM9-L4-02-06-006-01",
+  "id": "LAMYNUS-L4-02-06-006-01",
   "milestone": "M03",
-  "parent_l3_id": "OM9-L3-02-06-006",
-  "owner_l2_id": "OM9-L2-02-06",
+  "parent_l3_id": "LAMYNUS-L3-02-06-006",
+  "owner_l2_id": "LAMYNUS-L2-02-06",
   "title": "Source Map — Transform Cancel Preview And Undo",
   "task_role": "SOURCE_MAP",
   "planning_state": "NOT_STARTED",
@@ -75,7 +75,7 @@
     ],
     "role_checklist": [
       "Verify QymCAD HEAD equals pinned SHA and inspect the listed source paths and symbols; do not assume the existing function satisfies requirements.",
-      "Compare L3 capability OM9-L3-02-06-006 to real function signatures, callsites and existing tests; record file:line and ownership decision.",
+      "Compare L3 capability LAMYNUS-L3-02-06-006 to real function signatures, callsites and existing tests; record file:line and ownership decision.",
       "Classify REUSE/ADAPT/ADD/BLOCKED with missing behaviors, dependencies and AGPL obligations. Record actual source hash; do not copy without M00 approval."
     ],
     "input_fixture": "start move preview +5, then press Escape",
@@ -93,15 +93,15 @@
     "commands_not_executed": true
   },
   "acceptance": {
-    "positive_fixture_id": "OM9-L3-02-06-006-POSITIVE",
-    "negative_fixture_id": "OM9-L3-02-06-006-NEGATIVE",
+    "positive_fixture_id": "LAMYNUS-L3-02-06-006-POSITIVE",
+    "negative_fixture_id": "LAMYNUS-L3-02-06-006-NEGATIVE",
     "required_receipts": [
       "source_sha",
       "symbol_map",
       "reuse_decision"
     ],
-    "required_artifact_after_execution": "implementation/M03/OM9-L3-02-06-006/01_source_map.json",
-    "required_evidence_after_execution": "implementation/evidence/M03/OM9-L4-02-06-006-01.json",
+    "required_artifact_after_execution": "implementation/M03/LAMYNUS-L3-02-06-006/01_source_map.json",
+    "required_evidence_after_execution": "implementation/evidence/M03/LAMYNUS-L4-02-06-006-01.json",
     "expected_observable": "Confirm upstream code and stable responsibility",
     "negative_observable": "Cancel/Undo is byte-level/semantic rollback of document geometry and journal; no orphan shape or half-command remains.",
     "gate": "DOCUMENT_REVIEW_ONLY",
@@ -117,7 +117,7 @@
     "runtime_feature_success_required_for_this_role": false,
     "design_complete_does_not_mark_feature_implemented": true,
     "evidence_schema_at_execution": {
-      "task_id": "OM9-L4-02-06-006-01",
+      "task_id": "LAMYNUS-L4-02-06-006-01",
       "source_revision": "actual checkout sha",
       "artifact_paths": [
         "actual output path(s)"
@@ -217,8 +217,8 @@
       "license approval pending",
       "unverified previous-gate approval"
     ],
-    "output_location_after_execution": "implementation/M03/OM9-L3-02-06-006/01_source_map.json",
-    "evidence_location_after_execution": "implementation/evidence/M03/OM9-L4-02-06-006-01.json",
+    "output_location_after_execution": "implementation/M03/LAMYNUS-L3-02-06-006/01_source_map.json",
+    "evidence_location_after_execution": "implementation/evidence/M03/LAMYNUS-L4-02-06-006-01.json",
     "not_executed": true,
     "ui_owner_policy": {
       "enabled_only_with_verified_backend": true,
@@ -330,7 +330,7 @@
         "path": "Matrix/Utilities/Helpers/DocumentObjectHelper.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "DocumentObjectHelper / MatrixObjectHelper",
-        "role_for_this_task": "M03 OM9-L2-02-06 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-02-06 reference source",
         "source_role": "object transform and grouping",
         "detail": "Object-level helpers used by the transform and utility commands: DocumentObjectHelper, MatrixObjectHelper, GroupHelper, ViewportPreviewImageHelper.",
         "observed_identifiers": [
@@ -349,7 +349,7 @@
         "path": "MatrixControls/MButton.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "M* control family",
-        "role_for_this_task": "M03 OM9-L2-02-06 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-02-06 reference source",
         "source_role": "authored UI control family",
         "detail": "Matrix WinForms control family that authored the sidebar look: MButton, MListBox, MCheckBox, MComboBoxLarge/Small, MControl, MGroupBox, MLabel, MNumberBox, MScrollBar, MSliderSimple/Advanced/ColorGradient, MTabBar, MTabControl, MTextBox, MTextBoxNumeric, MCollapsePanel, MBorder, MColorPicker(Sliders), DropObject.",
         "observed_identifiers": [
@@ -461,7 +461,7 @@
     "role": "SOURCE_AUDIT",
     "role_label_on_record": "SOURCE_MAP",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-02-06",
+    "owner_boundary": "LAMYNUS-L2-02-06",
     "goal": "Confirm upstream code and stable responsibility",
     "algorithm_on_record": "None",
     "proposed_signature_on_record": "",

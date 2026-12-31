@@ -1,4 +1,4 @@
-//! Gumball interaction on the controller side (`OM9-L3-01-01-*`, viewport selection and transform).
+//! Gumball interaction on the controller side (`LAMYNUS-L3-01-01-*`, viewport selection and transform).
 //!
 //! `lamynus_core::gumball` owns the maths and `lamynus_scene::gumball_view` owns the pointer conversation; this
 //! module is the only place allowed to turn a finished gesture into document changes, so a drag is one
@@ -27,7 +27,7 @@ impl BoundsCache {
     pub(super) fn seed_stale_centre(&mut self) { self.centre = Some([42.; 3]); }
 }
 
-/// Persisted Gumball preferences (`OM9-INFO-020`). The selection pivot is intentionally not
+/// Persisted Gumball preferences (`LAMYNUS-INFO-020`). The selection pivot is intentionally not
 /// saved: the guide keeps a relocated pivot for the session only.
 pub const GUMBALL_SETTINGS_SCHEMA: u32 = 1;
 pub const GUMBALL_SETTINGS_ENV: &str = "LAMYNUS_GUMBALL_SETTINGS";

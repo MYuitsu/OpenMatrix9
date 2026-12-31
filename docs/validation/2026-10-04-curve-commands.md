@@ -1,8 +1,8 @@
 # Curve implementation checkpoint — 2026-10-04
 
-Status: IN PROGRESS. OM9-CURVE-001 and OM9-CURVE-002 are PARTIAL; this is not completion of the 58 Curve specs.
+Status: IN PROGRESS. LAMYNUS-CURVE-001 and LAMYNUS-CURVE-002 are PARTIAL; this is not completion of the 58 Curve specs.
 
-References are the local `ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/02-curve` files. User instruction supersedes PDF recheck cues; no PDF was reread.
+References are the local `ref/matrix9/Lamynus_Codex_Spec_v1/specs/02-curve` files. User instruction supersedes PDF recheck cues; no PDF was reread.
 
 ## Implemented
 
@@ -31,4 +31,4 @@ Review found four issues: uncaught Base exception, DPI conversion, points bypass
 
 ## Remaining
 
-No transient preview, snapping or Matrix construction-plane parity is claimed. Polyline Arc/Direction/Center/Helpers and automatic cursor-near-start closing remain unsupported. Advanced Line options remain unsupported. World XY, numerical limits and typed Part adapter are documented host decisions. Tests simulate native Qt events; manual desktop interaction and full OpenGL visual fidelity remain unverified. Next: complete remaining OM9-CURVE-001/002 behavior, then OM9-CURVE-003 `InterpCrv`; defer broad refactoring.
+No transient preview, snapping or Matrix construction-plane parity is claimed. Polyline Arc/Direction/Center/Helpers and automatic cursor-near-start closing remain unsupported. Advanced Line options remain unsupported. World XY, numerical limits and typed Part adapter are documented host decisions. Tests simulate native Qt events; manual desktop interaction and full OpenGL visual fidelity remain unverified. Next: complete remaining LAMYNUS-CURVE-001/002 behavior, then LAMYNUS-CURVE-003 `InterpCrv`; defer broad refactoring.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L2-03 wave W4: gumball drag and occurrence-array kernel ported from the legacy bridge.
+//! LAMYNUS-L2-03 wave W4: gumball drag and occurrence-array kernel ported from the legacy bridge.
 //!
 //! The oracles are geometric: a constrained handle may only move along what it constrains, a
 //! rotation about a point keeps that point fixed, a scale along an axis keeps the other axes

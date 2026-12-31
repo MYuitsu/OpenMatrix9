@@ -12,13 +12,13 @@ The optional cache participates in the existing recency/reclamation policy. It r
 
 ## Validation
 
-Default features, OCCT SDK runtime on PATH, `CARGO_TARGET_DIR=L:\om9-target`, `-j 2`:
+Default features, OCCT SDK runtime on PATH, `CARGO_TARGET_DIR=L:\lamynus-target`, `-j 2`:
 
-- `cargo test -p om9-app -j 2 --lib remesh_cache_ -- --nocapture`: 3 passed. Includes rejecting a fake same-profile scene owner and preserving an entry when topology is detached.
-- `cargo test -p om9-app -j 2 --lib previous_remesh_representation_ -- --nocapture`: 1 passed. Switches profiles and confirms buffer identity, current scene, unchanged document/Undo/Redo, pinned and weak-topology refusal, and exact reservation decrease after final release.
-- `cargo test -p om9-app -j 2 --lib stored_remesh_ -- --nocapture`: 2 passed. Covers budget refusal, cancellation, scene replacement and absence of an old-document strong reference.
-- `cargo test -p om9-app -j 2 --lib remesh -- --nocapture`: 73 passed, 1 ignored; includes the above cases. `cargo test -p om9-scene -j 2 --lib`: 47 passed.
-- `cargo check -p om9-app -j 2 --no-default-features`: passed with 21 warnings; it does not exercise OCCT. Public source audit: 15,990 source files, 594 icon bindings, 593 SVGs, no errors. `git diff --check` passed with CRLF notices; artifact pruning removed zero runs and retained 169 older cited runs.
+- `cargo test -p lamynus-app -j 2 --lib remesh_cache_ -- --nocapture`: 3 passed. Includes rejecting a fake same-profile scene owner and preserving an entry when topology is detached.
+- `cargo test -p lamynus-app -j 2 --lib previous_remesh_representation_ -- --nocapture`: 1 passed. Switches profiles and confirms buffer identity, current scene, unchanged document/Undo/Redo, pinned and weak-topology refusal, and exact reservation decrease after final release.
+- `cargo test -p lamynus-app -j 2 --lib stored_remesh_ -- --nocapture`: 2 passed. Covers budget refusal, cancellation, scene replacement and absence of an old-document strong reference.
+- `cargo test -p lamynus-app -j 2 --lib remesh -- --nocapture`: 73 passed, 1 ignored; includes the above cases. `cargo test -p lamynus-scene -j 2 --lib`: 47 passed.
+- `cargo check -p lamynus-app -j 2 --no-default-features`: passed with 21 warnings; it does not exercise OCCT. Public source audit: 15,990 source files, 594 icon bindings, 593 SVGs, no errors. `git diff --check` passed with CRLF notices; artifact pruning removed zero runs and retained 169 older cited runs.
 
 No physical desktop/GPU, physical OOM, native peak, concurrency stress, imported legacy topology, NativeBrep, block/instance, or cold restore acceptance was established. Tests exercise the controller's explicit remesh API rather than a production UI quality control. Next: close the topology lease escape, then continue C0 dispositions and replace document/history display ownership with the planned canonical representation and guarded restore.
 

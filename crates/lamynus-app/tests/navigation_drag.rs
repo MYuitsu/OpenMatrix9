@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `OM9-L3-03-02-001/002/004`: right-drag ownership and orbit/pan semantics.
+//! `LAMYNUS-L3-03-02-001/002/004`: right-drag ownership and orbit/pan semantics.
 use eframe::egui::{self, Event, Modifiers, PointerButton, Pos2, Rect, Vec2};
 use lamynus_app::session::InvocationOrigin;
 use lamynus_app::ui::MatrixApp;
@@ -251,7 +251,7 @@ fn right_click_finishes_polyline_but_right_drag_does_not() {
     let mut h = Harness::new();
     h.app
         .controller
-        .dispatch("OM9-CURVE-001", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-CURVE-001", InvocationOrigin::Menu)
         .unwrap();
     h.app.controller.submit_effect("0,0,0").unwrap();
     h.app.controller.submit_effect("10,0,0").unwrap();
@@ -282,7 +282,7 @@ fn right_click_finishes_polyline_but_right_drag_does_not() {
 fn typed_curve_right_click_rejects_insufficient_points_then_commits() {
     let mut h = Harness::new();
     h.app.controller.submit_effect("Curve").unwrap();
-    assert_eq!(h.app.controller.running_feature(), Some("OM9-CURVE-042"));
+    assert_eq!(h.app.controller.running_feature(), Some("LAMYNUS-CURVE-042"));
     let pos = h.app.view_rects[&ViewId::Perspective].center();
     let click = |h: &mut Harness| {
         h.frame(vec![
@@ -649,7 +649,7 @@ fn surface_sweep_history_right_click_continues_after_rail_selection() {
         document.entities.insert(line.id, line);
     }
     let mut h = Harness::from_document(document);
-    h.app.controller.dispatch("OM9-SURFACE-102", InvocationOrigin::Menu).unwrap();
+    h.app.controller.dispatch("LAMYNUS-SURFACE-102", InvocationOrigin::Menu).unwrap();
     h.app.controller.select_objects(&ids).unwrap();
     h.app.controller.refresh_addon_session();
     let p = h.app.view_rects[&ViewId::LookingDown].center();

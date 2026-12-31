@@ -90,7 +90,7 @@
     ]
   },
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-perf-sdk\\bin\\OpenMatrix9Gui.pyd",
-  "exported": "H:\\FreeCAD-src\\build\\om9-perf-dev\\build\\modeling_curve_editor_smoke-1\\cd5e9421937d4e24884b48c15bb26240\\edited-curve-v5.3dm"
+  "module": "H:\\FreeCAD-src\\build\\lamynus-perf-sdk\\bin\\LamynusGui.pyd",
+  "exported": "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\build\\modeling_curve_editor_smoke-1\\cd5e9421937d4e24884b48c15bb26240\\edited-curve-v5.3dm"
 }
-Artifacts: H:\FreeCAD-src\build\om9-perf-dev\build\modeling_curve_editor_smoke-1\cd5e9421937d4e24884b48c15bb26240
+Artifacts: H:\FreeCAD-src\build\lamynus-perf-dev\build\modeling_curve_editor_smoke-1\cd5e9421937d4e24884b48c15bb26240

@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-04-01-010",
+  "id": "LAMYNUS-L3-04-01-010",
   "milestone": "M03",
-  "parent_l2_id": "OM9-L2-04-01",
+  "parent_l2_id": "LAMYNUS-L2-04-01",
   "title": "Transform · Project To C-Plane — menu binding",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -140,7 +140,7 @@
         "script": "! _Rotate3D _Pause _Pause _Pause _Copy=No",
         "alt_script": "! _Rotate3D _Pause _Pause _Pause _Copy=Yes",
         "alt_label": "Rotate 3-D Copy",
-        "covered_by_l3": "OM9-L3-04-01-007",
+        "covered_by_l3": "LAMYNUS-L3-04-01-007",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -200,7 +200,7 @@
         "script": "! _Shear",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-034",
+        "covered_by_l3": "LAMYNUS-L3-04-01-034",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -260,7 +260,7 @@
         "script": "! _Symmetry",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-018",
+        "covered_by_l3": "LAMYNUS-L3-04-01-018",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -320,7 +320,7 @@
         "script": "! _SetPt",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-030",
+        "covered_by_l3": "LAMYNUS-L3-04-01-030",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -350,7 +350,7 @@
         "script": "! _ProjectToCPlane",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-010",
+        "covered_by_l3": "LAMYNUS-L3-04-01-010",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -380,7 +380,7 @@
         "script": "! _Twist",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-035",
+        "covered_by_l3": "LAMYNUS-L3-04-01-035",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -410,7 +410,7 @@
         "script": "! _Bend",
         "alt_script": "! _Bend _Pause _Pause _Pause _Symmetric=Yes",
         "alt_label": "Bend Symmetric",
-        "covered_by_l3": "OM9-L3-04-01-008",
+        "covered_by_l3": "LAMYNUS-L3-04-01-008",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -440,7 +440,7 @@
         "script": "! _Taper",
         "alt_script": "! _Taper _Pause _Pause _Pause _Flat=Yes _infinite=Yes",
         "alt_label": "Taper Flat Infinite",
-        "covered_by_l3": "OM9-L3-04-01-033",
+        "covered_by_l3": "LAMYNUS-L3-04-01-033",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -470,7 +470,7 @@
         "script": "! _Stretch",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-032",
+        "covered_by_l3": "LAMYNUS-L3-04-01-032",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -500,7 +500,7 @@
         "script": "! _Maelstrom",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-036",
+        "covered_by_l3": "LAMYNUS-L3-04-01-036",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -530,7 +530,7 @@
         "script": "! _Splop",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-029",
+        "covered_by_l3": "LAMYNUS-L3-04-01-029",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -560,7 +560,7 @@
         "script": "! _Flow _Pause _Stretch=_Yes",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-027",
+        "covered_by_l3": "LAMYNUS-L3-04-01-027",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -590,7 +590,7 @@
         "script": "! _FlowAlongSrf",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-028",
+        "covered_by_l3": "LAMYNUS-L3-04-01-028",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -650,7 +650,7 @@
         "script": "! _MoveUVN",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-039",
+        "covered_by_l3": "LAMYNUS-L3-04-01-039",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -680,7 +680,7 @@
         "script": "! _SoftMove",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-040",
+        "covered_by_l3": "LAMYNUS-L3-04-01-040",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -740,7 +740,7 @@
         "script": "! _SolidPtOn",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-04-01-019",
+        "covered_by_l3": "LAMYNUS-L3-04-01-019",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -777,12 +777,12 @@
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/13-febe-matrix-transform-toolbar-bridges/010-febe-transform-command-project-to-c-plane/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-01-010",
+    "l3_id": "LAMYNUS-L3-04-01-010",
     "capability_id": "cap.04-01.transform-command-project-to-c-plane",
-    "stable_owner_key": "OM9-L2-04-01/transform-command-project-to-c-plane",
+    "stable_owner_key": "LAMYNUS-L2-04-01/transform-command-project-to-c-plane",
     "title": "Transform · Project To C-Plane — menu binding",
     "slug": "transform-command-project-to-c-plane",
-    "module_id": "OM9-L2-04-01",
+    "module_id": "LAMYNUS-L2-04-01",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/13-febe-matrix-transform-toolbar-bridges/",
     "l3_path": "specs/03-ms03-curve-surface-solid-3dm/13-febe-matrix-transform-toolbar-bridges/010-febe-transform-command-project-to-c-plane/",
     "tag": "febe",
@@ -797,14 +797,14 @@
     "parent_scope": "Matrix Transform menu binds to Rhino/OCCT transforms",
     "parent_exclusions": "Không toán học transform trùng.",
     "depends_on_module_ids": [
-      "OM9-L2-02-06",
-      "OM9-L2-03-07"
+      "LAMYNUS-L2-02-06",
+      "LAMYNUS-L2-03-07"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-02-06",
-      "OM9-L2-01-11",
-      "OM9-L2-04-05",
-      "OM9-L2-04-08"
+      "LAMYNUS-L2-02-06",
+      "LAMYNUS-L2-01-11",
+      "LAMYNUS-L2-04-05",
+      "LAMYNUS-L2-04-08"
     ],
     "downstream_consumers": [],
     "origin_manual_refs": [
@@ -866,37 +866,37 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-04-01-010-01",
+      "id": "LAMYNUS-L4-04-01-010-01",
       "title": "Dispatch Contract — Transform · Project To C-Plane — menu binding",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-010 - Transform · Project To C-Plane - menu binding/L4-01 - Command Dispatch Contract/l4.json",
       "role": "DISPATCH_CONTRACT",
       "depends_on_task_ids": []
     },
     {
-      "id": "OM9-L4-04-01-010-02",
+      "id": "LAMYNUS-L4-04-01-010-02",
       "title": "Wire Ui — Transform · Project To C-Plane — menu binding",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-010 - Transform · Project To C-Plane - menu binding/L4-02 - Menu and Command UI Integration/l4.json",
       "role": "WIRE_UI",
       "depends_on_task_ids": [
-        "OM9-L4-04-01-010-01",
-        "OM9-L4-02-04-009-03"
+        "LAMYNUS-L4-04-01-010-01",
+        "LAMYNUS-L4-02-04-009-03"
       ]
     },
     {
-      "id": "OM9-L4-04-01-010-03",
+      "id": "LAMYNUS-L4-04-01-010-03",
       "title": "Acceptance — Transform · Project To C-Plane — menu binding",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-010 - Transform · Project To C-Plane - menu binding/L4-03 - Acceptance and Evidence/l4.json",
       "role": "ACCEPTANCE",
       "depends_on_task_ids": [
-        "OM9-L4-04-01-010-02"
+        "LAMYNUS-L4-04-01-010-02"
       ]
     }
   ],
   "l4_status": "PLANNED_EXECUTION_NOT_STARTED",
   "task_ids": [
-    "OM9-L4-04-01-010-01",
-    "OM9-L4-04-01-010-02",
-    "OM9-L4-04-01-010-03"
+    "LAMYNUS-L4-04-01-010-01",
+    "LAMYNUS-L4-04-01-010-02",
+    "LAMYNUS-L4-04-01-010-03"
   ],
   "m03_luna_execution_contract": {
     "target_implementation_milestone": "M03",
@@ -926,17 +926,17 @@
     ],
     "source_reference_review_only": true,
     "api_owner_candidates": [
-      "OM9-L3-02-04-009"
+      "LAMYNUS-L3-02-04-009"
     ],
     "api_owner_resolution_status": "CANDIDATE_REQUIRES_LOCAL_TEST",
     "technical_decisions": [
       "Matrix menu item chỉ dispatch qua qymcad/src/command_catalog.rs / command bus; không tạo một kernel thao tác song song.",
       "Dùng cùng command descriptor, typed options và selection giữa menu, command line và toolbar; kiểm tra disable state khi backend vắng mặt.",
       "Nếu không có owner L3 xác minh được, trạng thái BLOCKED_OWNER, không coi một menu item render thành PASS.",
-      "Ứng viên owner L3: OM9-L3-02-04-009; phải kiểm chứng API và test trước khi bật menu."
+      "Ứng viên owner L3: LAMYNUS-L3-02-04-009; phải kiểm chứng API và test trước khi bật menu."
     ],
     "fixture_design": {
-      "case_id": "OM9-L3-04-01-010-GOLDEN",
+      "case_id": "LAMYNUS-L3-04-01-010-GOLDEN",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "input": {
         "command": "Transform · Project To C-Plane — menu binding",
@@ -965,10 +965,10 @@
       "manual_preview": true
     },
     "golden_test_design": {
-      "fixture_id": "OM9-L3-04-01-010-POSITIVE",
+      "fixture_id": "LAMYNUS-L3-04-01-010-POSITIVE",
       "input": "explicit typed selection and deterministic numerical inputs for Project To C-Plane",
       "positive_assertions": "projected geometry on target CPlane/surface within tolerance",
-      "negative_fixture_id": "OM9-L3-04-01-010-NEGATIVE",
+      "negative_fixture_id": "LAMYNUS-L3-04-01-010-NEGATIVE",
       "negative_assertions": "no typed selection, invalid numerical option, locked layer, missing backend owner → visible refusal, no document change, no fake success",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "rust_test_name_to_create": "m03_04_01_010"
@@ -1011,8 +1011,8 @@
       "proposed_command_unrunnable_until_test_registered": "cargo test -p qymcad m03_04_01_010 -- --exact",
       "test_registration_state": "PLANNED_TEST_NOT_PRESENT",
       "register_test_in_existing_crate_first": true,
-      "expected_positive_fixture_ref": "OM9-L3-04-01-010-POSITIVE",
-      "expected_negative_fixture_ref": "OM9-L3-04-01-010-NEGATIVE",
+      "expected_positive_fixture_ref": "LAMYNUS-L3-04-01-010-POSITIVE",
+      "expected_negative_fixture_ref": "LAMYNUS-L3-04-01-010-NEGATIVE",
       "source_golden_input_from_parent": "explicit typed selection and deterministic numerical inputs for Project To C-Plane",
       "parent_golden_positive_oracle": "projected geometry on target CPlane/surface within tolerance",
       "parent_golden_negative_oracle": "no typed selection, invalid numerical option, locked layer, missing backend owner → visible refusal, no document change, no fake success",
@@ -1047,7 +1047,7 @@
   "readiness_state": "SPEC_HARDENED_RUNTIME_UNVERIFIED",
   "acceptance_category": "UI_COMMAND",
   "runtime_implementation": {
-    "OM9-L3-04-01-010_2026_10_26": {
+    "LAMYNUS-L3-04-01-010_2026_10_26": {
       "date": "2026-10-26",
       "state": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
       "scope": "Transform row `Project To C-Plane` runs through session::transform with one transaction per command; the menu row and the typed command name reach the same body, and the row answers availability from transform_menu::BINDINGS.",
@@ -1056,9 +1056,9 @@
         "app_transform_menu": "16 passed; 0 failed"
       },
       "evidence": [
-        "implementation/design/M03/OM9-L3-04-01-010",
-        "implementation/fixtures/M03/OM9-L3-04-01-010",
-        "implementation/evidence/M03/OM9-L3-04-01-010"
+        "implementation/design/M03/LAMYNUS-L3-04-01-010",
+        "implementation/fixtures/M03/LAMYNUS-L3-04-01-010",
+        "implementation/evidence/M03/LAMYNUS-L3-04-01-010"
       ],
       "manual_gate": "M03-UI"
     }

@@ -25,7 +25,7 @@ are retained and excluded. Full Rust finishes **939 passed/3 failed/0 ignored**,
 exit101. The same three Circle History source geometry/parameter tests remain
 failed; the evaluator is **not yet connected** to their admission path.
 
-Runtime79 standalone OpenMatrix9Gui build exits0 using the existing SDK/cache.
+Runtime79 standalone LamynusGui build exits0 using the existing SDK/cache.
 Three distinct isolated hosts exit0: unchanged native analytic oracle43/43,
 Circle History all-mode109/109 and independent cold reopen62/62. Total214/214.
 Native oracle observations exactly match the prior fourteen-family fixture.

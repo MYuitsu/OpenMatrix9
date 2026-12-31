@@ -1,4 +1,4 @@
-# Typed builder parameters through SDK v1 (OM9-L2-01-08 L3-004/005/006) — 2026-10-21
+# Typed builder parameters through SDK v1 (LAMYNUS-L2-01-08 L3-004/005/006) — 2026-10-21
 
 This completes the units owner's SDK-eligible scope. The document owner already implements
 the typed parameter rule: `request::Dimension`, `request::Value` (`Number`/`Quantity`/
@@ -35,18 +35,18 @@ validator.
 
 ## Measured batch
 
-Windows x64, rustc 1.98.1, `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`,
-`om9-app --no-default-features` (standalone Controller/document/scene/archive path; no
+Windows x64, rustc 1.98.1, `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`,
+`lamynus-app --no-default-features` (standalone Controller/document/scene/archive path; no
 OCCT adapter and no FreeCAD/Rhino host).
 
 | Batch | Result | What it establishes |
 |---|---|---|
-| `cargo test -p om9-sdk -p om9-plugin-host -j 2` | 41 passed, 8 suites | Domain checks for length bounds/step, count integer, choice/text, defaults, required/unknown names, the 128 limits and the wire-form unit safety. |
-| `cargo test -p om9-core -j 2` | 403 passed, 47 suites | The reused `OptionDomain`/`CommandSchema` rules are unchanged. |
-| `cargo test -p om9-app --no-default-features --lib session::plugins -j 2` | 4 passed, 135 filtered | The Controller publication/Undo boundary still holds. |
-| `cargo test -p om9-app --no-default-features --test plugin_native -j 2 -- --ignored` | 7 passed | A real `.om9p` DLL: `ParameterDemo` returns `radius` length 3 mm, `sides` count 6, `profile` "round" and stages nothing; a bare number, a wrong dimension, an out-of-range length and a missing required radius are all refused with no document change. |
-| `python tools/validate_plugin_sdk.py --target-dir L:/om9-target --output build/standalone-validation/ui-artifacts/20261021-plugin-sdk-parameters` | PASS, 10 commands | Package/inspect, `CreateProfile`, cold `--inspect` hash equality, cancel/unknown-command preserving the `.om9` bytes, SDK ZIP built here and its example compiled offline outside the checkout. |
-| `cargo check -p om9-app -p om9-plugin-host -j 2` (default features, incl. `occt-brep`) | exit 0 | The product-feature build still compiles. |
+| `cargo test -p lamynus-sdk -p lamynus-plugin-host -j 2` | 41 passed, 8 suites | Domain checks for length bounds/step, count integer, choice/text, defaults, required/unknown names, the 128 limits and the wire-form unit safety. |
+| `cargo test -p lamynus-core -j 2` | 403 passed, 47 suites | The reused `OptionDomain`/`CommandSchema` rules are unchanged. |
+| `cargo test -p lamynus-app --no-default-features --lib session::plugins -j 2` | 4 passed, 135 filtered | The Controller publication/Undo boundary still holds. |
+| `cargo test -p lamynus-app --no-default-features --test plugin_native -j 2 -- --ignored` | 7 passed | A real `.lamplugin` DLL: `ParameterDemo` returns `radius` length 3 mm, `sides` count 6, `profile` "round" and stages nothing; a bare number, a wrong dimension, an out-of-range length and a missing required radius are all refused with no document change. |
+| `python tools/validate_plugin_sdk.py --target-dir L:/lamynus-target --output build/standalone-validation/ui-artifacts/20261021-plugin-sdk-parameters` | PASS, 10 commands | Package/inspect, `CreateProfile`, cold `--inspect` hash equality, cancel/unknown-command preserving the `.lamx` bytes, SDK ZIP built here and its example compiled offline outside the checkout. |
+| `cargo check -p lamynus-app -p lamynus-plugin-host -j 2` (default features, incl. `occt-brep`) | exit 0 | The product-feature build still compiles. |
 | `python tools/public_source_audit.py` | 8789 source files, 511 icon bindings, 510 SVG, 0 errors | No private/commercial source or binary was introduced. |
 | `rustfmt --check` on the edited Rust files; `git diff --check` | PASS | Formatting and tracked whitespace are clean. |
 
@@ -58,7 +58,7 @@ source hashes and artifact fingerprints; `observed.json` remains under the ignor
 
 - The application has no builder parameter editor yet, so this batch proves the shared
   contract and the plugin path, not a UI parity comparison.
-- `OM9-L3-01-08-004/005/006` are covered as typed values, range/step/count validation and
+- `LAMYNUS-L3-01-08-004/005/006` are covered as typed values, range/step/count validation and
   unit-safe serialization; document tolerance editing and CPlane frame resolution remain
   open from the earlier units slice.
 - macOS host and plugin execution are unverified; interactive UI acceptance was not
@@ -66,7 +66,7 @@ source hashes and artifact fingerprints; `observed.json` remains under the ignor
 
 ## Next exact reference and action
 
-Next document: [`SDK-INTEGRATION-PLAN.md`](../../OM9_Milestones/SDK-INTEGRATION-PLAN.md).
+Next document: [`SDK-INTEGRATION-PLAN.md`](../../LAMYNUS_Milestones/SDK-INTEGRATION-PLAN.md).
 Next action: the units owner is complete for SDK-eligible scope; take the next plan-named
-owner slice, `OM9-L2-01-12` file lifecycle (host file service with atomic save/open and no
+owner slice, `LAMYNUS-L2-01-12` file lifecycle (host file service with atomic save/open and no
 document swap inside a command) or the M01 `03-07`/`03-10` command/UI contribution work.

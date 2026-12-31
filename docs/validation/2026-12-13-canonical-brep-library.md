@@ -2,7 +2,7 @@
 
 ## Verified follow-up on 2026-12-13
 
-The unfiltered Windows run of `om9-app --lib` passed 1,020 tests with zero failures and the original nine ignored tests. The log is `build/logs/cargo-20261213-160903-444353-27012.log`. It finished in 462.81 seconds using four test threads and two Cargo jobs. Both local worker executables were pinned by SHA-256. Comparing the full test name sets with the 15:17 run accounts for every case. Of 95 former failures, 93 passed under the original name. Two tests now describe current behavior.
+The unfiltered Windows run of `lamynus-app --lib` passed 1,020 tests with zero failures and the original nine ignored tests. The log is `build/logs/cargo-20261213-160903-444353-27012.log`. It finished in 462.81 seconds using four test threads and two Cargo jobs. Both local worker executables were pinned by SHA-256. Comparing the full test name sets with the 15:17 run accounts for every case. Of 95 former failures, 93 passed under the original name. Two tests now describe current behavior.
 
 - `typed_command_tab_completes_and_enter_submits` checks Tab completion followed by Enter submission.
 - `topology_cache_skips_absent_proof_and_keeps_rebuild_proof_before_undo` checks that an evicted display can be reconstructed for Undo.
@@ -13,27 +13,27 @@ The [integration inventory](2026-12-13-integration-inventory.md) tracks a separa
 
 ## Release and library verification
 
-- The optimized Windows executable at `target/release/om9.exe` is 64,775,680 bytes. Its SHA-256 is `fe85ce7c3b2116eb8f34bfb6f7da4a9dbc7783170d84a66069f7abdc62c1d3e4`. The locked build used two jobs and the local worker hashes. Log `build/logs/cargo-20261213-160446-861404-42532.log`. The running Live process kept its existing binary under `om9-running-13584.exe`.
-- Nine headless MCP menu tests passed on that executable. Of 374 dispatch probes, 362 were accepted and 12 reported missing prerequisites. Log `build/logs/om9-release-live-menu-20261213-1624.log`. No interactive viewport acceptance was performed.
-- Library totals across three separate Cargo runs were 2,126 passed, zero failed and 19 ignored. In addition to the app, 1,105 passed with ten ignored in `build/logs/cargo-20261213-162125-987190-47352.log` using `--workspace --exclude om9-app --exclude om9-addon-matrix --features om9-kernel/3dm-brep --lib`. The Matrix library passed its one test in `build/logs/cargo-20261213-160659-941902-31292.log`. Separate runs avoid duplicate DLL exports.
+- The optimized Windows executable at `target/release/lamynus.exe` is 64,775,680 bytes. Its SHA-256 is `fe85ce7c3b2116eb8f34bfb6f7da4a9dbc7783170d84a66069f7abdc62c1d3e4`. The locked build used two jobs and the local worker hashes. Log `build/logs/cargo-20261213-160446-861404-42532.log`. The running Live process kept its existing binary under `lamynus-running-13584.exe`.
+- Nine headless MCP menu tests passed on that executable. Of 374 dispatch probes, 362 were accepted and 12 reported missing prerequisites. Log `build/logs/lamynus-release-live-menu-20261213-1624.log`. No interactive viewport acceptance was performed.
+- Library totals across three separate Cargo runs were 2,126 passed, zero failed and 19 ignored. In addition to the app, 1,105 passed with ten ignored in `build/logs/cargo-20261213-162125-987190-47352.log` using `--workspace --exclude lamynus-app --exclude lamynus-addon-matrix --features lamynus-kernel/3dm-brep --lib`. The Matrix library passed its one test in `build/logs/cargo-20261213-160659-941902-31292.log`. Separate runs avoid duplicate DLL exports.
 - The Matrix integration tests passed six cases with one ignored. The four kernel associative history integration cases passed in `build/logs/cargo-20261213-161844-423187-38944.log`. The workspace check still identified 447 compiler diagnostics in 43 integration test targets.
 - Public source audit passed with 16,484 source files, 602 icon bindings and 601 SVG files. Pruning removed no runs.
 
 ## Earlier compiler migration and baseline
 
-The previous om9-app library build stopped with 315 compiler diagnostics. Rust tests now pass canonical source handles into document geometry. Test controllers adopt the matching display allocations before first scene capture. Display-specific checks use scene pins or coordinator materialization. Legacy reopen fixtures serialize their actual test display in a V4 document entry so deliberately reordered edges survive loading. Native source-only fixtures tessellate their own payloads. The corrupt-input case prepares a good display before corrupting the payload.
+The previous lamynus-app library build stopped with 315 compiler diagnostics. Rust tests now pass canonical source handles into document geometry. Test controllers adopt the matching display allocations before first scene capture. Display-specific checks use scene pins or coordinator materialization. Legacy reopen fixtures serialize their actual test display in a V4 document entry so deliberately reordered edges survive loading. Native source-only fixtures tessellate their own payloads. The corrupt-input case prepares a good display before corrupting the payload.
 
 Signet preview publication now releases the producer's redundant source alias before binding the split reservations. The builder keeps its leased source while the representation is registered separately. Stale-scene refusal was verified. Memory accounting over the whole lifetime still needs work.
 
 ## Execution
 
-- Full om9-app library with default features, 925 passed, 95 failed, 9 ignored, zero filtered. The test binary compiled, linked and ran all 1,029 cases. The first executable run during migration had 644 passes, 375 failures and nine ignored cases. The initial and final environments differ in worker provisioning and concurrency.
+- Full lamynus-app library with default features, 925 passed, 95 failed, 9 ignored, zero filtered. The test binary compiled, linked and ran all 1,029 cases. The first executable run during migration had 644 passes, 375 failures and nine ignored cases. The initial and final environments differ in worker provisioning and concurrency.
 - Nine focused probes with test-fixtures passed, including the fixture round trip, legacy edge selection, history worker, remesh, corrupt payload rejection, preview staleness and the live prompt gate.
 - Local logs are `build/logs/cargo-20261213-151753-538336-19100.log` and `build/logs/cargo-20261213-151405-832081-42548.log`. The native workers used the locally verified images with lowercase SHA-256 pins. The default test harness resolves both workers in target/debug/deps. The test-fixtures variant uses target/debug.
 - Earlier runs used overlapping test builds, including a Windows linker lock. The final default run started after the other test process exited. No Release rebuild or interactive desktop acceptance was performed for this change.
 
 ```powershell
-rtk proxy python tools/cargo_logged.py test --locked -j 2 -p om9-app --lib -- --test-threads=4
+rtk proxy python tools/cargo_logged.py test --locked -j 2 -p lamynus-app --lib -- --test-threads=4
 ```
 
 No execution failure in this run reported a missing BRep representation requiring rebuild or a blocked v5 fixture save. Five tests reported missing BRep save topology proof.

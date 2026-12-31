@@ -107,7 +107,7 @@ class AssetsTests(unittest.TestCase):
             (root/'ButtonIcons.bin').write_bytes(button_archive(['FileNew_1']))
             named=Path(t)/'named';named.mkdir();(named/'new.png').write_bytes(png())
             (named/'manifest.json').write_text(json.dumps([{'output_file':'new.png','source_used':'generated_modern_icon_board.png'}]))
-            bindings=Path(t)/'bindings.json';bindings.write_text(json.dumps({'FileNew':{'file':'new.png','feature_id':'OM9-FILE-002','feature_name':'New'}}))
+            bindings=Path(t)/'bindings.json';bindings.write_text(json.dumps({'FileNew':{'file':'new.png','feature_id':'LAMYNUS-FILE-002','feature_name':'New'}}))
             shifted=Path(t)/'shifted';(shifted/'ButtonIcons/png').mkdir(parents=True)
             raw=png();(shifted/'ButtonIcons/png/FileNew_1.png').write_bytes(raw)
             (shifted/'manifest.json').write_text(json.dumps({'rgb_transform':{'delta':5,'clamp':[0,255],'alpha_unchanged':True},'records':[
@@ -172,7 +172,7 @@ class AssetsTests(unittest.TestCase):
             named=Path(t)/'named';named.mkdir()
             (named/'new.png').write_bytes(png())
             (named/'manifest.json').write_text(json.dumps([{'output_file':'new.png','source_used':'generated_modern_icon_board.png'}]))
-            bindings=Path(t)/'bindings.json';bindings.write_text(json.dumps({'FileNew':{'file':'new.png','feature_id':'OM9-FILE-002','feature_name':'New'}}))
+            bindings=Path(t)/'bindings.json';bindings.write_text(json.dumps({'FileNew':{'file':'new.png','feature_id':'LAMYNUS-FILE-002','feature_name':'New'}}))
             report=export_assets(root,Path(t)/'Resources',named,bindings,allow_original=True)
             self.assertIn('FileNew',report['named_crops'])
             self.assertNotIn('FileNew',report['original_buttons'])
@@ -243,7 +243,7 @@ class AssetsTests(unittest.TestCase):
             named=Path(t)/'named';(named/'01-core').mkdir(parents=True)
             raw=png();(named/'01-core/new.png').write_bytes(raw)
             (named/'01-core/manifest.json').write_text(json.dumps([{'output_file':'new.png','source_used':'generated_modern_icon_board.png'}]))
-            bindings=Path(t)/'bindings.json';bindings.write_text(json.dumps({'FileNew':{'file':'01-core/new.png','feature_id':'OM9-FILE-002','feature_name':'New','evidence':'explicit'}}))
+            bindings=Path(t)/'bindings.json';bindings.write_text(json.dumps({'FileNew':{'file':'01-core/new.png','feature_id':'LAMYNUS-FILE-002','feature_name':'New','evidence':'explicit'}}))
             output=Path(t)/'Resources'
             report=export_assets(root,output,named,bindings)
             self.assertFalse((Path(t)/'Resources/menu/MainMenu.ini').exists())
@@ -262,7 +262,7 @@ class AssetsTests(unittest.TestCase):
             (named/'broken.png').write_bytes(b'bad')
             bindings=Path(t)/'bindings.json'
             for path in ['../outside.png','broken.png']:
-                bindings.write_text(json.dumps({'FileNew':{'file':path,'feature_id':'OM9-FILE-002','feature_name':'New','evidence':'explicit'}}))
+                bindings.write_text(json.dumps({'FileNew':{'file':path,'feature_id':'LAMYNUS-FILE-002','feature_name':'New','evidence':'explicit'}}))
                 with self.assertRaises(ValueError):export_assets(root,Path(t)/'Resources',named,bindings)
     def test_guid_resolves_valid_atlas_rectangle(self):
         with tempfile.TemporaryDirectory() as t:

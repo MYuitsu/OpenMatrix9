@@ -1,4 +1,4 @@
-# OM9-VIEW-001 command integration; separate from the host capability probe.
+# LAMYNUS-VIEW-001 command integration; separate from the host capability probe.
 import os,json,traceback
 from pathlib import Path
 import sys
@@ -39,7 +39,7 @@ def run():
         Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('PictureFrameTest');doc.UndoMode=1;settle()
         window=Gui.getMainWindow();window.show();window.resize(1500,1000);settle();field=command_input(window);action=window.findChild(QtGui.QAction,'PictureFrame')
         command('Osnap On')
-        check('OM9-VIEW-001 original command registered',action is not None and action.isEnabled())
+        check('LAMYNUS-VIEW-001 original command registered',action is not None and action.isEnabled())
         start(cancel=True);check('image-browser cancel creates no object',not doc.Objects)
         start(cmd=True);command('1,2,0');command('-10');check('invalid width keeps session without model object',not doc.Objects and 'PictureFrame' in command_prompt(window).text())
         # Document::_removeObject holds TransactionLocker while notifying Python.

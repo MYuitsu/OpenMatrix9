@@ -30,7 +30,7 @@ def run():
   observer=Observer();observer.doc=d;observer.source=a;App.addDocumentObserver(observer)
   dialog.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).click();events();App.removeDocumentObserver(observer)
   check('actual output creation callback mutates the selected source',observer.fired)
-  outputs=[o for o in d.Objects if getattr(o,'LamynusFeatureId','')=='OM9-TOP11-008']
+  outputs=[o for o in d.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOP11-008']
   check('source invalidation during publication rejects staged output',not outputs)
   current=None
   if d.getObject('A') and d.getObject('B'):current=(tuple(o.Name for o in d.Objects),d.UndoCount,d.RedoCount,d.getObject('A').Shape.exportBrepToString(),d.getObject('B').Shape.exportBrepToString())

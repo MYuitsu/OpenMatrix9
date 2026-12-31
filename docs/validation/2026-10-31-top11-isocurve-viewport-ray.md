@@ -4,7 +4,7 @@ Previously the viewport used a tessellated face hit and projected that point ont
 
 Native exception: exact ray/face intersection and trim-boundary classification require OCCT topology and geometry. Rust owns the session, validation, result selection and Undo; the native adapter returns a point and retains no native handles or document state. This is an OCCT geometry operation, not an openNURBS measurement attempt. OCCT itself is not certified memory-safe by its Rust caller.
 
-Windows x64, OCCT 8.0.1, `CARGO_TARGET_DIR=L:\om9-target`, `-j 2`:
+Windows x64, OCCT 8.0.1, `CARGO_TARGET_DIR=L:\lamynus-target`, `-j 2`:
 
 - Two controller tests use deliberately displaced display hits on a cylindrical BRep and rational NURBS, including nonuniform placement, and verify the exact ray-selected split, Undo and preserved state on miss. The cylinder fixture also rejects an equally distant two-hit ambiguity. A ray through a trimmed hole is refused.
 - Three simulated egui viewport tests pass for typed, planar BRep and curved cylindrical BRep surfaces. The cylinder area tolerance of 0.5 mm² accounts for screen-pixel placement; the direct ray fixture verifies each half against 50π mm² within 1e-5.

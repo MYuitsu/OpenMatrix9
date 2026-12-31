@@ -7,22 +7,22 @@
   "scope": "Stored Circle History source roles to current replay points/recipe; selected geometry provenance remains separate",
   "sources": [
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/circle_history_sources.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/circle_history_sources.rs",
       "bytes": 5407,
       "sha256": "50cf9566e7aac91fab7915a548d04a08e559dd0581f7dd5aa546ebb6c3285edb"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/circle_history_result.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/circle_history_result.rs",
       "bytes": 18581,
       "sha256": "ad3e634017aacd93fe3c04af76c694539959ceeb967f2405ca7d3c8e5e0cbfec"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/circle_history_role_tests.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/circle_history_role_tests.rs",
       "bytes": 7273,
       "sha256": "ade399ab9de36111e36f5d5b2e570e02a56816d47fa7f1503ad890b406f78db3"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/curve_result_tests.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/curve_result_tests.rs",
       "bytes": 40274,
       "sha256": "455053af47af9001f6f62cc8fb3e653c511ba9384feefa20b1de3594666a9445"
     }
@@ -114,7 +114,7 @@
   },
   "initial_failure_resolution": "Six old synthetic setups lacked complete recorded metadata or altered numeric recipes/typed fixed points without matching their own stored record. Completed honest setup metadata; immutable authored native fixture files were not changed. Raw native D3 failure remains.",
   "plugin": {
-    "path": "H:/FreeCAD-src/build/history-roles-runtime97-20261012/bin/OpenMatrix9Gui.pyd",
+    "path": "H:/FreeCAD-src/build/history-roles-runtime97-20261012/bin/LamynusGui.pyd",
     "bytes": 16926208,
     "sha256": "b46f5cd0e9453c213a88111e900a3057ab1afce77566dc612771673834d64535"
   },
@@ -129,12 +129,12 @@
     "sha256": "8819fc482151dfef1964d7d3071ebd67ab3137a5a9d660b99a708ce13c395677"
   },
   "host_executable": {
-    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
     "bytes": 743424,
     "sha256": "edacc467a1bbf247b7339496ea3e7a6fd81d73dd0dca1e33647aa3a6abd351da"
   },
   "probe": {
-    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/OM9PublicationFault.pyd",
+    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/LamynusPublicationFault.pyd",
     "bytes": 50688,
     "sha256": "9ddd7dea35932a00ea8fecbc96e0d5bd4f71b114589eac1520205ad638aa1530"
   },
@@ -161,7 +161,7 @@
     }
   ],
   "unchanged_history_solver": {
-    "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/circle_history.rs",
+    "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/circle_history.rs",
     "bytes": 17935,
     "sha256": "5cbe67ef0016d65b0f206df6f651e904877b041b8e2496ce5f2386736aea6740"
   },
@@ -173,17 +173,17 @@
       "passed": 109,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\history-roles-runtime97-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\history-roles-runtime97-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "B46F5CD0E9453C213A88111E900A3057AB1AFCE77566DC612771673834D64535",
         "pid": 81328,
-        "module_root": "H:\\FreeCAD-src\\build\\history-roles-runtime97-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\history-roles-runtime97-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-history-roles-modes97-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/history-roles-runtime97-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/history-roles-runtime97-20261012/bin/LamynusGui.pyd",
         "bytes": 16926208,
         "sha256": "b46f5cd0e9453c213a88111e900a3057ab1afce77566dc612771673834d64535"
       },
@@ -243,17 +243,17 @@
       "passed": 62,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\history-roles-runtime97-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\history-roles-runtime97-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "B46F5CD0E9453C213A88111E900A3057AB1AFCE77566DC612771673834D64535",
         "pid": 41424,
-        "module_root": "H:\\FreeCAD-src\\build\\history-roles-runtime97-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\history-roles-runtime97-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-history-roles-cold97-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/history-roles-runtime97-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/history-roles-runtime97-20261012/bin/LamynusGui.pyd",
         "bytes": 16926208,
         "sha256": "b46f5cd0e9453c213a88111e900a3057ab1afce77566dc612771673834d64535"
       },
@@ -313,17 +313,17 @@
       "passed": 65,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\history-roles-runtime97-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\history-roles-runtime97-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "B46F5CD0E9453C213A88111E900A3057AB1AFCE77566DC612771673834D64535",
         "pid": 28088,
-        "module_root": "H:\\FreeCAD-src\\build\\history-roles-runtime97-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\history-roles-runtime97-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-history-roles-spatial97-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/history-roles-runtime97-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/history-roles-runtime97-20261012/bin/LamynusGui.pyd",
         "bytes": 16926208,
         "sha256": "b46f5cd0e9453c213a88111e900a3057ab1afce77566dc612771673834d64535"
       },
@@ -391,7 +391,7 @@
       "sha256": "75876e0e3f497cad271143ba85bd4f36569cd81195509043f860dab14265b716"
     },
     "exit_code": 0,
-    "target": "OpenMatrix9Gui",
+    "target": "LamynusGui",
     "sdk": "H:/FreeCAD-src/build/relWithDebInfo"
   },
   "prebuild_inventory": {
@@ -429,7 +429,7 @@
   "next_action": "Complete independent current selected-point geometry binding for every supported Circle History source: retain native precedence for direct NURBS/Bezier surface poles, direct curve poles and unique topology vertices; preserve prefix, whole growth, point-cloud/mesh and world-once semantics. First add genuine native whole curve/Face/control-net fixtures and stale selection witnesses, then reuse typed Rust basis/frame validation. Extend initial Tangent contact provenance and independent cold spatial coverage. Preserve raw D3 RED and pending native savepoint review; continue all original RCORE-01 adapters1–7/C01–C12/T01–T11, result consumers, conversions/maps, budgets, persistence and lifecycle.",
   "native_design_review": "Pending;no new FreeCAD journal/lifetime interface implemented",
   "prior_checkpoint": {
-    "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/validation/2026-10-12-rhino-core-circle-history-owned-contact-binding.json",
+    "path": "H:/FreeCAD-src/Mod/Lamynus/docs/validation/2026-10-12-rhino-core-circle-history-owned-contact-binding.json",
     "bytes": 25579,
     "sha256": "e3ae55ccbb13ad00b4010c736947c8f89f487aa12122ea06ce0182d03c2c3218"
   }

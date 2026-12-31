@@ -1,4 +1,4 @@
-"""OM9-TOP11-005 native block/text/dimension/cage regression."""
+"""LAMYNUS-TOP11-005 native block/text/dimension/cage regression."""
 import os,sys
 native_dir=os.environ.get('LAMYNUS_TEST_NATIVE_DIR','')
 if native_dir:sys.path.insert(0,native_dir)
@@ -16,7 +16,7 @@ def enter(text=''):
 def select(items):
     Gui.Selection.clearSelection()
     for o in items:Gui.Selection.addSelection(o)
-def outputs(d):return [o for o in d.Objects if getattr(o,'LamynusFeatureId','')=='OM9-TOP11-005']
+def outputs(d):return [o for o in d.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOP11-005']
 def close(d):enter('Cancel');App.closeDocument(d.Name);events()
 def feature(d,n,s):o=d.addObject('Part::Feature',n);o.Shape=s;return o
 def run():

@@ -5,17 +5,17 @@
   "record": "implementation/evidence/M01/2026-10-21-navigation-implementation.md",
   "plan": "implementation/design/M01/VIEWPORT-NAVIGATION-IMPLEMENTATION-PLAN.md",
   "source_files": {
-    "crates/om9-app/src/navigation.rs": "e260c428849f1b3f8cd811c5e2b138e931f86e8b7d16bf03cac8f5d6d0246d5f",
-    "crates/om9-app/src/frame_scheduler.rs": "1c73ee2fc39cceebd909d02c94c6aad94353476eb8ee796e43a9b310c9c67949",
-    "crates/om9-app/src/navigation_audit.rs": "404cd493564b7ca1655fe85a125ca1f3716332d9d4493e0b839b50b723957cde",
-    "crates/om9-app/src/ui.rs": "dfdbd1fbc6532a70bc54dc7fac05890db96de0a58806874514ad527b7ffaf4cd",
-    "crates/om9-app/src/gpu_viewport.rs": "dae0de67a54bc4bd6a6ff18a74e6b57b36ab24088c1aa90e86897ff10291580d",
-    "crates/om9-app/src/camera_rig.rs": "225822dafab23d37255881e94aa953f5e5b7120d93b16fd40de4d07cf5bf152b",
-    "crates/om9-app/src/interaction_log.rs": "c05f3b2fceba42160ad96a49594d01b42d2a2ffd1ec5fc92eefe9bba91c94a4f",
-    "crates/om9-render/src/scene.rs": "c7f5ad158a9664c8e6b6568c5df4b9a47bd213568f945c89bd0627280b07fb6b",
-    "crates/om9-render/src/overlay.rs": "d9ba3760397833f529d5b2fe5c74f346158268891e08b808c1321cd25bc98aee",
-    "crates/om9-render/src/timing.rs": "5b3f467951fe850c6e650dbd99a901163ef0f339ce6433928801a784fb4d830a",
-    "crates/om9-scene/src/scene.rs": "01d2371178504b39b15797cad948880c97d2a48df23bc5f38d480f1613d598e0"
+    "crates/lamynus-app/src/navigation.rs": "e260c428849f1b3f8cd811c5e2b138e931f86e8b7d16bf03cac8f5d6d0246d5f",
+    "crates/lamynus-app/src/frame_scheduler.rs": "1c73ee2fc39cceebd909d02c94c6aad94353476eb8ee796e43a9b310c9c67949",
+    "crates/lamynus-app/src/navigation_audit.rs": "404cd493564b7ca1655fe85a125ca1f3716332d9d4493e0b839b50b723957cde",
+    "crates/lamynus-app/src/ui.rs": "dfdbd1fbc6532a70bc54dc7fac05890db96de0a58806874514ad527b7ffaf4cd",
+    "crates/lamynus-app/src/gpu_viewport.rs": "dae0de67a54bc4bd6a6ff18a74e6b57b36ab24088c1aa90e86897ff10291580d",
+    "crates/lamynus-app/src/camera_rig.rs": "225822dafab23d37255881e94aa953f5e5b7120d93b16fd40de4d07cf5bf152b",
+    "crates/lamynus-app/src/interaction_log.rs": "c05f3b2fceba42160ad96a49594d01b42d2a2ffd1ec5fc92eefe9bba91c94a4f",
+    "crates/lamynus-render/src/scene.rs": "c7f5ad158a9664c8e6b6568c5df4b9a47bd213568f945c89bd0627280b07fb6b",
+    "crates/lamynus-render/src/overlay.rs": "d9ba3760397833f529d5b2fe5c74f346158268891e08b808c1321cd25bc98aee",
+    "crates/lamynus-render/src/timing.rs": "5b3f467951fe850c6e650dbd99a901163ef0f339ce6433928801a784fb4d830a",
+    "crates/lamynus-scene/src/scene.rs": "01d2371178504b39b15797cad948880c97d2a48df23bc5f38d480f1613d598e0"
   },
   "initial_matrix": {
     "summary": "build/standalone-validation/ui-artifacts/navigation-final-20261021/summary.json",

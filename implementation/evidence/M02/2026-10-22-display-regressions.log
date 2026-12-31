@@ -1,6 +1,6 @@
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 7.39s
-     Running tests\display_modes.rs (L:/om9-target\debug\deps\display_modes-1303279dc63042ec.exe)
+     Running tests\display_modes.rs (L:/lamynus-target\debug\deps\display_modes-1303279dc63042ec.exe)
 
 running 3 tests
 test a_display_preset_restores_wireframe_and_edge_preferences ... ok
@@ -9,7 +9,7 @@ test wireframe_and_shaded_show_the_same_box_and_do_not_write_the_model ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\display_persistence.rs (L:/om9-target\debug\deps\display_persistence-20f554b3b43bee19.exe)
+     Running tests\display_persistence.rs (L:/lamynus-target\debug\deps\display_persistence-20f554b3b43bee19.exe)
 
 running 2 tests
 test a_corrupt_display_preset_falls_back_without_losing_the_project ... ok
@@ -17,15 +17,15 @@ test a_display_preset_is_embedded_and_restored_with_the_project ... ok
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\project_manager_persistence.rs (L:/om9-target\debug\deps\project_manager_persistence-d7b9b38ab12051cf.exe)
+     Running tests\project_manager_persistence.rs (L:/lamynus-target\debug\deps\project_manager_persistence-d7b9b38ab12051cf.exe)
 
 running 2 tests
 test restore_master_live_replaces_the_document_atomically ... ok
-test jobbag_state_survives_save_and_reopen_inside_the_om9_file ... ok
+test jobbag_state_survives_save_and_reopen_inside_the_lamynus_file ... ok
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
-     Running tests\selection_overlay.rs (L:/om9-target\debug\deps\selection_overlay-0bd12558e6757112.exe)
+     Running tests\selection_overlay.rs (L:/lamynus-target\debug\deps\selection_overlay-0bd12558e6757112.exe)
 
 running 8 tests
 test ctrl_click_toggles_one_object_in_and_out_of_the_selection ... ok
@@ -39,7 +39,7 @@ test the_band_is_a_window_left_to_right_and_crossing_right_to_left ... ok
 
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
 
-     Running tests\viewport_title_menu.rs (L:/om9-target\debug\deps\viewport_title_menu-d1a4e6b40c2c2db6.exe)
+     Running tests\viewport_title_menu.rs (L:/lamynus-target\debug\deps\viewport_title_menu-d1a4e6b40c2c2db6.exe)
 
 running 18 tests
 test wireframe_changes_only_captured_view_and_no_op_preserves_revision ... ok

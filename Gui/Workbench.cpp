@@ -92,20 +92,20 @@ Gui::MenuItem* Workbench::setupMenuBar() const
         Gui::StdWorkbench::setupMenuBar();
 
     // Main Lamynus menu
-    auto* openMatrixMenu =
+    auto* lamynusMenu =
         new Gui::MenuItem(root);
 
-    openMatrixMenu->setCommand(
+    lamynusMenu->setCommand(
         "&Lamynus"
     );
-    *openMatrixMenu << "Import3dm" << "Export3dm" << "Copy3dm" << "Paste3dm" << "ExportLayerSelection3dm" << "ExportSession3dm" << "CopySession3dm" << "Separator";
+    *lamynusMenu << "Import3dm" << "Export3dm" << "Copy3dm" << "Paste3dm" << "ExportLayerSelection3dm" << "ExportSession3dm" << "CopySession3dm" << "Separator";
     auto* workspaceMenu=new Gui::MenuItem();workspaceMenu->setCommand("Workspace");
     for(std::size_t i=0;i<lamynus_workspace_command_count();++i)
         *workspaceMenu << lamynus_command_id(lamynus_workspace_command(i));
-    *openMatrixMenu << workspaceMenu;
+    *lamynusMenu << workspaceMenu;
     auto* infoMenu=new Gui::MenuItem();infoMenu->setCommand("Info & Settings");
-    *infoMenu << "LAMYNUS_Gumball" << "LAMYNUS_GumballAlignment" << "LAMYNUS_RelocateGumball" << "Separator" << "LAMYNUS_ProjectNotes" << "ViewportTabs" << "CommandHistory" << "Properties" << "F6";*openMatrixMenu << infoMenu;
-    auto* snapMenu=new Gui::MenuItem();snapMenu->setCommand("Snaps");*snapMenu << "Osnap E" << "Osnap M" << "Osnap P" << "Ortho";*openMatrixMenu << snapMenu;
+    *infoMenu << "LAMYNUS_Gumball" << "LAMYNUS_GumballAlignment" << "LAMYNUS_RelocateGumball" << "Separator" << "LAMYNUS_ProjectNotes" << "ViewportTabs" << "CommandHistory" << "Properties" << "F6";*lamynusMenu << infoMenu;
+    auto* snapMenu=new Gui::MenuItem();snapMenu->setCommand("Snaps");*snapMenu << "Osnap E" << "Osnap M" << "Osnap P" << "Ortho";*lamynusMenu << snapMenu;
 
     const std::size_t groupCount =
         lamynus_menu_group_count();
@@ -153,7 +153,7 @@ Gui::MenuItem* Workbench::setupMenuBar() const
             }
         }
 
-        *openMatrixMenu << submenu;
+        *lamynusMenu << submenu;
     }
 
     return root;

@@ -1,8 +1,8 @@
 {
   "schema_version": "lamynus.m07.l4.v1",
-  "task_id": "OM9-L4-04-16-002-03",
-  "parent_l3_id": "OM9-L3-04-16-002",
-  "owner_module_id": "OM9-L2-04-16",
+  "task_id": "LAMYNUS-L4-04-16-002-03",
+  "parent_l3_id": "LAMYNUS-L3-04-16-002",
+  "owner_module_id": "LAMYNUS-L2-04-16",
   "parent_capability_id": "cap.04-16.gem-cutter-multiple-stones",
   "milestone_id": "M07",
   "target_milestone": "M07",
@@ -58,12 +58,12 @@
         "crates/lamynus-app/src/session/gem_cutters.rs"
       ],
       "evidence": [
-        "implementation/design/M07/OM9-L3-04-16-002/source_crosswalk.json",
-        "implementation/design/M07/OM9-L3-04-16-002/api.md",
-        "implementation/fixtures/M07/OM9-L3-04-16-002/positive.json",
-        "implementation/fixtures/M07/OM9-L3-04-16-002/negative.json",
-        "implementation/evidence/M07/OM9-L3-04-16-002/OM9-L4-04-16-002-03.json",
-        "implementation/evidence/M07/OM9-L3-04-16-002/OM9-L4-04-16-002-04.json"
+        "implementation/design/M07/LAMYNUS-L3-04-16-002/source_crosswalk.json",
+        "implementation/design/M07/LAMYNUS-L3-04-16-002/api.md",
+        "implementation/fixtures/M07/LAMYNUS-L3-04-16-002/positive.json",
+        "implementation/fixtures/M07/LAMYNUS-L3-04-16-002/negative.json",
+        "implementation/evidence/M07/LAMYNUS-L3-04-16-002/LAMYNUS-L4-04-16-002-03.json",
+        "implementation/evidence/M07/LAMYNUS-L3-04-16-002/LAMYNUS-L4-04-16-002-04.json"
       ]
     }
   },
@@ -81,14 +81,14 @@
   ],
   "expected_domain_inputs": "Danh sách GemRef không rỗng, mỗi gem có transform, tùy chọn chỉnh nhóm, batch preview mode All/One.",
   "outputs": [
-    "implementation/evidence/M07/OM9-L4-04-16-002-03/interaction-test.md",
-    "implementation/evidence/M07/OM9-L4-04-16-002-03/test-run.json"
+    "implementation/evidence/M07/LAMYNUS-L4-04-16-002-03/interaction-test.md",
+    "implementation/evidence/M07/LAMYNUS-L4-04-16-002-03/test-run.json"
   ],
   "api_contract_and_callers": [
-    "Caller capability: cap.04-16.gem-cutter-multiple-stones; owner OM9-L2-04-16.",
-    "Related modules: OM9-L2-04-09, OM9-L2-01-10, OM9-L2-04-14.",
+    "Caller capability: cap.04-16.gem-cutter-multiple-stones; owner LAMYNUS-L2-04-16.",
+    "Related modules: LAMYNUS-L2-04-09, LAMYNUS-L2-01-10, LAMYNUS-L2-04-14.",
     "Final source-level function names must be pinned from local checkout before code; candidates are NOT claims.",
-    "Canonical geometry owner is OM9-L2-01-10; F6/menu/builder must call shared service not implement BRep/Boolean themselves."
+    "Canonical geometry owner is LAMYNUS-L2-01-10; F6/menu/builder must call shared service not implement BRep/Boolean themselves."
   ],
   "steps": [
     "Kiểm phase 02 PASS; chỉ bind UI tới command/service đã có (hoặc với STL BE, chạy export end-to-end từ test harness).",
@@ -104,12 +104,12 @@
     "M07 source/legal and numeric tolerances approved before implementation"
   ],
   "depends_on_task_ids": [
-    "OM9-L4-04-16-002-02"
+    "LAMYNUS-L4-04-16-002-02"
   ],
   "depends_on_module_ids": [
-    "OM9-L2-04-09",
-    "OM9-L2-01-10",
-    "OM9-L2-04-14"
+    "LAMYNUS-L2-04-09",
+    "LAMYNUS-L2-01-10",
+    "LAMYNUS-L2-04-14"
   ],
   "geometry_invariants": [
     "BRep truth stays in OCCT, never GPU/render mesh.",
@@ -132,7 +132,7 @@
     "specs/07-ms07-cutters-manufacturing-check/01-febe-single-gem-seat-cutter-workflows/module.json (READ ONLY for ownership/contract check)",
     "specs/07-ms07-cutters-manufacturing-check/01-febe-single-gem-seat-cutter-workflows/002-febe-gem-cutter-multiple-stones/l3.json (READ ONLY; canonical requirement)",
     "VERIFIED_SOURCE_PATHS_TO_BE_FILLED_AFTER_LOCAL_AUDIT (no invented crate/file paths)",
-    "implementation/evidence/M07/OM9-L4-04-16-002-03/*",
+    "implementation/evidence/M07/LAMYNUS-L4-04-16-002-03/*",
     "tests/fixtures/m07/* (self-authored; proposed destination, create only after repo layout audit)"
   ],
   "automated_tests": [
@@ -178,14 +178,14 @@
   "task_relpath": "planning/M07/04-16-002/03-03-ui-or-external-acceptance/l4.json",
   "manual_command_verified_in_pdf": "gvAzureCutter",
   "manual_command_verification_status": "EXACT_COMMAND_IN_MATRIX8_BOOK2",
-  "id": "OM9-L4-04-16-002-03",
+  "id": "LAMYNUS-L4-04-16-002-03",
   "level": "L4",
   "task_role": "ACCEPTANCE",
-  "overlay_task_id": "OM9-L4-04-16-002-03",
+  "overlay_task_id": "LAMYNUS-L4-04-16-002-03",
   "overlay_work_kind": "FEBE_ACCEPTANCE",
-  "owner_l2_id": "OM9-L2-04-16",
+  "owner_l2_id": "LAMYNUS-L2-04-16",
   "depends_on_l4_ids": [
-    "OM9-L4-04-16-002-02"
+    "LAMYNUS-L4-04-16-002-02"
   ],
   "reference_policy": "Planning-only record: no build, runtime or geometry evidence is claimed. Anchor supplements are added by tools/apply_matrix_ref_supplements.py.",
   "reference_supplements": {
@@ -411,7 +411,7 @@
     "role": "ACCEPTANCE",
     "role_label_on_record": "ACCEPTANCE",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-04-16",
+    "owner_boundary": "LAMYNUS-L2-04-16",
     "goal": "Builder nhận đa chọn & F6, hiển thị count/failed gem ID, switch All/One previews; Commit một Undo transaction, Cancel không còn cutter.",
     "algorithm_on_record": "BRep truth stays in OCCT, never GPU/render mesh. Document EntityId/FeatureId/LayerId/InstanceId stability, world units mm at manufacturing export. No unapproved geometry tweak (move/scale) to force Boolean; warn and block instead. Preview/cancel cannot mutate canonical document. One commit = one undoable transaction. Unexpected naked edges/non-manifold/crossing surfaces fail pre-export validation. Batch 1/12/100 gems, đảo selection, gems duplicate/locked, partial failure rollback, placement và group count. None",
     "proposed_signature_on_record": "",

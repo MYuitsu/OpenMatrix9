@@ -59,26 +59,26 @@ và cần contract rõ; không khẳng định không có bất kỳ code hỗ t
 
 | Nhóm / nguồn | Phần đã có trong Spec v1 | Phần bổ sung / mức |
 |---|---|---|
-| Command engine, PDF 11–23 / in 3–15 | IFACE, MAIN, F6, VIEWPORT; OM9-CMD | Mở rộng hợp đồng dùng chung cho parser, alias trùng, pre/postselection, Enter/Esc/repeat và phân biệt các loại Undo/History; RCORE-04, P0. |
-| Object model, PDF 25–31 / in 17–23 | OM9-OBJECT/SOLID; geometry specs | Mở rộng representation matrix: extrusion, instance, rational/periodic NURBS, trim/UV, conversion và backend; RCORE-01, P0. |
-| Units/tolerance, command help Units | INFO-002, OM9-COORD, Import | Chưa có tolerance context chung gồm absolute/relative/angle, display precision và policy scale; RCORE-02, P0. |
-| Selection, PDF 33–38 / in 25–30 | INFO-012, VIEWPORT-001, OM9-SELECT | Đã có window/crossing, filter và subobjects. Bổ sung phase, identity, lock/reference capability và nghiệm thu chung; RCORE-06, P0. |
-| View/CPlane, PDF 39–43, 49–51 / in 31–35, 41–43 | VIEWPORT-001, VIEW group, OM9-VIEW/COORD | Bốn view không đủ cho CPlane tùy ý/named/undo. Cần parser cùng frame policy xuyên lệnh; RCORE-03, P0. |
-| Accurate pick, PDF 45–51 / in 37–43 | 16 SNAP specs, SmartTrack, OM9-PICK | Có snap riêng; thiếu bảng tổ hợp constraints, Elevator và resolver contract đủ chi tiết; RCORE-05, P0. |
+| Command engine, PDF 11–23 / in 3–15 | IFACE, MAIN, F6, VIEWPORT; LAMYNUS-CMD | Mở rộng hợp đồng dùng chung cho parser, alias trùng, pre/postselection, Enter/Esc/repeat và phân biệt các loại Undo/History; RCORE-04, P0. |
+| Object model, PDF 25–31 / in 17–23 | LAMYNUS-OBJECT/SOLID; geometry specs | Mở rộng representation matrix: extrusion, instance, rational/periodic NURBS, trim/UV, conversion và backend; RCORE-01, P0. |
+| Units/tolerance, command help Units | INFO-002, LAMYNUS-COORD, Import | Chưa có tolerance context chung gồm absolute/relative/angle, display precision và policy scale; RCORE-02, P0. |
+| Selection, PDF 33–38 / in 25–30 | INFO-012, VIEWPORT-001, LAMYNUS-SELECT | Đã có window/crossing, filter và subobjects. Bổ sung phase, identity, lock/reference capability và nghiệm thu chung; RCORE-06, P0. |
+| View/CPlane, PDF 39–43, 49–51 / in 31–35, 41–43 | VIEWPORT-001, VIEW group, LAMYNUS-VIEW/COORD | Bốn view không đủ cho CPlane tùy ý/named/undo. Cần parser cùng frame policy xuyên lệnh; RCORE-03, P0. |
+| Accurate pick, PDF 45–51 / in 37–43 | 16 SNAP specs, SmartTrack, LAMYNUS-PICK | Có snap riêng; thiếu bảng tổ hợp constraints, Elevator và resolver contract đủ chi tiết; RCORE-05, P0. |
 | Dựng mặt, PDF 53–67 / in 45–59 | EdgeSrf, Extrude, Loft, Revolve, RailRevolve, Sweep1/2 | Không thiếu cả nhóm. Cần capability/representation/tolerance chung và giữ các supported slices; RCORE-01/02/07. |
 | Edit NURBS, PDF 69–71 / in 61–63 | PointsOn/EditPtOn/Rebuild, Join/Trim/Split | Mở rộng CV/weight/knot/degree/periodicity, PointsOff và interaction transform grips; RCORE-07, P1. |
 | Transform, PDF 73–91 / in 65–83 | Move/Copy/Rotate/Mirror và 41 TRANSFORM specs | Không thiếu nhóm transform; cần thống nhất frame, copy ownership, instance/grip policy; RCORE-03/06/07. |
 | Analysis, PDF 93–96 / in 85–88 | Dir, Measure, Check, SelBadObjects, ShowEdges, EMap | Thiếu riêng CurvatureGraph, CurvatureAnalysis, Zebra, DraftAngleAnalysis, RebuildEdges, Audit3dmFile; RCORE-08, P1. |
-| Layers, PDF 97 / in 89 | LAYER-001, OM9-ORGANIZE | Có quản lý layer; bổ sung locked-but-snappable, current-layer output và identity/persistence xuyên lệnh; RCORE-06, P0. |
-| Groups/blocks, PDF 98 / in 90 | Group/Ungroup, Explode, OM9-ORGANIZE | Thiếu workflow riêng Block/Insert/BlockEdit/BlockManager; import flatten không thay block editor; RCORE-06, P1. |
+| Layers, PDF 97 / in 89 | LAYER-001, LAMYNUS-ORGANIZE | Có quản lý layer; bổ sung locked-but-snappable, current-layer output và identity/persistence xuyên lệnh; RCORE-06, P0. |
+| Groups/blocks, PDF 98 / in 90 | Group/Ungroup, Explode, LAMYNUS-ORGANIZE | Thiếu workflow riêng Block/Insert/BlockEdit/BlockManager; import flatten không thay block editor; RCORE-06, P1. |
 | Worksession, PDF 98 / in 90 | Project Manager, nhưng semantics khác | Thiếu riêng external-reference/refresh/read-only contract; RCORE-06, P2. |
-| Annotation, PDF 98–100 / in 90–92 | 17 MEASURE specs, Notes, OM9-ANNOTATE | Có dimension/text/leader; Dot thiếu riêng, liên kết History và model/page styles cần rõ hơn; RCORE-11. |
+| Annotation, PDF 98–100 / in 90–92 | 17 MEASURE specs, Notes, LAMYNUS-ANNOTATE | Có dimension/text/leader; Dot thiếu riêng, liên kết History và model/page styles cần rõ hơn; RCORE-11. |
 | Make2D/layout, PDF 100, 281–284 / in 92, 273–276 | UTIL-008, RENDER-024 Layout Tools, FILE-009 Print | Layout **đã có**, cần detail scale/lock, page units và kiểm tỷ lệ in; RCORE-11, P2. |
-| Render, PDF 101–104 / in 93–96 | 29 RENDER specs, OM9-RENDER/DISPLAY | Không thiếu cả nhóm; cần backend capability, mesh/cache/resource lifecycle; RCORE-12. |
+| Render, PDF 101–104 / in 93–96 | 29 RENDER specs, LAMYNUS-RENDER/DISPLAY | Không thiếu cả nhóm; cần backend capability, mesh/cache/resource lifecycle; RCORE-12. |
 | History, nguồn spec/native Lamynus | HISTORY-001, INFO-015..018, Builder/Styles và records Join/Surface/Circle | Mở rộng cross-feature graph/identity/error policy; không kết luận full Matrix History từ một family; RCORE-09, P0. |
 | 3DM/clipboard, nguồn source/README Lamynus | Import/Export generic, core_3dm, native adapter và README support table | Thiếu entry riêng FILE-012 và support matrix gắn vào Spec v1. Phải phân biệt checkout hiện tại với evidence từ workspace khác; RCORE-10, P0. |
 
-Tên trong bảng viết ngắn theo prefix Lamynus, ví dụ `INFO-002` là `OM9-INFO-002`.
+Tên trong bảng viết ngắn theo prefix Lamynus, ví dụ `INFO-002` là `LAMYNUS-INFO-002`.
 PDF không phải nguồn duy nhất của hai hàng History và 3DM; không gán các
 quy tắc Lamynus này cho User's Guide.
 
@@ -87,7 +87,7 @@ quy tắc Lamynus này cho User's Guide.
 ### 1. Hợp đồng nhập tọa độ có khác biệt cần giải quyết
 
 PDF 50 / in 42 nêu cả `x,y` và `x,y,z` theo CPlane. Trong khi đó,
-[native record Circle](../features/OM9-CURVE-005.md) ghi hai thành phần theo
+[native record Circle](../features/LAMYNUS-CURVE-005.md) ghi hai thành phần theo
 CPlane, ba thành phần theo world XYZ. Đây là khác biệt giữa tài liệu nguồn
 và supported behavior được ghi lại; chưa kết luận runtime lỗi vì lần này
 không chạy parser/native fixture.
@@ -116,7 +116,7 @@ không tự chuyển thành default tương thích của toàn workbench.
 
 Tra toàn bộ name/alias trong FEATURE_LOOKUP không thấy CurvatureGraph,
 CurvatureAnalysis, Zebra và DraftAngleAnalysis. PDF 94–95 / in 86–87 mô tả
-những công cụ này. `OM9-RENDER-018` **đã là EMap**, nên không thêm EMap trùng.
+những công cụ này. `LAMYNUS-RENDER-018` **đã là EMap**, nên không thêm EMap trùng.
 PDF 96 cũng có RebuildEdges và Audit3dmFile chưa có entry riêng. Đây là nhóm
 cần cho kiểm chất lượng mặt/biên; priority P1 do nhiều công cụ hiện có đã
 cung cấp một phần diagnostic cơ bản.
@@ -128,7 +128,7 @@ Worksession. Group/Ungroup/Explode không bao hết các nghiệp vụ này.
 [README](../../README.md) cũng đã tách geometry-only block flatten khỏi
 structural preservation; giữ nhận định đó.
 
-`OM9-FILE-012` xuất hiện ngay trong [Rust 3DM policy](../../rust/src/core_3dm.rs),
+`LAMYNUS-FILE-012` xuất hiện ngay trong [Rust 3DM policy](../../rust/src/core_3dm.rs),
 với Import3dm/Export3dm và [native adapter](../../Gui/CoreThreeDm.cpp), nhưng
 không có trong 607 entry FEATURE_LOOKUP hoặc spec riêng. Đây là thiếu liên kết
 đặc tả với source, **không phải chưa có importer/exporter**. RCORE-10 ghi ID
@@ -143,7 +143,7 @@ khác/chờ tích hợp; cần tìm đúng evidence hoặc chạy lại khi tri�
 
 ### 5. Không ghi nhầm Make2D/Layout là thiếu hoặc sai
 
-Spec `OM9-RENDER-024` đã có Layout Tools và live Detail cơ bản. Bổ sung cần
+Spec `LAMYNUS-RENDER-024` đã có Layout Tools và live Detail cơ bản. Bổ sung cần
 thiết là scale/lock/page units/print verification. Với Make2D, PDF 100 mô tả
 chung output world XY, nhưng help Rhino 5 xác nhận option Current CPlane đặt
 kết quả trên CPlane của viewport. Spec hiện có phân biệt này là hợp lý; không
@@ -153,7 +153,7 @@ sửa về world XY cho mọi option. [Make2D help](https://docs.mcneel.com/rhin
 
 Helper workflow `route feature-port` trả các path
 `ref/matrix9/Lamynus_Codex_Spec_v1/...` và registry
-`docs/openmatrix9-reference-locations.json` không tồn tại. Audit dùng đúng
+`docs/lamynus-reference-locations.json` không tồn tại. Audit dùng đúng
 package người dùng chỉ định tại `Lamynus_Codex_Spec_v1`, không chuyển sang
 checkout khác. Cần cập nhật route/registry trong một thay đổi skill riêng nếu
 muốn helper tự tìm đúng cấu trúc mới; không coi path sai là manual bị thiếu.
@@ -181,7 +181,7 @@ Danh sách dưới đây ghi lần thêm RHINO_CORE_REQUIREMENTS trước khi t�
 [GUIDANCE_VALIDATION](../../Lamynus_Codex_Spec_v1/GUIDANCE_VALIDATION.md).
 
 - Đếm lại 607 entry và 130 entry core; đủ 12 nhóm RCORE, không đổi feature ID
-  hoặc implementation status. `OM9-FILE-012` được ghi nhận là khoảng trống,
+  hoặc implementation status. `LAMYNUS-FILE-012` được ghi nhận là khoảng trống,
   chưa được thêm vào catalog.
 - Kiểm tra liên kết Markdown cục bộ của các tài liệu thay đổi và báo cáo này;
   không có liên kết tới file bị thiếu. Những đường dẫn evidence không tồn tại

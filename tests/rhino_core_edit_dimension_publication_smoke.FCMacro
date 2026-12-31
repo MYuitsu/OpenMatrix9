@@ -38,7 +38,7 @@ def run():
    Gui.Selection.clearSelection();Gui.Selection.addSelection(source);console.clear();enter('Explode');enter()
    observer=Observer();observer.doc=d;observer.source=source;observer.mode=mode;App.addDocumentObserver(observer);enter();App.removeDocumentObserver(observer)
    check(mode+' native observer actually changes dimension view input',observer.fired)
-   check(mode+' view input change rejects all staged outputs',not any(getattr(o,'LamynusFeatureId','')=='OM9-TOP11-005' for o in d.Objects))
+   check(mode+' view input change rejects all staged outputs',not any(getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOP11-005' for o in d.Objects))
    check(mode+' rejection retains native document source and Undo',(tuple(o.Name for o in d.Objects),d.UndoCount,repr(source.Start),repr(source.End),repr(source.Dimline))==baseline)
    error='NonFiniteGeometry' if mode=='nonfinite' else 'StaleGeometry'
    diagnostics=[line for line in console.toPlainText().splitlines() if error in line]

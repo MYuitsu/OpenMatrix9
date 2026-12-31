@@ -1,4 +1,4 @@
-# OM9-FILE-012: structural row edits must change real native export, atomically.
+# LAMYNUS-FILE-012: structural row edits must change real native export, atomically.
 import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore,QtWidgets
 from pathlib import Path

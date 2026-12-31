@@ -16,7 +16,7 @@ the command rejects the stale construction; a fresh command still works.
 Removing construction metadata now reports StaleGeometry with the original
 Box/input/property context before attempting to set the editor mode.
 
-This is **OM9SolidConstruction input evidence, not the required full GeometryResult**.
+This is **LamynusSolidConstruction input evidence, not the required full GeometryResult**.
 Its lifetime marker explicitly excludes current/live validity. It does not certify
 source conversion, parameter/topology maps, original input-token fidelity, source
 owners or all FitPoints provenance. Coordinates remain document-world mm; stored
@@ -30,8 +30,8 @@ unit context does not prove that every solver threshold follows that context.
 - The cold host is a distinct process starting without a loaded model. It opens
   five actual FCStd files for BoxCenter, SphereCenter, AroundCurve, FitPoints and
   4Point. Shape validity/closure and independently expected volumes pass; owned
-  input records and exact unit snapshots survive. The wrapper imports OM9 before
-  the fixture; this is not a proof of opening without OM9 loaded.
+  input records and exact unit snapshots survive. The wrapper imports LAMYNUS before
+  the fixture; this is not a proof of opening without LAMYNUS loaded.
 - Identical final native fixture: Runtime33 **12/67** (missing metadata/context
   gate) → Runtime34 **66/67** (one missing-property diagnostic) → Runtime35 **67/67**.
   Both RED hosts themselves exited0; failing wrapper verdicts remain RED.
@@ -69,7 +69,7 @@ warnings are retained; this is not a claim of warning-free execution.
 - Production deployment/ABI acceptance remains pending. Tests use the isolated App19/camera-guard GUI host; shared SDK binaries are unchanged. Current Runtime35 has757 assertions/8 actual host exits0. Historical Runtime32 caller703/8 remains a separate cohort, not a Runtime35 rerun.
 - One prior owned test launcher attempt terminated with ntdll invalid-handle c0000008 before recorded bootstrap telemetry; identical-binary retry passes, underlying startup cause remains unproven. Early new camera fixtures lacked pivy initialization or the checked-action argument; these attempts are retained and excluded from final proof.
 - The Solid owned solver fingerprint excludes only native Checked cache bits on an independent copy. This is a tested publication-integrity guard, not a global geometric equivalence, deviation, conversion or topology-map certificate. Full Solid GeometryResult/conversion/maps remain required.
-- OM9SolidConstruction is Rust-owned numerical input evidence only. Full Solid GeometryResult, complete source attributes/master/provenance, selected FitPoints native source guards, conversion/deviation and parameter/topology maps remain required. It does not certify current/live validity or preserve every original numeric input token.
+- LamynusSolidConstruction is Rust-owned numerical input evidence only. Full Solid GeometryResult, complete source attributes/master/provenance, selected FitPoints native source guards, conversion/deviation and parameter/topology maps remain required. It does not certify current/live validity or preserve every original numeric input token.
 - The captured frame is the session input frame at capture, not a promised initial frame. Existing Solid math still uses document-world mm and existing solver tolerances; storing and latching the unit-context revision does not establish tolerance-driven solver behavior.
 - Warm and cold archives cover the five named command recipes. No actual Solid preview was constructed; preview leases, worker dispatch, arbitrary later callbacks and every original family/adapter/C01–C12/T01–T11 still require evidence.
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Head Builder / Bezel Builder / Scallop Bezel commands (`OM9-L2-04-14`): the icon path stages a
+//! Head Builder / Bezel Builder / Scallop Bezel commands (`LAMYNUS-L2-04-14`): the icon path stages a
 //! preview, the options change it, Enter commits through the transaction (Undo restores), and
 //! every head/bezel body carries the typed `lamynus.settings.head` / `lamynus.settings.bezel` payload.
 use lamynus_app::session::head_commands::{

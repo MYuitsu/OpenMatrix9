@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Workbench docking regions evidence for plan task OM9-L3-01-01-002.
+//! Workbench docking regions evidence for plan task LAMYNUS-L3-01-01-002.
 //!
 //! Two layers:
 //! 1. the independent fixtures `positive.json` / `negative.json` (hand-computed
@@ -22,9 +22,9 @@ mod common;
 use common::dock_right_fixture;
 
 const POSITIVE: &str =
-    include_str!("../../../implementation/fixtures/M01/OM9-L3-01-01-002/positive.json");
+    include_str!("../../../implementation/fixtures/M01/LAMYNUS-L3-01-01-002/positive.json");
 const NEGATIVE: &str =
-    include_str!("../../../implementation/fixtures/M01/OM9-L3-01-01-002/negative.json");
+    include_str!("../../../implementation/fixtures/M01/LAMYNUS-L3-01-01-002/negative.json");
 
 // ---------------------------------------------------------------- fixtures
 
@@ -168,7 +168,7 @@ fn check_rects(case_id: &str, plan: &RegionPlan, expect: &Value) {
 fn positive_fixture_cases_match_the_hand_computed_regions() {
     let fixture: Value = serde_json::from_str(POSITIVE).unwrap();
     assert_eq!(fixture["schema"], "lamynus.m01.fixture.v1");
-    assert_eq!(fixture["l3"], "OM9-L3-01-01-002");
+    assert_eq!(fixture["l3"], "LAMYNUS-L3-01-01-002");
     let cases = fixture["cases"].as_array().unwrap();
     assert!(cases.len() >= 4);
     for case in cases {

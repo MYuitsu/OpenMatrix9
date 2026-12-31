@@ -44,7 +44,7 @@ Source, object, Undo/Redo and executable Redo checks already pass before repair.
 
 Matching final native acceptance: policy=18, binding=93, solid-commands=70, solid-options=252, fit-points=45, curve-policy=36, curve-binding=59, curve=27, curve-spline=41, rectangle=37, circle-advanced=64, circle-history=53, circle-history-more=89, circle-input=16, ellipse=75, surface-binding=29, edit-capability=20, prepared-cad=47.
 **1071 checks/18 actual host exits0**, plugin SHA256 `4d60895523f86b658d8e9f4f94989083d6edf510c4a1e2038db7e829f1d49214`. Build1 actual exit0
-uses only OpenMatrix9Gui and the shared SDK/cache/runtime. Previous Curve plugin
+uses only LamynusGui and the shared SDK/cache/runtime. Previous Curve plugin
 results are historical and are not included in this current-plugin count.
 
 Reference review used exact Rhino5 [Box Help](https://docs.mcneel.com/rhino/5/help/en-us/commands/box.htm)

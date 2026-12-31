@@ -5,7 +5,7 @@ implements its viewport-menu requirements; it does not close the full goal or
 enable unverified renderers, native family codecs or menu subcommands.
 
 Sources: MATRIX9_SCREENSHOT_DETAILS_2026-10-14.md S6/M9IMG-09–11,
-OM9-VIEWPORT-001, OM9-INFO-010, OM9-DISPLAY-008 and current workspace contracts.
+LAMYNUS-VIEWPORT-001, LAMYNUS-INFO-010, LAMYNUS-DISPLAY-008 and current workspace contracts.
 
 1. Capture RED pointer/behavior regressions for exact menu vocabulary/order,
    target-view radio state, independent modes, focus/draft and small-window

@@ -1,9 +1,9 @@
 {
   "level": "L4",
-  "id": "OM9-L4-02-05-003-04",
+  "id": "LAMYNUS-L4-02-05-003-04",
   "milestone": "M03",
-  "parent_l3_id": "OM9-L3-02-05-003",
-  "owner_l2_id": "OM9-L2-02-05",
+  "parent_l3_id": "LAMYNUS-L3-02-05-003",
+  "owner_l2_id": "LAMYNUS-L2-02-05",
   "title": "Regression — Revolve Railrevolve And Extrude Workflows",
   "task_role": "REGRESSION",
   "planning_state": "NOT_STARTED",
@@ -32,7 +32,7 @@
   "preconditions": {
     "milestone": "M00,M01,M02 approved and passing actual tests; previous M03 mini-gates approved",
     "required_l4_verified_ids": [
-      "OM9-L4-02-05-003-03"
+      "LAMYNUS-L4-02-05-003-03"
     ],
     "technical_environment": "Real Lamynus fork, pinned QymCAD audit checkout, Rust/OCCT toolchain, test fixtures",
     "owners": [],
@@ -97,16 +97,16 @@
     "focused_test_command_status": "PLANNED_NOT_REGISTERED_NOT_RUN"
   },
   "acceptance": {
-    "positive_fixture_id": "OM9-L3-02-05-003-POSITIVE",
-    "negative_fixture_id": "OM9-L3-02-05-003-NEGATIVE",
+    "positive_fixture_id": "LAMYNUS-L3-02-05-003-POSITIVE",
+    "negative_fixture_id": "LAMYNUS-L3-02-05-003-NEGATIVE",
     "required_receipts": [
       "test_source",
       "focused_positive",
       "focused_negative",
       "regression_receipt"
     ],
-    "required_artifact_after_execution": "implementation/M03/OM9-L3-02-05-003/04_regression.json",
-    "required_evidence_after_execution": "implementation/evidence/M03/OM9-L4-02-05-003-04.json",
+    "required_artifact_after_execution": "implementation/M03/LAMYNUS-L3-02-05-003/04_regression.json",
+    "required_evidence_after_execution": "implementation/evidence/M03/LAMYNUS-L4-02-05-003-04.json",
     "expected_observable": "Exact BRep generated from profile/rail; compare input orientation, bounding range, open/closed topology, stable face names, and invalid self-intersecting input refusal.",
     "negative_observable": "Explicit domain error; document IDs, BRep cache, selection and undo journal unchanged",
     "gate": "RUNTIME_RECEIPTS_REQUIRED",
@@ -121,7 +121,7 @@
     "runtime_feature_success_required_for_this_role": true,
     "design_complete_does_not_mark_feature_implemented": true,
     "evidence_schema_at_execution": {
-      "task_id": "OM9-L4-02-05-003-04",
+      "task_id": "LAMYNUS-L4-02-05-003-04",
       "source_revision": "actual checkout sha",
       "artifact_paths": [
         "actual output path(s)"
@@ -217,8 +217,8 @@
       "license approval pending",
       "unverified previous-gate approval"
     ],
-    "output_location_after_execution": "implementation/M03/OM9-L3-02-05-003/04_regression.json",
-    "evidence_location_after_execution": "implementation/evidence/M03/OM9-L4-02-05-003-04.json",
+    "output_location_after_execution": "implementation/M03/LAMYNUS-L3-02-05-003/04_regression.json",
+    "evidence_location_after_execution": "implementation/evidence/M03/LAMYNUS-L4-02-05-003-04.json",
     "not_executed": true,
     "ui_owner_policy": {
       "enabled_only_with_verified_backend": true,
@@ -329,7 +329,7 @@
         "path": "Matrix/MatrixBuilder",
         "root": "ref/matrix/decompiled-ui",
         "unit": "MatrixBuilder/* family",
-        "role_for_this_task": "M03 OM9-L2-02-05 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-02-05 reference source",
         "source_role": "managed builder family",
         "detail": "Managed builder family under Matrix/MatrixBuilder: CSHalo (HaloBuilder, StylePicker), CylinderBuilder, FourRailProfile (FourRailProfileBuilder/Command), GemCountOnCurve, GemListOnCurve, GemOnCurveAdvanced, GemOnCurveMulti, ImageTrace, Panelling (PanelBuilder), Rope (RopeBuilder), TextureCreator (TextureBuilder), TSplineBezel, TSplineSignet, TSplineTubeFromCurves, TSplineUnderBezel, UnderGallery - each with a matching *Command entry point.",
         "observed_identifiers": [
@@ -361,7 +361,7 @@
         "path": "Matrix/Utilities/UtilGeometry.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "UtilGeometry",
-        "role_for_this_task": "M03 OM9-L2-02-05 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-02-05 reference source",
         "source_role": "geometry/validation utility layer",
         "detail": "Shared geometry helpers: UtilGeometry (surface/curve evaluation, validity and measurement helpers), UtilMath, UtilGem, UtilGemOnCurve, UtilDisplay.",
         "observed_identifiers": [
@@ -542,7 +542,7 @@
     "role": "REGRESSION_STRESS",
     "role_label_on_record": "REGRESSION",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-02-05",
+    "owner_boundary": "LAMYNUS-L2-02-05",
     "goal": "Run focused CAD, rebuild and serialization tests",
     "algorithm_on_record": "None",
     "proposed_signature_on_record": "",

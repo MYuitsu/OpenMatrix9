@@ -1,13 +1,13 @@
 {
   "level": "L2",
-  "id": "OM9-L2-04-16",
+  "id": "LAMYNUS-L2-04-16",
   "milestone": "M07",
   "title": "01-febe-single-gem-seat-cutter-workflows",
   "planning_state": "IMPLEMENTED_AUTOMATED_EVIDENCE_RECORDED_UI_REVIEW_OPEN",
   "scope": "Gem Seat/Gem Cutters cho 1 viên đá",
   "source_original_path": "specs/07-ms07-cutters-manufacturing-check/01-febe-single-gem-seat-cutter-workflows/module.json",
   "definition": {
-    "module_id": "OM9-L2-04-16",
+    "module_id": "LAMYNUS-L2-04-16",
     "milestone_id": "M07",
     "module_path": "specs/07-ms07-cutters-manufacturing-check/01-febe-single-gem-seat-cutter-workflows/",
     "tag": "febe",
@@ -31,9 +31,9 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-04-09",
-      "OM9-L2-01-10",
-      "OM9-L2-04-14"
+      "LAMYNUS-L2-04-09",
+      "LAMYNUS-L2-01-10",
+      "LAMYNUS-L2-04-14"
     ],
     "downstream_contracts": [
       "jewelry-cutters-seats"
@@ -50,37 +50,37 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-04-16-001",
+      "id": "LAMYNUS-L3-04-16-001",
       "file": "M07 - Cutters/L2-04-16 - 01-febe-single-gem-seat-cutter-workflows/L3-001 - Gem Cutter Azure For Single Stone/l3.json",
       "target_implementation_milestone": "M07"
     },
     {
-      "id": "OM9-L3-04-16-002",
+      "id": "LAMYNUS-L3-04-16-002",
       "file": "M07 - Cutters/L2-04-16 - 01-febe-single-gem-seat-cutter-workflows/L3-002 - Gem Cutter Multiple Stones/l3.json",
       "target_implementation_milestone": "M07"
     },
     {
-      "id": "OM9-L3-04-16-003",
+      "id": "LAMYNUS-L3-04-16-003",
       "file": "M07 - Cutters/L2-04-16 - 01-febe-single-gem-seat-cutter-workflows/L3-003 - Gem Cutter Library Profiles/l3.json",
       "target_implementation_milestone": "M07"
     },
     {
-      "id": "OM9-L3-04-16-004",
+      "id": "LAMYNUS-L3-04-16-004",
       "file": "M07 - Cutters/L2-04-16 - 01-febe-single-gem-seat-cutter-workflows/L3-004 - Bezel Cutter Builder/l3.json",
       "target_implementation_milestone": "M07"
     },
     {
-      "id": "OM9-L3-04-16-005",
+      "id": "LAMYNUS-L3-04-16-005",
       "file": "M07 - Cutters/L2-04-16 - 01-febe-single-gem-seat-cutter-workflows/L3-005 - Cutter Pavilion Clearance And Depth Controls/l3.json",
       "target_implementation_milestone": "M07"
     },
     {
-      "id": "OM9-L3-04-16-006",
+      "id": "LAMYNUS-L3-04-16-006",
       "file": "M07 - Cutters/L2-04-16 - 01-febe-single-gem-seat-cutter-workflows/L3-006 - Interactive Boolean On Metal/l3.json",
       "target_implementation_milestone": "M07"
     },
     {
-      "id": "OM9-L3-04-16-007",
+      "id": "LAMYNUS-L3-04-16-007",
       "file": "M07 - Cutters/L2-04-16 - 01-febe-single-gem-seat-cutter-workflows/L3-007 - Cutter Body Preserve Remove Option/l3.json",
       "target_implementation_milestone": "M07"
     }
@@ -91,7 +91,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-04-16",
+    "delivery_owner": "LAMYNUS-L2-04-16",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M07",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -112,13 +112,13 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-04-16-001",
-      "OM9-L3-04-16-002",
-      "OM9-L3-04-16-003",
-      "OM9-L3-04-16-004",
-      "OM9-L3-04-16-005",
-      "OM9-L3-04-16-006",
-      "OM9-L3-04-16-007"
+      "LAMYNUS-L3-04-16-001",
+      "LAMYNUS-L3-04-16-002",
+      "LAMYNUS-L3-04-16-003",
+      "LAMYNUS-L3-04-16-004",
+      "LAMYNUS-L3-04-16-005",
+      "LAMYNUS-L3-04-16-006",
+      "LAMYNUS-L3-04-16-007"
     ]
   },
   "planning_state_before": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
@@ -131,87 +131,87 @@
     "shared_output": "closed cutter meshes with the lamynus.cutter payload and, for a cut, the replaced metal body with lamynus.cutter.cut",
     "features": [
       {
-        "l3": "OM9-L3-04-16-001",
+        "l3": "LAMYNUS-L3-04-16-001",
         "feature": "BuilderGemCutter",
         "evidence": [
-          "implementation/design/M07/OM9-L3-04-16-001/source_crosswalk.json",
-          "implementation/design/M07/OM9-L3-04-16-001/api.md",
-          "implementation/fixtures/M07/OM9-L3-04-16-001/positive.json",
-          "implementation/fixtures/M07/OM9-L3-04-16-001/negative.json",
-          "implementation/evidence/M07/OM9-L3-04-16-001/OM9-L4-04-16-001-03.json",
-          "implementation/evidence/M07/OM9-L3-04-16-001/OM9-L4-04-16-001-04.json"
+          "implementation/design/M07/LAMYNUS-L3-04-16-001/source_crosswalk.json",
+          "implementation/design/M07/LAMYNUS-L3-04-16-001/api.md",
+          "implementation/fixtures/M07/LAMYNUS-L3-04-16-001/positive.json",
+          "implementation/fixtures/M07/LAMYNUS-L3-04-16-001/negative.json",
+          "implementation/evidence/M07/LAMYNUS-L3-04-16-001/LAMYNUS-L4-04-16-001-03.json",
+          "implementation/evidence/M07/LAMYNUS-L3-04-16-001/LAMYNUS-L4-04-16-001-04.json"
         ]
       },
       {
-        "l3": "OM9-L3-04-16-002",
+        "l3": "LAMYNUS-L3-04-16-002",
         "feature": "BuilderGemCutter",
         "evidence": [
-          "implementation/design/M07/OM9-L3-04-16-002/source_crosswalk.json",
-          "implementation/design/M07/OM9-L3-04-16-002/api.md",
-          "implementation/fixtures/M07/OM9-L3-04-16-002/positive.json",
-          "implementation/fixtures/M07/OM9-L3-04-16-002/negative.json",
-          "implementation/evidence/M07/OM9-L3-04-16-002/OM9-L4-04-16-002-03.json",
-          "implementation/evidence/M07/OM9-L3-04-16-002/OM9-L4-04-16-002-04.json"
+          "implementation/design/M07/LAMYNUS-L3-04-16-002/source_crosswalk.json",
+          "implementation/design/M07/LAMYNUS-L3-04-16-002/api.md",
+          "implementation/fixtures/M07/LAMYNUS-L3-04-16-002/positive.json",
+          "implementation/fixtures/M07/LAMYNUS-L3-04-16-002/negative.json",
+          "implementation/evidence/M07/LAMYNUS-L3-04-16-002/LAMYNUS-L4-04-16-002-03.json",
+          "implementation/evidence/M07/LAMYNUS-L3-04-16-002/LAMYNUS-L4-04-16-002-04.json"
         ]
       },
       {
-        "l3": "OM9-L3-04-16-003",
+        "l3": "LAMYNUS-L3-04-16-003",
         "feature": "BuilderGemCutterLibrary",
         "evidence": [
-          "implementation/design/M07/OM9-L3-04-16-003/source_crosswalk.json",
-          "implementation/design/M07/OM9-L3-04-16-003/api.md",
-          "implementation/fixtures/M07/OM9-L3-04-16-003/positive.json",
-          "implementation/fixtures/M07/OM9-L3-04-16-003/negative.json",
-          "implementation/evidence/M07/OM9-L3-04-16-003/OM9-L4-04-16-003-03.json",
-          "implementation/evidence/M07/OM9-L3-04-16-003/OM9-L4-04-16-003-04.json"
+          "implementation/design/M07/LAMYNUS-L3-04-16-003/source_crosswalk.json",
+          "implementation/design/M07/LAMYNUS-L3-04-16-003/api.md",
+          "implementation/fixtures/M07/LAMYNUS-L3-04-16-003/positive.json",
+          "implementation/fixtures/M07/LAMYNUS-L3-04-16-003/negative.json",
+          "implementation/evidence/M07/LAMYNUS-L3-04-16-003/LAMYNUS-L4-04-16-003-03.json",
+          "implementation/evidence/M07/LAMYNUS-L3-04-16-003/LAMYNUS-L4-04-16-003-04.json"
         ]
       },
       {
-        "l3": "OM9-L3-04-16-004",
+        "l3": "LAMYNUS-L3-04-16-004",
         "feature": "BuilderBezelCutter",
         "evidence": [
-          "implementation/design/M07/OM9-L3-04-16-004/source_crosswalk.json",
-          "implementation/design/M07/OM9-L3-04-16-004/api.md",
-          "implementation/fixtures/M07/OM9-L3-04-16-004/positive.json",
-          "implementation/fixtures/M07/OM9-L3-04-16-004/negative.json",
-          "implementation/evidence/M07/OM9-L3-04-16-004/OM9-L4-04-16-004-03.json",
-          "implementation/evidence/M07/OM9-L3-04-16-004/OM9-L4-04-16-004-04.json"
+          "implementation/design/M07/LAMYNUS-L3-04-16-004/source_crosswalk.json",
+          "implementation/design/M07/LAMYNUS-L3-04-16-004/api.md",
+          "implementation/fixtures/M07/LAMYNUS-L3-04-16-004/positive.json",
+          "implementation/fixtures/M07/LAMYNUS-L3-04-16-004/negative.json",
+          "implementation/evidence/M07/LAMYNUS-L3-04-16-004/LAMYNUS-L4-04-16-004-03.json",
+          "implementation/evidence/M07/LAMYNUS-L3-04-16-004/LAMYNUS-L4-04-16-004-04.json"
         ]
       },
       {
-        "l3": "OM9-L3-04-16-005",
+        "l3": "LAMYNUS-L3-04-16-005",
         "feature": "BuilderGemCutter",
         "evidence": [
-          "implementation/design/M07/OM9-L3-04-16-005/source_crosswalk.json",
-          "implementation/design/M07/OM9-L3-04-16-005/api.md",
-          "implementation/fixtures/M07/OM9-L3-04-16-005/positive.json",
-          "implementation/fixtures/M07/OM9-L3-04-16-005/negative.json",
-          "implementation/evidence/M07/OM9-L3-04-16-005/OM9-L4-04-16-005-03.json",
-          "implementation/evidence/M07/OM9-L3-04-16-005/OM9-L4-04-16-005-04.json"
+          "implementation/design/M07/LAMYNUS-L3-04-16-005/source_crosswalk.json",
+          "implementation/design/M07/LAMYNUS-L3-04-16-005/api.md",
+          "implementation/fixtures/M07/LAMYNUS-L3-04-16-005/positive.json",
+          "implementation/fixtures/M07/LAMYNUS-L3-04-16-005/negative.json",
+          "implementation/evidence/M07/LAMYNUS-L3-04-16-005/LAMYNUS-L4-04-16-005-03.json",
+          "implementation/evidence/M07/LAMYNUS-L3-04-16-005/LAMYNUS-L4-04-16-005-04.json"
         ]
       },
       {
-        "l3": "OM9-L3-04-16-006",
+        "l3": "LAMYNUS-L3-04-16-006",
         "feature": "BuilderGemCutter",
         "evidence": [
-          "implementation/design/M07/OM9-L3-04-16-006/source_crosswalk.json",
-          "implementation/design/M07/OM9-L3-04-16-006/api.md",
-          "implementation/fixtures/M07/OM9-L3-04-16-006/positive.json",
-          "implementation/fixtures/M07/OM9-L3-04-16-006/negative.json",
-          "implementation/evidence/M07/OM9-L3-04-16-006/OM9-L4-04-16-006-03.json",
-          "implementation/evidence/M07/OM9-L3-04-16-006/OM9-L4-04-16-006-04.json"
+          "implementation/design/M07/LAMYNUS-L3-04-16-006/source_crosswalk.json",
+          "implementation/design/M07/LAMYNUS-L3-04-16-006/api.md",
+          "implementation/fixtures/M07/LAMYNUS-L3-04-16-006/positive.json",
+          "implementation/fixtures/M07/LAMYNUS-L3-04-16-006/negative.json",
+          "implementation/evidence/M07/LAMYNUS-L3-04-16-006/LAMYNUS-L4-04-16-006-03.json",
+          "implementation/evidence/M07/LAMYNUS-L3-04-16-006/LAMYNUS-L4-04-16-006-04.json"
         ]
       },
       {
-        "l3": "OM9-L3-04-16-007",
+        "l3": "LAMYNUS-L3-04-16-007",
         "feature": "BuilderGemCutter",
         "evidence": [
-          "implementation/design/M07/OM9-L3-04-16-007/source_crosswalk.json",
-          "implementation/design/M07/OM9-L3-04-16-007/api.md",
-          "implementation/fixtures/M07/OM9-L3-04-16-007/positive.json",
-          "implementation/fixtures/M07/OM9-L3-04-16-007/negative.json",
-          "implementation/evidence/M07/OM9-L3-04-16-007/OM9-L4-04-16-007-03.json",
-          "implementation/evidence/M07/OM9-L3-04-16-007/OM9-L4-04-16-007-04.json"
+          "implementation/design/M07/LAMYNUS-L3-04-16-007/source_crosswalk.json",
+          "implementation/design/M07/LAMYNUS-L3-04-16-007/api.md",
+          "implementation/fixtures/M07/LAMYNUS-L3-04-16-007/positive.json",
+          "implementation/fixtures/M07/LAMYNUS-L3-04-16-007/negative.json",
+          "implementation/evidence/M07/LAMYNUS-L3-04-16-007/LAMYNUS-L4-04-16-007-03.json",
+          "implementation/evidence/M07/LAMYNUS-L3-04-16-007/LAMYNUS-L4-04-16-007-04.json"
         ]
       }
     ],
@@ -225,7 +225,7 @@
       "cargo test -p lamynus-app --test head_commands -j 2": "9 passed",
       "cargo test -p lamynus-app --lib -j 2": "197 passed",
       "cargo test -p lamynus-app -j 2": "all targets pass except command_snapshot::positional_top11_owner_is_visible_without_a_fake_option_row, a pre-existing Top11 work-in-progress assertion outside M07",
-      "summary": "implementation/evidence/M07/OM9-L3-04-16-001/summary.json"
+      "summary": "implementation/evidence/M07/LAMYNUS-L3-04-16-001/summary.json"
     },
     "manual_gate": {
       "required": true,
@@ -244,7 +244,7 @@
     "unrelated_open_failures": [
       "crates/lamynus-app/tests/command_snapshot.rs::positional_top11_owner_is_visible_without_a_fake_option_row (untracked Top11 work in the working tree) asserts the Move command has no option row while the modified session/top11.rs now publishes one; it is not touched by this owner."
     ],
-    "completion_note": "implementation/evidence/M07/OM9-L2-04-16-COMPLETION/README.md",
-    "evidence_logs": "implementation/evidence/M07/OM9-L3-04-16-001/logs/"
+    "completion_note": "implementation/evidence/M07/LAMYNUS-L2-04-16-COMPLETION/README.md",
+    "evidence_logs": "implementation/evidence/M07/LAMYNUS-L3-04-16-001/logs/"
   }
 }

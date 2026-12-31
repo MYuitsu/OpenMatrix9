@@ -1,7 +1,7 @@
 {
   "checks": [
     {
-      "name": "OM9-SNAP-007 original Point menu and sidebar registered",
+      "name": "LAMYNUS-SNAP-007 original Point menu and sidebar registered",
       "passed": true
     },
     {
@@ -51,4 +51,4 @@
   ],
   "ok": true
 }
-Artifacts: H:\FreeCAD-src\build\om9-perf-dev\build\core_point_snap_smoke-1\97e9da3d26744daa85701b2351ea5044
+Artifacts: H:\FreeCAD-src\build\lamynus-perf-dev\build\core_point_snap_smoke-1\97e9da3d26744daa85701b2351ea5044

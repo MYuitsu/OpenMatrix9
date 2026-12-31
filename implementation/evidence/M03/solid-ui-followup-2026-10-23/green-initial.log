@@ -1,7 +1,7 @@
-   Compiling om9-kernel v0.1.0 (H:\OpenMatrix9\crates\om9-kernel)
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-kernel v0.1.0 (H:\Lamynus\crates\lamynus-kernel)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 47.31s
-     Running tests\solid_workflows.rs (L:/om9-target\debug\deps\solid_workflows-398d44b418c911f2.exe)
+     Running tests\solid_workflows.rs (L:/lamynus-target\debug\deps\solid_workflows-398d44b418c911f2.exe)
 
 running 4 tests
 test circle_extrusion_preserves_exact_geometry ... ok

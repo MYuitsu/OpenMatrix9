@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Record the M04 ``OM9-L2-01-04`` producer/SDK follow-up from real runs.
+"""Record the M04 ``LAMYNUS-L2-01-04`` producer/SDK follow-up from real runs.
 
 The first batch closed the graph kernel. This follow-up adds the pieces the kernel alone
 could not prove:
@@ -10,7 +10,7 @@ could not prove:
 * a delta-based `PreviewSession`.
 
 Every log is the captured output of the command in its header. The tool writes
-``implementation/evidence/M04/OM9-L2-01-04-FOLLOWUP/`` and appends one live-ledger entry.
+``implementation/evidence/M04/LAMYNUS-L2-01-04-FOLLOWUP/`` and appends one live-ledger entry.
 
 Usage::
 
@@ -27,7 +27,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "implementation" / "evidence" / "M04" / "OM9-L2-01-04-FOLLOWUP"
+OUTPUT = ROOT / "implementation" / "evidence" / "M04" / "LAMYNUS-L2-01-04-FOLLOWUP"
 TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 KEY = "m04-l2-01-04-producers-sdk-followup-2026-10-27"
 
@@ -155,7 +155,7 @@ def main() -> int:
     _, status = run(["git", "status", "--porcelain"])
     observed = {
         "schema": "lamynus.m04.followup.v1",
-        "l2": "OM9-L2-01-04",
+        "l2": "LAMYNUS-L2-01-04",
         "recorded_at_utc": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source_revision": revision.strip().splitlines()[0] if revision.strip() else "UNRESOLVED",
         "checkout_dirty": bool(status.strip()),
@@ -194,19 +194,19 @@ def main() -> int:
         "stage": "feature-port",
         "status": "producers_occt_sdk_and_delta_preview_verified",
         "target": observed["target"],
-        "feature_ids": ["OM9-L2-01-04", "OM9-L2-04-02", "OM9-L2-01-05"],
+        "feature_ids": ["LAMYNUS-L2-01-04", "LAMYNUS-L2-04-02", "LAMYNUS-L2-01-05"],
         "scope": (
-            "M04 OM9-L2-01-04 follow-up: nối producer thật ring rail/profile/sweep (rail/profile pure Rust, "
+            "M04 LAMYNUS-L2-01-04 follow-up: nối producer thật ring rail/profile/sweep (rail/profile pure Rust, "
             "sweep bằng OCCT pipe shell), topology provider cho PublishedSubshapes từ snapshot B-Rep, SDK history "
             "read contract + host dispatch + plugin mẫu, và PreviewSession chỉ lưu delta thay vì clone document."
         ),
-        "outputs": observed["code"] + ["implementation/evidence/M04/OM9-L2-01-04-FOLLOWUP/"],
+        "outputs": observed["code"] + ["implementation/evidence/M04/LAMYNUS-L2-01-04-FOLLOWUP/"],
         "evidence": [
-            "implementation/evidence/M04/OM9-L2-01-04-FOLLOWUP/observed.json",
-            "implementation/evidence/M04/OM9-L2-01-04-FOLLOWUP/producers-core.log",
-            "implementation/evidence/M04/OM9-L2-01-04-FOLLOWUP/producers-occt.log",
-            "implementation/evidence/M04/OM9-L2-01-04-FOLLOWUP/sdk-history.log",
-            "implementation/evidence/M04/OM9-L2-01-04-FOLLOWUP/workspace-check.log",
+            "implementation/evidence/M04/LAMYNUS-L2-01-04-FOLLOWUP/observed.json",
+            "implementation/evidence/M04/LAMYNUS-L2-01-04-FOLLOWUP/producers-core.log",
+            "implementation/evidence/M04/LAMYNUS-L2-01-04-FOLLOWUP/producers-occt.log",
+            "implementation/evidence/M04/LAMYNUS-L2-01-04-FOLLOWUP/sdk-history.log",
+            "implementation/evidence/M04/LAMYNUS-L2-01-04-FOLLOWUP/workspace-check.log",
         ],
         "tests": {
             "producers_core": "7 passed (rail circle, profile rectangle, analytic sweep, reference allowed/refused)",
@@ -218,7 +218,7 @@ def main() -> int:
             "suspicious_assignment_formatting in measurement.rs outside this batch",
         },
         "uncertainties": [
-            "Builder UI (live handles, panels, command frame) belongs to OM9-L2-03-11 / OM9-L2-04-02; batch này chỉ mở service headless mà builder gọi.",
+            "Builder UI (live handles, panels, command frame) belongs to LAMYNUS-L2-03-11 / LAMYNUS-L2-04-02; batch này chỉ mở service headless mà builder gọi.",
             "Chưa thêm mutation transaction cho history recipe: app owner quyết định cách journal recompute; app hiện replay qua Mutation::Geometry.",
             "External plugin mới được compile trong workspace; package .lamplugin + chạy app cần tools/validate_plugin_sdk.py với binary lamynus/lamynus-plugin đã build.",
             f"OCCT test cần DLL trong {TARGET_DIR}/debug trên PATH; CI không đặt PATH sẽ không chạy được test này.",

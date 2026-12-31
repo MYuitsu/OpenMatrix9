@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Interactive Boolean and the cutter body Preserve/Remove policy
-//! (`OM9-L3-04-16-006/-007`, manual book 2 pages 272-273 and 290-292).
+//! (`LAMYNUS-L3-04-16-006/-007`, manual book 2 pages 272-273 and 290-292).
 //!
 //! "Interactive Boolean simply means that while running the tools … you can preview the results
 //! of the object after it is cut, not the cutter itself. … Upon pressing Enter to end the command

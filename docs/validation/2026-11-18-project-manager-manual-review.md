@@ -2,10 +2,10 @@
 
 Bản kiểm tra dùng release `c14055798c269947f5302be33265c522c499a14ec2ab5e71451a1ab0a1d25e1a`, một bản sao Box Native BRep và catalog/layout riêng trong `build/standalone-validation/ui-artifacts/2026-11-18-projects-offscreen/manual-project-manager-v7`. Binary này chưa có sửa đổi câu thông báo khi v5 từ chối BRep được thực hiện sau khi build; hành vi codec không đổi. Không dùng cửa sổ debug hoặc catalog đang làm việc. Lượt kiểm tra này do người dùng thực hiện; chưa có kết quả hay chữ ký nghiệm thu.
 
-Mở PowerShell và chạy lệnh sau. Cửa sổ OM9 release là cửa sổ tương tác riêng; chạy lại cùng lệnh sau khi đóng để kiểm tra catalog qua khởi động lại. Launcher từ chối nếu binary release đã đổi.
+Mở PowerShell và chạy lệnh sau. Cửa sổ LAMYNUS release là cửa sổ tương tác riêng; chạy lại cùng lệnh sau khi đóng để kiểm tra catalog qua khởi động lại. Launcher từ chối nếu binary release đã đổi.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File 'H:\OpenMatrix9\build\standalone-validation\ui-artifacts\2026-11-18-projects-offscreen\manual-project-manager-v7\launch-review.ps1'
+powershell -NoProfile -ExecutionPolicy Bypass -File 'H:\Lamynus\build\standalone-validation\ui-artifacts\2026-11-18-projects-offscreen\manual-project-manager-v7\launch-review.ps1'
 ```
 
 Đối chiếu trên màn hình thật, ghi lại **đạt / lỗi / chưa thử**, phiên bản Windows, kích thước cửa sổ và tỉ lệ hiển thị thực tế. Nếu có lỗi, ghi thao tác trước lỗi và nội dung thông báo; không đánh dấu đạt chỉ vì ứng dụng mở được.
@@ -18,16 +18,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File 'H:\OpenMatrix9\build\standa
 
 ## Change root với cấu hình riêng
 
-Đóng cửa sổ kiểm tra ở trên, rồi chạy launcher thứ hai. Launcher này đặt `APPDATA` riêng cho tiến trình thử và không đặt `OM9_PROJECT_CATALOG`, để nút Change hoạt động mà không dùng cài đặt catalog thông thường.
+Đóng cửa sổ kiểm tra ở trên, rồi chạy launcher thứ hai. Launcher này đặt `APPDATA` riêng cho tiến trình thử và không đặt `LAMYNUS_PROJECT_CATALOG`, để nút Change hoạt động mà không dùng cài đặt catalog thông thường.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File 'H:\OpenMatrix9\build\standalone-validation\ui-artifacts\2026-11-18-projects-offscreen\manual-project-manager-v7\root-review\launch-root-review.ps1'
+powershell -NoProfile -ExecutionPolicy Bypass -File 'H:\Lamynus\build\standalone-validation\ui-artifacts\2026-11-18-projects-offscreen\manual-project-manager-v7\root-review\launch-root-review.ps1'
 ```
 
 Trong cửa sổ thử, tạo một project hoặc Capture một bag. Mở Mngr, nhấn **Change…** và tại hộp chọn thư mục chỉ chọn thư mục thử đã chuẩn bị:
 
 ```text
-H:\OpenMatrix9\build\standalone-validation\ui-artifacts\2026-11-18-projects-offscreen\manual-project-manager-v7\root-review\destination
+H:\Lamynus\build\standalone-validation\ui-artifacts\2026-11-18-projects-offscreen\manual-project-manager-v7\root-review\destination
 ```
 
 Kiểm tra project và bag vẫn hiện sau chuyển; đóng và mở lại bằng launcher thứ hai để kiểm tra lại. Có thể thử Cancel trên hộp chọn trước khi chuyển và xác nhận project vẫn còn. Ghi kết quả; không chọn thư mục project đang làm việc. Đây là một lượt tương tác người dùng, không chứng minh đầy đủ các trường hợp cạnh tranh hoặc lỗi hệ thống tệp.

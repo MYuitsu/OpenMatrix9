@@ -39,13 +39,13 @@
     ],
     "dialogs": [
       [
-        "OM9CurveCVDialog",
+        "LamynusCurveCVDialog",
         true
       ]
     ],
     "prompt": "Command: "
   },
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-perf-sdk\\bin\\OpenMatrix9Gui.pyd"
+  "module": "H:\\FreeCAD-src\\build\\lamynus-perf-sdk\\bin\\LamynusGui.pyd"
 }
-Artifacts: H:\FreeCAD-src\build\om9-perf-dev\build\modeling_curve_editor_ui_smoke-1\26cab970dbaa4a8c88b8ec72f4295d2c
+Artifacts: H:\FreeCAD-src\build\lamynus-perf-dev\build\modeling_curve_editor_ui_smoke-1\26cab970dbaa4a8c88b8ec72f4295d2c

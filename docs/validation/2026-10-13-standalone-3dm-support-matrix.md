@@ -2,11 +2,11 @@
 
 This records the currently tested component slice, not an enabled application capability or acceptance of complete RCORE-10. Evidence: [native conversion](2026-10-13-standalone-native-conversion.json), [strict source inventory](2026-10-13-standalone-native-source-inventory.json), [owned Rust export](2026-10-13-standalone-exchange.json), [full foundation progress](2026-10-13-standalone-foundation-progress.md).
 
-Cold inventory reads actual on-disk native records. Tests compare geometry and metadata against immutable current OM9 sources. The app has no 3DM import/export dialog or registered native operation yet. “Current export” below means the owned library operation; Rhino 5 actual open/edit remains untested.
+Cold inventory reads actual on-disk native records. Tests compare geometry and metadata against immutable current LAMYNUS sources. The app has no 3DM import/export dialog or registered native operation yet. “Current export” below means the owned library operation; Rhino 5 actual open/edit remains untested.
 
 Schema-2 source inventory independently reads registered native tables, original units/tolerances, UUID/index references and unknown-userdata descriptors. A strict low-level scan rejects skipped unknown classes/tables, damaged CRCs, native recovery warnings and incomplete endmarks. SDK-decoded indices are explicitly marked; original source bytes remain authoritative. `geometry_projection_exact` certifies only the emitted geometry fields. Every object requires host admission; omitted attributes and transitive definition/unit requirements remain explicit. No source DTO claims `editable_exact` or `host_ready`.
 
-| Type | Read/inventory evidence | OM9 display/edit | Retain original source | Current export evidence |
+| Type | Read/inventory evidence | LAMYNUS display/edit | Retain original source | Current export evidence |
 |---|---|---|---|---|
 | Point | Actual ON_Point coordinates, ID and supported attributes | Owned scene point; Point session | Pending | Placement baked once, current edit/delete/new validated |
 | Line | Actual ON_LineCurve endpoints/domain | Owned curve scene; Line session | Pending | Native line, arbitrary increasing domain preserved |
@@ -29,7 +29,7 @@ Schema-2 source inventory independently reads registered native tables, original
 | Model/page units | Current canonical geometry in millimeters; independent source mm/inch/custom/None/Unset model/page unit/tolerance inventories, per-definition unit dependency readiness | Rust native-to-host conversion and explicit unknown-unit resolution policy pending |
 | UUID/name | Current entity/definition/layer IDs and Unicode names cold-compared; duplicate/nil/noncanonical/name-normalization rejection | Each future import needs a fresh host namespace and durable source mapping |
 | Placement/parameters | Ordinary geometry baked once; instance matrix remains native; domains/knots/weights checked against current masters; mapped circle phase and native/fraction D0–D3 independently tested | General trim/topology/subelement maps pending; mapped circle display explicitly withholds unresolved native f64 sample bindings |
-| Visibility/lock/selectable | Independent supported visibility or lock verified; combined hidden+locked ordinary objects, locked definition members and selectable=false explicitly refused | Full native/OM9 field mapping, selection semantics and preservation metadata pending |
+| Visibility/lock/selectable | Independent supported visibility or lock verified; combined hidden+locked ordinary objects, locked definition members and selectable=false explicitly refused | Full native/LAMYNUS field mapping, selection semantics and preservation metadata pending |
 | Color | Native object/layer color source and RGBA checked | Parent material/render semantics, all color-management fields pending |
 | Parent/dependency | Layer graph, shared/nested definitions and exact ordered members; missing/cycle/longest-path depth rejected | Retained external/deleted dependency remap pending |
 | File lifecycle | Exclusive private native output, CRC/corrupt read rejection, sync/hash/cold validation, source/Cancel/hash revalidation, same-volume replacement; good destination survives rejection | Disk-full fault injection, durable directory flushing and full resource/retained merge policy pending |

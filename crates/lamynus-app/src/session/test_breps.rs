@@ -19,7 +19,7 @@ impl TestBreps {
             let body = Brep::from_canonical_and_representation(source, display, &limits)?;
             let (body, mut guard, proof, storage) = controller.reserve_attested_brep_candidate(body)?;
             entity.geometry = Geometry::Brep(body);
-            controller.commit_entity_reserved_brep("OM9-SOLID-012", "fixture", entity, &mut guard)?;
+            controller.commit_entity_reserved_brep("LAMYNUS-SOLID-012", "fixture", entity, &mut guard)?;
             controller.retain_published_brep_proof(id, proof, storage)?;
         }
         controller.save_archive_for_batch(path)

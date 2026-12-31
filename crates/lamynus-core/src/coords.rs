@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! World/local coordinate input (OM9-L3-01-08-007).
+//! World/local coordinate input (LAMYNUS-L3-01-08-007).
 //!
 //! A local point is not a world point: `resolve` is the only door, and it refuses a
 //! local point without a frame. The parser keeps exactly the accepted grammar and the

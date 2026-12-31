@@ -379,10 +379,10 @@
     }
   ],
   "ok": false,
-  "error": "Traceback (most recent call last):\n  File \"H:/FreeCAD-src/build/om9-perf-dev/tests/modeling_perf_json_ab.FCMacro\", line 45, in run\n    start=time.perf_counter();pasted=ThreeDmClipboard.paste_selection();paste_time=time.perf_counter()-start\n                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"H:\\FreeCAD-src\\build\\om9-perf-sdk\\Mod\\OpenMatrix9\\ThreeDmClipboard.py\", line 183, in paste_selection\n    payload=capture_payload()\n  File \"H:\\FreeCAD-src\\build\\om9-perf-sdk\\Mod\\OpenMatrix9\\ThreeDmClipboard.py\", line 53, in capture_payload\n    if not user.OpenClipboard(None):raise RuntimeError('Windows clipboard is busy; try Paste again')\n                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Windows clipboard is busy; try Paste again\n"
+  "error": "Traceback (most recent call last):\n  File \"H:/FreeCAD-src/build/lamynus-perf-dev/tests/modeling_perf_json_ab.FCMacro\", line 45, in run\n    start=time.perf_counter();pasted=ThreeDmClipboard.paste_selection();paste_time=time.perf_counter()-start\n                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"H:\\FreeCAD-src\\build\\lamynus-perf-sdk\\Mod\\Lamynus\\ThreeDmClipboard.py\", line 183, in paste_selection\n    payload=capture_payload()\n  File \"H:\\FreeCAD-src\\build\\lamynus-perf-sdk\\Mod\\Lamynus\\ThreeDmClipboard.py\", line 53, in capture_payload\n    if not user.OpenClipboard(None):raise RuntimeError('Windows clipboard is busy; try Paste again')\n                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Windows clipboard is busy; try Paste again\n"
 }
-Artifacts: H:\FreeCAD-src\build\om9-perf-dev\build\modeling_perf_json_ab-1\d7337fbe16734521a82cfbbf78c8690b
-Exception: H:\FreeCAD-src\build\om9-perf-dev\tests\run_menu_smoke.ps1:33
+Artifacts: H:\FreeCAD-src\build\lamynus-perf-dev\build\modeling_perf_json_ab-1\d7337fbe16734521a82cfbbf78c8690b
+Exception: H:\FreeCAD-src\build\lamynus-perf-dev\tests\run_menu_smoke.ps1:33
 Line |
   33 |          if(-not $result.ok){throw 'Runtime smoke failed'}
      |                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~

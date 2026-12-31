@@ -23,7 +23,7 @@ Undo/Redo and the valid selected sibling behavior remain unchanged.
 
 Observed matching runs: 8 actual exits0, 608 checks.
 Plugin SHA256 `0e6d4af7d2addebf7ede95b18f04049b38108c564cf589b313524f02fa1e3923`; shared host SHA256
-`98eef899354a8aa84cfa2934e6e1a3c8558c7e6fff3b89c347c06731f06018a8`. Only standalone OpenMatrix9Gui was built with
+`98eef899354a8aa84cfa2934e6e1a3c8558c7e6fff3b89c347c06731f06018a8`. Only standalone LamynusGui was built with
 the existing shared SDK/cache. This count excludes the earlier native Edit
 checkpoint's4456 checks on its different AE403DF5 plugin.
 

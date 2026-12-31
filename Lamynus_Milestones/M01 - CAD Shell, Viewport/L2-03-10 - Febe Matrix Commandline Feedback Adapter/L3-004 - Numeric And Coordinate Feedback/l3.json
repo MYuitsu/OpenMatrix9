@@ -1,17 +1,17 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-10-004",
+  "id": "LAMYNUS-L3-03-10-004",
   "milestone": "M01",
-  "parent_l2_id": "OM9-L2-03-10",
+  "parent_l2_id": "LAMYNUS-L2-03-10",
   "title": "Numeric And Coordinate Feedback",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-03-10-004",
+    "l3_id": "LAMYNUS-L3-03-10-004",
     "capability_id": "cap.03-10.numeric-and-coordinate-feedback",
-    "stable_owner_key": "OM9-L2-03-10/numeric-and-coordinate-feedback",
+    "stable_owner_key": "LAMYNUS-L2-03-10/numeric-and-coordinate-feedback",
     "title": "Numeric And Coordinate Feedback",
     "slug": "numeric-and-coordinate-feedback",
-    "module_id": "OM9-L2-03-10",
+    "module_id": "LAMYNUS-L2-03-10",
     "tag": "febe",
     "implementation_role": "ui_command_adapter",
     "milestone_id": "M01",
@@ -23,11 +23,11 @@
     "parent_scope": "Command Line kiểu Rhino/Matrix, prompt, options/history",
     "parent_exclusions": "Command execution engine thuộc CAD Base.",
     "depends_on_module_ids": [
-      "OM9-L2-01-02",
-      "OM9-L2-03-07"
+      "LAMYNUS-L2-01-02",
+      "LAMYNUS-L2-03-07"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-01-02"
+      "LAMYNUS-L2-01-02"
     ],
     "downstream_consumers": [],
     "origin_manual_refs": [
@@ -90,9 +90,9 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-03-10-004",
-    "module_id": "OM9-L2-03-10",
-    "owner_key": "OM9-L2-03-10/numeric-and-coordinate-feedback",
+    "l3_id": "LAMYNUS-L3-03-10-004",
+    "module_id": "LAMYNUS-L2-03-10",
+    "owner_key": "LAMYNUS-L2-03-10/numeric-and-coordinate-feedback",
     "title": "Numeric And Coordinate Feedback",
     "goal_from_canonical": "typed distance, angle and coordinate feedback",
     "execution_stage": "E02",
@@ -158,11 +158,11 @@
     "reuse_approval_condition": "Audit local checkout at pinned SHA, compile/tests, M00 human legal approval; do not infer ready from static GitHub read.",
     "implementation_owner_policy": "One owning L2, UI modules dispatch only. No source code changes in vendor-research/ unless approved fork.",
     "l4_task_ids": [
-      "OM9-L4-03-10-004-01",
-      "OM9-L4-03-10-004-02",
-      "OM9-L4-03-10-004-03",
-      "OM9-L4-03-10-004-04",
-      "OM9-L4-03-10-004-05"
+      "LAMYNUS-L4-03-10-004-01",
+      "LAMYNUS-L4-03-10-004-02",
+      "LAMYNUS-L4-03-10-004-03",
+      "LAMYNUS-L4-03-10-004-04",
+      "LAMYNUS-L4-03-10-004-05"
     ],
     "objectives": [
       "Define typed seam + explicitly testable oracle",
@@ -172,31 +172,31 @@
     ]
   },
   "task_ids": [
-    "OM9-L4-03-10-004-01",
-    "OM9-L4-03-10-004-02",
-    "OM9-L4-03-10-004-03",
-    "OM9-L4-03-10-004-04",
-    "OM9-L4-03-10-004-05"
+    "LAMYNUS-L4-03-10-004-01",
+    "LAMYNUS-L4-03-10-004-02",
+    "LAMYNUS-L4-03-10-004-03",
+    "LAMYNUS-L4-03-10-004-04",
+    "LAMYNUS-L4-03-10-004-05"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-03-10-004-01",
+      "id": "LAMYNUS-L4-03-10-004-01",
       "file": "M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-004 - Numeric And Coordinate Feedback/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-03-10-004-02",
+      "id": "LAMYNUS-L4-03-10-004-02",
       "file": "M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-004 - Numeric And Coordinate Feedback/L4-02 - API Contract and Test Design/l4.json"
     },
     {
-      "id": "OM9-L4-03-10-004-03",
+      "id": "LAMYNUS-L4-03-10-004-03",
       "file": "M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-004 - Numeric And Coordinate Feedback/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-03-10-004-04",
+      "id": "LAMYNUS-L4-03-10-004-04",
       "file": "M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-004 - Numeric And Coordinate Feedback/L4-04 - Integration/l4.json"
     },
     {
-      "id": "OM9-L4-03-10-004-05",
+      "id": "LAMYNUS-L4-03-10-004-05",
       "file": "M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-004 - Numeric And Coordinate Feedback/L4-05 - Acceptance Test/l4.json"
     }
   ],
@@ -211,7 +211,7 @@
       "command_feedback_adapter 5 passed"
     ],
     "evidence": [
-      "implementation/design/M01/OM9-L2-03-10/README.md",
+      "implementation/design/M01/LAMYNUS-L2-03-10/README.md",
       "implementation/evidence/M01/2026-10-22-l2-03-10-commandline-feedback.json"
     ],
     "human_approval": null,

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Jewelry ring builder family (`OM9-L2-04-03`): Eternity, Signet, Raised and Award.
+//! Jewelry ring builder family (`LAMYNUS-L2-04-03`): Eternity, Signet, Raised and Award.
 //!
 //! The four builders share one surface of revolution: a closed axial section `(r, z)` swept
 //! around the ring axis `Z`. Per-kind modulation of the section gives the raised ridge and
@@ -358,7 +358,7 @@ impl RingSolid {
 /// The sampled axial sections as one quad mesh: `SEGMENTS` meridian rectangles, each with
 /// four corners, plus the smallest radial wall of the sampled sections.
 ///
-/// The mesh and the OCCT B-Rep read the same sections (`OM9-L3-04-03-007`): the kernel sews
+/// The mesh and the OCCT B-Rep read the same sections (`LAMYNUS-L3-04-03-007`): the kernel sews
 /// these very quads into a solid, so a preview, a mesh body and a B-Rep body cannot drift.
 pub fn quad_mesh(params: &RingParams) -> Result<(Vec<Point3>, Vec<Vec<u32>>, f64)> {
     params.validate()?;
@@ -420,7 +420,7 @@ pub fn build(params: &RingParams) -> Result<RingSolid> {
     })
 }
 
-/// The final B-Rep feasibility gate (`OM9-L3-04-03-007`): a production ring must be closed
+/// The final B-Rep feasibility gate (`LAMYNUS-L3-04-03-007`): a production ring must be closed
 /// with a positive volume. A deliberately open face model is refused instead of being
 /// reported as a valid ring.
 pub fn inspect_solid(mesh: &Mesh) -> Result<SolidReport> {

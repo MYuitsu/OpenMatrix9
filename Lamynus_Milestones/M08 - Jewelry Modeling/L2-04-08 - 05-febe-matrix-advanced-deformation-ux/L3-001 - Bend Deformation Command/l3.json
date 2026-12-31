@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-04-08-001",
+  "id": "LAMYNUS-L3-04-08-001",
   "milestone": "M08",
-  "parent_l2_id": "OM9-L2-04-08",
+  "parent_l2_id": "LAMYNUS-L2-04-08",
   "title": "Bend Deformation Command",
   "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
   "target_implementation_milestone": "M08",
@@ -10,12 +10,12 @@
   "source_original_path": "specs/08-ms08-advanced-jewelry-modeling/05-febe-matrix-advanced-deformation-ux/001-febe-bend-deformation-command/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-08-001",
+    "l3_id": "LAMYNUS-L3-04-08-001",
     "capability_id": "cap.04-08.bend-deformation-command",
-    "stable_owner_key": "OM9-L2-04-08/bend-deformation-command",
+    "stable_owner_key": "LAMYNUS-L2-04-08/bend-deformation-command",
     "title": "Bend Deformation Command",
     "slug": "bend-deformation-command",
-    "module_id": "OM9-L2-04-08",
+    "module_id": "LAMYNUS-L2-04-08",
     "module_path": "specs/08-ms08-advanced-jewelry-modeling/05-febe-matrix-advanced-deformation-ux/",
     "l3_path": "specs/08-ms08-advanced-jewelry-modeling/05-febe-matrix-advanced-deformation-ux/001-febe-bend-deformation-command/",
     "tag": "febe",
@@ -30,8 +30,8 @@
     "parent_scope": "Bend/Twist/Taper/CageEdit/SoftMove dùng thiết kế đường nét trang sức",
     "parent_exclusions": "Deform math dùng shared geometry operations theo từng L3.",
     "depends_on_module_ids": [
-      "OM9-L2-02-05",
-      "OM9-L2-02-06"
+      "LAMYNUS-L2-02-05",
+      "LAMYNUS-L2-02-06"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -86,28 +86,28 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-04-08-001-01",
+      "id": "LAMYNUS-L4-04-08-001-01",
       "file": "M08 - Jewelry Modeling/L2-04-08 - 05-febe-matrix-advanced-deformation-ux/L3-001 - Bend Deformation Command/L4-01 - Source And Interface Contract/l4.json",
       "title": "Source And Interface Contract — Bend Deformation Command",
       "role": "CONTRACT_FIXTURE",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-04-08-001-02",
+      "id": "LAMYNUS-L4-04-08-001-02",
       "file": "M08 - Jewelry Modeling/L2-04-08 - 05-febe-matrix-advanced-deformation-ux/L3-001 - Bend Deformation Command/L4-02 - Owner Operation Or Dispatch/l4.json",
       "title": "Owner Operation Or Dispatch — Bend Deformation Command",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-04-08-001-01"
+        "LAMYNUS-L4-04-08-001-01"
       ]
     },
     {
-      "id": "OM9-L4-04-08-001-03",
+      "id": "LAMYNUS-L4-04-08-001-03",
       "file": "M08 - Jewelry Modeling/L2-04-08 - 05-febe-matrix-advanced-deformation-ux/L3-001 - Bend Deformation Command/L4-03 - Transaction And UI Acceptance/l4.json",
       "title": "Transaction And UI Acceptance — Bend Deformation Command",
       "role": "ACCEPTANCE",
       "depends_on_l4_ids": [
-        "OM9-L4-04-08-001-02"
+        "LAMYNUS-L4-04-08-001-02"
       ]
     }
   ],

@@ -14,10 +14,10 @@ initial and output admission refusal, cancellation, and that the managed result
 reservation persists until its owner is dropped. An in-flight native call itself
 is not interruptible.
 
-Validation: `cargo test -p om9-kernel --features 3dm-brep --test l2_01_10 -j 2 boolean`:
+Validation: `cargo test -p lamynus-kernel --features 3dm-brep --test l2_01_10 -j 2 boolean`:
 17 passed, one pre-existing nonuniform affine Boolean test ignored.
-`cargo test -p om9-app --test solid -j 2 boolean`: two passed.
-`cargo check -p om9-app --lib --no-default-features -j 2`: passed with warnings.
+`cargo test -p lamynus-app --test solid -j 2 boolean`: two passed.
+`cargo check -p lamynus-app --lib --no-default-features -j 2`: passed with warnings.
 
 This API is not connected to product menu/CMD Boolean execution; those routes
 remain synchronous. Placement transforms, transactional publication, stale

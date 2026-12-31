@@ -1,13 +1,13 @@
 {
   "level": "L2",
-  "id": "OM9-L2-07-04",
+  "id": "LAMYNUS-L2-07-04",
   "milestone": "AFTER",
   "title": "04-febe-zebra-curvature-surface-analysis",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "Zebra, EMap, heatmap curvature và các visual analysis nâng cao.",
   "source_original_path": "specs/90-after/02-rhino5-after/04-febe-zebra-curvature-surface-analysis/module.json",
   "definition": {
-    "module_id": "OM9-L2-07-04",
+    "module_id": "LAMYNUS-L2-07-04",
     "milestone_id": "AFTER",
     "module_path": "specs/90-after/02-rhino5-after/04-febe-zebra-curvature-surface-analysis/",
     "tag": "febe",
@@ -30,27 +30,27 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-07-04-001",
+      "id": "LAMYNUS-L3-07-04-001",
       "file": "AFTER - Post-Release Extensions/L2-07-04 - 04-febe-zebra-curvature-surface-analysis/L3-001 - Zebra Surface Continuity Analysis/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-07-04-002",
+      "id": "LAMYNUS-L3-07-04-002",
       "file": "AFTER - Post-Release Extensions/L2-07-04 - 04-febe-zebra-curvature-surface-analysis/L3-002 - Curvature Heatmap Analysis/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-07-04-003",
+      "id": "LAMYNUS-L3-07-04-003",
       "file": "AFTER - Post-Release Extensions/L2-07-04 - 04-febe-zebra-curvature-surface-analysis/L3-003 - Curvature Graph Analysis/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-07-04-004",
+      "id": "LAMYNUS-L3-07-04-004",
       "file": "AFTER - Post-Release Extensions/L2-07-04 - 04-febe-zebra-curvature-surface-analysis/L3-004 - Environment Reflection Surface Analysis/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-07-04-005",
+      "id": "LAMYNUS-L3-07-04-005",
       "file": "AFTER - Post-Release Extensions/L2-07-04 - 04-febe-zebra-curvature-surface-analysis/L3-005 - Draft Angle Visual Analysis/l3.json",
       "target_implementation_milestone": "AFTER"
     }
@@ -59,7 +59,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-07-04",
+    "delivery_owner": "LAMYNUS-L2-07-04",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "AFTER",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -80,35 +80,35 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-07-04-001",
-      "OM9-L3-07-04-002",
-      "OM9-L3-07-04-003",
-      "OM9-L3-07-04-004",
-      "OM9-L3-07-04-005"
+      "LAMYNUS-L3-07-04-001",
+      "LAMYNUS-L3-07-04-002",
+      "LAMYNUS-L3-07-04-003",
+      "LAMYNUS-L3-07-04-004",
+      "LAMYNUS-L3-07-04-005"
     ],
     "deferred_execution": [
       {
-        "l3_id": "OM9-L3-07-04-001",
+        "l3_id": "LAMYNUS-L3-07-04-001",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-07-04-002",
+        "l3_id": "LAMYNUS-L3-07-04-002",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-07-04-003",
+        "l3_id": "LAMYNUS-L3-07-04-003",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-07-04-004",
+        "l3_id": "LAMYNUS-L3-07-04-004",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-07-04-005",
+        "l3_id": "LAMYNUS-L3-07-04-005",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       }

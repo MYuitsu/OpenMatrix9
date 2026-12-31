@@ -1,10 +1,10 @@
-//! Continue Control Point Curve (`ContinueCurve`, OM9-CURVE-041).
+//! Continue Control Point Curve (`ContinueCurve`, LAMYNUS-CURVE-041).
 
 use lamynus_core::geometry::{Curve, Geometry, NurbsCurve, Point3};
 
 use super::{Controller, Error};
 
-pub const CONTINUE_CURVE: &str = "OM9-CURVE-041";
+pub const CONTINUE_CURVE: &str = "LAMYNUS-CURVE-041";
 
 #[derive(Debug, Clone)]
 pub struct ContinueCurvePending {

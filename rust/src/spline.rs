@@ -1,4 +1,4 @@
-//! OM9-CURVE-003/009: non-rational B-splines, interpolation and uniform rebuild.
+//! LAMYNUS-CURVE-003/009: non-rational B-splines, interpolation and uniform rebuild.
 //! Millimetres; bounded dense solves, no FreeCAD/Rhino runtime dependency.
 pub const MAX_POLES: usize = 256;
 pub const MAX_SAMPLES: usize = 4096;

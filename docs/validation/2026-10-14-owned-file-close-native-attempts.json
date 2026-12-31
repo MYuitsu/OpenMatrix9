@@ -367,7 +367,7 @@
         "objects": 1,
         "passes": 71,
         "scope": "owned_file_native_close_cancel_slice",
-        "screenshot": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\build\\standalone-validation\\om9-ui-profile-qt663y80\\workspace.png",
+        "screenshot": "H:\\FreeCAD-src\\Mod\\Lamynus\\build\\standalone-validation\\lamynus-ui-profile-qt663y80\\workspace.png",
         "screenshot_saved": true,
         "undo": 1,
         "view_rects": {
@@ -855,7 +855,7 @@
         "objects": 0,
         "passes": 12,
         "scope": "owned_layer_dialogs_slice",
-        "screenshot": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\build\\standalone-validation\\om9-ui-profile-h9dpsyxt\\workspace.png",
+        "screenshot": "H:\\FreeCAD-src\\Mod\\Lamynus\\build\\standalone-validation\\lamynus-ui-profile-h9dpsyxt\\workspace.png",
         "screenshot_saved": true,
         "undo": 0,
         "view_rects": {

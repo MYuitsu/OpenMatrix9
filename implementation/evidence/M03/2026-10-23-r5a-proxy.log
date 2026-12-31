@@ -1,7 +1,7 @@
     Blocking waiting for file lock on build directory
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 22.38s
-     Running tests\l2_01_13.rs (L:/om9-target\debug\deps\l2_01_13-76a5fdb87b871b8c.exe)
+     Running tests\l2_01_13.rs (L:/lamynus-target\debug\deps\l2_01_13-76a5fdb87b871b8c.exe)
 
 running 1 test
 test m03_01_13_008_r5a_proxy_display_without_conversion ... ok

@@ -6,7 +6,7 @@ Profiling showed that clipping every surface knot with a separate OCCT 3D boolea
 
 The adapter publishes only complete cuts. Missing or unsuitable pcurves, failed transitions, empty, unbounded or unordered intervals, degenerate edges and rejected point classifications return to the original 3D operation. Each candidate interval is checked at 15%, 50% and 85%. The same request limits, output caps and cancellation checkpoints apply. This is a display calculation. It does not decimate source meshes, remove faces, change the import tolerance or replace the explicit ExtractIsocurve algorithm.
 
-The C++ exception in `crates/om9-kernel/src/editing_bridge.cpp` only uses native OCCT face, hatching, classification and edge APIs. Source SHA-256 is `7e9de22de230dd75c499334c5727d286ecd22f8b38775a43d1e25d98f2636d93`. No ABI or new dependency is needed. Rust retains worker scheduling, allocation admission, document ownership and publication. Native dependencies are not certified memory safe.
+The C++ exception in `crates/lamynus-kernel/src/editing_bridge.cpp` only uses native OCCT face, hatching, classification and edge APIs. Source SHA-256 is `7e9de22de230dd75c499334c5727d286ecd22f8b38775a43d1e25d98f2636d93`. No ABI or new dependency is needed. Rust retains worker scheduling, allocation admission, document ownership and publication. Native dependencies are not certified memory safe.
 
 ## Six-file Import sweep
 

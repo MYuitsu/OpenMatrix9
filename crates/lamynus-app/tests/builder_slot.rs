@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Contract tests for OM9-L3-01-01-008 (Builder Panel Docking Slot), driven by
-//! the fixtures in `implementation/fixtures/M01/OM9-L3-01-01-008/`.
+//! Contract tests for LAMYNUS-L3-01-01-008 (Builder Panel Docking Slot), driven by
+//! the fixtures in `implementation/fixtures/M01/LAMYNUS-L3-01-01-008/`.
 use eframe::egui::{self, Event, Modifiers, Pos2, Rect, Vec2};
 use lamynus_app::dock_layout::{DockLayout, DockSide, FloatRect, SectionId};
 use lamynus_app::panel_ops::{ColumnSide, FloatOrigin, PanelOp, PanelOpError, WorkArea};
@@ -13,7 +13,7 @@ const SLOT: SectionId = SectionId::BuilderSlot;
 
 fn fixture(name: &str) -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../implementation/fixtures/M01/OM9-L3-01-01-008")
+        .join("../../implementation/fixtures/M01/LAMYNUS-L3-01-01-008")
         .join(name);
     serde_json::from_slice(&std::fs::read(&path).expect("fixture readable")).expect("fixture JSON")
 }
@@ -246,7 +246,7 @@ fn b4_the_bar_carries_no_close_box_and_starts_no_drag() {
 #[test]
 fn b5_the_placeholder_became_the_live_builder_panel_in_m04() {
     // The M01 case recorded the reserved slot's placeholder: every widget disabled or hover
-    // only. M04 (`OM9-L2-03-11`) now owns the slot, so the placeholder is superseded by the
+    // only. M04 (`LAMYNUS-L2-03-11`) now owns the slot, so the placeholder is superseded by the
     // builder panel and this case is kept for provenance only. The reservation itself is
     // still proved by b1..b4.
     let document = fixture("positive.json");
@@ -428,6 +428,6 @@ fn fixture_design_pair_is_present() {
         let _ = fixture(name);
     }
     let api = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../implementation/design/M01/OM9-L3-01-01-008/api.md");
+        .join("../../implementation/design/M01/LAMYNUS-L3-01-01-008/api.md");
     assert!(api.exists(), "{}", api.display());
 }

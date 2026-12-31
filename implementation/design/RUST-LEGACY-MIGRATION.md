@@ -26,17 +26,17 @@ re-run the tool after changing the crate or the rules.
 | `src/curve.rs` | 65.4 | PORT | W2 curve/geometry | target has curve data types + `evaluation.rs`; no Interp/fit/tangent/rebuild logic |
 | `src/cage.rs` | 43.3 | PORT | W9 cage/subd | no cage/SubD support in the target crates |
 | `src/gumball.rs` | 37.1 | PORT | W4 gumball/transform | M02 gumball/transform is unstarted in the target (only a mention in scene/workspace) |
-| `src/coordinate_input.rs` | 20.3 | PORT | W1 units/tolerance | target has only `Unit` + `Document.page_unit`; typed LengthMm/AngleDeg/TolerancePolicy is OM9-L2-01-08 (not implemented) |
+| `src/coordinate_input.rs` | 20.3 | PORT | W1 units/tolerance | target has only `Unit` + `Document.page_unit`; typed LengthMm/AngleDeg/TolerancePolicy is LAMYNUS-L2-01-08 (not implemented) |
 | `src/circle_tangent.rs` | 18.3 | PORT | W2 curve/geometry | target has NURBS data types only; the analytic/bezier/periodic construction logic is legacy-only |
 | `src/circle.rs` | 18.0 | PORT | W2 curve/geometry | target has NURBS data types only; the analytic/bezier/periodic construction logic is legacy-only |
 | `src/circle_history_result.rs` | 17.8 | PORT | W2 curve/geometry | target has NURBS data types only; the analytic/bezier/periodic construction logic is legacy-only |
 | `src/circle_history.rs` | 17.5 | PORT | W2 curve/geometry | target has NURBS data types only; the analytic/bezier/periodic construction logic is legacy-only |
-| `src/units.rs` | 16.6 | PORT | W1 units/tolerance | target has only `Unit` + `Document.page_unit`; typed LengthMm/AngleDeg/TolerancePolicy is OM9-L2-01-08 (not implemented) |
+| `src/units.rs` | 16.6 | PORT | W1 units/tolerance | target has only `Unit` + `Document.page_unit`; typed LengthMm/AngleDeg/TolerancePolicy is LAMYNUS-L2-01-08 (not implemented) |
 | `src/cage_commands.rs` | 16.4 | PORT | W6 command framework | no cage/SubD support in the target crates |
 | `src/surface.rs` | 15.4 | PORT | W3 surface | target has `NurbsSurface` data only; trim/refit/support evaluation is legacy-only |
 | `src/curve_native_input.rs` | 15.2 | PORT | W2 curve/geometry | target has curve data types + `evaluation.rs`; no Interp/fit/tangent/rebuild logic |
 | `src/curve_result.rs` | 15.1 | PORT | W2 curve/geometry | target has curve data types + `evaluation.rs`; no Interp/fit/tangent/rebuild logic |
-| `src/coordinates.rs` | 14.9 | PORT | W1 units/tolerance | target has only `Unit` + `Document.page_unit`; typed LengthMm/AngleDeg/TolerancePolicy is OM9-L2-01-08 (not implemented) |
+| `src/coordinates.rs` | 14.9 | PORT | W1 units/tolerance | target has only `Unit` + `Document.page_unit`; typed LengthMm/AngleDeg/TolerancePolicy is LAMYNUS-L2-01-08 (not implemented) |
 | `src/spline.rs` | 14.6 | PORT | W2 curve/geometry | target has NURBS data types only; the analytic/bezier/periodic construction logic is legacy-only |
 | `src/phase2_snap.rs` | 14.2 | PORT | W11 review | public Rust API with no target counterpart |
 | `src/solid_result.rs` | 13.9 | PORT | W7 history/builder | no name match in crates/** (unverified) |
@@ -62,7 +62,7 @@ re-run the tool after changing the crate or the rules.
 | `src/gumball_component.rs` | 7.1 | PORT | W4 gumball/transform | M02 gumball/transform is unstarted in the target (only a mention in scene/workspace) |
 | `src/layer_codec.rs` | 6.8 | PORT | W5 layers | target has records/rules but no clipboard/exchange/retained lifecycle for layers |
 | `src/analytic_support.rs` | 6.7 | PORT | W3 surface | target has `NurbsSurface` data only; trim/refit/support evaluation is legacy-only |
-| `src/tolerances.rs` | 6.4 | PORT | W1 units/tolerance | target has only `Unit` + `Document.page_unit`; typed LengthMm/AngleDeg/TolerancePolicy is OM9-L2-01-08 (not implemented) |
+| `src/tolerances.rs` | 6.4 | PORT | W1 units/tolerance | target has only `Unit` + `Document.page_unit`; typed LengthMm/AngleDeg/TolerancePolicy is LAMYNUS-L2-01-08 (not implemented) |
 | `src/edit_result.rs` | 6.3 | PORT | W7 history/builder | no name match in crates/** (unverified) |
 | `src/gumball_view.rs` | 5.7 | PORT | W4 gumball/transform | M02 gumball/transform is unstarted in the target (only a mention in scene/workspace) |
 | `src/rectangle.rs` | 5.7 | PORT | W2 curve/geometry | target has NURBS data types only; the analytic/bezier/periodic construction logic is legacy-only |
@@ -94,7 +94,7 @@ re-run the tool after changing the crate or the rules.
 | `src/core_distance.rs` | 1.4 | PORT | W10 core ui/scene | no name match in crates/** (unverified) |
 | `src/fit_point_input.rs` | 0.9 | PORT | W2 curve/geometry | no name match in crates/** (unverified) |
 | `src/ui/mod.rs` | 0.7 | PORT | W11 review | public Rust API with no target counterpart |
-| `src/solid.rs` | 60.4 | BLOCKED | W11 review | needs OCCT (`OM9-L2-01-05`, M00 decision) |
+| `src/solid.rs` | 60.4 | BLOCKED | W11 review | needs OCCT (`LAMYNUS-L2-01-05`, M00 decision) |
 | `src/layer_ffi.rs` | 55.4 | LEGACY_HOST | W5 layers | C ABI/UI glue; port the behaviour behind it, not the boundary |
 | `src/command_options.rs` | 39.5 | PARTIAL | W6 command framework | `lamynus-app/src/{option_parser,session}.rs` + L2-01-02 cover options/repeat/completion; schemas differ |
 | `src/curve_result_tests.rs` | 39.3 | TEST | W2 curve/geometry | port the intent as a target test |
@@ -102,9 +102,9 @@ re-run the tool after changing the crate or the rules.
 | `src/command_options_ffi.rs` | 26.8 | LEGACY_HOST | W6 command framework | C ABI/UI glue; port the behaviour behind it, not the boundary |
 | `src/prepared_result.rs` | 22.7 | PARTIAL | W7 history/builder | `lamynus-core/src/{history,result,transaction}.rs` own the graph/publication; builder semantics are legacy-only |
 | `src/curve_native_input_tests.rs` | 21.2 | TEST | W2 curve/geometry | port the intent as a target test |
-| `src/geometry_contract.rs` | 19.9 | BLOCKED | W11 review | needs OCCT (`OM9-L2-01-05`, M00 decision) |
+| `src/geometry_contract.rs` | 19.9 | BLOCKED | W11 review | needs OCCT (`LAMYNUS-L2-01-05`, M00 decision) |
 | `src/command_option_schemas.rs` | 18.8 | PARTIAL | W6 command framework | `lamynus-app/src/{option_parser,session}.rs` + L2-01-02 cover options/repeat/completion; schemas differ |
-| `src/cplanes.rs` | 18.8 | PARTIAL | W1 units/tolerance | `CPlane` is the typed local frame for coordinate input (OM9-L3-01-08-007, done); the named-plane Registry/Snapshot of legacy cplanes.rs belongs to OM9-L2-03-01 |
+| `src/cplanes.rs` | 18.8 | PARTIAL | W1 units/tolerance | `CPlane` is the typed local frame for coordinate input (LAMYNUS-L3-01-08-007, done); the named-plane Registry/Snapshot of legacy cplanes.rs belongs to LAMYNUS-L2-03-01 |
 | `src/gumball_ffi.rs` | 18.0 | LEGACY_HOST | W4 gumball/transform | C ABI/UI glue; port the behaviour behind it, not the boundary |
 | `src/support_evaluation_tests.rs` | 17.1 | TEST | W3 surface | port the intent as a target test |
 | `src/phase2_ffi.rs` | 16.7 | LEGACY_HOST | W11 review | C ABI glue: exports symbols, owns no portable API |
@@ -122,7 +122,7 @@ re-run the tool after changing the crate or the rules.
 | `src/curve_native_contact_tests.rs` | 10.5 | TEST | W2 curve/geometry | port the intent as a target test |
 | `src/nurbs_basis_ffi.rs` | 10.2 | LEGACY_HOST | W2 curve/geometry | C ABI/UI glue; port the behaviour behind it, not the boundary |
 | `src/layers.rs` | 9.9 | PARTIAL | W5 layers | `lamynus-core/src/layers.rs` + `lamynus-app/src/session/layers.rs` own records/rules/lifecycle |
-| `src/topology_snapshot.rs` | 8.9 | BLOCKED | W11 review | payload is solid topology; waits for `OM9-L2-01-05` |
+| `src/topology_snapshot.rs` | 8.9 | BLOCKED | W11 review | payload is solid topology; waits for `LAMYNUS-L2-01-05` |
 | `src/layer_collection.rs` | 8.7 | PARTIAL | W5 layers | `lamynus-core/src/layers.rs` + `lamynus-app/src/session/layers.rs` own records/rules/lifecycle |
 | `src/edit.rs` | 8.5 | LEGACY_HOST | W11 review | C ABI glue: exports symbols, owns no portable API |
 | `src/solid/geometry.rs` | 8.4 | COVERED | W11 review | `crates/lamynus-core/src/geometry.rs` owns the geometry records |
@@ -142,14 +142,14 @@ re-run the tool after changing the crate or the rules.
 | `src/spline_ffi.rs` | 5.7 | LEGACY_HOST | W2 curve/geometry | C ABI/UI glue; port the behaviour behind it, not the boundary |
 | `src/menu.rs` | 5.1 | LEGACY_HOST | W6 command framework | C ABI/UI glue; port the behaviour behind it, not the boundary |
 | `src/native_solid_capability.rs` | 4.4 | LEGACY_HOST | W11 review | C ABI glue: exports symbols, owns no portable API |
-| `src/edge_geometry.rs` | 4.2 | BLOCKED | W11 review | payload is B-Rep edge geometry; waits for `OM9-L2-01-05` |
+| `src/edge_geometry.rs` | 4.2 | BLOCKED | W11 review | payload is B-Rep edge geometry; waits for `LAMYNUS-L2-01-05` |
 | `src/derived_support_ffi.rs` | 4.1 | LEGACY_HOST | W3 surface | C ABI/UI glue; port the behaviour behind it, not the boundary |
 | `src/topology_snapshot_ffi.rs` | 3.7 | LEGACY_HOST | W11 review | C ABI glue: exports symbols, owns no portable API |
-| `src/prepared_cad.rs` | 3.3 | BLOCKED | W7 history/builder | `OM9-L2-01-05` |
+| `src/prepared_cad.rs` | 3.3 | BLOCKED | W7 history/builder | `LAMYNUS-L2-01-05` |
 | `src/native_edit_capability.rs` | 3.3 | LEGACY_HOST | W11 review | C ABI glue: exports symbols, owns no portable API |
 | `src/source_attributes_ffi.rs` | 3.3 | LEGACY_HOST | W11 review | C ABI glue: exports symbols, owns no portable API |
 | `src/modeling_exchange.rs` | 3.2 | PARTIAL | W8 exchange/3dm | `lamynus-exchange` owns the retained 3DM path; the legacy archive writing is broader |
-| `src/shape_validation.rs` | 3.1 | BLOCKED | W11 review | validates native shapes; waits for `OM9-L2-01-05` |
+| `src/shape_validation.rs` | 3.1 | BLOCKED | W11 review | validates native shapes; waits for `LAMYNUS-L2-01-05` |
 | `src/command_completion.rs` | 3.1 | PARTIAL | W6 command framework | `lamynus-app/src/{option_parser,session}.rs` + L2-01-02 cover options/repeat/completion; schemas differ |
 | `src/lib.rs` | 3.1 | COVERED | W11 review | `crates/lamynus-archive/src/lib.rs` owns the container surface |
 | `src/reference_path_ffi.rs` | 3.0 | LEGACY_HOST | W7 history/builder | C ABI/UI glue; port the behaviour behind it, not the boundary |
@@ -189,7 +189,7 @@ re-run the tool after changing the crate or the rules.
 
 | Wave | Modules | KB | Unlocks |
 | --- | ---: | ---: | --- |
-| W1 units/tolerance | 5 | 77 | typed LengthMm/AngleDeg/TolerancePolicy (owner OM9-L2-01-08); unblocks numeric input + M02 snapping |
+| W1 units/tolerance | 5 | 77 | typed LengthMm/AngleDeg/TolerancePolicy (owner LAMYNUS-L2-01-08); unblocks numeric input + M02 snapping |
 | W10 core ui/scene | 13 | 48 | small UI/scene behaviours not yet 1:1 |
 | W11 review | 33 | 246 | unclassified — read before deciding |
 | W2 curve/geometry | 36 | 451 | Interp/fit/tangent/circle/ellipse/rectangle construction on the existing geometry data types |
@@ -205,13 +205,13 @@ re-run the tool after changing the crate or the rules.
 
 | Wave | Milestone / L2 owner | Converted | Design record |
 | --- | --- | ---: | --- |
-| W1 | M01 `OM9-L2-01-08` | 5/5 modules, 7/7 L3 accepted on automated evidence | `implementation/design/M01/OM9-L2-01-08/api.md` (§8) |
-| W2 | M03 `OM9-L2-02-04` | 12 kernel functions, 21 tests (construction + conversion) | `implementation/design/M03/OM9-L2-02-04/W2-CURVE-KERNEL.md` |
-| W3 | M03 `OM9-L2-02-05` | 13 kernel functions, 21 tests (evaluate/iso-curve/refit/loft/sweep1/sweep2 + path frames + analytic builders) | `implementation/design/M03/OM9-L2-02-05/W3-SURFACE-KERNEL.md` |
-| W4 | M02 `OM9-L2-03-03` | handle model + constrained drag + rotation/scale + occurrence arrays + drag session (Move/Copy -> 1 Undo), 15 tests | `implementation/design/M02/OM9-L2-03-03/W4-GUMBALL-KERNEL.md` |
-| W5 | M01 `OM9-L2-01-12` (clipboard: no L3 owner) | layer clipboard + paste remap + exchange + versioned codec, 10 tests | `implementation/design/M01/W5-LAYER-CLIPBOARD.md` |
-| W6 | M01 `OM9-L2-01-02` | typed option schema (domain/default/required) + fill/validate + completion, 7 tests | `implementation/design/M01/W6-COMMAND-SCHEMA.md` |
-| W7 | M04 `OM9-L2-01-04` | stale detection + dirty propagation + topological recompute plan + detach/freeze, 7 tests | `implementation/design/M04/OM9-L2-01-04/W7-HISTORY-OPS.md` |
+| W1 | M01 `LAMYNUS-L2-01-08` | 5/5 modules, 7/7 L3 accepted on automated evidence | `implementation/design/M01/LAMYNUS-L2-01-08/api.md` (§8) |
+| W2 | M03 `LAMYNUS-L2-02-04` | 12 kernel functions, 21 tests (construction + conversion) | `implementation/design/M03/LAMYNUS-L2-02-04/W2-CURVE-KERNEL.md` |
+| W3 | M03 `LAMYNUS-L2-02-05` | 13 kernel functions, 21 tests (evaluate/iso-curve/refit/loft/sweep1/sweep2 + path frames + analytic builders) | `implementation/design/M03/LAMYNUS-L2-02-05/W3-SURFACE-KERNEL.md` |
+| W4 | M02 `LAMYNUS-L2-03-03` | handle model + constrained drag + rotation/scale + occurrence arrays + drag session (Move/Copy -> 1 Undo), 15 tests | `implementation/design/M02/LAMYNUS-L2-03-03/W4-GUMBALL-KERNEL.md` |
+| W5 | M01 `LAMYNUS-L2-01-12` (clipboard: no L3 owner) | layer clipboard + paste remap + exchange + versioned codec, 10 tests | `implementation/design/M01/W5-LAYER-CLIPBOARD.md` |
+| W6 | M01 `LAMYNUS-L2-01-02` | typed option schema (domain/default/required) + fill/validate + completion, 7 tests | `implementation/design/M01/W6-COMMAND-SCHEMA.md` |
+| W7 | M04 `LAMYNUS-L2-01-04` | stale detection + dirty propagation + topological recompute plan + detach/freeze, 7 tests | `implementation/design/M04/LAMYNUS-L2-01-04/W7-HISTORY-OPS.md` |
 | W8/W9/W10 | M03/M08/M01 | modelling capability policy + cage rational evaluation + measurements, 12 tests | `implementation/design/M01/W8-W11-PORT-AND-REVIEW.md` |
 | W11 review | classification only (no code) | 33 modules classified: 14 LEGACY_HOST, 9 PORT, 5 BLOCKED, 2 COVERED, 3 STUB | `implementation/design/M01/W8-W11-PORT-AND-REVIEW.md` + `implementation/tools/classify_w11.py` |
 

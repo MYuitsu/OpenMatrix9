@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "date": "2026-10-12",
-  "scope": "all current OM9 source integrated with main; selected local native regressions",
+  "scope": "all current LAMYNUS source integrated with main; selected local native regressions",
   "snapshot_commit": "041e62c",
   "main_input_commit": "c2475df",
-  "runtime": "C:\\Users\\nguye\\AppData\\Local\\Temp\\om9-main-native-runtime-20261012",
+  "runtime": "C:\\Users\\nguye\\AppData\\Local\\Temp\\lamynus-main-native-runtime-20261012",
   "plugin_sha256": "247afa60deee6b11fc2a7e12209a1540716e84936e24ecb29ca8a284585ad328",
   "rust": {
     "passed": 1218,
@@ -22,7 +22,7 @@
         "checks": 23,
         "exit_code": 0,
         "report_sha256": "059ada1418464587c9c21c4dd50e853937d7864c074498844b4e448db83ed79c",
-        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\om9-main-integration-20261012\\box_default_video-native02",
+        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\lamynus-main-integration-20261012\\box_default_video-native02",
         "plugin_sha256": "247afa60deee6b11fc2a7e12209a1540716e84936e24ecb29ca8a284585ad328"
       },
       {
@@ -30,7 +30,7 @@
         "checks": 31,
         "exit_code": 0,
         "report_sha256": "ab8b9efded0f73642925c973314e6a8207b138648c85b3da99b70c5ad701c4b1",
-        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\om9-main-integration-20261012\\box_documented_workflow-native02",
+        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\lamynus-main-integration-20261012\\box_documented_workflow-native02",
         "plugin_sha256": "247afa60deee6b11fc2a7e12209a1540716e84936e24ecb29ca8a284585ad328"
       },
       {
@@ -38,7 +38,7 @@
         "checks": 26,
         "exit_code": 0,
         "report_sha256": "6a7c841df87ae10f573dd34c1354d28d8fd4f5535f0f2fc9088d2dc77441440e",
-        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\om9-main-integration-20261012\\box_command_options-native02",
+        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\lamynus-main-integration-20261012\\box_command_options-native02",
         "plugin_sha256": "247afa60deee6b11fc2a7e12209a1540716e84936e24ecb29ca8a284585ad328"
       },
       {
@@ -46,7 +46,7 @@
         "checks": 17,
         "exit_code": 0,
         "report_sha256": "6119bb7ae3dbf3316e9d624f2a161eb71714e400ce27f74f0187b7c5c3f3fc6b",
-        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\om9-main-integration-20261012\\box_command_usability-native02",
+        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\lamynus-main-integration-20261012\\box_command_usability-native02",
         "plugin_sha256": "247afa60deee6b11fc2a7e12209a1540716e84936e24ecb29ca8a284585ad328"
       },
       {
@@ -54,7 +54,7 @@
         "checks": 11,
         "exit_code": 0,
         "report_sha256": "8865dcbf503fb78e4dba65473f9b41dae48f662e238b9cfea9a2cbfcbd2095f5",
-        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\om9-main-integration-20261012\\box_command_history-native02",
+        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\lamynus-main-integration-20261012\\box_command_history-native02",
         "plugin_sha256": "247afa60deee6b11fc2a7e12209a1540716e84936e24ecb29ca8a284585ad328"
       },
       {
@@ -62,7 +62,7 @@
         "checks": 71,
         "exit_code": 0,
         "report_sha256": "b940889ca13a677809fe1d0ed1a2a1e18f5d3ef362352fe7faa64e01d9283432",
-        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\om9-main-integration-20261012\\solid_commands-native02",
+        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\lamynus-main-integration-20261012\\solid_commands-native02",
         "plugin_sha256": "247afa60deee6b11fc2a7e12209a1540716e84936e24ecb29ca8a284585ad328"
       },
       {
@@ -70,7 +70,7 @@
         "checks": 252,
         "exit_code": 0,
         "report_sha256": "97ff6f3ded1f24c11ba150163479adc1fa5c501e5beb213126768d10897a0694",
-        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\om9-main-integration-20261012\\solid_options-native02",
+        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\lamynus-main-integration-20261012\\solid_options-native02",
         "plugin_sha256": "247afa60deee6b11fc2a7e12209a1540716e84936e24ecb29ca8a284585ad328"
       },
       {
@@ -78,7 +78,7 @@
         "checks": 181,
         "exit_code": 0,
         "report_sha256": "edc4829725a8b7f88a660b61e0079cf13656566ddde239cf37a411bf3d783fae",
-        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\om9-main-integration-20261012\\command_mnemonics-native02",
+        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\lamynus-main-integration-20261012\\command_mnemonics-native02",
         "plugin_sha256": "247afa60deee6b11fc2a7e12209a1540716e84936e24ecb29ca8a284585ad328"
       },
       {
@@ -86,7 +86,7 @@
         "checks": 25,
         "exit_code": 0,
         "report_sha256": "1eab360dbba20713c0eb7449a88db84f6fb768331998f1aa678b28bab41f0692",
-        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\om9-main-integration-20261012\\builder_command_options-native02",
+        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\lamynus-main-integration-20261012\\builder_command_options-native02",
         "plugin_sha256": "247afa60deee6b11fc2a7e12209a1540716e84936e24ecb29ca8a284585ad328"
       },
       {
@@ -94,7 +94,7 @@
         "checks": 15,
         "exit_code": 0,
         "report_sha256": "0a8d70875caef030319e861747ae4cb2d4f473ecd0200e2aa572006aaf91337a",
-        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\om9-main-integration-20261012\\rebuild_command_options-native02",
+        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\lamynus-main-integration-20261012\\rebuild_command_options-native02",
         "plugin_sha256": "247afa60deee6b11fc2a7e12209a1540716e84936e24ecb29ca8a284585ad328"
       },
       {
@@ -102,7 +102,7 @@
         "checks": 7,
         "exit_code": 0,
         "report_sha256": "554c8a47cdd5411f53577cd14068f7b8e8475416e5707099c6607bc1463cbd28",
-        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\om9-main-integration-20261012\\modeling_rust_rebuild_ownership-native02",
+        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\lamynus-main-integration-20261012\\modeling_rust_rebuild_ownership-native02",
         "plugin_sha256": "247afa60deee6b11fc2a7e12209a1540716e84936e24ecb29ca8a284585ad328"
       },
       {
@@ -110,7 +110,7 @@
         "checks": 29,
         "exit_code": 0,
         "report_sha256": "9f6455dbfd871475097f31b3b6dca05aeb444486c9028f0b641906982de0af67",
-        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\om9-main-integration-20261012\\modeling_layer_curve_guards-native02",
+        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\lamynus-main-integration-20261012\\modeling_layer_curve_guards-native02",
         "plugin_sha256": "247afa60deee6b11fc2a7e12209a1540716e84936e24ecb29ca8a284585ad328"
       },
       {
@@ -118,7 +118,7 @@
         "checks": 25,
         "exit_code": 0,
         "report_sha256": "ba5dce4b99ea3e9c738a48f4c56b025a5c163c9ef5eede1b901f2a8df03dfeb8",
-        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\om9-main-integration-20261012\\modeling_layer_phase3_guards-native02",
+        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\lamynus-main-integration-20261012\\modeling_layer_phase3_guards-native02",
         "plugin_sha256": "247afa60deee6b11fc2a7e12209a1540716e84936e24ecb29ca8a284585ad328"
       },
       {
@@ -126,7 +126,7 @@
         "checks": 7,
         "exit_code": 0,
         "report_sha256": "1e6a3816b04dde3a48689f84887e483a962b751b27e36bb70bbff48d76fe8d38",
-        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\om9-main-integration-20261012\\modeling_layer_receive_context-native02",
+        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\lamynus-main-integration-20261012\\modeling_layer_receive_context-native02",
         "plugin_sha256": "247afa60deee6b11fc2a7e12209a1540716e84936e24ecb29ca8a284585ad328"
       },
       {
@@ -134,7 +134,7 @@
         "checks": 26,
         "exit_code": 0,
         "report_sha256": "fce1bd96258f9a1203b9de546978e9cb41910a771b21845a9ea2030052ad2795",
-        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\om9-main-integration-20261012\\modeling_layer_receive-native02",
+        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\lamynus-main-integration-20261012\\modeling_layer_receive-native02",
         "plugin_sha256": "247afa60deee6b11fc2a7e12209a1540716e84936e24ecb29ca8a284585ad328"
       },
       {
@@ -142,7 +142,7 @@
         "checks": 30,
         "exit_code": 0,
         "report_sha256": "8b0bbc7eb1c3403697e9cc730d03f8eed255eb66b639ca21046f5bc1c7a0fc39",
-        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\om9-main-integration-20261012\\rhino_core_surface_publication_redo-native02",
+        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\lamynus-main-integration-20261012\\rhino_core_surface_publication_redo-native02",
         "plugin_sha256": "247afa60deee6b11fc2a7e12209a1540716e84936e24ecb29ca8a284585ad328"
       },
       {
@@ -150,7 +150,7 @@
         "checks": 5,
         "exit_code": 0,
         "report_sha256": "493b2ba2cb0429b4823973809b337ff6ae92a0b0eb8d3106a754bd1094c2cabd",
-        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\om9-main-integration-20261012\\rhino_core_edit_result_publication-native02",
+        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\lamynus-main-integration-20261012\\rhino_core_edit_result_publication-native02",
         "plugin_sha256": "247afa60deee6b11fc2a7e12209a1540716e84936e24ecb29ca8a284585ad328"
       },
       {
@@ -158,7 +158,7 @@
         "checks": 95,
         "exit_code": 0,
         "report_sha256": "5368d4451859084d69e2ca191effb29006807a9bc8089e6917ba2c9084e48fc1",
-        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\om9-main-integration-20261012\\rhino_core_prepared_metadata-native02",
+        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\lamynus-main-integration-20261012\\rhino_core_prepared_metadata-native02",
         "plugin_sha256": "247afa60deee6b11fc2a7e12209a1540716e84936e24ecb29ca8a284585ad328"
       },
       {
@@ -166,7 +166,7 @@
         "checks": 47,
         "exit_code": 0,
         "report_sha256": "018b019e2346cce2893aa9a92ad53b5fdba422d44f716b78bd6912a943119b60",
-        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\om9-main-integration-20261012\\rhino_core_prepared_cad_result-native02",
+        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\lamynus-main-integration-20261012\\rhino_core_prepared_cad_result-native02",
         "plugin_sha256": "247afa60deee6b11fc2a7e12209a1540716e84936e24ecb29ca8a284585ad328"
       },
       {
@@ -174,13 +174,13 @@
         "checks": 143,
         "exit_code": 0,
         "report_sha256": "ef4de9b389df2122a91adb727414955e53c9e0c4faae372182e161fa9e5a4850",
-        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\om9-main-integration-20261012\\gumball_multi_selection-native02",
+        "output": "C:\\Users\\nguye\\AppData\\Local\\Temp\\lamynus-main-integration-20261012\\gumball_multi_selection-native02",
         "plugin_sha256": "247afa60deee6b11fc2a7e12209a1540716e84936e24ecb29ca8a284585ad328"
       }
     ]
   },
   "source_sha256": {
-    "Gui/AppOpenMatrix9Gui.cpp": "f1b04b4b76127f1d2ec122d21f7952f92084a05bb8c4ac328552d9d28ef84328",
+    "Gui/AppLamynusGui.cpp": "f1b04b4b76127f1d2ec122d21f7952f92084a05bb8c4ac328552d9d28ef84328",
     "Gui/BuilderHistory.cpp": "3a50a7fbf27b74ceafba055b7eabc2c5f1959e436ce1df05ce5c5d2ab56c5828",
     "Gui/CadPresentation.cpp": "b69662f7f937ca0afec39865d8f4e9dbbb1ce3a97540d1c751ed3077a9bd35f7",
     "Gui/CageCapability.cpp": "97e841a7842a711bb5d6ba0731186124715d522929e401f4c4aa8ba9664bf396",
@@ -589,7 +589,7 @@
   },
   "freecad_core_committed_or_pushed": false,
   "shared_sdk": "H:/FreeCAD-src/build/relWithDebInfo",
-  "native_app_manifest": "C:/Users/nguye/AppData/Local/Temp/om9-box-documented-20261012/atomic-host-app-lookup299-20261012.manifest.json",
+  "native_app_manifest": "C:/Users/nguye/AppData/Local/Temp/lamynus-box-documented-20261012/atomic-host-app-lookup299-20261012.manifest.json",
   "requires_matching_native_app_sdk": true,
   "stock_host_and_ci_build_verified": false,
   "build": {

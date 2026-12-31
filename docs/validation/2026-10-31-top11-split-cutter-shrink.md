@@ -1,12 +1,12 @@
 # Top11 Split with object cutters and Shrink — 2026-10-31
 
-Previously Shrink was available only after choosing Isocurve. The shared Split cutter-selection stage now offers Shrink=No/Yes when the selection includes eligible nonperiodic typed surfaces or nonperiodic single-face BReps, optionally mixed with curves. The setting remains available after cutters are selected or removed and carries into Isocurve if that option is chosen. No is the provisional OM9 default. Multi-face/solid and periodic surface targets currently prevent advertising Shrink for the selection.
+Previously Shrink was available only after choosing Isocurve. The shared Split cutter-selection stage now offers Shrink=No/Yes when the selection includes eligible nonperiodic typed surfaces or nonperiodic single-face BReps, optionally mixed with curves. The setting remains available after cutters are selected or removed and carries into Isocurve if that option is chosen. No is the provisional LAMYNUS default. Multi-face/solid and periodic surface targets currently prevent advertising Shrink for the selection.
 
 When Yes is selected, each split surface result passes through the existing exact BRep shrink adapter before being converted back to the source frame. Curve results are unchanged. All geometry is prepared before the shared transaction, so an error on any target leaves the document untouched. Cutters and uncut targets remain unchanged.
 
-Windows x64, `CARGO_TARGET_DIR=L:\om9-target`, `-j 2`:
+Windows x64, `CARGO_TARGET_DIR=L:\lamynus-target`, `-j 2`:
 
-- The new mixed-target regression failed before implementation because Shrink was absent. Afterward it covers typed surface, BRep face and curve targets with selection before or after command invocation, option activation, invalid text, cutter removal/reselection, bounded underlying surfaces, area, `.om9` save/open and Undo/Redo.
+- The new mixed-target regression failed before implementation because Shrink was absent. Afterward it covers typed surface, BRep face and curve targets with selection before or after command invocation, option activation, invalid text, cutter removal/reselection, bounded underlying surfaces, area, `.lamx` save/open and Undo/Redo.
 - An overlapping BRep cutter is rejected after a curve target has been prepared; the document, Undo stack and running session remain intact. A separate fixture verifies the setting carries into Isocurve. The simulated egui viewport cutter-selection test passes with Shrink=Yes.
 - Top11/options/BRep/snapshot suites passed 133 tests before the final shared-parser consolidation and cutter-removal assertions. Eight Shrink-related tests passed after the parser change, and the strengthened mixed fixture passed separately afterward. No-default Top11/options/snapshot: 68 passed after the parser change.
 

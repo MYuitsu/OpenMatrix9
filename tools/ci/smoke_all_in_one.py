@@ -67,7 +67,7 @@ def smoke(app, addon_tool, system_addons):
         data = project.read_bytes()
         if not data.startswith(magic):
             raise RuntimeError("The project has no LAMX signature")
-        for name, payload in [("wrong.om9", data), ("renamed.lamx", b"OM9\0" + data[4:])]:
+        for name, payload in [("wrong.ext", data), ("renamed.lamx", b"BAD!" + data[4:])]:
             invalid = workspace / name
             invalid.write_bytes(payload)
             result = subprocess.run([app, "--inspect", invalid], cwd=workspace, env=environment,

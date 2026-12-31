@@ -24,19 +24,19 @@ packets. This is headless evidence, not a desktop acceptance test.
 
 The running application layout was not overwritten: its executable and hash
 are separate files and application commands load that layout while the user is
-working. Two active OM9 windows must first be saved and closed before safely
+working. Two active LAMYNUS windows must first be saved and closed before safely
 replacing the pair and verifying the actual desktop layout. No new build tree
 was created. Native peak, third-party drawings and independent Rhino remain
 unverified.
 
 ## Existing debug layout updated
 
-After confirming no `om9.exe` or native exchange process and no connected
+After confirming no `lamynus.exe` or native exchange process and no connected
 live window, the already-built current-source P1 Release adapter was copied
-to `L:/om9-target/debug` and its sibling SHA-256 file updated. Both the source
+to `L:/lamynus-target/debug` and its sibling SHA-256 file updated. Both the source
 and resulting executable hashed to
 `8bdd11bcb529b9e55b7eeed5e4e80f5741cb2a4d1e4e1c0bd3040347d4817a6c`.
-`cargo build -p om9-app --bin om9 -j 2` succeeded reusing the existing target;
+`cargo build -p lamynus-app --bin lamynus -j 2` succeeded reusing the existing target;
 its executable hash was
 `3ba8ae674bceb7547eb8c9ec948114499e3b1581ff0718ca2cbb8027842e567a`.
 
@@ -47,7 +47,7 @@ verify sibling executable/digest admission before export and reimport. This
 uses the real debug directory through the directory loader; it does not launch
 the actual desktop executable or test third-party drawings/native peak.
 
-The updated `om9.exe` was also started in a private hidden window and reached
+The updated `lamynus.exe` was also started in a private hidden window and reached
 an empty idle document. Through its live command channel a 2 × 3 × 4 Box was
 created, selected, and `ExtractWireframe` produced 12 curves; one Undo returned
 to the Box and one Redo restored 13 objects. The private process was closed
@@ -57,10 +57,10 @@ mouse, visible rendering, save/reopen, or desktop 3DM import/export.
 
 ### Visible desktop attempt
 
-Computer-use window inventory showed no OpenMatrix9 window. An attempt to
+Computer-use window inventory showed no Lamynus window. An attempt to
 launch the existing executable through the Windows automation runtime failed
 before launch with `GetCursorPos failed: Access is denied (0x80070005)`; a
-subsequent window inventory showed no OpenMatrix9 window. No physical click or
+subsequent window inventory showed no Lamynus window. No physical click or
 visible image was tested. Separately, the previously prepared Rhino 5 batch
 points into `H:/FreeCAD-src`, which was absent when checked, including its
 recorded script path. No Rhino fixture was executed in this attempt.
@@ -72,7 +72,7 @@ built-in four-object fixture was safely refused during export because its point
 cloud has the unsupported runtime-only `hidden=true` attribute; it is not a
 successful roundtrip. A 2 × 3 × 4 Box was then created and saved by the
 actual app in a private hidden session. With both exchange environment
-overrides removed, the actual `om9.exe --export-3dm` and `--import-3dm`
+overrides removed, the actual `lamynus.exe --export-3dm` and `--import-3dm`
 commands succeeded using the sibling layout, and `--inspect` reopened the
 output. Each report contained one Box B-rep; before and after, display bounds
 were [0,2] × [0,3] × [0,4], with 8 display topology vertices, 12 edges and
@@ -88,8 +88,8 @@ Visible desktop operation, Rhino interoperability and native peak remain open.
 
 Named batch `3dm-debug-executable-trimmed-plane`: one authored fixture, one
 execution, passed. The integration test saves a translated NURBS plane with an
-outer boundary and a rectangular hole to an OM9 archive, then runs the actual
-debug `om9.exe --export-3dm` and `--import-3dm` without exchange environment
+outer boundary and a rectangular hole to an LAMYNUS archive, then runs the actual
+debug `lamynus.exe --export-3dm` and `--import-3dm` without exchange environment
 overrides. The executable uses its admitted sibling native adapter. The output
 archive reopens as one editable B-rep: ray queries hit the retained material,
 miss the hole and miss outside the trim. The source archive remains unchanged.

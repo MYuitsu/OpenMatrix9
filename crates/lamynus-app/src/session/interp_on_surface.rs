@@ -1,10 +1,10 @@
-//! Interp Curve on Surface (`InterpCrvOnSrf`, OM9-CURVE-047).
+//! Interp Curve on Surface (`InterpCrvOnSrf`, LAMYNUS-CURVE-047).
 
 use lamynus_core::geometry::Geometry;
 
 use super::{Controller, Error};
 
-pub const INTERP_ON_SURFACE: &str = "OM9-CURVE-047";
+pub const INTERP_ON_SURFACE: &str = "LAMYNUS-CURVE-047";
 
 impl Controller {
     pub fn dispatch_interp_on_surface(&mut self) -> Result<(), Error> {

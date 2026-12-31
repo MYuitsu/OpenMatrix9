@@ -132,4 +132,4 @@ Native `.dll` and `.dylib` files must be built for their actual OS/CPU target. `
 
 ## Architecture ownership
 
-M01 assigns document/geometry identity to `OM9-L2-01-03`, kernel lifecycle/operations to `OM9-L2-01-05`, units to `OM9-L2-01-08`, rendering of derived data to `OM9-L2-01-06`, and persistence/exchange policy to `OM9-L2-01-12`. Public SDK services adapt those owners rather than duplicate them. The relevant source contracts are rooted in `Lamynus_Milestones/M01 - CAD Shell, Viewport/L1.json`; imported proposed signatures and planning statuses are not runtime evidence.
+M01 assigns document/geometry identity to `LAMYNUS-L2-01-03`, kernel lifecycle/operations to `LAMYNUS-L2-01-05`, units to `LAMYNUS-L2-01-08`, rendering of derived data to `LAMYNUS-L2-01-06`, and persistence/exchange policy to `LAMYNUS-L2-01-12`. Public SDK services adapt those owners rather than duplicate them. The relevant source contracts are rooted in `Lamynus_Milestones/M01 - CAD Shell, Viewport/L1.json`; imported proposed signatures and planning statuses are not runtime evidence.

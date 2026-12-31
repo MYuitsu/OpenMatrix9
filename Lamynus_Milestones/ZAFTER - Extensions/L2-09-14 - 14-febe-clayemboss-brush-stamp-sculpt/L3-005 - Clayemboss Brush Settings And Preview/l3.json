@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-09-14-005",
+  "id": "LAMYNUS-L3-09-14-005",
   "milestone": "AFTER",
-  "parent_l2_id": "OM9-L2-09-14",
+  "parent_l2_id": "LAMYNUS-L2-09-14",
   "title": "Clayemboss Brush Settings And Preview",
   "runtime_implementation": {
     "compass_navigation": "Clicking X/Y/Z selects the standard world Right, Front or Top orthographic view and grid. The compass arms show local Mirror axes. The viewport keeps its orbit target and scale at that target. See the compass interaction tests in sculpt_workspace.rs.",
@@ -21,12 +21,12 @@
   "source_original_path": "specs/90-after/04-organic-clayoo-tsplines-after/14-febe-clayemboss-brush-stamp-sculpt/005-febe-clayemboss-brush-settings-and-preview/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-09-14-005",
+    "l3_id": "LAMYNUS-L3-09-14-005",
     "capability_id": "cap.09-14.clayemboss-brush-settings-and-preview",
-    "stable_owner_key": "OM9-L2-09-14/clayemboss-brush-settings-and-preview",
+    "stable_owner_key": "LAMYNUS-L2-09-14/clayemboss-brush-settings-and-preview",
     "title": "Clayemboss Brush Settings And Preview",
     "slug": "clayemboss-brush-settings-and-preview",
-    "module_id": "OM9-L2-09-14",
+    "module_id": "LAMYNUS-L2-09-14",
     "module_path": "specs/90-after/04-organic-clayoo-tsplines-after/14-febe-clayemboss-brush-stamp-sculpt/",
     "l3_path": "specs/90-after/04-organic-clayoo-tsplines-after/14-febe-clayemboss-brush-stamp-sculpt/005-febe-clayemboss-brush-settings-and-preview/",
     "tag": "febe",

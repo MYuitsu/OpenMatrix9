@@ -6,13 +6,13 @@ Rust schedules up to 48 independent roots per window for best-effort editable im
 
 The native exception is confined to the existing OCCT adapters. Assembly reuses a successful topology check while the shape stays unchanged. Repaired shapes, new solids, converted NURBS shapes and deserialized bodies still undergo validation. The OCCT output stream charges each write against its byte limit before buffering up to 8 KiB. It flushes before ending a descriptor or a shape set and propagates callback refusal. Rust still owns hashes, scheduling, document data and the transaction. No ABI or file format changes. These checks do not certify native memory safety.
 
-- `crates/om9-kernel/src/legacy3dm/ThreeDmBrep.cpp` SHA-256 `94f1159ccb302731139adf4e0735b2ad9e46e0ef726c6607f418dd352e048b33`
-- `crates/om9-kernel/src/legacy3dm/brep_3dm_bridge.cpp` SHA-256 `4514ae524ef66dcea7d3759a252afab02ced8201c03505969f9d6d34e74a1d2e`
-- `crates/om9-kernel/src/brep_bridge.cpp` SHA-256 `35ccd86460e3d881eb4701e49ab17904bc1890922fdd2f56c4bdb43e793a632c`
+- `crates/lamynus-kernel/src/legacy3dm/ThreeDmBrep.cpp` SHA-256 `94f1159ccb302731139adf4e0735b2ad9e46e0ef726c6607f418dd352e048b33`
+- `crates/lamynus-kernel/src/legacy3dm/brep_3dm_bridge.cpp` SHA-256 `4514ae524ef66dcea7d3759a252afab02ced8201c03505969f9d6d34e74a1d2e`
+- `crates/lamynus-kernel/src/brep_bridge.cpp` SHA-256 `35ccd86460e3d881eb4701e49ab17904bc1890922fdd2f56c4bdb43e793a632c`
 
 ## Reproduction
 
-Use the pinned Windows native workers, OCCT 8.0.1 runtime and the existing SDK exchange helper. Build with `python tools/cargo_logged.py build --locked --release -p om9-app --bin om9 --test local_rhino_check -j 2`. Tested executable SHA-256 `ee4056345d3e78cafebc3a5d1a1d38288e4709a0272d4a1a8d172f98a7b9c4b2`. Run the ignored `local_import_sweep` with `OM9_LOCAL_INPUT` pointing to the external corpus and `OM9_LOCAL_CASE` set to an index in ascending file size order, A through F. Private files and raw logs stay local. The timer covers interactive Controller Import into a document containing a point. It excludes subsequent digest comparisons and history operations. The batch conversion CLI has a separate opaque retention policy.
+Use the pinned Windows native workers, OCCT 8.0.1 runtime and the existing SDK exchange helper. Build with `python tools/cargo_logged.py build --locked --release -p lamynus-app --bin lamynus --test local_rhino_check -j 2`. Tested executable SHA-256 `ee4056345d3e78cafebc3a5d1a1d38288e4709a0272d4a1a8d172f98a7b9c4b2`. Run the ignored `local_import_sweep` with `LAMYNUS_LOCAL_INPUT` pointing to the external corpus and `LAMYNUS_LOCAL_CASE` set to an index in ascending file size order, A through F. Private files and raw logs stay local. The timer covers interactive Controller Import into a document containing a point. It excludes subsequent digest comparisons and history operations. The batch conversion CLI has a separate opaque retention policy.
 
 The [earlier Release](2026-12-25-rhino-release-parallel-import.md) is the baseline. Priority tests use kernel profiling. The six-file comparison uses the same F, E, C, B, D, A submission order with three processes and profiling off. Totals sum command times, which overlap when processes run concurrently. Measurements vary with contention and filesystem caching.
 

@@ -1,6 +1,6 @@
 //! M00-L2-02 / L3-02 gate probe — lifetime, threading and error safety.
 //!
-//! Covers the four L4s of `OM9-M00-L3-02-02`:
+//! Covers the four L4s of `LAMYNUS-M00-L3-02-02`:
 //!
 //! * `L4-02-02-01` RAII and the free path: a kernel handle's reference count rises on copy and returns to
 //!   its baseline when the copy is nullified;

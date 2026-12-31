@@ -1,0 +1,30 @@
+{
+  "schema": "lamynus.m01.fixture.v1",
+  "l3_id": "LAMYNUS-L3-02-01-004",
+  "kind": "negative",
+  "target": "standalone Rust LAMYNUS",
+  "expected_source": "authored from the l3/l4 oracles",
+  "cases": [
+    {
+      "id": "periodic-flag-missing",
+      "call": "unclamped knots + periodic false",
+      "expect": {
+        "error": "Invalid(surface periodic flag missing)"
+      }
+    },
+    {
+      "id": "periodic-flag-mismatch",
+      "call": "clamped knots + periodic true",
+      "expect": {
+        "error": "Invalid(surface periodic flag mismatch)"
+      }
+    },
+    {
+      "id": "u-v-swapped",
+      "call": "require_orientation expected [false,true]",
+      "expect": {
+        "error": "Invalid(surface U/V orientation)"
+      }
+    }
+  ]
+}

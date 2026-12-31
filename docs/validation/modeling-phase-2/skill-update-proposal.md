@@ -1,6 +1,6 @@
 # Đề xuất cập nhật skill Phase2 — chờ đồng ý
 
-Skill liên quan: [bản nguồn](../../../skills/openmatrix9-feature-port/SKILL.md), bản cài đặt `C:/Users/nguye/.codex/skills/openmatrix9-feature-port/SKILL.md`, reference `references/rhino5-3dm-contract.md`. Đây là quyết định OM9 được nghiệm thu trong runtime riêng, không suy ra hành vi Matrix gốc hoặc full openNURBS.
+Skill liên quan: [bản nguồn](../../../skills/lamynus-feature-port/SKILL.md), bản cài đặt `C:/Users/nguye/.codex/skills/lamynus-feature-port/SKILL.md`, reference `references/rhino5-3dm-contract.md`. Đây là quyết định LAMYNUS được nghiệm thu trong runtime riêng, không suy ra hành vi Matrix gốc hoặc full openNURBS.
 
 Trước: skill đã có quy tắc clipboard hai chiều và worker60% của Phase1; chưa có hợp đồng Phase2 về bounded snap và typed curve editing.
 
@@ -15,4 +15,4 @@ Nội dung đề xuất ghi:
 - Independent rational/periodic curves giữ native basis/domain trong scope. Periodic BRep/UV và surface/solid modeling nằm ở phase sau. PolyCurve working reread có thể trở thành NURBS tương đương hình học, không hứa giữ segment identity. Giữ clipboard hai chiều và default max(1,floor(0.60×logical threads)), giảm theo task/RAM.
 - Đóng Phase2 cần source/runtime/fixture hashes, FreeCAD thực tế và Rhino5 Export Selected→edit/new→currentV5→Open/SaveAs→FreeCAD reread. Nghiệm thu Phase2 không suy ra full openNURBS hoặc Phase3–5.
 
-Nguồn yêu cầu xác nhận: AGENTS.md và `skills/openmatrix9-workflow/references/business-rule-updates.md`: “Sau khi hoàn tất code và kiểm tra, nếu có đổi nghiệp vụ, hỏi người dùng có cập nhật nghiệp vụ đó vào skill không.” Không ghi vào source/installed skill trước consent cho chính thay đổi Phase2 này.
+Nguồn yêu cầu xác nhận: AGENTS.md và `skills/lamynus-workflow/references/business-rule-updates.md`: “Sau khi hoàn tất code và kiểm tra, nếu có đổi nghiệp vụ, hỏi người dùng có cập nhật nghiệp vụ đó vào skill không.” Không ghi vào source/installed skill trước consent cho chính thay đổi Phase2 này.

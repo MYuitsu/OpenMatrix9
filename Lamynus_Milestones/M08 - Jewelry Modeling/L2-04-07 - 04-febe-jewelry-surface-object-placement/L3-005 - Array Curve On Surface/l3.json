@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-04-07-005",
+  "id": "LAMYNUS-L3-04-07-005",
   "milestone": "M08",
-  "parent_l2_id": "OM9-L2-04-07",
+  "parent_l2_id": "LAMYNUS-L2-04-07",
   "title": "Array Curve On Surface",
   "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
   "target_implementation_milestone": "M08",
@@ -10,12 +10,12 @@
   "source_original_path": "specs/08-ms08-advanced-jewelry-modeling/04-febe-jewelry-surface-object-placement-tools/005-febe-array-curve-on-surface/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-07-005",
+    "l3_id": "LAMYNUS-L3-04-07-005",
     "capability_id": "cap.04-07.array-curve-on-surface",
-    "stable_owner_key": "OM9-L2-04-07/array-curve-on-surface",
+    "stable_owner_key": "LAMYNUS-L2-04-07/array-curve-on-surface",
     "title": "Array Curve On Surface",
     "slug": "array-curve-on-surface",
-    "module_id": "OM9-L2-04-07",
+    "module_id": "LAMYNUS-L2-04-07",
     "module_path": "specs/08-ms08-advanced-jewelry-modeling/04-febe-jewelry-surface-object-placement-tools/",
     "l3_path": "specs/08-ms08-advanced-jewelry-modeling/04-febe-jewelry-surface-object-placement-tools/005-febe-array-curve-on-surface/",
     "tag": "febe",
@@ -30,12 +30,12 @@
     "parent_scope": "Orient/array và đặt chi tiết trên curve/surface trang sức",
     "parent_exclusions": "Generic transform thuộc CAD Base/Rhino5.",
     "depends_on_module_ids": [
-      "OM9-L2-02-05",
-      "OM9-L2-02-06",
-      "OM9-L2-01-07"
+      "LAMYNUS-L2-02-05",
+      "LAMYNUS-L2-02-06",
+      "LAMYNUS-L2-01-07"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-01-11"
+      "LAMYNUS-L2-01-11"
     ],
     "downstream_consumers": [],
     "origin_manual_refs": [
@@ -110,29 +110,29 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-04-07-005-01",
+      "id": "LAMYNUS-L4-04-07-005-01",
       "file": "M08 - Jewelry Modeling/L2-04-07 - 04-febe-jewelry-surface-object-placement/L3-005 - Array Curve On Surface/L4-01 - Source And Interface Contract/l4.json",
       "title": "Source And Interface Contract — Array Curve On Surface",
       "role": "CONTRACT_FIXTURE",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-04-07-005-02",
+      "id": "LAMYNUS-L4-04-07-005-02",
       "file": "M08 - Jewelry Modeling/L2-04-07 - 04-febe-jewelry-surface-object-placement/L3-005 - Array Curve On Surface/L4-02 - Owner Operation Or Dispatch/l4.json",
       "title": "Owner Operation Or Dispatch — Array Curve On Surface",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-04-07-005-01",
-        "OM9-L4-04-07-002-02"
+        "LAMYNUS-L4-04-07-005-01",
+        "LAMYNUS-L4-04-07-002-02"
       ]
     },
     {
-      "id": "OM9-L4-04-07-005-03",
+      "id": "LAMYNUS-L4-04-07-005-03",
       "file": "M08 - Jewelry Modeling/L2-04-07 - 04-febe-jewelry-surface-object-placement/L3-005 - Array Curve On Surface/L4-03 - Transaction And UI Acceptance/l4.json",
       "title": "Transaction And UI Acceptance — Array Curve On Surface",
       "role": "ACCEPTANCE",
       "depends_on_l4_ids": [
-        "OM9-L4-04-07-005-02"
+        "LAMYNUS-L4-04-07-005-02"
       ]
     }
   ],

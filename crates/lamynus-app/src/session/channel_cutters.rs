@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Channel, Micro Prong and Bright Cut builders (`OM9-L2-04-17`).
+//! Channel, Micro Prong and Bright Cut builders (`LAMYNUS-L2-04-17`).
 //!
 //! Four commands share one staged session: `BuilderChannelBuilder` sweeps a trench through a row
 //! of stones, `BuilderMicroProngCutter` sinks one scallop per gap, `BuilderBrightCutChannel` lays
@@ -98,10 +98,10 @@ impl RowTool {
 
     pub fn from_feature(feature: &str) -> Option<Self> {
         match feature {
-            CHANNEL_BUILDER | "OM9-CUTTER-003" => Some(Self::ChannelBuilder),
-            MICRO_PRONG | "OM9-CUTTER-004" => Some(Self::MicroProng),
-            BRIGHT_CUT_CHANNEL | "OM9-CUTTER-005" => Some(Self::BrightCutChannel),
-            BRIGHT_CUTTER | "OM9-CUTTER-006" => Some(Self::BrightCutter),
+            CHANNEL_BUILDER | "LAMYNUS-CUTTER-003" => Some(Self::ChannelBuilder),
+            MICRO_PRONG | "LAMYNUS-CUTTER-004" => Some(Self::MicroProng),
+            BRIGHT_CUT_CHANNEL | "LAMYNUS-CUTTER-005" => Some(Self::BrightCutChannel),
+            BRIGHT_CUTTER | "LAMYNUS-CUTTER-006" => Some(Self::BrightCutter),
             _ => None,
         }
     }

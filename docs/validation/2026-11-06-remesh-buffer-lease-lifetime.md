@@ -14,15 +14,15 @@ buffers, the replacement keeps the aggregate original lease. This is
 deliberately conservative: for a partially replaced scene that aggregate may
 still charge buffers no longer in use; no per-buffer accounting is claimed.
 
-With `CARGO_TARGET_DIR=L:\om9-target` and `-j 2`:
+With `CARGO_TARGET_DIR=L:\lamynus-target` and `-j 2`:
 
-- `cargo test -p om9-app --lib topology_owner_tests -j 2`: 36 passed, two
+- `cargo test -p lamynus-app --lib topology_owner_tests -j 2`: 36 passed, two
   ignored (3DM exchange and release timing). The one-root regression failed
   before the fix and passed afterward: an old render snapshot pins the lease,
   and the weak lease expires after dropping that snapshot. The two-root test
   confirms the remaining original root keeps the lease until its controller
   drops. The group also exercises stale jobs, pressure, Undo and remesh.
-- `cargo test -p om9-app --lib scene_buffer -j 2`: three passed, including
+- `cargo test -p lamynus-app --lib scene_buffer -j 2`: three passed, including
   one of the above regressions and existing detached-buffer/lease-chain tests.
 
 The remesh implementation at this run had SHA-256
@@ -31,7 +31,7 @@ These tests observe managed scene-buffer lease lifetime, not process RSS,
 native OCCT peak or GPU fence lifetime. Remesh remains an experimental route;
 the document and Undo still own the B-rep display mesh, and this change does
 not enable production Sphere eviction or source-only history. The already open
-OM9 session and drawing were not touched.
+LAMYNUS session and drawing were not touched.
 
 ## Follow-up: two consecutive replacements
 
@@ -43,9 +43,9 @@ buffer's owner. Once both roots have been replaced, an old scene snapshot keeps
 the lease alive; dropping that last snapshot releases it even while both new
 remeshed buffers remain live. A still-unreplaced root continues to keep it.
 
-`cargo test -p om9-app --lib topology_owner_tests -j 2`: 36 passed and two
+`cargo test -p lamynus-app --lib topology_owner_tests -j 2`: 36 passed and two
 ignored; the strengthened two-root snapshot test passed again separately.
-`cargo test -p om9-app --lib incremental_scene_memory_tests -j 2`: 12 passed.
+`cargo test -p lamynus-app --lib incremental_scene_memory_tests -j 2`: 12 passed.
 The updated `topology_remesh.rs` SHA-256 is
 `c553842ac41282cb86bdf097e1276b0cdf4387840ce90307bbc7462edd1b527a`.
 The original hash above identifies only the preceding version. While even one

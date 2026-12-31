@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 use lamynus_rust::native_builder_capability::lamynus_native_builder_capability as query;
-const ID:&[u8]=b"OM9-SETTING-001";
+const ID:&[u8]=b"LAMYNUS-SETTING-001";
 const RAW:&[u8]=br#"{"schema":1,"evaluator":"lamynus.affine-template","version":1,"settings":{}}"#;
 unsafe fn call(representation:u32,stage:u32,id:*const u8,id_len:usize,raw:*const u8,raw_len:usize,dimensions:*const f64,count:usize)->u32{
     unsafe{query(representation,stage,id,id_len,raw,raw_len,1,1,1,1,dimensions,count)}

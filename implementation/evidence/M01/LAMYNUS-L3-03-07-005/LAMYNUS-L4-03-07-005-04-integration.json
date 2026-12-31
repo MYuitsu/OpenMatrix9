@@ -1,0 +1,15 @@
+{
+  "l4": "LAMYNUS-L4-03-07-005-04",
+  "l3": "LAMYNUS-L3-03-07-005",
+  "date": "2026-10-22",
+  "status": "INTEGRATED",
+  "source_paths": [
+    "crates/lamynus-app/src/ui.rs",
+    "crates/lamynus-app/src/ui/chrome.rs"
+  ],
+  "tests": {
+    "command_sessions": "6 passed",
+    "command_options_and_repeat": "6 passed"
+  },
+  "oracle": "empty/failed commands do not enter history; duplicate replay does not create extra slots"
+}

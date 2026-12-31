@@ -3,7 +3,7 @@
 **Goal:** Resolve, apply and persist the actual tolerance used by curve/surface Join,
 with a reusable Rust operation policy for subsequent solver migrations.
 **Spec:** RCORE-02 context/rule/diagnostic contracts, T02/T03/T07/T08/T09;
-OM9-TOP11-008 and existing native Join supported representations.
+LAMYNUS-TOP11-008 and existing native Join supported representations.
 
 ## Decisions
 
@@ -16,7 +16,7 @@ and angular tolerance do not participate in these Join operations; reports say s
 Display precision has no effect. No other solver thresholds change in this task.
 
 The numerical lower bound is 32 machine epsilons times max(1 mm, absolute world
-coordinate bound). It is an OM9 conservative cancellation/rounding guard, not a
+coordinate bound). It is an LAMYNUS conservative cancellation/rounding guard, not a
 certified OCCT geometric error bound. Values below it reject rather than relax.
 Limits 1e-9..1e6 mm preserve the existing Join UI domain; surface 2x multiplication
 is checked independently for overflow/range. Invalid/future contexts fail closed.
@@ -52,7 +52,7 @@ OCCT BRepBuilderAPI_Sewing directly in the existing native Edit adapter.
 
 Sources read 2026-10-09: official Rhino 5 Units properties and Join Help. RCORE-02
 reference index states no complete guide coverage; Units Help is authoritative for
-the source comparison. OM9-specific precedence, bounds, serialization and validation
+the source comparison. LAMYNUS-specific precedence, bounds, serialization and validation
 are labeled decisions above. This task is part of the all-P0 completion plan, not
 a substitute completion target.
 

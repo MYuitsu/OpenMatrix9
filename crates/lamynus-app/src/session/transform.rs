@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Matrix Transform commands (`OM9-L2-04-01`).
+//! Matrix Transform commands (`LAMYNUS-L2-04-01`).
 //!
 //! The Transform menu is a bridge: every row is a documented Matrix command that must
 //! reach the kernel transform service instead of re-implementing matrix math inside a
@@ -37,40 +37,40 @@ pub use rows::{
     ORIENT_ON_CURVE, ORIENT_SURFACE, SHEAR, SOFT_MOVE, SPLOP, STRETCH, SYMMETRY, TAPER, TWIST,
 };
 
-/// Matrix `Transform > Scale 3-D` (OM9-TRANSFORM-001).
-pub const SCALE_3D: &str = "OM9-TRANSFORM-001";
-/// Matrix `Transform > Scale 2-D` (OM9-TRANSFORM-002).
-pub const SCALE_2D: &str = "OM9-TRANSFORM-002";
-/// Matrix `Transform > Scale Non-Uniform` (OM9-TRANSFORM-003).
-pub const SCALE_NU: &str = "OM9-TRANSFORM-003";
-/// Matrix `Transform > Scale 1-D` (OM9-TRANSFORM-004).
-pub const SCALE_1D: &str = "OM9-TRANSFORM-004";
-/// Matrix `Transform > Orient 2 Points` (OM9-TRANSFORM-005).
-pub const ORIENT_2: &str = "OM9-TRANSFORM-005";
-/// Matrix `Transform > Orient 3 Points` (OM9-TRANSFORM-006).
-pub const ORIENT_3: &str = "OM9-TRANSFORM-006";
-/// Matrix `Transform > Rotate 3-D` (OM9-TRANSFORM-008).
-pub const ROTATE_3D: &str = "OM9-TRANSFORM-008";
-/// Matrix `Transform > Array Polar` (OM9-TRANSFORM-009).
-pub const ARRAY_POLAR: &str = "OM9-TRANSFORM-009";
-/// Matrix `Transform > Project to C-Plane` (OM9-TRANSFORM-010).
-pub const PROJECT_CPLANE: &str = "OM9-TRANSFORM-010";
-/// Matrix `Transform > Array Linear` (OM9-TRANSFORM-024).
-pub const ARRAY_LINEAR: &str = "OM9-TRANSFORM-024";
-/// Matrix `Transform > Array` (OM9-TRANSFORM-025).
-pub const ARRAY: &str = "OM9-TRANSFORM-025";
-/// Matrix `Transform > Set Points` (OM9-TRANSFORM-030).
-pub const SET_POINTS: &str = "OM9-TRANSFORM-030";
-/// Matrix `Transform > Scale By Plane` (OM9-TRANSFORM-031).
-pub const SCALE_BY_PLANE: &str = "OM9-TRANSFORM-031";
-/// Matrix `Transform > Remap to C-Plane` (OM9-TRANSFORM-038).
-pub const REMAP_CPLANE: &str = "OM9-TRANSFORM-038";
-/// Matrix `Transform > Orient Perpendicular to Curve` (OM9-TRANSFORM-016). The path curve
+/// Matrix `Transform > Scale 3-D` (LAMYNUS-TRANSFORM-001).
+pub const SCALE_3D: &str = "LAMYNUS-TRANSFORM-001";
+/// Matrix `Transform > Scale 2-D` (LAMYNUS-TRANSFORM-002).
+pub const SCALE_2D: &str = "LAMYNUS-TRANSFORM-002";
+/// Matrix `Transform > Scale Non-Uniform` (LAMYNUS-TRANSFORM-003).
+pub const SCALE_NU: &str = "LAMYNUS-TRANSFORM-003";
+/// Matrix `Transform > Scale 1-D` (LAMYNUS-TRANSFORM-004).
+pub const SCALE_1D: &str = "LAMYNUS-TRANSFORM-004";
+/// Matrix `Transform > Orient 2 Points` (LAMYNUS-TRANSFORM-005).
+pub const ORIENT_2: &str = "LAMYNUS-TRANSFORM-005";
+/// Matrix `Transform > Orient 3 Points` (LAMYNUS-TRANSFORM-006).
+pub const ORIENT_3: &str = "LAMYNUS-TRANSFORM-006";
+/// Matrix `Transform > Rotate 3-D` (LAMYNUS-TRANSFORM-008).
+pub const ROTATE_3D: &str = "LAMYNUS-TRANSFORM-008";
+/// Matrix `Transform > Array Polar` (LAMYNUS-TRANSFORM-009).
+pub const ARRAY_POLAR: &str = "LAMYNUS-TRANSFORM-009";
+/// Matrix `Transform > Project to C-Plane` (LAMYNUS-TRANSFORM-010).
+pub const PROJECT_CPLANE: &str = "LAMYNUS-TRANSFORM-010";
+/// Matrix `Transform > Array Linear` (LAMYNUS-TRANSFORM-024).
+pub const ARRAY_LINEAR: &str = "LAMYNUS-TRANSFORM-024";
+/// Matrix `Transform > Array` (LAMYNUS-TRANSFORM-025).
+pub const ARRAY: &str = "LAMYNUS-TRANSFORM-025";
+/// Matrix `Transform > Set Points` (LAMYNUS-TRANSFORM-030).
+pub const SET_POINTS: &str = "LAMYNUS-TRANSFORM-030";
+/// Matrix `Transform > Scale By Plane` (LAMYNUS-TRANSFORM-031).
+pub const SCALE_BY_PLANE: &str = "LAMYNUS-TRANSFORM-031";
+/// Matrix `Transform > Remap to C-Plane` (LAMYNUS-TRANSFORM-038).
+pub const REMAP_CPLANE: &str = "LAMYNUS-TRANSFORM-038";
+/// Matrix `Transform > Orient Perpendicular to Curve` (LAMYNUS-TRANSFORM-016). The path curve
 /// comes from the selection, because this shell has no mid-command object pick.
-pub const ORIENT_CURVE: &str = "OM9-TRANSFORM-016";
-/// Matrix `Transform > Array Along Curve` (the row is `OM9-L3-04-01-022`, its feature id is
-/// `OM9-TRANSFORM-021`). Same selection rule as `ORIENT_CURVE`.
-pub const ARRAY_CURVE: &str = "OM9-TRANSFORM-021";
+pub const ORIENT_CURVE: &str = "LAMYNUS-TRANSFORM-016";
+/// Matrix `Transform > Array Along Curve` (the row is `LAMYNUS-L3-04-01-022`, its feature id is
+/// `LAMYNUS-TRANSFORM-021`). Same selection rule as `ORIENT_CURVE`.
+pub const ARRAY_CURVE: &str = "LAMYNUS-TRANSFORM-021";
 
 /// One array-along-curve run is bounded: every station is found by bisection on the owner
 /// length service, so an unbounded count would turn one click into a very long solve.

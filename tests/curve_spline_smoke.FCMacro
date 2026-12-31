@@ -1,4 +1,4 @@
-# OM9-CURVE-003 / OM9-CURVE-009: native menu/CMD, geometry and transaction evidence.
+# LAMYNUS-CURVE-003 / LAMYNUS-CURVE-009: native menu/CMD, geometry and transaction evidence.
 import json, os, sys, traceback
 from pathlib import Path
 import FreeCAD as App, FreeCADGui as Gui, Part
@@ -59,7 +59,7 @@ def run():
         doc=App.newDocument('SplineTest'); doc.UndoMode=1
         Gui.activeDocument().activeView().viewTop(); settle()
         action=window.findChild(QtGui.QAction, 'InterpCrv')
-        check('OM9-CURVE-003 native command enabled', action is not None and action.isEnabled())
+        check('LAMYNUS-CURVE-003 native command enabled', action is not None and action.isEnabled())
         action.trigger(); settle()
         points=[App.Vector(0,0,0),App.Vector(2,3,1),App.Vector(5,-2,2),App.Vector(9,1,-1),App.Vector(12,0,0)]
         for p in points: enter(f'{p.x},{p.y},{p.z}')

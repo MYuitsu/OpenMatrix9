@@ -8,7 +8,7 @@ The offscreen integration harness was stale after the production viewport API ga
 
 ## Checks
 
-Windows default features, OCCT 8.0.1/TBB/jemalloc runtime paths, `E:\om9-surface-snap-validation`, debug without incremental/debug info, Cargo `-j 2`, serial tests:
+Windows default features, OCCT 8.0.1/TBB/jemalloc runtime paths, `E:\lamynus-surface-snap-validation`, debug without incremental/debug info, Cargo `-j 2`, serial tests:
 
 | Check | Result |
 |---|---|

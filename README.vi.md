@@ -25,7 +25,7 @@
 
 **Bản phát triển trên Windows x64** đã được thử với thao tác lưu, mở lại và trao đổi dữ liệu 3DM. Giải nén toàn bộ gói Lamynus, sau đó chạy `Start-Lamynus.cmd` hoặc `lamynus.exe` trong thư mục `Lamynus`.
 
-[Mã nguồn và kết quả kiểm thử Windows](docs/validation/2026-12-31-lamynus-source.md) đã có trên nhánh chính. Bản này chưa có trên [trang phát hành](https://github.com/MYuitsu/Lamynus/releases). Nếu dùng gói đã công bố, hãy làm theo hướng dẫn đi kèm đúng phiên bản.
+[Mã nguồn và kết quả kiểm thử Windows](docs/validation/2026-12-31-lamynus-identifiers.md) đã có trên nhánh chính. Bản này chưa có trên [trang phát hành](https://github.com/MYuitsu/Lamynus/releases). Nếu dùng gói đã công bố, hãy làm theo hướng dẫn đi kèm đúng phiên bản.
 
 | Hệ điều hành | Tệp khởi động trong gói Lamynus |
 | --- | --- |

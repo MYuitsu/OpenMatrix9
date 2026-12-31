@@ -4,7 +4,7 @@
 
 User instruction on 2026-10-06: "push code lên giúp tôi nha và lưu vào skill mới". This explicitly approves committing/pushing the current work and recording the previously proposed finite grid, compact/pinned Command, suggestions/options and viewport-title behavior in one new workspace-group skill.
 
-Source: [openmatrix9-workspace-contract](../../skills/openmatrix9-workspace-contract/SKILL.md). Installed copy: `C:/Users/Admin/.codex/skills/openmatrix9-workspace-contract`. Four user screenshots are packaged unchanged. The UI skill, AGENTS and skill guide route to the new contract. The three proposal documents now record acceptance; their before/after text remains historical evidence. Future new business rules still require post-code consent unless the exact update was already authorized.
+Source: [lamynus-workspace-contract](../../skills/lamynus-workspace-contract/SKILL.md). Installed copy: `C:/Users/Admin/.codex/skills/lamynus-workspace-contract`. Four user screenshots are packaged unchanged. The UI skill, AGENTS and skill guide route to the new contract. The three proposal documents now record acceptance; their before/after text remains historical evidence. Future new business rules still require post-code consent unless the exact update was already authorized.
 
 This is a transfer checkpoint, not full acceptance of all 130 Core specifications or the complete Curve group. Middle-button selection remains deferred. Rendering adapters and physical-input limits remain documented in [viewport validation](2026-10-06-viewport-titles.md).
 
@@ -16,7 +16,7 @@ A fresh forward agent read only the new skill, two linked references and four sc
 
 ## Fresh checks before commit
 
-- Rust suite, format check and Clippy all targets with `-D warnings` passed using `D:/FreeCAD-src/build/openmatrix9/Gui/rust-target`. Incremental-cache hardlink warnings are environmental; commands exited 0.
+- Rust suite, format check and Clippy all targets with `-D warnings` passed using `D:/FreeCAD-src/build/lamynus/Gui/rust-target`. Incremental-cache hardlink warnings are environmental; commands exited 0.
 - `python -m unittest discover -s tools/tests -v`: 24 passed.
 - Reference routing audit: 607 features, 16 domains, six stages, no invalid specs or missing required/conditional documents.
 - Bundled Python with UTF-8 and `quick_validate.py`: all six source and installed skills passed (12 checks). All 32 copied skill files match SHA-256. New skill local links and interface metadata are valid; four assets exactly match original user images.

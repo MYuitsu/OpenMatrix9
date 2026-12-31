@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:executing-plans, inline execution with one final fresh reviewer.
 
-**Goal:** Finish native Rhino 5 ↔ OM9 geometry Copy/Paste and measured optimization using at most 60% available CPU threads.
+**Goal:** Finish native Rhino 5 ↔ LAMYNUS geometry Copy/Paste and measured optimization using at most 60% available CPU threads.
 
 **Architecture:** Transfer validated V5 archives through the Windows Rhino clipboard format. Keep openNURBS reading, graph expansion and SDK conversion serial; detach independent OCCT face assemblies for a bounded native pool, then join stable results and stage. Prepare jobs away from the GUI, bind objects and publish clipboard on the GUI thread.
 
@@ -15,7 +15,7 @@
 - Both directions, current selected geometry only; no history or render.
 - Target workers=max(1,floor(0.60*N)); affinity-aware N, unknown→1; effective bounded by tasks and RAM. No fixed four-thread cap.
 - 512 MiB payload maximum; validate before clipboard publication or document transaction.
-- Preserve accepted Phase 1 runtime/evidence. Candidate runtime: H:/FreeCAD-src/build/om9-clipboard-sdk.
+- Preserve accepted Phase 1 runtime/evidence. Candidate runtime: H:/FreeCAD-src/build/lamynus-clipboard-sdk.
 - No source commits, pushes or integration requested. Preserve a source snapshot instead.
 - Native workers never touch documents, Python objects, GUI or clipboard; all openNURBS calls remain serial.
 - One transaction per Paste; Copy does not mutate document. Preserve text shortcuts.
@@ -61,9 +61,9 @@ Interfaces: _prepare_import accepts optional preconverted model to reuse async n
 
 ### Task 4: Actual Rhino gate, final review and evidence
 
-Files: tests/rhino5_clipboard_manual.py; docs/validation/modeling-phase-1-clipboard/*; README.md; docs/openmatrix9-progress.json; docs/validation/opennurbs-test-roadmap.{json,md}; Spec v1 OM9-FILE-012 supplement.
+Files: tests/rhino5_clipboard_manual.py; docs/validation/modeling-phase-1-clipboard/*; README.md; docs/lamynus-progress.json; docs/validation/opennurbs-test-roadmap.{json,md}; Spec v1 LAMYNUS-FILE-012 supplement.
 
-- [x] Capture actual owned Rhino _CopyToClipboard format/header, run native _Paste for OM9 payload; synthetic types/units/placement/subset and real ring, SaveAs/reimport fidelity.
+- [x] Capture actual owned Rhino _CopyToClipboard format/header, run native _Paste for LAMYNUS payload; synthetic types/units/placement/subset and real ring, SaveAs/reimport fidelity.
 - [x] Bind reports to source/runtime hashes; old Phase 1 gate remains scoped and intact.
 - [x] Dispatch one fresh final reviewer; fix Important/Critical findings with regression RED→GREEN.
 - [x] Update evidence and progress. If owned Rhino cannot run, deliver the prepared manual script and explicitly leave actual Rhino acceptance pending.

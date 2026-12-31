@@ -66,7 +66,7 @@ def run():
         check('native cutter uses snap based placement and dimensions',max(abs(x-y) for x,y in zip([b.XMin,b.YMin,b.ZMin,b.XMax,b.YMax,b.ZMax],[-14,0,-3,14,14,3]))<1e-6)
         doc.undo();check('new cutter Undo',doc.getObject(cutter_name) is None);doc.redo();cutter=doc.getObject(cutter_name);check('new cutter Redo',cutter.Shape.isValid())
         select([ring]);enter('BooleanDifference');enter();enter(cutter.Name);enter();accept('LamynusEditOptions')
-        cut=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-SOLID-001');cut_name=cut.Name
+        cut=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-SOLID-001');cut_name=cut.Name
         cut_metrics=metrics(cut.Shape,out/'cut.brep');report['cut']=cut_metrics
         check('half torus independent analytic material',matches(cut_metrics,expected_ring()[0]))
         check('Difference keeps independently specified negative Y region',cut.Shape.isInside(App.Vector(0,-10,0),1e-7,True) and not cut.Shape.isInside(App.Vector(0,10,0),1e-7,True))
@@ -82,7 +82,7 @@ def run():
         doc.undo();check('drawn detail profile Undo',doc.getObject(drawn_name) is None);doc.redo();drawn=doc.getObject(drawn_name)
         check('drawn detail profile Redo',drawn.Shape.isValid());profiles=[imported,drawn]
         select(profiles);enter('Loft');enter();accept('LamynusSurfaceOptions')
-        detail=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-SURFACE-009');detail_name=detail.Name
+        detail=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-SURFACE-009');detail_name=detail.Name
         detail_metrics=metrics(detail.Shape,out/'detail.brep');report['detail']=detail_metrics
         check('new detail independent analytic area',matches(detail_metrics,expected_ring()[1]))
         doc.undo();check('detail Loft Undo',doc.getObject(detail_name) is None);doc.redo();detail=doc.getObject(detail_name)

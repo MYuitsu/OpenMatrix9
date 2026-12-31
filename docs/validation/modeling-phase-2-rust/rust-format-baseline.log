@@ -1,5 +1,5 @@
 Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\core_3dm.rs:1:
- //! OM9-FILE-012: policy for CAD-preserving Rhino 5 archive exchange.
+ //! LAMYNUS-FILE-012: policy for CAD-preserving Rhino 5 archive exchange.
  use std::ffi::CStr;
 -pub const ICONS: [&str; 4] = ["FileImport3dm", "FileExport3dm", "FileCopy3dm", "FilePaste3dm"];
 +pub const ICONS: [&str; 4] = [
@@ -271,7 +271,7 @@ Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\cur
 Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\curve_ffi.rs:211:
  
  #[unsafe(no_mangle)]
- pub extern "C" fn om9_curve_spline_publish() -> bool {
+ pub extern "C" fn lamynus_curve_spline_publish() -> bool {
 -    let Ok(s)=state().lock() else {return false;};
 -    crate::spline_ffi::publish(s.session.spline().cloned().ok_or("No committed spline".into()))
 +    let Ok(s) = state().lock() else {
@@ -288,15 +288,15 @@ Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\cur
  /// `hover` is null or points to three readable world coordinates.
 Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\curve_ffi.rs:219:
  #[unsafe(no_mangle)]
- pub unsafe extern "C" fn om9_curve_preview_spline(hover: *const f64) -> bool {
--    unsafe {om9_curve_preview_spline_closed(hover,false)}
-+    unsafe { om9_curve_preview_spline_closed(hover, false) }
+ pub unsafe extern "C" fn lamynus_curve_preview_spline(hover: *const f64) -> bool {
+-    unsafe {lamynus_curve_preview_spline_closed(hover,false)}
++    unsafe { lamynus_curve_preview_spline_closed(hover, false) }
  }
  /// # Safety
  /// `hover` is null or points to three readable world coordinates.
 Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\curve_ffi.rs:225:
  #[unsafe(no_mangle)]
- pub unsafe extern "C" fn om9_curve_preview_spline_closed(hover: *const f64, close: bool) -> bool {
+ pub unsafe extern "C" fn lamynus_curve_preview_spline_closed(hover: *const f64, close: bool) -> bool {
 -    let Ok(s)=state().lock() else {return false;};
 -    let point=if hover.is_null() {None} else {let p=unsafe{std::slice::from_raw_parts(hover,3)};Some([p[0],p[1],p[2]])};
 -    crate::spline_ffi::publish(s.session.preview_spline_closed(point,close))
@@ -315,7 +315,7 @@ Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\cur
 Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\ffi.rs:185:
  }
  #[unsafe(no_mangle)]
- pub extern "C" fn om9_command_permissions(i: usize) -> u32 {
+ pub extern "C" fn lamynus_command_permissions(i: usize) -> u32 {
 -    if command(i).and_then(|c| c.icon.to_str().ok()).and_then(crate::curve::name).is_some() {
 +    if command(i)
 +        .and_then(|c| c.icon.to_str().ok())
@@ -324,18 +324,18 @@ Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\ffi
 +    {
          return 1;
      }
-     match crate::core_3dm::om9_3dm_operation(i) {
+     match crate::core_3dm::lamynus_3dm_operation(i) {
 Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\modeling_exchange.rs:9:
  }
  
  #[unsafe(no_mangle)]
--pub extern "C" fn om9_modeling_worker_target(available: u32) -> u32 { worker_target(available) }
-+pub extern "C" fn om9_modeling_worker_target(available: u32) -> u32 {
+-pub extern "C" fn lamynus_modeling_worker_target(available: u32) -> u32 { worker_target(available) }
++pub extern "C" fn lamynus_modeling_worker_target(available: u32) -> u32 {
 +    worker_target(available)
 +}
  
  #[unsafe(no_mangle)]
- pub extern "C" fn om9_modeling_workers(available: u32, tasks: u32, ram_slots: u32) -> u32 {
+ pub extern "C" fn lamynus_modeling_workers(available: u32, tasks: u32, ram_slots: u32) -> u32 {
 Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\modeling_exchange.rs:80:
  }
  
@@ -356,8 +356,8 @@ Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\mod
  
  #[unsafe(no_mangle)]
 Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\modeling_exchange.rs:91:
--pub extern "C" fn om9_modeling_snap_allowed(kind: u32, native_cad: bool, preview: bool, mode: u32) -> bool {
-+pub extern "C" fn om9_modeling_snap_allowed(
+-pub extern "C" fn lamynus_modeling_snap_allowed(kind: u32, native_cad: bool, preview: bool, mode: u32) -> bool {
++pub extern "C" fn lamynus_modeling_snap_allowed(
 +    kind: u32,
 +    native_cad: bool,
 +    preview: bool,
@@ -800,12 +800,12 @@ Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\spl
  /// `xyz` points to `count*3` readable doubles for the duration of this call.
  #[unsafe(no_mangle)]
 Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\spline_ffi.rs:13:
--pub unsafe extern "C" fn om9_spline_rebuild(xyz:*const f64,count:usize,poles:usize,degree:usize,closed:bool)->bool {
+-pub unsafe extern "C" fn lamynus_spline_rebuild(xyz:*const f64,count:usize,poles:usize,degree:usize,closed:bool)->bool {
 -    if xyz.is_null() || !(2..=spline::MAX_SAMPLES).contains(&count) {return publish(Err("Invalid rebuild samples".into()));}
 -    let input=unsafe {std::slice::from_raw_parts(xyz,count*3)};
 -    let points=input.chunks_exact(3).map(|p|[p[0],p[1],p[2]]).collect::<Vec<_>>();
 -    publish(spline::rebuild(&points,poles,degree,closed))
-+pub unsafe extern "C" fn om9_spline_rebuild(
++pub unsafe extern "C" fn lamynus_spline_rebuild(
 +    xyz: *const f64,
 +    count: usize,
 +    poles: usize,
@@ -823,13 +823,13 @@ Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\spl
 +    publish(spline::rebuild(&points, poles, degree, closed))
  }
  #[unsafe(no_mangle)]
--pub extern "C" fn om9_spline_options(poles:usize,degree:usize)->bool {spline::rebuild_options(poles,degree).is_ok()}
-+pub extern "C" fn om9_spline_options(poles: usize, degree: usize) -> bool {
+-pub extern "C" fn lamynus_spline_options(poles:usize,degree:usize)->bool {spline::rebuild_options(poles,degree).is_ok()}
++pub extern "C" fn lamynus_spline_options(poles: usize, degree: usize) -> bool {
 +    spline::rebuild_options(poles, degree).is_ok()
 +}
  #[unsafe(no_mangle)]
--pub extern "C" fn om9_spline_degree()->usize {state().lock().ok().and_then(|s|s.curve.as_ref().map(|c|c.degree)).unwrap_or(0)}
-+pub extern "C" fn om9_spline_degree() -> usize {
+-pub extern "C" fn lamynus_spline_degree()->usize {state().lock().ok().and_then(|s|s.curve.as_ref().map(|c|c.degree)).unwrap_or(0)}
++pub extern "C" fn lamynus_spline_degree() -> usize {
 +    state()
 +        .lock()
 +        .ok()
@@ -837,16 +837,16 @@ Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\spl
 +        .unwrap_or(0)
 +}
  #[unsafe(no_mangle)]
--pub extern "C" fn om9_spline_periodic()->bool {state().lock().ok().is_some_and(|s|s.curve.as_ref().is_some_and(|c|c.periodic))}
-+pub extern "C" fn om9_spline_periodic() -> bool {
+-pub extern "C" fn lamynus_spline_periodic()->bool {state().lock().ok().is_some_and(|s|s.curve.as_ref().is_some_and(|c|c.periodic))}
++pub extern "C" fn lamynus_spline_periodic() -> bool {
 +    state()
 +        .lock()
 +        .ok()
 +        .is_some_and(|s| s.curve.as_ref().is_some_and(|c| c.periodic))
 +}
  #[unsafe(no_mangle)]
--pub extern "C" fn om9_spline_pole_count()->usize {state().lock().ok().and_then(|s|s.curve.as_ref().map(|c|c.poles.len())).unwrap_or(0)}
-+pub extern "C" fn om9_spline_pole_count() -> usize {
+-pub extern "C" fn lamynus_spline_pole_count()->usize {state().lock().ok().and_then(|s|s.curve.as_ref().map(|c|c.poles.len())).unwrap_or(0)}
++pub extern "C" fn lamynus_spline_pole_count() -> usize {
 +    state()
 +        .lock()
 +        .ok()
@@ -854,8 +854,8 @@ Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\spl
 +        .unwrap_or(0)
 +}
  #[unsafe(no_mangle)]
--pub extern "C" fn om9_spline_pole(i:usize,axis:usize)->f64 {state().lock().ok().and_then(|s|s.curve.as_ref().and_then(|c|c.poles.get(i).and_then(|p|p.get(axis)).copied())).unwrap_or(f64::NAN)}
-+pub extern "C" fn om9_spline_pole(i: usize, axis: usize) -> f64 {
+-pub extern "C" fn lamynus_spline_pole(i:usize,axis:usize)->f64 {state().lock().ok().and_then(|s|s.curve.as_ref().and_then(|c|c.poles.get(i).and_then(|p|p.get(axis)).copied())).unwrap_or(f64::NAN)}
++pub extern "C" fn lamynus_spline_pole(i: usize, axis: usize) -> f64 {
 +    state()
 +        .lock()
 +        .ok()
@@ -867,8 +867,8 @@ Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\spl
 +        .unwrap_or(f64::NAN)
 +}
  #[unsafe(no_mangle)]
--pub extern "C" fn om9_spline_knot_count()->usize {state().lock().ok().and_then(|s|s.curve.as_ref().map(|c|c.host_knots().0.len())).unwrap_or(0)}
-+pub extern "C" fn om9_spline_knot_count() -> usize {
+-pub extern "C" fn lamynus_spline_knot_count()->usize {state().lock().ok().and_then(|s|s.curve.as_ref().map(|c|c.host_knots().0.len())).unwrap_or(0)}
++pub extern "C" fn lamynus_spline_knot_count() -> usize {
 +    state()
 +        .lock()
 +        .ok()
@@ -876,8 +876,8 @@ Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\spl
 +        .unwrap_or(0)
 +}
  #[unsafe(no_mangle)]
--pub extern "C" fn om9_spline_knot(i:usize)->f64 {state().lock().ok().and_then(|s|s.curve.as_ref().and_then(|c|c.host_knots().0.get(i).copied())).unwrap_or(f64::NAN)}
-+pub extern "C" fn om9_spline_knot(i: usize) -> f64 {
+-pub extern "C" fn lamynus_spline_knot(i:usize)->f64 {state().lock().ok().and_then(|s|s.curve.as_ref().and_then(|c|c.host_knots().0.get(i).copied())).unwrap_or(f64::NAN)}
++pub extern "C" fn lamynus_spline_knot(i: usize) -> f64 {
 +    state()
 +        .lock()
 +        .ok()
@@ -889,8 +889,8 @@ Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\spl
 +        .unwrap_or(f64::NAN)
 +}
  #[unsafe(no_mangle)]
--pub extern "C" fn om9_spline_multiplicity(i:usize)->usize {state().lock().ok().and_then(|s|s.curve.as_ref().and_then(|c|c.host_knots().1.get(i).copied())).unwrap_or(0)}
-+pub extern "C" fn om9_spline_multiplicity(i: usize) -> usize {
+-pub extern "C" fn lamynus_spline_multiplicity(i:usize)->usize {state().lock().ok().and_then(|s|s.curve.as_ref().and_then(|c|c.host_knots().1.get(i).copied())).unwrap_or(0)}
++pub extern "C" fn lamynus_spline_multiplicity(i: usize) -> usize {
 +    state()
 +        .lock()
 +        .ok()
@@ -902,8 +902,8 @@ Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\spl
 +        .unwrap_or(0)
 +}
  #[unsafe(no_mangle)]
--pub extern "C" fn om9_spline_value(u:f64,axis:usize)->f64 {if !u.is_finite(){return f64::NAN;}state().lock().ok().and_then(|s|s.curve.as_ref().and_then(|c|c.value(u).get(axis).copied())).unwrap_or(f64::NAN)}
-+pub extern "C" fn om9_spline_value(u: f64, axis: usize) -> f64 {
+-pub extern "C" fn lamynus_spline_value(u:f64,axis:usize)->f64 {if !u.is_finite(){return f64::NAN;}state().lock().ok().and_then(|s|s.curve.as_ref().and_then(|c|c.value(u).get(axis).copied())).unwrap_or(f64::NAN)}
++pub extern "C" fn lamynus_spline_value(u: f64, axis: usize) -> f64 {
 +    if !u.is_finite() {
 +        return f64::NAN;
 +    }
@@ -917,10 +917,10 @@ Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\spl
  /// `buffer` is writable for `capacity` bytes, or null when capacity is zero.
  #[unsafe(no_mangle)]
 Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\spline_ffi.rs:40:
--pub unsafe extern "C" fn om9_spline_message(buffer:*mut c_char,capacity:usize)->usize {
+-pub unsafe extern "C" fn lamynus_spline_message(buffer:*mut c_char,capacity:usize)->usize {
 -    let Ok(s)=state().lock() else {return 0;};let bytes=s.message.as_bytes();
 -    if !buffer.is_null() && capacity>0 {let n=bytes.len().min(capacity-1);unsafe{std::ptr::copy_nonoverlapping(bytes.as_ptr(),buffer.cast::<u8>(),n);*buffer.add(n)=0;}}
-+pub unsafe extern "C" fn om9_spline_message(buffer: *mut c_char, capacity: usize) -> usize {
++pub unsafe extern "C" fn lamynus_spline_message(buffer: *mut c_char, capacity: usize) -> usize {
 +    let Ok(s) = state().lock() else {
 +        return 0;
 +    };
@@ -938,22 +938,22 @@ Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\src\spl
 Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\tests\core_3dm.rs:32:
  #[test]
  fn clipboard_commands_share_catalog_dispatch() {
-     use openmatrix9_rust::core_3dm;
+     use lamynus_rust::core_3dm;
 -    assert_eq!(core_3dm::command("FileCopy3dm"),Some("Copy3dm"));
 -    assert_eq!(core_3dm::command("FilePaste3dm"),Some("Paste3dm"));
 +    assert_eq!(core_3dm::command("FileCopy3dm"), Some("Copy3dm"));
 +    assert_eq!(core_3dm::command("FilePaste3dm"), Some("Paste3dm"));
-     assert!(openmatrix9_rust::command_completion::names().contains(&"Copy3dm"));
-     assert!(openmatrix9_rust::command_completion::names().contains(&"Paste3dm"));
+     assert!(lamynus_rust::command_completion::names().contains(&"Copy3dm"));
+     assert!(lamynus_rust::command_completion::names().contains(&"Paste3dm"));
  }
 Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\tests\modeling_exchange_policy.rs:2:
  
  #[test]
  fn sixty_percent_uses_available_threads_without_four_thread_cap() {
--    use openmatrix9_rust::modeling_exchange::{worker_target, bounded_workers};
+-    use lamynus_rust::modeling_exchange::{worker_target, bounded_workers};
 -    for (n, expected) in [(0,1),(1,1),(2,1),(4,2),(8,4),(12,7),(16,9),(24,14),(32,19)] {
 -        assert_eq!(worker_target(n),expected);
-+    use openmatrix9_rust::modeling_exchange::{bounded_workers, worker_target};
++    use lamynus_rust::modeling_exchange::{bounded_workers, worker_target};
 +    for (n, expected) in [
 +        (0, 1),
 +        (1, 1),
@@ -983,14 +983,14 @@ Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\tests\m
  
  #[test]
 Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\tests\modeling_snap_policy.rs:1:
--use openmatrix9_rust::modeling_exchange::{snap_allowed, GeometryKind::*};
-+use openmatrix9_rust::modeling_exchange::{GeometryKind::*, snap_allowed};
+-use lamynus_rust::modeling_exchange::{snap_allowed, GeometryKind::*};
++use lamynus_rust::modeling_exchange::{GeometryKind::*, snap_allowed};
  
  #[test]
  fn mesh_and_cloud_default_snap_reads_zero_points_policy() {
 Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\tests\modeling_snap_policy.rs:26:
  fn curve_cv_edit_capability_is_scoped_to_native_curve_kind() {
-     use openmatrix9_rust::modeling_exchange::capabilities;
+     use lamynus_rust::modeling_exchange::capabilities;
      assert!(capabilities(CadCurve).curve_edit);
 -    for kind in [CadPoint,CadBrep,Mesh,PointCloud,SubD,Mixed,Retained,Unknown] {
 +    for kind in [
@@ -1000,13 +1000,13 @@ Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\tests\m
      }
  }
 Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\tests\spline_geometry.rs:1:
- use openmatrix9_rust::spline::{self, Knots};
+ use lamynus_rust::spline::{self, Knots};
 -fn near(a: [f64;3], b: [f64;3], tol: f64) {assert!(spline::distance(a,b)<tol,"{a:?} != {b:?}");}
 +fn near(a: [f64; 3], b: [f64; 3], tol: f64) {
 +    assert!(spline::distance(a, b) < tol, "{a:?} != {b:?}");
 +}
  #[test]
- fn om9_curve_003_interpolates_irregular_3d_points_in_all_parameterizations() {
+ fn lamynus_curve_003_interpolates_irregular_3d_points_in_all_parameterizations() {
 -    let points=[[0.,0.,0.],[0.1,2.,3.],[5.,-1.,2.],[12.,4.,-3.],[14.,0.,0.],[16.,2.,1.]];
 -    for degree in [1,3,5] {for mode in [Knots::Uniform,Knots::Chord,Knots::SqrtChord] {
 -        let curve=spline::interpolate(&points,degree,mode,false).unwrap();
@@ -1033,7 +1033,7 @@ Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\tests\s
 +    }
  }
  #[test]
- fn om9_curve_003_smooth_close_interpolates_and_matches_seam_tangents() {
+ fn lamynus_curve_003_smooth_close_interpolates_and_matches_seam_tangents() {
 Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\tests\spline_geometry.rs:14:
 -    let points=[[0.,0.,0.],[3.,0.,1.],[4.,4.,0.],[0.,2.,-1.],[-2.,1.,0.]];
 -    for mode in [Knots::Uniform,Knots::Chord,Knots::SqrtChord] {
@@ -1069,7 +1069,7 @@ Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\tests\s
  }
  #[test]
 Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\tests\spline_geometry.rs:25:
- fn om9_curve_009_has_exact_requested_structure_and_preserves_line_endpoints() {
+ fn lamynus_curve_009_has_exact_requested_structure_and_preserves_line_endpoints() {
 -    let samples=(0..=128).map(|i| {let u=i as f64/128.;[10.+30.*u,4.-12.*u,9.*u]}).collect::<Vec<_>>();
 -    for degree in [1,2,3,5,11] {
 -        let curve=spline::rebuild(&samples,16,degree,false).unwrap();
@@ -1106,7 +1106,7 @@ Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\tests\s
  }
  #[test]
 Diff in \\?\H:\FreeCAD-src\build\phase2-rust-source-backup-20261009\rust\tests\spline_geometry.rs:37:
- fn om9_curve_009_periodic_rebuild_preserves_a_circle_and_exact_pole_count() {
+ fn lamynus_curve_009_periodic_rebuild_preserves_a_circle_and_exact_pole_count() {
 -    let samples=(0..=256).map(|i| {let t=std::f64::consts::TAU*i as f64/256.;[5.*t.cos(),5.*t.sin(),2.]}).collect::<Vec<_>>();
 -    let curve=spline::rebuild(&samples,16,3,true).unwrap();
 -    assert_eq!(curve.poles.len(),16);assert!(curve.periodic);

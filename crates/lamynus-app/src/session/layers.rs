@@ -89,7 +89,7 @@ impl Controller {
             if let Some(s) = &mut self.session {
                 // A layer change inside the command's own transaction keeps the
                 // snapshot valid: the document, the view and the revision are the
-                // ones the command started against (OM9-L3-01-02-003).
+                // ones the command started against (LAMYNUS-L3-01-02-003).
                 s.context.epoch = epoch;
                 s.context.revision = revision;
             }
@@ -199,7 +199,7 @@ impl Controller {
             .collect();
         // The SOURCE side of the move is protected too: an object living on a
         // locked layer must not be moved off it, or the lock would only guard the
-        // target (OM9-L3-03-14-003, oracle am: no mutation, informative status).
+        // target (LAMYNUS-L3-03-14-003, oracle am: no mutation, informative status).
         for source in &sources {
             let entity = self
                 .document()
@@ -217,7 +217,7 @@ impl Controller {
         }
         // A locked layer is locked against exactly this: moving geometry onto it.
         // Refuse before anything is applied, so the refusal costs no transaction
-        // and the user reads why (OM9-L3-03-14-002, oracle am).
+        // and the user reads why (LAMYNUS-L3-03-14-002, oracle am).
         if self
             .document()
             .layers

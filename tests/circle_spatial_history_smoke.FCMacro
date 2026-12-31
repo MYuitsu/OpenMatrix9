@@ -1,4 +1,4 @@
-# OM9-CURVE-005: arbitrary-plane tangent and analytic AroundCurve History.
+# LAMYNUS-CURVE-005: arbitrary-plane tangent and analytic AroundCurve History.
 import json,math,os,sys,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
@@ -54,7 +54,7 @@ def run():
         settings=doc.addObject('LamynusGui::HistorySettings','LamynusHistorySettings');settings.BrokenHistoryWarning=False
         group=doc.addObject('App::Part','HistoryParent');group.Placement=App.Placement(App.Vector(10,20,30),App.Rotation())
         path=line('HistoryPath',(1,0,0),(11,0,0));group.addObject(path);path.Placement=App.Placement(App.Vector(1,2,3),App.Rotation());doc.recompute()
-        h=circle('AroundCurve','History=Yes','Curve='+path.Name+'.Edge1','OnCurve=0.5','3');check('Recorded AroundCurve has native type, link and fraction',h.TypeId=='LamynusGui::CircleHistory' and h.Recorded and h.SourceCurve==(path,['Edge1']) and abs(h.PathFraction-.5)<1e-10 and h.LamynusFeatureId=='OM9-CURVE-005');check('History initial world placement',exact(h,3,(17,22,33),(1,0,0)))
+        h=circle('AroundCurve','History=Yes','Curve='+path.Name+'.Edge1','OnCurve=0.5','3');check('Recorded AroundCurve has native type, link and fraction',h.TypeId=='LamynusGui::CircleHistory' and h.Recorded and h.SourceCurve==(path,['Edge1']) and abs(h.PathFraction-.5)<1e-10 and h.LamynusFeatureId=='LAMYNUS-CURVE-005');check('History initial world placement',exact(h,3,(17,22,33),(1,0,0)))
         hname=h.Name;doc.undo();check('One Undo removes recorded Circle',doc.getObject(hname) is None);doc.redo();doc.recompute();h=doc.getObject(hname);check('Redo restores recorded Circle and source',h.Recorded and h.SourceCurve[0]==path)
         doc.openTransaction('Move Circle parent');group.Placement.Base=App.Vector(15,20,30);doc.commitTransaction();doc.recompute();check('Parent placement updates circle',exact(h,3,(22,22,33),(1,0,0)))
         doc.undo();doc.recompute();check('Parent Undo recomputes Circle',exact(h,3,(17,22,33),(1,0,0)));doc.redo();doc.recompute();check('Parent Redo recomputes Circle',exact(h,3,(22,22,33),(1,0,0)))
@@ -78,7 +78,7 @@ def run():
         check('Recorded source replacement rejects without changing recipe',blocked and h.SourceCurve[0]==path)
         snapshot=circle('AroundCurve','Curve='+path.Name+'.Edge1','OnCurve=0.5','2');check('Default AroundCurve remains snapshot',snapshot.TypeId=='Part::Feature' and 'Recorded' not in snapshot.PropertiesList)
         settings.Record=False;snapshot=circle('AroundCurve','History=Yes','Curve='+path.Name+'.Edge1','OnCurve=0.5','2');check('Global Record No suppresses new record',snapshot.TypeId=='Part::Feature');settings.Record=True
-        file=out/'history.FCStd';hname=h.Name;doc.saveAs(str(file));App.closeDocument(doc.Name);doc=App.openDocument(str(file));h=doc.getObject(hname);path=doc.getObject(name);p,n=midpoint(path);check('FCStd restores typed record and metadata',h.Recorded and h.SourceCurve[0]==path and exact(h,3,p,n) and h.LamynusFeatureId=='OM9-CURVE-005');group=doc.getObject('HistoryParent');group.Placement.Base=App.Vector(45,20,30);doc.recompute();p,n=midpoint(path);check('Restored parent notification updates Circle',exact(h,3,p,n));doc.saveAs(str(file));result['history_file']=str(file);result['history_object']=hname;result['ok']=True
+        file=out/'history.FCStd';hname=h.Name;doc.saveAs(str(file));App.closeDocument(doc.Name);doc=App.openDocument(str(file));h=doc.getObject(hname);path=doc.getObject(name);p,n=midpoint(path);check('FCStd restores typed record and metadata',h.Recorded and h.SourceCurve[0]==path and exact(h,3,p,n) and h.LamynusFeatureId=='LAMYNUS-CURVE-005');group=doc.getObject('HistoryParent');group.Placement.Base=App.Vector(45,20,30);doc.recompute();p,n=midpoint(path);check('Restored parent notification updates Circle',exact(h,3,p,n));doc.saveAs(str(file));result['history_file']=str(file);result['history_object']=hname;result['ok']=True
     except Exception:result['ok']=False;result['error']=traceback.format_exc()
     (out/'results.json').write_text(json.dumps(result,indent=2));App.Console.PrintMessage(json.dumps(result)+'\n')
     for name in list(App.listDocuments()):App.closeDocument(name)

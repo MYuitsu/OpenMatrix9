@@ -1,10 +1,10 @@
 # Nhẫn oval bốn chấu và hai hàng đá vai · Kiểm tra bằng MCP ngày 12/12/2026
 
-**Kết luận.** OM9 dựng được mẫu CAD gồm 56 đối tượng, lưu và mở lại được. Mẫu chưa dùng để sản xuất. Cả 14 viên vai còn giao với thân nhẫn, chưa khoét ổ. Chưa có đường render ảnh trang sức qua 23 mã lệnh Render đã thử.
+**Kết luận.** LAMYNUS dựng được mẫu CAD gồm 56 đối tượng, lưu và mở lại được. Mẫu chưa dùng để sản xuất. Cả 14 viên vai còn giao với thân nhẫn, chưa khoét ổ. Chưa có đường render ảnh trang sức qua 23 mã lệnh Render đã thử.
 
 ## Phạm vi
 
-Windows x64, bản Release từ checkout có thay đổi cục bộ trên nền `d5eb3cadc`, add-on `om9_matrix` 0.9.5 biên dịch cùng checkout, cấu hình thử riêng. Dùng `om9 --mcp` qua `tools/om9_mcp_client.py`. Gọi lệnh bằng `om9_command` hoặc `om9_dispatch(origin=menu)`, cấp điểm và chọn theo ID, đọc `om9_state`. Dispatch kiểm tra đường gọi, chưa kiểm chuột trên cửa sổ thật. Các kích thước dưới đây là giả định của mẫu thử, ảnh tham chiếu không có tỷ lệ.
+Windows x64, bản Release từ checkout có thay đổi cục bộ trên nền `d5eb3cadc`, add-on `lamynus_matrix` 0.9.5 biên dịch cùng checkout, cấu hình thử riêng. Dùng `lamynus --mcp` qua `tools/lamynus_mcp_client.py`. Gọi lệnh bằng `lamynus_command` hoặc `lamynus_dispatch(origin=menu)`, cấp điểm và chọn theo ID, đọc `lamynus_state`. Dispatch kiểm tra đường gọi, chưa kiểm chuột trên cửa sổ thật. Các kích thước dưới đây là giả định của mẫu thử, ảnh tham chiếu không có tỷ lệ.
 
 ## Các lệnh đã dùng
 
@@ -33,7 +33,7 @@ Windows x64, bản Release từ checkout có thay đổi cục bộ trên nền 
 
 Để tái hiện hàng đầu, chạy `EternityBand` với SizeSystem diameter, RingSize 17.4, Sizes 1.55, CuletToFinger 0.82, GemSpacing 0.10 và DrawBand No. Xác nhận bước bắt đầu rồi xác nhận tạo hình. Có 38 viên và 38 dao. Chỉ chọn 7 viên liền kề, bỏ toàn bộ dao khỏi lựa chọn.
 
-**Điểm kiểm tra đầu tiên** là cách đọc và ghi `om9.gem`. Bản ghi từ Eternity có `cut`, `diameter_mm`, `center`, `axis` tại cấp ngoài. Bản ghi từ Gem on Curve có `gem_id`, `spec.shape`, `spec.width_mm` và vị trí qua placement. Xem [ghi và đọc phía add-on](../../addons/geom/src/gems.rs), [đọc đá OM9](../../crates/om9-core/src/gem.rs), [lập hàng đá](../../crates/om9-app/src/session/settings_commands.rs) và [Gem Cutter](../../addons/gem_cutter/src/lib.rs). Kiểm cả hai chiều, tránh áp dụng placement hai lần. Với lỗi khoảng hở pavilion, đo riêng tham số mặc định và khoảng hở thực trước khi thay đổi điều kiện kiểm tra.
+**Điểm kiểm tra đầu tiên** là cách đọc và ghi `lamynus.gem`. Bản ghi từ Eternity có `cut`, `diameter_mm`, `center`, `axis` tại cấp ngoài. Bản ghi từ Gem on Curve có `gem_id`, `spec.shape`, `spec.width_mm` và vị trí qua placement. Xem [ghi và đọc phía add-on](../../addons/geom/src/gems.rs), [đọc đá LAMYNUS](../../crates/lamynus-core/src/gem.rs), [lập hàng đá](../../crates/lamynus-app/src/session/settings_commands.rs) và [Gem Cutter](../../addons/gem_cutter/src/lib.rs). Kiểm cả hai chiều, tránh áp dụng placement hai lần. Với lỗi khoảng hở pavilion, đo riêng tham số mặc định và khoảng hở thực trước khi thay đổi điều kiện kiểm tra.
 
 ### 2. Khoét ổ đá chưa thành công
 
@@ -45,7 +45,7 @@ Mở mẫu 56 đối tượng với `load_addons=false`, chọn 14 viên tròn, 
 | 14 phép thử độc lập, mỗi lần một dao | 7 lỗi `CSG requires closed consistently oriented mesh`, 6 lỗi `CSG feature below tolerance`, 1 lỗi `CSG degenerate output triangle` |
 | Gem Cutter Library, chọn cả thân và đá, Boolean On | Mặc định báo lỗi hướng/độ kín. Preset Brite báo `CSG output still intersects`. Cả hai đều thất bại với một viên và với 14 viên. |
 
-Không có thay đổi danh sách đối tượng sau các phép thử lỗi. STL tách riêng của thân và 14 dao có thể tích dương, kín và hướng mặt nhất quán khi kiểm bằng trimesh. Cần đo ở cả đầu vào, kết quả trung gian và đầu ra trong [mesh CSG](../../crates/om9-core/src/mesh_csg.rs) và [Boolean của cutter](../../crates/om9-core/src/cutters/boolean.rs). Không quy kết lưới nguồn hở chỉ dựa vào thông báo. Điều kiện nghiệm thu nên gồm giảm thể tích đúng vị trí, không giao đá ngoài dự kiến, lưới kín, Undo và mở lại.
+Không có thay đổi danh sách đối tượng sau các phép thử lỗi. STL tách riêng của thân và 14 dao có thể tích dương, kín và hướng mặt nhất quán khi kiểm bằng trimesh. Cần đo ở cả đầu vào, kết quả trung gian và đầu ra trong [mesh CSG](../../crates/lamynus-core/src/mesh_csg.rs) và [Boolean của cutter](../../crates/lamynus-core/src/cutters/boolean.rs). Không quy kết lưới nguồn hở chỉ dựa vào thông báo. Điều kiện nghiệm thu nên gồm giảm thể tích đúng vị trí, không giao đá ngoài dự kiến, lưới kín, Undo và mở lại.
 
 ### 3. Ring Rail nhận tham số nhưng giữ nguyên cỡ trước
 

@@ -61,14 +61,14 @@ fn lamx_requires_both_the_extension_and_the_native_header() {
     let reopened = Controller::open_archive_for_batch(&path, Limits::default()).unwrap();
     assert_eq!(reopened.document().entities, c.document().entities);
     let before = c.coordinator().snapshot();
-    for name in ["old.om9", "other.lam", "no-extension"] {
+    for name in ["wrong.ext", "other.lam", "no-extension"] {
         let other = f.path(name);
         assert!(c.save_archive_for_batch(&other).is_err());
         assert!(!other.exists());
         std::fs::write(&other, &data).unwrap();
         assert!(Controller::open_archive_for_batch(&other, Limits::default()).is_err());
     }
-    data[..8].copy_from_slice(b"OM9\0\r\n\x1a\n");
+    data[..8].copy_from_slice(b"BAD!\r\n\x1a\n");
     let fake = f.path("renamed.lamx");
     std::fs::write(&fake, data).unwrap();
     assert!(Archive::open(&fake, &Limits::default()).is_err());
@@ -521,7 +521,7 @@ fn missing_replay_module_is_diagnostic_and_not_a_clean_restore() {
     d.entities.insert(id, e);
     let recipe = Recipe::new(
         d.id,
-        "OM9-UNAVAILABLE",
+        "LAMYNUS-UNAVAILABLE",
         vec![],
         vec![id],
         ReplayEnvironment {

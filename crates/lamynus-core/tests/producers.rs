@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Real producer chain for `OM9-L2-01-04`: ring rail -> profile -> sweep.
+//! Real producer chain for `LAMYNUS-L2-01-04`: ring rail -> profile -> sweep.
 //!
 //! These tests prove the history rebuild with geometry, not only graph state: the rail is a
 //! real circle, the profile is a real closed rectangle on the rail frame, the sweep is a real

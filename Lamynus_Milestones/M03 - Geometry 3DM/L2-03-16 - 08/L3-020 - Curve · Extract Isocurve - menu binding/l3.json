@@ -35,9 +35,9 @@
     "limits": "One malformed reopened planar-hole fixture is refused; general trim, curved faces, native peak, UI latency and desktop remain open."
   },
   "level": "L3",
-  "id": "OM9-L3-03-16-020",
+  "id": "LAMYNUS-L3-03-16-020",
   "milestone": "M03",
-  "parent_l2_id": "OM9-L2-03-16",
+  "parent_l2_id": "LAMYNUS-L2-03-16",
   "title": "Curve · Extract Isocurve — menu binding",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -106,7 +106,7 @@
         "script": "! _Project",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-16-016",
+        "covered_by_l3": "LAMYNUS-L3-03-16-016",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -136,7 +136,7 @@
         "script": "! _Pull",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-16-015",
+        "covered_by_l3": "LAMYNUS-L3-03-16-015",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -166,7 +166,7 @@
         "script": "! _DupEdge",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-16-039",
+        "covered_by_l3": "LAMYNUS-L3-03-16-039",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -196,7 +196,7 @@
         "script": "! _DupBorder",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-16-040",
+        "covered_by_l3": "LAMYNUS-L3-03-16-040",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -286,7 +286,7 @@
         "script": "! _Intersect",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-16-017",
+        "covered_by_l3": "LAMYNUS-L3-03-16-017",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -346,7 +346,7 @@
         "script": "! _Section",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-16-051",
+        "covered_by_l3": "LAMYNUS-L3-03-16-051",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -376,7 +376,7 @@
         "script": "! _Silhouette",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-16-053",
+        "covered_by_l3": "LAMYNUS-L3-03-16-053",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -436,7 +436,7 @@
         "script": "! _ExtractIsocurve",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-16-020",
+        "covered_by_l3": "LAMYNUS-L3-03-16-020",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -466,7 +466,7 @@
         "script": "! _gvExtractIsocurve",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-16-043",
+        "covered_by_l3": "LAMYNUS-L3-03-16-043",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -556,7 +556,7 @@
         "script": "! _ExtractWireframe",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-16-054",
+        "covered_by_l3": "LAMYNUS-L3-03-16-054",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -586,7 +586,7 @@
         "script": "! _CreateUVCrv",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-16-024",
+        "covered_by_l3": "LAMYNUS-L3-03-16-024",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -616,7 +616,7 @@
         "script": "! _ApplyCrv",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-16-025",
+        "covered_by_l3": "LAMYNUS-L3-03-16-025",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -676,7 +676,7 @@
         "script": "! _IntersectTwoSets",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-16-058",
+        "covered_by_l3": "LAMYNUS-L3-03-16-058",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -720,7 +720,7 @@
       "option:Short Path: type/default/range/unit/prompt",
       "input:plane 10×20 with u=5 mm constant parameter; verify correct world-space line: type/default/range"
     ],
-    "implementation_l4": "OM9-L4-03-16-020-04"
+    "implementation_l4": "LAMYNUS-L4-03-16-020-04"
   },
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "target_implementation_milestone": "M03",
@@ -728,12 +728,12 @@
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/08-febe-matrix-curve-menu-workflows/020-febe-curve-command-extract-isocurve/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-03-16-020",
+    "l3_id": "LAMYNUS-L3-03-16-020",
     "capability_id": "cap.03-16.curve-command-extract-isocurve",
-    "stable_owner_key": "OM9-L2-03-16/curve-command-extract-isocurve",
+    "stable_owner_key": "LAMYNUS-L2-03-16/curve-command-extract-isocurve",
     "title": "Curve · Extract Isocurve — menu binding",
     "slug": "curve-command-extract-isocurve",
-    "module_id": "OM9-L2-03-16",
+    "module_id": "LAMYNUS-L2-03-16",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/08-febe-matrix-curve-menu-workflows/",
     "l3_path": "specs/03-ms03-curve-surface-solid-3dm/08-febe-matrix-curve-menu-workflows/020-febe-curve-command-extract-isocurve/",
     "tag": "febe",
@@ -748,12 +748,12 @@
     "parent_scope": "Curve menu và lệnh chỉnh curve của Matrix8 Book1",
     "parent_exclusions": "Toán học curve dùng Rhino5 / OCCT.",
     "depends_on_module_ids": [
-      "OM9-L2-02-04",
-      "OM9-L2-03-07"
+      "LAMYNUS-L2-02-04",
+      "LAMYNUS-L2-03-07"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-02-04",
-      "OM9-L2-01-05"
+      "LAMYNUS-L2-02-04",
+      "LAMYNUS-L2-01-05"
     ],
     "downstream_consumers": [],
     "origin_manual_refs": [
@@ -815,49 +815,49 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-03-16-020-01",
+      "id": "LAMYNUS-L4-03-16-020-01",
       "title": "Dispatch Contract — Curve · Extract Isocurve — menu binding",
       "file": "M03 - Geometry 3DM/L2-03-16 - 08/L3-020 - Curve · Extract Isocurve - menu binding/L4-01 - Command Dispatch Contract/l4.json",
       "role": "DISPATCH_CONTRACT",
       "depends_on_task_ids": []
     },
     {
-      "id": "OM9-L4-03-16-020-02",
+      "id": "LAMYNUS-L4-03-16-020-02",
       "title": "Wire Ui — Curve · Extract Isocurve — menu binding",
       "file": "M03 - Geometry 3DM/L2-03-16 - 08/L3-020 - Curve · Extract Isocurve - menu binding/L4-02 - Menu and Command UI Integration/l4.json",
       "role": "WIRE_UI",
       "depends_on_task_ids": [
-        "OM9-L4-03-16-020-01",
-        "OM9-L4-02-04-010-03"
+        "LAMYNUS-L4-03-16-020-01",
+        "LAMYNUS-L4-02-04-010-03"
       ]
     },
     {
-      "id": "OM9-L4-03-16-020-03",
+      "id": "LAMYNUS-L4-03-16-020-03",
       "title": "Acceptance — Curve · Extract Isocurve — menu binding",
       "file": "M03 - Geometry 3DM/L2-03-16 - 08/L3-020 - Curve · Extract Isocurve - menu binding/L4-03 - Acceptance and Evidence/l4.json",
       "role": "ACCEPTANCE",
       "depends_on_task_ids": [
-        "OM9-L4-03-16-020-02"
+        "LAMYNUS-L4-03-16-020-02"
       ]
     },
     {
-      "id": "OM9-L4-03-16-020-04",
+      "id": "LAMYNUS-L4-03-16-020-04",
       "title": "Parameter Implementation — Curve · Extract Isocurve — menu binding",
       "file": "M03 - Geometry 3DM/L2-03-16 - 08/L3-020 - Curve · Extract Isocurve - menu binding/L4-04 - Parameter Implementation/l4.json",
       "role": "PARAMETER_IMPLEMENTATION",
       "depends_on_task_ids": [
-        "OM9-L4-03-16-020-01",
-        "OM9-L4-03-16-020-02",
-        "OM9-L4-03-16-020-03"
+        "LAMYNUS-L4-03-16-020-01",
+        "LAMYNUS-L4-03-16-020-02",
+        "LAMYNUS-L4-03-16-020-03"
       ]
     }
   ],
   "l4_status": "L4_ACCEPTED_ON_AUTOMATED_EVIDENCE_MANUAL_UI_PENDING",
   "task_ids": [
-    "OM9-L4-03-16-020-01",
-    "OM9-L4-03-16-020-02",
-    "OM9-L4-03-16-020-03",
-    "OM9-L4-03-16-020-04"
+    "LAMYNUS-L4-03-16-020-01",
+    "LAMYNUS-L4-03-16-020-02",
+    "LAMYNUS-L4-03-16-020-03",
+    "LAMYNUS-L4-03-16-020-04"
   ],
   "m03_luna_execution_contract": {
     "target_implementation_milestone": "M03",
@@ -887,17 +887,17 @@
     ],
     "source_reference_review_only": true,
     "api_owner_candidates": [
-      "OM9-L3-02-04-010"
+      "LAMYNUS-L3-02-04-010"
     ],
     "api_owner_resolution_status": "CANDIDATE_REQUIRES_LOCAL_TEST",
     "technical_decisions": [
       "Matrix menu item chỉ dispatch qua qymcad/src/command_catalog.rs / command bus; không tạo một kernel thao tác song song.",
       "Dùng cùng command descriptor, typed options và selection giữa menu, command line và toolbar; kiểm tra disable state khi backend vắng mặt.",
       "Nếu không có owner L3 xác minh được, trạng thái BLOCKED_OWNER, không coi một menu item render thành PASS.",
-      "Ứng viên owner L3: OM9-L3-02-04-010; phải kiểm chứng API và test trước khi bật menu."
+      "Ứng viên owner L3: LAMYNUS-L3-02-04-010; phải kiểm chứng API và test trước khi bật menu."
     ],
     "fixture_design": {
-      "case_id": "OM9-L3-03-16-020-GOLDEN",
+      "case_id": "LAMYNUS-L3-03-16-020-GOLDEN",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "input": {
         "command": "Curve · Extract Isocurve — menu binding",
@@ -926,10 +926,10 @@
       "manual_preview": true
     },
     "golden_test_design": {
-      "fixture_id": "OM9-L3-03-16-020-POSITIVE",
+      "fixture_id": "LAMYNUS-L3-03-16-020-POSITIVE",
       "input": "plane 10×20 with u=5 mm constant parameter; verify correct world-space line",
       "positive_assertions": "exact face/surface created or edited and checked by BRep topology/UV validator",
-      "negative_fixture_id": "OM9-L3-03-16-020-NEGATIVE",
+      "negative_fixture_id": "LAMYNUS-L3-03-16-020-NEGATIVE",
       "negative_assertions": "no typed selection, invalid numerical option, locked layer, missing backend owner → visible refusal, no document change, no fake success",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "rust_test_name_to_create": "m03_03_16_020"
@@ -972,8 +972,8 @@
       "proposed_command_unrunnable_until_test_registered": "cargo test -p qymcad m03_03_16_020 -- --exact",
       "test_registration_state": "PLANNED_TEST_NOT_PRESENT",
       "register_test_in_existing_crate_first": true,
-      "expected_positive_fixture_ref": "OM9-L3-03-16-020-POSITIVE",
-      "expected_negative_fixture_ref": "OM9-L3-03-16-020-NEGATIVE",
+      "expected_positive_fixture_ref": "LAMYNUS-L3-03-16-020-POSITIVE",
+      "expected_negative_fixture_ref": "LAMYNUS-L3-03-16-020-NEGATIVE",
       "source_golden_input_from_parent": "plane 10×20 with u=5 mm constant parameter; verify correct world-space line",
       "parent_golden_positive_oracle": "exact face/surface created or edited and checked by BRep topology/UV validator",
       "parent_golden_negative_oracle": "no typed selection, invalid numerical option, locked layer, missing backend owner → visible refusal, no document change, no fake success",
@@ -1107,13 +1107,13 @@
       "test": "crates/lamynus-app/tests/curve_menu.rs"
     },
     "evidence": [
-      "implementation/design/M03/OM9-L3-03-16-020/dispatch_contract.json",
-      "implementation/design/M03/OM9-L3-03-16-020/wire_ui.json",
-      "implementation/design/M03/OM9-L3-03-16-020/source_crosswalk.json",
-      "implementation/design/M03/OM9-L3-03-16-020/api.md",
-      "implementation/fixtures/M03/OM9-L3-03-16-020/positive.json",
-      "implementation/fixtures/M03/OM9-L3-03-16-020/negative.json",
-      "implementation/evidence/M03/OM9-L3-03-16-020/",
+      "implementation/design/M03/LAMYNUS-L3-03-16-020/dispatch_contract.json",
+      "implementation/design/M03/LAMYNUS-L3-03-16-020/wire_ui.json",
+      "implementation/design/M03/LAMYNUS-L3-03-16-020/source_crosswalk.json",
+      "implementation/design/M03/LAMYNUS-L3-03-16-020/api.md",
+      "implementation/fixtures/M03/LAMYNUS-L3-03-16-020/positive.json",
+      "implementation/fixtures/M03/LAMYNUS-L3-03-16-020/negative.json",
+      "implementation/evidence/M03/LAMYNUS-L3-03-16-020/",
       "implementation/evidence/M03/2026-10-23-l2-03-16-checks.json",
       "implementation/evidence/AFTER/m03-l2-03-16-curve-menu-2026-10-26/receipt.json"
     ],
@@ -1122,9 +1122,9 @@
       "cargo test -p lamynus-app (curve command regressions): 320 passed, 0 failed"
     ],
     "l4_evidence": {
-      "OM9-L4-03-16-020-01": "1/1",
-      "OM9-L4-03-16-020-02": "1/1",
-      "OM9-L4-03-16-020-03": "1/1"
+      "LAMYNUS-L4-03-16-020-01": "1/1",
+      "LAMYNUS-L4-03-16-020-02": "1/1",
+      "LAMYNUS-L4-03-16-020-03": "1/1"
     },
     "human_approval": null,
     "manual_gate": "M03-UI",
@@ -1138,7 +1138,7 @@
     },
     "menu_binding": {
       "date": "2026-10-26",
-      "feature": "OM9-CURVE-019",
+      "feature": "LAMYNUS-CURVE-019",
       "menu_label": "Extract Isocurve",
       "menu_icon": "CurveCurveFromObjectsExtractIsocurve",
       "documented_script": "ExtractIsocurve",

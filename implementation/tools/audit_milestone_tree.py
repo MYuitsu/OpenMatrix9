@@ -29,7 +29,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 TREE = ROOT / "Lamynus_Milestones"
 REPORT = ROOT / "implementation/design/MILESTONE-TREE-AUDIT.md"
 
-LEVEL_ID = re.compile(r"^OM9-(M\d{2}|Z[A-Z]+)-L([1-4])-(\d{2})(?:-(\d{2}))?(?:-(\d{3}))?$")
+LEVEL_ID = re.compile(r"^LAMYNUS-(M\d{2}|Z[A-Z]+)-L([1-4])-(\d{2})(?:-(\d{2}))?(?:-(\d{3}))?$")
 FOLDER_L2 = re.compile(r"^L2-(\d{2})-(\d{2})")
 FOLDER_L3 = re.compile(r"^L3-(\d{3})")
 FOLDER_L4 = re.compile(r"^L4-(\d{2})")

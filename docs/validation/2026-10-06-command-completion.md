@@ -12,7 +12,7 @@ Pasted and committed IME input normalizes CR/LF and Unicode U+2028/U+2029 to spa
 
 ## Verification
 
-Rust62 tests, fmt check, Clippy all-targets `-D warnings` and release passed. Incremental-cache hardlink warnings caused copying rather than a compilation failure. Matching MSVC14.44/C++23 native compile/link succeeded. Runtime `build/command-completion-runtime/OpenMatrix9Gui.pyd`, SHA-256 `b341838b141bcf65d9eefbde955fe8db3b458e7be640715c71a02920327d5d2c`; host `build/host-camera-diagnostic/bin/FreeCAD.exe`.
+Rust62 tests, fmt check, Clippy all-targets `-D warnings` and release passed. Incremental-cache hardlink warnings caused copying rather than a compilation failure. Matching MSVC14.44/C++23 native compile/link succeeded. Runtime `build/command-completion-runtime/LamynusGui.pyd`, SHA-256 `b341838b141bcf65d9eefbde955fe8db3b458e7be640715c71a02920327d5d2c`; host `build/host-camera-diagnostic/bin/FreeCAD.exe`.
 
 | Final fixture log | Passed checks | Report |
 | --- | --- | --- |
@@ -35,6 +35,6 @@ This validates the bounded UI slice. Many core and Curve spec commands remain un
 
 Source and installed business skills have not changed for this slice. `2026-10-06-command-completion-skill-proposal.md` extends the prior pending grid/default-height/option proposal. Record rules only after the user's post-verification consent.
 
-Visible preview: `OpenMatrix9CommandUI`, PID2828, Normal launch with separate profile via `build/command-completion-preview.FCMacro`. Preview initialization sets the compact three-row height after hiding native auxiliary docks and places the sample `pol` draft at the editable suffix. Startup status must show the current module, two history rows, visible suggestions and visible live cursor.
+Visible preview: `LamynusCommandUI`, PID2828, Normal launch with separate profile via `build/command-completion-preview.FCMacro`. Preview initialization sets the compact three-row height after hiding native auxiliary docks and places the sample `pol` draft at the editable suffix. Startup status must show the current module, two history rows, visible suggestions and visible live cursor.
 
 2026-10-06 follow-up: the user explicitly approved saving these rules into the new workspace-group skill and committing/pushing this work. The pending-consent statements above describe the state when this slice was first verified. See [approval and skill verification](2026-10-06-workspace-skill-push.md).

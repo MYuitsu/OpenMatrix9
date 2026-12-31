@@ -213,7 +213,7 @@ def write_asset(output_root, key, tooltip=None):
     record = {'symbol': key, 'label': label, 'meaning': meaning, 'style': STYLE,
               'mapping': metadata['mapping'], 'sha256': hashlib.sha256(raw).hexdigest(),
               'palette': [c for c in (PURPLE, HIGHLIGHT, WHITE) if c in raw.decode()],
-              'spec_id': f'OM9-SOLID-{spec:03}' if spec else None,
+              'spec_id': f'LAMYNUS-SOLID-{spec:03}' if spec else None,
               'semantic_source': 'local Solid spec' if spec else ('Rhino 5 command help' if key in ('SolidBooleanSplit', 'SolidCreateSolid') else 'local Rhino foundation control-point notes; SolidPtOn editing grips')}
     return metadata, {k:v for k,v in record.items() if k not in ('reference_image','reference_type','reference_images','palette_reference','reference_palette')}
 

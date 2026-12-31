@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Record M04 OM9-L2-04-02 ring/profile tool evidence.
+"""Record M04 LAMYNUS-L2-04-02 ring/profile tool evidence.
 
 Runs the registered core/app tests, hashes their output, and writes the L3/L4 receipt
 packages the milestone dashboard reads. The manual M04-UI gate stays open: no signature is
@@ -36,7 +36,7 @@ BUILDER_SESSION = (CORE, "builder_session")
 
 L3S = [
     {
-        "id": "OM9-L3-04-02-001",
+        "id": "LAMYNUS-L3-04-02-001",
         "title": "Ring Rail Jewelry Size Standard",
         "goal": "an explicit millimetre diameter or a US ring size drives the same rail builder",
         "positive": "US size 8 resolves through the frozen table to 18.13 mm inside diameter (radius 9.065); US size 9 resolves to 18.95 mm; an explicit 18 mm rail keeps radius 9.0 and circumference 56.55 mm",
@@ -68,7 +68,7 @@ L3S = [
         ],
     },
     {
-        "id": "OM9-L3-04-02-003",
+        "id": "LAMYNUS-L3-04-02-003",
         "title": "Profile Placer On Rail",
         "goal": "place a typed profile on the selected rail with a stable tangent/normal frame",
         "positive": "rail radius 9 with a closed 2 x 1 profile: position 0.00 sits at the rail start, 0.25 moves to the quarter station, and a 90 degree roll moves the section corner while the profile centre stays on the rail",
@@ -101,7 +101,7 @@ L3S = [
         ],
     },
     {
-        "id": "OM9-L3-04-02-004",
+        "id": "LAMYNUS-L3-04-02-004",
         "title": "Custom Rail And Advanced Rail",
         "goal": "accept a user-authored closed smooth rail for the profile sweep",
         "positive": "a closed rational-quadratic ellipse rail (9 x 6) validates as closed/planar/non-self-intersecting and a builder sweep over it produces a surface with continuous frames",
@@ -133,7 +133,7 @@ L3S = [
         ],
     },
     {
-        "id": "OM9-L3-04-02-005",
+        "id": "LAMYNUS-L3-04-02-005",
         "title": "Four Rail Profile Tool",
         "goal": "tag two cross-sections from four consistent rails and sweep them",
         "positive": "four rails with consistent start/direction/span tag both profiles with lamynus.four-rail-profile metadata, and Sweep4 consumes them as one four-boundary surface",
@@ -157,12 +157,12 @@ L3S = [
             "crates/lamynus-app/tests/ring_tools.rs",
         ],
         "notes": [
-            "OM9-TOOLS-032 is an alias of the existing OM9-TOOLS-004 metadata command; both record the same stable command and label, so a recipe is not split by the icon used.",
-            "Five or more selected curves on OM9-TOOLS-004 take the four-rail path; a smaller selection is treated as a custom rail.",
+            "LAMYNUS-TOOLS-032 is an alias of the existing LAMYNUS-TOOLS-004 metadata command; both record the same stable command and label, so a recipe is not split by the icon used.",
+            "Five or more selected curves on LAMYNUS-TOOLS-004 take the four-rail path; a smaller selection is treated as a custom rail.",
         ],
     },
     {
-        "id": "OM9-L3-04-02-006",
+        "id": "LAMYNUS-L3-04-02-006",
         "title": "Profile Edit Merge And Endcap",
         "goal": "merge compatible profile sections and close a profile for a valid cap",
         "positive": "two half-sections of one circle merge into a closed polycurve; a closed rectangular profile produces a planar cap surface; a closed profile path is checked before the cap",
@@ -194,7 +194,7 @@ L3S = [
         ],
     },
     {
-        "id": "OM9-L3-04-02-008",
+        "id": "LAMYNUS-L3-04-02-008",
         "title": "Rail Profile Sweep Associative Output",
         "goal": "re-evaluate the swept band after a ring size or profile edit",
         "positive": "a RingRail -> RailProfile -> RailSweep chain rebuilds once when the ring diameter changes from 18 to 19 mm; the dependent sweep gets a new geometry revision and the plan is clean",
@@ -225,7 +225,7 @@ L3S = [
         ],
     },
     {
-        "id": "OM9-L3-04-02-009",
+        "id": "LAMYNUS-L3-04-02-009",
         "title": "Rail And Profile Viewport Handles",
         "goal": "drag the profile width handle and commit exactly one profile",
         "positive": "the RailProfile builder exposes width, height and position handles; adjusting width by +1 mm reports 3.00 x 1.50 in the panel and one Apply inserts one entity and one recipe",
@@ -420,7 +420,7 @@ def main() -> int:
                     "positive": spec["positive"],
                     "negative": spec["negative"],
                 },
-                "l4_id": f"OM9-L4-04-02-{numeric}-{suffix}",
+                "l4_id": f"LAMYNUS-L4-04-02-{numeric}-{suffix}",
                 "role": role,
                 "kind": kind,
                 "status": "READY_FOR_REVIEW",
@@ -428,7 +428,7 @@ def main() -> int:
                 "commands": commands,
                 "manual_gate_note": "M04-UI manual review remains open; no signature is included.",
             }
-            path = folder / f"OM9-L4-04-02-{numeric}-{suffix}.json"
+            path = folder / f"LAMYNUS-L4-04-02-{numeric}-{suffix}.json"
             path.write_text(
                 json.dumps(l4, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
             )
@@ -444,7 +444,7 @@ gate.
 - `source_crosswalk.json` — sources inspected in this checkout
 - `api.md` — the contract the tests exercise
 - `positive.json` / `negative.json` — fixtures
-- `OM9-L4-…-03/04/05/06.json` (+ `-07` where the plan adds an adversarial task) —
+- `LAMYNUS-L4-…-03/04/05/06.json` (+ `-07` where the plan adds an adversarial task) —
   implementation, integration, regression, acceptance and adversarial receipts
 
 ## Tests

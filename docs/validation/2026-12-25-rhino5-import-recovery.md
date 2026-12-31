@@ -1,4 +1,4 @@
-# Recovering local Rhino 5 geometry in OpenMatrix9
+# Recovering local Rhino 5 geometry in Lamynus
 
 The six files in [the original measurement](2026-12-25-rhino5-local-import.md) form batch `rhino5-local-jewelry-20261225`. All are archive 50 models in millimetres. The SDK read all six before the changes. The first application run accepted B and rejected the other five. This remeasurement uses the same cases in order of increasing file size. Filenames, source bytes, per-object IDs, images and full logs stay private.
 
@@ -14,7 +14,7 @@ Rust owns decoding, admission, transactions, undo and scene preparation. The C++
 
 ## Measurement method
 
-Run the ignored `local_import_sweep` integration test in `om9-app` with the OCCT runtime, configured exchange adapter, worker digests and `OM9_LOCAL_INPUT` pointing to an external folder. `OM9_LOCAL_CASE` selects one zero-based case after sorting by size and path. The test creates a document with one point and calls the same Controller Import used by the desktop application. It checks transaction isolation on refusal, verifies the root and definition member count against the summary, resolves instance definitions, checks the scene and undoes and redoes each successful import. The time column stops when Import returns. It excludes the subsequent Undo and Redo checks.
+Run the ignored `local_import_sweep` integration test in `lamynus-app` with the OCCT runtime, configured exchange adapter, worker digests and `LAMYNUS_LOCAL_INPUT` pointing to an external folder. `LAMYNUS_LOCAL_CASE` selects one zero-based case after sorting by size and path. The test creates a document with one point and calls the same Controller Import used by the desktop application. It checks transaction isolation on refusal, verifies the root and definition member count against the summary, resolves instance definitions, checks the scene and undoes and redoes each successful import. The time column stops when Import returns. It excludes the subsequent Undo and Redo checks.
 
 The SDK geometry projection alone took 1.09–5.59 seconds per file in a separate run. Import also pays for editable topology conversion, clipping face isocurves, scene buffers, memory admission and history. Local sampling found repeated full-document checks while the wire buffers grew and expensive OCCT intersections. The revised wire reservation grows in bounded increments with an exact-size retry on budget pressure. Extra capacity remains charged and is released once actual size is known. Mesh baseline validation reuses the geometry digest while checking immutable data. The development and test profiles optimize core and exchange code plus two serialization and hashing dependencies. This increases clean build time.
 

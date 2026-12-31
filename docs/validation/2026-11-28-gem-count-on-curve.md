@@ -2,7 +2,7 @@
 
 The Matrix manual (Book 2, PDF pages 187–191) describes a requested count,
 starting position as a percentage, direction and a spacing measured between
-gems. The previous OM9 command only computed the maximum number of equal
+gems. The previous LAMYNUS command only computed the maximum number of equal
 stones that fit. It now also accepts `Count=`, `Position=`, `Direction=` and
 `Spacing=`; explicit count uses the existing chord/outline clearance placement
 service. The curve may be selected before or after opening the command, and a
@@ -11,7 +11,7 @@ An existing auto-fit behavior remains available as `Count=Auto` / Auto fit;
 the new graphical panel exposes the current implemented parameters and shares
 the existing dock infrastructure.
 
-With `CARGO_TARGET_DIR=L:/om9-target` and `-j 2`, the no-default-features app
+With `CARGO_TARGET_DIR=L:/lamynus-target` and `-j 2`, the no-default-features app
 `gem_placement` and `dock_layout_persistence` tests passed 33 and 9 cases.
 The new application test measured three 6 mm round gems with a 2 mm gap on a
 straight 100 mm line: centers at 20, 28, 36 mm, and after reversing at 80,
@@ -22,13 +22,13 @@ This test does not certify curved-path boundary clearances or Matrix9 parity.
 Count on Curve remains incomplete relative to the manual: the three Matrix
 spacing methods, culet orientation options, shape
 browser, viewport handles, copy/reset and session-memory behavior are not
-implemented or have not been verified here. Auto fit is an OM9 compatibility
+implemented or have not been verified here. Auto fit is an LAMYNUS compatibility
 path, not an assertion about Matrix9's default. UI appearance and pointer
 interaction in a native desktop window remain untested.
 
 Explicit-count mode now provides `TaperGems=` and `EndSize=` in the panel and
 command line. The end spec initially equals the start spec until adjusted;
-this is an OM9 choice, not a measured Matrix default. It uses the existing taper
+this is an LAMYNUS choice, not a measured Matrix default. It uses the existing taper
 and per-stone placement services. A line fixture with diameters 6, 4 and 2 mm
 and a 1 mm gap measured preview centers at 0, 6 and 10 mm; commit retained the
 three sizes and Undo removed the row. `gem_placement` and
@@ -43,7 +43,7 @@ Matrix9's formula. For 6/4/2 mm round stones and a 1 mm input, the straight
 line test measured successive center distances 6.25 and 3.75 mm. A closed
 circle test measured the same chord distances in both directions, with the
 forward row crossing the seam; it does not prove general outline-to-outline clearance on arbitrary
-3D paths. The full `om9-core` and no-default-features `om9-app` gem placement
+3D paths. The full `lamynus-core` and no-default-features `lamynus-app` gem placement
 suites passed 25 and 35 tests respectively.
 
 `TaperZOffset` and `EndZOffset` now interpolate axial offsets between the first
@@ -59,14 +59,14 @@ Explicit-count mode now supports Y offset and an independently specified end
 Y offset in the curve's unspun local lateral direction. The row search uses the
 offset center positions. Each resulting curve link stores its own offset;
 zero-offset older link JSON remains readable and unchanged. A straight-line
-fixture checks 0/2/4 mm offsets, save/reopen `.om9`, Follow on the same source,
+fixture checks 0/2/4 mm offsets, save/reopen `.lamx`, Follow on the same source,
 and Flow to a parallel target. Afterward the full core and no-default-features
 app gem-placement suites passed 25 and 37 tests. This does not prove the
 surface-to-surface clearance for 3D or irregular gems, the behavior of every
 follow/flow mode, or equivalence to Matrix9 on curved paths.
 
 `Placement=Girdle|Table|Culet` is available in the panel and CMD. It uses the
-OM9 stone's actual table and culet heights relative to its girdle, including
+LAMYNUS stone's actual table and culet heights relative to its girdle, including
 the dimensions of each tapered stone. The explicit-count placement search uses
 the resulting axial positions, and the committed link records the effective
 offset. A straight-line test checked Table preview and Culet preview/commit for
@@ -81,7 +81,7 @@ indeterminate origin or parallel direction the existing frame fallback applies.
 The placement link optionally stores this orientation and spin so Follow and
 Flow can reconstruct the curve frame. Existing links without the fields remain
 readable. A circular-source fixture checked F4 plus Flip and 25° spin through
-`.om9` save/reopen, Follow and Flow to a second circle. It does not validate
+`.lamx` save/reopen, Follow and Flow to a second circle. It does not validate
 Matrix9's fallback, arbitrary 3D curves or orientation toward a point, curve or
 surface. The full core and no-default-features app gem-placement suites passed
 25 and 39 tests, respectively.
@@ -111,13 +111,13 @@ testing itself.
 
 The decompiled Matrix Count builder initializes five stones, position 50%,
 2 mm start/end diameter, 0.2 mm spacing and Y-axis orientation. Its update
-loop retains the stones already generated when an open curve ends. OM9 now
+loop retains the stones already generated when an open curve ends. LAMYNUS now
 uses these initial values and keeps the stations it can place; the panel
 reports when fewer than the requested count fit. It keeps the original requested
 count as the interpolation denominator for tapered offsets and records each
 station's actual offset for Follow. The older Auto mode remains available.
 Tests cover short straight paths in both directions, Apply/Undo, and Y-axis
-orientation and Flip followed by Follow. OM9 uses a search and closed-seam
+orientation and Flip followed by Follow. LAMYNUS uses a search and closed-seam
 clearance rule that have not been proven equivalent to Matrix's sampled
 algorithm. Desktop controls and Matrix comparison remain open; falling exactly
 on the end can be sensitive to search tolerance.
@@ -137,7 +137,7 @@ tests drive command/session behavior; desktop button interaction and comparison
 with Matrix's Copy/Reset behavior have not been recorded.
 
 The Count builder now displays the current stone and offers a Cut/Shape/Size
-gallery based on the OM9 loader catalog, with five columns and illustrated
+gallery based on the LAMYNUS loader catalog, with five columns and illustrated
 tiles. Choosing a catalog model preserves the row's start and end diameters,
 consistent with the separate diameter controls in the decompiled builder.
 An application fixture switches a tapered row to oval and checks preview,
@@ -145,7 +145,7 @@ commit and Undo. A headless egui check confirms both gallery pages draw gemstone
 illustrations. A separate egui test clicks Oval and a size, updates the real
 controller preview, applies five stones and undoes the insertion. It tests the
 catalog widget with synthetic pointer events, not the complete dock, OS focus,
-DPI, or visual equivalence to Matrix on Windows. The size gallery is an OM9
+DPI, or visual equivalence to Matrix on Windows. The size gallery is an LAMYNUS
 interface to this selection and has not been verified against the original
 Windows message flow.
 
@@ -168,7 +168,7 @@ Count exposes independent Tilt and Roll controls. The station transform applies
 local X tilt before local Z roll, matching the transformation order visible in
 the decompiled builder. Tilt is saved in the placement link with a zero default
 for older links, and reapplied after lateral placement by Follow and curve Flow.
-A fixture checks a 90°/90° rotation matrix and the same frame after `.om9`
+A fixture checks a 90°/90° rotation matrix and the same frame after `.lamx`
 save/open, Follow and Flow. It does not establish Matrix parity for arbitrary
 angles, projected gem bounds, tilted Table/Culet anchoring, surface Flow, or
 actual stone clearance. Preview and desktop handles still require comparison.
@@ -176,20 +176,20 @@ The gem-placement suites passed 26 core and 51 app tests; the existing artwork
 test also passed. The application tests used `--no-default-features`.
 
 Count can now orient culets toward a picked curve. For each source station,
-OM9 finds the closest point on the placed guide and evaluates that orientation
+LAMYNUS finds the closest point on the placed guide and evaluates that orientation
 while searching the next station; the guide identity and type are recorded for
 Follow and curve Flow. Tests cover a diagonal 3D guide with independently
-calculated directions, a moved guide after `.om9` reopening, retargeting with
+calculated directions, a moved guide after `.lamx` reopening, retargeting with
 Flow, and refusal when the guide is deleted after preview. The closest-point
 solver uses bounded sampling for nonlinear curves; it and the treatment of
 offsets are not yet validated against Matrix's source solver. Native viewport
 comparison remains open. The gem-placement test targets
 passed 26 core and 54 app tests; the picker was exercised by a unit test.
 
-Count also supports a NURBS surface as an orientation guide. OM9 evaluates a
+Count also supports a NURBS surface as an orientation guide. LAMYNUS evaluates a
 closest-point witness in world space and uses the source normal, accounting for
 the reversed flag on trimmed surfaces; Flip reverses that normal. If the
-underlying surface projection lies outside the valid trim or in a hole, OM9
+underlying surface projection lies outside the valid trim or in a hole, LAMYNUS
 now searches the polygonal UV trim edges for a closest evaluated witness.
 This bounded sampled search does not prove a global closest point for arbitrary
 curved surfaces. Native BRep faces are not yet handled.

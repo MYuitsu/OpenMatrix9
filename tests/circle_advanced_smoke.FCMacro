@@ -1,4 +1,4 @@
-# OM9-CURVE-005 advanced native geometry, references and lifecycle.
+# LAMYNUS-CURVE-005 advanced native geometry, references and lifecycle.
 import json,math,os,sys,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part,Mesh,Points
@@ -114,9 +114,9 @@ def run():
         dock=window.findChild(QtWidgets.QDockWidget,'LamynusSidebar');dock.findChild(QtWidgets.QToolButton,'LamynusGroup5').click();settle();button=next(b for b in dock.findChildren(QtWidgets.QToolButton) if b.property('lamynusIconKey')=='CurveCircleCenterRadius')
         count=len(doc.Objects);QtTest.QTest.mouseClick(button,QtCore.Qt.RightButton);settle();enter('-3,0');enter('3,0');check('Original sidebar right-click starts 2Point Circle',len(doc.Objects)==count+1 and exact(doc.Objects[-1],3,[0,0,0]))
         name=doc.Objects[-1].Name;doc.undo();check('One native Undo removes advanced Circle',doc.getObject(name) is None);doc.redo();check('Redo restores advanced Circle',exact(doc.getObject(name),3,[0,0,0]))
-        circles=[o for o in doc.Objects if 'LamynusFeatureId' in o.PropertiesList and o.LamynusFeatureId=='OM9-CURVE-005'];saved=[(o.Name,o.Shape.Length,o.CircleDeformable,o.CircleFitDeviation.Value,o.CircleApproxDeviation.Value) for o in circles]
+        circles=[o for o in doc.Objects if 'LamynusFeatureId' in o.PropertiesList and o.LamynusFeatureId=='LAMYNUS-CURVE-005'];saved=[(o.Name,o.Shape.Length,o.CircleDeformable,o.CircleFitDeviation.Value,o.CircleApproxDeviation.Value) for o in circles]
         file=out/'advanced-circles.FCStd';doc.saveAs(str(file));App.closeDocument(doc.Name);doc=App.openDocument(str(file));settle()
-        check('Save reload preserves geometry, output kind and deviation metadata',all(doc.getObject(n).LamynusFeatureId=='OM9-CURVE-005' and abs(doc.getObject(n).Shape.Length-length)<1e-6 and doc.getObject(n).CircleDeformable==deform and abs(doc.getObject(n).CircleFitDeviation.Value-fit)<1e-9 and abs(doc.getObject(n).CircleApproxDeviation.Value-ap)<1e-9 for n,length,deform,fit,ap in saved))
+        check('Save reload preserves geometry, output kind and deviation metadata',all(doc.getObject(n).LamynusFeatureId=='LAMYNUS-CURVE-005' and abs(doc.getObject(n).Shape.Length-length)<1e-6 and doc.getObject(n).CircleDeformable==deform and abs(doc.getObject(n).CircleFitDeviation.Value-fit)<1e-9 and abs(doc.getObject(n).CircleApproxDeviation.Value-ap)<1e-9 for n,length,deform,fit,ap in saved))
         result['ok']=True
     except Exception:
         result['ok']=False;result['error']=traceback.format_exc();result['prompt']=command_prompt(window).text()

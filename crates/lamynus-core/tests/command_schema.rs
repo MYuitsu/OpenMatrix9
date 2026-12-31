@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L2-01-02 wave W6: typed command option schemas and completion.
+//! LAMYNUS-L2-01-02 wave W6: typed command option schemas and completion.
 //!
 //! Oracles: a schema that cannot hold a value is refused before any user input, the fill step
 //! merges defaults under the supplied values and refuses unknown or missing ones, and the

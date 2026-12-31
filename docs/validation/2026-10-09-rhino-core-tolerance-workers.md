@@ -10,7 +10,7 @@ an explicit override is already the actual cutoff. Relative/angular values and
 display precision do not alter this rule. These choices follow the documented
 [Rhino 5 Join threshold](https://docs.mcneel.com/rhino/5/help/en-us/commands/join.htm)
 and distinguish [unit/tolerance settings](https://docs.mcneel.com/rhino/5/help/en-us/documentproperties/units.htm)
-from OM9-specific precedence, range and numerical guards.
+from LAMYNUS-specific precedence, range and numerical guards.
 
 The native adapter captures unit context at command start and rejects context
 changes before committing. Preview and commit use the same resolved rule. The
@@ -18,7 +18,7 @@ surface path now calls OCCT sewing with the resolved cutoff instead of the host
 Python sewShape wrapper that ignores its parsed argument. It rejects any backend
 cutoff clamp. Valid output records the actual cutoff, rule/source/context revision
 and explicit unit context in its creation transaction. Undo/Redo and cold FCStd
-restore retain that provenance. The arithmetic lower bound is an OM9 conservative
+restore retain that provenance. The arithmetic lower bound is an LAMYNUS conservative
 32*epsilon*max(1 mm, world coordinate bound), not a certified OCCT error bound.
 
 Rust also owns import process count: max(1, floor(60% of logical CPUs)), bounded

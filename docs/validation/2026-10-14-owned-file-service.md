@@ -29,7 +29,7 @@ Undo/Redo back to saved content becomes clean again, and a different equal-
 revision branch remains dirty. Missing replay modules remain diagnostics and
 produce a dirty unresolved restore rather than a false clean/pass.
 
-First Save requests a native `.om9` path; known-path Save writes its active path.
+First Save requests a native `.lamx` path; known-path Save writes its active path.
 Save As requires selection and explicit overwrite confirmation. Paths are owned,
 absolute and bounded to32,768 encoded bytes. Unsupported suffixes, missing parent,
 corrupt/missing input, readonly destinations and budget failures preserve model,
@@ -70,7 +70,7 @@ Measured: **458 workspace tests / 24 ignored SDK tests**;
 **80 focused checks are a workspace subset**. Seventeen File controller
 tests, one held-startup test and one File cold fixture are included. The cold
 fixture uses actual controller Save/New/Open/SaveAs, then two bounded independent
-OM9 CLI children compare geometry/attributes/Layers and confirm the original file
+LAMYNUS CLI children compare geometry/attributes/Layers and confirm the original file
 bytes survive Save As. Together with the earlier cold fixtures, seven children
 exit cleanly. Format, warning-strict all-target Clippy and release build passed.
 

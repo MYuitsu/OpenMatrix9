@@ -9,5 +9,5 @@ external Rhino command's preview, solver, input, defaults or lifecycle.
 
 The normalized local edit contract describes five result states and preview
 cycling. Those are separate evidence from the bounded registration and remain
-incompletely implemented in standalone OM9. See the Solid audit for the
+incompletely implemented in standalone LAMYNUS. See the Solid audit for the
 specific tested slice and outstanding gaps.

@@ -1,12 +1,12 @@
 {
   "level": "L2",
-  "id": "OM9-L2-03-01",
+  "id": "LAMYNUS-L2-03-01",
   "milestone": "M01",
   "title": "Febe Jewelry Viewport Layout And Cplanes",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "Viewport Looking Down/Perspective/Side/Through Finger, grid trang sức, active view",
   "definition": {
-    "module_id": "OM9-L2-03-01",
+    "module_id": "LAMYNUS-L2-03-01",
     "milestone_id": "M01",
     "tag": "febe",
     "delivery": "mainline",
@@ -40,8 +40,8 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-01-06",
-      "OM9-L2-01-08"
+      "LAMYNUS-L2-01-06",
+      "LAMYNUS-L2-01-08"
     ],
     "downstream_contracts": [],
     "early_slices": [
@@ -54,31 +54,31 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-03-01-001",
+      "id": "LAMYNUS-L3-03-01-001",
       "file": "M01 - CAD Shell, Viewport/L2-03-01 - Febe Jewelry Viewport Layout And Cplanes/L3-001 - Matrix Four Viewport Grid Layout/l3.json"
     },
     {
-      "id": "OM9-L3-03-01-002",
+      "id": "LAMYNUS-L3-03-01-002",
       "file": "M01 - CAD Shell, Viewport/L2-03-01 - Febe Jewelry Viewport Layout And Cplanes/L3-002 - Jewelry Viewport Camera Presets/l3.json"
     },
     {
-      "id": "OM9-L3-03-01-003",
+      "id": "LAMYNUS-L3-03-01-003",
       "file": "M01 - CAD Shell, Viewport/L2-03-01 - Febe Jewelry Viewport Layout And Cplanes/L3-003 - Active Viewport Indicator/l3.json"
     },
     {
-      "id": "OM9-L3-03-01-004",
+      "id": "LAMYNUS-L3-03-01-004",
       "file": "M01 - CAD Shell, Viewport/L2-03-01 - Febe Jewelry Viewport Layout And Cplanes/L3-004 - F4 World Origin And Ring Center Display/l3.json"
     },
     {
-      "id": "OM9-L3-03-01-005",
+      "id": "LAMYNUS-L3-03-01-005",
       "file": "M01 - CAD Shell, Viewport/L2-03-01 - Febe Jewelry Viewport Layout And Cplanes/L3-005 - Matrix Viewport Grid And Axes/l3.json"
     },
     {
-      "id": "OM9-L3-03-01-006",
+      "id": "LAMYNUS-L3-03-01-006",
       "file": "M01 - CAD Shell, Viewport/L2-03-01 - Febe Jewelry Viewport Layout And Cplanes/L3-006 - Maximize And Restore Viewport Layout/l3.json"
     },
     {
-      "id": "OM9-L3-03-01-007",
+      "id": "LAMYNUS-L3-03-01-007",
       "file": "M01 - CAD Shell, Viewport/L2-03-01 - Febe Jewelry Viewport Layout And Cplanes/L3-007 - Viewport Tab Switch When Maximized/l3.json"
     }
   ],
@@ -94,7 +94,7 @@
     "target": "standalone Rust Lamynus",
     "scope": "Four fixed Matrix viewports with camera presets, active-view title/tabs, F4 world datum overlay, millimeter cplane grid/axes, maximize/restore and tab switching.",
     "evidence": [
-      "implementation/design/M01/OM9-L2-03-01/README.md",
+      "implementation/design/M01/LAMYNUS-L2-03-01/README.md",
       "implementation/evidence/M01/2026-10-19-l2-03-01-viewport-layout-checks.json",
       "crates/lamynus-app/tests/viewport_layout.rs",
       "crates/lamynus-app/tests/chrome_actions.rs",
@@ -129,7 +129,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-03-01",
+    "delivery_owner": "LAMYNUS-L2-03-01",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M01",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -150,13 +150,13 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-03-01-001",
-      "OM9-L3-03-01-002",
-      "OM9-L3-03-01-003",
-      "OM9-L3-03-01-004",
-      "OM9-L3-03-01-005",
-      "OM9-L3-03-01-006",
-      "OM9-L3-03-01-007"
+      "LAMYNUS-L3-03-01-001",
+      "LAMYNUS-L3-03-01-002",
+      "LAMYNUS-L3-03-01-003",
+      "LAMYNUS-L3-03-01-004",
+      "LAMYNUS-L3-03-01-005",
+      "LAMYNUS-L3-03-01-006",
+      "LAMYNUS-L3-03-01-007"
     ]
   }
 }

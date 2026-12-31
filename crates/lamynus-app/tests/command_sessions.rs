@@ -101,7 +101,7 @@ fn unavailable_command_and_unknown_options_cannot_publish_or_replace_active_sess
     c.submit("Line").unwrap();
     c.submit("0,0,0").unwrap();
     let before = c.coordinator().snapshot();
-    assert!(c.dispatch("OM9-SOLID-012", InvocationOrigin::F6).is_err());
+    assert!(c.dispatch("LAMYNUS-SOLID-012", InvocationOrigin::F6).is_err());
     assert!(c.submit("Normal=Yes").is_err());
     assert!(c.submit("Invented=Yes").is_err());
     assert_eq!(c.coordinator().snapshot(), before);

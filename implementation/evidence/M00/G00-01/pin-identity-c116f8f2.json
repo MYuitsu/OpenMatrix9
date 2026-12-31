@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m00.l2_01.pin_identity.v1",
+  "schema": "lamynus.m00.l2_01.pin_identity.v1",
   "pin_sha": "c116f8f224ebffe0ada049c91c0d15df3634f00d",
   "timestamp_utc": "2026-10-15T18:57:51Z",
   "method": "git ls-tree blob sha (pinned revision) vs git hash-object (local working tree)",

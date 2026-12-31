@@ -1,4 +1,4 @@
-// Host choices for the OM9-IFACE-001 workspace slice and OM9-VIEW-006/007.
+// Host choices for the LAMYNUS-IFACE-001 workspace slice and LAMYNUS-VIEW-006/007.
 // This is not a recovered Matrix9 object-selection/deletion implementation.
 pub const ICONS: [&str; 12] = [
     "SelectAll",

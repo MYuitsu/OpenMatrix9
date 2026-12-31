@@ -21,14 +21,14 @@ STAGES = [
         ("Matrix", "CS/CSUtils/CSUtilSweep.cs"),
         ("Matrix", "CS/CSUtils/CSUtilRailRevolve.cs"),
         ("Matrix", "CS/CSUtils/CSUtilGeometry.cs"),
-     ], ["OM9-L3-04-02"], "rail vành, profile, sweep 1/2 rail, rail revolve"),
+     ], ["LAMYNUS-L3-04-02"], "rail vành, profile, sweep 1/2 rail, rail revolve"),
 
     ("2. Thân và mặt (solid body)", [
         ("Matrix", "MatrixBuilder/CylinderBuilder/*.cs"),
         ("Matrix", "MatrixBuilder/UnderGallery/*.cs"),
         ("Matrix", "MatrixBuilder/Rope/*.cs"),
         ("Matrix", "MatrixBuilder/Panelling/*.cs"),
-     ], ["OM9-L3-04-03"], "thân, dưới gallery, rope, panelling"),
+     ], ["LAMYNUS-L3-04-03"], "thân, dưới gallery, rope, panelling"),
 
     ("3. Đặt đá theo curve", [
         ("Matrix", "MatrixBuilder/GemOnCurveBasic/*.cs"),
@@ -37,27 +37,27 @@ STAGES = [
         ("Matrix", "MatrixBuilder/GemCountOnCurve/*.cs"),
         ("Matrix", "MatrixBuilder/GemListOnCurve/*.cs"),
         ("Matrix", "CS/CSGemOffsetCurves/*.cs"),
-     ], ["OM9-L3-04-10"], "phân bố đá dọc curve, offset curve theo gem"),
+     ], ["LAMYNUS-L3-04-10"], "phân bố đá dọc curve, offset curve theo gem"),
 
     ("4. Đặt đá theo surface / flow", [
         ("Matrix", "Commands/SmartFlow/*.cs"),
         ("Matrix", "SmartTargets/*.cs"),
         ("Matrix", "SmartTargets/MSR/*.cs"),
-     ], ["OM9-L3-04-10"], "flow theo surface, splop, smart target"),
+     ], ["LAMYNUS-L3-04-10"], "flow theo surface, splop, smart target"),
 
     ("5. Pave", [
         ("Matrix", "CS/CSBlocks/CSProngPlacerGC.cs"),
         ("Matrix", "CS/CSBlocks/CSSortGems.cs"),
         ("Matrix", "CS/CSBlocks/CSArray.cs"),
         ("Matrix", "CS/CSUtils/CSUtilGeometry.cs"),
-     ], ["OM9-L3-04-12"], "rải đá pave, vùng, mật độ, azure"),
+     ], ["LAMYNUS-L3-04-12"], "rải đá pave, vùng, mật độ, azure"),
 
     ("6. Halo / cluster / channel", [
         ("Matrix", "MatrixBuilder/CSHalo/*.cs"),
         ("Matrix", "CS/CSBlocks/CSCluster.cs"),
         ("Matrix", "CS/CSBlocks/CSClusterMetalChannel.cs"),
         ("Matrix", "CS/CSBlocks/CSBezel.cs"),
-     ], ["OM9-L3-04-11"], "halo, cluster, channel, bezel"),
+     ], ["LAMYNUS-L3-04-11"], "halo, cluster, channel, bezel"),
 
     ("7. Prong / head / setting", [
         ("Matrix", "PIM/GemBlock.cs"),
@@ -65,13 +65,13 @@ STAGES = [
         ("Matrix", "PIM/GemInstance.cs"),
         ("Matrix", "Utilities/GemDefinition.cs"),
         ("Matrix", "UserInterface/LayerRender/*.cs"),
-     ], ["OM9-L3-04-14"], "chấu, head, basket, bezel setting"),
+     ], ["LAMYNUS-L3-04-14"], "chấu, head, basket, bezel setting"),
 
     ("8. Cutter (trừ kim loại)", [
         ("Matrix", "MatrixBuilder/*Cutter*/*.cs"),
         ("Matrix", "MatrixBuilder/CylinderBuilder/*.cs"),
         ("Matrix", "CS/CSUtils/CSUtilGeometry.cs"),
-     ], ["OM9-L3-04-17", "OM9-L3-04-18"], "cutter, boolean trừ, bright cut"),
+     ], ["LAMYNUS-L3-04-17", "LAMYNUS-L3-04-18"], "cutter, boolean trừ, bright cut"),
 ]
 
 EXCLUDE = re.compile(r"(?i)vray|render|animation|tspline|clayoo|magick|leadtools")

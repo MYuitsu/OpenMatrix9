@@ -1,9 +1,9 @@
 {
   "level": "L4",
-  "id": "OM9-L4-02-04-005-05",
+  "id": "LAMYNUS-L4-02-04-005-05",
   "milestone": "M03",
-  "parent_l3_id": "OM9-L3-02-04-005",
-  "owner_l2_id": "OM9-L2-02-04",
+  "parent_l3_id": "LAMYNUS-L3-02-04-005",
+  "owner_l2_id": "LAMYNUS-L2-02-04",
   "title": "Integration Stress — Join Explode Close And Split Curves",
   "task_role": "INTEGRATION_STRESS",
   "planning_state": "NOT_STARTED",
@@ -26,13 +26,13 @@
     "option_count": 0,
     "missing_option_count": 0,
     "domain_input_count": 0,
-    "implementation_l4": "OM9-L4-02-04-005-07"
+    "implementation_l4": "LAMYNUS-L4-02-04-005-07"
   },
   "parent_l3_file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-005 - Join Explode Close And Split Curves/l3.json",
   "preconditions": {
     "milestone": "M00,M01,M02 approved and passing actual tests; previous M03 mini-gates approved",
     "required_l4_verified_ids": [
-      "OM9-L4-02-04-005-04"
+      "LAMYNUS-L4-02-04-005-04"
     ],
     "technical_environment": "Real Lamynus fork, pinned QymCAD audit checkout, Rust/OCCT toolchain, test fixtures",
     "owners": [],
@@ -96,15 +96,15 @@
     "focused_test_command_status": "PLANNED_NOT_REGISTERED_NOT_RUN"
   },
   "acceptance": {
-    "positive_fixture_id": "OM9-L3-02-04-005-POSITIVE",
-    "negative_fixture_id": "OM9-L3-02-04-005-NEGATIVE",
+    "positive_fixture_id": "LAMYNUS-L3-02-04-005-POSITIVE",
+    "negative_fixture_id": "LAMYNUS-L3-02-04-005-NEGATIVE",
     "required_receipts": [
       "stress_matrix",
       "stress_output",
       "invariant_receipt"
     ],
-    "required_artifact_after_execution": "implementation/M03/OM9-L3-02-04-005/05_integration_stress.json",
-    "required_evidence_after_execution": "implementation/evidence/M03/OM9-L4-02-04-005-05.json",
+    "required_artifact_after_execution": "implementation/M03/LAMYNUS-L3-02-04-005/05_integration_stress.json",
+    "required_evidence_after_execution": "implementation/evidence/M03/LAMYNUS-L4-02-04-005-05.json",
     "expected_observable": "Verify topology, thread/lifetime and integration stress",
     "negative_observable": "Explicit domain error; document IDs, BRep cache, selection and undo journal unchanged",
     "gate": "RUNTIME_RECEIPTS_REQUIRED",
@@ -119,7 +119,7 @@
     "runtime_feature_success_required_for_this_role": true,
     "design_complete_does_not_mark_feature_implemented": true,
     "evidence_schema_at_execution": {
-      "task_id": "OM9-L4-02-04-005-05",
+      "task_id": "LAMYNUS-L4-02-04-005-05",
       "source_revision": "actual checkout sha",
       "artifact_paths": [
         "actual output path(s)"
@@ -213,8 +213,8 @@
       "license approval pending",
       "unverified previous-gate approval"
     ],
-    "output_location_after_execution": "implementation/M03/OM9-L3-02-04-005/05_integration_stress.json",
-    "evidence_location_after_execution": "implementation/evidence/M03/OM9-L4-02-04-005-05.json",
+    "output_location_after_execution": "implementation/M03/LAMYNUS-L3-02-04-005/05_integration_stress.json",
+    "evidence_location_after_execution": "implementation/evidence/M03/LAMYNUS-L4-02-04-005-05.json",
     "not_executed": true,
     "ui_owner_policy": {
       "enabled_only_with_verified_backend": true,
@@ -325,7 +325,7 @@
         "path": "Matrix/MatrixData/MatrixPoint.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "MatrixData family",
-        "role_for_this_task": "M03 OM9-L2-02-04 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-02-04 reference source",
         "source_role": "typed Rhino object data wrappers",
         "detail": "Typed Matrix data wrappers: MatrixPoint, MatrixCurve, MatrixSurface, MatrixProfile, MatrixBoolean, MatrixDouble(Length/Angle/PointOnCrv), MatrixGemInstance(List), MatrixGemBlock(List), MatrixList - i.e. the Matrix9 view of Rhino-like object types.",
         "observed_identifiers": [
@@ -354,7 +354,7 @@
         "path": "Matrix/MatrixBuilder",
         "root": "ref/matrix/decompiled-ui",
         "unit": "MatrixBuilder/* family",
-        "role_for_this_task": "M03 OM9-L2-02-04 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-02-04 reference source",
         "source_role": "managed builder family",
         "detail": "Managed builder family under Matrix/MatrixBuilder: CSHalo (HaloBuilder, StylePicker), CylinderBuilder, FourRailProfile (FourRailProfileBuilder/Command), GemCountOnCurve, GemListOnCurve, GemOnCurveAdvanced, GemOnCurveMulti, ImageTrace, Panelling (PanelBuilder), Rope (RopeBuilder), TextureCreator (TextureBuilder), TSplineBezel, TSplineSignet, TSplineTubeFromCurves, TSplineUnderBezel, UnderGallery - each with a matching *Command entry point.",
         "observed_identifiers": [
@@ -547,7 +547,7 @@
     "role": "REGRESSION_STRESS",
     "role_label_on_record": "INTEGRATION_STRESS",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-02-04",
+    "owner_boundary": "LAMYNUS-L2-02-04",
     "goal": "Verify topology, thread/lifetime and integration stress",
     "algorithm_on_record": "None",
     "proposed_signature_on_record": "",

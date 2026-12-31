@@ -48,11 +48,11 @@ def run():
         cmd('Cancel');command(operation='set_visible',layer_id='lamynus-preset-8',visible=True);command(operation='set_current',layer_id='lamynus-preset-7')
         def previewLoft():select(profiles);cmd('Loft');cmd();check('fresh actual Loft preview opens',dialog('LamynusSurfaceOptions') is not None)
         previewLoft();command(operation='set_color',layer_id='lamynus-preset-7',rgb=[96,97,98]);undo=doc.UndoCount;count=len(doc.Objects)
-        cmd('OK');check('palette-only change makes Surface preview stale',len(doc.Objects)==count and doc.UndoCount==undo and not any(getattr(o,'LamynusFeatureId','')=='OM9-SURFACE-009' for o in doc.Objects))
+        cmd('OK');check('palette-only change makes Surface preview stale',len(doc.Objects)==count and doc.UndoCount==undo and not any(getattr(o,'LamynusFeatureId','')=='LAMYNUS-SURFACE-009' for o in doc.Objects))
         cmd('Cancel');previewLoft();command(operation='set_locked',layer_id='lamynus-preset-7',locked=True);command(operation='set_locked',layer_id='lamynus-preset-7',locked=False);undo=doc.UndoCount
         cmd('OK');check('unlock does not revive old Surface preview',len(doc.Objects)==count and doc.UndoCount==undo)
         cmd('Cancel');command(operation='set_current',layer_id='lamynus-preset-7');before=snapshot();undo=doc.UndoCount
-        previewLoft();cmd('OK');loft=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-SURFACE-009')
+        previewLoft();cmd('OK');loft=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-SURFACE-009')
         after=snapshot();row=next(r for r in after['snapshot']['objects'] if r['id']==loft.LamynusLayerObjectId)
         check('fresh Surface output is current ByLayer with current RGB',row['layer_id']=='lamynus-preset-7' and row['color_source']=='ByLayer' and row['rgb']==[96,97,98] and tuple(round(c*255) for c in loft.ViewObject.ShapeColor[:3])==(96,97,98))
         check('fresh Surface is valid and owns one geometry/layer Undo',loft.Shape.isValid() and abs(loft.Shape.Area-40)<1e-7 and doc.UndoCount==undo+1)
@@ -70,7 +70,7 @@ def run():
         command(operation='set_color',layer_id='lamynus-preset-8',rgb=[11,12,13]);undo=doc.UndoCount;count=len(doc.Objects)
         cmd('OK');check('palette-only change makes BRep preview stale',len(doc.Objects)==count and doc.UndoCount==undo and doc.getObject(a.Name) is a)
         cmd('Cancel');select([a]);cmd('BooleanDifference');cmd();cmd(b.Name);cmd();check('fresh Boolean after stale cancellation opens',dialog('LamynusEditOptions') is not None)
-        before=snapshot();undo=doc.UndoCount;aName=a.Name;cmd('OK');cut=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-SOLID-001');after=snapshot()
+        before=snapshot();undo=doc.UndoCount;aName=a.Name;cmd('OK');cut=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-SOLID-001');after=snapshot()
         check('Boolean output is native current geometry and current layer',cut.Shape.isValid() and abs(cut.Shape.Volume-500)<1e-7 and cut.LamynusLayerId=='lamynus-preset-7')
         check('Boolean geometry/deletion/layer share one Undo',doc.UndoCount==undo+1 and doc.getObject(aName) is None)
         cutName=cut.Name;doc.undo();settle();check('Boolean Undo restores complete before state',doc.getObject(aName) is not None and doc.getObject(cutName) is None and snapshot()==before)

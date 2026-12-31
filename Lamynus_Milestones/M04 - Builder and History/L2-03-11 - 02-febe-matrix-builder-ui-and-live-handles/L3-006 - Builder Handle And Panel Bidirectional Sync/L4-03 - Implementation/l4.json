@@ -1,10 +1,10 @@
 {
   "schema": "lamynus.m04.luna.execution_hardened.l4.v1",
   "level": "L4",
-  "id": "OM9-L4-03-11-006-03",
+  "id": "LAMYNUS-L4-03-11-006-03",
   "milestone": "M04",
-  "parent_l3_id": "OM9-L3-03-11-006",
-  "parent_l2_id": "OM9-L2-03-11",
+  "parent_l3_id": "LAMYNUS-L3-03-11-006",
+  "parent_l2_id": "LAMYNUS-L2-03-11",
   "title": "Implementation — Builder Handle And Panel Bidirectional Sync",
   "task_role": "IMPLEMENT",
   "gate": "G04-C",
@@ -14,9 +14,9 @@
   "owner_boundary": "Lamynus builder UI state/command adapter; domain calculations in shared builder service",
   "scope_goal": "one source of parameter truth across UI and viewport",
   "role_dependencies_verified_ids": [
-    "OM9-L4-03-11-006-02",
-    "OM9-L4-03-11-003-06",
-    "OM9-L4-03-11-005-06"
+    "LAMYNUS-L4-03-11-006-02",
+    "LAMYNUS-L4-03-11-003-06",
+    "LAMYNUS-L4-03-11-005-06"
   ],
   "prerequisites": {
     "prior_milestones": [
@@ -27,9 +27,9 @@
     ],
     "gate_policy": "Must check actual approvals: M04 gate preceding this task, and cross-L3 required receipts; local task SOURCE_MAP audit can begin after sources available, but cannot mark M04 gate PASS.",
     "required_l4_ids": [
-      "OM9-L4-03-11-006-02",
-      "OM9-L4-03-11-003-06",
-      "OM9-L4-03-11-005-06"
+      "LAMYNUS-L4-03-11-006-02",
+      "LAMYNUS-L4-03-11-003-06",
+      "LAMYNUS-L4-03-11-005-06"
     ],
     "exception": "Partial source audit allowed without upstream gate approval; cannot claim implementation accepted."
   },
@@ -145,8 +145,8 @@
   "handoff": {
     "read_l3_file_first": "M04 - Builder and History/L2-03-11 - 02-febe-matrix-builder-ui-and-live-handles/L3-006 - Builder Handle And Panel Bidirectional Sync/l3.json",
     "one_task_per_run": true,
-    "execution_path_pattern": "implementation/M04/OM9-L3-03-11-006/03_implement.json",
-    "evidence_path_pattern": "implementation/evidence/M04/OM9-L4-03-11-006-03.json",
+    "execution_path_pattern": "implementation/M04/LAMYNUS-L3-03-11-006/03_implement.json",
+    "evidence_path_pattern": "implementation/evidence/M04/LAMYNUS-L4-03-11-006-03.json",
     "do_not_edit_planning_to_mark_runtime_pass": true,
     "no_runtime_receipts_bundled": true
   },
@@ -377,7 +377,7 @@
     "not_runtime_evidence": true,
     "must_not_be_reported_as_implemented": true,
     "reference_note": "adapt the pinned algorithm, do not copy it; licence scope comes from M00",
-    "sketch": "// Implementation — Builder Handle And Panel Bidirectional Sync\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n///\n/// Owner: the owning module\n/// Positive fixture: valid input from the fixture\n/// Negative fixture: invalid, empty or degenerate input\n///\n/// Algorithm notes carried from the planning record:\n//   1. None\n//   2. --- bước thuật toán domain đã trích (phải đo lại hằng số trước khi dùng) ---\n//   3. D1. Khai báo: mỗi tham số của một builder là một đối tượng tuỳ chọn có tên, có khoá lưu, và có giá trị mặc định riêng.\n//   4. D2. Đổi giá trị: gán giá trị, bật cờ dirty; lớp cơ sở lo việc lan truyền.\npub fn lamynus_l4_03_11_006_03(/* typed inputs from the contract */) -> Result</* Output */, Error> {\n    // TODO(OM9-L4-03-11-006-03): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"OM9-L4-03-11-006-03 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: valid input from the fixture\n    #[test]\n    fn positive_om9_l4_03_11_006_03() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: measured positive oracle\n        unimplemented!()\n    }\n\n    // Negative: invalid, empty or degenerate input\n    #[test]\n    fn negative_om9_l4_03_11_006_03() {\n        // Oracle: typed error with unchanged state\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}",
+    "sketch": "// Implementation — Builder Handle And Panel Bidirectional Sync\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n///\n/// Owner: the owning module\n/// Positive fixture: valid input from the fixture\n/// Negative fixture: invalid, empty or degenerate input\n///\n/// Algorithm notes carried from the planning record:\n//   1. None\n//   2. --- bước thuật toán domain đã trích (phải đo lại hằng số trước khi dùng) ---\n//   3. D1. Khai báo: mỗi tham số của một builder là một đối tượng tuỳ chọn có tên, có khoá lưu, và có giá trị mặc định riêng.\n//   4. D2. Đổi giá trị: gán giá trị, bật cờ dirty; lớp cơ sở lo việc lan truyền.\npub fn lamynus_l4_03_11_006_03(/* typed inputs from the contract */) -> Result</* Output */, Error> {\n    // TODO(LAMYNUS-L4-03-11-006-03): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"LAMYNUS-L4-03-11-006-03 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: valid input from the fixture\n    #[test]\n    fn positive_lamynus_l4_03_11_006_03() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: measured positive oracle\n        unimplemented!()\n    }\n\n    // Negative: invalid, empty or degenerate input\n    #[test]\n    fn negative_lamynus_l4_03_11_006_03() {\n        // Oracle: typed error with unchanged state\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}",
     "domain_algorithm_reference": {
       "note_id": "algo.option.data-object",
       "stage": "Nền chung - mẫu đối tượng tuỳ chọn (mọi builder dùng)",

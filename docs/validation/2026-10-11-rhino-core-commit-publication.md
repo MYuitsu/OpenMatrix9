@@ -57,7 +57,7 @@ its loaded Base DLL to locate the shared SDK home. Only the selected App DLL is
 copied alongside that test executable. Shared FreeCAD executable/App/Gui/Base
 files remain byte-for-byte unchanged. No root configure, complete host clone or
 user-host termination was needed. The production build target was standalone
-OpenMatrix9Gui; test-only native probe/launcher units were compiled separately.
+LamynusGui; test-only native probe/launcher units were compiled separately.
 This supersedes the earlier assumption that isolated matching GUI checks had
 to await closure of the user demo; shared production deployment remains separate.
 

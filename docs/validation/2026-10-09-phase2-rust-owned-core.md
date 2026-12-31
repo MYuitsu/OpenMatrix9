@@ -6,7 +6,7 @@ Portable curve basis/validation/graph, owned CV/Rebuild sessions and options, sn
 
 PointsOn now uses native Qt widgets backed by Rust; production `ModelingCurveEditor.py` and its packaging/import path are removed. Repeated PointsOn closes the previous editor and drops its session immediately. Curve publication, whole-wire sampling and Rebuild no longer depend on Python Part wrappers. Required workbench hooks, API entry points and application test/tools remain Python.
 
-Verification on runtime `H:/FreeCAD-src/build/om9-phase2-rust-sdk`: 112 Rust tests, 58 Python tool tests, 50 native suites, 19 original host batches plus three ownership macros, two review-fix macros and HiDPI 2. Actual Rhino 5 checks three rational/periodic/placed fixtures (125 checks), then FreeCAD rereads their real SaveAs outputs (55 checks). The combined host evidence contains 30 reports/507 checks and verifies source/module/executable/macro/fixture hashes. Historical shorthand “57 reread checks” was inaccurate; report-array counts are used here.
+Verification on runtime `H:/FreeCAD-src/build/lamynus-phase2-rust-sdk`: 112 Rust tests, 58 Python tool tests, 50 native suites, 19 original host batches plus three ownership macros, two review-fix macros and HiDPI 2. Actual Rhino 5 checks three rational/periodic/placed fixtures (125 checks), then FreeCAD rereads their real SaveAs outputs (55 checks). The combined host evidence contains 30 reports/507 checks and verifies source/module/executable/macro/fixture hashes. Historical shorthand “57 reread checks” was inaccurate; report-array counts are used here.
 
 - [Machine summary](modeling-phase-2-rust/summary.json)
 - [Requirements](modeling-phase-2-rust/requirements.json)
@@ -20,15 +20,15 @@ Additional clipboard diagnosis uses20 repeated rollback probes/40 checks with di
 
 Clippy exits 0 with warnings; repository-wide rustfmt still reports inherited formatting debt. New Rust modules/tests are formatted. Final review findings and their resolution/deferred minors are recorded in [final review](modeling-phase-2-rust/final-review.md) and [resolution](modeling-phase-2-rust/review-resolution.json).
 
-The accepted pre-migration source/runtime snapshot is retained at `H:/FreeCAD-src/build/phase2-rust-source-backup-20261009`; historical `om9-phase2-sdk` remains intact. Migration source is isolated in `build/om9-dev`; no commit, push or primary product integration is included. The broken Git pointer is preserved, with immutable snapshots/hashes and the plan ledger providing recovery.
+The accepted pre-migration source/runtime snapshot is retained at `H:/FreeCAD-src/build/phase2-rust-source-backup-20261009`; historical `lamynus-phase2-sdk` remains intact. Migration source is isolated in `build/lamynus-dev`; no commit, push or primary product integration is included. The broken Git pointer is preserved, with immutable snapshots/hashes and the plan ledger providing recovery.
 
-For interactive use after acceptance, run `H:/FreeCAD-src/build/launch-om9-phase2-rust.cmd`, then choose OpenMatrix9 workbench. It uses a separate persistent profile.
+For interactive use after acceptance, run `H:/FreeCAD-src/build/launch-lamynus-phase2-rust.cmd`, then choose Lamynus workbench. It uses a separate persistent profile.
 
 Full openNURBS and Phase3–5 remain open, including seven implementation packages. Prepared migration gates remaining: zero. Total future test-batch count is unknown.
 
 ## Decisions and deferred minors
 
-Ruling: Use immutable snapshots and this ledger instead of Git task helpers/commits — existing om9-dev Git pointer is broken and user scope retains isolated source — cost if wrong: no commit-based recovery; snapshots/hash reports provide recovery.
+Ruling: Use immutable snapshots and this ledger instead of Git task helpers/commits — existing lamynus-dev Git pointer is broken and user scope retains isolated source — cost if wrong: no commit-based recovery; snapshots/hash reports provide recovery.
 Task2: Ruling: Add caller-owned session-copy ABI alongside original plan exports — UI/kernel must consume the actual Rust-owned draft rather than validate and reread parallel native state — cost if wrong: ABI layout/capacity errors; explicit contract test and matching host header cover it.
 Task2: Ruling: Retain temporary typed Python compatibility wrappers solely for existing Rebuild callers until Task5 — allows independently testable native factory transition without half-compiling host — cost if wrong: migration could silently retain Python; Task5 removal and ownership gate explicitly require deleting wrappers.
 Task5: Ruling: Add owned Rebuild-option copy and early input-count/Join-token Rust ABI — kernel/native transaction must consume Rust decision, and budgets/duplicate rejection precede topology conversion — cost if wrong: capacity/layout or source-order mismatch; Rust and native ownership tests cover it.

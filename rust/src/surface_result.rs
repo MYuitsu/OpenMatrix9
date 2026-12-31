@@ -40,8 +40,8 @@ pub(crate) fn validate(c:&BTreeMap<String,Json>,output:&BTreeMap<String,Json>)->
  r.rail_closed=[mask&1!=0,mask&2!=0];
  operation_capability(OperationId::EditSurface,RepresentationKind::Polycurve,OperationOptions::NativeSurface(r.clone())).map_err(|_|2u32)?;
  let id=match (r.kind,r.history_command){
-  (crate::surface::Kind::Sweep1,true)=>"OM9-SURFACE-002",
-  (crate::surface::Kind::Sweep2,true)=>"OM9-SURFACE-004",_=>r.kind.feature_id(),
+  (crate::surface::Kind::Sweep1,true)=>"LAMYNUS-SURFACE-002",
+  (crate::surface::Kind::Sweep2,true)=>"LAMYNUS-SURFACE-004",_=>r.kind.feature_id(),
  };
  if text(field(c,"feature_id")?)?!=id{return Err(1);}
  constructed_attributes(field(output,"source_attributes")?)?;

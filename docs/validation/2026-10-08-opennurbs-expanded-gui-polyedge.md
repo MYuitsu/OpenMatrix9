@@ -1,7 +1,7 @@
 # Expanded Rhino5 GUI acceptance and standalone reference gap — 2026-10-08
 
 Actual Rhino5.14.522.8390 document Open/SaveAs/reopen passes180 unchanged/moved
-OM9 V5 outputs. Report matches the frozen oracle and every source/saved SHA256;
+LAMYNUS V5 outputs. Report matches the frozen oracle and every source/saved SHA256;
 zero bad objects, maximum17-point deviation1.9131948672901813e-14mm with the
 unchanged1e-9mm threshold. Exact returned JSON and180 saved files are frozen in
 `rhino5-expanded-writer-20261008/`; user supplied completion True only, so no
@@ -32,7 +32,7 @@ Actual Rhino5 document acceptance pending. Probe opens test documents only after
 saving current work and writes test copies. Names/arity metadata preflight with
 negative controls is preparation evidence only. After target execution, inspect
 saved native classes and reference fields before selecting an adapter or a
-demonstrated target incompatibility. No public OM9 standalone admission change.
+demonstrated target incompatibility. No public LAMYNUS standalone admission change.
 
 Ruling: keep target document proof separate from deferred File3dm model API
 behavior; conservative delay costs time, preserves native data and prevents a

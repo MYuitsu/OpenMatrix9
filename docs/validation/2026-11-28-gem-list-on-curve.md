@@ -9,11 +9,11 @@ explicitly selected set of stones takes precedence, and document references
 are not retained. The panel includes illustrated parameter selectors and
 viewport handles.
 
-Validation on Windows, `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`:
+Validation on Windows, `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`:
 
-- `cargo test -p om9-app --no-default-features --test gem_placement`: 64 passed.
-- `cargo test -p om9-core --test gem_placement`: 27 passed.
-- `cargo test -p om9-app --no-default-features --lib list_position_handle_drag_routes_through_full_workbench`: one headless egui drag, Apply and Undo.
+- `cargo test -p lamynus-app --no-default-features --test gem_placement`: 64 passed.
+- `cargo test -p lamynus-core --test gem_placement`: 27 passed.
+- `cargo test -p lamynus-app --no-default-features --lib list_position_handle_drag_routes_through_full_workbench`: one headless egui drag, Apply and Undo.
 - `python tools/public_source_audit.py`: no errors.
 
 The tests cover multiple stone sizes and shapes, tapered offsets, rotation,

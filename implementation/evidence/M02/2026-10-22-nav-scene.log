@@ -1,8 +1,8 @@
     Blocking waiting for file lock on package cache
     Blocking waiting for file lock on package cache
-   Compiling om9-scene v0.1.0 (H:\OpenMatrix9\crates\om9-scene)
+   Compiling lamynus-scene v0.1.0 (H:\Lamynus\crates\lamynus-scene)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 2.94s
-     Running tests\camera_grid.rs (L:/om9-target\debug\deps\camera_grid-70dd08e7e87bc301.exe)
+     Running tests\camera_grid.rs (L:/lamynus-target\debug\deps\camera_grid-70dd08e7e87bc301.exe)
 
 running 5 tests
 test cplane_coordinate_resolution_is_independent_from_camera_navigation ... ok
@@ -13,7 +13,7 @@ test finite_grid_is_world_geometry_for_display_only_with_exact_subdivision ... o
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\camera_orbit.rs (L:/om9-target\debug\deps\camera_orbit-c3b305da90863ad7.exe)
+     Running tests\camera_orbit.rs (L:/lamynus-target\debug\deps\camera_orbit-c3b305da90863ad7.exe)
 
 running 5 tests
 test an_orthographic_view_zooms_its_span_and_keeps_the_eye ... ok
@@ -24,7 +24,7 @@ test orbit_keeps_the_target_and_the_distance ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\navigation_snapshot.rs (L:/om9-target\debug\deps\navigation_snapshot-75441b4671762ba3.exe)
+     Running tests\navigation_snapshot.rs (L:/lamynus-target\debug\deps\navigation_snapshot-75441b4671762ba3.exe)
 
 running 2 tests
 test conservative_pick_bounds_enclose_scaled_sheared_vertices_at_large_coordinates ... ok

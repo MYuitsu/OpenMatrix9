@@ -7,8 +7,8 @@ The manifest is the authoritative index, so this merger:
 - places each overlay L4 at
   ``<Mxx milestone>/<L2 dir>/<L3 dir>/<L4-nn - Label>/l4.json``
   together with its ``TASK.md``;
-- rewrites the overlay id (``OM9-M05-L4-09-001-01`` / ``OM9-M06-L4-14-001-01``)
-  to the milestone form (``OM9-L4-09-001-01`` / ``OM9-L4-14-001-01``), keeping the
+- rewrites the overlay id (``LAMYNUS-M05-L4-09-001-01`` / ``LAMYNUS-M06-L4-14-001-01``)
+  to the milestone form (``LAMYNUS-L4-09-001-01`` / ``LAMYNUS-L4-14-001-01``), keeping the
   overlay id on the record and rewriting intra-milestone dependencies;
 - fills ``children_l4`` / ``l4_status`` / planning state on the parents and the
   L1 count;
@@ -29,7 +29,7 @@ MILESTONES = ROOT / "Lamynus_Milestones"
 PACKAGES = {
     "m08": {
         "milestone_dir": "M08 - Advanced Jewelry Modeling",
-        # 22 of the 73 E13 L3 are OM9-L2-04-01 transform toolbars owned by M03 and
+        # 22 of the 73 E13 L3 are LAMYNUS-L2-04-01 transform toolbars owned by M03 and
         # explicitly executed in M08 without relocation, so their L4 land in the
         # M03 tree; the M08 tree holds the remaining 51 L3.
         "extra_milestone_dirs": ["M03 - Curve, Surface, Solid and 3DM Exchange"],
@@ -134,8 +134,8 @@ PACKAGES = {
         "label_order": ["SOURCE_AND_CONTRACT", "OWNER_INTEGRATION", "BE_EXPORT_ACCEPTANCE",
                         "FEBE_ACCEPTANCE", "ADVERSARIAL_GATE"],
         "l3_key": "parent_l3_id",
-        # OM9-L3-aa-bb-ccc -> OM9-L2-aa-bb (the L3 id carries its owner module).
-        "l2_key": lambda item: "OM9-L2-" + "-".join(item["parent_l3_id"].split("-")[2:4]),
+        # LAMYNUS-L3-aa-bb-ccc -> LAMYNUS-L2-aa-bb (the L3 id carries its owner module).
+        "l2_key": lambda item: "LAMYNUS-L2-" + "-".join(item["parent_l3_id"].split("-")[2:4]),
         "l4_path_key": "path",
         "task_md_key": "path",
         "planned_count_field": "planned_l4_count_m07",
@@ -147,10 +147,10 @@ PACKAGES = {
     },
 }
 
-OVERLAY_ID_RE = re.compile(r"^OM9-M\d\d-(L4-\d{2}-\d{3}-\d{2})$")
+OVERLAY_ID_RE = re.compile(r"^LAMYNUS-M\d\d-(L4-\d{2}-\d{3}-\d{2})$")
 # M07 already ships milestone-form ids and keeps the module ordinal, e.g.
-# OM9-L4-01-12-008-01; both forms normalise to OM9-L4-<...>.
-MILESTONE_ID_RE = re.compile(r"^OM9-(L4(?:-\d{2})?-\d{2}-\d{3}-\d{2})$")
+# LAMYNUS-L4-01-12-008-01; both forms normalise to LAMYNUS-L4-<...>.
+MILESTONE_ID_RE = re.compile(r"^LAMYNUS-(L4(?:-\d{2})?-\d{2}-\d{3}-\d{2})$")
 
 
 def read(path):
@@ -163,9 +163,9 @@ def write(path, data):
 
 
 def normalise_id(overlay_id):
-    """Map either id form onto the milestone form OM9-L4-... ."""
+    """Map either id form onto the milestone form LAMYNUS-L4-... ."""
     match = OVERLAY_ID_RE.match(overlay_id or "") or MILESTONE_ID_RE.match(overlay_id or "")
-    return "OM9-" + match.group(1) if match else None
+    return "LAMYNUS-" + match.group(1) if match else None
 
 
 def dep_list(value):

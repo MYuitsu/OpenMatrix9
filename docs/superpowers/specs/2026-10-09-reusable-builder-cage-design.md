@@ -16,7 +16,7 @@ native template geometry and source frame independently of output objects.
 Deleting an output does not delete its settings. Explicit restore rebuilds it;
 Match Attributes copies only selected compatible records to gems of the same
 declared shape. No deletion automatically recreates a deliberately removed model.
-The registered affine-template evaluator is an OM9 reusable recipe, not an
+The registered affine-template evaluator is an LAMYNUS reusable recipe, not an
 invented solver for every unavailable Matrix setting/cutter. Unsupported recipe
 versions and foreign links reject before writing. Existing native History policy,
 detach, warnings, Undo/Redo and cold FCStd restore apply to new output features.

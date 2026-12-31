@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Curve/surface interaction owned by Lamynus (OM9-L2-02-04): closest-point projection,
+//! Curve/surface interaction owned by Lamynus (LAMYNUS-L2-02-04): closest-point projection,
 //! pullback, curve/curve and curve/surface intersections, mesh projection, two-view
 //! point reconstruction, sketch-on-surface and B-Rep edge/isocurve extraction.
 //!

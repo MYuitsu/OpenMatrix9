@@ -1,4 +1,4 @@
-# OM9-VIEW-005 native capture, menu/CMD dialogs and cancellation.
+# LAMYNUS-VIEW-005 native capture, menu/CMD dialogs and cancellation.
 import os,json,traceback,re
 from pathlib import Path
 import sys

@@ -18,7 +18,7 @@ remesh buffer receipts use the value identity instead.
 Validation: core B-rep 24, scene 34, app topology owner 49 passed/2 ignored,
 Sphere/Gumball including v4 2 and GPU offscreen 29 passed. App no-default
 check, public-source audit and diff check passed. Builds used
-`L:/om9-target` and `-j 2`. This did not measure large-model latency, native
+`L:/lamynus-target` and `-j 2`. This did not measure large-model latency, native
 or process peak, or the running desktop. Document and Undo still own the
 original display; history source/proof retention and actual eviction remain
 open, so M0/M1 are not complete.

@@ -1,4 +1,4 @@
-"""OM9-SURFACE-001/003/009 native command, geometry and lifecycle checks."""
+"""LAMYNUS-SURFACE-001/003/009 native command, geometry and lifecycle checks."""
 import json
 import math
 import os
@@ -104,7 +104,7 @@ def run():
         events()
         console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'LamynusCommandTranscript')
         check('shared native command console', console is not None)
-        # OM9-SURFACE-009: equal-radius circles loft to an uncapped cylinder.
+        # LAMYNUS-SURFACE-009: equal-radius circles loft to an uncapped cylinder.
         doc = App.newDocument('LoftTest')
         doc.UndoMode = 1
         a = feature(doc, 'A', Part.Wire([Part.makeCircle(3)]))
@@ -112,9 +112,9 @@ def run():
         doc.recompute()
         d = start(doc, 'LAMYNUS_SurfaceLoft', [(a, ''), (b, '')])
         accept(d)
-        obj = surface(doc, 'OM9-SURFACE-009')
+        obj = surface(doc, 'LAMYNUS-SURFACE-009')
         check('Loft cylinder analytic area', abs(obj.Shape.Area - 2*math.pi*3*8) < 1e-5)
-        persist(doc, obj, 'OM9-SURFACE-009')
+        persist(doc, obj, 'LAMYNUS-SURFACE-009')
         doc = App.newDocument('GroupedLoft')
         doc.UndoMode = 1
         group = doc.addObject('App::Part', 'Group')
@@ -126,11 +126,11 @@ def run():
         doc.recompute()
         d = start(doc, 'LAMYNUS_SurfaceLoft', [(a, ''), (b, '')])
         accept(d)
-        obj = surface(doc, 'OM9-SURFACE-009')
+        obj = surface(doc, 'LAMYNUS-SURFACE-009')
         center = obj.Shape.CenterOfMass
         check('grouped Loft uses world placement', (center - App.Vector(20, 32, 42.5)).Length < 1e-6)
         App.closeDocument(doc.Name)
-        # OM9-SURFACE-001: circular section along a straight rail.
+        # LAMYNUS-SURFACE-001: circular section along a straight rail.
         doc = App.newDocument('Sweep1Test')
         doc.UndoMode = 1
         rail = feature(doc, 'Rail', Part.makeLine(App.Vector(0, 0, 0), App.Vector(0, 0, 8)))
@@ -138,10 +138,10 @@ def run():
         doc.recompute()
         d = start(doc, 'LAMYNUS_SurfaceSweepSweep1Rail', [(rail, ''), (profile, '')])
         accept(d)
-        obj = surface(doc, 'OM9-SURFACE-001')
+        obj = surface(doc, 'LAMYNUS-SURFACE-001')
         check('Sweep1 cylinder analytic area', abs(obj.Shape.Area - 2*math.pi*2*8) < 1e-5)
-        persist(doc, obj, 'OM9-SURFACE-001')
-        # OM9-SURFACE-003: second rail controls a varying strip width.
+        persist(doc, obj, 'LAMYNUS-SURFACE-001')
+        # LAMYNUS-SURFACE-003: second rail controls a varying strip width.
         doc = App.newDocument('Sweep2Test')
         doc.UndoMode = 1
         r1 = feature(doc, 'R1', Part.makeLine(App.Vector(0, 0, 0), App.Vector(0, 0, 10)))
@@ -151,11 +151,11 @@ def run():
         doc.recompute()
         d = start(doc, 'LAMYNUS_SurfaceSweepSweep2Rails', [(r1, ''), (r2, ''), (p1, ''), (p2, '')])
         accept(d)
-        obj = surface(doc, 'OM9-SURFACE-003')
+        obj = surface(doc, 'LAMYNUS-SURFACE-003')
         check('Sweep2 follows second rail: trapezoid area', abs(obj.Shape.Area - 65) < 1e-4)
         check('Sweep2 both rails lie on surface', r1.Shape.distToShape(obj.Shape)[0] < 1e-7
               and r2.Shape.distToShape(obj.Shape)[0] < 1e-7)
-        persist(doc, obj, 'OM9-SURFACE-003')
+        persist(doc, obj, 'LAMYNUS-SURFACE-003')
         # One profile: changing the second rail changes the swept width.
         doc = App.newDocument('Sweep2OneProfile')
         doc.UndoMode = 1
@@ -165,7 +165,7 @@ def run():
         doc.recompute()
         d = start(doc, 'LAMYNUS_SurfaceSweepSweep2Rails', [(r1, ''), (r2, ''), (p, '')])
         accept(d)
-        obj = surface(doc, 'OM9-SURFACE-003')
+        obj = surface(doc, 'LAMYNUS-SURFACE-003')
         check('Sweep2 one section varies width from second rail', abs(obj.Shape.Area - 70) < 1e-4)
         App.closeDocument(doc.Name)
         # Closed ring rail, closed profile: sweep produces an uncapped torus.
@@ -176,7 +176,7 @@ def run():
         doc.recompute()
         d = start(doc, 'LAMYNUS_SurfaceSweepSweep1Rail', [(r, ''), (p, '')])
         accept(d)
-        obj = surface(doc, 'OM9-SURFACE-001')
+        obj = surface(doc, 'LAMYNUS-SURFACE-001')
         check('closed ring Sweep1 torus area', abs(obj.Shape.Area - 4*math.pi**2*10*2) < 1e-3)
         App.closeDocument(doc.Name)
         # Closed Loft profiles: seam edits and flips preserve a valid surface.
@@ -192,7 +192,7 @@ def run():
         table.cellWidget(0, 1).setChecked(True)
         table.cellWidget(1, 1).setChecked(True)
         accept(d)
-        obj = surface(doc, 'OM9-SURFACE-009')
+        obj = surface(doc, 'LAMYNUS-SURFACE-009')
         # Shape.Area uses coarse integration for rational BSpline surfaces;
         # check the actual surface rather than mistaking integration error for deformation.
         face = obj.Shape.Faces[0]
@@ -237,9 +237,9 @@ def run():
         doc.recompute()
         d = start(doc, 'LAMYNUS_SurfaceLoft', [(a, 'Edge1'), (b, 'Edge1')])
         accept(d)
-        obj = surface(doc, 'OM9-SURFACE-009')
+        obj = surface(doc, 'LAMYNUS-SURFACE-009')
         check('Loft retains edge subreferences', all(ref[1] == ('Edge1',) for ref in obj.SourceCurves))
-        persist(doc, obj, 'OM9-SURFACE-009')
+        persist(doc, obj, 'LAMYNUS-SURFACE-009')
         # Cancelling on document close must remove preview and options safely.
         doc = App.newDocument('ClosingSurface')
         a = feature(doc, 'A', Part.makeLine(App.Vector(0, 0, 0), App.Vector(2, 0, 0)))

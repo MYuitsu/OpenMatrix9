@@ -12,7 +12,7 @@ def run():
         source=out/'picture-frame-probe.png';image=QtGui.QImage(120,60,QtGui.QImage.Format_RGBA8888);image.fill(QtGui.QColor(230,80,30,160));image.save(str(source))
         doc=App.newDocument('PictureFrameHostProbe');doc.UndoMode=1;doc.openTransaction('PictureFrame host capability')
         plane=doc.addObject('Image::ImagePlane','PictureFrame');plane.ImageFile=str(source);plane.XSize=20;plane.YSize=10;plane.Placement.Base=App.Vector(10,5,0);plane.ViewObject.DisplayMode='No shading';doc.recompute();doc.commitTransaction()
-        check('OM9-VIEW-001 native image feature and no-shading mode available',plane.TypeId=='Image::ImagePlane' and plane.ViewObject.DisplayMode=='No shading')
+        check('LAMYNUS-VIEW-001 native image feature and no-shading mode available',plane.TypeId=='Image::ImagePlane' and plane.ViewObject.DisplayMode=='No shading')
         check('native image size remains after assignment',abs(plane.XSize.Value-20)<1e-9 and abs(plane.YSize.Value-10)<1e-9)
         check('native image file copied into document storage',Path(plane.ImageFile).is_file() and Path(plane.ImageFile)!=source)
         doc.undo();check('native image creation Undo removes feature',not doc.Objects);doc.redo();plane=doc.getObject('PictureFrame');check('native image creation Redo restores feature',plane is not None and Path(plane.ImageFile).is_file())

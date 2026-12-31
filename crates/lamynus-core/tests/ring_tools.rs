@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Ring rail, jewelry size, profile placement, custom-rail validation, profile merge and
-//! cap primitives (`OM9-L3-04-02-001` … `-006`).
+//! cap primitives (`LAMYNUS-L3-04-02-001` … `-006`).
 use lamynus_core::{
     Error,
     budget::Limits,

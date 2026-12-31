@@ -46,7 +46,7 @@ def run():
   # single-curve Explode being unsupported. Keep the existing adapter behavior.
   doc=App.newDocument('ExplodeValidScalar');leaf=doc.addObject('Part::Feature','Line');leaf.Shape=Part.makeLine(App.Vector(),App.Vector(4,0,0));source=doc.addObject('App::Link','Block');source.setLink(leaf);source.LinkPlacement.Base=App.Vector(20,30,40);doc.recompute()
   Gui.Selection.clearSelection();Gui.Selection.addSelection(source);enter('Explode');enter();enter()
-  pieces=[o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-TOP11-005']
+  pieces=[o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOP11-005']
   check('valid scalar block leaf retains existing solver and world placement',len(pieces)==1 and abs(pieces[0].Shape.Length-4)<1e-7 and (pieces[0].Shape.CenterOfMass-App.Vector(22,30,40)).Length<1e-7 and doc.getObject('Line') is not None and doc.getObject('Block') is None)
   report['ok']=all(c['passed'] for c in report['checks'])
  except Exception:report['ok']=False;report['error']=traceback.format_exc()

@@ -4,7 +4,7 @@
 
 **Goal:** Implement the approved native property replay savepoint, preserving caller history, protected metadata/source state and document lifetime during Circle replay and rejection cleanup.
 
-**Architecture:** FreeCAD owns its property journal, checked rollback, object lifetime barrier and staged merge. Rust retains independent request/geometry/result validation; OM9 keeps existing native solvers. Circle uses the scope from before reading replay inputs through verified success or rollback/error cleanup.
+**Architecture:** FreeCAD owns its property journal, checked rollback, object lifetime barrier and staged merge. Rust retains independent request/geometry/result validation; LAMYNUS keeps existing native solvers. Circle uses the scope from before reading replay inputs through verified success or rollback/error cleanup.
 
 **Tech stack:** Existing FreeCAD App/Transaction/Property APIs, C++ native bridge, Rust validation and isolated native FCMacro tests.
 
@@ -20,7 +20,7 @@
 - Keep scope lifetime through capture/copy/merge/restore/destruction and paired error cleanup. Refuse close/remove/create before deletion queueing/allocation.
 - Reuse `H:/FreeCAD-src/build/relWithDebInfo`; no root reconfiguration, full FreeCAD build, full runtime clone or replacement of binaries in a live user host.
 - A necessary FreeCADApp change is authorized because journal isolation and lifetime state are private native fields. Explain that concrete reason before its isolated App build.
-- Build OM9 only through `build/build-om9-plugin.ps1` with its existing cache and an explicit matching App import override. Fingerprint loaded App/Gui/plugin/host.
+- Build LAMYNUS only through `build/build-lamynus-plugin.ps1` with its existing cache and an explicit matching App import override. Fingerprint loaded App/Gui/plugin/host.
 - Preserve all failed fixtures, source snapshots, models and logs. Do not reset/stage/commit unrelated concurrent changes.
 
 ## Review focus
@@ -65,7 +65,7 @@
 
 ## Task 4: Select the matching native SDK and integrate Circle
 
-**Files:** `H:/FreeCAD-src/build/prepare-isolated-native-app.py`, `build/build-om9-plugin.ps1`, standalone SDK adapter; OM9 `Gui/CircleHistory.cpp` and `Gui/CircleHistory.h` as required.
+**Files:** `H:/FreeCAD-src/build/prepare-isolated-native-app.py`, `build/build-lamynus-plugin.ps1`, standalone SDK adapter; LAMYNUS `Gui/CircleHistory.cpp` and `Gui/CircleHistory.h` as required.
 
 - [x] Add a validated App import override to the standalone builder if missing. Build only required FreeCADApp objects into an isolated native output; preserve shared SDK/host and prior App19.
 - [x] Start the scope before reading Circle replay metadata/sources, including refreshPlacements. Keep recipe-v2 and legacy solving, independent Rust source/contact/result checks and current native kernel validation.
@@ -83,7 +83,7 @@
 
 ## Task 6: Record evidence without narrowing the original goal
 
-**Files:** Spec v1 RCORE-01/Circle spec/checklists, FEATURES JSON/YAML, MANIFEST, `docs/openmatrix9-progress.json`, README and validation report.
+**Files:** Spec v1 RCORE-01/Circle spec/checklists, FEATURES JSON/YAML, MANIFEST, `docs/lamynus-progress.json`, README and validation report.
 
 - [ ] Record exact source/build/loaded module fingerprints, every actual host exit and failure/timeout, native state observations and measurable resource bounds.
 - [ ] Update synchronized views and catalog evidence only for the verified scope; run source audit and manifest/catalog consistency verification.
@@ -115,7 +115,7 @@ App191/Runtime193 giữ identity native cho Link/XLink, subname/shadow/partial f
 **Còn RED:** detached-object disposal16/32 và Rust121pass/1fail (raw native offset D3). Python property identity/orphan Save, frozen-source preparation và toàn bộ **Task2/3/full RCORE-01 còn mở**.
 
 - Task2/3 remain in_progress. Reproduce native PropertyPythonObject/Proxy inverse identity and orphan Save failure, implement protected native retention, then fix frozen-source preparation and detached object retirement while continuing all original RCORE01 requirements.
-- Evidence: H:/FreeCAD-src/Mod/OpenMatrix9/docs/validation/2026-10-12-rhino-core-native-value-snapshots.json
+- Evidence: H:/FreeCAD-src/Mod/Lamynus/docs/validation/2026-10-12-rhino-core-native-value-snapshots.json
 
 
 Checked native retirement verdict — 2026-10-12T12:07:51+07:00
@@ -124,7 +124,7 @@ App227/Runtime229 dùng lại transaction, native Property và Python exception 
 **3145/3145 assertion qua28 host** trên runtime tương ứng, gồm Python identity/private inverse72/201, finalizer6, frozen source180, native journal54, verdict50, cleanup14 và inverse retention12.
 **RCORE-01/Task2/3 vẫn đang triển khai.** Test gốc Python final release 5/8 và detached object 16/32 còn RED; Rust121 đạt/1 lỗi OffsetBezier D3. Các checkpoint phía dưới là bằng chứng lịch sử.
 
-Task2/3 remain in_progress. Evidence: H:/FreeCAD-src/Mod/OpenMatrix9/docs/validation/2026-10-12-rhino-core-native-retirement-verdict.json
+Task2/3 remain in_progress. Evidence: H:/FreeCAD-src/Mod/Lamynus/docs/validation/2026-10-12-rhino-core-native-retirement-verdict.json
 Next: Resolve native final-disposal recovery without weakening the original identity witnesses; investigate raw native OffsetBezier D3, aggregate admission/global participants, then continue every original RCORE01 adapter and C01-C12/T01-T11.
 
 
@@ -134,7 +134,7 @@ Theo thiết kế người dùng duyệt, identity/Redo được giữ khi từ 
 **App247/Runtime254/kernel240:3313/3313 kiểm tra qua28 host**; boundary162, logger24. OCCT D3 helper/direct curve/adaptor RED4/12→GREEN12/12; đủ19 họ/183 query,36 D3 được sửa và45 offset khớp đạo hàm độc lập. **Rust toàn bộ1037 đạt/0 lỗi.**
 **RCORE-01/Task2/3 vẫn đang triển khai:** aggregate budgets, global participants, lifecycle và toàn bộ hợp đồng gốc còn mở. Witness destructor-veto cũ giữ nguyên, đã được thay tiêu chí bởi thiết kế duyệt; các checkpoint dưới là lịch sử.
 
-Evidence: H:/FreeCAD-src/Mod/OpenMatrix9/docs/validation/2026-10-12-rhino-core-acceptance-offset-d3.json
+Evidence: H:/FreeCAD-src/Mod/Lamynus/docs/validation/2026-10-12-rhino-core-acceptance-offset-d3.json
 Next: Add failing constructor/history/name aggregate-budget tests and bounded native preflight; audit global/source participants and normal-close finalizer lifetime; continue all original RCORE01 services/adapters/C01-C12/T01-T11.
 
 
@@ -144,7 +144,7 @@ FreeCAD replay kiểm tổng history/property records và dung lượng snapshot
 **App273/plugin275/kernel240:3372/3372 kiểm tra hành vi qua34 host;33/34 host sạch log.** Một host close-object có startup Unhandled std::exception trước fixture, nên runtime gate chưa đạt toàn bộ. Snapshot38, normal-close finalizer16 và empty-group Redo5 đạt; các lượt diagnostic278/280 không cộng vào tổng. Rust toàn bộ lần gần nhất1037/0, không chạy lại cho thay đổi native này.
 **RCORE-01 vẫn đang triển khai:** startup deadlock, peak/opaque allocation, lifecycle và phần còn thiếu của hợp đồng gốc; các checklist lịch sử cần đối chiếu theo evidence, không tự coi mọi fixture đã đạt là chưa làm.
 
-Evidence: H:/FreeCAD-src/Mod/OpenMatrix9/docs/validation/2026-10-12-rhino-core-snapshot-history-disposal.json
+Evidence: H:/FreeCAD-src/Mod/Lamynus/docs/validation/2026-10-12-rhino-core-snapshot-history-disposal.json
 Next: Capture the remaining startup deadlock at its native origin; reconcile original RCORE01 accepted slices, then reproduce remaining object/member lifecycle and aggregate preparation budgets using existing FreeCAD and Rust mechanisms.
 
 
@@ -154,5 +154,5 @@ Notification lock — 2026-10-12T14:20:19+07:00
 **App273/plugin275/GUI287/kernel240:3375/3375 kiểm tra qua35 host sạch log, tất cả exit0.** Fixture popup RED2/3→GREEN3/3, stack native xác nhận nguyên nhân. Giữ các lỗi startup274/278/284 và các crash cũ làm evidence lịch sử. Rust toàn bộ lần gần nhất1037/0, không chạy lại cho thay đổi GUI native này.
 **RCORE-01 vẫn đang triển khai:** còn các phần chưa có evidence đầy đủ về conversion, consumer/result, ownership/preservation, aggregate bounds và lifecycle/cache; T01-T11 đã có accepted slices, không mở lại toàn bộ chỉ vì checkbox lịch sử.
 
-Evidence: H:/FreeCAD-src/Mod/OpenMatrix9/docs/validation/2026-10-12-rhino-core-notification-lock.json
+Evidence: H:/FreeCAD-src/Mod/Lamynus/docs/validation/2026-10-12-rhino-core-notification-lock.json
 Next: Continue remaining native derived-object/member lifecycle witnesses and aggregate preparation budgets, then mesh/special Edit GeometryResult consumers using existing FreeCAD ownership and prepared discrete snapshots.

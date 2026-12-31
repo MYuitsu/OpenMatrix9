@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `OM9-L3-03-03-001`: Matrix plain/Shift/Ctrl click mapping and locked refusal.
+//! `LAMYNUS-L3-03-03-001`: Matrix plain/Shift/Ctrl click mapping and locked refusal.
 use eframe::egui::{self, Event, Modifiers, PointerButton, Pos2, Rect, Vec2};
 use lamynus_app::ui::MatrixApp;
 use lamynus_core::{

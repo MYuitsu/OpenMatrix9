@@ -35,7 +35,7 @@ impl Controller {
         // menu entry (also used by the typed macro) for History and Enter.
         let key = self.invoked_feature.as_deref()
             .filter(|id| (solid::mode_command(id).is_some_and(|(owner, _)| owner == feature)
-                || (*id == "SolidGVDMultiPipe" && feature == "OM9-SOLID-011"))
+                || (*id == "SolidGVDMultiPipe" && feature == "LAMYNUS-SOLID-011"))
                 && crate::icons::icon_name(id).is_some())
             .unwrap_or(feature)
             .to_owned();
@@ -92,8 +92,8 @@ impl Controller {
 /// Settings icons carry milestone IDs while their sessions and saved recipes use Builder codes.
 pub(super) fn setting_command_key(feature: &str) -> &str {
     match feature {
-        "OM9-SETTING-006" => super::head_commands::BEZEL_CUTTER,
-        id if id.starts_with("OM9-SETTING-") => crate::icons::command_key_for(id).unwrap_or(id),
+        "LAMYNUS-SETTING-006" => super::head_commands::BEZEL_CUTTER,
+        id if id.starts_with("LAMYNUS-SETTING-") => crate::icons::command_key_for(id).unwrap_or(id),
         other => other,
     }
 }
@@ -504,7 +504,7 @@ impl Controller {
             }
         }
         // The Curve menu shows labels; typing the visible label must reach the same command
-        // as clicking the row (OM9-L2-03-16), including the two rows whose documented script
+        // as clicking the row (LAMYNUS-L2-03-16), including the two rows whose documented script
         // is a shared Matrix sequence (`Curve 2 Views with History`, `Sketch on Mesh`).
         // `Soft Edit` is also a Surface row: the Curve row keeps the shared label here and
         // `resolve_typed_command` hands it to Surface when a surface is selected.
@@ -577,15 +577,15 @@ impl Controller {
                 .iter().any(|alias| t.eq_ignore_ascii_case(alias)) => &[super::VIEW_ACTUAL],
             t if ["Zoom1To1Calibrate", "Zoom1:1Calibrate", "Zoom 1:1 Calibrate", "ViewZoomZoom1To1Calibrate"]
                 .iter().any(|alias| t.eq_ignore_ascii_case(alias)) => &[super::VIEW_CALIBRATE],
-            t if ["ZoomDynamic", "Zoom_Dynamic", "Zoom Dynamic", "ViewZoomZoomDynamic", "OM9-VIEW-004"]
+            t if ["ZoomDynamic", "Zoom_Dynamic", "Zoom Dynamic", "ViewZoomZoomDynamic", "LAMYNUS-VIEW-004"]
                 .iter().any(|alias| t.eq_ignore_ascii_case(alias)) => &[super::VIEW_DYNAMIC],
-            t if ["ZoomWindow", "Zoom_Window", "Zoom Window", "ViewZoomZoomWindow", "OM9-VIEW-008"]
+            t if ["ZoomWindow", "Zoom_Window", "Zoom Window", "ViewZoomZoomWindow", "LAMYNUS-VIEW-008"]
                 .iter().any(|alias| t.eq_ignore_ascii_case(alias)) => &[super::VIEW_WINDOW],
-            t if ["Crosshairs", "Set Crosshairs", "OthersSetCrosshairs", "OM9-VIEW-009"]
+            t if ["Crosshairs", "Set Crosshairs", "OthersSetCrosshairs", "LAMYNUS-VIEW-009"]
                 .iter().any(|alias| t.eq_ignore_ascii_case(alias)) => &[super::VIEW_CROSSHAIRS],
-            t if ["RestoreViewports", "Restore Viewports", "ViewRestoreViewports", "OM9-VIEW-002"]
+            t if ["RestoreViewports", "Restore Viewports", "ViewRestoreViewports", "LAMYNUS-VIEW-002"]
                 .iter().any(|alias| t.eq_ignore_ascii_case(alias)) => &[super::VIEW_RESTORE],
-            t if ["SynchronizeViews", "Synchronize Views", "OthersViewSynchronizeViews", "OM9-VIEW-003"]
+            t if ["SynchronizeViews", "Synchronize Views", "OthersViewSynchronizeViews", "LAMYNUS-VIEW-003"]
                 .iter().any(|alias| t.eq_ignore_ascii_case(alias)) => &[super::VIEW_SYNC],
             t if t.eq_ignore_ascii_case("ZoomExtents")
                 || t.eq_ignore_ascii_case("Zoom_Extents")
@@ -596,7 +596,7 @@ impl Controller {
             }
             t if t.eq_ignore_ascii_case("ZoomSelected")
                 || t.eq_ignore_ascii_case("Zoom_Selected")
-                || t.eq_ignore_ascii_case("OM9-VIEW-007")
+                || t.eq_ignore_ascii_case("LAMYNUS-VIEW-007")
                 || t.eq_ignore_ascii_case("ZS")
                 || t.eq_ignore_ascii_case("ViewZoomZoomSelected") =>
             {
@@ -605,7 +605,7 @@ impl Controller {
             t if t.eq_ignore_ascii_case("Home") || t.eq_ignore_ascii_case("ViewHome") => {
                 &["ViewHome"]
             }
-            t if ["Center", "ViewCenter", "CenterViewport", "Center Viewport", "ViewSetCameraCenterViewport", "OM9-VIEW-012"]
+            t if ["Center", "ViewCenter", "CenterViewport", "Center Viewport", "ViewSetCameraCenterViewport", "LAMYNUS-VIEW-012"]
                 .iter().any(|alias| t.eq_ignore_ascii_case(alias)) => {
                 &["ViewCenter"]
             }
@@ -634,7 +634,7 @@ impl IconTarget {
 }
 
 pub(super) fn is_join_history(name: &str) -> bool {
-    ["gvJoinHistory", "JoinHistory", "OM9-TOOLS-017"]
+    ["gvJoinHistory", "JoinHistory", "LAMYNUS-TOOLS-017"]
         .iter()
         .any(|candidate| name.trim().eq_ignore_ascii_case(candidate))
 }
@@ -722,7 +722,7 @@ impl Controller {
     }
     /// Menu/icon/F6 gate: a built-in operation or a command an enabled add-on provides.
     pub fn is_available(&self, feature: &str) -> bool {
-        if feature == "OM9-UTIL-001" && self.curve_direction_unavailable().is_some() {
+        if feature == "LAMYNUS-UTIL-001" && self.curve_direction_unavailable().is_some() {
             return false;
         }
         let addon = self.addon_code(feature);

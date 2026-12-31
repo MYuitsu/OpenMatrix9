@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""Real-window evidence for OM9-L3-01-01-003 (menu reorder, collapse and float).
+"""Real-window evidence for LAMYNUS-L3-01-01-003 (menu reorder, collapse and float).
 
 Runs the application with `--ui-audit` and `LAMYNUS_UI_AUDIT_PANELS=<scenario>`; the
 application drives a real menu drag with real pointer events, records what the
@@ -504,7 +504,7 @@ def main() -> int:
             print(f"     - {problem}")
     summary = {
         "schema": "lamynus.m01.l3_003.panels-summary.v1",
-        "l3_id": "OM9-L3-01-01-003",
+        "l3_id": "LAMYNUS-L3-01-01-003",
         "binary": str(binary),
         "window": WINDOW,
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),

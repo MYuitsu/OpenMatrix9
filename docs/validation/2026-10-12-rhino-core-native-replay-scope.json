@@ -52,29 +52,29 @@
       "sha256": "ee74b4bf1e7ad2a03e109a500818161d52a3f1bcd8d74b4ac2011fcae8987c67"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/tests/native/replay_scope_probe.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/tests/native/replay_scope_probe.cpp",
       "bytes": 2927,
       "sha256": "a81c5601a866a414c788b229906a270d3c1949ac128c2f270c9f1b6415babd49"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/tests/rhino_core_replay_scope_smoke.FCMacro",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/tests/rhino_core_replay_scope_smoke.FCMacro",
       "bytes": 6056,
       "sha256": "ac6ad41ec5ed39f5ef964aa19276e01d2d6c3ad019b2fee75fc6ba6c077ab986"
     }
   ],
   "scope_assertions": {
-    "artifact": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-test126-offscreen-20261012",
+    "artifact": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-test126-offscreen-20261012",
     "checks": 744,
     "passed": 744,
     "failed": 0,
     "launch": {
-      "host": "C:/Users/nguye/.codex/om9-native-tests/atomic-host-app-replay-scope125-20261012/OM9NativeGuiTest.exe",
+      "host": "C:/Users/nguye/.codex/lamynus-native-tests/atomic-host-app-replay-scope125-20261012/LamynusNativeGuiTest.exe",
       "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-      "plugin": "H:\\FreeCAD-src\\build\\initial-contacts-runtime112-20261012\\bin\\OpenMatrix9Gui.pyd",
+      "plugin": "H:\\FreeCAD-src\\build\\initial-contacts-runtime112-20261012\\bin\\LamynusGui.pyd",
       "plugin_sha256": "AF1836F636C5DFEC633FA7771B104995B6F3E3391A7DB37F2DEE65349DD8A692",
       "pid": 68852,
-      "module_root": "H:\\FreeCAD-src\\build\\initial-contacts-runtime112-20261012\\Mod\\OpenMatrix9",
-      "output": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-test126-offscreen-20261012",
+      "module_root": "H:\\FreeCAD-src\\build\\initial-contacts-runtime112-20261012\\Mod\\Lamynus",
+      "output": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-test126-offscreen-20261012",
       "exit_code": 0
     },
     "unhandled_shutdown_lines": [
@@ -84,37 +84,37 @@
     "runtime_gate_clean": false,
     "files": [
       {
-        "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-test126-offscreen-20261012/results.json",
+        "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-test126-offscreen-20261012/results.json",
         "bytes": 144633,
         "sha256": "8029172daea1ac1a8bff0cf5c33825a8d132e738b7cc09bd1fbb4e4fb6420901"
       },
       {
-        "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-test126-offscreen-20261012/shared-host-launch.json",
+        "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-test126-offscreen-20261012/shared-host-launch.json",
         "bytes": 627,
         "sha256": "27c18dd80fc2f5ad5c54b1954524f41c29cd8384d267db99e7d2a1d8a6d2b331"
       },
       {
-        "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-test126-offscreen-20261012/loaded-native-app.json",
+        "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-test126-offscreen-20261012/loaded-native-app.json",
         "bytes": 254,
         "sha256": "b4d87fe5ae4fab1ca0c7e4a1dff3c8c286df1f8e36e26413308b13f47202ef83"
       },
       {
-        "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-test126-offscreen-20261012/loaded-native-gui.json",
+        "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-test126-offscreen-20261012/loaded-native-gui.json",
         "bytes": 172,
         "sha256": "eff86c5a05e5d5efd68f701954972deca60c899cc0c32f276cb88dfe52bdf274"
       },
       {
-        "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-test126-offscreen-20261012/host-stdout.log",
+        "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-test126-offscreen-20261012/host-stdout.log",
         "bytes": 378,
         "sha256": "d6a18305fe54b75d465639ff5e6e7e31e551078e0bf4e4d5afc012014a7a146c"
       },
       {
-        "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-test126-offscreen-20261012/host-stderr.log",
+        "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-test126-offscreen-20261012/host-stderr.log",
         "bytes": 16946,
         "sha256": "545ed2e3b64520bb1bc6c8140d247c3840da5c4169ab757c4820c88b9c3b9ceb"
       },
       {
-        "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-test126-offscreen-20261012/select-plugin.FCMacro",
+        "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-test126-offscreen-20261012/select-plugin.FCMacro",
         "bytes": 2829,
         "sha256": "576dd9214ecc869b44fc554dfbc89916f3c38591e9138eef39a00ebbab88a88a"
       }
@@ -128,110 +128,110 @@
   "scope_runtime_gate_clean": false,
   "regressions": [
     {
-      "artifact": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-result125-offscreen-20261012",
+      "artifact": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-result125-offscreen-20261012",
       "checks": 33,
       "passed": 33,
       "failed": 0,
       "launch": {
-        "host": "C:/Users/nguye/.codex/om9-native-tests/atomic-host-app-replay-scope125-20261012/OM9NativeGuiTest.exe",
+        "host": "C:/Users/nguye/.codex/lamynus-native-tests/atomic-host-app-replay-scope125-20261012/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\initial-contacts-runtime112-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\initial-contacts-runtime112-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "AF1836F636C5DFEC633FA7771B104995B6F3E3391A7DB37F2DEE65349DD8A692",
         "pid": 55988,
-        "module_root": "H:\\FreeCAD-src\\build\\initial-contacts-runtime112-20261012\\Mod\\OpenMatrix9",
-        "output": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-result125-offscreen-20261012",
+        "module_root": "H:\\FreeCAD-src\\build\\initial-contacts-runtime112-20261012\\Mod\\Lamynus",
+        "output": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-result125-offscreen-20261012",
         "exit_code": 0
       },
       "unhandled_shutdown_lines": [],
       "runtime_gate_clean": true,
       "files": [
         {
-          "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-result125-offscreen-20261012/results.json",
+          "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-result125-offscreen-20261012/results.json",
           "bytes": 458247,
           "sha256": "4c2efdb2a783ae75d0a93dc8cecbb1c0a136a1e2b070a15910cb51c537a63d31"
         },
         {
-          "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-result125-offscreen-20261012/shared-host-launch.json",
+          "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-result125-offscreen-20261012/shared-host-launch.json",
           "bytes": 629,
           "sha256": "4e673b378816de5e37eff4dd743ff7ca0ed1d73da523eedb2c506eda50232e60"
         },
         {
-          "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-result125-offscreen-20261012/loaded-native-app.json",
+          "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-result125-offscreen-20261012/loaded-native-app.json",
           "bytes": 254,
           "sha256": "b4d87fe5ae4fab1ca0c7e4a1dff3c8c286df1f8e36e26413308b13f47202ef83"
         },
         {
-          "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-result125-offscreen-20261012/loaded-native-gui.json",
+          "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-result125-offscreen-20261012/loaded-native-gui.json",
           "bytes": 172,
           "sha256": "eff86c5a05e5d5efd68f701954972deca60c899cc0c32f276cb88dfe52bdf274"
         },
         {
-          "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-result125-offscreen-20261012/host-stdout.log",
+          "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-result125-offscreen-20261012/host-stdout.log",
           "bytes": 378,
           "sha256": "d6a18305fe54b75d465639ff5e6e7e31e551078e0bf4e4d5afc012014a7a146c"
         },
         {
-          "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-result125-offscreen-20261012/host-stderr.log",
+          "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-result125-offscreen-20261012/host-stderr.log",
           "bytes": 7134,
           "sha256": "b93bf8387757423164439ade508bc60693f9081b0e5d199b394236d673acf6f7"
         },
         {
-          "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-result125-offscreen-20261012/select-plugin.FCMacro",
+          "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-result125-offscreen-20261012/select-plugin.FCMacro",
           "bytes": 2852,
           "sha256": "2ce10f6c6b8bf71bb58352658105b190de83e3700ec91ed36be11297cdb8eae7"
         }
       ]
     },
     {
-      "artifact": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-modes128-offscreen-20261012",
+      "artifact": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-modes128-offscreen-20261012",
       "checks": 109,
       "passed": 109,
       "failed": 0,
       "launch": {
-        "host": "C:/Users/nguye/.codex/om9-native-tests/atomic-host-app-replay-scope125-20261012/OM9NativeGuiTest.exe",
+        "host": "C:/Users/nguye/.codex/lamynus-native-tests/atomic-host-app-replay-scope125-20261012/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\initial-contacts-runtime112-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\initial-contacts-runtime112-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "AF1836F636C5DFEC633FA7771B104995B6F3E3391A7DB37F2DEE65349DD8A692",
         "pid": 44812,
-        "module_root": "H:\\FreeCAD-src\\build\\initial-contacts-runtime112-20261012\\Mod\\OpenMatrix9",
-        "output": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-modes128-offscreen-20261012",
+        "module_root": "H:\\FreeCAD-src\\build\\initial-contacts-runtime112-20261012\\Mod\\Lamynus",
+        "output": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-modes128-offscreen-20261012",
         "exit_code": 0
       },
       "unhandled_shutdown_lines": [],
       "runtime_gate_clean": true,
       "files": [
         {
-          "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-modes128-offscreen-20261012/results.json",
+          "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-modes128-offscreen-20261012/results.json",
           "bytes": 21944,
           "sha256": "418e66f05451330f64cb997687fb64f158111e656e7742c82f42cf39a07cd018"
         },
         {
-          "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-modes128-offscreen-20261012/shared-host-launch.json",
+          "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-modes128-offscreen-20261012/shared-host-launch.json",
           "bytes": 628,
           "sha256": "cfc8b2f5e7130d382e003565d59aa9b810aed7ad27e9472ace1b47fdc97025b0"
         },
         {
-          "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-modes128-offscreen-20261012/loaded-native-app.json",
+          "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-modes128-offscreen-20261012/loaded-native-app.json",
           "bytes": 254,
           "sha256": "b4d87fe5ae4fab1ca0c7e4a1dff3c8c286df1f8e36e26413308b13f47202ef83"
         },
         {
-          "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-modes128-offscreen-20261012/loaded-native-gui.json",
+          "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-modes128-offscreen-20261012/loaded-native-gui.json",
           "bytes": 172,
           "sha256": "eff86c5a05e5d5efd68f701954972deca60c899cc0c32f276cb88dfe52bdf274"
         },
         {
-          "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-modes128-offscreen-20261012/host-stdout.log",
+          "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-modes128-offscreen-20261012/host-stdout.log",
           "bytes": 15264,
           "sha256": "f5c2e18f5a2a7d99f55be17985d950b08d58c0d91807813285030b78ba5620eb"
         },
         {
-          "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-modes128-offscreen-20261012/host-stderr.log",
+          "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-modes128-offscreen-20261012/host-stderr.log",
           "bytes": 37804,
           "sha256": "dd7c46d341673de7ffa4ff2cdb584fc8dc96629f09978cb8455f4a2e97b54a0b"
         },
         {
-          "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-modes128-offscreen-20261012/select-plugin.FCMacro",
+          "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-modes128-offscreen-20261012/select-plugin.FCMacro",
           "bytes": 2855,
           "sha256": "6da7a4f5bfd2300a9fef0c2f9affd2df1954bae97d57428af8599ca83535734b"
         }
@@ -240,55 +240,55 @@
   ],
   "regression_checks": 142,
   "atomic_baseline": {
-    "artifact": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-atomic125-offscreen-20261012",
+    "artifact": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-atomic125-offscreen-20261012",
     "checks": 432,
     "passed": 355,
     "failed": 77,
     "launch": {
-      "host": "C:/Users/nguye/.codex/om9-native-tests/atomic-host-app-replay-scope125-20261012/OM9NativeGuiTest.exe",
+      "host": "C:/Users/nguye/.codex/lamynus-native-tests/atomic-host-app-replay-scope125-20261012/LamynusNativeGuiTest.exe",
       "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-      "plugin": "H:\\FreeCAD-src\\build\\initial-contacts-runtime112-20261012\\bin\\OpenMatrix9Gui.pyd",
+      "plugin": "H:\\FreeCAD-src\\build\\initial-contacts-runtime112-20261012\\bin\\LamynusGui.pyd",
       "plugin_sha256": "AF1836F636C5DFEC633FA7771B104995B6F3E3391A7DB37F2DEE65349DD8A692",
       "pid": 53972,
-      "module_root": "H:\\FreeCAD-src\\build\\initial-contacts-runtime112-20261012\\Mod\\OpenMatrix9",
-      "output": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-atomic125-offscreen-20261012",
+      "module_root": "H:\\FreeCAD-src\\build\\initial-contacts-runtime112-20261012\\Mod\\Lamynus",
+      "output": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-atomic125-offscreen-20261012",
       "exit_code": 0
     },
     "unhandled_shutdown_lines": [],
     "runtime_gate_clean": true,
     "files": [
       {
-        "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-atomic125-offscreen-20261012/results.json",
+        "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-atomic125-offscreen-20261012/results.json",
         "bytes": 189203,
         "sha256": "544831380d0039cd2b5ed8bd288cd934061b457d65491a179fae394173c85cb7"
       },
       {
-        "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-atomic125-offscreen-20261012/shared-host-launch.json",
+        "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-atomic125-offscreen-20261012/shared-host-launch.json",
         "bytes": 629,
         "sha256": "96c7e570eb44378aa47d7c5e5b046b9dfdf7e664859591cd1b8b83a614b329d2"
       },
       {
-        "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-atomic125-offscreen-20261012/loaded-native-app.json",
+        "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-atomic125-offscreen-20261012/loaded-native-app.json",
         "bytes": 254,
         "sha256": "b4d87fe5ae4fab1ca0c7e4a1dff3c8c286df1f8e36e26413308b13f47202ef83"
       },
       {
-        "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-atomic125-offscreen-20261012/loaded-native-gui.json",
+        "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-atomic125-offscreen-20261012/loaded-native-gui.json",
         "bytes": 172,
         "sha256": "eff86c5a05e5d5efd68f701954972deca60c899cc0c32f276cb88dfe52bdf274"
       },
       {
-        "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-atomic125-offscreen-20261012/host-stdout.log",
+        "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-atomic125-offscreen-20261012/host-stdout.log",
         "bytes": 378,
         "sha256": "d6a18305fe54b75d465639ff5e6e7e31e551078e0bf4e4d5afc012014a7a146c"
       },
       {
-        "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-atomic125-offscreen-20261012/host-stderr.log",
+        "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-atomic125-offscreen-20261012/host-stderr.log",
         "bytes": 52950,
         "sha256": "884bd4e959ce1943ca9dd32018fff0c70c6e4323ecc3ef48f5d520ccb60a95c3"
       },
       {
-        "path": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-atomic125-offscreen-20261012/select-plugin.FCMacro",
+        "path": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-atomic125-offscreen-20261012/select-plugin.FCMacro",
         "bytes": 2852,
         "sha256": "5a26329c99b52c0c73722a48f70c3facb96e83391a6eeb97b2f55e411a69044d"
       }
@@ -296,7 +296,7 @@
   },
   "atomic_callbacks": 48,
   "selected_app": {
-    "path": "C:/Users/nguye/.codex/om9-native-tests/atomic-host-app-replay-scope125-20261012/FreeCADApp.dll",
+    "path": "C:/Users/nguye/.codex/lamynus-native-tests/atomic-host-app-replay-scope125-20261012/FreeCADApp.dll",
     "bytes": 7822336,
     "sha256": "313d26cebfffbb3e0d55d910abead14be87c54f9022b4ae15b53bab216d60604"
   },
@@ -306,33 +306,33 @@
     "sha256": "8819fc482151dfef1964d7d3071ebd67ab3137a5a9d660b99a708ce13c395677"
   },
   "host_executable": {
-    "path": "C:/Users/nguye/.codex/om9-native-tests/atomic-host-app-replay-scope125-20261012/OM9NativeGuiTest.exe",
+    "path": "C:/Users/nguye/.codex/lamynus-native-tests/atomic-host-app-replay-scope125-20261012/LamynusNativeGuiTest.exe",
     "bytes": 743424,
     "sha256": "edacc467a1bbf247b7339496ea3e7a6fd81d73dd0dca1e33647aa3a6abd351da"
   },
   "plugin": {
-    "path": "H:/FreeCAD-src/build/initial-contacts-runtime112-20261012/bin/OpenMatrix9Gui.pyd",
+    "path": "H:/FreeCAD-src/build/initial-contacts-runtime112-20261012/bin/LamynusGui.pyd",
     "bytes": 16990720,
     "sha256": "af1836f636c5dfec633fa7771b104995b6f3e3391a7db37f2dee65349dd8a692"
   },
   "build": {
     "inputs": {
-      "path": "C:/Users/nguye/.codex/om9-native-tests/atomic-host-app-replay-scope125-20261012/inputs.json",
+      "path": "C:/Users/nguye/.codex/lamynus-native-tests/atomic-host-app-replay-scope125-20261012/inputs.json",
       "bytes": 44259,
       "sha256": "b8e1a6f302ed4ffbb3b5b69553fb9cfe7e7b5b9c77be3fc0fc803cdad4fe315e"
     },
     "receipt": {
-      "path": "C:/Users/nguye/.codex/om9-native-tests/atomic-host-app-replay-scope125-20261012/build.exit.json",
+      "path": "C:/Users/nguye/.codex/lamynus-native-tests/atomic-host-app-replay-scope125-20261012/build.exit.json",
       "bytes": 116,
       "sha256": "0071a527b8d50225c041bcb6df649332f9ae9fe0dcf2fc85684800638ba5a0f4"
     },
     "compile_log": {
-      "path": "C:/Users/nguye/.codex/om9-native-tests/atomic-host-app-replay-scope125-20261012/compile.log",
+      "path": "C:/Users/nguye/.codex/lamynus-native-tests/atomic-host-app-replay-scope125-20261012/compile.log",
       "bytes": 2896,
       "sha256": "3ee60fd1d2eb56ad9fff90078acb7db23040229e91e7e61a73d2175e58c3be2f"
     },
     "link_log": {
-      "path": "C:/Users/nguye/.codex/om9-native-tests/atomic-host-app-replay-scope125-20261012/link.log",
+      "path": "C:/Users/nguye/.codex/lamynus-native-tests/atomic-host-app-replay-scope125-20261012/link.log",
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -366,16 +366,16 @@
     "interpretation": "Native API absence, not744 old behavioral failures"
   },
   "undo_mode_red": {
-    "artifact": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-test124-offscreen-20261012",
+    "artifact": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-test124-offscreen-20261012",
     "checks": 783,
     "passed": 731,
     "failed": 52,
     "actual_host_exit": 0,
     "reason": "All52 request0 assertions fail because getter remains1; original public setter was a stub"
   },
-  "excluded_fixture_getter_setup": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-test122-offscreen-20261012",
+  "excluded_fixture_getter_setup": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-test122-offscreen-20261012",
   "native_timeout": {
-    "artifact": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-test123-offscreen-20261012",
+    "artifact": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-test123-offscreen-20261012",
     "terminal": {
       "pid": 69032,
       "accepted": false,
@@ -387,7 +387,7 @@
     "reason": "Unhandled GUI std::exception and timeout; old probe lacked Base::Exception ABI catches"
   },
   "excluded_missing_helper": {
-    "artifact": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-modes125-offscreen-20261012",
+    "artifact": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-modes125-offscreen-20261012",
     "terminal": {
       "pid": 74608,
       "reason": "Startup/fixture timeout, owned handle killed",
@@ -395,7 +395,7 @@
       "accepted": false
     }
   },
-  "excluded_module_pin": "C:/Users/nguye/.codex/om9-native-tests/replay-scope-modes127-offscreen-20261012",
+  "excluded_module_pin": "C:/Users/nguye/.codex/lamynus-native-tests/replay-scope-modes127-offscreen-20261012",
   "storage": {
     "native_output_on_C": true,
     "shared_sdk_reused": true,
@@ -410,7 +410,7 @@
       "sha256": "79106e19801c940505f3a55d8e8a92f5076066e873cb00d5e1de860920581670"
     },
     "retired_generated_ilk": {
-      "path": "C:/Users/nguye/.codex/om9-native-tests/retired-app117-ilk.json",
+      "path": "C:/Users/nguye/.codex/lamynus-native-tests/retired-app117-ilk.json",
       "bytes": 324,
       "sha256": "ffa633db08719a6d892adc16195b435585f1218ae6b834d3863d6a598e050b26"
     },

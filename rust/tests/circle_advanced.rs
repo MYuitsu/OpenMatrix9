@@ -1,4 +1,4 @@
-//! OM9-CURVE-005 advanced construction semantics.
+//! LAMYNUS-CURVE-005 advanced construction semantics.
 use lamynus_rust::curve::{CurveSession, Effect};
 fn session() -> CurveSession {
     let mut s = CurveSession::default();

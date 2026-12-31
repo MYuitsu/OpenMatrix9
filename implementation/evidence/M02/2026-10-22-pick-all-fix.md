@@ -2,14 +2,14 @@
 
 ## Symptom
 
-`om9-app/tests/pick_disambiguation.rs::escaping_the_choice_keeps_the_previous_selection`
+`lamynus-app/tests/pick_disambiguation.rs::escaping_the_choice_keeps_the_previous_selection`
 failed deterministically in the checked-out tree: the click on two overlapping points produced
 **0** ambiguity candidates where the oracle requires **2**. The failing run is
 `implementation/evidence/M02/2026-10-22-pick-disambiguation-retry.log`.
 
 ## Cause
 
-`crates/om9-scene/src/picking.rs::pick_candidates` used one depth early-out for both query modes:
+`crates/lamynus-scene/src/picking.rs::pick_candidates` used one depth early-out for both query modes:
 
 ```rust
 if sphere_depth - radius > best_depth {
@@ -37,7 +37,7 @@ Also removed the now-obsolete `let _ = nearest_only;`.
 
 ## Regression
 
-`crates/om9-scene/tests/acceptance_l2_01_07.rs`:
+`crates/lamynus-scene/tests/acceptance_l2_01_07.rs`:
 `two_objects_on_one_ray_are_both_candidates_in_every_publication`
 
 It creates two points on the same camera ray (z = 0 and z = -4) 32 times with fresh identities,
@@ -48,11 +48,11 @@ only the nearest root.
 
 | Run | Result |
 |---|---|
-| `cargo test -p om9-scene --test acceptance_l2_01_07` | 9 passed |
-| `cargo test -p om9-scene` | 82 passed |
-| `cargo test -p om9-app --test pick_disambiguation` × 10 | 10/10 runs, 5 passed each |
-| `cargo test -p om9-app` selection/Gumball targets | 63 passed |
-| `cargo clippy -p om9-scene --all-targets -- -D warnings` | exit 0 |
+| `cargo test -p lamynus-scene --test acceptance_l2_01_07` | 9 passed |
+| `cargo test -p lamynus-scene` | 82 passed |
+| `cargo test -p lamynus-app --test pick_disambiguation` × 10 | 10/10 runs, 5 passed each |
+| `cargo test -p lamynus-app` selection/Gumball targets | 63 passed |
+| `cargo clippy -p lamynus-scene --all-targets -- -D warnings` | exit 0 |
 
 No document format, kernel ABI, selection-set contract or Gumball transaction changed. The fix
 only affects candidate enumeration for the ambiguity popup; `pick` with `nearest_only = true`

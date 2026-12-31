@@ -1,0 +1,12 @@
+{
+  "l4": "LAMYNUS-L4-03-10-001-03",
+  "l3": "LAMYNUS-L3-03-10-001",
+  "date": "2026-10-22",
+  "status": "IMPLEMENTED_AND_TESTED",
+  "source_paths": [
+    "crates/lamynus-app/src/transcript.rs",
+    "crates/lamynus-app/src/ui.rs"
+  ],
+  "tests": "command_feedback_adapter 5 passed",
+  "oracle": "typed alias submits one command and echoes canonical ID"
+}

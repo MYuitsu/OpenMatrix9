@@ -1,5 +1,5 @@
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
-     Running tests\surface_menu.rs (L:\om9-target\debug\deps\surface_menu-a54d54ca9421cfb4.exe)
+     Running tests\surface_menu.rs (L:\lamynus-target\debug\deps\surface_menu-a54d54ca9421cfb4.exe)
 
 running 41 tests
 test enabled_rows_dispatch_and_the_remaining_rows_stay_visible_disabled ... ok

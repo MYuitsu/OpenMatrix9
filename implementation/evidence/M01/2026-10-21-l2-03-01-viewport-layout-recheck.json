@@ -1,34 +1,34 @@
 {
-  "schema": "om9.m01.checks.v1",
+  "schema": "lamynus.m01.checks.v1",
   "work_item": "m01-l2-03-01-viewport-recheck-2026-10-21",
   "date": "2026-10-21",
-  "target": "standalone Rust OM9",
-  "milestone": "OM9-L2-03-01",
+  "target": "standalone Rust LAMYNUS",
+  "milestone": "LAMYNUS-L2-03-01",
   "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
   "summary": "Rechecked the existing L2-03-01 implementation after the menu/dock iteration; no viewport-layout code change was required.",
   "implementation": {
-    "workspace": "crates/om9-scene/src/workspace.rs",
-    "camera": "crates/om9-scene/src/camera.rs",
-    "grid": "crates/om9-scene/src/grid.rs",
-    "ui": "crates/om9-app/src/ui.rs",
-    "tests": ["crates/om9-app/tests/viewport_layout.rs", "crates/om9-app/tests/chrome_actions.rs", "crates/om9-app/tests/viewport_title_menu.rs"]
+    "workspace": "crates/lamynus-scene/src/workspace.rs",
+    "camera": "crates/lamynus-scene/src/camera.rs",
+    "grid": "crates/lamynus-scene/src/grid.rs",
+    "ui": "crates/lamynus-app/src/ui.rs",
+    "tests": ["crates/lamynus-app/tests/viewport_layout.rs", "crates/lamynus-app/tests/chrome_actions.rs", "crates/lamynus-app/tests/viewport_title_menu.rs"]
   },
   "checks": [
     {
       "name": "viewport-layout",
-      "command": ["cargo", "test", "-p", "om9-app", "--test", "viewport_layout", "-j", "2"],
+      "command": ["cargo", "test", "-p", "lamynus-app", "--test", "viewport_layout", "-j", "2"],
       "exit_code": 0,
       "test_count": 3
     },
     {
       "name": "chrome-actions",
-      "command": ["cargo", "test", "-p", "om9-app", "--test", "chrome_actions", "-j", "2"],
+      "command": ["cargo", "test", "-p", "lamynus-app", "--test", "chrome_actions", "-j", "2"],
       "exit_code": 0,
       "test_count": 13
     },
     {
       "name": "viewport-title-menu",
-      "command": ["cargo", "test", "-p", "om9-app", "--test", "viewport_title_menu", "-j", "2"],
+      "command": ["cargo", "test", "-p", "lamynus-app", "--test", "viewport_title_menu", "-j", "2"],
       "exit_code": 0,
       "test_count": 17
     }

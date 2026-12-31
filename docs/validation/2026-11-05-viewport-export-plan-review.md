@@ -1,6 +1,6 @@
 # Rà soát checklist viewport/export và RAM — 2026-11-05
 
-Phạm vi: yêu cầu người dùng đánh giá lại plan, bỏ việc đã hoàn tất khỏi checklist và bổ sung phần RAM chưa hợp lý. Chỉ sửa tài liệu, không sửa runtime, không mở/đóng OM9, không chạy lại Rust/GPU/release. Không nâng trạng thái triển khai milestone từ lần rà soát này.
+Phạm vi: yêu cầu người dùng đánh giá lại plan, bỏ việc đã hoàn tất khỏi checklist và bổ sung phần RAM chưa hợp lý. Chỉ sửa tài liệu, không sửa runtime, không mở/đóng LAMYNUS, không chạy lại Rust/GPU/release. Không nâng trạng thái triển khai milestone từ lần rà soát này.
 
 ## Những phần không còn là việc cần triển khai lại
 
@@ -14,10 +14,10 @@ Phạm vi: yêu cầu người dùng đánh giá lại plan, bỏ việc đã ho
 
 ## Đối chiếu code và phần RAM cần bổ sung
 
-1. `crates/om9-core/src/budget/memory.rs`: `MemoryBudget::reserve` giữ pending cho cả vòng đời reservation; comment thừa nhận có thể tính trùng RAM đã allocated. `crates/om9-core/src/transaction.rs`: `ExternalMemoryReservation::recheck_physical` lấy tổng các lớp accounted làm pending; production còn `reserve/grow/adopt` riêng. Vì vậy R1 phải sửa semantics ở đúng tài khoản đang dùng, không chỉ helper độc lập. Rà soát này chưa đo mức false refusal trên máy thật.
-2. `crates/om9-app/src/session/stl.rs`: cả synchronous captured export và detached export dùng `reserve_remaining_external_memory_with_held`. `crates/om9-app/src/session/files.rs::save_archive_for_batch_guard` cũng giữ toàn headroom. R2 chuyển sang envelope/giai đoạn có căn cứ và giữ old/new/scratch overlap; thêm acceptance edit đồng thời khi còn ngân sách thật.
+1. `crates/lamynus-core/src/budget/memory.rs`: `MemoryBudget::reserve` giữ pending cho cả vòng đời reservation; comment thừa nhận có thể tính trùng RAM đã allocated. `crates/lamynus-core/src/transaction.rs`: `ExternalMemoryReservation::recheck_physical` lấy tổng các lớp accounted làm pending; production còn `reserve/grow/adopt` riêng. Vì vậy R1 phải sửa semantics ở đúng tài khoản đang dùng, không chỉ helper độc lập. Rà soát này chưa đo mức false refusal trên máy thật.
+2. `crates/lamynus-app/src/session/stl.rs`: cả synchronous captured export và detached export dùng `reserve_remaining_external_memory_with_held`. `crates/lamynus-app/src/session/files.rs::save_archive_for_batch_guard` cũng giữ toàn headroom. R2 chuyển sang envelope/giai đoạn có căn cứ và giữ old/new/scratch overlap; thêm acceptance edit đồng thời khi còn ngân sách thật.
 3. `scene_high_water`, auxiliary captures, metadata, lazy picking caches, snapshot input và allocator capacity cần phân biệt bytes còn sống với peak lịch sử. Transfer vào registry không được tính tiếp ở held usage; hủy/eviction không trả bytes khi worker còn giữ.
-4. `crates/om9-native-owner/src/system_memory.rs` hiện đọc RAM vật lý bằng `GlobalMemoryStatusEx`; chưa có cặp tổng commit hệ thống `CommitTotal/CommitLimit` ở adapter này. Plan thêm kiểm tra commit headroom riêng cho tác vụ nặng, giữ nguyên trần managed 60% RAM vật lý. Đây là yêu cầu cần triển khai/kiểm chứng, không phải cam kết chống OOM.
+4. `crates/lamynus-native-owner/src/system_memory.rs` hiện đọc RAM vật lý bằng `GlobalMemoryStatusEx`; chưa có cặp tổng commit hệ thống `CommitTotal/CommitLimit` ở adapter này. Plan thêm kiểm tra commit headroom riêng cho tác vụ nặng, giữ nguyên trần managed 60% RAM vật lý. Đây là yêu cầu cần triển khai/kiểm chứng, không phải cam kết chống OOM.
 5. Undo quota là phần bên trong ngân sách tổng, không phải thêm 1024 MiB hoặc 50% vào 60%. Cache thu hồi phải tính đến owner cuối/fence, không chỉ cờ nonresident. Không xóa lịch sử để cứu giao dịch thất bại.
 
 ## Code mới chưa được đóng bằng chứng

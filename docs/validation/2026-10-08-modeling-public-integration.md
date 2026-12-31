@@ -23,7 +23,7 @@ destination, and Body final-shape behavior. A second review found no remaining
 Critical/Important implementation blockers.
 
 Fresh integration checks: **15 FreeCAD suites / 464 checks**, **8 native suites**
-linked to the public module's actual OM9ThreeDm/openNURBS libraries,
+linked to the public module's actual LamynusThreeDm/openNURBS libraries,
 **110 Rust tests / 27 suites**, and **42 Python tests (one optional skip)**.
 Tests include working import/edit/export, mm/cm, nested workers/failure cleanup,
 actual dialogs, source-deleted FCStd, preservation workers, legacy migration,

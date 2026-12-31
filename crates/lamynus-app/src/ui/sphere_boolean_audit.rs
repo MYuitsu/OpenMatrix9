@@ -231,7 +231,7 @@ impl SphereBooleanAudit {
                 let y=(pair/columns) as f64*16.-(rows-1) as f64*8.;
                 self.record(app,"sphere_command_start",serde_json::json!({"index":index+1,"center_mm":[x,y,0.]}));
                 if std::env::var_os("LAMYNUS_COMMIT_PROFILE").is_some() {eprintln!("LAMYNUS_SPHERE_PROFILE begin index={} elapsed_ms={:.3} thread={:?}",index+1,self.started.elapsed().as_secs_f64()*1000.,std::thread::current().id());}
-                self.start_command(app,"Sphere","OM9-SOLID-014");
+                self.start_command(app,"Sphere","LAMYNUS-SOLID-014");
                 Self::command(app,&format!("{x},{y},0")); Self::command(app,"5");
                 if app.controller.document().entities.len()!=index+1 || app.controller.is_running() {
                     return Err(Error::Invalid("many-sphere command did not commit"));
@@ -276,7 +276,7 @@ impl SphereBooleanAudit {
                 }
                 self.resources(app,"before_boolean",false);
                 self.record(app,"boolean_command_start",serde_json::json!({"operation":"BooleanUnion","operands":self.created.len()}));
-                self.start_command(app,"BooleanUnion","OM9-SOLID-003");
+                self.start_command(app,"BooleanUnion","LAMYNUS-SOLID-003");
                 Self::command(app,"DeleteInput=Yes");Self::command(app,"");
                 self.record(app,"boolean_request_return",serde_json::json!({"capture":app.controller.boolean_union_request_capture()}));
                 self.resources(app,"after_request",false);
@@ -460,7 +460,7 @@ impl SphereBooleanAudit {
         match self.stage {
             0 | 1 => {
                 self.record(app,"sphere_command_start",serde_json::json!({"index":self.stage+1}));
-                self.start_command(app,"Sphere","OM9-SOLID-014");
+                self.start_command(app,"Sphere","LAMYNUS-SOLID-014");
                 Self::command(app,if self.stage==0 {"0,0,0"} else {"5,0,0"}); Self::command(app,"5");
                 let expected=self.stage as usize+1;
                 if app.controller.document().entities.len()!=expected {
@@ -475,7 +475,7 @@ impl SphereBooleanAudit {
                 let ids=app.controller.document().entities.keys().copied().collect::<Vec<_>>();
                 if let Err(e)=app.controller.select_objects(&ids) { self.record(app,"sphere_audit_failure",serde_json::json!({"reason":e.to_string()}));self.done=true;ctx.send_viewport_cmd(egui::ViewportCommand::Close);return; }
                 self.record(app,"boolean_command_start",serde_json::json!({}));
-                self.start_command(app,"Boolean2Objects","OM9-SOLID-004");
+                self.start_command(app,"Boolean2Objects","LAMYNUS-SOLID-004");
                 Self::command(app,"DeleteInput=Yes");Self::command(app,"Union");
                 self.stage=3;
             }

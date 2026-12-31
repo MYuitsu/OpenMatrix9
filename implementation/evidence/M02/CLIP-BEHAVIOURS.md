@@ -1,4 +1,4 @@
-# Hành vi trong clip `F:\20261018-2003-15.8824342.mp4` và cách OM9 làm lại
+# Hành vi trong clip `F:\20261018-2003-15.8824342.mp4` và cách LAMYNUS làm lại
 
 Clip: 20,57 s, 486×482, 30 fps, một viewport Perspective. Đã trích **41 frame** ở 2 fps và 3 contact sheet
 (4×4) để đọc tuần tự; mỗi ô trong sheet = 0,5 s.
@@ -17,7 +17,7 @@ Clip: 20,57 s, 486×482, 30 fps, một viewport Perspective. Đã trích **41 fr
 | 14,0–15,5 s | Rotate/orbit tiếp | Gumball giữ tâm |
 | 16,0–20,5 s | Nhìn gần trục | Chỉ còn **2 mũi tên** + ô vuông scale (trục còn lại chiếu vào camera) |
 
-## OM9 làm lại — test tương ứng
+## LAMYNUS làm lại — test tương ứng
 
 | # | Hành vi | Test |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ Không tái hiện được vệt trên build hiện tại trong test (không c�
 
 ## Chạy
 
-`crates/om9-app/tests/clip_behaviours.rs` — **3/3 pass**; các suite gumball/preview liên quan:
+`crates/lamynus-app/tests/clip_behaviours.rs` — **3/3 pass**; các suite gumball/preview liên quan:
 `gumball_viewport` 3/3, `gumball_interaction` 5/5, `preview_drag` 2/2, `selection_overlay` 8/8.
 
 

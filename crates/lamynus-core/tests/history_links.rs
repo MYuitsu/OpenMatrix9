@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Broken-link report and single-object detach over the document history graph
-//! (`OM9-L3-03-13-003`, `-004`): the rows name the missing role, a detached recipe leaves
+//! (`LAMYNUS-L3-03-13-003`, `-004`): the rows name the missing role, a detached recipe leaves
 //! the other feature alone, and a frozen recipe refuses detach.
 use lamynus_core::{
     Error,

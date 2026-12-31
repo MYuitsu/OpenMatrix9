@@ -1,25 +1,25 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Associative dependency rebuild for the M04 builder history (`OM9-L2-01-04`).
+//! Associative dependency rebuild for the M04 builder history (`LAMYNUS-L2-01-04`).
 //!
 //! The durable graph lives in [`crate::history`]. This module owns the parts that make the
 //! graph *associative* rather than a flat undo log:
 //!
 //! * typed input/output ports, so a curve can never be consumed as a millimetre scalar
-//!   (`OM9-L3-01-04-001`);
+//!   (`LAMYNUS-L3-01-04-001`);
 //! * a command provenance view that reopens the exact command, typed inputs and unit
-//!   (`OM9-L3-01-04-002`);
+//!   (`LAMYNUS-L3-01-04-002`);
 //! * semantic subshape references that survive an allowed rebuild and refuse a silent
-//!   relink when the topology becomes ambiguous (`OM9-L3-01-04-004`);
+//!   relink when the topology becomes ambiguous (`LAMYNUS-L3-01-04-004`);
 //! * an incremental cache keyed by recipe revision and input stamps
-//!   (`OM9-L3-01-04-005`);
+//!   (`LAMYNUS-L3-01-04-005`);
 //! * a preview session that never touches the committed document
-//!   (`OM9-L3-01-04-006`);
+//!   (`LAMYNUS-L3-01-04-006`);
 //! * a recompute driver that keeps the last good result when a producer fails
-//!   (`OM9-L3-01-04-007`);
+//!   (`LAMYNUS-L3-01-04-007`);
 //! * the delete-parent / change-input policy with an explicit broken-dependency report
-//!   (`OM9-L3-01-04-008`);
+//!   (`LAMYNUS-L3-01-04-008`);
 //! * deterministic baseline fixtures for ring/profile/sweep rebuild regression
-//!   (`OM9-L3-01-04-009`).
+//!   (`LAMYNUS-L3-01-04-009`).
 //!
 //! Dirty propagation and topological ordering stay in [`crate::history_ops`]; this module
 //! calls them instead of re-deriving the order.

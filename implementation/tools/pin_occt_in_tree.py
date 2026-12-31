@@ -29,29 +29,29 @@ PIN = {
     "fetch_tool": "implementation/tools/fetch_occt.py",
     "accuracy_patch": "tools/patches/occt-8.0.1-offset-d3.patch",
     "upgrade_gate": "implementation/tools/occt_upgrade_gate.py",
-    "gate_evidence": "implementation/evidence/M00/OM9-L2-02/OCCT-CONFORMANCE-8.0.1-stock.json",
-    "gate_record": "implementation/design/M00/OM9-L2-02/OCCT-UPGRADE-GATE.md",
+    "gate_evidence": "implementation/evidence/M00/LAMYNUS-L2-02/OCCT-CONFORMANCE-8.0.1-stock.json",
+    "gate_record": "implementation/design/M00/LAMYNUS-L2-02/OCCT-UPGRADE-GATE.md",
 }
 
 STATE = {
-    "OM9-M00-L3-02-01": {
-        "l4_done": ["OM9-M00-L4-02-01-01", "OM9-M00-L4-02-01-02", "OM9-M00-L4-02-01-03"],
-        "l4_open": ["OM9-M00-L4-02-01-04"],
+    "LAMYNUS-M00-L3-02-01": {
+        "l4_done": ["LAMYNUS-M00-L4-02-01-01", "LAMYNUS-M00-L4-02-01-02", "LAMYNUS-M00-L4-02-01-03"],
+        "l4_open": ["LAMYNUS-M00-L4-02-01-04"],
         "evidence": [
-            "implementation/evidence/M00/OM9-L4-02-01-01/qymcad-buildrs-audit.md",
-            "implementation/evidence/M00/OM9-L4-02-01-02/qymcad-kernel-build-against-occt-8.0.1.log",
-            "implementation/evidence/M00/OM9-L4-02-01-03/occt-probe.json",
-            "implementation/design/M00/OM9-L2-02/GATE-L3-01-PROOF.md",
+            "implementation/evidence/M00/LAMYNUS-L4-02-01-01/qymcad-buildrs-audit.md",
+            "implementation/evidence/M00/LAMYNUS-L4-02-01-02/qymcad-kernel-build-against-occt-8.0.1.log",
+            "implementation/evidence/M00/LAMYNUS-L4-02-01-03/occt-probe.json",
+            "implementation/design/M00/LAMYNUS-L2-02/GATE-L3-01-PROOF.md",
         ],
         "next": "L4-04: a minimal Rust application calls OCCT through crates/lamynus-kernel (bridge authored for the 8.0 API)",
     },
-    "OM9-M00-L3-02-02": {
+    "LAMYNUS-M00-L3-02-02": {
         "l4_done": [],
         "l4_open": [],
         "evidence": [],
         "next": "lifetime and threading: create/destroy 10k shapes, one call at a time through KernelPolicy, report RSS and handle counts",
     },
-    "OM9-M00-L3-02-03": {
+    "LAMYNUS-M00-L3-02-03": {
         "l4_done": [],
         "l4_open": [],
         "evidence": [],

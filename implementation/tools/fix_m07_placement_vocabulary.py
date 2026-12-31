@@ -20,10 +20,10 @@ data.pop("l3_placed_by_milestone", None)
 data["l4_count"] = 65
 data["l4_count_in_tree"] = 69
 data["hosted_l4_from"] = {"M01": 4}
-data["delegated_l3_from_milestone"] = {"OM9-L3-01-12-008": "M01"}
+data["delegated_l3_from_milestone"] = {"LAMYNUS-L3-01-12-008": "M01"}
 data["cross_milestone_note"] = (
-    "M01 owns OM9-L2-01-12 and OM9-L3-01-12-008, including their ids; M07 executes the delegated "
-    "STL export queue as four L4 placement records under placements/OM9-01-12-008. M07's own L4 "
+    "M01 owns LAMYNUS-L2-01-12 and LAMYNUS-L3-01-12-008, including their ids; M07 executes the delegated "
+    "STL export queue as four L4 placement records under placements/LAMYNUS-01-12-008. M07's own L4 "
     "count is 65; the tree holds 69 because those four are hosted here."
 )
 M07.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

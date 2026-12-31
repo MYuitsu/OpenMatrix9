@@ -1,37 +1,37 @@
 {
   "level": "L3",
-  "id": "OM9-M00-L3-02-02",
+  "id": "LAMYNUS-M00-L3-02-02",
   "milestone": "M00",
-  "parent_l2_id": "OM9-M00-L2-02",
+  "parent_l2_id": "LAMYNUS-M00-L2-02",
   "title": "Lifetime, threading and error safety",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-M00-L3-02-02",
-    "module_id": "OM9-M00-L2-02",
+    "l3_id": "LAMYNUS-M00-L3-02-02",
+    "module_id": "LAMYNUS-M00-L2-02",
     "gate_id": "G00-02",
     "title": "Lifetime, threading and error safety",
     "l4_count": 4,
     "tasks": [
       {
-        "task_id": "OM9-M00-L4-02-02-01",
+        "task_id": "LAMYNUS-M00-L4-02-02-01",
         "title": "Audit RAII và free path",
         "kind": "AUDIT",
         "file": "M00 - Feasibility, Legal/L2-02 - OCCT/L3-02 - Lifetime, threading and error safety/L4-01 - Audit RAII và free path/l4.json"
       },
       {
-        "task_id": "OM9-M00-L4-02-02-02",
+        "task_id": "LAMYNUS-M00-L4-02-02-02",
         "title": "Test invalid inputs và rollback",
         "kind": "PROBE",
         "file": "M00 - Feasibility, Legal/L2-02 - OCCT/L3-02 - Lifetime, threading and error safety/L4-02 - Test invalid inputs và rollback/l4.json"
       },
       {
-        "task_id": "OM9-M00-L4-02-02-03",
+        "task_id": "LAMYNUS-M00-L4-02-02-03",
         "title": "Test liên tục tạo-hủy và leak",
         "kind": "PROBE",
         "file": "M00 - Feasibility, Legal/L2-02 - OCCT/L3-02 - Lifetime, threading and error safety/L4-03 - Test liên tục tạo-hủy và leak/l4.json"
       },
       {
-        "task_id": "OM9-M00-L4-02-02-04",
+        "task_id": "LAMYNUS-M00-L4-02-02-04",
         "title": "Kiểm tra thread serialization và UI handoff",
         "kind": "PROBE",
         "file": "M00 - Feasibility, Legal/L2-02 - OCCT/L3-02 - Lifetime, threading and error safety/L4-04 - Kiểm tra thread serialization và UI handoff/l4.json"
@@ -41,26 +41,26 @@
   },
   "execution_design": null,
   "task_ids": [
-    "OM9-M00-L4-02-02-01",
-    "OM9-M00-L4-02-02-02",
-    "OM9-M00-L4-02-02-03",
-    "OM9-M00-L4-02-02-04"
+    "LAMYNUS-M00-L4-02-02-01",
+    "LAMYNUS-M00-L4-02-02-02",
+    "LAMYNUS-M00-L4-02-02-03",
+    "LAMYNUS-M00-L4-02-02-04"
   ],
   "children_l4": [
     {
-      "id": "OM9-M00-L4-02-02-01",
+      "id": "LAMYNUS-M00-L4-02-02-01",
       "file": "M00 - Feasibility, Legal/L2-02 - OCCT/L3-02 - Lifetime, threading and error safety/L4-01 - Audit RAII và free path/l4.json"
     },
     {
-      "id": "OM9-M00-L4-02-02-02",
+      "id": "LAMYNUS-M00-L4-02-02-02",
       "file": "M00 - Feasibility, Legal/L2-02 - OCCT/L3-02 - Lifetime, threading and error safety/L4-02 - Test invalid inputs và rollback/l4.json"
     },
     {
-      "id": "OM9-M00-L4-02-02-03",
+      "id": "LAMYNUS-M00-L4-02-02-03",
       "file": "M00 - Feasibility, Legal/L2-02 - OCCT/L3-02 - Lifetime, threading and error safety/L4-03 - Test liên tục tạo-hủy và leak/l4.json"
     },
     {
-      "id": "OM9-M00-L4-02-02-04",
+      "id": "LAMYNUS-M00-L4-02-02-04",
       "file": "M00 - Feasibility, Legal/L2-02 - OCCT/L3-02 - Lifetime, threading and error safety/L4-04 - Kiểm tra thread serialization và UI handoff/l4.json"
     }
   ],
@@ -72,16 +72,16 @@
   },
   "execution_evidence": {
     "l4_done": [
-      "OM9-M00-L4-02-02-01",
-      "OM9-M00-L4-02-02-02",
-      "OM9-M00-L4-02-02-03",
-      "OM9-M00-L4-02-02-04"
+      "LAMYNUS-M00-L4-02-02-01",
+      "LAMYNUS-M00-L4-02-02-02",
+      "LAMYNUS-M00-L4-02-02-03",
+      "LAMYNUS-M00-L4-02-02-04"
     ],
     "l4_open": [],
     "harness": "native/occt-rust-proof (src/bin/lifetime.rs + tests/lifetime.rs)",
-    "evidence_root": "implementation/evidence/M00/OM9-M00-L3-02-02",
-    "design": "implementation/design/M00/OM9-M00-L3-02-02/api.md",
-    "fixtures": "implementation/fixtures/M00/OM9-M00-L3-02-02/{positive,negative}.json",
+    "evidence_root": "implementation/evidence/M00/LAMYNUS-M00-L3-02-02",
+    "design": "implementation/design/M00/LAMYNUS-M00-L3-02-02/api.md",
+    "fixtures": "implementation/fixtures/M00/LAMYNUS-M00-L3-02-02/{positive,negative}.json",
     "measured": {
       "raii": "refcount 1 -> 2 on copy -> 1 after Nullify",
       "invalid_inputs": "9/9 rejected with a message (7 by the bridge guard, 2 by OCCT: BRep_Builder::Infinite parameter, Standard_DomainError)",
@@ -92,7 +92,7 @@
       "status": "SIGNED",
       "reviewer": "chủ dự án (project owner)",
       "signed_at_utc": "2026-10-17T16:40:00Z",
-      "record": "implementation/evidence/M00/OM9-M00-L3-02-02/OM9-M00-L3-02-02.ui-review.json",
+      "record": "implementation/evidence/M00/LAMYNUS-M00-L3-02-02/LAMYNUS-M00-L3-02-02.ui-review.json",
       "manual_test_gate": "AUTO_ONLY"
     },
     "next": "gate G00-02 closed; next is G00-03 (UI/Viewport/GPU feasibility)"

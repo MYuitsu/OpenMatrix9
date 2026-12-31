@@ -17,7 +17,7 @@ different face UUID, and the same topology with a changed source fingerprint.
 This checks the source-only binding function; it does not exercise arbitrary
 tampering of a live document or independently prove OCCT mapping.
 
-With `CARGO_TARGET_DIR=L:/om9-target` and `-j 2`, kernel topology tests with
+With `CARGO_TARGET_DIR=L:/lamynus-target` and `-j 2`, kernel topology tests with
 `3dm-brep` passed 10, with 3 manual probes ignored. The app `topology` filter
 passed 51 tests with 2 ignored, including existing remesh, Undo/Redo, pressure,
 and source export fixtures. The first kernel run exposed an error variant

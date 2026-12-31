@@ -5,7 +5,7 @@
   "status": "in_progress",
   "scope": "Surface preview cleanup plus native camera command admission during deferred teardown; full original RCORE-01 retained",
   "plugin": {
-    "path": "H:/FreeCAD-src/build/surface-preview-runtime25-20261011/bin/OpenMatrix9Gui.pyd",
+    "path": "H:/FreeCAD-src/build/surface-preview-runtime25-20261011/bin/LamynusGui.pyd",
     "bytes": 15773696,
     "sha256": "c081ed038273fed1259f962a9ed9f56fe83e9b139f738d179eabac64c2325a78"
   },
@@ -26,17 +26,17 @@
   },
   "sources": [
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/SurfaceController.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/SurfaceController.cpp",
       "bytes": 27539,
       "sha256": "6c2c4e840c7b19f731968afeffff0c7522a5b95134102550c3c793490390ad7d"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/tests/rhino_core_surface_preview_lifecycle_smoke.FCMacro",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/tests/rhino_core_surface_preview_lifecycle_smoke.FCMacro",
       "bytes": 12003,
       "sha256": "32dba0757060db6e302438c96c857bf55f68d729bf0b43c4ae2ba5801749c1ff"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/tests/rhino_core_camera_close_smoke.FCMacro",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/tests/rhino_core_camera_close_smoke.FCMacro",
       "bytes": 3752,
       "sha256": "7cb94cd61834877fc37e4b90bbd7e264cd4e141b7c376192dbdc479e09fc2975"
     },
@@ -149,12 +149,12 @@
       "Loft History stale temporary root leases returned exactly"
     ],
     "launch": {
-      "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+      "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
       "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-      "plugin": "H:\\FreeCAD-src\\build\\commit-runtime24-20261011\\bin\\OpenMatrix9Gui.pyd",
+      "plugin": "H:\\FreeCAD-src\\build\\commit-runtime24-20261011\\bin\\LamynusGui.pyd",
       "plugin_sha256": "A459CD7637C0D1EE2B246AB55B1297E0DBA6E3787BF2BBC407F09E208E304942",
       "pid": 27640,
-      "module_root": "H:\\FreeCAD-src\\build\\commit-runtime24-20261011\\Mod\\OpenMatrix9",
+      "module_root": "H:\\FreeCAD-src\\build\\commit-runtime24-20261011\\Mod\\Lamynus",
       "output": "H:/FreeCAD-src/build/surface-preview-lifecycle-red3-20261011",
       "exit_code": 0
     },
@@ -190,12 +190,12 @@
     "passed": 468,
     "failures": [],
     "launch": {
-      "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+      "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
       "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-      "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+      "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
       "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
       "pid": 36396,
-      "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+      "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
       "output": "H:/FreeCAD-src/build/surface-preview-lifecycle-green25camera3-20261011",
       "exit_code": 0
     },
@@ -244,12 +244,12 @@
       "2 camera command timer has no escaped exception"
     ],
     "launch": {
-      "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+      "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
       "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-      "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+      "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
       "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
       "pid": 70120,
-      "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+      "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
       "output": "H:/FreeCAD-src/build/camera-close-red6-20261011",
       "exit_code": 0
     },
@@ -285,12 +285,12 @@
     "passed": 18,
     "failures": [],
     "launch": {
-      "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+      "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
       "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-      "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+      "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
       "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
       "pid": 42760,
-      "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+      "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
       "output": "H:/FreeCAD-src/build/camera-close-green6-20261011",
       "exit_code": 0
     },
@@ -335,12 +335,12 @@
     "passed": 468,
     "failures": [],
     "launch": {
-      "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+      "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
       "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-      "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+      "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
       "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
       "pid": 62868,
-      "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+      "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
       "output": "H:/FreeCAD-src/build/surface-preview-lifecycle-green25-20261011",
       "exit_code": 0
     },
@@ -378,12 +378,12 @@
       "passed": 69,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 45752,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/builder-commit-fault-green25-20261011",
         "exit_code": 0
       },
@@ -419,12 +419,12 @@
       "passed": 72,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 66824,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/surface-commit-fault-green25-20261011",
         "exit_code": 0
       },
@@ -462,12 +462,12 @@
       "passed": 18,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 75408,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/edit-result-builder-publication-preview25-20261011",
         "exit_code": 0
       },
@@ -503,12 +503,12 @@
       "passed": 30,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 38076,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/edit-result-surface-publication-preview25-20261011",
         "exit_code": 0
       },
@@ -544,12 +544,12 @@
       "passed": 29,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 64820,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/edit-result-builder-output-preview25-20261011",
         "exit_code": 0
       },
@@ -585,12 +585,12 @@
       "passed": 20,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 49016,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/edit-result-builder-result-preview25-20261011",
         "exit_code": 0
       },
@@ -626,12 +626,12 @@
       "passed": 17,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 18696,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/edit-result-builder-conversion-preview25-retry1-20261011",
         "exit_code": 0
       },
@@ -667,12 +667,12 @@
       "passed": 43,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 4856,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/edit-result-builder-history-preview25-20261011",
         "exit_code": 0
       },
@@ -708,12 +708,12 @@
       "passed": 10,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 19492,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/edit-result-builder-groups-preview25-20261011",
         "exit_code": 0
       },
@@ -749,12 +749,12 @@
       "passed": 81,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 69788,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/edit-result-surface-result-preview25-20261011",
         "exit_code": 0
       },
@@ -790,12 +790,12 @@
       "passed": 6,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 10544,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/edit-result-surface-identity-preview25-20261011",
         "exit_code": 0
       },
@@ -831,12 +831,12 @@
       "passed": 4,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 56668,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/edit-result-surface-frame-preview25-20261011",
         "exit_code": 0
       },
@@ -872,12 +872,12 @@
       "passed": 8,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 19612,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/edit-result-surface-analytic-preview25-20261011",
         "exit_code": 0
       },
@@ -913,12 +913,12 @@
       "passed": 97,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 18224,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/edit-result-surface-commands-preview25-20261011",
         "exit_code": 0
       },
@@ -954,12 +954,12 @@
       "passed": 65,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 21076,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/edit-result-surface-history-preview25-20261011",
         "exit_code": 0
       },
@@ -995,12 +995,12 @@
       "passed": 6,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 6940,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/edit-result-surface-diagnostic-preview25-20261011",
         "exit_code": 0
       },
@@ -1036,12 +1036,12 @@
       "passed": 5,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 12012,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/edit-result-edit-callback-preview25-20261011",
         "exit_code": 0
       },
@@ -1077,12 +1077,12 @@
       "passed": 23,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 83216,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/edit-result-atomic-api-preview25-20261011",
         "exit_code": 0
       },
@@ -1120,12 +1120,12 @@
       "passed": 3,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 53496,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/preview-cold-builder-present-20261011",
         "exit_code": 0
       },
@@ -1161,12 +1161,12 @@
       "passed": 4,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 31084,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/preview-cold-builder-missing-20261011",
         "exit_code": 0
       },
@@ -1202,12 +1202,12 @@
       "passed": 13,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 46280,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/preview-cold-surface-1-20261011",
         "exit_code": 0
       },
@@ -1243,12 +1243,12 @@
       "passed": 13,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 35064,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/preview-cold-surface-2-20261011",
         "exit_code": 0
       },
@@ -1284,12 +1284,12 @@
       "passed": 13,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
         "pid": 57288,
-        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/preview-cold-surface-3-20261011",
         "exit_code": 0
       },
@@ -1366,12 +1366,12 @@
   "failed_startup_attempt": {
     "artifact": "H:/FreeCAD-src/build/edit-result-builder-conversion-preview25-20261011",
     "launch": {
-      "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/OM9NativeGuiTest.exe",
+      "host": "H:/FreeCAD-src/build/atomic-gui-host-api19-test3-20261011/LamynusNativeGuiTest.exe",
       "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-      "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\OpenMatrix9Gui.pyd",
+      "plugin": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\bin\\LamynusGui.pyd",
       "plugin_sha256": "C081ED038273FED1259F962A9ED9F56FE83E9B139F738D179EABAC64C2325A78",
       "pid": 53344,
-      "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\OpenMatrix9",
+      "module_root": "H:\\FreeCAD-src\\build\\surface-preview-runtime25-20261011\\Mod\\Lamynus",
       "output": "H:/FreeCAD-src/build/edit-result-builder-conversion-preview25-20261011",
       "exit_code": -1073741816
     },

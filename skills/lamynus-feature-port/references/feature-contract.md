@@ -26,19 +26,19 @@ Source dependency cues such as “History”, “Mesh” and “Builder” are d
 
 | Condition | Read next |
 |---|---|
-| Interactive builder and live handles | `feature OM9-L2-03-11` |
-| Associative rebuild or Matrix History | `feature OM9-L2-01-04` or `feature OM9-L2-03-13`, according to the dependency |
-| Builder styles and presets | `feature OM9-L2-03-12` |
+| Interactive builder and live handles | `feature LAMYNUS-L2-03-11` |
+| Associative rebuild or Matrix History | `feature LAMYNUS-L2-01-04` or `feature LAMYNUS-L2-03-13`, according to the dependency |
+| Builder styles and presets | `feature LAMYNUS-L2-03-12` |
 | Clayoo or T-Splines | Search the feature name within `--domain AFTER`, then open the exact milestone record. |
 | Original code resolves a missing behavior | [Native mapping](../../lamynus-native-mapping/SKILL.md), selected container/event/VA |
 
 ## Example: Gem Loader
 
-Run `feature OM9-L3-04-09-003` for the Gem Loader shape, cut and size picker. `gvLoader` and `OM9-GEM-001` are historical lookup labels. Matrix8 Book2 printed 402/PDF 176 is the source mapping.
+Run `feature LAMYNUS-L3-04-09-003` for the Gem Loader shape, cut and size picker. `gvLoader` and `LAMYNUS-GEM-001` are historical lookup labels. Matrix8 Book2 printed 402/PDF 176 is the source mapping.
 
 The historical command catalog lists Cut Type, Keep Original Size, Gem Shape, Gem Size, On Surface and Custom Gem Sizes. Verify defaults, units, placement and cancellation against the relevant milestone and approved rules below.
 
-The historical section spans PDF 176–177/printed 402–403. Consult it for unresolved behavior only. For Gem On Surface, use `feature OM9-L3-04-10-007`.
+The historical section spans PDF 176–177/printed 402–403. Consult it for unresolved behavior only. For Gem On Surface, use `feature LAMYNUS-L3-04-10-007`.
 
 The package intentionally excludes its PDFs. Local files discovered during retrieval testing are registered in `docs/lamynus-reference-locations.json`; validate paths when used and update the project registry if files move. Resolve the current private paths from the registry; old Downloads/ref observations are not defaults. If a cited file is absent, record the exact missing page; do not invent values to claim fidelity. Menu wiring, feature identity and independent infrastructure may proceed without that page.
 
@@ -52,7 +52,7 @@ Khi kiểm tra nét vẽ của viên đá, xem [Wireframe Round Diamond](../../l
 
 ### Gem Loader size catalog
 
-Quy tắc người dùng duyệt ngày 2026-11-22 cho `OM9-GEM-001` và `OM9-L3-04-09-003`.
+Quy tắc người dùng duyệt ngày 2026-11-22 cho `LAMYNUS-GEM-001` và `LAMYNUS-L3-04-09-003`.
 
 - Dùng bảng cỡ Matrix9 gốc của từng cặp **Cut–Shape** và chế độ đo. Giữ nguyên từng số đo theo mm và thứ tự gốc, kể cả các cỡ cùng chiều dài với chiều rộng khác nhau. Triangle và Trillion dùng bảng riêng khi bật chế độ đo đỉnh–đỉnh ở những biến thể có hỗ trợ.
 - Với bảng có `N` cỡ, dùng 1 tab khi `N ≤ 22`, 2 tab khi `23 ≤ N ≤ 44`, và 3 tab khi `N ≥ 45`. Chỉ số đầu là `0`, chỉ số cuối là `N − 1`. Với `P` tab, mỗi mốc trong bảng là `k × N / P` với `1 ≤ k < P`, làm tròn đến số nguyên gần nhất và làm tròn về số chẵn ở đúng điểm giữa như VB6. Mỗi tab lấy cả hai đầu của đoạn chỉ số. Cỡ cuối tab trước lặp lại thành cỡ đầu tab sau.
@@ -63,4 +63,4 @@ Tra cứu nguồn và phạm vi đã kiểm tại `docs/validation/matrix9-gem-l
 
 ## Distinct domains
 
-Clay Edit is `OM9-SUBD-001`/`ClayEdit`, not a T-Splines HUD feature. Conversion from T-Splines to Clayoo is a separate command (`OM9-SUBD-043`). Emboss and Matrix Art likewise use separate domain catalogs. Resolve IDs through the helper rather than guessing a filename from a menu label.
+Clay Edit is `LAMYNUS-SUBD-001`/`ClayEdit`, not a T-Splines HUD feature. Conversion from T-Splines to Clayoo is a separate command (`LAMYNUS-SUBD-043`). Emboss and Matrix Art likewise use separate domain catalogs. Resolve IDs through the helper rather than guessing a filename from a menu label.

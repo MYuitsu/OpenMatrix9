@@ -1,0 +1,12 @@
+{
+  "l4": "LAMYNUS-L4-01-07-008-04",
+  "role": "INTEGRATE",
+  "l3": "LAMYNUS-L3-01-07-008",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "integration": "Press starts a preview session; release commits exactly one Controller transaction and one Undo entry; Escape/lost focus/context change cancels without writing.",
+  "tests": [
+    "lamynus-app gumball_interaction: 5 passed",
+    "lamynus-app gumball_numeric: 5 passed"
+  ]
+}

@@ -1,10 +1,10 @@
-//! Intersect Two Sets (`IntersectTwoSets`, OM9-CURVE-058).
+//! Intersect Two Sets (`IntersectTwoSets`, LAMYNUS-CURVE-058).
 
 use lamynus_core::geometry::Geometry;
 
 use super::{Controller, Error};
 
-pub const INTERSECT_TWO_SETS: &str = "OM9-CURVE-058";
+pub const INTERSECT_TWO_SETS: &str = "LAMYNUS-CURVE-058";
 
 impl Controller {
     pub fn dispatch_intersect_two_sets(&mut self) -> Result<(), Error> {

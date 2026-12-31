@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Matrix setting-parts commands (`OM9-L2-04-15`).
+//! Matrix setting-parts commands (`LAMYNUS-L2-04-15`).
 //!
 //! Eight Builder icons share this one owner: Prong Adder, Prong Editor, Prong On Surface,
 //! Metal Piece, Channel Border Curve, Bead On Curve, Bead On Surface and Pull To Rail. They all

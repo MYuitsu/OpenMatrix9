@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Acceptance tests for the pavé/azure/prong/sphere/springs owner (`OM9-L2-04-12`).
+//! Acceptance tests for the pavé/azure/prong/sphere/springs owner (`LAMYNUS-L2-04-12`).
 
 use lamynus_core::{
     Error,

@@ -262,8 +262,8 @@
         2.0
       ],
       [
-        "OM9LayerState",
-        "OpenMatrix9Gui::LayerDocumentObject",
+        "LamynusLayerState",
+        "LamynusGui::LayerDocumentObject",
         null
       ]
     ],

@@ -7,8 +7,8 @@ The native adapter owns transient OCCT operations; Rust owns the returned curve.
 Unsupported or degenerate native edges return an error instead of using the
 display approximation. A build without OCCT explicitly refuses B-rep DupBorder.
 
-`cargo test --locked -p om9-app -j 2 --test dup_border`, with the configured
-OCCT 8.0.1 runtime and `CARGO_TARGET_DIR=L:\om9-target`, passed 4 tests. They
+`cargo test --locked -p lamynus-app -j 2 --test dup_border`, with the configured
+OCCT 8.0.1 runtime and `CARGO_TARGET_DIR=L:\lamynus-target`, passed 4 tests. They
 cover an existing surface case, circular boundaries at two display deflections
 with sampled radius and translation checks plus Undo/Redo, and a rational
 NURBS/straight-edge fixture with sampled comparison to the input curve. The
@@ -16,7 +16,7 @@ first NURBS fixture used an open profile, which the extrusion adapter rejected;
 the final fixture closes the profile. B-rep and surface output are now inserted
 by the existing batch transaction, so one Undo removes all output curves. A
 fixture constrained by the object limit confirms a failed B-rep batch preserves
-the document and an existing Redo entry. `cargo check --locked -p om9-app
+the document and an existing Redo entry. `cargo check --locked -p lamynus-app
 --no-default-features -j 2` passed, with existing warnings.
 
 These samples do not establish global error bounds or support for every OCCT

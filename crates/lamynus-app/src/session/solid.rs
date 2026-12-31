@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Solid menu command bindings (`OM9-L2-03-18`). The command ids are the feature ids
+//! Solid menu command bindings (`LAMYNUS-L2-03-18`). The command ids are the feature ids
 //! already present in `assets/features.json`; every enabled row dispatches to the OCCT
 //! owner in `lamynus-kernel`, never to a second geometry implementation in the UI.
 use super::*;
@@ -129,28 +129,28 @@ pub(super) use super::solid_pending::*;
 pub(super) use super::solid_geometry::*;
 
 pub const FEATURES: [&str; 22] = [
-    "OM9-SOLID-003", // Boolean Union
-    "OM9-SOLID-001", // Boolean Difference
-    "OM9-SOLID-002", // Boolean Intersection
-    "OM9-SOLID-004", // Boolean Two Objects
-    "OM9-SOLID-005", // Cap Planar
-    "OM9-SOLID-006", // Extract Surface
-    "OM9-SOLID-007", // Fillet Edge
-    "OM9-SOLID-008", // Text
-    "OM9-SOLID-009", // Extrude Curve Straight
-    "OM9-SOLID-010", // Solid Extrude All
-    "OM9-SOLID-011", // Pipe
-    "OM9-SOLID-012", // Box
-    "OM9-SOLID-014", // Sphere
-    "OM9-SOLID-013", // Ellipsoid
-    "OM9-SOLID-015", // Torus
-    "OM9-SOLID-016", // Cylinder
-    "OM9-SOLID-017", // Tube
-    "OM9-SOLID-018", // Pyramid
-    "OM9-SOLID-019", // Cone
-    "OM9-SOLID-020", // Truncated Cone
-    "OM9-SOLID-021", // Boss
-    "OM9-SOLID-029", // Shell
+    "LAMYNUS-SOLID-003", // Boolean Union
+    "LAMYNUS-SOLID-001", // Boolean Difference
+    "LAMYNUS-SOLID-002", // Boolean Intersection
+    "LAMYNUS-SOLID-004", // Boolean Two Objects
+    "LAMYNUS-SOLID-005", // Cap Planar
+    "LAMYNUS-SOLID-006", // Extract Surface
+    "LAMYNUS-SOLID-007", // Fillet Edge
+    "LAMYNUS-SOLID-008", // Text
+    "LAMYNUS-SOLID-009", // Extrude Curve Straight
+    "LAMYNUS-SOLID-010", // Solid Extrude All
+    "LAMYNUS-SOLID-011", // Pipe
+    "LAMYNUS-SOLID-012", // Box
+    "LAMYNUS-SOLID-014", // Sphere
+    "LAMYNUS-SOLID-013", // Ellipsoid
+    "LAMYNUS-SOLID-015", // Torus
+    "LAMYNUS-SOLID-016", // Cylinder
+    "LAMYNUS-SOLID-017", // Tube
+    "LAMYNUS-SOLID-018", // Pyramid
+    "LAMYNUS-SOLID-019", // Cone
+    "LAMYNUS-SOLID-020", // Truncated Cone
+    "LAMYNUS-SOLID-021", // Boss
+    "LAMYNUS-SOLID-029", // Shell
 ];
 
 pub fn static_feature(feature: &str) -> &'static str {
@@ -160,29 +160,29 @@ pub fn static_feature(feature: &str) -> &'static str {
         "SolidExtractSurfaceCopy" => "SolidExtractSurfaceCopy",
         "SolidPipeChain" => "SolidPipeChain",
         "SolidGVDMultiPipe" => "SolidGVDMultiPipe",
-        "OM9-SOLID-001" => "OM9-SOLID-001",
-        "OM9-SOLID-002" => "OM9-SOLID-002",
-        "OM9-SOLID-003" => "OM9-SOLID-003",
-        "OM9-SOLID-004" => "OM9-SOLID-004",
-        "OM9-SOLID-005" => "OM9-SOLID-005",
-        "OM9-SOLID-006" => "OM9-SOLID-006",
-        "OM9-SOLID-007" => "OM9-SOLID-007",
-        "OM9-SOLID-008" => "OM9-SOLID-008",
-        "OM9-SOLID-009" => "OM9-SOLID-009",
-        "OM9-SOLID-010" => "OM9-SOLID-010",
-        "OM9-SOLID-011" => "OM9-SOLID-011",
-        "OM9-SOLID-012" => "OM9-SOLID-012",
-        "OM9-SOLID-013" => "OM9-SOLID-013",
-        "OM9-SOLID-014" => "OM9-SOLID-014",
-        "OM9-SOLID-015" => "OM9-SOLID-015",
-        "OM9-SOLID-016" => "OM9-SOLID-016",
-        "OM9-SOLID-017" => "OM9-SOLID-017",
-        "OM9-SOLID-018" => "OM9-SOLID-018",
-        "OM9-SOLID-019" => "OM9-SOLID-019",
-        "OM9-SOLID-020" => "OM9-SOLID-020",
-        "OM9-SOLID-021" => "OM9-SOLID-021",
-        "OM9-SOLID-029" => "OM9-SOLID-029",
-        _ => "OM9-SOLID-000",
+        "LAMYNUS-SOLID-001" => "LAMYNUS-SOLID-001",
+        "LAMYNUS-SOLID-002" => "LAMYNUS-SOLID-002",
+        "LAMYNUS-SOLID-003" => "LAMYNUS-SOLID-003",
+        "LAMYNUS-SOLID-004" => "LAMYNUS-SOLID-004",
+        "LAMYNUS-SOLID-005" => "LAMYNUS-SOLID-005",
+        "LAMYNUS-SOLID-006" => "LAMYNUS-SOLID-006",
+        "LAMYNUS-SOLID-007" => "LAMYNUS-SOLID-007",
+        "LAMYNUS-SOLID-008" => "LAMYNUS-SOLID-008",
+        "LAMYNUS-SOLID-009" => "LAMYNUS-SOLID-009",
+        "LAMYNUS-SOLID-010" => "LAMYNUS-SOLID-010",
+        "LAMYNUS-SOLID-011" => "LAMYNUS-SOLID-011",
+        "LAMYNUS-SOLID-012" => "LAMYNUS-SOLID-012",
+        "LAMYNUS-SOLID-013" => "LAMYNUS-SOLID-013",
+        "LAMYNUS-SOLID-014" => "LAMYNUS-SOLID-014",
+        "LAMYNUS-SOLID-015" => "LAMYNUS-SOLID-015",
+        "LAMYNUS-SOLID-016" => "LAMYNUS-SOLID-016",
+        "LAMYNUS-SOLID-017" => "LAMYNUS-SOLID-017",
+        "LAMYNUS-SOLID-018" => "LAMYNUS-SOLID-018",
+        "LAMYNUS-SOLID-019" => "LAMYNUS-SOLID-019",
+        "LAMYNUS-SOLID-020" => "LAMYNUS-SOLID-020",
+        "LAMYNUS-SOLID-021" => "LAMYNUS-SOLID-021",
+        "LAMYNUS-SOLID-029" => "LAMYNUS-SOLID-029",
+        _ => "LAMYNUS-SOLID-000",
     }
 }
 
@@ -203,28 +203,28 @@ pub fn label(feature: &str) -> &'static str {
     match feature {
         "SolidBooleanSplit" => "Boolean Split",
         "SolidCreateSolid" => "Create Solid",
-        "OM9-SOLID-001" => "Boolean Difference",
-        "OM9-SOLID-002" => "Boolean Intersection",
-        "OM9-SOLID-003" => "Boolean Union",
-        "OM9-SOLID-004" => "Boolean Two Objects",
-        "OM9-SOLID-005" => "Cap Planar",
-        "OM9-SOLID-006" => "Extract Surface",
-        "OM9-SOLID-007" => "Fillet Edge",
-        "OM9-SOLID-008" => "Text",
-        "OM9-SOLID-009" => "Extrude Curve Straight",
-        "OM9-SOLID-010" => "Solid Extrude All",
-        "OM9-SOLID-011" => "Pipe",
-        "OM9-SOLID-012" => "Box",
-        "OM9-SOLID-013" => "Ellipsoid",
-        "OM9-SOLID-014" => "Sphere",
-        "OM9-SOLID-015" => "Torus",
-        "OM9-SOLID-016" => "Cylinder",
-        "OM9-SOLID-017" => "Tube",
-        "OM9-SOLID-018" => "Pyramid",
-        "OM9-SOLID-019" => "Cone",
-        "OM9-SOLID-020" => "Truncated Cone",
-        "OM9-SOLID-021" => "Boss",
-        "OM9-SOLID-029" => "Shell",
+        "LAMYNUS-SOLID-001" => "Boolean Difference",
+        "LAMYNUS-SOLID-002" => "Boolean Intersection",
+        "LAMYNUS-SOLID-003" => "Boolean Union",
+        "LAMYNUS-SOLID-004" => "Boolean Two Objects",
+        "LAMYNUS-SOLID-005" => "Cap Planar",
+        "LAMYNUS-SOLID-006" => "Extract Surface",
+        "LAMYNUS-SOLID-007" => "Fillet Edge",
+        "LAMYNUS-SOLID-008" => "Text",
+        "LAMYNUS-SOLID-009" => "Extrude Curve Straight",
+        "LAMYNUS-SOLID-010" => "Solid Extrude All",
+        "LAMYNUS-SOLID-011" => "Pipe",
+        "LAMYNUS-SOLID-012" => "Box",
+        "LAMYNUS-SOLID-013" => "Ellipsoid",
+        "LAMYNUS-SOLID-014" => "Sphere",
+        "LAMYNUS-SOLID-015" => "Torus",
+        "LAMYNUS-SOLID-016" => "Cylinder",
+        "LAMYNUS-SOLID-017" => "Tube",
+        "LAMYNUS-SOLID-018" => "Pyramid",
+        "LAMYNUS-SOLID-019" => "Cone",
+        "LAMYNUS-SOLID-020" => "Truncated Cone",
+        "LAMYNUS-SOLID-021" => "Boss",
+        "LAMYNUS-SOLID-029" => "Shell",
         _ => "Solid",
     }
 }
@@ -233,32 +233,32 @@ pub fn label(feature: &str) -> &'static str {
 /// explicitly; the command line is the deterministic construction path in this slice.
 pub fn feature_for_command(name: &str) -> Option<&'static str> {
     Some(match name.trim().to_ascii_lowercase().as_str() {
-        "booleanunion" | "union" => "OM9-SOLID-003",
-        "booleandifference" | "difference" => "OM9-SOLID-001",
-        "booleanintersection" | "intersection" => "OM9-SOLID-002",
-        "boolean2objects" | "booleantwoobjects" | "boolean2" => "OM9-SOLID-004",
+        "booleanunion" | "union" => "LAMYNUS-SOLID-003",
+        "booleandifference" | "difference" => "LAMYNUS-SOLID-001",
+        "booleanintersection" | "intersection" => "LAMYNUS-SOLID-002",
+        "boolean2objects" | "booleantwoobjects" | "boolean2" => "LAMYNUS-SOLID-004",
         "booleansplit" | "solidbooleansplit" => "SolidBooleanSplit",
         "createsolid" | "solidcreatesolid" => "SolidCreateSolid",
-        "cap" | "capplanar" => "OM9-SOLID-005",
-        "extractsrf" | "extractsurface" => "OM9-SOLID-006",
-        "filletedge" | "fillet" => "OM9-SOLID-007",
-        "text" | "textobject" => "OM9-SOLID-008",
-        "extrudecrv" | "extrude" => "OM9-SOLID-009",
-        "extrudeall" => "OM9-SOLID-010",
-        "pipe" => "OM9-SOLID-011",
+        "cap" | "capplanar" => "LAMYNUS-SOLID-005",
+        "extractsrf" | "extractsurface" => "LAMYNUS-SOLID-006",
+        "filletedge" | "fillet" => "LAMYNUS-SOLID-007",
+        "text" | "textobject" => "LAMYNUS-SOLID-008",
+        "extrudecrv" | "extrude" => "LAMYNUS-SOLID-009",
+        "extrudeall" => "LAMYNUS-SOLID-010",
+        "pipe" => "LAMYNUS-SOLID-011",
         "pipechain" => "SolidPipeChain",
         "solidgvdmultipipe" => "SolidGVDMultiPipe",
-        "box" | "_box" => "OM9-SOLID-012",
-        "ellipsoid" | "_ellipsoid" => "OM9-SOLID-013",
-        "sphere" | "_sphere" => "OM9-SOLID-014",
-        "torus" | "_torus" => "OM9-SOLID-015",
-        "cylinder" | "_cylinder" => "OM9-SOLID-016",
-        "tube" | "_tube" => "OM9-SOLID-017",
-        "pyramid" | "_pyramid" => "OM9-SOLID-018",
-        "cone" | "_cone" => "OM9-SOLID-019",
-        "tcone" | "_tcone" | "truncatedcone" => "OM9-SOLID-020",
-        "boss" => "OM9-SOLID-021",
-        "shell" => "OM9-SOLID-029",
+        "box" | "_box" => "LAMYNUS-SOLID-012",
+        "ellipsoid" | "_ellipsoid" => "LAMYNUS-SOLID-013",
+        "sphere" | "_sphere" => "LAMYNUS-SOLID-014",
+        "torus" | "_torus" => "LAMYNUS-SOLID-015",
+        "cylinder" | "_cylinder" => "LAMYNUS-SOLID-016",
+        "tube" | "_tube" => "LAMYNUS-SOLID-017",
+        "pyramid" | "_pyramid" => "LAMYNUS-SOLID-018",
+        "cone" | "_cone" => "LAMYNUS-SOLID-019",
+        "tcone" | "_tcone" | "truncatedcone" => "LAMYNUS-SOLID-020",
+        "boss" => "LAMYNUS-SOLID-021",
+        "shell" => "LAMYNUS-SOLID-029",
         _ => return None,
     })
 }
@@ -267,51 +267,51 @@ pub fn feature_for_command(name: &str) -> Option<&'static str> {
 /// starts 2Point without changing the primary left-click behavior.
 pub fn mode_command(name: &str) -> Option<(&'static str, &'static str)> {
     Some(match name {
-        "Box3Point" => ("OM9-SOLID-012", "3Point"),
-        "SolidBoxDiagonal" => ("OM9-SOLID-012", "Diagonal"),
-        "SolidBox3PointsHeight" => ("OM9-SOLID-012", "3Point"),
-        "SolidBoxVerticalBase" => ("OM9-SOLID-012", "Vertical"),
-        "SolidBoxCenterofBaseCornerHeight" => ("OM9-SOLID-012", "Center"),
-        "Sphere2Point" => ("OM9-SOLID-014", "2Point"),
-        "SolidSphere2Points" => ("OM9-SOLID-014", "2Point"),
-        "SolidSphere3Points" => ("OM9-SOLID-014", "3Point"),
-        "SolidSphere4Points" => ("OM9-SOLID-014", "4Point"),
-        "SolidSphereAroundCurve" => ("OM9-SOLID-014", "AroundCurve"),
-        "SolidSphereTangenttoCurves" => ("OM9-SOLID-014", "Tangent"),
-        "SolidSphereFitSpheretoPoints" => ("OM9-SOLID-014", "FitPoints"),
-        "EllipsoidDiameter" => ("OM9-SOLID-013", "Diameter"),
-        "EllipsoidFromFoci" => ("OM9-SOLID-013", "FromFoci"),
-        "Torus2Point" => ("OM9-SOLID-015", "2Point"),
-        "Cylinder2Point" => ("OM9-SOLID-016", "2Point"),
-        "Tube2Point" => ("OM9-SOLID-017", "2Point"),
-        "PyramidStar" => ("OM9-SOLID-018", "Star5"),
-        "Cone2Point" => ("OM9-SOLID-019", "2Point"),
-        "TruncatedCone2Point" => ("OM9-SOLID-020", "2Point"),
+        "Box3Point" => ("LAMYNUS-SOLID-012", "3Point"),
+        "SolidBoxDiagonal" => ("LAMYNUS-SOLID-012", "Diagonal"),
+        "SolidBox3PointsHeight" => ("LAMYNUS-SOLID-012", "3Point"),
+        "SolidBoxVerticalBase" => ("LAMYNUS-SOLID-012", "Vertical"),
+        "SolidBoxCenterofBaseCornerHeight" => ("LAMYNUS-SOLID-012", "Center"),
+        "Sphere2Point" => ("LAMYNUS-SOLID-014", "2Point"),
+        "SolidSphere2Points" => ("LAMYNUS-SOLID-014", "2Point"),
+        "SolidSphere3Points" => ("LAMYNUS-SOLID-014", "3Point"),
+        "SolidSphere4Points" => ("LAMYNUS-SOLID-014", "4Point"),
+        "SolidSphereAroundCurve" => ("LAMYNUS-SOLID-014", "AroundCurve"),
+        "SolidSphereTangenttoCurves" => ("LAMYNUS-SOLID-014", "Tangent"),
+        "SolidSphereFitSpheretoPoints" => ("LAMYNUS-SOLID-014", "FitPoints"),
+        "EllipsoidDiameter" => ("LAMYNUS-SOLID-013", "Diameter"),
+        "EllipsoidFromFoci" => ("LAMYNUS-SOLID-013", "FromFoci"),
+        "Torus2Point" => ("LAMYNUS-SOLID-015", "2Point"),
+        "Cylinder2Point" => ("LAMYNUS-SOLID-016", "2Point"),
+        "Tube2Point" => ("LAMYNUS-SOLID-017", "2Point"),
+        "PyramidStar" => ("LAMYNUS-SOLID-018", "Star5"),
+        "Cone2Point" => ("LAMYNUS-SOLID-019", "2Point"),
+        "TruncatedCone2Point" => ("LAMYNUS-SOLID-020", "2Point"),
         _ => return None,
     })
 }
 
 pub fn usage(feature: &str) -> &'static str {
     match feature {
-        "OM9-SOLID-003" => "select at least two closed B-Rep solids",
-        "OM9-SOLID-001" | "OM9-SOLID-002" => "select exactly two closed B-Rep solids",
-        "OM9-SOLID-004" => "select two B-Rep solids; run Boolean2Objects U|D|R|I|X",
-        "OM9-SOLID-005" => "select one open B-Rep shell",
-        "OM9-SOLID-006" => "select one B-Rep; run ExtractSrf <face-index>",
-        "OM9-SOLID-007" => "select one B-Rep; run FilletEdge <edge-index> <radius>",
-        "OM9-SOLID-008" => "run Text <text> <height>",
-        "OM9-SOLID-009" | "OM9-SOLID-010" => "select curve(s); run ExtrudeCrv <height>",
-        "OM9-SOLID-011" => "select one curve; run Pipe <radius>",
-        "OM9-SOLID-012" => "run Box <x> <y> <z>",
-        "OM9-SOLID-013" => "run Ellipsoid <x> <y> <z>",
-        "OM9-SOLID-014" => "run Sphere <radius>",
-        "OM9-SOLID-015" => "run Torus <ring-radius> <tube-radius>",
-        "OM9-SOLID-016" => "run Cylinder <radius> <height>",
-        "OM9-SOLID-017" => "run Tube <outer-radius> <inner-radius> <height>",
-        "OM9-SOLID-018" => "run Pyramid <sides> <base-radius> <height>",
-        "OM9-SOLID-019" => "run Cone <bottom-radius> <height>",
-        "OM9-SOLID-020" => "run TCone <bottom-radius> <top-radius> <height>",
-        "OM9-SOLID-029" => "select one B-Rep; run Shell <face-index> <thickness>",
+        "LAMYNUS-SOLID-003" => "select at least two closed B-Rep solids",
+        "LAMYNUS-SOLID-001" | "LAMYNUS-SOLID-002" => "select exactly two closed B-Rep solids",
+        "LAMYNUS-SOLID-004" => "select two B-Rep solids; run Boolean2Objects U|D|R|I|X",
+        "LAMYNUS-SOLID-005" => "select one open B-Rep shell",
+        "LAMYNUS-SOLID-006" => "select one B-Rep; run ExtractSrf <face-index>",
+        "LAMYNUS-SOLID-007" => "select one B-Rep; run FilletEdge <edge-index> <radius>",
+        "LAMYNUS-SOLID-008" => "run Text <text> <height>",
+        "LAMYNUS-SOLID-009" | "LAMYNUS-SOLID-010" => "select curve(s); run ExtrudeCrv <height>",
+        "LAMYNUS-SOLID-011" => "select one curve; run Pipe <radius>",
+        "LAMYNUS-SOLID-012" => "run Box <x> <y> <z>",
+        "LAMYNUS-SOLID-013" => "run Ellipsoid <x> <y> <z>",
+        "LAMYNUS-SOLID-014" => "run Sphere <radius>",
+        "LAMYNUS-SOLID-015" => "run Torus <ring-radius> <tube-radius>",
+        "LAMYNUS-SOLID-016" => "run Cylinder <radius> <height>",
+        "LAMYNUS-SOLID-017" => "run Tube <outer-radius> <inner-radius> <height>",
+        "LAMYNUS-SOLID-018" => "run Pyramid <sides> <base-radius> <height>",
+        "LAMYNUS-SOLID-019" => "run Cone <bottom-radius> <height>",
+        "LAMYNUS-SOLID-020" => "run TCone <bottom-radius> <top-radius> <height>",
+        "LAMYNUS-SOLID-029" => "select one B-Rep; run Shell <face-index> <thickness>",
         _ => "solid command",
     }
 }
@@ -334,7 +334,7 @@ impl Controller {
         } else {
             (1..=2).contains(&p.values.len())
         };
-        if p.feature != "OM9-SOLID-011"
+        if p.feature != "LAMYNUS-SOLID-011"
             || p.pipe_multiple
             || p.pipe_chain
             || !p.pipe_stations.is_empty()
@@ -484,7 +484,7 @@ impl Controller {
         let Some(p) = self.solid_pending.as_ref() else {
             return Vec::new();
         };
-        if p.feature != "OM9-SOLID-011"
+        if p.feature != "LAMYNUS-SOLID-011"
             || p.pipe_multiple_selecting
             || (!p.pipe_chain
                 && (self.selection.is_empty() || (!p.pipe_multiple && self.selection.len() != 1)))
@@ -617,7 +617,7 @@ impl Controller {
         };
         if !matches!(
             p.feature,
-            "OM9-SOLID-020" | "OM9-SOLID-016" | "OM9-SOLID-019" | "OM9-SOLID-017"
+            "LAMYNUS-SOLID-020" | "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-019" | "LAMYNUS-SOLID-017"
         ) || p.points.is_empty()
         {
             return Vec::new();
@@ -715,7 +715,7 @@ impl Controller {
             let b = std::f64::consts::TAU * (i + 1) as f64 / 64.;
             edges.push([ring(center, bottom, a), ring(center, bottom, b)]);
         }
-        if p.feature == "OM9-SOLID-017" {
+        if p.feature == "LAMYNUS-SOLID-017" {
             if p.values.is_empty() {
                 return edges;
             }
@@ -771,7 +771,7 @@ impl Controller {
             if let Ok(h) = p.cone_point_measure(point) {
                 if h.is_finite() && h.abs() > 1e-9 {
                     let end = std::array::from_fn(|i| center[i] + h * normal[i]);
-                    if p.feature == "OM9-SOLID-016" {
+                    if p.feature == "LAMYNUS-SOLID-016" {
                         for i in 0..64 {
                             let a = std::f64::consts::TAU * i as f64 / 64.;
                             let b = std::f64::consts::TAU * (i + 1) as f64 / 64.;
@@ -781,7 +781,7 @@ impl Controller {
                             let a = std::f64::consts::FRAC_PI_2 * i as f64;
                             edges.push([ring(center, bottom, a), ring(end, bottom, a)]);
                         }
-                    } else if p.feature == "OM9-SOLID-019" {
+                    } else if p.feature == "LAMYNUS-SOLID-019" {
                         for i in 0..4 {
                             let a = std::f64::consts::FRAC_PI_2 * i as f64;
                             edges.push([ring(center, bottom, a), end]);
@@ -1715,7 +1715,7 @@ impl Controller {
                 Error::Io(format!("Boss: {planar_error}; cylinder: {cylinder_error}"))
             })?,
         };
-        self.commit_reserved_brep_replacement("OM9-SOLID-021", "Boss", source, local)
+        self.commit_reserved_brep_replacement("LAMYNUS-SOLID-021", "Boss", source, local)
     }
 
     #[cfg(not(feature = "occt-brep"))]
@@ -1774,7 +1774,7 @@ impl Controller {
         let body=editing::rib_straight_planar_boundary_many(&refs,local_distance,self.solid_brep(boundary.object)?,
             creation::DEFAULT_DEFLECTION_MM,self.coordinator.limits()).map_err(|e|Error::Io(format!("Rib: {e}")))?;
         for (source,_) in sources {self.document().resolve(source)?;}self.document().resolve(&boundary)?;
-        self.commit_reserved_brep_replacement("OM9-SOLID-022", "Rib", boundary, body)
+        self.commit_reserved_brep_replacement("LAMYNUS-SOLID-022", "Rib", boundary, body)
     }
 
     /// Development-only Rib session; not a public command route.
@@ -1834,7 +1834,7 @@ impl Controller {
         let feature = static_feature(feature);
         if feature == "SolidGVDMultiPipe" {
             self.clear_subselection();
-            let mut pending = SolidPending::start("OM9-SOLID-011").expect("Pipe session");
+            let mut pending = SolidPending::start("LAMYNUS-SOLID-011").expect("Pipe session");
             pending.pipe_multiple = true;
             pending.pipe_multiple_selecting = true;
             self.solid_pending = Some(pending);
@@ -1842,7 +1842,7 @@ impl Controller {
         }
         if feature == "SolidPipeChain" {
             self.clear_subselection();
-            let mut pending = SolidPending::start("OM9-SOLID-011").expect("Pipe session");
+            let mut pending = SolidPending::start("LAMYNUS-SOLID-011").expect("Pipe session");
             pending.pipe_chain = true;
             pending.pipe_multiple = true;
             pending.pipe_multiple_selecting = true;
@@ -1852,14 +1852,14 @@ impl Controller {
         }
         if feature == "SolidExtractSurfaceCopy" {
             self.clear_subselection();
-            let mut pending = SolidPending::start("OM9-SOLID-006").expect("extract session");
+            let mut pending = SolidPending::start("LAMYNUS-SOLID-006").expect("extract session");
             pending.extract_copy = true;
             self.solid_pending = Some(pending);
             return Ok(());
         }
         if matches!(
             feature,
-            "SolidBooleanSplit" | "SolidCreateSolid" | "OM9-SOLID-021"
+            "SolidBooleanSplit" | "SolidCreateSolid" | "LAMYNUS-SOLID-021"
         ) && cfg!(feature = "occt-brep")
         {
             self.solid_pending = SolidPending::start(feature);
@@ -1874,29 +1874,29 @@ impl Controller {
         }
         if matches!(
             feature,
-            "OM9-SOLID-001" | "OM9-SOLID-002" | "OM9-SOLID-003" | "OM9-SOLID-005"
+            "LAMYNUS-SOLID-001" | "LAMYNUS-SOLID-002" | "LAMYNUS-SOLID-003" | "LAMYNUS-SOLID-005"
         ) {
             self.solid_pending = SolidPending::start(feature);
             return Ok(());
         }
         if matches!(
             feature,
-            "OM9-SOLID-003" | "OM9-SOLID-001" | "OM9-SOLID-002" | "OM9-SOLID-005"
+            "LAMYNUS-SOLID-003" | "LAMYNUS-SOLID-001" | "LAMYNUS-SOLID-002" | "LAMYNUS-SOLID-005"
         ) {
             return self.dispatch_solid_args(feature, &[]);
         }
-        if feature == "OM9-SOLID-012" {
+        if feature == "LAMYNUS-SOLID-012" {
             self.box_recovery_run = self.box_recovery_run.wrapping_add(1);
             self.solid_pending = Some(SolidPending::box_pending());
             return Ok(());
         }
-        if feature == "OM9-SOLID-014" {
+        if feature == "LAMYNUS-SOLID-014" {
             self.sphere_recovery_run = self.sphere_recovery_run.wrapping_add(1);
             self.solid_pending = Some(SolidPending::sphere_pending());
             return Ok(());
         }
         if let Some(pending) = SolidPending::start(feature) {
-            if matches!(feature, "OM9-SOLID-006" | "OM9-SOLID-007" | "OM9-SOLID-029") {
+            if matches!(feature, "LAMYNUS-SOLID-006" | "LAMYNUS-SOLID-007" | "LAMYNUS-SOLID-029") {
                 self.clear_subselection();
             }
             self.solid_pending = Some(pending);
@@ -2205,33 +2205,33 @@ impl Controller {
             } else if self
                 .solid_pending
                 .as_ref()
-                .is_some_and(|pending| pending.feature == "OM9-SOLID-011")
+                .is_some_and(|pending| pending.feature == "LAMYNUS-SOLID-011")
             {
                 self.solid_preview_pipe_straight_body(point)
                     .unwrap_or_else(|| self.solid_preview_pipe_section(point))
             } else if self.solid_pending.as_ref().is_some_and(|pending| {
                 matches!(
                     pending.feature,
-                    "OM9-SOLID-020" | "OM9-SOLID-016" | "OM9-SOLID-019" | "OM9-SOLID-017"
+                    "LAMYNUS-SOLID-020" | "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-019" | "LAMYNUS-SOLID-017"
                 )
             }) {
                 self.solid_preview_cone(point)
             } else if self
                 .solid_pending
                 .as_ref()
-                .is_some_and(|pending| pending.feature == "OM9-SOLID-018")
+                .is_some_and(|pending| pending.feature == "LAMYNUS-SOLID-018")
             {
                 self.solid_preview_pyramid(point)
             } else if self
                 .solid_pending
                 .as_ref()
-                .is_some_and(|pending| pending.feature == "OM9-SOLID-013")
+                .is_some_and(|pending| pending.feature == "LAMYNUS-SOLID-013")
             {
                 self.solid_preview_ellipsoid(point)
             } else if self
                 .solid_pending
                 .as_ref()
-                .is_some_and(|pending| pending.feature == "OM9-SOLID-015")
+                .is_some_and(|pending| pending.feature == "LAMYNUS-SOLID-015")
             {
                 self.solid_preview_torus(point)
             } else if self
@@ -2267,7 +2267,7 @@ impl Controller {
             if pending.slab_offset.is_none() { options.insert(0, ("ThroughPoint", "ThroughPoint")); options.insert(0, ("InCPlane", if pending.slab_in_cplane { "InCPlane=No" } else { "InCPlane=Yes" })); }
             return options;
         }
-        if pending.feature == "OM9-SOLID-018" {
+        if pending.feature == "LAMYNUS-SOLID-018" {
             let mut options = vec![("Undo", "Undo"), ("Cancel", "Cancel")];
             options.insert(
                 0,
@@ -2318,7 +2318,7 @@ impl Controller {
             }
             return options;
         }
-        if pending.feature == "OM9-SOLID-017" {
+        if pending.feature == "LAMYNUS-SOLID-017" {
             let mut options = vec![
                 (
                     "BothSides",
@@ -2383,7 +2383,7 @@ impl Controller {
             }
             return options;
         }
-        if matches!(pending.feature, "OM9-SOLID-016" | "OM9-SOLID-019") {
+        if matches!(pending.feature, "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-019") {
             let mut options = vec![
                 (
                     "Solid",
@@ -2414,7 +2414,7 @@ impl Controller {
                     options.insert(0, ("Center", "Mode=Center"));
                 }
             }
-            if pending.feature == "OM9-SOLID-019"
+            if pending.feature == "LAMYNUS-SOLID-019"
                 && matches!(pending.cone_base_points, 0 | 5)
                 && pending.points.len() == 1
                 && pending.values.is_empty()
@@ -2446,7 +2446,7 @@ impl Controller {
             }
             return options;
         }
-        if pending.feature == "OM9-SOLID-020" {
+        if pending.feature == "LAMYNUS-SOLID-020" {
             let mut options = vec![
                 (
                     "Solid",
@@ -2508,7 +2508,7 @@ impl Controller {
             }
             return options;
         }
-        if pending.feature == "OM9-SOLID-011" {
+        if pending.feature == "LAMYNUS-SOLID-011" {
             return vec![
                 ("ShapeBlending=Global", "ShapeBlending=Global"),
                 ("ShapeBlending=Local", "ShapeBlending=Local"),
@@ -2544,10 +2544,10 @@ impl Controller {
                 ("Cancel", "Cancel"),
             ];
         }
-        if matches!(pending.feature, "OM9-SOLID-005" | "OM9-SOLID-021") {
+        if matches!(pending.feature, "LAMYNUS-SOLID-005" | "LAMYNUS-SOLID-021") {
             return vec![("Undo", "Undo"), ("Cancel", "Cancel")];
         }
-        if pending.feature == "OM9-SOLID-006" {
+        if pending.feature == "LAMYNUS-SOLID-006" {
             return vec![
                 (
                     "Copy",
@@ -2569,14 +2569,14 @@ impl Controller {
                 ("Cancel", "Cancel"),
             ];
         }
-        if pending.feature == "OM9-SOLID-029" {
+        if pending.feature == "LAMYNUS-SOLID-029" {
             return vec![
                 ("Thickness=", "Thickness="),
                 ("Undo", "Undo"),
                 ("Cancel", "Cancel"),
             ];
         }
-        if pending.feature == "OM9-SOLID-007" {
+        if pending.feature == "LAMYNUS-SOLID-007" {
             let show_radius = (
                 "ShowRadius",
                 if pending.fillet_show_radius {
@@ -2648,9 +2648,9 @@ impl Controller {
         }
         if matches!(
             pending.feature,
-            "OM9-SOLID-001"
-                | "OM9-SOLID-002"
-                | "OM9-SOLID-003"
+            "LAMYNUS-SOLID-001"
+                | "LAMYNUS-SOLID-002"
+                | "LAMYNUS-SOLID-003"
                 | "SolidBooleanSplit"
                 | "SolidCreateSolid"
         ) {
@@ -2667,7 +2667,7 @@ impl Controller {
                 ("Cancel", "Cancel"),
             ];
         }
-        if pending.feature == "OM9-SOLID-004" {
+        if pending.feature == "LAMYNUS-SOLID-004" {
             return vec![
                 ("Union", "Union"),
                 ("Difference", "Difference"),
@@ -2687,7 +2687,7 @@ impl Controller {
                 ("Cancel", "Cancel"),
             ];
         }
-        if pending.feature == "OM9-SOLID-013" {
+        if pending.feature == "LAMYNUS-SOLID-013" {
             return if pending.ellipsoid_around && pending.points.is_empty() {
                 vec![
                     ("OnCurve=", "OnCurve="),
@@ -2720,7 +2720,7 @@ impl Controller {
                 vec![("Undo", "Undo"), ("Cancel", "Cancel")]
             };
         }
-        if pending.feature == "OM9-SOLID-015" {
+        if pending.feature == "LAMYNUS-SOLID-015" {
             return if pending.torus_around && pending.points.is_empty() {
                 vec![
                     ("OnCurve=", "OnCurve="),
@@ -2835,7 +2835,7 @@ impl Controller {
     pub fn solid_difference_needs_object(&self) -> bool {
         self.solid_pending
             .as_ref()
-            .is_some_and(|p| p.feature == "OM9-SOLID-001")
+            .is_some_and(|p| p.feature == "LAMYNUS-SOLID-001")
     }
 
     /// Sphere AroundCurve viewport edge selection: 1 selects source, 2 selects its center.
@@ -3004,42 +3004,42 @@ impl Controller {
         if pending.feature == "SolidSlab" {
             return self.submit_solid_slab_text(pending, text);
         }
-        if pending.feature == "OM9-SOLID-018" {
+        if pending.feature == "LAMYNUS-SOLID-018" {
             return self.submit_pyramid_text(pending, text);
         }
         if matches!(
             pending.feature,
-            "OM9-SOLID-020" | "OM9-SOLID-016" | "OM9-SOLID-019" | "OM9-SOLID-017"
+            "LAMYNUS-SOLID-020" | "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-019" | "LAMYNUS-SOLID-017"
         ) {
             return self.submit_cone_text(pending, text);
         }
-        if pending.feature == "OM9-SOLID-015" {
+        if pending.feature == "LAMYNUS-SOLID-015" {
             return self.submit_solid_torus_text(pending, text);
         }
-        if pending.feature == "OM9-SOLID-013" {
+        if pending.feature == "LAMYNUS-SOLID-013" {
             return self.submit_solid_ellipsoid_text(pending, text);
         }
-        if pending.feature == "OM9-SOLID-021" {
+        if pending.feature == "LAMYNUS-SOLID-021" {
             return self.submit_solid_boss_text(pending, text);
         }
-        if pending.feature == "OM9-SOLID-011" {
+        if pending.feature == "LAMYNUS-SOLID-011" {
             return self.submit_solid_pipe_text(pending, text);
         }
-        if pending.feature == "OM9-SOLID-007" {
+        if pending.feature == "LAMYNUS-SOLID-007" {
             return self.submit_solid_fillet_text(pending, text);
         }
-        if pending.feature == "OM9-SOLID-029" {
+        if pending.feature == "LAMYNUS-SOLID-029" {
             return self.submit_solid_shell_text(pending, text);
         }
-        if pending.feature == "OM9-SOLID-006" {
+        if pending.feature == "LAMYNUS-SOLID-006" {
             return self.submit_solid_extract_text(pending, text);
         }
-        if pending.feature == "OM9-SOLID-005" {
+        if pending.feature == "LAMYNUS-SOLID-005" {
             return self.submit_solid_cap_text(pending, text);
         }
         if matches!(
             pending.feature,
-            "OM9-SOLID-001" | "OM9-SOLID-002" | "OM9-SOLID-003" | "SolidBooleanSplit" | "SolidCreateSolid"
+            "LAMYNUS-SOLID-001" | "LAMYNUS-SOLID-002" | "LAMYNUS-SOLID-003" | "SolidBooleanSplit" | "SolidCreateSolid"
         ) {
             return self.submit_solid_boolean_text(pending, text);
         }
@@ -3049,10 +3049,10 @@ impl Controller {
         if pending.box_mode {
             return self.submit_solid_box_text(pending, text);
         }
-        if pending.feature == "OM9-SOLID-004" {
+        if pending.feature == "LAMYNUS-SOLID-004" {
             return self.submit_solid_boolean_two_text(pending, text);
         }
-        if pending.feature == "OM9-SOLID-008" {
+        if pending.feature == "LAMYNUS-SOLID-008" {
             return self.submit_solid_text_feature(pending, text);
         }
         self.submit_solid_generic_tail(pending, text)
@@ -3076,13 +3076,13 @@ impl Controller {
         let mut words = text.split_whitespace();
         let name = words.next()?;
         let feature = if name.eq_ignore_ascii_case("_Pipe") {
-            "OM9-SOLID-011"
+            "LAMYNUS-SOLID-011"
         } else {
             feature_for_command(name)?
         };
         if !cfg!(feature = "occt-brep") { return Some(Err(Error::Unsupported("Solid command requires OCCT"))); }
         let args: Vec<&str> = words.collect();
-        if feature == "OM9-SOLID-014" && args.len() == 1 {
+        if feature == "LAMYNUS-SOLID-014" && args.len() == 1 {
             let option = args[0].trim_start_matches('_');
             let target = match option.to_ascii_lowercase().as_str() {
                 "p" | "2point" => Some("SolidSphere2Points"),
@@ -3097,7 +3097,7 @@ impl Controller {
                 return Some(self.dispatch(target, InvocationOrigin::Cmd));
             }
         }
-        if feature == "OM9-SOLID-012" && args.len() == 1 {
+        if feature == "LAMYNUS-SOLID-012" && args.len() == 1 {
             let option = args[0].trim_start_matches('_');
             let target = if option.eq_ignore_ascii_case("diagonal") {
                 Some("SolidBoxDiagonal")
@@ -3114,7 +3114,7 @@ impl Controller {
                 return Some(self.dispatch(target, InvocationOrigin::Cmd));
             }
         }
-        if feature == "OM9-SOLID-018"
+        if feature == "LAMYNUS-SOLID-018"
             && args.len() == 2
             && args[1].trim_start_matches('_').eq_ignore_ascii_case("s")
         {
@@ -3139,7 +3139,7 @@ impl Controller {
                 None => Err(Error::Invalid("pyramid star side count or budget")),
             });
         }
-        if feature == "OM9-SOLID-018"
+        if feature == "LAMYNUS-SOLID-018"
             && args.len() == 1
             && args[0].trim_start_matches('_').eq_ignore_ascii_case("star")
         {
@@ -3148,7 +3148,7 @@ impl Controller {
             self.solid_pending = Some(pending);
             return Some(Ok(()));
         }
-        if feature == "OM9-SOLID-018"
+        if feature == "LAMYNUS-SOLID-018"
             && args.len() == 1
             && args[0].trim_start_matches('_').eq_ignore_ascii_case("edge")
         {
@@ -3157,7 +3157,7 @@ impl Controller {
             self.solid_pending = Some(pending);
             return Some(Ok(()));
         }
-        if feature == "OM9-SOLID-018"
+        if feature == "LAMYNUS-SOLID-018"
             && args.len() == 1
             && args[0]
                 .trim_start_matches('_')
@@ -3168,7 +3168,7 @@ impl Controller {
             self.solid_pending = Some(pending);
             return Some(Ok(()));
         }
-        if matches!(feature, "OM9-SOLID-016" | "OM9-SOLID-017" | "OM9-SOLID-019")
+        if matches!(feature, "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-017" | "LAMYNUS-SOLID-019")
             && args.len() == 1
             && args[0]
                 .trim_start_matches('_')
@@ -3179,7 +3179,7 @@ impl Controller {
             self.solid_pending = Some(pending);
             return Some(Ok(()));
         }
-        if matches!(feature, "OM9-SOLID-016" | "OM9-SOLID-017" | "OM9-SOLID-019")
+        if matches!(feature, "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-017" | "LAMYNUS-SOLID-019")
             && args.len() == 1
             && args[0]
                 .trim_start_matches('_')
@@ -3190,7 +3190,7 @@ impl Controller {
             self.solid_pending = Some(pending);
             return Some(Ok(()));
         }
-        if matches!(feature, "OM9-SOLID-016" | "OM9-SOLID-017" | "OM9-SOLID-019")
+        if matches!(feature, "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-017" | "LAMYNUS-SOLID-019")
             && args.len() == 1
             && args[0]
                 .trim_start_matches('_')
@@ -3201,7 +3201,7 @@ impl Controller {
             self.solid_pending = Some(pending);
             return Some(Ok(()));
         }
-        if matches!(feature, "OM9-SOLID-016" | "OM9-SOLID-017" | "OM9-SOLID-019")
+        if matches!(feature, "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-017" | "LAMYNUS-SOLID-019")
             && args.len() == 1
             && args[0]
                 .trim_start_matches('_')
@@ -3212,7 +3212,7 @@ impl Controller {
             self.solid_pending = Some(pending);
             return Some(Ok(()));
         }
-        if matches!(feature, "OM9-SOLID-016" | "OM9-SOLID-017" | "OM9-SOLID-019")
+        if matches!(feature, "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-017" | "LAMYNUS-SOLID-019")
             && args.len() == 1
             && matches!(
                 args[0]
@@ -3227,7 +3227,7 @@ impl Controller {
             self.solid_pending = Some(pending);
             return Some(Ok(()));
         }
-        if feature == "OM9-SOLID-015"
+        if feature == "LAMYNUS-SOLID-015"
             && args.len() == 1
             && args[0]
                 .trim_start_matches('_')
@@ -3238,7 +3238,7 @@ impl Controller {
             self.solid_pending = Some(pending);
             return Some(Ok(()));
         }
-        if feature == "OM9-SOLID-015"
+        if feature == "LAMYNUS-SOLID-015"
             && args.len() == 1
             && args[0]
                 .trim_start_matches('_')
@@ -3249,7 +3249,7 @@ impl Controller {
             self.solid_pending = Some(pending);
             return Some(Ok(()));
         }
-        if feature == "OM9-SOLID-015"
+        if feature == "LAMYNUS-SOLID-015"
             && args.len() == 1
             && args[0]
                 .trim_start_matches('_')
@@ -3260,7 +3260,7 @@ impl Controller {
             self.solid_pending = Some(pending);
             return Some(Ok(()));
         }
-        if feature == "OM9-SOLID-015"
+        if feature == "LAMYNUS-SOLID-015"
             && args.len() == 1
             && (args[0]
                 .trim_start_matches('_')
@@ -3272,7 +3272,7 @@ impl Controller {
             self.solid_pending = Some(pending);
             return Some(Ok(()));
         }
-        if feature == "OM9-SOLID-013"
+        if feature == "LAMYNUS-SOLID-013"
             && args.len() == 1
             && args[0]
                 .trim_start_matches('_')
@@ -3283,7 +3283,7 @@ impl Controller {
             self.solid_pending = Some(pending);
             return Some(Ok(()));
         }
-        if feature == "OM9-SOLID-013"
+        if feature == "LAMYNUS-SOLID-013"
             && args.len() == 1
             && args[0]
                 .trim_start_matches('_')
@@ -3294,7 +3294,7 @@ impl Controller {
             self.solid_pending = Some(pending);
             return Some(Ok(()));
         }
-        if feature == "OM9-SOLID-013"
+        if feature == "LAMYNUS-SOLID-013"
             && args.len() == 1
             && args[0]
                 .trim_start_matches('_')
@@ -3305,7 +3305,7 @@ impl Controller {
             self.solid_pending = Some(pending);
             return Some(Ok(()));
         }
-        if feature == "OM9-SOLID-013"
+        if feature == "LAMYNUS-SOLID-013"
             && args.len() == 1
             && (args[0]
                 .trim_start_matches('_')
@@ -3318,7 +3318,7 @@ impl Controller {
             return Some(Ok(()));
         }
         if feature == "SolidPipeChain"
-            || (feature == "OM9-SOLID-011"
+            || (feature == "LAMYNUS-SOLID-011"
                 && args.len() == 1
                 && (args[0].eq_ignore_ascii_case("ChainEdges")
                     || args[0].eq_ignore_ascii_case("_C")))
@@ -3331,7 +3331,7 @@ impl Controller {
             )));
         }
         if feature == "SolidGVDMultiPipe"
-            || (feature == "OM9-SOLID-011"
+            || (feature == "LAMYNUS-SOLID-011"
                 && args.len() == 1
                 && args[0]
                     .trim_start_matches('_')
@@ -3341,7 +3341,7 @@ impl Controller {
         }
         // Route valid large inline Shell requests through the staged verifier.
         #[cfg(feature = "occt-brep")]
-        if feature == "OM9-SOLID-029" && args.len() == 2 && self.selection.len() == 1 {
+        if feature == "LAMYNUS-SOLID-029" && args.len() == 2 && self.selection.len() == 1 {
             if let (Ok(value), Ok(thickness)) = (args[0].parse::<f64>(), args[1].parse::<f64>()) {
                 if value.is_finite() && value >= 0. && value.fract() == 0. && thickness.is_finite() && thickness > 0. {
                     let id = *self.selection.iter().next().expect("one selected root");
@@ -3360,7 +3360,7 @@ impl Controller {
         // Route valid large inline Extract Surface requests through the same
         // staged worker path as a face number entered at the prompt.
         #[cfg(feature = "occt-brep")]
-        if feature == "OM9-SOLID-006" && !args.is_empty() && self.selection.len() == 1 {
+        if feature == "LAMYNUS-SOLID-006" && !args.is_empty() && self.selection.len() == 1 {
             let mut copy = false; let mut input_layer = false;
             let mut seen_copy = false; let mut seen_layer = false; let mut valid = true;
             for option in &args[1..] {
@@ -3389,13 +3389,13 @@ impl Controller {
                 }
             }
         }
-        if feature == "OM9-SOLID-006" && args.len() == 1 && args[0].parse::<f64>().is_err() {
+        if feature == "LAMYNUS-SOLID-006" && args.len() == 1 && args[0].parse::<f64>().is_err() {
             self.command_run = self.command_run.wrapping_add(1);
             self.clear_subselection();
             self.solid_pending = SolidPending::start(feature);
             return self.submit_solid_text(args[0]);
         }
-        if feature == "OM9-SOLID-004" {
+        if feature == "LAMYNUS-SOLID-004" {
             if args.len() > 1 {
                 return Some(Err(Error::Invalid(
                     "Boolean Two Objects accepts one option at a time",
@@ -3412,9 +3412,9 @@ impl Controller {
         }
         if matches!(
             feature,
-            "OM9-SOLID-001"
-                | "OM9-SOLID-002"
-                | "OM9-SOLID-003"
+            "LAMYNUS-SOLID-001"
+                | "LAMYNUS-SOLID-002"
+                | "LAMYNUS-SOLID-003"
                 | "SolidBooleanSplit"
                 | "SolidCreateSolid"
         ) {
@@ -3432,12 +3432,12 @@ impl Controller {
             });
             return Some(result);
         }
-        if args.is_empty() && feature == "OM9-SOLID-012" {
+        if args.is_empty() && feature == "LAMYNUS-SOLID-012" {
             self.box_recovery_run = self.box_recovery_run.wrapping_add(1);
             self.solid_pending = Some(SolidPending::box_pending());
             return Some(Ok(()));
         }
-        if args.is_empty() && feature == "OM9-SOLID-014" {
+        if args.is_empty() && feature == "LAMYNUS-SOLID-014" {
             self.sphere_recovery_run = self.sphere_recovery_run.wrapping_add(1);
             self.solid_pending = Some(SolidPending::sphere_pending());
             return Some(Ok(()));
@@ -3445,7 +3445,7 @@ impl Controller {
         if args.is_empty()
             && let Some(pending) = SolidPending::start(feature)
         {
-            if matches!(feature, "OM9-SOLID-006" | "OM9-SOLID-007" | "OM9-SOLID-011") {
+            if matches!(feature, "LAMYNUS-SOLID-006" | "LAMYNUS-SOLID-007" | "LAMYNUS-SOLID-011") {
                 self.command_run = self.command_run.wrapping_add(1);
                 self.clear_subselection();
             }
@@ -3461,11 +3461,11 @@ impl Controller {
     pub fn dispatch_solid_args(&mut self, feature: &'static str, args: &[&str]) -> Result<()> {
         if matches!(
             feature,
-            "OM9-SOLID-001"
-                | "OM9-SOLID-002"
-                | "OM9-SOLID-003"
-                | "OM9-SOLID-004"
-                | "OM9-SOLID-005"
+            "LAMYNUS-SOLID-001"
+                | "LAMYNUS-SOLID-002"
+                | "LAMYNUS-SOLID-003"
+                | "LAMYNUS-SOLID-004"
+                | "LAMYNUS-SOLID-005"
                 | "SolidBooleanSplit"
                 | "SolidCreateSolid"
         ) {
@@ -3495,8 +3495,8 @@ impl Controller {
                 .collect()
         };
         match feature {
-            "OM9-SOLID-005" => self.solid_cap(feature),
-            "OM9-SOLID-006" => {
+            "LAMYNUS-SOLID-005" => self.solid_cap(feature),
+            "LAMYNUS-SOLID-006" => {
                 if args.is_empty() || args.len() > 3 {
                     return Err(Error::Missing(usage(feature)));
                 }
@@ -3532,11 +3532,11 @@ impl Controller {
                 }
                 self.solid_extract(feature, topology_index(value)?, copy, input_layer)
             }
-            "OM9-SOLID-007" => {
+            "LAMYNUS-SOLID-007" => {
                 let v = values(2)?;
                 self.solid_fillet(feature, topology_index(v[0])?, self.document().page_unit.length_to_mm(v[1])?)
             }
-            "OM9-SOLID-008" => {
+            "LAMYNUS-SOLID-008" => {
                 if args.len() < 2 {
                     return Err(Error::Missing(usage(feature)));
                 }
@@ -3548,11 +3548,11 @@ impl Controller {
                 let text = args[..args.len() - 1].join(" ");
                 self.solid_text(feature, &text, self.document().page_unit.length_to_mm(height)?)
             }
-            "OM9-SOLID-009" | "OM9-SOLID-010" => {
+            "LAMYNUS-SOLID-009" | "LAMYNUS-SOLID-010" => {
                 let height = self.document().page_unit.length_to_mm(values(1)?[0])?;
-                self.solid_extrude(feature, height, feature == "OM9-SOLID-010")
+                self.solid_extrude(feature, height, feature == "LAMYNUS-SOLID-010")
             }
-            "OM9-SOLID-011" => {
+            "LAMYNUS-SOLID-011" => {
                 let (dimensions, capped, round) =
                     match args.last().map(|s| s.to_ascii_lowercase()).as_deref() {
                         Some("cap=none") => (&args[..args.len() - 1], false, false),
@@ -3573,7 +3573,7 @@ impl Controller {
                 let radii: Result<Vec<_>> = radii?.into_iter().map(|value| unit.length_to_mm(value)).collect();
                 self.solid_pipe_radii_mm(feature, &radii?, capped, round)
             }
-            "OM9-SOLID-012" => {
+            "LAMYNUS-SOLID-012" => {
                 let v = values(3)?;
                 self.solid_primitive(
                     feature,
@@ -3584,7 +3584,7 @@ impl Controller {
                     },
                 )
             }
-            "OM9-SOLID-013" => {
+            "LAMYNUS-SOLID-013" => {
                 let v = values(3)?;
                 let unit = self.document().page_unit;
                 self.solid_primitive(
@@ -3596,11 +3596,11 @@ impl Controller {
                     },
                 )
             }
-            "OM9-SOLID-014" => {
+            "LAMYNUS-SOLID-014" => {
                 let v = values(1)?;
                 self.solid_sphere_points([0., 0., 0.], self.document().page_unit.length_to_mm(v[0])?)
             }
-            "OM9-SOLID-015" => {
+            "LAMYNUS-SOLID-015" => {
                 let v = values(2)?;
                 let unit = self.document().page_unit;
                 self.solid_primitive(
@@ -3611,7 +3611,7 @@ impl Controller {
                     },
                 )
             }
-            "OM9-SOLID-016" => {
+            "LAMYNUS-SOLID-016" => {
                 let v = values(2)?;
                 let unit = self.document().page_unit;
                 self.solid_primitive(
@@ -3622,12 +3622,12 @@ impl Controller {
                     },
                 )
             }
-            "OM9-SOLID-017" => {
+            "LAMYNUS-SOLID-017" => {
                 let v = values(3)?;
                 let unit = self.document().page_unit;
                 self.solid_tube(feature, unit.length_to_mm(v[0])?, unit.length_to_mm(v[1])?, unit.length_to_mm(v[2])?)
             }
-            "OM9-SOLID-018" => {
+            "LAMYNUS-SOLID-018" => {
                 let v = values(3)?;
                 if v[0] < 3.0 || v[0].fract() != 0.0 || v[0] > i32::MAX as f64 {
                     return Err(Error::Invalid(
@@ -3650,7 +3650,7 @@ impl Controller {
                     },
                 )
             }
-            "OM9-SOLID-019" => {
+            "LAMYNUS-SOLID-019" => {
                 let v = values(2)?;
                 let unit = self.document().page_unit;
                 self.solid_primitive(
@@ -3662,7 +3662,7 @@ impl Controller {
                     },
                 )
             }
-            "OM9-SOLID-020" => {
+            "LAMYNUS-SOLID-020" => {
                 let v = values(3)?;
                 let unit = self.document().page_unit;
                 let bottom = unit.length_to_mm(v[0])?;
@@ -3684,7 +3684,7 @@ impl Controller {
                     },
                 )
             }
-            "OM9-SOLID-029" => {
+            "LAMYNUS-SOLID-029" => {
                 let v = values(2)?;
                 self.solid_shell(feature, topology_index(v[0])?, self.document().page_unit.length_to_mm(v[1])?)
             }
@@ -3906,7 +3906,7 @@ impl Controller {
                 matrix[i][2] = normal[i] * sign;
                 matrix[i][3] = center[i];
             }
-            return self.commit_primitive_optional_topology("OM9-SOLID-018", label("OM9-SOLID-018"), "pyramid",
+            return self.commit_primitive_optional_topology("LAMYNUS-SOLID-018", label("LAMYNUS-SOLID-018"), "pyramid",
                 Primitive::Pyramid { sides, base_radius_mm: radius, height_mm: height.abs() },
                 lamynus_core::geometry::Transform(matrix));
         }
@@ -3977,7 +3977,7 @@ impl Controller {
             matrix[i][2] = normal[i] * sign;
             matrix[i][3] = center[i];
         }
-        self.insert_placed_solid("OM9-SOLID-018", label("OM9-SOLID-018"), body,
+        self.insert_placed_solid("LAMYNUS-SOLID-018", label("LAMYNUS-SOLID-018"), body,
             lamynus_core::geometry::Transform(matrix))
     }
     pub(super) fn solid_cone_commit(
@@ -4135,7 +4135,7 @@ impl Controller {
             let t = (0..3).map(|i| (anchor[i]-ray.origin[i])*normal[i]).sum::<f64>() / denominator;
             return (t > 0.0).then(|| std::array::from_fn(|i| ray.origin[i]+ray.direction[i]*t));
         }
-        if pending.feature == "OM9-SOLID-015"
+        if pending.feature == "LAMYNUS-SOLID-015"
             && pending.points.len() == if pending.torus_three_point { 3 } else { 2 }
         {
             let axis = pending.cone_plane.as_deref()?.plane.normal();
@@ -4157,7 +4157,7 @@ impl Controller {
                 }
             }
         }
-        if pending.feature == "OM9-SOLID-013"
+        if pending.feature == "LAMYNUS-SOLID-013"
             && (pending.points.len() == 3
                 || (pending.ellipsoid_corner && pending.points.len() == 2))
         {
@@ -4182,11 +4182,11 @@ impl Controller {
         }
         if ((matches!(
             pending.feature,
-            "OM9-SOLID-020" | "OM9-SOLID-016" | "OM9-SOLID-019"
+            "LAMYNUS-SOLID-020" | "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-019"
         ) && pending.values.len() == 1)
-            || (pending.feature == "OM9-SOLID-018"
+            || (pending.feature == "LAMYNUS-SOLID-018"
                 && pending.values.len() == if pending.cone_base_points == 3 { 2 } else { 1 })
-            || (pending.feature == "OM9-SOLID-017" && pending.values.len() == 2))
+            || (pending.feature == "LAMYNUS-SOLID-017" && pending.values.len() == 2))
             && !pending.points.is_empty()
         {
             let frame = pending.cone_plane.as_deref()?.plane;
@@ -4197,7 +4197,7 @@ impl Controller {
             if denominator <= 1e-12 {
                 return None;
             }
-            let center = if pending.feature == "OM9-SOLID-018" {
+            let center = if pending.feature == "LAMYNUS-SOLID-018" {
                 pending.pyramid_center()
             } else {
                 pending.cone_center()
@@ -4733,11 +4733,11 @@ impl Controller {
         if let Ok((brep, proof, mut reservation, proof_reservation)) = attempt {
             let captured_ms=profile.map(|start|start.elapsed().as_secs_f64()*1000.);
             let source = self.coordinator.register_reserved_brep_candidate(brep, &mut reservation, held)?;
-            let mut entity = Entity::new(label("OM9-SOLID-014"), Geometry::Brep(source), self.document().current_layer);
+            let mut entity = Entity::new(label("LAMYNUS-SOLID-014"), Geometry::Brep(source), self.document().current_layer);
             entity.placement = lamynus_core::geometry::Transform::translation(center);
             let id = entity.id;
             let registered_ms=profile.map(|start|start.elapsed().as_secs_f64()*1000.);
-            match self.commit_entity_reserved_brep("OM9-SOLID-014", label("OM9-SOLID-014"), entity, &mut reservation) {
+            match self.commit_entity_reserved_brep("LAMYNUS-SOLID-014", label("LAMYNUS-SOLID-014"), entity, &mut reservation) {
                 Ok(()) => {
                     let committed_ms=profile.map(|start|start.elapsed().as_secs_f64()*1000.);
                     drop(reservation);
@@ -4779,9 +4779,9 @@ impl Controller {
         reservation.set_allocated_bytes(bytes)?;
         reservation.shrink_to(bytes)?;
         let source = self.coordinator.register_reserved_brep_candidate(brep, &mut reservation, held)?;
-        let mut entity = Entity::new(label("OM9-SOLID-014"), Geometry::Brep(source), self.document().current_layer);
+        let mut entity = Entity::new(label("LAMYNUS-SOLID-014"), Geometry::Brep(source), self.document().current_layer);
         entity.placement = lamynus_core::geometry::Transform::translation(center);
-        self.commit_entity_reserved_brep("OM9-SOLID-014", label("OM9-SOLID-014"), entity, &mut reservation)
+        self.commit_entity_reserved_brep("LAMYNUS-SOLID-014", label("LAMYNUS-SOLID-014"), entity, &mut reservation)
     }
 
     /// Topology evidence is an optional cache: refusal retries the original
@@ -4886,7 +4886,7 @@ impl Controller {
             matrix[i][3] = center[i] - axes[0][i] * length * 0.5 - axes[1][i] * width * 0.5
                 + axes[2][i] * height.min(0.0);
         }
-        self.commit_primitive_optional_topology("OM9-SOLID-012", label("OM9-SOLID-012"), "box",
+        self.commit_primitive_optional_topology("LAMYNUS-SOLID-012", label("LAMYNUS-SOLID-012"), "box",
             Primitive::Box { x_mm: length, y_mm: width, z_mm: height.abs() },
             lamynus_core::geometry::Transform(matrix))
     }
@@ -4999,7 +4999,7 @@ impl Controller {
             matrix[row][3] =
                 world_first[row] + (0..3).map(|j| frame_axes[j][row] * origin[j]).sum::<f64>();
         }
-        self.commit_primitive_optional_topology("OM9-SOLID-012", label("OM9-SOLID-012"), "box",
+        self.commit_primitive_optional_topology("LAMYNUS-SOLID-012", label("LAMYNUS-SOLID-012"), "box",
             Primitive::Box { x_mm: dims[0], y_mm: dims[1], z_mm: dims[2] },
             lamynus_core::geometry::Transform(matrix))
     }
@@ -5023,7 +5023,7 @@ impl Controller {
             }
             matrix[row][3] = center[row];
         }
-        self.commit_primitive_optional_topology("OM9-SOLID-015", label("OM9-SOLID-015"), "torus",
+        self.commit_primitive_optional_topology("LAMYNUS-SOLID-015", label("LAMYNUS-SOLID-015"), "torus",
             Primitive::Torus { ring_radius_mm: ring, tube_radius_mm: tube }, lamynus_core::geometry::Transform(matrix))
     }
 
@@ -5040,7 +5040,7 @@ impl Controller {
                 for column in 0..3 { matrix[row][column] = axes[column][row]; }
                 matrix[row][3] = center[row];
             }
-            return self.commit_primitive_optional_topology("OM9-SOLID-013", label("OM9-SOLID-013"), "ellipsoid",
+            return self.commit_primitive_optional_topology("LAMYNUS-SOLID-013", label("LAMYNUS-SOLID-013"), "ellipsoid",
                 Primitive::Ellipsoid { x_mm: radii[0], y_mm: radii[1], z_mm: radii[2] },
                 lamynus_core::geometry::Transform(matrix));
         }
@@ -5062,7 +5062,7 @@ impl Controller {
         reservation.set_allocated_bytes(bytes)?;
         let source = self.coordinator.register_reserved_brep_candidate(brep, &mut reservation, held)?;
         let mut entity = Entity::new(
-            label("OM9-SOLID-013"),
+            label("LAMYNUS-SOLID-013"),
             Geometry::Brep(source),
             self.document().current_layer,
         );
@@ -5090,8 +5090,8 @@ impl Controller {
                 });
             }
             let result = self.commit_solid_result_with_reserved_sources(
-                "OM9-SOLID-013",
-                label("OM9-SOLID-013"),
+                "LAMYNUS-SOLID-013",
+                label("LAMYNUS-SOLID-013"),
                 mutations,
                 None,
                 std::slice::from_mut(&mut reservation),
@@ -5099,7 +5099,7 @@ impl Controller {
             if result.is_err() { self.coordinator.prune_orphaned_brep_representations(); }
             return result;
         }
-        self.commit_entity_reserved_brep("OM9-SOLID-013", label("OM9-SOLID-013"), entity, &mut reservation)
+        self.commit_entity_reserved_brep("LAMYNUS-SOLID-013", label("LAMYNUS-SOLID-013"), entity, &mut reservation)
     }
 
     pub(super) fn solid_output_deflection(&self, id: lamynus_core::identity::ObjectId) -> Result<f64> {
@@ -5403,7 +5403,7 @@ impl Controller {
     ) -> Result<()> {
         let profile = std::env::var_os("LAMYNUS_COMMIT_PROFILE").map(|_| std::time::Instant::now());
         #[cfg(test)]
-        let timing = (feature == "OM9-SOLID-006" && mutations.len() >= 20).then(std::time::Instant::now);
+        let timing = (feature == "LAMYNUS-SOLID-006" && mutations.len() >= 20).then(std::time::Instant::now);
         let mut held = self.scene_cache_usage()?;
         if let Some(extra) = extra {
             held.add(extra, self.coordinator.limits())?;
@@ -5606,8 +5606,8 @@ impl Controller {
         delete_input: bool,
     ) -> Result<()> {
         let op = match feature {
-            "OM9-SOLID-001" => BooleanOp::Difference,
-            "OM9-SOLID-002" => BooleanOp::Intersection,
+            "LAMYNUS-SOLID-001" => BooleanOp::Difference,
+            "LAMYNUS-SOLID-002" => BooleanOp::Intersection,
             _ => return Err(Error::Invalid("unsupported binary Boolean feature")),
         };
         if targets.is_empty() || cutters.is_empty() {
@@ -5633,7 +5633,7 @@ impl Controller {
             cutter_stamps.push(self.document().stamp(*id)?);
         }
         let common_placement = self.common_boolean_affine(targets.iter().map(|source| source.object).chain(cutters.iter().copied()))?;
-        let delete_targets = feature == "OM9-SOLID-001" || delete_input;
+        let delete_targets = feature == "LAMYNUS-SOLID-001" || delete_input;
         let count = (if delete_targets { targets.len() } else { 0 })
             .checked_add(if delete_input { cutters.len() } else { 0 })
             .and_then(|n| n.checked_add(1))
@@ -5735,7 +5735,7 @@ impl Controller {
     }
 
     pub(super) fn solid_union_selected(&mut self, delete_input: bool) -> Result<()> {
-        self.solid_boolean("OM9-SOLID-003", BooleanOp::Union, delete_input)
+        self.solid_boolean("LAMYNUS-SOLID-003", BooleanOp::Union, delete_input)
     }
 
     pub(super) fn boolean_two_build_preview(&self, mode: usize) -> Result<BooleanTwoPreview> {
@@ -5854,17 +5854,17 @@ impl Controller {
         });
         if let Some((mut guard, proof, storage)) = captured {
             let result = self.commit_solid_result_with_reserved_sources(
-                "OM9-SOLID-004", "Boolean Two Objects", mutations,
+                "LAMYNUS-SOLID-004", "Boolean Two Objects", mutations,
                 Some(vec![output]), std::slice::from_mut(&mut guard));
             if result.is_ok() {
-                self.keep_solid_proof("OM9-SOLID-004", output, proof, storage);
+                self.keep_solid_proof("LAMYNUS-SOLID-004", output, proof, storage);
             } else {
                 self.coordinator.prune_orphaned_brep_representations();
             }
             return result;
         }
         self.commit_solid_result_with_extra(
-            "OM9-SOLID-004",
+            "LAMYNUS-SOLID-004",
             "Boolean Two Objects",
             mutations,
             Some(vec![output]),
@@ -5890,7 +5890,7 @@ impl Controller {
         delete_input: bool,
     ) -> Result<()> {
         let selected = self.selected_ordered();
-        let multi_union = feature == "OM9-SOLID-003";
+        let multi_union = feature == "LAMYNUS-SOLID-003";
         if selected.len() < 2 || (!multi_union && selected.len() != 2) {
             if multi_union {
                 return Err(Error::Missing("select at least two B-Rep solids"));
@@ -6163,7 +6163,7 @@ impl Controller {
                 .map_err(|error| Error::Io(format!("extract surface: {error}")))?;
                 let (candidate, guard) = self.reserve_solid_candidate_with_held(face, held)?;
                 guards.push(guard);
-                let mut output = Entity::new(label("OM9-SOLID-006"), Geometry::Brep(candidate), layer);
+                let mut output = Entity::new(label("LAMYNUS-SOLID-006"), Geometry::Brep(candidate), layer);
                 output.placement = entity.placement;
                 output_ids.push(output.id);
                 mutations.push(Mutation::Insert {
@@ -6197,8 +6197,8 @@ impl Controller {
             }
         }
         self.commit_solid_result_with_reserved_sources(
-            "OM9-SOLID-006",
-            label("OM9-SOLID-006"),
+            "LAMYNUS-SOLID-006",
+            label("LAMYNUS-SOLID-006"),
             mutations,
             Some(output_ids),
             &mut guards,
@@ -6434,7 +6434,7 @@ impl Controller {
         {
             return Err(Error::Stale("fillet preview source"));
         }
-        let feature = "OM9-SOLID-007";
+        let feature = "LAMYNUS-SOLID-007";
         let (source, mut guard, proof, storage) = self.reserve_attested_brep_candidate(preview.body.clone())?;
         let result = self.commit_solid_result_with_reserved_sources(feature, label(feature),
             vec![Mutation::Geometry { source: preview.source, geometry: Geometry::Brep(source) }],
@@ -6709,7 +6709,7 @@ impl Controller {
             self.coordinator.limits(),
         )
         .map_err(|error| Error::Io(format!("shell: {error}")))?;
-        self.commit_reserved_brep_replacement("OM9-SOLID-029", label("OM9-SOLID-029"), first.source, body)
+        self.commit_reserved_brep_replacement("LAMYNUS-SOLID-029", label("LAMYNUS-SOLID-029"), first.source, body)
     }
     pub(super) fn solid_text(&mut self, feature: &'static str, text: &str, height: f64) -> Result<()> {
         if text.len() > self.coordinator.limits().max_name_bytes {
@@ -7217,7 +7217,7 @@ impl Controller {
         second: f64,
         height: f64,
     ) -> Result<()> {
-        let feature = "OM9-SOLID-017";
+        let feature = "LAMYNUS-SOLID-017";
         let (outer, inner) = (first.max(second), first.min(second));
         if inner <= 0.0 || outer <= inner {
             return Err(Error::Invalid("tube needs 0 < inner < outer"));

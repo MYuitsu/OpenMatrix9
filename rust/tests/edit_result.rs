@@ -8,7 +8,7 @@ fn snapshot(kind:u32,output:bool)->String {
 }
 fn source(index:u32)->String {format!(r#"{{"document":"1","object":"{index}","generation":"3","revision":"18446744073709551615","epoch":"4","document_uid":"doc-uuid","object_name":"Source","subelement":"","unit_context_snapshot":"","world":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],"ancestors":[]}}"#)}
 fn request(kind:u32)->String {
- let fid=["","OM9-TOP11-008","OM9-TOP11-005","OM9-TOP11-010","OM9-SOLID-001","OM9-SOLID-002","OM9-SOLID-003","OM9-SOLID-004"][kind as usize];
+ let fid=["","LAMYNUS-TOP11-008","LAMYNUS-TOP11-005","LAMYNUS-TOP11-010","LAMYNUS-SOLID-001","LAMYNUS-SOLID-002","LAMYNUS-SOLID-003","LAMYNUS-SOLID-004"][kind as usize];
  let operation=if kind>=4{"Boolean"}else{"NativeEdit"};let input=snapshot(if kind>=4{2}else if kind==2{5}else{6},false);
  let input_a=input.replace("\"object_name\":\"Source\"","\"object_name\":\"Source2\"");let input_b=input.replace("\"object_name\":\"Source\"","\"object_name\":\"Source3\"");
  let output=snapshot(if kind>=4{2}else if kind==1{5}else{6},true);let a=source(2).replace("\"object_name\":\"Source\"","\"object_name\":\"Source2\"");let b=source(3).replace("\"object_name\":\"Source\"","\"object_name\":\"Source3\"");let solid=kind>=4;
@@ -27,7 +27,7 @@ fn edit_results_own_real_sources_for_all_seven_existing_cad_commands() {
 }
 #[test]
 fn inconsistent_edit_metadata_rejects_before_publication() {
- for (from,to) in [("OM9-TOP11-008","OM9-SOLID-003"),("\"flags\":4","\"flags\":0"),
+ for (from,to) in [("LAMYNUS-TOP11-008","LAMYNUS-SOLID-003"),("\"flags\":4","\"flags\":0"),
   ("\"mode\":0","\"mode\":3"),("\"output_index\":0","\"output_index\":1"),
   ("\"output_count\":1","\"output_count\":0"),("\"first_count\":0","\"first_count\":3"),
   ("\"output_owner_index\":null","\"output_owner_index\":0"),

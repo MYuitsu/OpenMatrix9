@@ -45,7 +45,7 @@ fn replay_request_is_owned_and_does_not_modify_current_line(){
     unsafe{lamynus_curve_cancel();assert!(lamynus_curve_start(c"Line".as_ptr()));}
     let mut r=Recipe::new(&Circle{mode:Mode::AroundCurve,..Circle::default()},Some(2.));
     let cap=r.construction_capability(RepresentationKind::Curve,1).unwrap();
-    assert_eq!(cap.backend,Backend::OcctEdit);assert_eq!(cap.evidence_id,"OM9-CURVE-005");
+    assert_eq!(cap.backend,Backend::OcctEdit);assert_eq!(cap.evidence_id,"LAMYNUS-CURVE-005");
     r.options.mode=Mode::Center;
     let OperationOptions::NativeCurve(request)=cap.options else{panic!("wrong shared request")};
     assert!(matches!(request.options,lamynus_rust::native_curve_capability::Options::Circle(Circle{mode:Mode::AroundCurve,..})));

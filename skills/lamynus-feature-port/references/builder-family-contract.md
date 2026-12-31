@@ -1,8 +1,8 @@
 # Ring builder family và builder styles (Lamynus chọn, người dùng duyệt 2026-10-27)
 
-Nguồn: `OM9-L2-04-03` (06-febe-jewelry-ring-builder-family), `OM9-L2-03-12` (builder styles/presets),
-`OM9-L2-03-11` (builder panel). Evidence: `implementation/evidence/M04/OM9-L2-04-03/` và
-`implementation/evidence/M04/OM9-L2-03-12/`. Đây là hành vi Lamynus đã chọn và kiểm bằng test, chưa phải
+Nguồn: `LAMYNUS-L2-04-03` (06-febe-jewelry-ring-builder-family), `LAMYNUS-L2-03-12` (builder styles/presets),
+`LAMYNUS-L2-03-11` (builder panel). Evidence: `implementation/evidence/M04/LAMYNUS-L2-04-03/` và
+`implementation/evidence/M04/LAMYNUS-L2-03-12/`. Đây là hành vi Lamynus đã chọn và kiểm bằng test, chưa phải
 Matrix gốc đã chứng minh; gate M04-UI vẫn mở.
 
 ## Bốn mode ring builder

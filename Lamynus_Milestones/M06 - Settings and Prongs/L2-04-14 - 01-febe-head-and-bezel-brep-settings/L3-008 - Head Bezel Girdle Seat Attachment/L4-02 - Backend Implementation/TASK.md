@@ -1,6 +1,6 @@
-# OM9-M06-L4-14-008-02 — Head Bezel Girdle Seat Attachment: Hiện thực lõi không giao diện
+# LAMYNUS-M06-L4-14-008-02 — Head Bezel Girdle Seat Attachment: Hiện thực lõi không giao diện
 
-**Owner:** `OM9-L2-04-14` · **L3:** `OM9-L3-04-14-008` · **capability:** `cap.04-14.head-bezel-girdle-seat-attachment` · **E11/M06**
+**Owner:** `LAMYNUS-L2-04-14` · **L3:** `LAMYNUS-L3-04-14-008` · **capability:** `cap.04-14.head-bezel-girdle-seat-attachment` · **E11/M06**
 **Stack:** Rust + OCCT qua FFI đã được audit; đọc `planning/M06/M06_IMPLEMENTATION_CONTRACT.md`.
 **State:** `PLANNED_NOT_EXECUTED`; G00/E10 chưa được chứng minh PASS. Không có source implementation được xác nhận từ ZIP.
 
@@ -29,7 +29,7 @@ Triển khai một đơn vị tính toán/domain cho capability với OCCT qua b
 ## Dependencies
 
 - Gate ngoài: G00_PASS + E10_PASS + frozen gem input contract.
-- L4 nội bộ: `OM9-M06-L4-14-008-01`
+- L4 nội bộ: `LAMYNUS-M06-L4-14-008-01`
 
 ## Acceptance / tests
 
@@ -54,7 +54,7 @@ Không nghiệm thu GUI ở task contract/BE này; task FEBE/QA sẽ kiểm tra 
 - [ ] Real BRep/typed curves produced (not solely triangulation/display screenshot)
 - [ ] No failures leak handles or leave document geometry dirty
 
-**Evidence paths (planned, not created):** `implementation/evidence/M06/OM9-L3-04-14-008/geometry-and-unit-test.json`
+**Evidence paths (planned, not created):** `implementation/evidence/M06/LAMYNUS-L3-04-14-008/geometry-and-unit-test.json`
 
 **Khi thiếu điều kiện:** ghi `BLOCKED_SOURCE`, `BLOCKED_GATE`, `BLOCKED_REFERENCE` hoặc `BLOCKED_TOOLCHAIN`, lưu thông tin có thể tái hiện; không viết mock/stub để tuyên bố PASS.
 

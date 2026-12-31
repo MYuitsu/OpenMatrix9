@@ -1,0 +1,14 @@
+{
+  "l4": "LAMYNUS-L4-03-01-005-03",
+  "l3": "LAMYNUS-L3-03-01-005",
+  "date": "2026-10-22",
+  "status": "IMPLEMENTED_AND_TESTED",
+  "source_paths": [
+    "crates/lamynus-scene/src/grid.rs",
+    "crates/lamynus-scene/src/camera.rs"
+  ],
+  "tests": [
+    "crates/lamynus-app/tests/viewport_layout.rs"
+  ],
+  "oracle": "jewelry_grid_axes_follow_each_view_cplane"
+}

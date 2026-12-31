@@ -21,7 +21,7 @@ path to the same shared leaf. Escape clears the session selection without adding
 
 ## Evidence
 
-- Five new tests in `crates/om9-app/tests/subobject_occurrences.rs` exercise mirrored roots, two paths
+- Five new tests in `crates/lamynus-app/tests/subobject_occurrences.rs` exercise mirrored roots, two paths
   inside one root, duplicate suppression/toggle, forged paths/sources, stale publications, hidden members,
   actual Ctrl+Shift widgets and exact polygon coordinates in four viewports.
 - **37 targeted Rust tests passed**, including those five and the existing root-subobject, selection,
@@ -40,7 +40,7 @@ manual/reference/raster reports; it is not a release pass. No reference image wa
 
 ## Remaining blocker
 
-The canonical `OpenMatrix9_Codex_Spec_v2/` directory is still absent. Bounded checks also found zero v2
+The canonical `Lamynus_Codex_Spec_v2/` directory is still absent. Bounded checks also found zero v2
 paths in `git ls-files`, no v2 root in `HEAD`, and no v2 entry in the local reference-location registry.
 The current model explicitly refuses BRep geometry, while the selected kernel API offers operation/test
 results rather than a document-owned persistent BRep representation and topology binding.

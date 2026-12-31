@@ -25,10 +25,10 @@ does not commit a Builder. Unresolved CMD or numeric widget drafts block commit.
 ## Build and execution
 
 Reuse `H:/FreeCAD-src/build/relWithDebInfo` and the existing plugin cache
-`H:/FreeCAD-src/build/openmatrix9-history-cage`. Build only `OpenMatrix9Gui`:
+`H:/FreeCAD-src/build/lamynus-history-cage`. Build only `LamynusGui`:
 
 ```powershell
-rtk proxy pwsh -NoProfile -ExecutionPolicy Bypass -File H:/FreeCAD-src/build/build-om9-plugin.ps1 -SourceDirectory H:/FreeCAD-src/Mod/OpenMatrix9 -BuildDirectory H:/FreeCAD-src/build/openmatrix9-history-cage -RuntimeDirectory C:/Users/nguye/AppData/Local/Temp/om9-command-options-runtime-20261012 -RustTargetDirectory C:/Users/nguye/AppData/Local/Temp/om9-command-options-plugin-rust-20261012 -NativeAppManifestPath C:/Users/nguye/.codex/om9-native-tests/native-app-sdk141.json
+rtk proxy pwsh -NoProfile -ExecutionPolicy Bypass -File H:/FreeCAD-src/build/build-lamynus-plugin.ps1 -SourceDirectory H:/FreeCAD-src/Mod/Lamynus -BuildDirectory H:/FreeCAD-src/build/lamynus-history-cage -RuntimeDirectory C:/Users/nguye/AppData/Local/Temp/lamynus-command-options-runtime-20261012 -RustTargetDirectory C:/Users/nguye/AppData/Local/Temp/lamynus-command-options-plugin-rust-20261012 -NativeAppManifestPath C:/Users/nguye/.codex/lamynus-native-tests/native-app-sdk141.json
 ```
 
 No FreeCAD-root rebuild or full runtime copy was made. The plugin links with
@@ -39,16 +39,16 @@ Disk exhaustion on H caused native/Rust build failures. New Rust archives,
 test profiles/reports and plugin output are on C; the cache location is optional
 and defaults to the plugin checkout's original cache location.
 
-Early runs use `build/run-om9-plugin.ps1` with distinct profiles on the standard
+Early runs use `build/run-lamynus-plugin.ps1` with distinct profiles on the standard
 shared host. Concurrent unrelated App changes later required an extended App
 ABI absent from that host. The final plugin uses the existing, source/hash-bound
 `native-app-sdk141.json` DLL/import pair; no FreeCAD root was built for this task.
 The stale App135 manifest was rejected before selecting the valid existing pair.
 
-Final native runs reuse the existing `OM9NativeGuiTest.exe` from
-`C:/Users/nguye/.codex/om9-native-tests/atomic-host-app-booking141-20261012` with
+Final native runs reuse the existing `LamynusNativeGuiTest.exe` from
+`C:/Users/nguye/.codex/lamynus-native-tests/atomic-host-app-booking141-20261012` with
 the same shared SDK home and dependencies. The task's preserved runner is
-`C:/Users/nguye/AppData/Local/Temp/om9-command-options-validation-20261012/run-compatible141.ps1`.
+`C:/Users/nguye/AppData/Local/Temp/lamynus-command-options-validation-20261012/run-compatible141.ps1`.
 It uses real Qt windows and isolated profiles. `shared-host-launch.json` records
 host/plugin hashes and actual exit code; `native-loaded.json` verifies the loaded
 module path/hash. `loaded-native-app.json` and `loaded-native-gui.json` prove the
@@ -66,7 +66,7 @@ New fixtures additionally retain source fingerprints, Qt screenshots and FCStd
 models. Test code sends real Qt clicks/keys; it does not proxy product input.
 
 Artifacts are retained under
-`C:/Users/nguye/AppData/Local/Temp/om9-command-options-validation-20261012`.
+`C:/Users/nguye/AppData/Local/Temp/lamynus-command-options-validation-20261012`.
 RED runs were observed before the corresponding fixes: initial schema missing,
 Polyline choice absent, Loft choice absent, Rebuild raw numeric text clamped,
 unresolved numeric draft committed after an unrelated toggle, and stale Curve
@@ -219,7 +219,7 @@ were also checked independently.
   on C because H filled. Preserve failed symbols and recovery evidence; no
   recursive cleanup through junctions. The cost is an optional cache flag.
 - Disable incremental linking only for the plugin while retaining debug symbols;
-  the cost is full plugin links. Never rebuild the FreeCAD root for an OM9 change.
+  the cost is full plugin links. Never rebuild the FreeCAD root for an LAMYNUS change.
 - Accept only independently proved loaded plugin path/hash when a legacy macro
   lacks its own module metadata; preserve profiles, results, screenshots and models.
 - Reuse the existing matching App141/native launcher after the concurrent App ABI

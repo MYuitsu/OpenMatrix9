@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Real geometry producers for the associative history (`OM9-L2-01-04` follow-up).
+//! Real geometry producers for the associative history (`LAMYNUS-L2-01-04` follow-up).
 //!
 //! The history kernel deliberately takes a producer, so this module supplies the concrete
 //! rail/profile/sweep chain the builder owner calls:
@@ -957,7 +957,7 @@ impl FeatureProducer for RingResizerProducer {
     }
 }
 
-/// One jewelry ring builder of `OM9-L2-04-03` (`EternityBand`, `SignetRing`, `RaisedBand`,
+/// One jewelry ring builder of `LAMYNUS-L2-04-03` (`EternityBand`, `SignetRing`, `RaisedBand`,
 /// `AwardRing`). It reads the same typed parameters the panel edits and returns the family's
 /// watertight mesh solid; stone placement stays a frame list, never a fabricated gem solid.
 #[derive(Debug, Clone, Copy)]

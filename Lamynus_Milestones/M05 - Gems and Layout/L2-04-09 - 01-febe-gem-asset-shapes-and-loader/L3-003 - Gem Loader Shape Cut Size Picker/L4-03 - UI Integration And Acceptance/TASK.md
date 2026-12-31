@@ -1,6 +1,6 @@
-# OM9-M05-L4-09-003-03 — Gem Loader Shape Cut Size Picker
+# LAMYNUS-M05-L4-09-003-03 — Gem Loader Shape Cut Size Picker
 
-**Stage:** E10 (M05) | **Owner:** `OM9-L2-04-09` | **Parent:** `OM9-L3-04-09-003` | **Phase:** `UI_INTEGRATION_AND_ACCEPTANCE`.
+**Stage:** E10 (M05) | **Owner:** `LAMYNUS-L2-04-09` | **Parent:** `LAMYNUS-L3-04-09-003` | **Phase:** `UI_INTEGRATION_AND_ACCEPTANCE`.
 
 **Trạng thái:** `PLANNED_BLOCKED_G00_E09`. Đây là **kế hoạch**, không phải code hay test đã chạy.
 
@@ -39,7 +39,7 @@ create one gemstone with specified shape and dimensions.
 
 ## Phụ thuộc task trong M05
 
-`OM9-M05-L4-09-003-02`, `OM9-M05-L4-09-001-02`, `OM9-M05-L4-09-002-02`
+`LAMYNUS-M05-L4-09-003-02`, `LAMYNUS-M05-L4-09-001-02`, `LAMYNUS-M05-L4-09-002-02`
 
 ## Hướng dẫn test tay
 

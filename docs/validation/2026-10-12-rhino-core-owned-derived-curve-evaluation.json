@@ -7,44 +7,44 @@
   "scope": "Owned Taylor curve derivatives and trim/offset evaluation;raw native D3 and source binding remain RED",
   "sources": [
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/support_snapshot.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/support_snapshot.rs",
       "bytes": 11010,
       "sha256": "5452c56601ce2846df190cdf18c96117b2e0f4caba2b3586ca242d54981ee51f"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/analytic_support.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/analytic_support.rs",
       "bytes": 6902,
       "sha256": "d6a45d992af2b280753529e7903c4451d858479fcbe5b7df5ca39dc05e939424"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/derived_support.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/derived_support.rs",
       "bytes": 8652,
       "sha256": "9e4096f93fd2023ded93d5375713dd6c0cedf49a0c6db561503bf4a779932d0d"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/curve_taylor.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/curve_taylor.rs",
       "bytes": 1676,
       "sha256": "a8d0bc5e2c3f421a36ad9242228ce16c5ad4cad633eeb4bfb0f2615a6d6ff000"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/lib.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/lib.rs",
       "bytes": 2501,
       "sha256": "e75d194ddb95cb8756499c0f3b95c7918d33b8401c2bc16c0d9dbe7a2d941b25"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/support_evaluation_tests.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/support_evaluation_tests.rs",
       "bytes": 13798,
       "sha256": "b35b0093361b16488cb8e3154b0eb2238d656c8647d058e9aedd427cb6374b40"
     }
   ],
   "unchanged_circle_history": [
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/circle_history.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/circle_history.rs",
       "bytes": 17935,
       "sha256": "5cbe67ef0016d65b0f206df6f651e904877b041b8e2496ce5f2386736aea6740"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/circle_history_result.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/circle_history_result.rs",
       "bytes": 15132,
       "sha256": "5360e77ec8ae5bed5202235e2534b665f47d681756d17c5d21e4319e014256db"
     }
@@ -107,7 +107,7 @@
     {
       "source": "H:/FreeCAD-src/build/solid-regression-owned-curve-jets81-offscreen-20261011/results.json",
       "source_sha256": "3f437b885f8a572be8bd9517e172173937c1c4d6c443634c149023790f859b71",
-      "fixture": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/tests/fixtures/owned_curve_evaluation/native_jets_oracle.json",
+      "fixture": "H:/FreeCAD-src/Mod/Lamynus/rust/tests/fixtures/owned_curve_evaluation/native_jets_oracle.json",
       "fixture_sha256": "57e63cf345f5f799a2ab76d8e690f363b51957dba3e981e86ac0941128d4eb46",
       "cases": 19,
       "queries": 183,
@@ -116,7 +116,7 @@
     {
       "source": "H:/FreeCAD-src/build/solid-regression-owned-curve-jets81-offscreen-20261011/results.json",
       "source_sha256": "3f437b885f8a572be8bd9517e172173937c1c4d6c443634c149023790f859b71",
-      "fixture": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/tests/fixtures/owned_curve_evaluation/independent_offset_third.json",
+      "fixture": "H:/FreeCAD-src/Mod/Lamynus/rust/tests/fixtures/owned_curve_evaluation/independent_offset_third.json",
       "fixture_sha256": "867d93f088ca2662c20f1f4c8c26e74a4d094f6922e956db943920323241b7c1",
       "generator": "H:\\FreeCAD-src\\build\\capture-owned-jets-math85.py",
       "generator_sha256": "09c58bf4481f3096a464767481edbe7a1b883a2873dda8424cccbebdf7db60cd",
@@ -962,7 +962,7 @@
     "scope": "The published8.0.1 offsetD3 expression reproduces36 measured non-circular native third derivatives using independent basis derivatives;no patch or exact compiler-input identity claimed"
   },
   "plugin": {
-    "path": "H:/FreeCAD-src/build/owned-jets-runtime86-20261012/bin/OpenMatrix9Gui.pyd",
+    "path": "H:/FreeCAD-src/build/owned-jets-runtime86-20261012/bin/LamynusGui.pyd",
     "bytes": 16880640,
     "sha256": "fa05c28fa7e9fa4d656bcd4b3f3bf706fd1b791dd15325ee9d7f5d15e555c9b7"
   },
@@ -977,12 +977,12 @@
     "sha256": "8819fc482151dfef1964d7d3071ebd67ab3137a5a9d660b99a708ce13c395677"
   },
   "host_executable": {
-    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
     "bytes": 743424,
     "sha256": "edacc467a1bbf247b7339496ea3e7a6fd81d73dd0dca1e33647aa3a6abd351da"
   },
   "probe": {
-    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/OM9PublicationFault.pyd",
+    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/LamynusPublicationFault.pyd",
     "bytes": 50688,
     "sha256": "9ddd7dea35932a00ea8fecbc96e0d5bd4f71b114589eac1520205ad638aa1530"
   },
@@ -1016,17 +1016,17 @@
       "passed": 58,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\owned-jets-runtime86-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\owned-jets-runtime86-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "FA05C28FA7E9FA4D656BCD4B3F3BF706FD1B791DD15325EE9D7F5D15E555C9B7",
         "pid": 40348,
-        "module_root": "H:\\FreeCAD-src\\build\\owned-jets-runtime86-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\owned-jets-runtime86-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-owned-jets-native86-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/owned-jets-runtime86-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/owned-jets-runtime86-20261012/bin/LamynusGui.pyd",
         "bytes": 16880640,
         "sha256": "fa05c28fa7e9fa4d656bcd4b3f3bf706fd1b791dd15325ee9d7f5d15e555c9b7"
       },
@@ -1086,17 +1086,17 @@
       "passed": 109,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\owned-jets-runtime86-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\owned-jets-runtime86-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "FA05C28FA7E9FA4D656BCD4B3F3BF706FD1B791DD15325EE9D7F5D15E555C9B7",
         "pid": 37292,
-        "module_root": "H:\\FreeCAD-src\\build\\owned-jets-runtime86-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\owned-jets-runtime86-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-owned-jets-modes86-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/owned-jets-runtime86-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/owned-jets-runtime86-20261012/bin/LamynusGui.pyd",
         "bytes": 16880640,
         "sha256": "fa05c28fa7e9fa4d656bcd4b3f3bf706fd1b791dd15325ee9d7f5d15e555c9b7"
       },
@@ -1156,17 +1156,17 @@
       "passed": 62,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\owned-jets-runtime86-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\owned-jets-runtime86-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "FA05C28FA7E9FA4D656BCD4B3F3BF706FD1B791DD15325EE9D7F5D15E555C9B7",
         "pid": 14616,
-        "module_root": "H:\\FreeCAD-src\\build\\owned-jets-runtime86-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\owned-jets-runtime86-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-owned-jets-cold86-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/owned-jets-runtime86-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/owned-jets-runtime86-20261012/bin/LamynusGui.pyd",
         "bytes": 16880640,
         "sha256": "fa05c28fa7e9fa4d656bcd4b3f3bf706fd1b791dd15325ee9d7f5d15e555c9b7"
       },
@@ -1234,7 +1234,7 @@
       "sha256": "75876e0e3f497cad271143ba85bd4f36569cd81195509043f860dab14265b716"
     },
     "exit_code": 0,
-    "target": "OpenMatrix9Gui",
+    "target": "LamynusGui",
     "sdk": "H:/FreeCAD-src/build/relWithDebInfo"
   },
   "source_inventory": {
@@ -1263,7 +1263,7 @@
   "ruling": "Retain independent mathematical Taylor coefficients and the conflicting native D3 failure. Do not copy a discrepant kernel derivative into owned math to obtain green. Native D0-D2 gate and mathematical D3 gate are separate evidence;full RCORE-01 is not complete.",
   "reference_review": "Published OCCT V8_0_1 Geom_OffsetCurveUtils.pxx D3 expression reproduces36 measured values from independent basis derivatives. SDK Standard_Version.hxx is8.0.1;exact binary compiler-input identity remains unproven. No dependency patch/rebuild.",
   "prior_checkpoint": {
-    "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/validation/2026-10-12-rhino-core-owned-curve-evaluation.json",
+    "path": "H:/FreeCAD-src/Mod/Lamynus/docs/validation/2026-10-12-rhino-core-owned-curve-evaluation.json",
     "bytes": 23999,
     "sha256": "9687d4a098a698f8efab8e6a89888a96738aeb5a077e0342136466a8f72d28f4"
   }

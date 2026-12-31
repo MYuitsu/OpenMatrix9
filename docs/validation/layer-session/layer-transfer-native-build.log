@@ -1,10 +1,10 @@
 MSBuild version 17.14.10+8b8e13593 for .NET Framework
 
   Checking File Globs
-  Generating rust-target/release/openmatrix9_rust.lib
-     Compiling openmatrix9_rust v0.1.0 (C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\Mod\OpenMatrix9\rust)
+  Generating rust-target/release/lamynus_rust.lib
+     Compiling lamynus_rust v0.1.0 (C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\Mod\Lamynus\rust)
       Finished `release` profile [optimized] target(s) in 16.42s
-  OM9LayerArchiveCandidate.vcxproj -> C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\build\layer-abi\Release\OM9LayerArchiveCandidate.lib
+  LamynusLayerArchiveCandidate.vcxproj -> C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\build\layer-abi\Release\LamynusLayerArchiveCandidate.lib
   LayerRustAbiTests.vcxproj -> C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\build\layer-abi\Release\LayerRustAbiTests.exe
   LayerRetainedNativeTests.vcxproj -> C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\build\layer-abi\Release\LayerRetainedNativeTests.exe
   LayerExchangeNativeTests.vcxproj -> C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\build\layer-abi\Release\LayerExchangeNativeTests.exe

@@ -19,7 +19,7 @@ runtime evidence:
   control and procedure identifiers plus export provenance - located through
   `ref/matrix` (private archive; `docs/private-reference-policy.md`).
 - `manual_reference_sheets`: the authored reference sheets already shipped inside
-  `OM9_Milestones/**/reference/text/*.md`. Each sheet transcribes one Matrix
+  `LAMYNUS_Milestones/**/reference/text/*.md`. Each sheet transcribes one Matrix
   manual section with its command path, option list and stated defaults, so this
   is where a Matrix command/option/default question is actually answered.
 
@@ -41,7 +41,7 @@ lost (M03 2702 kept, M04 329 kept).
 The M05 overlay ships a flat `planning/M05` layout plus an execution manifest, so
 `tools/merge_m05_overlay.py` places each L4 at
 `<L2>/<L3>/<L4-nn - Role>/l4.json` beside its `TASK.md`, rewrites the overlay id
-`OM9-M05-L4-09-001-01` to the milestone form `OM9-L4-09-001-01` while keeping the
+`LAMYNUS-M05-L4-09-001-01` to the milestone form `LAMYNUS-L4-09-001-01` while keeping the
 overlay id on the record, and fills `children_l4`/`l4_status`/planning state on
 the parents. The M06 patch uses the same shape with its own work-kind labels, and
 is merged by `tools/merge_l4_overlay.py --package m06`. `tools/verify_l4_overlay_merge.py`
@@ -50,15 +50,15 @@ re-proves every overlay body (M05 126/126, M06 76/76) against its manifest.
 ## Locator caveat (read before using an anchor)
 
 `CORE_REFERENCE_INDEX.json` addresses its companion specs as
-`../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/*.md` and
+`../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/*.md` and
 `.../CAPABILITY_LOOKUP.json`. On 2026-10-15 this checkout has neither package:
-the v1 directory is deleted in the working tree and `OpenMatrix9_Codex_Spec_v2`
-is not present, so `docs/AGENTS.md`'s `../OpenMatrix9_Codex_Spec_v2` router
+the v1 directory is deleted in the working tree and `Lamynus_Codex_Spec_v2`
+is not present, so `docs/AGENTS.md`'s `../Lamynus_Codex_Spec_v2` router
 cannot be resolved locally. The Guide PDF ranges, official Help URLs and the
 capability/fixture id sets live inside the index itself, which is why the
 records cite `ref/rhino5/CORE_REFERENCE_INDEX.json` rather than the absent
 chapter markdown. Resolve the chapter spec through the reference registry
-(`docs/openmatrix9-reference-locations.json`) before implementing.
+(`docs/lamynus-reference-locations.json`) before implementing.
 
 `ref/matrix` is `.gitignore`d and holds the private Matrix9 exports; a record's
 `root` + `path` locator is workspace-local and must not be published.

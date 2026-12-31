@@ -6,27 +6,27 @@
   "scope": "Owned typed Surface request in common Rust registry and bounded72-byte synchronous ABI; not consumed by the current native plugin.",
   "sources": [
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\rust\\src\\native_surface_capability.rs",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\rust\\src\\native_surface_capability.rs",
       "bytes": 7604,
       "sha256": "650e84f6ed79c047134cbfeb6ccde932ef611759899d48552f07451705f5b622"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\rust\\tests\\native_surface_capability.rs",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\rust\\tests\\native_surface_capability.rs",
       "bytes": 6744,
       "sha256": "a5b9093f97e64b2c92e43a61c4d97afd85c2c1b4f37ad485dbb2167945bb6bdd"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\rust\\tests\\native_surface_capability_ffi.rs",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\rust\\tests\\native_surface_capability_ffi.rs",
       "bytes": 3299,
       "sha256": "764a61ad3289b8fd7717980929405350563c49f5b5b92bca6e70018e3f101470"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\rust\\src\\geometry_contract.rs",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\rust\\src\\geometry_contract.rs",
       "bytes": 18631,
       "sha256": "4949656308170fba18af2a36b81f8a81f3314078ef61c5cba039fd9e562eddb5"
     },
     {
-      "path": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\rust\\src\\lib.rs",
+      "path": "H:\\FreeCAD-src\\Mod\\Lamynus\\rust\\src\\lib.rs",
       "bytes": 2005,
       "sha256": "c16c1f25d4731bdc0d1af7863c3d67feae3b6541ac5ec50fd984fd48198c9ceb"
     }

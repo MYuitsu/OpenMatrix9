@@ -2,7 +2,7 @@
   "ok": true,
   "native_processes": 30,
   "native_checks": 955,
-  "plugin": "H:\\FreeCAD-src\\build\\gumball-clean-runtime-20261012\\bin\\OpenMatrix9Gui.pyd",
+  "plugin": "H:\\FreeCAD-src\\build\\gumball-clean-runtime-20261012\\bin\\LamynusGui.pyd",
   "plugin_sha256": "559e0dca08e3535174879dd81c598d4a894e70e43989d22dba8b6d77a8db6b20",
   "host": "H:\\FreeCAD-src\\build\\relWithDebInfo\\bin\\FreeCAD.exe",
   "host_sha256": "98eef899354a8aa84cfa2934e6e1a3c8558c7e6fff3b89c347c06731f06018a8",
@@ -15,8 +15,8 @@
       "dpi": "1",
       "checks": 15,
       "feature_ids": [
-        "OM9-INFO-020",
-        "OM9-INFO-021"
+        "LAMYNUS-INFO-020",
+        "LAMYNUS-INFO-021"
       ],
       "report_sha256": "f025abe6bd088477634e222d452badf21be53e288c782acab518e9168101294d",
       "launch_sha256": "5cc594d23e6da24febdcb2432545f460734a99d00a958005bd99a8d2a5d30d2a",
@@ -91,9 +91,9 @@
       "dpi": "1",
       "checks": 16,
       "feature_ids": [
-        "OM9-INFO-020",
-        "OM9-INFO-021",
-        "OM9-INFO-022"
+        "LAMYNUS-INFO-020",
+        "LAMYNUS-INFO-021",
+        "LAMYNUS-INFO-022"
       ],
       "report_sha256": "b95d5db8a0a9fb335ef37a4252d3512a7aaa830b23f1e4ea32a1395da5483489",
       "launch_sha256": "59512c767e5e84006caa093d9a77fc3a4aebdb5001c89f93a5dba41e2644ab5a",
@@ -172,9 +172,9 @@
       "dpi": "1",
       "checks": 24,
       "feature_ids": [
-        "OM9-INFO-020",
-        "OM9-INFO-021",
-        "OM9-INFO-022"
+        "LAMYNUS-INFO-020",
+        "LAMYNUS-INFO-021",
+        "LAMYNUS-INFO-022"
       ],
       "report_sha256": "029d95a60f0fc20c6243384b08b80402e9e7d99a3dc552cc562c4684cba34069",
       "launch_sha256": "52adb8913d09013c3d8e8fad68d944c49d69ea071b6cf9150adc9cf87967f8a4",
@@ -285,9 +285,9 @@
       "dpi": "1",
       "checks": 9,
       "feature_ids": [
-        "OM9-INFO-020",
-        "OM9-INFO-021",
-        "OM9-INFO-022"
+        "LAMYNUS-INFO-020",
+        "LAMYNUS-INFO-021",
+        "LAMYNUS-INFO-022"
       ],
       "report_sha256": "dcd28d23c3f8bb1e301e221e17480e3cf882bae19e15a911dda599b05c267b6f",
       "launch_sha256": "8df5ee2d016aed14b65ffc8285123a050e08aee4e1cf204a4ee50e31eedc1b14",
@@ -338,9 +338,9 @@
       "dpi": "1",
       "checks": 18,
       "feature_ids": [
-        "OM9-INFO-020",
-        "OM9-INFO-021",
-        "OM9-INFO-022"
+        "LAMYNUS-INFO-020",
+        "LAMYNUS-INFO-021",
+        "LAMYNUS-INFO-022"
       ],
       "report_sha256": "40a301c9fe059db15927b75025340e5a43cac9c23f450723d91e2588c9173ca1",
       "launch_sha256": "5adbd90c6ca8f95b39056683ac26601c4839b0e37f69675c131e7be73316964c",
@@ -348,15 +348,15 @@
       "host_sha256": "98eef899354a8aa84cfa2934e6e1a3c8558c7e6fff3b89c347c06731f06018a8",
       "checks_detail": [
         {
-          "name": "legacy command registered OM9_InfoSettingsGumballON",
+          "name": "legacy command registered LAMYNUS_InfoSettingsGumballON",
           "passed": true
         },
         {
-          "name": "legacy command registered OM9_InfoSettingsGumballAlignment",
+          "name": "legacy command registered LAMYNUS_InfoSettingsGumballAlignment",
           "passed": true
         },
         {
-          "name": "legacy command registered OM9_InfoSettingsRelocateGumball",
+          "name": "legacy command registered LAMYNUS_InfoSettingsRelocateGumball",
           "passed": true
         },
         {
@@ -427,7 +427,7 @@
       "dpi": "1",
       "checks": 3,
       "feature_ids": [
-        "OM9-INFO-020"
+        "LAMYNUS-INFO-020"
       ],
       "report_sha256": "fd467cbee2b2f4979289b7edd6dfcfd6b882d4b35e1bffa7dc5762137a7a6d42",
       "launch_sha256": "315f449466fa0a1216359e061fd6b388d780bb1efef246184732f6bc98e19619",
@@ -454,7 +454,7 @@
       "dpi": "1",
       "checks": 2,
       "feature_ids": [
-        "OM9-INFO-020"
+        "LAMYNUS-INFO-020"
       ],
       "report_sha256": "7f7886e9f75d1e4cc0c6ca6f0cee6e9d26f0debf217e8caa7c437625a704400d",
       "launch_sha256": "3a05d9c5dd4828e37c2a8226f00d32af1b9db78b9f60978a54dac0a6b9bb149e",
@@ -477,8 +477,8 @@
       "dpi": "1",
       "checks": 68,
       "feature_ids": [
-        "OM9-INFO-020",
-        "OM9-INFO-022"
+        "LAMYNUS-INFO-020",
+        "LAMYNUS-INFO-022"
       ],
       "report_sha256": "ff90dc6f20ad6a4e88fed0a26cfb1cf58bb24552c530840f97d007b1eaa0ea9b",
       "launch_sha256": "3e2eb73ca16ade4c81dd6bafdaa26da17cf4f88f1fa7d08fe884758c016fce05",
@@ -765,8 +765,8 @@
       "dpi": "1.5",
       "checks": 68,
       "feature_ids": [
-        "OM9-INFO-020",
-        "OM9-INFO-022"
+        "LAMYNUS-INFO-020",
+        "LAMYNUS-INFO-022"
       ],
       "report_sha256": "1e3c2c9db94d31c28eeb51b755e35da9dd197c47eee2db78cc0100a31adeb77e",
       "launch_sha256": "7b25ebb8e6408517cfff76153f664d70d1338119022a8fc2a8cb16ca2988ee66",
@@ -1053,9 +1053,9 @@
       "dpi": "1",
       "checks": 65,
       "feature_ids": [
-        "OM9-INFO-020",
-        "OM9-INFO-021",
-        "OM9-INFO-022"
+        "LAMYNUS-INFO-020",
+        "LAMYNUS-INFO-021",
+        "LAMYNUS-INFO-022"
       ],
       "report_sha256": "f49db0ec76720e3d545664606b8cd406070fe6ab96bac29019465042316802d6",
       "launch_sha256": "6e3783a7cd7fc559cebf692bc693f3fd333a74f2acb5bd49feb1465609ea896c",
@@ -1330,9 +1330,9 @@
       "dpi": "1",
       "checks": 19,
       "feature_ids": [
-        "OM9-INFO-020",
-        "OM9-INFO-021",
-        "OM9-INFO-022"
+        "LAMYNUS-INFO-020",
+        "LAMYNUS-INFO-021",
+        "LAMYNUS-INFO-022"
       ],
       "report_sha256": "50adfc7a1c185a53e7e5ba1821d7fb4127ca23795545e1b3c5e7d355f019377d",
       "launch_sha256": "728fb9e1bf1b248c5f7082933c8dd59b6c2657773b36044e8ec56f415ee7f6c6",
@@ -1423,9 +1423,9 @@
       "dpi": "1.5",
       "checks": 65,
       "feature_ids": [
-        "OM9-INFO-020",
-        "OM9-INFO-021",
-        "OM9-INFO-022"
+        "LAMYNUS-INFO-020",
+        "LAMYNUS-INFO-021",
+        "LAMYNUS-INFO-022"
       ],
       "report_sha256": "dfe99dd0878c941616f0b9e8e7d6f0ed517d8724c176bf0b71c3fd2f7dfa1e21",
       "launch_sha256": "d6fa4c2fdd28d36e85a354d89b314466459f6d73f0de14c903c7f6b64bbbd732",
@@ -1700,9 +1700,9 @@
       "dpi": "1.5",
       "checks": 19,
       "feature_ids": [
-        "OM9-INFO-020",
-        "OM9-INFO-021",
-        "OM9-INFO-022"
+        "LAMYNUS-INFO-020",
+        "LAMYNUS-INFO-021",
+        "LAMYNUS-INFO-022"
       ],
       "report_sha256": "99f5fe438dcf8669ff51dc9b9358d0073f11f012c5580a42c6543c531abd52a8",
       "launch_sha256": "370fe2b48afee714cb8ea0557712109f3cf8d57b8e39affbe180f871d2da6bdf",
@@ -1793,9 +1793,9 @@
       "dpi": "2",
       "checks": 65,
       "feature_ids": [
-        "OM9-INFO-020",
-        "OM9-INFO-021",
-        "OM9-INFO-022"
+        "LAMYNUS-INFO-020",
+        "LAMYNUS-INFO-021",
+        "LAMYNUS-INFO-022"
       ],
       "report_sha256": "bc1821c4644725faefd170de4f702b6d76a8882aab2207aca886aa417d256f82",
       "launch_sha256": "7b18062cdf5bbc7e54cf5ef7c8c38109c6c1dd61cee6bb008961ca7bf244a683",
@@ -2070,9 +2070,9 @@
       "dpi": "2",
       "checks": 19,
       "feature_ids": [
-        "OM9-INFO-020",
-        "OM9-INFO-021",
-        "OM9-INFO-022"
+        "LAMYNUS-INFO-020",
+        "LAMYNUS-INFO-021",
+        "LAMYNUS-INFO-022"
       ],
       "report_sha256": "60e9e93d351f06bcddf7ba2472f1e3da8eb9f165dbe8be8d33986c3027e51222",
       "launch_sha256": "757595f3bbe5972b26d06214afc65d7a94b128020a6d92953a008cdfbb7955af",
@@ -2163,7 +2163,7 @@
       "dpi": "1",
       "checks": 10,
       "feature_ids": [
-        "OM9-INFO-020"
+        "LAMYNUS-INFO-020"
       ],
       "report_sha256": "59090546f1a4de39c936f170557363145c8d98d3bbe7add2d6002aeb611914a2",
       "launch_sha256": "73cdeeb80e65d5198b963f1c45918b3fd3fa94cc39ddec02eda681be4d168955",
@@ -2218,7 +2218,7 @@
       "dpi": "1",
       "checks": 6,
       "feature_ids": [
-        "OM9-INFO-020"
+        "LAMYNUS-INFO-020"
       ],
       "report_sha256": "a33bcf87a00cb202d746bd681b33cbeebf482a3169ff3cdb0947e831427b5859",
       "launch_sha256": "b112f2d23ed7bae8891a55d1700abf2810c9f9068657fd0a104957b7fb72416a",
@@ -2257,7 +2257,7 @@
       "dpi": "1",
       "checks": 25,
       "feature_ids": [
-        "OM9-INFO-022"
+        "LAMYNUS-INFO-022"
       ],
       "report_sha256": "b037a34863346276ef5d43f92da85a99b4d5322d648b89cee69584c8c63521c6",
       "launch_sha256": "e61733b0e36e36bd58736e06560370715fac8eb3c62f21cda441d23834d55a26",
@@ -2372,8 +2372,8 @@
       "dpi": "1",
       "checks": 27,
       "feature_ids": [
-        "OM9-INFO-020",
-        "OM9-INFO-021"
+        "LAMYNUS-INFO-020",
+        "LAMYNUS-INFO-021"
       ],
       "report_sha256": "01a57437b8a4d77d3ebcc3df3a50511c24728abf452a0eb3344ef48973f28390",
       "launch_sha256": "a1b28fe6f8c6bbbd4d2e0ab87d4795fb60f2f4fe2cf52733e11c0bc104054a46",
@@ -2496,7 +2496,7 @@
       "dpi": "1",
       "checks": 2,
       "feature_ids": [
-        "OM9-INFO-020"
+        "LAMYNUS-INFO-020"
       ],
       "report_sha256": "d70c723432d7324261f55ebe08630098ce5a5bc34c38778a317b803654dcb8ce",
       "launch_sha256": "e181091d670098d3943ae112ff97b56f4ce4ad645e40730a84ea5bc49402dc3b",
@@ -2519,7 +2519,7 @@
       "dpi": "1",
       "checks": 13,
       "feature_ids": [
-        "OM9-INFO-021"
+        "LAMYNUS-INFO-021"
       ],
       "report_sha256": "ed94181cfa95c56002f3caf35ebbb7803f3a011ebecad0deee8a7a21f3122b9b",
       "launch_sha256": "d9a04bd61a354bffff0b3a45663a381aabcc9fea2e90097c9115879d5122c4e5",
@@ -2586,9 +2586,9 @@
       "dpi": "1",
       "checks": 23,
       "feature_ids": [
-        "OM9-INFO-020",
-        "OM9-INFO-021",
-        "OM9-INFO-022"
+        "LAMYNUS-INFO-020",
+        "LAMYNUS-INFO-021",
+        "LAMYNUS-INFO-022"
       ],
       "report_sha256": "fd40b1c6e23a678f229ff4094451785ccd6fe2dfebfc2d9b4376629ff5f7308e",
       "launch_sha256": "57f06ba3b8b3822e9f1c0199ea09ff59a6e488fb5416c11d712e3b1dc8d422c6",
@@ -2695,7 +2695,7 @@
       "dpi": "1",
       "checks": 20,
       "feature_ids": [
-        "OM9-INFO-020"
+        "LAMYNUS-INFO-020"
       ],
       "report_sha256": "f964b03f019b71fd36e8a9fd3148136298dbb469f7c92bf8b0c18956544fb632",
       "launch_sha256": "1866b38c343e8dfbbbb82cdfaed134016233572235ba43df93e951b3f90f0dad",
@@ -2790,7 +2790,7 @@
       "dpi": "1",
       "checks": 17,
       "feature_ids": [
-        "OM9-INFO-020"
+        "LAMYNUS-INFO-020"
       ],
       "report_sha256": "722d41ae80ce184af6659fa735d45e596ec755e3c644553147d25b71e1c9fe76",
       "launch_sha256": "53e6b5783290ee6ec884eeeaf91493db2f19b3bca269dfd57f696f39e3f1f949",
@@ -2826,7 +2826,7 @@
           "passed": true
         },
         {
-          "name": "OM9Layer1 cold native geometry ownership and provenance",
+          "name": "LamynusLayer1 cold native geometry ownership and provenance",
           "passed": true
         },
         {
@@ -2873,7 +2873,7 @@
       "dpi": "1",
       "checks": 22,
       "feature_ids": [
-        "OM9-INFO-020"
+        "LAMYNUS-INFO-020"
       ],
       "report_sha256": "61235083a73abcc224ccaa30af72a0522a2a9c93e48398072e7637d4d3c2b3e0",
       "launch_sha256": "65bb6f37b8986afc80d5df6d418e524fae84afc6ce9d73903ce757db1920d655",
@@ -2976,7 +2976,7 @@
       "dpi": "1",
       "checks": 85,
       "feature_ids": [
-        "OM9-INFO-021"
+        "LAMYNUS-INFO-021"
       ],
       "report_sha256": "6fb373753db659bd3bea0e4acc8354c6fbcbb7795ab25a309007cb673a5cb737",
       "launch_sha256": "7091c2439887aaca8972da0e2da4e8589a54cfc9e5671557a49f66fcdd27bc42",
@@ -3331,7 +3331,7 @@
       "dpi": "1",
       "checks": 127,
       "feature_ids": [
-        "OM9-INFO-020"
+        "LAMYNUS-INFO-020"
       ],
       "report_sha256": "28dd15b6e887084e49219b969b813520dd6af71b4ce336e7bf26eceb10666dc9",
       "launch_sha256": "8b8ba6fa238d58184eac8fb99c85364988ff60c925f14a74eeb745cac26245b0",
@@ -3854,7 +3854,7 @@
       "dpi": "1",
       "checks": 63,
       "feature_ids": [
-        "OM9-INFO-020"
+        "LAMYNUS-INFO-020"
       ],
       "report_sha256": "bcc8e0732b8a985129cff11a359a5535acfde66b25cfa0393b3a1486383fe294",
       "launch_sha256": "c0ef5f914197fb429461958965951d5e8de2c859d85fa8eb20dd28c3536626e2",
@@ -3862,7 +3862,7 @@
       "host_sha256": "98eef899354a8aa84cfa2934e6e1a3c8558c7e6fff3b89c347c06731f06018a8",
       "checks_detail": [
         {
-          "name": "cold graph uses registered native FreeCAD and OM9 Compound types",
+          "name": "cold graph uses registered native FreeCAD and LAMYNUS Compound types",
           "passed": true
         },
         {
@@ -4121,9 +4121,9 @@
       "dpi": "1",
       "checks": 24,
       "feature_ids": [
-        "OM9-INFO-020",
-        "OM9-INFO-021",
-        "OM9-INFO-022"
+        "LAMYNUS-INFO-020",
+        "LAMYNUS-INFO-021",
+        "LAMYNUS-INFO-022"
       ],
       "report_sha256": "baa4b9c42813494ecde3f069233f6b512aa1a58f880c598e4a347fc7e3a76a83",
       "launch_sha256": "5a06c057876f40a8b03b46cd0ea52ba9c180f625d62de87b4d61a3c578a1044a",
@@ -4234,9 +4234,9 @@
       "dpi": "1",
       "checks": 16,
       "feature_ids": [
-        "OM9-INFO-020",
-        "OM9-INFO-021",
-        "OM9-INFO-022"
+        "LAMYNUS-INFO-020",
+        "LAMYNUS-INFO-021",
+        "LAMYNUS-INFO-022"
       ],
       "report_sha256": "5e58e518c6d837d79a59e515f0f4ddda982e5236763d96635daaccaf69df23ae",
       "launch_sha256": "1eb4602433dcbfac1f4c64d15d025317c1431497917a918d3c6bf1cba8941ea1",
@@ -4311,19 +4311,19 @@
     }
   ],
   "feature_ids": [
-    "OM9-INFO-020",
-    "OM9-INFO-021",
-    "OM9-INFO-022"
+    "LAMYNUS-INFO-020",
+    "LAMYNUS-INFO-021",
+    "LAMYNUS-INFO-022"
   ],
   "implementation_status": "implemented",
   "approved_scope_complete": true,
   "stock_ci_status": "pending",
   "version": "0.3.4-202610120606",
   "completed_at": "2026-10-12T06:06:00+07:00",
-  "approved_scope": "Approved OM9 core scope completed against the exact30 native suite: native primitive dimensions/expressions, standard FreeCAD Link/Scale with native OM9 Compound-derived helpers preserving admitted definitions/dependencies/subelements/Body trees and presentation across Undo/Redo/FCStd, bounded native input settling before fresh gestures after Undo with unchanged history and callback cancellation, actual Mesh Ctrl+Shift component picking, typed document Camera/Light physical frames, shared four-view Relocate and process-local cache. Native host limits and unsupported graph/frame cases remain explicit. Clayoo/SmartTargets, Rhino internal roll, full original-host parity, full Render and live host camera widgets are excluded. At this local evidence checkpoint, stock GitHub Actions CI is pending; the current exact-commit Action result is authoritative.",
+  "approved_scope": "Approved LAMYNUS core scope completed against the exact30 native suite: native primitive dimensions/expressions, standard FreeCAD Link/Scale with native LAMYNUS Compound-derived helpers preserving admitted definitions/dependencies/subelements/Body trees and presentation across Undo/Redo/FCStd, bounded native input settling before fresh gestures after Undo with unchanged history and callback cancellation, actual Mesh Ctrl+Shift component picking, typed document Camera/Light physical frames, shared four-view Relocate and process-local cache. Native host limits and unsupported graph/frame cases remain explicit. Clayoo/SmartTargets, Rhino internal roll, full original-host parity, full Render and live host camera widgets are excluded. At this local evidence checkpoint, stock GitHub Actions CI is pending; the current exact-commit Action result is authoritative.",
   "stock_header_regression": {
     "ok": true,
-    "initial_failed_action": "https://github.com/MYuitsu/OpenMatrix9/actions/runs/38179645945",
+    "initial_failed_action": "https://github.com/MYuitsu/Lamynus/actions/runs/38179645945",
     "native_red_log_sha256": "f39331e1c83533a8b4b7ff29eede68de86cc9b1b0e47eca0f9a43794d4ab4c54",
     "native_green_log_sha256": "dc1f17c91f0cffa52fb329bdf8bb5b12d1c2dddcdf563049147a3c27d4e2fd6a",
     "fixture_sha256": "12b199a7db71ec07139fa613340a147510e63605c2e5a66e864308ea48c860b1",
@@ -4337,7 +4337,7 @@
   },
   "stock_api_regression": {
     "ok": true,
-    "initial_failed_action": "https://github.com/MYuitsu/OpenMatrix9/actions/runs/38181436135",
+    "initial_failed_action": "https://github.com/MYuitsu/Lamynus/actions/runs/38181436135",
     "syntax_only": true,
     "syntax_report_sha256": "c667a71626ed526244caf42c6e9f43813f2efac6ef149e4868dbea126bdee72c",
     "rows": [
@@ -4416,7 +4416,7 @@
   "stock_gui_adapter_regression": {
     "ok": true,
     "syntax_only": true,
-    "initial_failed_action": "https://github.com/MYuitsu/OpenMatrix9/actions/runs/38183085601",
+    "initial_failed_action": "https://github.com/MYuitsu/Lamynus/actions/runs/38183085601",
     "stock_translation_units": 94,
     "stock_syntax_report_sha256": "71ec1ca7f1677a5fb3337072460897def4892f7c61fd1b9dfd081fd96eecdf47",
     "dev_adapter_translation_units": 4,

@@ -1,4 +1,4 @@
-# OM9-CURVE-004: actual Qt menu/CMD/mouse, native topology and lifecycle.
+# LAMYNUS-CURVE-004: actual Qt menu/CMD/mouse, native topology and lifecycle.
 import json, os, sys, traceback
 from pathlib import Path
 import FreeCAD as App, FreeCADGui as Gui, Part
@@ -30,11 +30,11 @@ def run():
         action=window.findChild(QtGui.QAction,'Rectangle');settle()
         check('Rectangle disabled without document',action is not None and not action.isEnabled())
         doc=App.newDocument('RectangleTest');doc.UndoMode=1;view=Gui.activeDocument().activeView();view.setAnimationEnabled(False);view.viewTop();settle()
-        check('OM9-CURVE-004 native menu enabled',action.isEnabled())
+        check('LAMYNUS-CURVE-004 native menu enabled',action.isEnabled())
         action.trigger();settle();enter('1,2,3');check('First point is preview only',not doc.Objects);enter('11,8,9')
         obj=doc.Objects[-1];check('Opposite corners create closed 10x6 wire',sides(obj,[10,10,6,6]))
         check('CPlane-parallel rectangle retains first corner height',all(abs(v.Point.z-3)<1e-7 for v in obj.Shape.Vertexes))
-        check('Rectangle stores exact feature ID',obj.LamynusFeatureId=='OM9-CURVE-004')
+        check('Rectangle stores exact feature ID',obj.LamynusFeatureId=='LAMYNUS-CURVE-004')
         check('Commit restores Command prompt',command_prompt(window).text().startswith('Command:'))
         doc.undo();check('One Undo removes Rectangle',not doc.Objects);doc.redo();check('Redo restores whole wire',len(doc.Objects)==1 and sides(doc.Objects[0],[10,10,6,6]))
         other=rectangle('1,2,3','11,8,9');check('CMD and menu geometry agree',sides(other,[10,10,6,6]) and other.Shape.BoundBox.XMin==1)
@@ -89,7 +89,7 @@ def run():
         enter('Rectangle');enter('0,0');Gui.activateWorkbench('PartWorkbench');settle();Gui.activateWorkbench('LamynusWorkbench');settle()
         check('Workbench switch cancels Rectangle',not otherdoc.Objects and command_prompt(window).text().startswith('Command:'))
         App.closeDocument(otherdoc.Name);Gui.setActiveDocument(doc.Name);settle();path=out/'rectangles.FCStd';doc.saveAs(str(path));saved=[o.Shape.Length for o in doc.Objects];App.closeDocument(doc.Name);doc=App.openDocument(str(path));settle()
-        check('Save reload preserves all rectangle geometry and IDs',len(doc.Objects)==len(saved) and all(abs(o.Shape.Length-v)<1e-7 and o.LamynusFeatureId=='OM9-CURVE-004' for o,v in zip(doc.Objects,saved)))
+        check('Save reload preserves all rectangle geometry and IDs',len(doc.Objects)==len(saved) and all(abs(o.Shape.Length-v)<1e-7 and o.LamynusFeatureId=='LAMYNUS-CURVE-004' for o,v in zip(doc.Objects,saved)))
         window.grab().save(str(out/'rectangle-runtime.png'));result['ok']=True
     except Exception:
         result['ok']=False;result['error']=traceback.format_exc();result['prompt']=command_prompt(window).text()

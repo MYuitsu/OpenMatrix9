@@ -43,7 +43,7 @@ là bình thường,50% dịch bằng nửa khoảng kéo. **Settings** đổi m
 đặt tâm orbit tại pivot. Gõ **`Gumball Off`** để tắt.
 
 Một số owner parametric hoặc kiểu Scale không biểu diễn được sẽ báo lý do
-và giữ model trước thao tác. [Phạm vi đã kiểm chứng](features/OM9-INFO-020.md).
+và giữ model trước thao tác. [Phạm vi đã kiểm chứng](features/LAMYNUS-INFO-020.md).
 
 Phạm vi core được duyệt đã qua native cohort cuối ngày 2026-10-12. Scale một
 primitive có thể chỉnh dimensions và giữ expressions. Khi native owner không

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! The jewelry ring family as an OCCT B-Rep solid (`OM9-L2-04-03`, `OM9-L3-04-03-007`).
+//! The jewelry ring family as an OCCT B-Rep solid (`LAMYNUS-L2-04-03`, `LAMYNUS-L3-04-03-007`).
 //!
 //! The mesh producer in `lamynus-core` and the OCCT producer registered in
 //! [`lamynus_kernel::associative::history_registry`] sample the same axial sections; these tests

@@ -9,7 +9,7 @@
       "passed": true
     },
     {
-      "name": "OM9-VIEW-008 reversed CMD drag zooms correct scale",
+      "name": "LAMYNUS-VIEW-008 reversed CMD drag zooms correct scale",
       "passed": true
     },
     {
@@ -29,7 +29,7 @@
       "passed": true
     },
     {
-      "name": "OM9-VIEW-004 menu drag changes zoom",
+      "name": "LAMYNUS-VIEW-004 menu drag changes zoom",
       "passed": true
     },
     {
@@ -53,7 +53,7 @@
       "passed": true
     },
     {
-      "name": "OM9-VIEW-009 crosshairs track cursor",
+      "name": "LAMYNUS-VIEW-009 crosshairs track cursor",
       "passed": true
     },
     {
@@ -61,7 +61,7 @@
       "passed": true
     },
     {
-      "name": "crosshairs hide outside OM9",
+      "name": "crosshairs hide outside LAMYNUS",
       "passed": true
     },
     {

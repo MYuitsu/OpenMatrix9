@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Application contract tests for the gem tools (`OM9-L2-04-09`, L3-003..007).
+//! Application contract tests for the gem tools (`LAMYNUS-L2-04-09`, L3-003..007).
 //!
 //! Every test drives the same command surface the icons and the command line use. The owner
 //! schema/mesh tests live in `crates/lamynus-core/tests/gem_assets.rs`; this file proves the
@@ -1332,9 +1332,9 @@ fn the_f6_gem_context_enables_properties_but_not_the_unimplemented_report() {
 fn the_typed_command_names_start_the_same_services() {
     let mut controller = controller();
     for (text, tool) in [
-        ("gvLoader", "OM9-GEM-001"),
-        ("gvEmerald", "OM9-GEM-013"),
-        ("gvBaguette", "OM9-GEM-014"),
+        ("gvLoader", "LAMYNUS-GEM-001"),
+        ("gvEmerald", "LAMYNUS-GEM-013"),
+        ("gvBaguette", "LAMYNUS-GEM-014"),
     ] {
         controller.submit(text).expect("command");
         assert_eq!(controller.gem_session().unwrap().tool.command(), tool);

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Typed startup failure surface for the standalone shell.
 //!
-//! Owner: plan module `OM9-L2-01-01` L3-001. A desktop start that cannot restore
+//! Owner: plan module `LAMYNUS-L2-01-01` L3-001. A desktop start that cannot restore
 //! the document, create the window or obtain a GPU adapter must produce an
 //! explicit diagnostic instead of a silent exit. The failure is Rust-owned data:
 //! it is bounded, serialized as a receipt next to the application layout and, on
@@ -73,7 +73,7 @@ pub struct StartupFailure {
 /// Adapted from the pinned QymCAD bootstrap (`crates/qymcad/src/gui/startup.rs`
 /// at 746a17f1: `launch()`, `NativeOptions`, `ViewportBuilder::with_title`,
 /// `with_inner_size`, `run_native`), rewritten with Lamynus names and safe Rust
-/// ownership. See `implementation/design/M01/OM9-L3-01-01-001/source_crosswalk.json`.
+/// ownership. See `implementation/design/M01/LAMYNUS-L3-01-01-001/source_crosswalk.json`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct AppConfig {
     /// Product name shown in the title bar, e.g. `Lamynus`.

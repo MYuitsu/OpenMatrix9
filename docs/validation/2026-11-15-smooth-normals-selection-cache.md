@@ -2,7 +2,7 @@
 
 Status: implementation and focused checks passed; native 512/768 Light/High matrix
 is prepared and pending an active desktop. The requested performance comparison is
-not complete. The final release build passed (`-j 2`, `L:/om9-target`).
+not complete. The final release build passed (`-j 2`, `L:/lamynus-target`).
 
 The live batched viewport now uploads area-weighted display normals and interpolates
 them in the fragment shader. GPU vertices split at CAD face boundaries and at sharp

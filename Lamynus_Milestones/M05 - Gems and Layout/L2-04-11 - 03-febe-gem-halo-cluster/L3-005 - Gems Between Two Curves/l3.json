@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-04-11-005",
+  "id": "LAMYNUS-L3-04-11-005",
   "milestone": "M05",
-  "parent_l2_id": "OM9-L2-04-11",
+  "parent_l2_id": "LAMYNUS-L2-04-11",
   "title": "Gems Between Two Curves",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -55,12 +55,12 @@
   "source_original_path": "specs/05-ms05-gems-and-layout/03-febe-gem-halo-cluster-baguette-layouts/005-febe-gems-between-two-curves/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-11-005",
+    "l3_id": "LAMYNUS-L3-04-11-005",
     "capability_id": "cap.04-11.gems-between-two-curves",
-    "stable_owner_key": "OM9-L2-04-11/gems-between-two-curves",
+    "stable_owner_key": "LAMYNUS-L2-04-11/gems-between-two-curves",
     "title": "Gems Between Two Curves",
     "slug": "gems-between-two-curves",
-    "module_id": "OM9-L2-04-11",
+    "module_id": "LAMYNUS-L2-04-11",
     "module_path": "specs/05-ms05-gems-and-layout/03-febe-gem-halo-cluster-baguette-layouts/",
     "l3_path": "specs/05-ms05-gems-and-layout/03-febe-gem-halo-cluster-baguette-layouts/005-febe-gems-between-two-curves/",
     "tag": "febe",
@@ -75,7 +75,7 @@
     "parent_scope": "Halo/Cluster/Baguette Channel/Between Curves",
     "parent_exclusions": "Không duplicate gem placement primitive.",
     "depends_on_module_ids": [
-      "OM9-L2-04-10"
+      "LAMYNUS-L2-04-10"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -137,40 +137,40 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-11-005-01",
+      "id": "LAMYNUS-L4-11-005-01",
       "file": "M05 - Gems and Layout/L2-04-11 - 03-febe-gem-halo-cluster/L3-005 - Gems Between Two Curves/L4-01 - Source Map/l4.json",
       "title": "Source Map — Gems Between Two Curves",
       "role": "SOURCE_MAP",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-11-005-02",
+      "id": "LAMYNUS-L4-11-005-02",
       "file": "M05 - Gems and Layout/L2-04-11 - 03-febe-gem-halo-cluster/L3-005 - Gems Between Two Curves/L4-02 - Implementation/l4.json",
       "title": "Implementation — Gems Between Two Curves",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-11-005-01",
-        "OM9-L4-10-001-02",
-        "OM9-L4-10-004-02"
+        "LAMYNUS-L4-11-005-01",
+        "LAMYNUS-L4-10-001-02",
+        "LAMYNUS-L4-10-004-02"
       ]
     },
     {
-      "id": "OM9-L4-11-005-03",
+      "id": "LAMYNUS-L4-11-005-03",
       "file": "M05 - Gems and Layout/L2-04-11 - 03-febe-gem-halo-cluster/L3-005 - Gems Between Two Curves/L4-03 - UI Integration And Acceptance/l4.json",
       "title": "UI Integration And Acceptance — Gems Between Two Curves",
       "role": "WIRE_UI",
       "depends_on_l4_ids": [
-        "OM9-L4-11-005-02",
-        "OM9-L4-10-001-03",
-        "OM9-L4-10-004-03"
+        "LAMYNUS-L4-11-005-02",
+        "LAMYNUS-L4-10-001-03",
+        "LAMYNUS-L4-10-004-03"
       ]
     }
   ],
   "l4_status": "AUTOMATED_EVIDENCE_READY_MANUAL_GATE_OPEN",
   "task_ids": [
-    "OM9-L4-11-005-01",
-    "OM9-L4-11-005-02",
-    "OM9-L4-11-005-03"
+    "LAMYNUS-L4-11-005-01",
+    "LAMYNUS-L4-11-005-02",
+    "LAMYNUS-L4-11-005-03"
   ],
   "runtime_implementation": {
     "three_route_replay_20261230": {
@@ -193,11 +193,11 @@
       ]
     },
     "evidence": [
-      "implementation/evidence/M05/OM9-L3-04-11-005/observed.json",
-      "implementation/evidence/M05/OM9-L3-04-11-005/source_crosswalk.json",
-      "implementation/evidence/M05/OM9-L3-04-11-005/api.md",
-      "implementation/evidence/M05/OM9-L3-04-11-005/positive.json",
-      "implementation/evidence/M05/OM9-L3-04-11-005/negative.json"
+      "implementation/evidence/M05/LAMYNUS-L3-04-11-005/observed.json",
+      "implementation/evidence/M05/LAMYNUS-L3-04-11-005/source_crosswalk.json",
+      "implementation/evidence/M05/LAMYNUS-L3-04-11-005/api.md",
+      "implementation/evidence/M05/LAMYNUS-L3-04-11-005/positive.json",
+      "implementation/evidence/M05/LAMYNUS-L3-04-11-005/negative.json"
     ],
     "manual_gate": "M05-UI",
     "notes": "Gems between two curves reuse the channel engine; a round stone takes the wall gap as diameter and touches both walls."

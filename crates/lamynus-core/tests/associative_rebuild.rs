@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! M04 `OM9-L2-01-04` — associative dependency rebuild.
+//! M04 `LAMYNUS-L2-01-04` — associative dependency rebuild.
 //!
 //! Each test names the L3 it proves. The fixtures are deliberately small (curves and one
 //! point) because the behaviour under test is the *graph*: typed edges, provenance,

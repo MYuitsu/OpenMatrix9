@@ -14,14 +14,3 @@ All three files are byte-for-byte copies. The approved hashes are in
 Logo files were left out. The project owner confirmed redistribution rights and authorized publication
 of these three icons with the Lamynus source. The archive contains no separate
 artwork license. The command icon catalog retains its own provenance.
-
-## Earlier project artwork
-
-The project owner supplied these images for the project on 2026-10-06.
-Both PNG files retain the supplied image bytes.
-
-- `introduction.png`: introduction image formerly displayed in the project README.
-- `workbench.png`: FreeCAD workbench selector icon, loaded by `InitGui.py`.
-
-These branding images are separate from the 510 authored SVG command icons.
-They are included in the existing CMake Resources copy/install rules.

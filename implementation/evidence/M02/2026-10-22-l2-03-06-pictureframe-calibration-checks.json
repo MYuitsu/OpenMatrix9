@@ -1,9 +1,9 @@
 {
-  "schema": "om9.m02.checks.v1",
+  "schema": "lamynus.m02.checks.v1",
   "work_item": "m02-l2-03-06-pictureframe-calibration-2026-10-22",
   "date": "2026-10-22",
-  "target": "standalone Rust OM9, Windows x64",
-  "milestone": "OM9-L2-03-06",
+  "target": "standalone Rust LAMYNUS, Windows x64",
+  "milestone": "LAMYNUS-L2-03-06",
   "title": "Febe Viewport Pictureframe And Calibration",
   "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
   "summary": "Picture Frame was absent. Added PNG+JPEG import with immutable SHA-256 asset bytes, an aspect-locked 20x20 mm quad on the active CPlane, move/scale/bounds, opacity/lock/visibility, 0.25 mm/pixel calibration, embedded project persistence with missing/hash safeguards, and viewport texture painting with opacity.",
@@ -19,31 +19,31 @@
     "gaps_closed": "all five L3 capabilities implemented"
   },
   "code_changes": [
-    "crates/om9-app/src/pictureframe.rs (new)",
-    "crates/om9-app/src/lib.rs: pub mod pictureframe",
-    "crates/om9-app/src/session/pictureframe_state.rs (new om9.pictureframe.v1 resource)",
-    "crates/om9-app/src/ui.rs: import API, stage/reload and embedded manifest",
-    "crates/om9-app/tests/pictureframe_persistence.rs (new)",
-    "crates/om9-app/src/ui.rs: SHA-keyed texture cache and textured quad painting with opacity"
+    "crates/lamynus-app/src/pictureframe.rs (new)",
+    "crates/lamynus-app/src/lib.rs: pub mod pictureframe",
+    "crates/lamynus-app/src/session/pictureframe_state.rs (new lamynus.pictureframe.v1 resource)",
+    "crates/lamynus-app/src/ui.rs: import API, stage/reload and embedded manifest",
+    "crates/lamynus-app/tests/pictureframe_persistence.rs (new)",
+    "crates/lamynus-app/src/ui.rs: SHA-keyed texture cache and textured quad painting with opacity"
   ],
   "checks": [
     {
       "name": "pictureframe unit",
-      "command": "cargo test -p om9-app --features gpu-sphere --lib pictureframe::tests -j 2",
+      "command": "cargo test -p lamynus-app --features gpu-sphere --lib pictureframe::tests -j 2",
       "result": "6 passed; 0 failed",
       "log": "implementation/evidence/M02/2026-10-22-pictureframe-unit.log",
       "sha256": "e5c7730df18f905b1002d5ef759125e0159146c79e6ea446a9b6c23e2a97ba17"
     },
     {
       "name": "pictureframe persistence",
-      "command": "cargo test -p om9-app --test pictureframe_persistence -j 2",
+      "command": "cargo test -p lamynus-app --test pictureframe_persistence -j 2",
       "result": "3 passed; 0 failed",
       "log": "implementation/evidence/M02/2026-10-22-pictureframe-persistence.log",
       "sha256": "bbce8a734e4578808b4f4e2d302da0eaebaa0636f9089b35d39bbe629212b5dc"
     },
     {
       "name": "app library with GPU feature",
-      "command": "cargo test -p om9-app --features gpu-sphere --lib -j 2",
+      "command": "cargo test -p lamynus-app --features gpu-sphere --lib -j 2",
       "result": "161 passed; 0 failed",
       "log": "implementation/evidence/M02/2026-10-22-pictureframe-app-lib.log",
       "sha256": "f4ee9641609b9f044b6e1172b20c8710d7029af6c6022bec722c7849ff6a1242"
@@ -57,7 +57,7 @@
     },
     {
       "name": "app clippy",
-      "command": "cargo clippy -p om9-app --all-targets -- -D warnings",
+      "command": "cargo clippy -p lamynus-app --all-targets -- -D warnings",
       "result": "exit 0",
       "log": "implementation/evidence/M02/2026-10-22-app-clippy-final.log",
       "sha256": "2d52eff659ee930d5a1aef074714194f984ef78a17ce75ff602a15a4814ad265"
@@ -78,11 +78,11 @@
     }
   ],
   "l3_evidence": {
-    "OM9-L3-03-06-001": "5/5",
-    "OM9-L3-03-06-002": "5/5",
-    "OM9-L3-03-06-003": "5/5",
-    "OM9-L3-03-06-004": "5/5",
-    "OM9-L3-03-06-005": "5/5"
+    "LAMYNUS-L3-03-06-001": "5/5",
+    "LAMYNUS-L3-03-06-002": "5/5",
+    "LAMYNUS-L3-03-06-003": "5/5",
+    "LAMYNUS-L3-03-06-004": "5/5",
+    "LAMYNUS-L3-03-06-005": "5/5"
   },
   "manual_gate": "M02-UI",
   "human_approval": null,

@@ -25,9 +25,9 @@ Các đường dẫn đặc tả trong JSON ghi lại cấu trúc lịch sử. D
    Default Help, default template, setting đang lưu và option explicit là những dữ kiện khác nhau.
    Không dùng Rhino đời mới để âm thầm thay default Rhino 5.
 4. Tách `source_verified` (nguồn/version/page hoặc URL), `fixture_observed` (binary/input/kết quả đo)
-   và `OM9_decision` (policy/threshold/priority/migration lựa chọn cho OM9).
-   Default chưa biết giữ unresolved; quyết định OM9 không được gán thành sự thật Rhino.
-5. So đúng contract với FreeCAD native UI/API/backend và adapter OM9 hiện tại:
+   và `LAMYNUS_decision` (policy/threshold/priority/migration lựa chọn cho LAMYNUS).
+   Default chưa biết giữ unresolved; quyết định LAMYNUS không được gán thành sự thật Rhino.
+5. So đúng contract với FreeCAD native UI/API/backend và adapter LAMYNUS hiện tại:
    input/type/options, ownership, output, failure, cancel, Undo/Redo và persistence.
    Có API hoặc tên command tương tự chưa chứng minh semantics tương đương.
 6. Chạy fixture đại diện trên Rhino 5 và native FreeCAD/Lamynus với cùng input/context;
@@ -90,7 +90,7 @@ Cả ba nhóm vẫn cần exact help/API và native fixture, không dựng cover
 
 **Kiểm:** So mm/inch và đổi precision; thử endpoint gap quanh τ cho đúng Join variant; đo geometry/context/Undo khi đổi units ở từng scale mode. Không áp rule Join cho mọi solver. Chọn ca `RCORE-02.T01`, `RCORE-02.T02`, `RCORE-02.T03`, `RCORE-02.T04`, `RCORE-02.T13` trong chương.
 
-**Khoảng trống cần giữ:** Guide/layout tutorial không định nghĩa shared tolerance context. Default tài liệu help, template, setting hiện tại và ngưỡng solver OM9 phải ghi riêng.
+**Khoảng trống cần giữ:** Guide/layout tutorial không định nghĩa shared tolerance context. Default tài liệu help, template, setting hiện tại và ngưỡng solver LAMYNUS phải ghi riêng.
 
 ### RCORE-03
 
@@ -102,7 +102,7 @@ Cả ba nhóm vẫn cần exact help/API và native fixture, không dựng cover
 
 ### RCORE-04
 
-**Đọc tiếp:** Đọc prompts/options/repeat trên PDF 22 và exact feature command help; đối chiếu aliases/macros và Undo với command session OM9.
+**Đọc tiếp:** Đọc prompts/options/repeat trên PDF 22 và exact feature command help; đối chiếu aliases/macros và Undo với command session LAMYNUS.
 
 **Kiểm:** Chạy cùng Circle/Line từ menu/CMD/F6/shortcut; thử Esc theo phase, repeat sau success/error/cancel, session Undo so document Undo và document-close/late-worker cleanup. Chọn ca `RCORE-04.T01`, `RCORE-04.T02`, `RCORE-04.T04`, `RCORE-04.T05`, `RCORE-04.T08` trong chương.
 
@@ -142,23 +142,23 @@ Cả ba nhóm vẫn cần exact help/API và native fixture, không dựng cover
 
 ### RCORE-09
 
-**Đọc tiếp:** Đọc History help và replay/API của đúng command family trước; dùng Guide 98 chỉ để định vị ghi chú dimension. Đọc P0 checkpoint và policy OM9 Record/Update/Detach riêng.
+**Đọc tiếp:** Đọc History help và replay/API của đúng command family trước; dùng Guide 98 chỉ để định vị ghi chú dimension. Đọc P0 checkpoint và policy LAMYNUS Record/Update/Detach riêng.
 
-**Kiểm:** Thử hai thế hệ, topology change, Record/Update matrix, child lock/clear, Undo/delete và cold restore; ghi family/version/IDs/units/frame, trạng thái dirty/failed và replay metadata; Rhino và OM9 decision so riêng. Chọn ca `RCORE-09.T01`, `RCORE-09.T03`, `RCORE-09.T04`, `RCORE-09.T05`, `RCORE-09.T08`, `RCORE-09.T11`, `RCORE-09.T12` trong chương.
+**Kiểm:** Thử hai thế hệ, topology change, Record/Update matrix, child lock/clear, Undo/delete và cold restore; ghi family/version/IDs/units/frame, trạng thái dirty/failed và replay metadata; Rhino và LAMYNUS decision so riêng. Chọn ca `RCORE-09.T01`, `RCORE-09.T03`, `RCORE-09.T04`, `RCORE-09.T05`, `RCORE-09.T08`, `RCORE-09.T11`, `RCORE-09.T12` trong chương.
 
-**Khoảng trống cần giữ:** Guide không đặc tả graph/schema/migration/identity. OM9 Detach/Undo hoặc dirty-state policy là quyết định OM9; không suy giống HistoryPurge hoặc Rhino queue từ FreeCAD recompute.
+**Khoảng trống cần giữ:** Guide không đặc tả graph/schema/migration/identity. LAMYNUS Detach/Undo hoặc dirty-state policy là quyết định LAMYNUS; không suy giống HistoryPurge hoặc Rhino queue từ FreeCAD recompute.
 
 ### RCORE-10
 
 **Đọc tiếp:** Đọc exact Save/Import/Export/Clipboard help, file format/version và openNURBS/API; chọn type/field read/edit/retain/export support table của checkout này rồi fixture.
 
-**Kiểm:** Import mixed rational CAD/trim/solid/mesh; sửa A, xóa B, tạo C rồi xuất/mở/edit/save thực trong Rhino 5 và reimport; kiểm units/table remap/nested transform, cold .om9 và clipboard riêng từng chiều. Chọn ca `RCORE-10.T01`, `RCORE-10.T02`, `RCORE-10.T03`, `RCORE-10.T05`, `RCORE-10.T06`, `RCORE-10.T08`, `RCORE-10.T10`, `RCORE-10.T12` trong chương.
+**Kiểm:** Import mixed rational CAD/trim/solid/mesh; sửa A, xóa B, tạo C rồi xuất/mở/edit/save thực trong Rhino 5 và reimport; kiểm units/table remap/nested transform, cold .lamynus và clipboard riêng từng chiều. Chọn ca `RCORE-10.T01`, `RCORE-10.T02`, `RCORE-10.T03`, `RCORE-10.T05`, `RCORE-10.T06`, `RCORE-10.T08`, `RCORE-10.T10`, `RCORE-10.T12` trong chương.
 
 **Khoảng trống cần giữ:** Guide hoặc archive version 5/parser reread không chứng minh Rhino-readable edited output, units, structural blocks, userdata/History hay hai chiều binary clipboard. FCStd khác 3DM.
 
 ### RCORE-11
 
-**Đọc tiếp:** Đọc Guide dimension/space và layout tutorial; đọc Make2D projection option, Detail scale/lock và Print help trước khi nối Draft/TechDraw/OM9 Layout Tools.
+**Đọc tiếp:** Đọc Guide dimension/space và layout tutorial; đọc Make2D projection option, Detail scale/lock và Print help trước khi nối Draft/TechDraw/LAMYNUS Layout Tools.
 
 **Kiểm:** So snapshot/History dimension, Dot pixel size; Make2D trên CPlane dịch/xoay; Detail parallel paper:model 2:1 đo line 20 mm thành 40 mm trên PDF, lock pan/zoom và perspective-scale gate. Chọn ca `RCORE-11.T01`, `RCORE-11.T03`, `RCORE-11.T04`, `RCORE-11.T06`, `RCORE-11.T07`, `RCORE-11.T11` trong chương.
 

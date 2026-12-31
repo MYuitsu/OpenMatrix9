@@ -1,6 +1,6 @@
 # Boolean options: OCCT, Blender and Rhino 5
 
-2026-11-02, Windows x64, local OCCT 8.0.1 and one unoptimized debug binary (`om9-boolean-experiment.exe`, SHA-256 `99e1e9c58b2763b91413276655ddbdd937bb98b27560997ca3c625ece4d0359d`). `tools/dice_21_no_undo_benchmark.py` created a 20 mm box and subtracted 21 spheres using Boolean2Objects; Undo was disabled only for this opt-in benchmark. Each run was sequential; options were set with temporary per-process environment flags in the experiment binary. Flags were removed from product source after testing.
+2026-11-02, Windows x64, local OCCT 8.0.1 and one unoptimized debug binary (`lamynus-boolean-experiment.exe`, SHA-256 `99e1e9c58b2763b91413276655ddbdd937bb98b27560997ca3c625ece4d0359d`). `tools/dice_21_no_undo_benchmark.py` created a 20 mm box and subtracted 21 spheres using Boolean2Objects; Undo was disabled only for this opt-in benchmark. Each run was sequential; options were set with temporary per-process environment flags in the experiment binary. Flags were removed from product source after testing.
 
 | OCCT option | Startup to save (s) | Last cavity (s) | Sum of 21 Difference preview MCP calls (s) |
 | --- | ---: | ---: | ---: |
@@ -18,4 +18,4 @@ Final change: `SetUseOBB(true)` for the existing OCCT union/cut/common builder, 
 
 Bounded Rhino 5 reference inspection: the recovered RhinoCommon BRep wrapper assembles two BRep pointer collections and sends them with tolerance to a native intersection/difference bridge. The recovered `RhinoBooleanDifference` body builds lists and calls `TL_BooleanDifference`; this is a call site, not the solver implementation. Types and pseudocode are approximate and no disassembly or runtime benchmark was performed. The available evidence does not establish threading, broad-phase acceleration or Boolean performance; no recovered code is reproduced. Earlier Undo analysis is `2026-11-02-rhino5-undo-architecture-review.md`.
 
-Validation: `cargo test -j 2 -p om9-kernel --features 3dm-brep --test l2_01_10`: 70 passed, including Boolean volumes, open/tampered operands, empty/disjoint results and surface trim. The app MCP suite had 3 passes; the focused immediate Boolean workflow passed; the debug app built. Public-source audit: zero errors. No independent print/manifold certification is claimed.
+Validation: `cargo test -j 2 -p lamynus-kernel --features 3dm-brep --test l2_01_10`: 70 passed, including Boolean volumes, open/tampered operands, empty/disjoint results and surface trim. The app MCP suite had 3 passes; the focused immediate Boolean workflow passed; the debug app built. Public-source audit: zero errors. No independent print/manifold certification is claimed.

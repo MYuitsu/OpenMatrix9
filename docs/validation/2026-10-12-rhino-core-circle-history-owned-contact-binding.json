@@ -7,32 +7,32 @@
   "scope": "Native retained contact fractions and independent Rust Circle History Tangent contact validation",
   "sources": [
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CircleTangent.h",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CircleTangent.h",
       "bytes": 449,
       "sha256": "66075c521b23886bdabf60e7d3b6eceff25c1f007023ab1a890083e31ce2f783"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CircleTangent.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CircleTangent.cpp",
       "bytes": 6063,
       "sha256": "5f44a477825f7332ed14dd03733f7a8bbe2983a918f5de31d437ec352ccd7326"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CircleHistory.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CircleHistory.cpp",
       "bytes": 34426,
       "sha256": "924bda96dfb729355324f19d99c6ef66c22e3bd5336837bf5d2b7051c4ac3a5d"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/circle_history_result.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/circle_history_result.rs",
       "bytes": 18500,
       "sha256": "68bc90379acec4d90126c336e5813989fd55d3f0d32b718ac80de64dc5912750"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/curve_result_tests.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/curve_result_tests.rs",
       "bytes": 39442,
       "sha256": "e8f214481fb0d84334631d4dc6075948b7045285bd41c86fb82302cf2ecd6e80"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/tests/rhino_core_circle_history_contacts_spatial_smoke.FCMacro",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/tests/rhino_core_circle_history_contacts_spatial_smoke.FCMacro",
       "bytes": 1887,
       "sha256": "ace629311a6e344ec4aebfe441f562917e9e81024a47b566db462d3a307336ff"
     }
@@ -97,7 +97,7 @@
   "synthetic_contact_admission_native_oracle_queries": 183,
   "oracle_families": 19,
   "plugin": {
-    "path": "H:/FreeCAD-src/build/history-contact-runtime93-20261012/bin/OpenMatrix9Gui.pyd",
+    "path": "H:/FreeCAD-src/build/history-contact-runtime93-20261012/bin/LamynusGui.pyd",
     "bytes": 16908800,
     "sha256": "31929095da28ed118b9c93d1c4e2740884d4344dc164108719da9d7158e95de9"
   },
@@ -112,12 +112,12 @@
     "sha256": "8819fc482151dfef1964d7d3071ebd67ab3137a5a9d660b99a708ce13c395677"
   },
   "host_executable": {
-    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
     "bytes": 743424,
     "sha256": "edacc467a1bbf247b7339496ea3e7a6fd81d73dd0dca1e33647aa3a6abd351da"
   },
   "probe": {
-    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/OM9PublicationFault.pyd",
+    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/LamynusPublicationFault.pyd",
     "bytes": 50688,
     "sha256": "9ddd7dea35932a00ea8fecbc96e0d5bd4f71b114589eac1520205ad638aa1530"
   },
@@ -144,7 +144,7 @@
     }
   ],
   "unchanged_history_solver": {
-    "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/circle_history.rs",
+    "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/circle_history.rs",
     "bytes": 17935,
     "sha256": "5cbe67ef0016d65b0f206df6f651e904877b041b8e2496ce5f2386736aea6740"
   },
@@ -156,17 +156,17 @@
       "passed": 109,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\history-contact-runtime93-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\history-contact-runtime93-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "31929095DA28ED118B9C93D1C4E2740884D4344DC164108719DA9D7158E95DE9",
         "pid": 26612,
-        "module_root": "H:\\FreeCAD-src\\build\\history-contact-runtime93-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\history-contact-runtime93-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-history-contact-modes93-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/history-contact-runtime93-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/history-contact-runtime93-20261012/bin/LamynusGui.pyd",
         "bytes": 16908800,
         "sha256": "31929095da28ed118b9c93d1c4e2740884d4344dc164108719da9d7158e95de9"
       },
@@ -226,17 +226,17 @@
       "passed": 62,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\history-contact-runtime93-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\history-contact-runtime93-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "31929095DA28ED118B9C93D1C4E2740884D4344DC164108719DA9D7158E95DE9",
         "pid": 2768,
-        "module_root": "H:\\FreeCAD-src\\build\\history-contact-runtime93-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\history-contact-runtime93-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-history-contact-cold93-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/history-contact-runtime93-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/history-contact-runtime93-20261012/bin/LamynusGui.pyd",
         "bytes": 16908800,
         "sha256": "31929095da28ed118b9c93d1c4e2740884d4344dc164108719da9d7158e95de9"
       },
@@ -296,17 +296,17 @@
       "passed": 65,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\history-contact-runtime93-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\history-contact-runtime93-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "31929095DA28ED118B9C93D1C4E2740884D4344DC164108719DA9D7158E95DE9",
         "pid": 48468,
-        "module_root": "H:\\FreeCAD-src\\build\\history-contact-runtime93-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\history-contact-runtime93-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-history-contact-spatial95-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/history-contact-runtime93-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/history-contact-runtime93-20261012/bin/LamynusGui.pyd",
         "bytes": 16908800,
         "sha256": "31929095da28ed118b9c93d1c4e2740884d4344dc164108719da9d7158e95de9"
       },
@@ -374,7 +374,7 @@
       "sha256": "75876e0e3f497cad271143ba85bd4f36569cd81195509043f860dab14265b716"
     },
     "exit_code": 0,
-    "target": "OpenMatrix9Gui",
+    "target": "LamynusGui",
     "sdk": "H:/FreeCAD-src/build/relWithDebInfo"
   },
   "prebuild_inventory": {
@@ -469,7 +469,7 @@
   "next_action": "Bind every Circle History source role to current replay inputs/configuration across Center/TwoPoint/ThreePoint/Vertical/Fit/Direction/radius endpoints, first reproducing stale source-to-recipe requests with actual owned fixtures. Reuse existing native solver and Rust owned values. Extend initial ConstructCurve Tangent contact provenance and independent cold spatial family coverage. Preserve the raw native D3 RED and pending native savepoint review; continue all original RCORE-01 adapters1–7/C01–C12/T01–T11, result consumers, conversions/maps, budgets, persistence and lifecycle.",
   "native_design_review": "Pending;no new FreeCAD journal/lifetime interface implemented",
   "prior_checkpoint": {
-    "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/validation/2026-10-12-rhino-core-circle-history-owned-source-binding.json",
+    "path": "H:/FreeCAD-src/Mod/Lamynus/docs/validation/2026-10-12-rhino-core-circle-history-owned-source-binding.json",
     "bytes": 18280,
     "sha256": "f6c0891447194c718fd1c903e25e68b5e503d0c23f6137064a1327f0abdc759f"
   }

@@ -1,9 +1,9 @@
 {
   "level": "L4",
-  "id": "OM9-L4-03-19-004-01",
+  "id": "LAMYNUS-L4-03-19-004-01",
   "milestone": "M03",
-  "parent_l3_id": "OM9-L3-03-19-004",
-  "owner_l2_id": "OM9-L2-03-19",
+  "parent_l3_id": "LAMYNUS-L3-03-19-004",
+  "owner_l2_id": "LAMYNUS-L2-03-19",
   "title": "Source Map — Group And Ungroup Selection",
   "task_role": "SOURCE_MAP",
   "planning_state": "NOT_STARTED",
@@ -26,7 +26,7 @@
     "option_count": 0,
     "missing_option_count": 0,
     "domain_input_count": 0,
-    "implementation_l4": "OM9-L4-03-19-004-06"
+    "implementation_l4": "LAMYNUS-L4-03-19-004-06"
   },
   "parent_l3_file": "M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-004 - Group And Ungroup Selection/l3.json",
   "preconditions": {
@@ -75,7 +75,7 @@
     ],
     "role_checklist": [
       "Verify QymCAD HEAD equals pinned SHA and inspect the listed source paths and symbols; do not assume the existing function satisfies requirements.",
-      "Compare L3 capability OM9-L3-03-19-004 to real function signatures, callsites and existing tests; record file:line and ownership decision.",
+      "Compare L3 capability LAMYNUS-L3-03-19-004 to real function signatures, callsites and existing tests; record file:line and ownership decision.",
       "Classify REUSE/ADAPT/ADD/BLOCKED with missing behaviors, dependencies and AGPL obligations. Record actual source hash; do not copy without M00 approval."
     ],
     "input_fixture": "two shapes grouped then ungrouped",
@@ -93,15 +93,15 @@
     "commands_not_executed": true
   },
   "acceptance": {
-    "positive_fixture_id": "OM9-L3-03-19-004-POSITIVE",
-    "negative_fixture_id": "OM9-L3-03-19-004-NEGATIVE",
+    "positive_fixture_id": "LAMYNUS-L3-03-19-004-POSITIVE",
+    "negative_fixture_id": "LAMYNUS-L3-03-19-004-NEGATIVE",
     "required_receipts": [
       "source_sha",
       "symbol_map",
       "reuse_decision"
     ],
-    "required_artifact_after_execution": "implementation/M03/OM9-L3-03-19-004/01_source_map.json",
-    "required_evidence_after_execution": "implementation/evidence/M03/OM9-L4-03-19-004-01.json",
+    "required_artifact_after_execution": "implementation/M03/LAMYNUS-L3-03-19-004/01_source_map.json",
+    "required_evidence_after_execution": "implementation/evidence/M03/LAMYNUS-L4-03-19-004-01.json",
     "expected_observable": "Confirm upstream code and stable responsibility",
     "negative_observable": "Explicit domain error; document IDs, BRep cache, selection and undo journal unchanged",
     "gate": "DOCUMENT_REVIEW_ONLY",
@@ -117,7 +117,7 @@
     "runtime_feature_success_required_for_this_role": false,
     "design_complete_does_not_mark_feature_implemented": true,
     "evidence_schema_at_execution": {
-      "task_id": "OM9-L4-03-19-004-01",
+      "task_id": "LAMYNUS-L4-03-19-004-01",
       "source_revision": "actual checkout sha",
       "artifact_paths": [
         "actual output path(s)"
@@ -217,8 +217,8 @@
       "license approval pending",
       "unverified previous-gate approval"
     ],
-    "output_location_after_execution": "implementation/M03/OM9-L3-03-19-004/01_source_map.json",
-    "evidence_location_after_execution": "implementation/evidence/M03/OM9-L4-03-19-004-01.json",
+    "output_location_after_execution": "implementation/M03/LAMYNUS-L3-03-19-004/01_source_map.json",
+    "evidence_location_after_execution": "implementation/evidence/M03/LAMYNUS-L4-03-19-004-01.json",
     "not_executed": true,
     "ui_owner_policy": {
       "enabled_only_with_verified_backend": true,
@@ -366,7 +366,7 @@
         "path": "Matrix/Utilities/Helpers/NetfabbHelper.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "NetfabbHelper",
-        "role_for_this_task": "M03 OM9-L2-03-19 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-03-19 reference source",
         "source_role": "mesh repair/health backend",
         "detail": "Mesh repair/health backend (NetfabbHelper, NetFabError, MeshRepairCommand) that backs mesh-from-NURBS, mesh reduce and health reporting; the VB6 surfaces are frmBuilderMeshReducer and frmBuilderObjectChecker.",
         "observed_identifiers": [
@@ -386,7 +386,7 @@
         "path": "Matrix/Commands/SelDupCommand.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "SelDupCommand",
-        "role_for_this_task": "M03 OM9-L2-03-19 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-03-19 reference source",
         "source_role": "duplicate/utility selection command",
         "detail": "Managed SelDup plus the mesh/health command family (MeshRepairCommand, ObjectActionsViewCommand) used by the utilities menu and object-health reporting.",
         "observed_identifiers": [
@@ -404,7 +404,7 @@
         "path": "Matrix90/frmDebugLog.frm",
         "root": "ref/matrix/vb6-lite",
         "unit": "frmDebugLog",
-        "role_for_this_task": "M03 OM9-L2-03-19 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-03-19 reference source",
         "source_role": "diagnostic surface",
         "detail": "Diagnostic log window referenced when a Matrix action reports a nonfatal failure.",
         "observed_identifiers": [
@@ -539,7 +539,7 @@
     "role": "SOURCE_AUDIT",
     "role_label_on_record": "SOURCE_MAP",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-03-19",
+    "owner_boundary": "LAMYNUS-L2-03-19",
     "goal": "Confirm upstream code and stable responsibility",
     "algorithm_on_record": "None",
     "proposed_signature_on_record": "",

@@ -2,13 +2,13 @@
 
 > **For agentic workers:** Use superpowers:executing-plans inline, with TDD and one final independent review. The ongoing user goal authorizes implementation; no staging/commit/push or new worktree.
 
-**Goal:** Implement the complete standalone New/Open/Save/Save As lifecycle required by RCORE-00 and OM9-FILE-002/003/005/006, preserving Matrix9 menu/CMD/toolbar behavior and the full compatibility requirements.
+**Goal:** Implement the complete standalone New/Open/Save/Save As lifecycle required by RCORE-00 and LAMYNUS-FILE-002/003/005/006, preserving Matrix9 menu/CMD/toolbar behavior and the full compatibility requirements.
 
-**Architecture:** Safe Rust owns file identity, dirty state, delayed intent, session guards, Save/Discard/Cancel, candidate document/scene preparation and publication. The existing `.om9` archive supplies bounded restoration and atomic output. Native OS picker selection is an adapter that returns an owned path and captured token; it never replaces document state itself.
+**Architecture:** Safe Rust owns file identity, dirty state, delayed intent, session guards, Save/Discard/Cancel, candidate document/scene preparation and publication. The existing `.lamx` archive supplies bounded restoration and atomic output. Native OS picker selection is an adapter that returns an owned path and captured token; it never replaces document state itself.
 
 **Tech Stack:** Existing Rust core/app/archive/scene, egui0.36.2; a selected Windows picker adapter after its license/dependency/lifetime review. No FreeCAD/Qym desktop or whole OCCT.
 
-**Spec:** `OpenMatrix9_Codex_Spec_v2/specs/00-rhino-core/00-qymcad-foundation-migration.md`, `MATRIX9_SCREENSHOT_DETAILS_2026-10-14.md`, `../01-core/om9-file-002-new.md`, `om9-file-003-open.md`, `om9-file-005-save.md`, `om9-file-006-save-as.md`.
+**Spec:** `Lamynus_Codex_Spec_v2/specs/00-rhino-core/00-qymcad-foundation-migration.md`, `MATRIX9_SCREENSHOT_DETAILS_2026-10-14.md`, `../01-core/lamynus-file-002-new.md`, `lamynus-file-003-open.md`, `lamynus-file-005-save.md`, `lamynus-file-006-save-as.md`.
 
 ## Global constraints
 
@@ -16,7 +16,7 @@
 - New/Open dirty replacement requires explicit Save/Discard/Cancel. Save failure or Cancel prevents replacement; validate candidate before publish.
 - Save includes the complete supported document, including hidden/off/locked state, Layers, History/results/resources and retained records. Full view/material/annotation persistence remains a required continuation wherever the current schema lacks it.
 - Save first asks path; subsequent Save uses active path; Save As always asks and adopts a new path only after filesystem acceptance.
-- `.om9` and `.3dm` are separate codecs. No extension deception or enabled unsupported branch. `.3dm` UI/codec interoperability remains in the complete objective.
+- `.lamx` and `.3dm` are separate codecs. No extension deception or enabled unsupported branch. `.3dm` UI/codec interoperability remains in the complete objective.
 - Save/output is not a geometry Undo action. New/Open creates fresh runtime authority and clears old document command/selection/Undo callbacks only after candidate acceptance.
 - All fixture paths, generated files and build artifacts stay under H. Tests remove only their explicitly owned files/directories.
 
@@ -30,12 +30,12 @@
 
 ## Task1: Controller-owned lifecycle and I/O
 
-**Files:** Create `standalone/crates/om9-app/src/file_lifecycle.rs`, `src/session/files.rs`, `tests/file_lifecycle.rs`; modify `src/session.rs`, `src/session/layers.rs`, `src/session/layer_dialogs.rs`, `src/lib.rs`; add held constructor in `standalone/crates/om9-core/src/transaction.rs` with a targeted test.
+**Files:** Create `standalone/crates/lamynus-app/src/file_lifecycle.rs`, `src/session/files.rs`, `tests/file_lifecycle.rs`; modify `src/session.rs`, `src/session/layers.rs`, `src/session/layer_dialogs.rs`, `src/lib.rs`; add held constructor in `standalone/crates/lamynus-core/src/transaction.rs` with a targeted test.
 
 **Interfaces:** `FileKind::{New,Open,Save,SaveAs}`, `FilePhase::{Unsaved,OpenPath,SavePath,Overwrite}`, opaque `FileToken`, `FileOutcome::{Pending,Saved,Replaced}`. Controller exposes `begin_file_operation(kind)`, readonly active operation/token/phase/path, `decide_unsaved(token,decision)`, `accept_file_path(token,path)`, `confirm_file_overwrite(token,bool)`, `cancel_file_operation(token)`, `active_file_path()`, `is_dirty()` and restoration diagnostics. Later UI routes exact feature IDs through these methods.
 
 - [x] Write RED tests for initial/edited/saved/Undo/Redo/branched dirty state, first/subsequent Save, Save As cancel/failure/overwrite, full Hidden/Layer persistence, New/Open dirty decisions, missing/corrupt/unsupported/stale/foreign paths, same-file new authority and tight old+new peak refusal.
-- [x] Run `rtk proxy cargo test -p om9-app --test file_lifecycle -- --nocapture`; witness missing behavior, then implement safe owned state and guarded synchronous I/O using existing archive contracts.
+- [x] Run `rtk proxy cargo test -p lamynus-app --test file_lifecycle -- --nocapture`; witness missing behavior, then implement safe owned state and guarded synchronous I/O using existing archive contracts.
 - [x] Dirty fingerprint streams serialization into SHA256 without whole JSON allocation; cache by coordinator epoch, compare saved content fingerprint. This avoids retaining an extra unaccounted saved Document and handles revision reuse.
 - [x] Stage candidate document/scene under old retained usage and full configured limits. Add `TransactionCoordinator::new_with_held(world,limits,held)` rather than silently shrinking the future controller's configured limits.
 - [x] Run targeted tests and existing Layers/viewport/controller/cold/allocation regressions. Preserve all preacceptance state; successful intermediate Save in a replacement flow is reported as actual accepted I/O even if subsequent candidate preparation fails.
@@ -66,11 +66,11 @@ Ruling: execute in the authorized H checkout and retain uncommitted work—repos
 
 ## Owned File lifecycle service — 2026-10-14
 
-[Controller/I/O evidence](../../validation/2026-10-14-owned-file-service.md): 458 workspace tests/80 focused subset;17 File service checks and two new bounded cold OM9 children. New/Open/Save/SaveAs ownership, dirty fingerprints, per-response tokens and atomic archive I/O are implemented as Task1 prerequisites. File menu/CMD/native chooser remain disabled/unaccepted; .3dm and full view/material persistence remain required. Existing native Layers/viewport regressions are separate from File UI evidence. Full feature/M01–M12 gates and catalog statuses remain open.
+[Controller/I/O evidence](../../validation/2026-10-14-owned-file-service.md): 458 workspace tests/80 focused subset;17 File service checks and two new bounded cold LAMYNUS children. New/Open/Save/SaveAs ownership, dirty fingerprints, per-response tokens and atomic archive I/O are implemented as Task1 prerequisites. File menu/CMD/native chooser remain disabled/unaccepted; .3dm and full view/material persistence remain required. Existing native Layers/viewport regressions are separate from File UI evidence. Full feature/M01–M12 gates and catalog statuses remain open.
 
 ## Owned File UI and native cancellation — 2026-10-14
 
-[Current scoped evidence](../../validation/2026-10-14-owned-file-ui.md): 475 workspace tests/96 focused subset;16 File widgets;8 native File checks and3 real Windows picker cancellations, distinct from scripted path delivery. Native `.om9` menu/CMD/F6/Standard routes and owned prompts are connected.10+13+6 Layers/viewport regressions and7 cold children are separate. OS successful selection/save/open, native backend diagnostics/single overwrite UX, UI/native peak ownership, native startup, close/async/full persistence/.3dm remain required. All full feature/RCORE/M9IMG gates and catalog statuses remain open.
+[Current scoped evidence](../../validation/2026-10-14-owned-file-ui.md): 475 workspace tests/96 focused subset;16 File widgets;8 native File checks and3 real Windows picker cancellations, distinct from scripted path delivery. Native `.lamx` menu/CMD/F6/Standard routes and owned prompts are connected.10+13+6 Layers/viewport regressions and7 cold children are separate. OS successful selection/save/open, native backend diagnostics/single overwrite UX, UI/native peak ownership, native startup, close/async/full persistence/.3dm remain required. All full feature/RCORE/M9IMG gates and catalog statuses remain open.
 
 ## Selected Win32 File adapter and replay guards — 2026-10-14
 

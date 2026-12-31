@@ -1,16 +1,16 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-21-002",
+  "id": "LAMYNUS-L3-03-21-002",
   "milestone": "M03",
-  "parent_l2_id": "OM9-L2-03-21",
+  "parent_l2_id": "LAMYNUS-L2-03-21",
   "title": "Vertical Dimension",
-  "feature_id": "OM9-MEASURE-006",
+  "feature_id": "LAMYNUS-MEASURE-006",
   "command_alias": "DimVertical",
   "planning_state": "IMPLEMENTED_WITH_SCOPED_AUTOMATED_EVIDENCE",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-03-21-002",
-    "module_id": "OM9-L2-03-21",
+    "l3_id": "LAMYNUS-L3-03-21-002",
+    "module_id": "LAMYNUS-L2-03-21",
     "implementation_role": "model_space_annotation",
     "goal": "Vertical Dimension through shared typed annotation owner",
     "contract": "implementation/design/M03/measure-completion-20261026/ANNOTATION-CONTRACT.md",
@@ -27,15 +27,15 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-03-21-002-01",
+      "id": "LAMYNUS-L4-03-21-002-01",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-002 - Vertical Dimension/L4-01 - Model and geometry/l4.json"
     },
     {
-      "id": "OM9-L4-03-21-002-02",
+      "id": "LAMYNUS-L4-03-21-002-02",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-002 - Vertical Dimension/L4-02 - Menu and command interaction/l4.json"
     },
     {
-      "id": "OM9-L4-03-21-002-03",
+      "id": "LAMYNUS-L4-03-21-002-03",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-002 - Vertical Dimension/L4-03 - Acceptance and persistence/l4.json"
     }
   ],
@@ -87,7 +87,7 @@
       "manual_gate_promoted": false,
       "scope": "Vertical Dimension"
     },
-    "OM9-L3-03-21-002_2026_10_27": {
+    "LAMYNUS-L3-03-21-002_2026_10_27": {
       "date": "2026-10-27",
       "state": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
       "scope": "three typed points place a vertical dimension; the value is the |dy| of the witness span, so a diagonal pair still reports its vertical projection.",
@@ -96,16 +96,16 @@
         "crates/lamynus-app/src/session/annotation.rs"
       ],
       "l4_verified": [
-        "OM9-L3-03-21-002-01"
+        "LAMYNUS-L3-03-21-002-01"
       ],
       "tests": {
         "app_annotation": "8 passed; 0 failed",
         "app_annotation_ui": "3 passed; 0 failed"
       },
       "evidence": [
-        "implementation/design/M03/OM9-L3-03-21-002/README.md",
-        "implementation/fixtures/M03/OM9-L3-03-21-002/positive.json",
-        "implementation/evidence/M03/OM9-L3-03-21-002/OM9-L3-03-21-002-01.json"
+        "implementation/design/M03/LAMYNUS-L3-03-21-002/README.md",
+        "implementation/fixtures/M03/LAMYNUS-L3-03-21-002/positive.json",
+        "implementation/evidence/M03/LAMYNUS-L3-03-21-002/LAMYNUS-L3-03-21-002-01.json"
       ],
       "manual_gate": "M03-UI"
     }

@@ -1,0 +1,18 @@
+{
+  "l4": "LAMYNUS-L4-01-07-006-03",
+  "role": "IMPLEMENT",
+  "l3": "LAMYNUS-L3-01-07-006",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "implementation": "Shared hover/selection overlay, alpha/depth-correct GPU pass and four-view occurrence outlines.",
+  "source_paths": [
+    "crates/lamynus-app/src/ui.rs",
+    "crates/lamynus-render/src/scene.rs",
+    "crates/lamynus-scene/src/selection.rs"
+  ],
+  "tests": [
+    "lamynus-app selection_overlay: 8 passed",
+    "lamynus-app subobject_occurrences: 5 passed",
+    "lamynus-app acceptance_viewport_selection: 8 passed"
+  ]
+}

@@ -12,8 +12,8 @@ source-ray decision, not a persistent mapping from mesh-face index to CAD face.
 
 ## Evidence
 
-`crates/om9-app/tests/isocurve.rs` exercises an authored NativeBrep box after
-OM9 save/open: two distinct picked faces and translated placement produce
+`crates/lamynus-app/tests/isocurve.rs` exercises an authored NativeBrep box after
+LAMYNUS save/open: two distinct picked faces and translated placement produce
 curves on the expected face, via CMD and menu dispatch, with Undo/Redo. Managed
 memory refusal at start and commit preserves the document and Redo and allows
 retry; changed selection or deleted source is refused. A deliberately wrong
@@ -21,7 +21,7 @@ display triangle covering a source hole is refused. A NativeBrep cylinder
 after save/open is checked in two display profiles and orthographic/perspective
 views with scale/shear placement; sampled curve points and Undo/Redo pass.
 
-`crates/om9-app/tests/solid_difference_ui.rs` simulates Ctrl+Shift viewport
+`crates/lamynus-app/tests/solid_difference_ui.rs` simulates Ctrl+Shift viewport
 selection of a reopened NativeBrep box, then uses CMD or the Curve palette,
 focuses the command input and presses Enter. Both routes produce the tested
 face curve and pass Undo/Redo. This is egui simulation, not physical desktop.
@@ -52,7 +52,7 @@ paths. Plan A remains open.
 
 ## Large NativeBrep mesh validation
 
-An authored NativeBrep sphere with a 30,016-triangle display survived OM9
+An authored NativeBrep sphere with a 30,016-triangle display survived LAMYNUS
 save/open, viewport picking, isocurve extraction and Undo/Redo. Two sequential
 debug samples before this change took 1,169.75/1,126.15 ms to complete the
 command. One instrumented sample attributed approximately 409 ms to preparing

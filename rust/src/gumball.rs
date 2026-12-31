@@ -876,7 +876,7 @@ impl GumballSession {
         let plan=self.plan()?;let gesture=self.gesture.as_ref().ok_or(GumballError::InvalidState)?;
         let sources=plan.sources.iter().map(|s|format!("{{\"document\":{},\"object\":{},\"generation\":{},\"revision\":{},\"epoch\":{},\"parent\":{}}}",s.stamp.document,s.stamp.object,s.stamp.generation,s.stamp.revision,s.stamp.epoch,s.parent)).collect::<Vec<_>>().join(",");
         let numeric=plan.provenance.as_deref().map(json_text).unwrap_or_else(||"null".into());let c=&gesture.context;
-        let report=format!("{{\"schema_version\":1,\"feature_id\":\"OM9-INFO-020\",\"operation\":{},\"copy\":{},\"generation\":{},\"numeric\":{},\"mm_per_unit\":{},\"frame\":{{\"origin\":{:?},\"axes\":{:?}}},\"cplane\":{{\"origin\":{:?},\"axes\":{:?}}},\"matrix\":{:?},\"sources\":[{}]}}",plan.operation as u32,plan.copy,plan.generation,numeric,c.mm_per_unit,c.frame.origin,c.frame.axes,c.cplane.origin,c.cplane.axes,plan.matrix,sources);
+        let report=format!("{{\"schema_version\":1,\"feature_id\":\"LAMYNUS-INFO-020\",\"operation\":{},\"copy\":{},\"generation\":{},\"numeric\":{},\"mm_per_unit\":{},\"frame\":{{\"origin\":{:?},\"axes\":{:?}}},\"cplane\":{{\"origin\":{:?},\"axes\":{:?}}},\"matrix\":{:?},\"sources\":[{}]}}",plan.operation as u32,plan.copy,plan.generation,numeric,c.mm_per_unit,c.frame.origin,c.frame.axes,c.cplane.origin,c.cplane.axes,plan.matrix,sources);
         if report.len()>4*1024*1024{return Err(GumballError::Limit);}Ok(report)
     }
 }

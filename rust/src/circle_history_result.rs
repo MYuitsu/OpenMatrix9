@@ -32,7 +32,7 @@ fn solved(c:&BTreeMap<String,Json>)->Result<(Recipe,Vec<[f64;3]>,Replay),u32>{
 }
 pub(crate) fn validate(c:&BTreeMap<String,Json>,output:&BTreeMap<String,Json>)->Result<Vec<Json>,u32>{
  if number(field(c,"schema_version")?)?!=1.||text(field(c,"operation")?)?!="ReplayCircleHistory"
-  ||text(field(c,"feature_id")?)?!="OM9-CURVE-005"||text(field(c,"attribute_role")?)?!="source_evidence_in_input_snapshots_output_attributes_unavailable"
+  ||text(field(c,"feature_id")?)?!="LAMYNUS-CURVE-005"||text(field(c,"attribute_role")?)?!="source_evidence_in_input_snapshots_output_attributes_unavailable"
   ||text(field(c,"source_snapshot_indexing")?)?!="input_snapshots_zero_based_including_numeric_input"||c.contains_key("native_transform_observations"){return Err(1);}
  frame(field(c,"output_parent_to_world")?)?;let(recipe,points,result)=solved(c)?;
  let storage=text(field(c,"storage")?)?;

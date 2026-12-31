@@ -1,4 +1,4 @@
-//! Curve Boolean (`CurveBoolean`, OM9-CURVE-037).
+//! Curve Boolean (`CurveBoolean`, LAMYNUS-CURVE-037).
 //!
 //! For two closed planar curves the command computes their union boundary:
 //! intersections split each curve, arcs outside the other curve are kept and
@@ -8,7 +8,7 @@ use lamynus_core::geometry::{Curve, Geometry, Point3};
 
 use super::{Controller, Error};
 
-pub const CURVE_BOOLEAN: &str = "OM9-CURVE-037";
+pub const CURVE_BOOLEAN: &str = "LAMYNUS-CURVE-037";
 
 impl Controller {
     pub fn dispatch_curve_boolean(&mut self) -> Result<(), Error> {

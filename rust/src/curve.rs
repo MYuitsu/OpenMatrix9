@@ -1,4 +1,4 @@
-//! OM9-CURVE-001/002/003: shared mouse and command-frame session.
+//! LAMYNUS-CURVE-001/002/003: shared mouse and command-frame session.
 //! Host choices: millimetres, 1e-7 mm minimum segment, finite coordinates <1e9 mm.
 use crate::circle::{Circle, Mode as CircleMode, Plan as CirclePlan, Size as CircleSize};
 use crate::coordinates::{Frame, NumericSyntax, PointInput, classify_numeric};

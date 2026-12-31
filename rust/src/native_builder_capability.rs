@@ -96,5 +96,5 @@ pub(crate) fn policy(operation:OperationId,input:RepresentationKind,r:&Request)
     }else if r.stage==Stage::Construct{return Err(CapabilityError::UnsupportedOptions);}
     Ok((Backend::OcctEdit,&[OperationConstraint::ValidateSourceStamp,
         OperationConstraint::ValidateNativeInput,OperationConstraint::PrivateOwnedInput,
-        OperationConstraint::ReportConversionFacts],"OM9-HISTORY-001"))
+        OperationConstraint::ReportConversionFacts],"LAMYNUS-HISTORY-001"))
 }

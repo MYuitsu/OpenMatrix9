@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Size and simulated-DPI matrix for the workbench docking regions of plan task
-//! OM9-L3-01-01-002 (closeout item 2).
+//! LAMYNUS-L3-01-01-002 (closeout item 2).
 //!
 //! SIMULATED/AUTOMATED evidence. It does not replace the human M01-UI sign-off.
 //!
@@ -888,7 +888,7 @@ fn left_rail_max_justification_table() {
         let dir = PathBuf::from(dir);
         std::fs::create_dir_all(&dir).unwrap();
         let document = serde_json::json!({
-            "task": "OM9-L3-01-01-002",
+            "task": "LAMYNUS-L3-01-01-002",
             "purpose": "justify LEFT_RAIL_MAX 460 (plan floor 800 >= 460 + 320; 1200 >= 460 + 420 + 320 with equality)",
             "evidence_kind": "SIMULATED/AUTOMATED headless egui frames; not a human sign-off",
             "constants": {

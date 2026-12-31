@@ -18,5 +18,5 @@
    Compiling digest v0.10.7
    Compiling sha2 v0.10.9
    Compiling serde_derive v1.0.228
-   Compiling openmatrix9_rust v0.1.0 (C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\Mod\OpenMatrix9\rust)
+   Compiling lamynus_rust v0.1.0 (C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\Mod\Lamynus\rust)
     Finished `release` profile [optimized] target(s) in 21.92s

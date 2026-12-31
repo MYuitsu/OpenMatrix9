@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L3-01-08-003 document tolerance policy.
+//! LAMYNUS-L3-01-08-003 document tolerance policy.
 use lamynus_core::{
     Error,
     budget::Limits,

@@ -18,7 +18,7 @@ pub struct Tolerance {
     pub relative: f64,
     pub angular_rad: f64,
 }
-/// The tolerance comparison rule of OM9-L3-01-08-003: two lengths are equal within `tolerance`
+/// The tolerance comparison rule of LAMYNUS-L3-01-08-003: two lengths are equal within `tolerance`
 /// when their absolute difference is at most it. The comparison is exact (no epsilon fuzz), so a
 /// value one ULP past the tolerance is outside it; a non-finite input is never within.
 pub fn within_tolerance(a: f64, b: f64, tolerance: f64) -> bool {
@@ -27,7 +27,7 @@ pub fn within_tolerance(a: f64, b: f64, tolerance: f64) -> bool {
 }
 
 impl Tolerance {
-    /// The document's tolerance policy (OM9-L3-01-08-003). Labels are the recorded
+    /// The document's tolerance policy (LAMYNUS-L3-01-08-003). Labels are the recorded
     /// contract, so a refusal names the exact field.
     pub fn try_new(absolute_mm: f64, relative: f64, angular_rad: f64) -> Result<Self> {
         let tolerance = Self {
@@ -119,7 +119,7 @@ pub struct Recipe {
     pub policy: HistoryPolicy,
     pub state: EvaluationState,
     pub revision: u64,
-    /// Declared type of every input role (`OM9-L3-01-04-001`). A recipe recorded
+    /// Declared type of every input role (`LAMYNUS-L3-01-04-001`). A recipe recorded
     /// before typed ports existed carries none and is reported as `Untyped`; a type
     /// is never inferred from the geometry it happens to be bound to today.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -268,7 +268,7 @@ impl Recipe {
 pub struct HistoryGraph {
     #[serde(deserialize_with = "crate::identity::unique_uuid_map")]
     pub recipes: BTreeMap<HistoryId, Recipe>,
-    /// Semantic subshape references that survive a rebuild (`OM9-L3-01-04-004`).
+    /// Semantic subshape references that survive a rebuild (`LAMYNUS-L3-01-04-004`).
     /// Kept on the graph, not on the entity, so a reference is owned by the feature
     /// that produced the subshape and is dropped with it.
     #[serde(

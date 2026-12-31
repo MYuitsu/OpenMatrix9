@@ -200,7 +200,7 @@ def write_asset(output_root, key, tooltip=None):
     record = {'symbol': key, 'label': label, 'meaning': meaning, 'style': STYLE,
               'mapping': metadata['mapping'], 'sha256': hashlib.sha256(raw).hexdigest(),
               'palette': [c for c in (BLUE, LIGHT, PINK, MAGENTA, PROFILE, GOLD, WHITE) if c in raw.decode()],
-              'spec_id': f'OM9-TOOLS-{spec:03}',
+              'spec_id': f'LAMYNUS-TOOLS-{spec:03}',
               'semantic_source': 'local spec matched by command meaning',
               'reference_image': f'icons/rgb-plus5/ButtonIcons/{key}_1.png',
               'reference_type': 'selected Matrix90 RGB+5 derivative',

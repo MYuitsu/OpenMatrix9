@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `OM9-L3-02-02-001/002/003`: CPlane presets and affine frame construction.
+//! `LAMYNUS-L3-02-02-001/002/003`: CPlane presets and affine frame construction.
 use lamynus_core::Error;
 use lamynus_scene::camera::{CPlane, CPlanePreset};
 use lamynus_scene::workspace::{ViewId, Workspace};

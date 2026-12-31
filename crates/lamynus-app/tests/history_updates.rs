@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Matrix History record/update toggles, broken-link report, per-object clear, edit from
-//! history and the history command line (`OM9-L3-03-13-001` … `-006`). The same
+//! history and the history command line (`LAMYNUS-L3-03-13-001` … `-006`). The same
 //! `Controller` entry points the panel, the sidebar icons and the command line use.
 use lamynus_app::session::Controller;
 use lamynus_core::{
@@ -212,7 +212,7 @@ fn update_off_marks_dirty_and_rebuilds_only_after_update_is_reenabled() {
     );
     assert_eq!(radius(&controller, rail), 11.0);
     // The command-event surface distinguishes the updating phase from the terminal
-    // complete state (`OM9-L3-03-13-006`).
+    // complete state (`LAMYNUS-L3-03-13-006`).
     let trail: Vec<_> = controller
         .events
         .events()

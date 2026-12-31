@@ -6,6 +6,6 @@ Copy now distinguishes an exactly zero displacement from a representable nonzero
 
 Controller fixtures verify preview and actual Copy/Rotate results for signed vectors of `1e-200`, `1e-13` and `1e200`, both toolbar and CMD command invocation, and Copy's UseLastDirection/UseLastDistance options. A separate fixture submits tiny coordinates through CMD. Existing zero, axial-reference and retry regressions also pass. These tests do not prove physical keyboard/mouse interaction, GPU presentation or arbitrary near-axis numerical conditioning.
 
-Windows x64, `CARGO_TARGET_DIR=L:\om9-target-top11-nested`, cargo `-j 2`, runtime DLL path `L:\om9-target\debug\deps`: 150 Top11, 85 BRep, three command snapshot and two UI replay integration tests passed with default features; 150 Top11 tests passed without default features. Public source audit passed. No openNURBS measurement batch was performed.
+Windows x64, `CARGO_TARGET_DIR=L:\lamynus-target-top11-nested`, cargo `-j 2`, runtime DLL path `L:\lamynus-target\debug\deps`: 150 Top11, 85 BRep, three command snapshot and two UI replay integration tests passed with default features; 150 Top11 tests passed without default features. Public source audit passed. No openNURBS measurement batch was performed.
 
 SHA-256: `session/top11.rs` `d68fc39e8dd90787c05d633a853507b31cc262b96577207e184b084589886431`; `tests/top11.rs` `81f241ae30b35b7b77ffbf4c324f78daaf3435220a322487369544eb1d5da710`.

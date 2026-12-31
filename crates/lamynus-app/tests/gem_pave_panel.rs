@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Application contract tests for the pavé/azure/prong/sphere/springs builders (`OM9-L2-04-12`).
+//! Application contract tests for the pavé/azure/prong/sphere/springs builders (`LAMYNUS-L2-04-12`).
 
 use lamynus_app::session::{
     Controller, InvocationOrigin,

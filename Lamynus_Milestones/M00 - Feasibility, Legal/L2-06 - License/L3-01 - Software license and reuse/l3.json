@@ -1,37 +1,37 @@
 {
   "level": "L3",
-  "id": "OM9-M00-L3-06-01",
+  "id": "LAMYNUS-M00-L3-06-01",
   "milestone": "M00",
-  "parent_l2_id": "OM9-M00-L2-06",
+  "parent_l2_id": "LAMYNUS-M00-L2-06",
   "title": "Software license and reuse strategy",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-M00-L3-06-01",
-    "module_id": "OM9-M00-L2-06",
+    "l3_id": "LAMYNUS-M00-L3-06-01",
+    "module_id": "LAMYNUS-M00-L2-06",
     "gate_id": "G00-06",
     "title": "Software license and reuse strategy",
     "l4_count": 4,
     "tasks": [
       {
-        "task_id": "OM9-M00-L4-06-01-01",
+        "task_id": "LAMYNUS-M00-L4-06-01-01",
         "title": "Đọc chính xác AGPL-3.0-or-later tại QymCAD SHA",
         "kind": "AUDIT",
         "file": "M00 - Feasibility, Legal/L2-06 - License/L3-01 - Software license and reuse/L4-01 - Đọc chính xác AGPL-3.0-or-later tại QymCAD SHA/l4.json"
       },
       {
-        "task_id": "OM9-M00-L4-06-01-02",
+        "task_id": "LAMYNUS-M00-L4-06-01-02",
         "title": "Kiểm tra OCCT LGPL + exception và dynamic link",
         "kind": "AUDIT",
         "file": "M00 - Feasibility, Legal/L2-06 - License/L3-01 - Software license and reuse/L4-02 - Kiểm tra OCCT LGPL + exception và dynamic link/l4.json"
       },
       {
-        "task_id": "OM9-M00-L4-06-01-03",
+        "task_id": "LAMYNUS-M00-L4-06-01-03",
         "title": "Audit Cargo dependency SPDX/SBOM",
         "kind": "PROBE",
         "file": "M00 - Feasibility, Legal/L2-06 - License/L3-01 - Software license and reuse/L4-03 - Audit Cargo dependency SPDX - SBOM/l4.json"
       },
       {
-        "task_id": "OM9-M00-L4-06-01-04",
+        "task_id": "LAMYNUS-M00-L4-06-01-04",
         "title": "Ban hành quyết định license sản phẩm Lamynus",
         "kind": "AUDIT",
         "file": "M00 - Feasibility, Legal/L2-06 - License/L3-01 - Software license and reuse/L4-04 - Ban hành quyết định license sản phẩm Lamynus/l4.json"
@@ -41,26 +41,26 @@
   },
   "execution_design": null,
   "task_ids": [
-    "OM9-M00-L4-06-01-01",
-    "OM9-M00-L4-06-01-02",
-    "OM9-M00-L4-06-01-03",
-    "OM9-M00-L4-06-01-04"
+    "LAMYNUS-M00-L4-06-01-01",
+    "LAMYNUS-M00-L4-06-01-02",
+    "LAMYNUS-M00-L4-06-01-03",
+    "LAMYNUS-M00-L4-06-01-04"
   ],
   "children_l4": [
     {
-      "id": "OM9-M00-L4-06-01-01",
+      "id": "LAMYNUS-M00-L4-06-01-01",
       "file": "M00 - Feasibility, Legal/L2-06 - License/L3-01 - Software license and reuse/L4-01 - Đọc chính xác AGPL-3.0-or-later tại QymCAD SHA/l4.json"
     },
     {
-      "id": "OM9-M00-L4-06-01-02",
+      "id": "LAMYNUS-M00-L4-06-01-02",
       "file": "M00 - Feasibility, Legal/L2-06 - License/L3-01 - Software license and reuse/L4-02 - Kiểm tra OCCT LGPL + exception và dynamic link/l4.json"
     },
     {
-      "id": "OM9-M00-L4-06-01-03",
+      "id": "LAMYNUS-M00-L4-06-01-03",
       "file": "M00 - Feasibility, Legal/L2-06 - License/L3-01 - Software license and reuse/L4-03 - Audit Cargo dependency SPDX - SBOM/l4.json"
     },
     {
-      "id": "OM9-M00-L4-06-01-04",
+      "id": "LAMYNUS-M00-L4-06-01-04",
       "file": "M00 - Feasibility, Legal/L2-06 - License/L3-01 - Software license and reuse/L4-04 - Ban hành quyết định license sản phẩm Lamynus/l4.json"
     }
   ]

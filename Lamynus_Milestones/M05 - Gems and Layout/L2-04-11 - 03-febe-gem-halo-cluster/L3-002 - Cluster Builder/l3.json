@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-04-11-002",
+  "id": "LAMYNUS-L3-04-11-002",
   "milestone": "M05",
-  "parent_l2_id": "OM9-L2-04-11",
+  "parent_l2_id": "LAMYNUS-L2-04-11",
   "title": "Cluster Builder",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -55,12 +55,12 @@
   "source_original_path": "specs/05-ms05-gems-and-layout/03-febe-gem-halo-cluster-baguette-layouts/002-febe-cluster-builder/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-11-002",
+    "l3_id": "LAMYNUS-L3-04-11-002",
     "capability_id": "cap.04-11.cluster-builder",
-    "stable_owner_key": "OM9-L2-04-11/cluster-builder",
+    "stable_owner_key": "LAMYNUS-L2-04-11/cluster-builder",
     "title": "Cluster Builder",
     "slug": "cluster-builder",
-    "module_id": "OM9-L2-04-11",
+    "module_id": "LAMYNUS-L2-04-11",
     "module_path": "specs/05-ms05-gems-and-layout/03-febe-gem-halo-cluster-baguette-layouts/",
     "l3_path": "specs/05-ms05-gems-and-layout/03-febe-gem-halo-cluster-baguette-layouts/002-febe-cluster-builder/",
     "tag": "febe",
@@ -75,7 +75,7 @@
     "parent_scope": "Halo/Cluster/Baguette Channel/Between Curves",
     "parent_exclusions": "Không duplicate gem placement primitive.",
     "depends_on_module_ids": [
-      "OM9-L2-04-10"
+      "LAMYNUS-L2-04-10"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -137,40 +137,40 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-11-002-01",
+      "id": "LAMYNUS-L4-11-002-01",
       "file": "M05 - Gems and Layout/L2-04-11 - 03-febe-gem-halo-cluster/L3-002 - Cluster Builder/L4-01 - Source Map/l4.json",
       "title": "Source Map — Cluster Builder",
       "role": "SOURCE_MAP",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-11-002-02",
+      "id": "LAMYNUS-L4-11-002-02",
       "file": "M05 - Gems and Layout/L2-04-11 - 03-febe-gem-halo-cluster/L3-002 - Cluster Builder/L4-02 - Implementation/l4.json",
       "title": "Implementation — Cluster Builder",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-11-002-01",
-        "OM9-L4-09-006-02",
-        "OM9-L4-10-001-02"
+        "LAMYNUS-L4-11-002-01",
+        "LAMYNUS-L4-09-006-02",
+        "LAMYNUS-L4-10-001-02"
       ]
     },
     {
-      "id": "OM9-L4-11-002-03",
+      "id": "LAMYNUS-L4-11-002-03",
       "file": "M05 - Gems and Layout/L2-04-11 - 03-febe-gem-halo-cluster/L3-002 - Cluster Builder/L4-03 - UI Integration And Acceptance/l4.json",
       "title": "UI Integration And Acceptance — Cluster Builder",
       "role": "WIRE_UI",
       "depends_on_l4_ids": [
-        "OM9-L4-11-002-02",
-        "OM9-L4-09-006-03",
-        "OM9-L4-10-001-03"
+        "LAMYNUS-L4-11-002-02",
+        "LAMYNUS-L4-09-006-03",
+        "LAMYNUS-L4-10-001-03"
       ]
     }
   ],
   "l4_status": "AUTOMATED_EVIDENCE_READY_MANUAL_GATE_OPEN",
   "task_ids": [
-    "OM9-L4-11-002-01",
-    "OM9-L4-11-002-02",
-    "OM9-L4-11-002-03"
+    "LAMYNUS-L4-11-002-01",
+    "LAMYNUS-L4-11-002-02",
+    "LAMYNUS-L4-11-002-03"
   ],
   "runtime_implementation": {
     "three_route_replay_20261230": {
@@ -200,11 +200,11 @@
       ]
     },
     "evidence": [
-      "implementation/evidence/M05/OM9-L3-04-11-002/observed.json",
-      "implementation/evidence/M05/OM9-L3-04-11-002/source_crosswalk.json",
-      "implementation/evidence/M05/OM9-L3-04-11-002/api.md",
-      "implementation/evidence/M05/OM9-L3-04-11-002/positive.json",
-      "implementation/evidence/M05/OM9-L3-04-11-002/negative.json"
+      "implementation/evidence/M05/LAMYNUS-L3-04-11-002/observed.json",
+      "implementation/evidence/M05/LAMYNUS-L3-04-11-002/source_crosswalk.json",
+      "implementation/evidence/M05/LAMYNUS-L3-04-11-002/api.md",
+      "implementation/evidence/M05/LAMYNUS-L3-04-11-002/positive.json",
+      "implementation/evidence/M05/LAMYNUS-L3-04-11-002/negative.json"
     ],
     "manual_gate": "M05-UI",
     "notes": "Cluster edge-gem ring with XY/Z offsets (positive Z down), degree rotation, Start Bottom/Top/Left/Right, explicit or maximum count, and one or two rings with spacing."

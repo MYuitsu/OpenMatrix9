@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Rhino-like object semantics (`OM9-L2-02-01`).
+//! Rhino-like object semantics (`LAMYNUS-L2-02-01`).
 //!
 //! This module owns the *semantic* layer over the portable geometry records: which object kind a
 //! curve/surface actually is, whether a curve is closed or planar under a stated tolerance, whether

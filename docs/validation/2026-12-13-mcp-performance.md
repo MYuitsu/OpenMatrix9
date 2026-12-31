@@ -1,4 +1,4 @@
-# OM9 Live menu latency on Windows
+# LAMYNUS Live menu latency on Windows
 
 A local client replayed 28 steps on an isolated interactive Matrix window through the menu adapter and MCP Live. Timing starts after connection and ends after checking the final object list. It includes selection, prompt input and state reads. It excludes startup, chat latency, recording pauses and save. Only the six fixture guides were deleted. No geometry quality settings were reduced.
 

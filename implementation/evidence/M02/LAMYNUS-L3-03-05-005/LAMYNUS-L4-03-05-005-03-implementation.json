@@ -1,0 +1,12 @@
+{
+  "l4": "LAMYNUS-L4-03-05-005-03",
+  "role": "IMPLEMENT",
+  "l3": "LAMYNUS-L3-03-05-005",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "detail": "Selection frame and gumball overlay are painted after the base viewport pass; display mode changes only ViewState.mode.",
+  "tests": [
+    "lamynus-app selection_overlay: 8 passed",
+    "lamynus-app display_modes: 3 passed"
+  ]
+}

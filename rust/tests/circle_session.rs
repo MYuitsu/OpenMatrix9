@@ -1,4 +1,4 @@
-//! OM9-CURVE-005: analytic plans, dimensions, spatial construction and lifecycle.
+//! LAMYNUS-CURVE-005: analytic plans, dimensions, spatial construction and lifecycle.
 use lamynus_rust::curve::{CurveSession, Effect};
 fn session() -> CurveSession {
     let mut s = CurveSession::default();

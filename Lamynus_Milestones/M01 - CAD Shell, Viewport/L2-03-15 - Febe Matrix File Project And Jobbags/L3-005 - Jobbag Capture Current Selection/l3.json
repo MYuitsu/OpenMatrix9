@@ -1,17 +1,17 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-15-005",
+  "id": "LAMYNUS-L3-03-15-005",
   "milestone": "M01",
-  "parent_l2_id": "OM9-L2-03-15",
+  "parent_l2_id": "LAMYNUS-L2-03-15",
   "title": "Jobbag Capture Current Selection",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-03-15-005",
+    "l3_id": "LAMYNUS-L3-03-15-005",
     "capability_id": "cap.03-15.jobbag-capture-current-selection",
-    "stable_owner_key": "OM9-L2-03-15/jobbag-capture-current-selection",
+    "stable_owner_key": "LAMYNUS-L2-03-15/jobbag-capture-current-selection",
     "title": "Jobbag Capture Current Selection",
     "slug": "jobbag-capture-current-selection",
-    "module_id": "OM9-L2-03-15",
+    "module_id": "LAMYNUS-L2-03-15",
     "tag": "febe",
     "implementation_role": "ui_command_adapter",
     "milestone_id": "M01",
@@ -23,13 +23,13 @@
     "parent_scope": "File menu, native Open/Save, Import .3dm action, Job Bags/Project Manager",
     "parent_exclusions": "Chỉ binding UI; .3dm reader là 01/13.",
     "depends_on_module_ids": [
-      "OM9-L2-01-03",
-      "OM9-L2-01-12",
-      "OM9-L2-01-01"
+      "LAMYNUS-L2-01-03",
+      "LAMYNUS-L2-01-12",
+      "LAMYNUS-L2-01-01"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-01-12",
-      "OM9-L2-01-13"
+      "LAMYNUS-L2-01-12",
+      "LAMYNUS-L2-01-13"
     ],
     "downstream_consumers": [
       "matrix-project-manager-jobbags",
@@ -95,9 +95,9 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-03-15-005",
-    "module_id": "OM9-L2-03-15",
-    "owner_key": "OM9-L2-03-15/jobbag-capture-current-selection",
+    "l3_id": "LAMYNUS-L3-03-15-005",
+    "module_id": "LAMYNUS-L2-03-15",
+    "owner_key": "LAMYNUS-L2-03-15/jobbag-capture-current-selection",
     "title": "Jobbag Capture Current Selection",
     "goal_from_canonical": "save selected jewelry objects to a slot",
     "execution_stage": "E02",
@@ -170,10 +170,10 @@
     "reuse_approval_condition": "Audit local checkout at pinned SHA, compile/tests, M00 human legal approval; do not infer ready from static GitHub read.",
     "implementation_owner_policy": "One owning L2, UI modules dispatch only. No source code changes in vendor-research/ unless approved fork.",
     "l4_task_ids": [
-      "OM9-L4-03-15-005-01",
-      "OM9-L4-03-15-005-02",
-      "OM9-L4-03-15-005-03",
-      "OM9-L4-03-15-005-05"
+      "LAMYNUS-L4-03-15-005-01",
+      "LAMYNUS-L4-03-15-005-02",
+      "LAMYNUS-L4-03-15-005-03",
+      "LAMYNUS-L4-03-15-005-05"
     ],
     "objectives": [
       "Define typed seam + explicitly testable oracle",
@@ -185,30 +185,30 @@
     "hardened_spec_path": "M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/L3-005 - Jobbag Capture Current Selection/l3.json"
   },
   "task_ids": [
-    "OM9-L4-03-15-005-01",
-    "OM9-L4-03-15-005-02",
-    "OM9-L4-03-15-005-03",
-    "OM9-L4-03-15-005-05"
+    "LAMYNUS-L4-03-15-005-01",
+    "LAMYNUS-L4-03-15-005-02",
+    "LAMYNUS-L4-03-15-005-03",
+    "LAMYNUS-L4-03-15-005-05"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-03-15-005-01",
+      "id": "LAMYNUS-L4-03-15-005-01",
       "file": "M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/L3-005 - Jobbag Capture Current Selection/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-03-15-005-02",
+      "id": "LAMYNUS-L4-03-15-005-02",
       "file": "M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/L3-005 - Jobbag Capture Current Selection/L4-02 - API Contract and Test Design/l4.json"
     },
     {
-      "id": "OM9-L4-03-15-005-03",
+      "id": "LAMYNUS-L4-03-15-005-03",
       "file": "M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/L3-005 - Jobbag Capture Current Selection/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-03-15-005-05",
+      "id": "LAMYNUS-L4-03-15-005-05",
       "file": "M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/L3-005 - Jobbag Capture Current Selection/L4-05 - Acceptance Test/l4.json"
     }
   ],
-  "hardening_notes": "# OM9-L3-03-15-005 — Hardened L3/L4 design (v0.15)\n\n**Đây là hợp đồng thiết kế đề xuất; không phải chữ ký API đã tồn tại trong QymCAD.** Chỉ implement khi M00 PASS và QymCAD fork được phép. Đọc source tại SHA `746a17f127897e921a57118b6caad08968602bf5`.\n\n## Ranh giới module\n- Owner: `OM9-L2-03-15`.\n- Luồng/đối tượng: jobbag capture selected entities.\n- Mã QymCAD cần đọc và xác minh function thực tế: `crates/qymcad-core/src/model.rs`.\n- API Rust dự kiến: `JobBag::capture(&Document,&Selection) -> Result<Slot, Error>`. Nếu API hiện tại khác, lập ADR nhỏ, không tự thêm bản sao module trùng lặp.\n\n## Fixture đầu vào và oracle độc lập\n- **Positive:** slot preserves selected IDs with explicit snapshot semantics.\n- **Negative:** selection referencing deleted object is rejected.\n- Đóng băng `positive.json`, `negative.json` *trước khi sửa mã*. Bắt buộc có `observed.json` do runtime tạo, không tự sao `expected` thành `actual`.\n- Đối chiếu các assert `exact/near/error_code` theo `tools/m01_proof.py`, viết báo cáo `lamynus.m01.oracle.v1.5` gắn vào command receipt.\n\n## Việc cho từng L4\n1. `-01` SOURCE_AUDIT: tra source pin, tìm symbol với `rg`, lập bảng method→owner→khả năng REUSE/ADAPT/ADD; không báo build thành công.\n2. `-02` CONTRACT_TEST: chốt API và 2 fixture; chạy fixture-validation exit 0, lập test tích hợp RED có chủ đích.\n3. `-03` IMPLEMENT: thay đổi tại owner, chạy focused Rust tests + negative regression rồi ghi oracle từ run thật.\n4. `-04` INTEGRATE (nếu có): kiểm tra liên module và rollback/identity/viewport; không dùng mock thay kernel.\n5. `-05` ACCEPTANCE: chạy regression, kiểm thử môi trường Windows nếu GUI; đối chiếu reviewer độc lập.\n\n## Dừng khi không rõ\n- Không tìm thấy API/hàm theo pin: `BLOCKED_SOURCE` và báo đường dẫn đã đọc.\n- Không tạo được runtime fixture/thiếu OCCT hoặc GPU: `BLOCKED_ENV`/`BLOCKED_FIXTURE`.\n- Kết quả không đạt oracle: `FAIL` và giữ log; không tự ghi PASS.\n",
+  "hardening_notes": "# LAMYNUS-L3-03-15-005 — Hardened L3/L4 design (v0.15)\n\n**Đây là hợp đồng thiết kế đề xuất; không phải chữ ký API đã tồn tại trong QymCAD.** Chỉ implement khi M00 PASS và QymCAD fork được phép. Đọc source tại SHA `746a17f127897e921a57118b6caad08968602bf5`.\n\n## Ranh giới module\n- Owner: `LAMYNUS-L2-03-15`.\n- Luồng/đối tượng: jobbag capture selected entities.\n- Mã QymCAD cần đọc và xác minh function thực tế: `crates/qymcad-core/src/model.rs`.\n- API Rust dự kiến: `JobBag::capture(&Document,&Selection) -> Result<Slot, Error>`. Nếu API hiện tại khác, lập ADR nhỏ, không tự thêm bản sao module trùng lặp.\n\n## Fixture đầu vào và oracle độc lập\n- **Positive:** slot preserves selected IDs with explicit snapshot semantics.\n- **Negative:** selection referencing deleted object is rejected.\n- Đóng băng `positive.json`, `negative.json` *trước khi sửa mã*. Bắt buộc có `observed.json` do runtime tạo, không tự sao `expected` thành `actual`.\n- Đối chiếu các assert `exact/near/error_code` theo `tools/m01_proof.py`, viết báo cáo `lamynus.m01.oracle.v1.5` gắn vào command receipt.\n\n## Việc cho từng L4\n1. `-01` SOURCE_AUDIT: tra source pin, tìm symbol với `rg`, lập bảng method→owner→khả năng REUSE/ADAPT/ADD; không báo build thành công.\n2. `-02` CONTRACT_TEST: chốt API và 2 fixture; chạy fixture-validation exit 0, lập test tích hợp RED có chủ đích.\n3. `-03` IMPLEMENT: thay đổi tại owner, chạy focused Rust tests + negative regression rồi ghi oracle từ run thật.\n4. `-04` INTEGRATE (nếu có): kiểm tra liên module và rollback/identity/viewport; không dùng mock thay kernel.\n5. `-05` ACCEPTANCE: chạy regression, kiểm thử môi trường Windows nếu GUI; đối chiếu reviewer độc lập.\n\n## Dừng khi không rõ\n- Không tìm thấy API/hàm theo pin: `BLOCKED_SOURCE` và báo đường dẫn đã đọc.\n- Không tạo được runtime fixture/thiếu OCCT hoặc GPU: `BLOCKED_ENV`/`BLOCKED_FIXTURE`.\n- Kết quả không đạt oracle: `FAIL` và giữ log; không tự ghi PASS.\n",
   "runtime_implementation": {
     "native_brep_catalog_followup_2026_11_18": {
       "status": "HEADLESS_PARTIAL_VALIDATED",
@@ -242,7 +242,7 @@
       "project_manager_persistence 2 passed"
     ],
     "evidence": [
-      "implementation/design/M01/OM9-L2-03-15/README.md",
+      "implementation/design/M01/LAMYNUS-L2-03-15/README.md",
       "implementation/evidence/M01/2026-10-22-l2-03-15-project-jobbags-checks.json"
     ],
     "human_approval": null,
@@ -264,7 +264,7 @@
       },
       "evidence": "implementation/evidence/M01/2026-10-22-l2-03-15-project-jobbags-checks.json",
       "logs": "build/standalone-validation/ui-artifacts/m01-l2-03-15-20261022/acceptance.log",
-      "note": "Job Bag state embedded as .om9 resource and restored on Open; Master restore live; manual M01-UI pending."
+      "note": "Job Bag state embedded as .lamx resource and restored on Open; Master restore live; manual M01-UI pending."
     },
     "project_manager_audit_2026_11_17": {
       "date": "2026-11-17",
@@ -275,7 +275,7 @@
     },
     "brep_shapeset_cross_process_2026_11_17": {
       "status": "PRECONDITION_ONLY_BREP_CODEC_OPEN",
-      "scope": "Test-only attested box, sphere and cylinder ShapeSets retain UUID sets, face-edge adjacency and sampled source geometry per face, per box-edge, per vertex and per cylinder circular-edge UUID through fresh processes at two deflections. General topology, native admission and .om9 persistence remain open. Rust checks the bounded packet envelope before native entry; native parser safety and resource bounds are not established. A test-only Windows Job Object probe demonstrated a resource-capped child parse for one box; production worker trust, native safety and codec ownership remain open.",
+      "scope": "Test-only attested box, sphere and cylinder ShapeSets retain UUID sets, face-edge adjacency and sampled source geometry per face, per box-edge, per vertex and per cylinder circular-edge UUID through fresh processes at two deflections. General topology, native admission and .lamx persistence remain open. Rust checks the bounded packet envelope before native entry; native parser safety and resource bounds are not established. A test-only Windows Job Object probe demonstrated a resource-capped child parse for one box; production worker trust, native safety and codec ownership remain open.",
       "evidence": "docs/validation/2026-11-17-project-manager-p07.md"
     }
   }

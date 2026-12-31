@@ -10,9 +10,9 @@ document and Undo intact.
 
 ## Evidence, 2026-11-17
 
-- `cargo test -p om9-addon-tools --lib -j 2`: 12 passed, including refusal for
+- `cargo test -p lamynus-addon-tools --lib -j 2`: 12 passed, including refusal for
   closed and open display meshes.
-- `cargo test -p om9-app --test metal_weights --test addon_session -j 2`: 7 Metal
+- `cargo test -p lamynus-app --test metal_weights --test addon_session -j 2`: 7 Metal
   Weights and 13 add-on-session tests passed; 2 add-on tests were ignored (the native
   one was run separately below). [Host log](../../build/standalone-validation/ui-artifacts/metal-source-route-20261117-a/host-tests.log).
   Seven Metal Weights fixtures cover closed BRep volume/mass/DWT, a translated box,
@@ -24,7 +24,7 @@ document and Undo intact.
   and add-on-disabled fallback, Light/High detail, non-solid refusal, report
   preservation and unchanged document/Undo. An additional fixture rejects an open
   BRep through the enabled add-on route.
-- Built `om9-addon-matrix --lib` in `L:/om9-target` and froze a debug DLL with
+- Built `lamynus-addon-matrix --lib` in `L:/lamynus-target` and froze a debug DLL with
   337 exported commands. SHA-256:
   `298543e6723ae8a2dfd5e99215ce10d20d4b924cf2eb7dc9daa6afb6216c4b89`.
   The ignored native-package test was explicitly run with that DLL and passed:
@@ -38,7 +38,7 @@ document and Undo intact.
   Solid-menu positions from the existing README; that unrelated drift was not
   changed. [Package check](../../build/standalone-validation/ui-artifacts/metal-source-route-20261117-a/package-check.log).
 
-The source-routing validation Cargo commands used `CARGO_TARGET_DIR=L:/om9-target` and `-j 2`. Source commit
+The source-routing validation Cargo commands used `CARGO_TARGET_DIR=L:/lamynus-target` and `-j 2`. Source commit
 at start: `fea59b67f4284d0a3d4545e7b90e7e5ecd7f64fd`; the implementation and plan
 were uncommitted in the working tree. The tests are scoped to the fixtures above.
 
@@ -61,7 +61,7 @@ The document's `RenderMaterial` stores a name and color, not mass density, so it
 cannot by itself supply the requested object-material binding.
 
 One interrupted test command accidentally used the existing checkout `target/`
-before the corrected command used `L:/om9-target`; both used `-j 2`. The existing
+before the corrected command used `L:/lamynus-target`; both used `-j 2`. The existing
 checkout target was not deleted because it predates this attempt and may contain
 user-owned files.
 
@@ -75,8 +75,8 @@ definitions, cycles, empty instances, invalid transforms and traversal limits re
 the entire result. The existing controller publishes a report only after every root
 is measured successfully.
 
-`cargo test -p om9-app --test metal_weights -j 2` passed 9 tests on
-`L:/om9-target`. The source-service fixture uses a 100 mm³ OCCT box twice inside
+`cargo test -p lamynus-app --test metal_weights -j 2` passed 9 tests on
+`L:/lamynus-target`. The source-service fixture uses a 100 mm³ OCCT box twice inside
 nested definitions, one mirrored and scaled by 6, for 700 mm³. It exercises open
 and unsupported members, cycle, node and depth refusals. A separate controller
 fixture checks a mirrored/scaled root gives 600 mm³ and 9.3 g without changing the
@@ -99,7 +99,7 @@ instance containing a point is refused, preserving the report, document and Undo
 The enabled in-process Matrix add-on icon and alias also report the correct 100 mm³
 for a separate selected instance without document or Undo changes.
 
-`cargo test -p om9-app --features test-fixtures --test metal_weights --test addon_session -j 2`
+`cargo test -p lamynus-app --features test-fixtures --test metal_weights --test addon_session -j 2`
 passed 10 and 14 tests respectively, with 2 add-on tests ignored. The initial
 fixture used a manually registered BRep with no topology attestation, so changing
 detail correctly refused; replacing it with the Box command allowed the intended
@@ -130,7 +130,7 @@ browser, persistent user catalog, object-material binding or worker/cancellation
 
 The opt-in fixture suite passed 11 Metal Weights and 14 add-on-session tests, with
 2 ignored; the native package test was explicitly run separately and passed. All
-Cargo checks used `L:/om9-target` and `-j 2`.
+Cargo checks used `L:/lamynus-target` and `-j 2`.
 
 ## Partial builder panel follow-up
 
@@ -208,15 +208,15 @@ User-entered densities can now be created in the builder with an ID, name, densi
 in g/cm³ and source. With an application layout path configured, a validated,
 versioned `metal-catalog.json` beside the layout is loaded at startup and updated
 via a staged replacement; an in-memory-only app labels the entry session-only.
-The catalog refuses duplicate IDs, collisions with OM9 reference IDs, test-only
+The catalog refuses duplicate IDs, collisions with LAMYNUS reference IDs, test-only
 entries, invalid values, excessive fields and oversized files. A failed load does
 not replace the active registry, and a failed validation does not overwrite the
-existing file. User entries remain separate from OM9 reference entries, including
+existing file. User entries remain separate from LAMYNUS reference entries, including
 when a reference ID is replaced in the in-memory registry.
 
-The builder filters its comparison by **OM9 reference** and **User**. The GV
+The builder filters its comparison by **LAMYNUS reference** and **User**. The GV
 checkbox is visible but disabled because no verified Gemvision catalog is supplied;
-OM9 reference values are not identified as Gemvision values. Object-material
+LAMYNUS reference values are not identified as Gemvision values. Object-material
 bindings remain session-only and are not stored in this user catalog.
 
 Twelve core metal-weight tests, twelve app metal-weight tests, one catalog test and
@@ -226,7 +226,7 @@ active registry. The UI test enters a user material through the actual widgets,
 saves it and reloads it in a new app instance. Another UI fixture exercises the
 reference filter and preserves the previous report when no material is selected.
 The app also passed `cargo check --no-default-features`; all Cargo runs used
-`L:/om9-target` and `-j 2`. Desktop/GPU, genuine GV catalog import, material edit/
+`L:/lamynus-target` and `-j 2`. Desktop/GPU, genuine GV catalog import, material edit/
 delete, persistent object bindings and asynchronous measurement remain open.
 
 ## Persistent bindings and user material editing
@@ -248,7 +248,7 @@ that its binding reloaded for the same document ID. Three catalog tests covered
 cross-document isolation, deletion refusal, unbinding, reload and a simulated write
 failure. Twelve metal-weight tests, fourteen add-on-session tests (two ignored),
 three catalog tests and three egui tests passed with `test-fixtures`; the app's
-no-default-features check passed. All Cargo runs used `L:/om9-target` and `-j 2`.
+no-default-features check passed. All Cargo runs used `L:/lamynus-target` and `-j 2`.
 
 The reload fixtures reconstruct a document with the same IDs; an actual BRep
 archive save/reopen remains blocked by the existing v5 migration gap. The shared

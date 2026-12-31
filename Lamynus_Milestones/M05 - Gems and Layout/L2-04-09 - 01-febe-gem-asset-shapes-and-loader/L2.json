@@ -1,13 +1,13 @@
 {
   "level": "L2",
-  "id": "OM9-L2-04-09",
+  "id": "LAMYNUS-L2-04-09",
   "milestone": "M05",
   "title": "01-febe-gem-asset-shapes-and-loader",
   "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
   "scope": "Gem shapes/cuts, size, loader/instances",
   "source_original_path": "specs/05-ms05-gems-and-layout/01-febe-gem-asset-shapes-and-loader/module.json",
   "definition": {
-    "module_id": "OM9-L2-04-09",
+    "module_id": "LAMYNUS-L2-04-09",
     "milestone_id": "M05",
     "module_path": "specs/05-ms05-gems-and-layout/01-febe-gem-asset-shapes-and-loader/",
     "tag": "febe",
@@ -31,8 +31,8 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-01-03",
-      "OM9-L2-03-11"
+      "LAMYNUS-L2-01-03",
+      "LAMYNUS-L2-03-11"
     ],
     "downstream_contracts": [
       "gem-assets-and-instances"
@@ -48,42 +48,42 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-04-09-001",
+      "id": "LAMYNUS-L3-04-09-001",
       "file": "M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L3-001 - Gem Shape Cut Dimension Schema/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-09-002",
+      "id": "LAMYNUS-L3-04-09-002",
       "file": "M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L3-002 - Gem Reference Mesh And B-Rep Assets/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-09-003",
+      "id": "LAMYNUS-L3-04-09-003",
       "file": "M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L3-003 - Gem Loader Shape Cut Size Picker/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-09-004",
+      "id": "LAMYNUS-L3-04-09-004",
       "file": "M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L3-004 - Gem Custom Shape From Profile/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-09-005",
+      "id": "LAMYNUS-L3-04-09-005",
       "file": "M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L3-005 - Gem Emerald And Baguette Builders/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-09-006",
+      "id": "LAMYNUS-L3-04-09-006",
       "file": "M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L3-006 - Gem Instance Create Rotate And Position/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-09-007",
+      "id": "LAMYNUS-L3-04-09-007",
       "file": "M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L3-007 - Gem Asset Properties And Layer Defaults/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-09-008",
+      "id": "LAMYNUS-L3-04-09-008",
       "file": "M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L3-008 - Gem Facet Outline Girdle Reference API/l3.json",
       "target_implementation_milestone": "M05"
     }
@@ -94,7 +94,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-04-09",
+    "delivery_owner": "LAMYNUS-L2-04-09",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M05",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -115,14 +115,14 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-04-09-001",
-      "OM9-L3-04-09-002",
-      "OM9-L3-04-09-003",
-      "OM9-L3-04-09-004",
-      "OM9-L3-04-09-005",
-      "OM9-L3-04-09-006",
-      "OM9-L3-04-09-007",
-      "OM9-L3-04-09-008"
+      "LAMYNUS-L3-04-09-001",
+      "LAMYNUS-L3-04-09-002",
+      "LAMYNUS-L3-04-09-003",
+      "LAMYNUS-L3-04-09-004",
+      "LAMYNUS-L3-04-09-005",
+      "LAMYNUS-L3-04-09-006",
+      "LAMYNUS-L3-04-09-007",
+      "LAMYNUS-L3-04-09-008"
     ]
   },
   "runtime_implementation": {
@@ -130,7 +130,7 @@
       "status": "SCOPED_AUTOMATED_RUNTIME_VERIFIED",
       "date": "2026-11-23",
       "scope": "One Lamynus Diamond Cut preset for Dust Marquire with a parametric closed mesh and Gem Loader placement.",
-      "evidence": "docs/features/OM9-L3-04-09-003.md"
+      "evidence": "docs/features/LAMYNUS-L3-04-09-003.md"
     },
     "round_top_and_palette_2026_11_22": {
       "status": "SCOPED_GEM_RUNTIME_VERIFIED",
@@ -155,33 +155,33 @@
       ]
     },
     "evidence": [
-      "implementation/evidence/M05/OM9-L2-04-09/observed.json",
-      "implementation/evidence/M05/OM9-L2-04-09/README.md",
-      "implementation/evidence/M05/OM9-L2-04-09/core-gem-assets.log",
-      "implementation/evidence/M05/OM9-L2-04-09/app-gem-panel.log",
-      "implementation/evidence/M05/OM9-L2-04-09/kernel-gem-brep.log",
-      "implementation/evidence/M05/OM9-L2-04-09/workspace-check.log"
+      "implementation/evidence/M05/LAMYNUS-L2-04-09/observed.json",
+      "implementation/evidence/M05/LAMYNUS-L2-04-09/README.md",
+      "implementation/evidence/M05/LAMYNUS-L2-04-09/core-gem-assets.log",
+      "implementation/evidence/M05/LAMYNUS-L2-04-09/app-gem-panel.log",
+      "implementation/evidence/M05/LAMYNUS-L2-04-09/kernel-gem-brep.log",
+      "implementation/evidence/M05/LAMYNUS-L2-04-09/workspace-check.log"
     ],
     "notes": "Gem body là mesh kín do entity sở hữu, có oracle closed/volume của ring_builder; khi kernel OCCT bật, Apply lưu Geometry::Brep sewn từ chính mesh đó (BRep=No giữ mesh), preview được vẽ trong viewport trước khi Apply. Không copy asset Matrix. settings::gems::GemStone/GemRow là input của prong/channel chứ không phải record này.",
     "l3_coverage": {
-      "OM9-L3-04-09-001": "automated_verified_auto_only",
-      "OM9-L3-04-09-002": "automated_verified_auto_only",
-      "OM9-L3-04-09-003": "automated_verified_manual_gate_open",
-      "OM9-L3-04-09-004": "automated_verified_manual_gate_open",
-      "OM9-L3-04-09-005": "automated_verified_manual_gate_open",
-      "OM9-L3-04-09-006": "automated_verified_manual_gate_open",
-      "OM9-L3-04-09-007": "automated_verified_manual_gate_open",
-      "OM9-L3-04-09-008": "automated_verified_auto_only"
+      "LAMYNUS-L3-04-09-001": "automated_verified_auto_only",
+      "LAMYNUS-L3-04-09-002": "automated_verified_auto_only",
+      "LAMYNUS-L3-04-09-003": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-09-004": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-09-005": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-09-006": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-09-007": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-09-008": "automated_verified_auto_only"
     },
     "l4": {
       "planned": 21,
       "artifacts": 21,
       "receipts": [
-        "OM9-L4-09-003-03",
-        "OM9-L4-09-004-03",
-        "OM9-L4-09-005-03",
-        "OM9-L4-09-006-03",
-        "OM9-L4-09-007-03"
+        "LAMYNUS-L4-09-003-03",
+        "LAMYNUS-L4-09-004-03",
+        "LAMYNUS-L4-09-005-03",
+        "LAMYNUS-L4-09-006-03",
+        "LAMYNUS-L4-09-007-03"
       ]
     },
     "tests": [

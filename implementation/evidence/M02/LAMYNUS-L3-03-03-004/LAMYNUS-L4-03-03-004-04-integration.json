@@ -1,0 +1,13 @@
+{
+  "l4": "LAMYNUS-L4-03-03-004-04",
+  "role": "INTEGRATE",
+  "l3": "LAMYNUS-L3-03-03-004",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "detail": "The viewport Gumball and the controller Session use the same Handle/Drag types and transaction path.",
+  "tests": [
+    "lamynus-app gumball_interaction: 6 passed",
+    "lamynus-app gumball_viewport: 3 passed",
+    "lamynus-core gumball: 15 passed"
+  ]
+}

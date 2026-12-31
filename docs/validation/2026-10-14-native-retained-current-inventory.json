@@ -7,39 +7,39 @@
   "runner_sha256": "2c3923ea0f8501052abc7eacf1a7a20009d2746815f5405c35cceed26d02ef5f",
   "owner_sources": [
     {
-      "path": "standalone/crates/om9-native-owner/Cargo.toml",
+      "path": "standalone/crates/lamynus-native-owner/Cargo.toml",
       "sha256": "8bf82882e5a6063f500a5a9d629c0a67c28aa8d4bd55f55b0102d66af8ee3eff"
     },
     {
-      "path": "standalone/crates/om9-native-owner/src/bin/native_runner.rs",
+      "path": "standalone/crates/lamynus-native-owner/src/bin/native_runner.rs",
       "sha256": "4c8892e951aa323a154507d180c1039d671658d541202e86cf807a71aea9b838"
     },
     {
-      "path": "standalone/crates/om9-native-owner/src/bin/process_fixture.rs",
+      "path": "standalone/crates/lamynus-native-owner/src/bin/process_fixture.rs",
       "sha256": "b4b78ca9a73627d39cd43db4613361e48a3b4e48ebb809cb145a2d2071d8c9e9"
     },
     {
-      "path": "standalone/crates/om9-native-owner/src/lib.rs",
+      "path": "standalone/crates/lamynus-native-owner/src/lib.rs",
       "sha256": "a6536e9e9ce77c99963cb941c7c9a7566b57bc145d0740283bb71e180edb7906"
     },
     {
-      "path": "standalone/crates/om9-native-owner/src/verified_file.rs",
+      "path": "standalone/crates/lamynus-native-owner/src/verified_file.rs",
       "sha256": "80cfcda63211ca8897272e73babfd9097a3a43050a8f215952ca9f14a7923799"
     },
     {
-      "path": "standalone/crates/om9-native-owner/src/windows.rs",
+      "path": "standalone/crates/lamynus-native-owner/src/windows.rs",
       "sha256": "d0b5be38d6418617e7c20fadad094a5d9703105344bf76192ed80f8dff9e16c9"
     },
     {
-      "path": "standalone/crates/om9-native-owner/tests/process_owner.rs",
+      "path": "standalone/crates/lamynus-native-owner/tests/process_owner.rs",
       "sha256": "605062d78f0a4e9d814b0b2553c5b2b69766f1b84fd24e6168a00cb00b00dba9"
     },
     {
-      "path": "standalone/crates/om9-native-owner/tests/teardown.rs",
+      "path": "standalone/crates/lamynus-native-owner/tests/teardown.rs",
       "sha256": "ef61b002482f5ea4d619b176daf3ca90b99c5a71da0da853a1b00e62f59ef86a"
     },
     {
-      "path": "standalone/crates/om9-native-owner/tests/verified_file.rs",
+      "path": "standalone/crates/lamynus-native-owner/tests/verified_file.rs",
       "sha256": "d9dbcd2edcca3f4004addf36cd5de86ec512ecf3559378a69f6ebb55844e4f66"
     }
   ],
@@ -489,7 +489,7 @@
         "pid": 35208
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 20000000-0000-4000-8000-00000000001d): unsupported Circle angular span: exact full turn required\r\n",
+      "stderr": "LAMYNUS native exchange (entity 20000000-0000-4000-8000-00000000001d): unsupported Circle angular span: exact full turn required\r\n",
       "program_sha256": "2a6ca0eeea07403553debf76501b890a5f816daf0180b37761ec3baf96f1db47",
       "arguments": [
         "--write",
@@ -507,7 +507,7 @@
         "pid": 22720
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 20000000-0000-4000-8000-00000000001d): unsupported Circle angular span: exact full turn required\r\n",
+      "stderr": "LAMYNUS native exchange (entity 20000000-0000-4000-8000-00000000001d): unsupported Circle angular span: exact full turn required\r\n",
       "program_sha256": "2a6ca0eeea07403553debf76501b890a5f816daf0180b37761ec3baf96f1db47",
       "arguments": [
         "--write",
@@ -525,7 +525,7 @@
         "pid": 71740
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 20000000-0000-4000-8000-00000000001d): unsupported Circle angular span: exact full turn required\r\n",
+      "stderr": "LAMYNUS native exchange (entity 20000000-0000-4000-8000-00000000001d): unsupported Circle angular span: exact full turn required\r\n",
       "program_sha256": "2a6ca0eeea07403553debf76501b890a5f816daf0180b37761ec3baf96f1db47",
       "arguments": [
         "--write",
@@ -543,7 +543,7 @@
         "pid": 34848
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 20000000-0000-4000-8000-00000000001d): missing/unknown record fields\r\n",
+      "stderr": "LAMYNUS native exchange (entity 20000000-0000-4000-8000-00000000001d): missing/unknown record fields\r\n",
       "program_sha256": "2a6ca0eeea07403553debf76501b890a5f816daf0180b37761ec3baf96f1db47",
       "arguments": [
         "--write",
@@ -1169,7 +1169,7 @@
         "pid": 69432
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (source object record ordinal 24): source failed/skipped/unregistered native object record\r\n",
+      "stderr": "LAMYNUS native exchange (source object record ordinal 24): source failed/skipped/unregistered native object record\r\n",
       "program_sha256": "2a6ca0eeea07403553debf76501b890a5f816daf0180b37761ec3baf96f1db47",
       "arguments": [
         "--inventory-source",
@@ -1209,7 +1209,7 @@
         "pid": 44000
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (source table layers): source skipped/converted table records\r\n",
+      "stderr": "LAMYNUS native exchange (source table layers): source skipped/converted table records\r\n",
       "program_sha256": "2a6ca0eeea07403553debf76501b890a5f816daf0180b37761ec3baf96f1db47",
       "arguments": [
         "--inventory-source",
@@ -1249,7 +1249,7 @@
         "pid": 50448
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (source object 20000000-0000-4000-8000-0000000017ab): source aggregate record budget\r\n",
+      "stderr": "LAMYNUS native exchange (source object 20000000-0000-4000-8000-0000000017ab): source aggregate record budget\r\n",
       "program_sha256": "2a6ca0eeea07403553debf76501b890a5f816daf0180b37761ec3baf96f1db47",
       "arguments": [
         "--inventory-source",
@@ -1289,7 +1289,7 @@
         "pid": 11640
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (source object 20000000-0000-4000-8000-00000000001c): source polycurve point budget\r\n",
+      "stderr": "LAMYNUS native exchange (source object 20000000-0000-4000-8000-00000000001c): source polycurve point budget\r\n",
       "program_sha256": "2a6ca0eeea07403553debf76501b890a5f816daf0180b37761ec3baf96f1db47",
       "arguments": [
         "--inventory-source",
@@ -1329,7 +1329,7 @@
         "pid": 74124
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (source end mark): source native read warning/error or silent record repair\r\n",
+      "stderr": "LAMYNUS native exchange (source end mark): source native read warning/error or silent record repair\r\n",
       "program_sha256": "2a6ca0eeea07403553debf76501b890a5f816daf0180b37761ec3baf96f1db47",
       "arguments": [
         "--inventory-source",
@@ -1369,7 +1369,7 @@
         "pid": 15084
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (source end mark): source missing or wrong-type UUID reference\r\n",
+      "stderr": "LAMYNUS native exchange (source end mark): source missing or wrong-type UUID reference\r\n",
       "program_sha256": "2a6ca0eeea07403553debf76501b890a5f816daf0180b37761ec3baf96f1db47",
       "arguments": [
         "--inventory-source",
@@ -1409,7 +1409,7 @@
         "pid": 53392
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (source end mark): source definition cycle\r\n",
+      "stderr": "LAMYNUS native exchange (source end mark): source definition cycle\r\n",
       "program_sha256": "2a6ca0eeea07403553debf76501b890a5f816daf0180b37761ec3baf96f1db47",
       "arguments": [
         "--inventory-source",
@@ -1449,7 +1449,7 @@
         "pid": 8688
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (source settings): invalid native source tolerances\r\n",
+      "stderr": "LAMYNUS native exchange (source settings): invalid native source tolerances\r\n",
       "program_sha256": "2a6ca0eeea07403553debf76501b890a5f816daf0180b37761ec3baf96f1db47",
       "arguments": [
         "--inventory-source",
@@ -1466,7 +1466,7 @@
         "pid": 39528
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (source anonymous user tables): source end user table\r\n",
+      "stderr": "LAMYNUS native exchange (source anonymous user tables): source end user table\r\n",
       "program_sha256": "2a6ca0eeea07403553debf76501b890a5f816daf0180b37761ec3baf96f1db47",
       "arguments": [
         "--inventory-source",
@@ -1483,7 +1483,7 @@
         "pid": 82628
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (source end mark): source truncated/trailing/changed archive bytes\r\n",
+      "stderr": "LAMYNUS native exchange (source end mark): source truncated/trailing/changed archive bytes\r\n",
       "program_sha256": "2a6ca0eeea07403553debf76501b890a5f816daf0180b37761ec3baf96f1db47",
       "arguments": [
         "--inventory-source",
@@ -1500,7 +1500,7 @@
         "pid": 12652
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (source object record ordinal 24): source table CRC/recoverable/critical error\r\n",
+      "stderr": "LAMYNUS native exchange (source object record ordinal 24): source table CRC/recoverable/critical error\r\n",
       "program_sha256": "2a6ca0eeea07403553debf76501b890a5f816daf0180b37761ec3baf96f1db47",
       "arguments": [
         "--inventory-source",
@@ -1517,7 +1517,7 @@
         "pid": 48556
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (source start section): source native start section\r\n",
+      "stderr": "LAMYNUS native exchange (source start section): source native start section\r\n",
       "program_sha256": "2a6ca0eeea07403553debf76501b890a5f816daf0180b37761ec3baf96f1db47",
       "arguments": [
         "--inventory-source",
@@ -1534,7 +1534,7 @@
         "pid": 52420
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (source archive): source archive file-byte budget\r\n",
+      "stderr": "LAMYNUS native exchange (source archive): source archive file-byte budget\r\n",
       "program_sha256": "2a6ca0eeea07403553debf76501b890a5f816daf0180b37761ec3baf96f1db47",
       "arguments": [
         "--inventory-source",
@@ -10710,7 +10710,7 @@
           "units": {
             "meters_per_unit": 0.0025,
             "millimeters_per_unit": 2.5,
-            "name": "OM9 authored unit",
+            "name": "LAMYNUS authored unit",
             "native_enum": 11,
             "requires_resolution": false
           },
@@ -10749,7 +10749,7 @@
           "units": {
             "meters_per_unit": 0.0025,
             "millimeters_per_unit": 2.5,
-            "name": "OM9 authored unit",
+            "name": "LAMYNUS authored unit",
             "native_enum": 11,
             "requires_resolution": false
           },
@@ -10784,7 +10784,7 @@
           "units": {
             "meters_per_unit": 0.0025,
             "millimeters_per_unit": 2.5,
-            "name": "OM9 authored unit",
+            "name": "LAMYNUS authored unit",
             "native_enum": 11,
             "requires_resolution": false
           },
@@ -14854,7 +14854,7 @@
           "distance_display_precision": 3,
           "meters_per_unit": 0.0025,
           "millimeters_per_unit": 2.5,
-          "name": "OM9 authored unit",
+          "name": "LAMYNUS authored unit",
           "native_enum": 11,
           "relative_tolerance": 0.005,
           "requires_resolution": false
@@ -14866,7 +14866,7 @@
           "distance_display_precision": 3,
           "meters_per_unit": 0.007,
           "millimeters_per_unit": 7.0,
-          "name": "OM9 paper unit",
+          "name": "LAMYNUS paper unit",
           "native_enum": 11,
           "relative_tolerance": 0.01,
           "requires_resolution": false

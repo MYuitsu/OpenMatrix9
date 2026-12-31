@@ -1,7 +1,7 @@
 {
   "checks": [
     {
-      "name": "OM9-SNAP-002 original End Snap command is checkable",
+      "name": "LAMYNUS-SNAP-002 original End Snap command is checkable",
       "passed": true
     },
     {
@@ -37,7 +37,7 @@
       "passed": true
     },
     {
-      "name": "OM9-SNAP-003 original Mid command is checkable",
+      "name": "LAMYNUS-SNAP-003 original Mid command is checkable",
       "passed": true
     },
     {
@@ -57,15 +57,15 @@
       "passed": true
     },
     {
-      "name": "OM9-SNAP-003 curved midpoint follows half arc length",
+      "name": "LAMYNUS-SNAP-003 curved midpoint follows half arc length",
       "passed": true
     },
     {
-      "name": "OM9-SNAP-003 native surface edge midpoint is eligible",
+      "name": "LAMYNUS-SNAP-003 native surface edge midpoint is eligible",
       "passed": true
     },
     {
-      "name": "OM9-SNAP-003 surface interior midpoint is eligible",
+      "name": "LAMYNUS-SNAP-003 surface interior midpoint is eligible",
       "passed": true
     },
     {
@@ -73,7 +73,7 @@
       "passed": true
     },
     {
-      "name": "OM9-SNAP-003 curved surface midpoint matches native UV evaluation",
+      "name": "LAMYNUS-SNAP-003 curved surface midpoint matches native UV evaluation",
       "passed": true
     },
     {
@@ -279,4 +279,4 @@
   },
   "ok": true
 }
-Artifacts: H:\FreeCAD-src\build\om9-perf-dev\build\core_end_snap_smoke-1\517ab2f5adba4483a3ff4e6ef4d11ce5
+Artifacts: H:\FreeCAD-src\build\lamynus-perf-dev\build\core_end_snap_smoke-1\517ab2f5adba4483a3ff4e6ef4d11ce5

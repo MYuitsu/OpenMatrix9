@@ -1,10 +1,10 @@
-//! Silhouette (`Silhouette`, OM9-CURVE-053): surface contour seen along the CPlane normal.
+//! Silhouette (`Silhouette`, LAMYNUS-CURVE-053): surface contour seen along the CPlane normal.
 
 use lamynus_core::geometry::{Geometry, Point3};
 
 use super::{Controller, Error};
 
-pub const SILHOUETTE: &str = "OM9-CURVE-053";
+pub const SILHOUETTE: &str = "LAMYNUS-CURVE-053";
 
 impl Controller {
     pub fn dispatch_silhouette(&mut self) -> Result<(), Error> {

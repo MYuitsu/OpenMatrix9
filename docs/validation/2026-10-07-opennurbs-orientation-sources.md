@@ -32,14 +32,14 @@ nguồn này rằng thay phiên bản openNURBS sẽ cung cấp bộ tính hư�
 
 Đã kiểm tra thêm tag người dùng hỏi:
 [v8.35.26251.13001](https://github.com/mcneel/opennurbs/releases/tag/v8.35.26251.13001)
-trỏ tới `eb92af3`, tức cùng commit được pin trong OM9. [Source tại tag](https://github.com/mcneel/opennurbs/blob/v8.35.26251.13001/opennurbs_brep.cpp)
+trỏ tới `eb92af3`, tức cùng commit được pin trong LAMYNUS. [Source tại tag](https://github.com/mcneel/opennurbs/blob/v8.35.26251.13001/opennurbs_brep.cpp)
 vẫn có nhánh standalone trả +2. Không cần đổi SDK để có chính thay đổi này.
 
 ## rhino3dm: đường gọi cũng dùng SDK độc lập
 
 Đã đọc source nhánh mặc định `9.x`, cố định commit
 `7eee4d81abec6c29898eb21716e76f2de9a825c1`. Submodule openNURBS tại commit
-`eb92af3ba1806b0a34a99aba0d3bda83e3d46083`, cùng SDK đang dùng trong OM9.
+`eb92af3ba1806b0a34a99aba0d3bda83e3d46083`, cùng SDK đang dùng trong LAMYNUS.
 Đây là kiểm tra source, chưa cài hoặc chạy binary rhino3dm.
 
 - [.NET getter](https://github.com/mcneel/rhino3dm/blob/7eee4d81abec6c29898eb21716e76f2de9a825c1/src/dotnet/opennurbs/opennurbs_brep.cs#L3886)
@@ -53,7 +53,7 @@ vẫn có nhánh standalone trả +2. Không cần đổi SDK để có chính t
   `Flip` chỉ đảo hướng hiện có, không xác định dấu còn chưa biết.
 
 Kết luận trong phạm vi source đã kiểm tra: đổi sang rhino3dm không tự giải quyết
-trạng thái +2. OM9 vẫn cần xác định hướng bằng hình học OCCT trước phản chiếu,
+trạng thái +2. LAMYNUS vẫn cần xác định hướng bằng hình học OCCT trước phản chiếu,
 giữ winding nguồn và từ chối khi chưa phân loại được. Bản raw cố định commit,
 line numbers, SHA256 và submodule pin được lưu tại
 `H:/FreeCAD-src/build/rhino3dm-orientation-reference/audit.json`.
@@ -72,10 +72,10 @@ ngoài và làm mất dấu nguồn.
 
 OCCT có bộ tính hướng, khác với nhánh standalone chưa tính hướng của McNeel.
 ON/UNKNOWN vẫn là kết quả được API dự liệu. Những nguồn đã kiểm tra không cung
-cấp thống kê tần suất; kết quả bộ test OM9 không dùng để khẳng định mọi solid
+cấp thống kê tần suất; kết quả bộ test LAMYNUS không dùng để khẳng định mọi solid
 ngoài thực tế sẽ phân loại được hoặc lỗi đó thường xuyên/hiếm xảy ra.
 
-Suy luận triển khai OM9: giữ winding của face/trim khi dựng shell; phân loại
+Suy luận triển khai LAMYNUS: giữ winding của face/trim khi dựng shell; phân loại
 solid hợp lệ mà không gọi bước đảo ra ngoài cho +2. IN tương ứng -1, OUT tương
 ứng +1. Không đoán khi kết quả chưa xác định. Tính hướng trước affine transform,
 rồi nhân dấu với dấu định thức. Làm việc trên bản sao để giữ nguồn gốc/native

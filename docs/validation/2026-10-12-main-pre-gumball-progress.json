@@ -11,20 +11,20 @@
       "procedure_va": null,
       "status": "validated",
       "outputs": [
-        "skills/openmatrix9-workflow",
-        "skills/openmatrix9-ui",
-        "skills/openmatrix9-native-mapping",
-        "skills/openmatrix9-feature-port",
-        "skills/openmatrix9-build-validation",
+        "skills/lamynus-workflow",
+        "skills/lamynus-ui",
+        "skills/lamynus-native-mapping",
+        "skills/lamynus-feature-port",
+        "skills/lamynus-build-validation",
         "AGENTS.md",
-        "docs/openmatrix9-skills.md",
-        "docs/openmatrix9-reference-locations.json",
+        "docs/lamynus-skills.md",
+        "docs/lamynus-reference-locations.json",
         "docs/validation/2026-10-03-lamynus-skills.md",
-        "skills/openmatrix9-ui/references/command-grid-theme.md",
-        "skills/openmatrix9-ui/assets/matrix9-command-grid-reference.png",
-        "skills/openmatrix9-workflow/references/business-rule-updates.md",
+        "skills/lamynus-ui/references/command-grid-theme.md",
+        "skills/lamynus-ui/assets/matrix9-command-grid-reference.png",
+        "skills/lamynus-workflow/references/business-rule-updates.md",
         "docs/validation/2026-10-05-skill-business-update-policy.md",
-        "skills/openmatrix9-workspace-contract",
+        "skills/lamynus-workspace-contract",
         "docs/validation/2026-10-06-workspace-skill-push.md"
       ],
       "evidence": [
@@ -34,7 +34,7 @@
         "Registered three local manual PDFs and original reference screenshot; all paths exist.",
         "2026-10-05 selected Command/grid/viewport screenshot persisted in source and installed UI skill; baseline/forward retrieval reviewed; eight reference-index tests passed.",
         "2026-10-05 user-directed post-code business-rule persistence policy added to all five skills, AGENTS and guide. Independent baseline/forward review passed four consent scenarios; ten UTF-8 quick_validate checks passed; five SKILL.md plus shared policy source/install SHA-256 and links match; eight index tests and routing audit passed. No product code changed.",
-        "2026-10-06 user explicitly approved saving the grid/Command/viewport contracts in the new openmatrix9-workspace-contract skill and pushing this checkpoint. Source/installed copies, packaged images and retrieval checks are documented in docs/validation/2026-10-06-workspace-skill-push.md.",
+        "2026-10-06 user explicitly approved saving the grid/Command/viewport contracts in the new lamynus-workspace-contract skill and pushing this checkpoint. Source/installed copies, packaged images and retrieval checks are documented in docs/validation/2026-10-06-workspace-skill-push.md.",
         "Six skills synchronized: 32 source/installed files match SHA-256; 12 quick_validate checks and all new asset/link/metadata checks passed. Fresh baseline/forward reference retrieval identifies and resolves the missing workspace contract."
       ],
       "tests": [
@@ -43,7 +43,7 @@
           "result": "8 passed"
         },
         {
-          "command": "python skills/openmatrix9-workflow/scripts/reference_index.py --project-root D:/FreeCAD-src/Mod/OpenMatrix9 audit",
+          "command": "python skills/lamynus-workflow/scripts/reference_index.py --project-root D:/FreeCAD-src/Mod/Lamynus audit",
           "result": "ok; no missing required/conditional documents"
         },
         {
@@ -69,8 +69,8 @@
       "key": "matrix9-menu",
       "stage": "ui-menu",
       "feature_ids": [
-        "OM9-IFACE-001",
-        "OM9-MAIN-001"
+        "LAMYNUS-IFACE-001",
+        "LAMYNUS-MAIN-001"
       ],
       "procedure_va": null,
       "status": "validated",
@@ -101,7 +101,7 @@
         "docs/validation/2026-10-06-viewport-title-skill-proposal.md"
       ],
       "evidence": [
-        "Actual OpenMatrix9Gui.pyd rebuilt and loaded in matching FreeCAD SDK; Rust owns catalog/state/behavior and ABI unchanged.",
+        "Actual LamynusGui.pyd rebuilt and loaded in matching FreeCAD SDK; Rust owns catalog/state/behavior and ABI unchanged.",
         "7 sections, 18 selectors in three rows with white text/colored dots, 11 quick positions and successful-only bounded history.",
         "Latest user request selects verified RGB+5 derivatives ahead of modern redraws. All434 MainMenu mappings resolved without category fallbacks; all503 resource entries covered by492 shifted mappings and11 authored chrome mappings.",
         "491 unique packaged PNG files byte-match the verified shifted source; no second RGB shift. Provenance records original/current hashes. Installed resources match package and require no reference folder.",
@@ -168,16 +168,16 @@
       "outputs": [
         "cmake/StandaloneSDK.cmake",
         "cmake/freecad-integration.patch",
-        "build/relWithDebInfo/bin/OpenMatrix9Gui.pyd (outside nested repo)"
+        "build/relWithDebInfo/bin/LamynusGui.pyd (outside nested repo)"
       ],
       "evidence": [
-        "Fresh D:/FreeCAD-src/build/openmatrix9 builds/links native module against existing FreeCAD SDK.",
+        "Fresh D:/FreeCAD-src/build/lamynus builds/links native module against existing FreeCAD SDK.",
         "MSVC x64, Qt 6.11.2, Python 3.13.15; C++23 required by current headers.",
         "Existing SDK cache referring to E: not rewritten; runtime smoke passes."
       ],
       "tests": [
         {
-          "command": "cmake --build D:/FreeCAD-src/build/openmatrix9 --target OpenMatrix9Gui",
+          "command": "cmake --build D:/FreeCAD-src/build/lamynus --target LamynusGui",
           "result": "compiled and linked; exit 0"
         },
         {
@@ -186,7 +186,7 @@
         }
       ],
       "uncertainties": [
-        "Full parent FreeCAD rebuild with BUILD_OPENMATRIX9=ON has not run.",
+        "Full parent FreeCAD rebuild with BUILD_LAMYNUS=ON has not run.",
         "Standalone SDK mode currently targets the local matching Windows SDK.",
         "OpenGL region capture artifacts occurred in hidden-window tests; viewport fidelity unverified."
       ],
@@ -236,9 +236,9 @@
       "key": "workspace-functions",
       "stage": "feature-port",
       "feature_ids": [
-        "OM9-IFACE-001",
-        "OM9-VIEW-006",
-        "OM9-VIEW-007"
+        "LAMYNUS-IFACE-001",
+        "LAMYNUS-VIEW-006",
+        "LAMYNUS-VIEW-007"
       ],
       "procedure_va": null,
       "status": "validated",
@@ -250,9 +250,9 @@
         "Gui/Workbench.cpp",
         "Gui/RustBridge.h",
         "tests/workspace_smoke.FCMacro",
-        "docs/features/OM9-IFACE-001-workspace.md",
-        "docs/features/OM9-VIEW-006.md",
-        "docs/features/OM9-VIEW-007.md",
+        "docs/features/LAMYNUS-IFACE-001-workspace.md",
+        "docs/features/LAMYNUS-VIEW-006.md",
+        "docs/features/LAMYNUS-VIEW-007.md",
         "docs/validation/2026-10-04-workspace.md",
         "docs/validation/workspace-runtime.json",
         "docs/validation/workspace-menu-regression.json",
@@ -279,7 +279,7 @@
           "result": "24 passed"
         },
         {
-          "command": "cmake --build D:/FreeCAD-src/build/openmatrix9 --target OpenMatrix9Gui",
+          "command": "cmake --build D:/FreeCAD-src/build/lamynus --target LamynusGui",
           "result": "MSVC SDK compile/link passed; resources installed and byte-verified after glob refresh"
         },
         {
@@ -296,20 +296,20 @@
         }
       ],
       "uncertainties": [
-        "All/None/Delete are OpenMatrix9 host decisions; no recovered Matrix object-selection/deletion or SubD semantics claimed.",
+        "All/None/Delete are Lamynus host decisions; no recovered Matrix object-selection/deletion or SubD semantics claimed.",
         "Four simultaneous viewports, C-planes, Command area, selection inversion/advanced filters and jewelry/geometry functions remain separate slices.",
         "Actual Sketch edit sessions, subelement/point/link/group framing and camera persistence in FCStd unverified. Undo depends on native host configuration.",
         "Hidden-window widget grabs show UI; full live OpenGL visual fidelity unverified. Win32 native dialogs/failed SaveAs retain earlier test gaps."
       ],
-      "next_document": "ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-viewport-001-four-viewports-c-plane-f4.md",
+      "next_document": "ref/matrix9/Lamynus_Codex_Spec_v1/specs/01-core/lamynus-viewport-001-four-viewports-c-plane-f4.md",
       "next_action": "Design and implement the native four-view workspace separately from geometry feature ports."
     },
     {
       "key": "curve-commands",
       "stage": "implementation",
       "feature_ids": [
-        "OM9-CURVE-001",
-        "OM9-CURVE-002"
+        "LAMYNUS-CURVE-001",
+        "LAMYNUS-CURVE-002"
       ],
       "procedure_va": null,
       "status": "in_progress",
@@ -336,33 +336,33 @@
         "Rust 19 tests, fmt, Clippy, release and native SDK compile/link passed; Python tooling 24 tests passed.",
         "2026-10-05 bounded grid/compact Command: final module37 checks at100%/200%, Polyline33 at both scales, theme38/Distance24/PictureFrame43; normal exits.61 Rust/fmt/Clippy/release passed. Matrix-style Line/Polyline supported-option initials, clicks and precommit Undo verified. Independent review boundary findings reproduced then fixed, forward review clean. Skill update proposal pending user consent; see grid-command-options validation.",
         "2026-10-06 pinned Command/completion: native29 checks each at100%/200%, grid37/Polyline33/theme38/keyboard28/mouse46/Curve26 regressions; all exit0. One copyable document, separator, pinned live row and original-name suggestions verified. Rust62/fmt/Clippy/release and native build passed. Independent review regressions reproduced then fixed. Skill proposal pending consent; see 2026-10-06-command-completion.md.",
-        "2026-10-06 user explicitly approved saving the grid/Command/viewport contracts in the new openmatrix9-workspace-contract skill and pushing this checkpoint. Source/installed copies, packaged images and retrieval checks are documented in docs/validation/2026-10-06-workspace-skill-push.md."
+        "2026-10-06 user explicitly approved saving the grid/Command/viewport contracts in the new lamynus-workspace-contract skill and pushing this checkpoint. Source/installed copies, packaged images and retrieval checks are documented in docs/validation/2026-10-06-workspace-skill-push.md."
       ],
       "uncertainties": [
         "Both specs remain PARTIAL: preview, snapping, advanced options and construction-plane parity pending.",
         "Qt event simulation verified; manual desktop/OpenGL visual fidelity unverified.",
         "Grid/Command/viewport rules approved and saved in the workspace-group skill on 2026-10-06; later business changes still require consent."
       ],
-      "next_document": "ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/02-curve/om9-curve-001-polyline.md",
+      "next_document": "ref/matrix9/Lamynus_Codex_Spec_v1/specs/02-curve/lamynus-curve-001-polyline.md",
       "next_action": "Complete remaining Line/Polyline spec behavior before InterpCrv; retain original command names and defer refactoring."
     },
     {
       "key": "core-completion",
       "stage": "implementation",
       "feature_ids": [
-        "OM9-VIEWPORT-001",
-        "OM9-DISPLAY-004",
-        "OM9-VIEW-002",
-        "OM9-VIEW-003",
-        "OM9-VIEW-012",
-        "OM9-INFO-004",
-        "OM9-F6-001",
-        "OM9-SNAP-014",
-        "OM9-INFO-001",
-        "OM9-TOP11-001",
-        "OM9-UTIL-012",
-        "OM9-UTIL-015",
-        "OM9-UTIL-011"
+        "LAMYNUS-VIEWPORT-001",
+        "LAMYNUS-DISPLAY-004",
+        "LAMYNUS-VIEW-002",
+        "LAMYNUS-VIEW-003",
+        "LAMYNUS-VIEW-012",
+        "LAMYNUS-INFO-004",
+        "LAMYNUS-F6-001",
+        "LAMYNUS-SNAP-014",
+        "LAMYNUS-INFO-001",
+        "LAMYNUS-TOP11-001",
+        "LAMYNUS-UTIL-012",
+        "LAMYNUS-UTIL-015",
+        "LAMYNUS-UTIL-011"
       ],
       "procedure_va": null,
       "status": "in_progress",
@@ -382,15 +382,15 @@
         "tests/core_workspace_lifecycle_smoke.FCMacro",
         "docs/validation/2026-10-05-core-view-tabs.md",
         "tests/core_zoom_bounds_smoke.FCMacro",
-        "docs/features/OM9-VIEW-006-007.md",
+        "docs/features/LAMYNUS-VIEW-006-007.md",
         "docs/validation/2026-10-05-core-zoom-bounds.md",
         "tests/core_capture_smoke.FCMacro",
-        "docs/features/OM9-VIEW-005.md",
+        "docs/features/LAMYNUS-VIEW-005.md",
         "docs/validation/2026-10-05-core-capture.md",
         "rust/src/core_picture_frame.rs",
         "rust/tests/core_picture_frame.rs",
         "tests/core_picture_frame_host_probe.FCMacro",
-        "docs/features/OM9-VIEW-001.md",
+        "docs/features/LAMYNUS-VIEW-001.md",
         "docs/superpowers/plans/2026-10-05-core-picture-frame.md",
         "Gui/CorePictureFrame.cpp",
         "Gui/CorePictureFrame.h",
@@ -453,21 +453,21 @@
         "PictureFrame native controller compiled/linked with original menu/CMD, corner/width and mouse Shift, Vertical/lighting/naming, transactional Undo/Redo and embedded reload.15 assertions plus exit zero at build/picture-frame-isolated-1/f877e7775c774996b74294c3dfb56b6b/results.json. Direct native image render correct; full feature remains incomplete.",
         "PictureFrame transient textured scene preview: hover creates no document object; Esc and commit remove preview. 18 native assertions and process exit zero: build/picture-frame-isolated-1/b625ffe08c1f491d9d9b644b7132bce0/results.json. Physical hover/render, wider lifecycle and original options remain unverified.",
         "Preview now attaches under native view-provider root with white material, raster alpha and SoSkipBoundingGroup to exclude fit bounds. Native preview capture visually inspected: build/picture-frame-isolated-1/3672cccc89be433da700af35932a78a1/native-preview.png. 19 checks at 200%: build/picture-frame-isolated-2/c417a32260b4405087d4c9778efd25b9/results.json; after viewport cleanup fix, 20 checks at 100% and exit zero: build/picture-frame-isolated-1/907a3643cff044b099604ff23aa1d12a/results.json. Switching viewport removes prior preview while retaining session. Physical hover delivery, other lifecycle and options remain outstanding.",
-        "Expanded PictureFrame native evidence: 25 assertions and process exit zero at build/picture-frame-isolated-1/27e42bacb1aa4d988c5fb6dbf2fbc95c/results.json. Restricted native task cancels preview and disables action; closing task does not revive cancelled placement. Native document API moves/rotates/scales the image, preserves source aspect, supports transaction Undo/Redo and reloads exact transformed placement/size with embedded raster. These transform checks prove native data behavior, not mouse manipulation or OM9 transform CMD routing.",
+        "Expanded PictureFrame native evidence: 25 assertions and process exit zero at build/picture-frame-isolated-1/27e42bacb1aa4d988c5fb6dbf2fbc95c/results.json. Restricted native task cancels preview and disables action; closing task does not revive cancelled placement. Native document API moves/rotates/scales the image, preserves source aspect, supports transaction Undo/Redo and reloads exact transformed placement/size with embedded raster. These transform checks prove native data behavior, not mouse manipulation or LAMYNUS transform CMD routing.",
         "PictureFrame lifecycle: 30 native assertions and process exit zero at build/picture-frame-isolated-1/ded38cdea2904ff49868698c84fa3ce6/results.json. Switching documents removes old preview with no output in either document; returning does not revive placement. Leaving/re-entering workbench cancels preview and retains no pending placement. Existing restricted-task, viewport, transform Undo/Redo and embedded reload checks also pass.",
         "PictureFrame preset C-plane native validation: 34 assertions and exit zero at build/picture-frame-isolated-1/06ab18610e1a46caa0a08ac14968bc9e/results.json. CMD placements in Side View (YZ) and Through Finger (XZ) match independently specified expected center and axes, retain 12x6 aspect-correct dimensions, and undo exactly one output. This proves preset C-planes, not arbitrary user-defined plane support or mouse preview on those planes.",
-        "Camera warning investigation: exact exception located in native View3DInventor::getCamera when render manager camera is null. Diagnostic derived source build/host-camera-diagnostic/View3DInventor.cpp invokes optional stack tracer only at that exception. Diagnostic compile/link succeeded; separate runtime copy still running in exec session 80872. No source fix or root-cause claim yet. Parent View3DInventor.cpp unchanged; existing user preview processes retained. Reproduction must use diagnostic DLL copied to diagnostic/bin and OM9_TRACE_CAMERA output file.",
+        "Camera warning investigation: exact exception located in native View3DInventor::getCamera when render manager camera is null. Diagnostic derived source build/host-camera-diagnostic/View3DInventor.cpp invokes optional stack tracer only at that exception. Diagnostic compile/link succeeded; separate runtime copy still running in exec session 80872. No source fix or root-cause claim yet. Parent View3DInventor.cpp unchanged; existing user preview processes retained. Reproduction must use diagnostic DLL copied to diagnostic/bin and LAMYNUS_TRACE_CAMERA output file.",
         "Camera lifecycle root cause proven by diagnostic stack: View3DInventor::getCamera -> StdOrthographicCamera::isActive -> CommandManager::testActive -> MainWindow::_updateActions timer. Closing viewport had already detached camera. Parent CommandView.cpp now preflights native camera for both projection actions and disables actions while camera is absent; earlier blocked-check update retained. Patch preserved in patches/freecad-camera-action-state.patch. Fixed diagnostic runtime passed 34 checks and exit zero at build/picture-frame-isolated-1/9d1ed2639b854233a8f6cf579dc6331d/results.json; startup log contains zero missing-camera warnings and diagnostic stack contains zero null-camera calls. Existing user previews retain their loaded previous DLL. Explicit projection-switch regression remains to run. Diagnostic View3DInventor source is generated under build only.",
         "Clean host build: rebuilt native View3DInventor.cpp from unmodified parent source, removing injected exception tracer, then relinked fixed CommandView.cpp. Native workspace regression passed 36 assertions and exit zero at build/core-views-camera-fixed-1/655935677f6b4243b085cfd5d5db52e8/results.json; zero missing-camera warnings. Explicit Orthographic/Perspective commands still change projection; action refresh preserves Perspective user zoom; camera/grid reload, four native views, document/workbench switch and task locks pass. Clean runnable host currently build/host-camera-diagnostic/bin/FreeCAD.exe despite directory name. Existing preview processes untouched.",
-        "Distance OM9-MEASURE-002 Rust geometry and scalar native ABI added; three semantic tests failed with stub then passed implementation. Expanded unit/invalid ABI suite and Clippy session42197 pending. Native feature not complete.",
+        "Distance LAMYNUS-MEASURE-002 Rust geometry and scalar native ABI added; three semantic tests failed with stub then passed implementation. Expanded unit/invalid ABI suite and Clippy session42197 pending. Native feature not complete.",
         "Distance expanded four Rust geometry/unit/ABI tests passed; Clippy --all-targets -- -D warnings passed (only filesystem hard-link fallback warnings). Session42197 completed exit zero. Native Distance integration still outstanding.",
         "Distance native CoreDistance controller added and compiled successfully. Original AnalyzeDistance icon maps to Distance in Rust; CMake/Command/Workbench/Curve CMD routes added. Two world points, Unit choice, Esc, feedback label and report console; no document transaction or output object. Other tools cancel session; read-only session guards document/viewport/task state. Four Rust tests passed after mapping. Modified integration call sites and release ABI still require compile/link, and native runtime test has not run; do not count feature complete.",
-        "Distance native integration built and linked in build/distance-runtime/OpenMatrix9Gui.pyd. 11 native checks and exit zero at both 100% build/distance-isolated-1/52535bd8d5f44df38c638502717b71d4/results.json and 200% build/distance-isolated-2/719ac1a5dac14c9892254ec28c48bff2/results.json. Original action, menu/CMD, exact 13mm spatial distance, in/ft conversion, invalid input retention, zero distance, Esc, calibrated mouse points, Line replacement and no objects/Undo/Redo/selection changes verified. First DPI200 run exposed leaked mouse release changing selection; CoreDistance now consumes matching left release even after second point finishes session. QPointer guards release target lifetime. Remaining: task/document/workbench lifecycle, both other units and C-planes, vertex/object snap behavior and feedback history inspection. Feature remains in progress.",
+        "Distance native integration built and linked in build/distance-runtime/LamynusGui.pyd. 11 native checks and exit zero at both 100% build/distance-isolated-1/52535bd8d5f44df38c638502717b71d4/results.json and 200% build/distance-isolated-2/719ac1a5dac14c9892254ec28c48bff2/results.json. Original action, menu/CMD, exact 13mm spatial distance, in/ft conversion, invalid input retention, zero distance, Esc, calibrated mouse points, Line replacement and no objects/Undo/Redo/selection changes verified. First DPI200 run exposed leaked mouse release changing selection; CoreDistance now consumes matching left release even after second point finishes session. QPointer guards release target lifetime. Remaining: task/document/workbench lifecycle, both other units and C-planes, vertex/object snap behavior and feedback history inspection. Feature remains in progress.",
         "Distance lifecycle/feedback native verification: 20 assertions and process exit zero at build/distance-isolated-1/73fc0670d0f84c579ec6cd74916a13ec/results.json. cm/m conversions, rapid document switch, task view lock cancellation, task unlock without revival, read-only task measurement when view interaction allowed and workbench reactivation all pass. Actual Gui::ReportOutput text retains 13 mm, 12 in and 5 cm measurements after switching workbench. Initial history check selected the wrong Qt widget by objectName; corrected fixture to native ReportOutput meta-class and retained editor diagnostics. No production history change needed. Remaining: non-XY mouse picking and object/vertex snap semantics; current native mouse implementation intersects frozen construction plane.",
         "Distance non-XY native tests pass: 24 assertions and exit zero at build/distance-isolated-1/8c7cfc4550c14cca86bcc4dd2f6b6f39/results.json. Calibrated two-mouse-point measurements on Side View YZ and Through Finger XZ match camera scale; mixed CMD point displaced 100mm along plane normal and native mouse point near origin reports expected spatial distance, proving non-XY point handling. Task/document/workbench/unit/history/read-only tests still pass. Generic object snaps remain a shared core dependency and are not implied by C-plane picking.",
-        "Angle OM9-MEASURE-001 four-point directed 3D line math and ABI added. Four Rust tests passed; Clippy all-targets -D warnings passed, session55904 exit zero. Normalized atan2 preserves tiny angles and scale invariance; rejects invalid coordinates/zero-length lines. Native Angle, TwoObjects and explicitly required O-Snaps remain outstanding. Distance feature front status corrected to reflect native verification.",
+        "Angle LAMYNUS-MEASURE-001 four-point directed 3D line math and ABI added. Four Rust tests passed; Clippy all-targets -D warnings passed, session55904 exit zero. Normalized atan2 preserves tiny angles and scale invariance; rejects invalid coordinates/zero-length lines. Native Angle, TwoObjects and explicitly required O-Snaps remain outstanding. Distance feature front status corrected to reflect native verification.",
         "Angle native original command mapping AnalyzeAngle -> Angle and four-point session integrated in existing read-only measurement controller. Rust release and native controller/Workbench/CurveController build/link succeeded. 14 native checks and exit zero: build/angle-isolated-1/ed250692c87e4039b1d02a75d5887a4e/results.json. Four exact prompts, spatial distinct-origin 90-degree result, menu/CMD sharing, first/second degenerate endpoint retries, Esc, four mouse points, no model/Undo and actual report history pass. TwoObjects reports unimplemented; O-Snaps not present. Distance regression passed all 24 checks with exit zero: build/distance-isolated-1/dd3ce1e800464aa2931fc166f795acab/results.json. Keep Angle in progress.",
-        "Shared O-Snap/End foundation: rust/src/core_snaps.rs holds independent master/End state and nearest logical-pixel candidate selection. Three Rust tests passed after red/green candidate-selection regression; Clippy all-targets -D warnings passed, session50985 exit zero. Native geometry extraction, command/UI preference persistence and actual snapping remain unimplemented; this does not complete OM9-SNAP-002 or other snap modes.",
+        "Shared O-Snap/End foundation: rust/src/core_snaps.rs holds independent master/End state and nearest logical-pixel candidate selection. Three Rust tests passed after red/green candidate-selection regression; Clippy all-targets -D warnings passed, session50985 exit zero. Native geometry extraction, command/UI preference persistence and actual snapping remain unimplemented; this does not complete LAMYNUS-SNAP-002 or other snap modes.",
         "End Snap bridge added: atomic Rust-owned encoded master/End state, load/toggle entrypoints and packed world XYZ/logical-screen XY candidate ABI returning SIZE_MAX when no snap qualifies. Invalid state/toggle leaves state unchanged; pointer/count/overflow guarded with documented readable-memory contract. Candidate iteration reuses ranking without copying full native arrays. Four Rust tests passed, including ABI red/green regression; native topology extraction and user-facing snap controls still absent.",
         "Native End Snap topology extractor Gui/CoreSnapGeometry.cpp added and compiled successfully. Uses App native getSubObject with transform=true and its returned OCCT Vertexes/Point access, avoiding sampled getPoints (confirmed that TopoShape::getPoints samples edge interiors and face surfaces). Object Placement applied by native Part::Feature::getSubObject. Caller still must enforce visibility, parent/link transforms, geometry-mode eligibility, camera projection and Rust ranking. No runtime extraction test yet; helper not linked into active picker. No new Part library link dependency introduced.",
         "End Snap native controller integrated into Distance/Angle picker. CMD/menu check synchronization fixed with blocked action updates. Native 12 checks and clean exit: build/end-snap-isolated-1/f648f83ce69c43d89b0d5817f10aceab/results.json; transformed endpoints, interior polyline vertices, circle seam and planar corner verified. Full snap feature remains in progress.",
@@ -497,11 +497,11 @@
         "Mouse profile:57 Rust tests/fmt/Clippy/release and matching SDK compile/link passed. Native46 checks each at100%/200% plus process exit0: build/mouse-isolated-1/a70ba324ebe24271be8a23bab2f32c98/results.json and build/mouse-isolated-2/f3e6cbf0970947519d301d47d9d31b7c/results.json. Includes four native cameras, real modifier key events, selection geometry, shared CMD confirmation, point-tool navigation, Esc/release ownership and capture/application loss. See docs/validation/2026-10-05-core-mouse.md.",
         "Final mouse-runtime normal-exit native regressions: keyboard28 (8796391fd685406abe4aa6ce32231d8c), workspace36 (20f345bf0ee046c8ae475292849cc5d0), controls20 (123f6660205345a48c95dc752612baa9), Curve26 (0addf3980e3144669ba342f56d57cb10), PictureFrame43 (33964fc25d664db8a5890e86a0460894). Full local paths are recorded in docs/validation/2026-10-05-core-mouse.md.",
         "Matrix workspace slice: top green Command transcript/input with recall, viewport typing and repeat; black native viewers with restored prior backgrounds; nonselectable1mm/5mm world grid; green new Curve edges. Dedicated38 native checks passed at100% and200%, normal exits, using theme-contrast-runtime. All58 Rust tests/fmt/Clippy/release passed. Full130-spec core acceptance remains in progress.",
-        "Final contrast module: Curve26/Mouse46/Capture16 native regressions passed, normal exits; actual desktop OpenMatrix9WorkspaceFinal PID9212 inspected with top green Command, four black canvases, major/minor grid and green geometry. Source/installed UI skill hashes match and quick_validate/reference-index tests pass.",
+        "Final contrast module: Curve26/Mouse46/Capture16 native regressions passed, normal exits; actual desktop LamynusWorkspaceFinal PID9212 inspected with top green Command, four black canvases, major/minor grid and green geometry. Source/installed UI skill hashes match and quick_validate/reference-index tests pass.",
         "2026-10-05 bounded grid/compact Command: final module37 checks at100%/200%, Polyline33 at both scales, theme38/Distance24/PictureFrame43; normal exits.61 Rust/fmt/Clippy/release passed. Matrix-style Line/Polyline supported-option initials, clicks and precommit Undo verified. Independent review boundary findings reproduced then fixed, forward review clean. Skill update proposal pending user consent; see grid-command-options validation.",
         "2026-10-06 pinned Command/completion: native29 checks each at100%/200%, grid37/Polyline33/theme38/keyboard28/mouse46/Curve26 regressions; all exit0. One copyable document, separator, pinned live row and original-name suggestions verified. Rust62/fmt/Clippy/release and native build passed. Independent review regressions reproduced then fixed. Skill proposal pending consent; see 2026-10-06-command-completion.md.",
         "2026-10-06 viewport titles/dropdowns: native45 checks at100%/200%, views36/tabs28/mouse46/Curve26/theme38/completion29/Polyline33/keyboard28/capture16; all final-runtime processes exit0. Rust64/fmt/Clippy/release and native compile/link passed. Per-view Wireframe/Shaded captures, label double-click single/4V, new-geometry rendering, native style reconciliation and lifecycle verified. Basic adapter retains CAD edges/points and may show tessellation; other modes disabled. Physical Computer Use activation failed; business skill proposal pending consent. See viewport-titles validation.",
-        "2026-10-06 user explicitly approved saving the grid/Command/viewport contracts in the new openmatrix9-workspace-contract skill and pushing this checkpoint. Source/installed copies, packaged images and retrieval checks are documented in docs/validation/2026-10-06-workspace-skill-push.md."
+        "2026-10-06 user explicitly approved saving the grid/Command/viewport contracts in the new lamynus-workspace-contract skill and pushing this checkpoint. Source/installed copies, packaged images and retrieval checks are documented in docs/validation/2026-10-06-workspace-skill-push.md."
       ],
       "uncertainties": [
         "Most of 130 core specs remain unimplemented or unverified; full core completion not claimed.",
@@ -512,7 +512,7 @@
         "Mouse middle-button default Recent is configurable, pending original user Matrix settings. Window containment uses projected bounding boxes and may be conservative. Builder handles/gumball/object drag transforms and alternate right-click icon commands remain incomplete; Qt-generated native tests do not prove physical desktop input delivery.",
         "Viewport title/display slice: only basic Wireframe/Shaded adapters; unsupported Matrix render engines disabled, tessellation lines/filled CAD edges remain visible. Physical desktop clicks unverified; business contract approved and saved on 2026-10-06."
       ],
-      "next_document": "ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-util-012-group.md",
+      "next_document": "ref/matrix9/Lamynus_Codex_Spec_v1/specs/01-core/lamynus-util-012-group.md",
       "next_action": "Continue original keyboard-backed core tools (Group/UnGroup/gvCenterObjects/PointsOn), complete Ortho coverage and resolve Mid-sidebar input failure. Preserve all130 core scope; reproduce grid zoom and physical keyboard/mouse in the new MousePreview using the validated module."
     },
     {
@@ -522,18 +522,18 @@
       "procedure_va": null,
       "status": "validated",
       "outputs": [
-        "ref/matrix9/OpenMatrix9_Codex_Spec_v1/RHINO5_FOUNDATION.md",
+        "ref/matrix9/Lamynus_Codex_Spec_v1/RHINO5_FOUNDATION.md",
         "docs/rhino-foundation-requirements.json",
         "tools/update_rhino_foundation_specs.py",
         "tools/validate_rhino_foundation_specs.py"
       ],
       "evidence": [
         "User-requested Rhino 5 guide normalization: source fingerprint and printed/PDF page ranges recorded. All 607 specs in 16 domains have conditional compatibility contracts; all 130 Core records synchronized. Matrix source behavior and implementation statuses preserved.",
-        "User follow-up: all 607 spec files now embed full Rhino source behavior, source page ranges, per-OM9 acceptance text and checkboxes inline; no shared-document lookup needed for the assigned foundation requirements."
+        "User follow-up: all 607 spec files now embed full Rhino source behavior, source page ranges, per-LAMYNUS acceptance text and checkboxes inline; no shared-document lookup needed for the assigned foundation requirements."
       ],
       "tests": [
         {
-          "command": "python skills/openmatrix9-workflow/scripts/reference_index.py --project-root D:/FreeCAD-src/Mod/OpenMatrix9 audit",
+          "command": "python skills/lamynus-workflow/scripts/reference_index.py --project-root D:/FreeCAD-src/Mod/Lamynus audit",
           "result": "ok: 607 features, 16 domains, no invalid specs or missing required/conditional documents"
         },
         {
@@ -546,10 +546,10 @@
         }
       ],
       "uncertainties": [
-        "Rhino runtime acceptance is unverified for every feature. Domain mappings are conditional OpenMatrix9 requirements, not recovered original dependencies. Specialist plugin behavior and undocumented options/defaults remain outside guide evidence."
+        "Rhino runtime acceptance is unverified for every feature. Domain mappings are conditional Lamynus requirements, not recovered original dependencies. Specialist plugin behavior and undocumented options/defaults remain outside guide evidence."
       ],
-      "next_document": "ref/matrix9/OpenMatrix9_Codex_Spec_v1/RHINO5_FOUNDATION.md",
-      "next_action": "For each selected Core feature, resolve applicability and Rhino/Matrix profile differences, then run native acceptance under its exact OM9 ID."
+      "next_document": "ref/matrix9/Lamynus_Codex_Spec_v1/RHINO5_FOUNDATION.md",
+      "next_action": "For each selected Core feature, resolve applicability and Rhino/Matrix profile differences, then run native acceptance under its exact LAMYNUS ID."
     },
     {
       "key": "h-workspace-build-install-20261006",
@@ -561,8 +561,8 @@
         "docs/validation/2026-10-06-h-workspace-build.md"
       ],
       "evidence": [
-        "FreeCAD MYuitsu/main 0205a6b and OpenMatrix9 e02a28f built and linked in H:/FreeCAD-src; final build exit 0.",
-        "OpenMatrix9Gui.pyd and packaged scripts/resources installed into build/relWithDebInfo; FreeCAD activation and two runtime suites exit 0."
+        "FreeCAD MYuitsu/main 0205a6b and Lamynus e02a28f built and linked in H:/FreeCAD-src; final build exit 0.",
+        "LamynusGui.pyd and packaged scripts/resources installed into build/relWithDebInfo; FreeCAD activation and two runtime suites exit 0."
       ],
       "tests": [
         {
@@ -587,19 +587,19 @@
         "Full upstream test suites and complete feature acceptance not run; IFC support missing ifcopenshell."
       ],
       "next_document": "docs/validation/2026-10-06-h-workspace-build.md",
-      "next_action": "Open H:/FreeCAD-src/build/Launch-OpenMatrix9.cmd and visually inspect normal interactive viewport rendering."
+      "next_action": "Open H:/FreeCAD-src/build/Launch-Lamynus.cmd and visually inspect normal interactive viewport rendering."
     },
     {
       "key": "rhino5-3dm-exchange-20261006",
       "stage": "build-validation",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "procedure_va": null,
       "status": "validated",
       "outputs": [
-        "ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-file-012-rhino5-3dm-exchange.md",
-        "docs/features/OM9-FILE-012.md",
+        "ref/matrix9/Lamynus_Codex_Spec_v1/specs/01-core/lamynus-file-012-rhino5-3dm-exchange.md",
+        "docs/features/LAMYNUS-FILE-012.md",
         "docs/validation/2026-10-06-rhino5-3dm.md",
         "tests/fixtures/3dm/Oval-twist-ring-fixed.3dm",
         "tests/three_dm_ring_smoke.FCMacro",
@@ -610,7 +610,7 @@
         "Native Geometry, Archive and UserRing tests pass, including independent openNURBS fixtures and the immutable user-provided ring.",
         "FreeCAD runtime 32 checks pass; real ring round trip 345 checks/101 objects passes; native process exit 0.",
         "Final reviewer confirms export guard and suffix/overwrite fixes; all reported findings resolved.",
-        "Primary source integrated and rebuilt from Mod/OpenMatrix9; layer-group export deduplicates contained geometry; final main-source runtime reports preserved in build/validation/rhino5-3dm-20261006.",
+        "Primary source integrated and rebuilt from Mod/Lamynus; layer-group export deduplicates contained geometry; final main-source runtime reports preserved in build/validation/rhino5-3dm-20261006.",
         "Additional unmeshed user fixture copied unchanged; SHA-256 2ca463b90bf449e57bd53356ce1f357be77e56cdffbdf87d7a312dcc35d879fb; runtime exchange validation pending for this fixture."
       ],
       "tests": [
@@ -642,7 +642,7 @@
       "key": "unmeshed-ring-validation-20261006",
       "stage": "build-validation",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "status": "superseded",
       "outputs": [
@@ -664,7 +664,7 @@
       "key": "rhino5-3dm-blocks-20261006",
       "stage": "build-validation",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "status": "validated",
       "outputs": [
@@ -692,12 +692,12 @@
       "key": "rhino5-3dm-skill-approved-20261006",
       "stage": "feature-port",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "status": "validated",
       "outputs": [
-        "skills/openmatrix9-feature-port/SKILL.md",
-        "skills/openmatrix9-feature-port/references/rhino5-3dm-contract.md"
+        "skills/lamynus-feature-port/SKILL.md",
+        "skills/lamynus-feature-port/references/rhino5-3dm-contract.md"
       ],
       "evidence": [
         "User explicitly approved recording the verified block CAD-expansion rules in this turn.",
@@ -714,7 +714,7 @@
       "key": "curve-minimal-svg-20261006",
       "stage": "ui-menu",
       "feature_ids": [
-        "OM9-MAIN-001"
+        "LAMYNUS-MAIN-001"
       ],
       "status": "validated",
       "outputs": [
@@ -745,13 +745,13 @@
       "next_action": "User review of the 58-icon gallery; migrate another menu group when requested."
     },
     {
-      "key": "openmatrix9-icons-skill-20261006",
+      "key": "lamynus-icons-skill-20261006",
       "stage": "inventory",
       "feature_ids": [],
       "status": "validated",
       "outputs": [
-        "skills/openmatrix9-icons",
-        "docs/openmatrix9-skills.md",
+        "skills/lamynus-icons",
+        "docs/lamynus-skills.md",
         "docs/validation/2026-10-06-icon-review-skill.md",
         "docs/validation/curve-icon-review.json"
       ],
@@ -765,14 +765,14 @@
         "Automatic skill selection not independently exercised; explicit skill invocation and installed helper tested.",
         "Render/static tests do not establish blind user recognition."
       ],
-      "next_document": "skills/openmatrix9-icons/SKILL.md",
+      "next_document": "skills/lamynus-icons/SKILL.md",
       "next_action": "Use the skill for the next user-selected icon group or specific readability revision."
     },
     {
       "key": "full-opennurbs-design-20261006",
       "stage": "feature-port",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "status": "planned",
       "outputs": [
@@ -795,7 +795,7 @@
       "key": "solid-minimal-svg-20261006",
       "stage": "ui-menu",
       "feature_ids": [
-        "OM9-MAIN-001"
+        "LAMYNUS-MAIN-001"
       ],
       "status": "validated",
       "outputs": [
@@ -832,7 +832,7 @@
       "key": "full-opennurbs-foundation-plan-20261006",
       "stage": "feature-port",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "status": "planned",
       "outputs": [
@@ -852,7 +852,7 @@
       "key": "rhino5-3dm-preservation-foundation",
       "stage": "native-host-validation",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "status": "validated-foundation",
       "outputs": [
@@ -866,43 +866,43 @@
         "rust_tests": 68,
         "rust_suites": 18,
         "native_tests": 7,
-        "build": "primary build/openmatrix9-final exit0",
+        "build": "primary build/lamynus-final exit0",
         "fresh_review": "gpt-6-astra; important findings fixed and retested",
         "reports": [
           {
             "suite": "three_dm_preservation_smoke",
             "checks": 19,
-            "report": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\build\\three_dm_preservation_smoke-1\\5e2b970992364406b465293ff102e4d9\\results.json",
+            "report": "H:\\FreeCAD-src\\Mod\\Lamynus\\build\\three_dm_preservation_smoke-1\\5e2b970992364406b465293ff102e4d9\\results.json",
             "saved_report": "H:\\FreeCAD-src\\build\\validation\\3dm-preservation-foundation-20261006\\three_dm_preservation_smoke-0.json"
           },
           {
             "suite": "three_dm_smoke",
             "checks": 33,
-            "report": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\build\\three_dm_smoke-1\\616d759f7b1f4a138b18979ef245968b\\results.json",
+            "report": "H:\\FreeCAD-src\\Mod\\Lamynus\\build\\three_dm_smoke-1\\616d759f7b1f4a138b18979ef245968b\\results.json",
             "saved_report": "H:\\FreeCAD-src\\build\\validation\\3dm-preservation-foundation-20261006\\three_dm_smoke-0.json"
           },
           {
             "suite": "three_dm_preservation_ring_smoke",
             "checks": 10,
-            "report": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\build\\three_dm_preservation_ring_smoke-1\\7b817989ffc5476b994dff59c464baa9\\results.json",
+            "report": "H:\\FreeCAD-src\\Mod\\Lamynus\\build\\three_dm_preservation_ring_smoke-1\\7b817989ffc5476b994dff59c464baa9\\results.json",
             "saved_report": "H:\\FreeCAD-src\\build\\validation\\3dm-preservation-foundation-20261006\\three_dm_preservation_ring_smoke-0.json"
           },
           {
             "suite": "three_dm_ring_smoke",
             "checks": 547,
-            "report": "H:\\FreeCAD-src\\build\\om9-dev\\build\\three_dm_ring_smoke-1\\a670ad2b248b4a9abd83c16d9317c7f6\\results.json",
+            "report": "H:\\FreeCAD-src\\build\\lamynus-dev\\build\\three_dm_ring_smoke-1\\a670ad2b248b4a9abd83c16d9317c7f6\\results.json",
             "saved_report": "H:\\FreeCAD-src\\build\\validation\\3dm-preservation-foundation-20261006\\three_dm_ring_smoke-0.json"
           },
           {
             "suite": "three_dm_ring_smoke",
             "checks": 347,
-            "report": "H:\\FreeCAD-src\\build\\om9-dev\\build\\three_dm_ring_smoke-1\\4478df36afdc43068042f2a75d8d8135\\results.json",
+            "report": "H:\\FreeCAD-src\\build\\lamynus-dev\\build\\three_dm_ring_smoke-1\\4478df36afdc43068042f2a75d8d8135\\results.json",
             "saved_report": "H:\\FreeCAD-src\\build\\validation\\3dm-preservation-foundation-20261006\\three_dm_ring_smoke-1.json"
           },
           {
             "suite": "three_dm_inventory_stability",
             "checks": 1,
-            "report": "H:\\FreeCAD-src\\build\\om9-dev\\build\\three_dm_inventory_stability-1\\e760e06840f642778384c28a50d5c460\\results.json",
+            "report": "H:\\FreeCAD-src\\build\\lamynus-dev\\build\\three_dm_inventory_stability-1\\e760e06840f642778384c28a50d5c460\\results.json",
             "saved_report": "H:\\FreeCAD-src\\build\\validation\\3dm-preservation-foundation-20261006\\three_dm_inventory_stability-0.json"
           }
         ],
@@ -925,7 +925,7 @@
       "key": "rhino5-3dm-merge-blocks-plan",
       "stage": "feature-port",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "status": "in_progress",
       "outputs": [
@@ -970,10 +970,10 @@
         "tests/three_dm_legacy_migration_smoke.FCMacro",
         "tests/three_dm_proxy_retarget_smoke.FCMacro",
         "tests/three_dm_copy_origin_migration_smoke.FCMacro",
-        "docs/features/OM9-FILE-012.md",
+        "docs/features/LAMYNUS-FILE-012.md",
         "docs/features/3dm-support-matrix.md",
-        "ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-file-012-rhino5-3dm-exchange.md",
-        "ref/matrix9/OpenMatrix9_Codex_Spec_v1/MANIFEST.json",
+        "ref/matrix9/Lamynus_Codex_Spec_v1/specs/01-core/lamynus-file-012-rhino5-3dm-exchange.md",
+        "ref/matrix9/Lamynus_Codex_Spec_v1/MANIFEST.json",
         "README.md",
         "docs/validation/2026-10-07-3dm-copy-origin-migration.md",
         "tests/three_dm_affine_target_migration_smoke.FCMacro",
@@ -1173,7 +1173,7 @@
       "key": "rhino5-3dm-merge-blocks-implementation",
       "stage": "feature-port",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "procedure_va": null,
       "status": "in_progress",
@@ -1228,10 +1228,10 @@
         "tests/three_dm_legacy_migration_smoke.FCMacro",
         "tests/three_dm_proxy_retarget_smoke.FCMacro",
         "tests/three_dm_copy_origin_migration_smoke.FCMacro",
-        "docs/features/OM9-FILE-012.md",
+        "docs/features/LAMYNUS-FILE-012.md",
         "docs/features/3dm-support-matrix.md",
-        "ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-file-012-rhino5-3dm-exchange.md",
-        "ref/matrix9/OpenMatrix9_Codex_Spec_v1/MANIFEST.json",
+        "ref/matrix9/Lamynus_Codex_Spec_v1/specs/01-core/lamynus-file-012-rhino5-3dm-exchange.md",
+        "ref/matrix9/Lamynus_Codex_Spec_v1/MANIFEST.json",
         "README.md",
         "docs/validation/2026-10-07-3dm-copy-origin-migration.md",
         "tests/three_dm_affine_target_migration_smoke.FCMacro",
@@ -1563,11 +1563,11 @@
         "docs/validation/2026-10-07-trim-domain-correspondence.md SHA256 0f7590cd33a20543a363c9a2ed1ac03196000ec368caf40649d7136b614ce487",
         "README.md SHA256 751d1513b5a25f23e5bba196d5574d9cbed8d34c63679ffdc420eaf6fea03ceb",
         "docs/3dm-coverage.json SHA256 e3b9475d763c6d62e5d57dc447e794bc4f9ea854499c437ba5c81936705fa8ac",
-        "ref/matrix9/OpenMatrix9_Codex_Spec_v1/MANIFEST.json SHA256 8b985cf18603e64fb2407f61c41f5f5bc3762f6a7590ddccbf2abb21b98f7c58",
-        "docs/features/OM9-FILE-012.md SHA256 613dbc6d847c0e47341ca522ad3458cb5c50f90ee0f8f3c7ff1cf8127dbad76a",
+        "ref/matrix9/Lamynus_Codex_Spec_v1/MANIFEST.json SHA256 8b985cf18603e64fb2407f61c41f5f5bc3762f6a7590ddccbf2abb21b98f7c58",
+        "docs/features/LAMYNUS-FILE-012.md SHA256 613dbc6d847c0e47341ca522ad3458cb5c50f90ee0f8f3c7ff1cf8127dbad76a",
         "docs/features/3dm-support-matrix.md SHA256 a315dee8fc557909b854aeffdf0ecf01937089485aeaf2e271f9070b75da8a86",
         "docs/development/3dm-structural-blocks.md SHA256 a589b21f3111b932c74aef4b03ec77ded0c76093563245909165b176f7eb6c8f",
-        "ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-file-012-rhino5-3dm-exchange.md SHA256 76da1e344b3be46eb11b3dc51de65948cc750b7d3149a6318f0d194467bfc5a1",
+        "ref/matrix9/Lamynus_Codex_Spec_v1/specs/01-core/lamynus-file-012-rhino5-3dm-exchange.md SHA256 76da1e344b3be46eb11b3dc51de65948cc750b7d3149a6318f0d194467bfc5a1",
         "docs/superpowers/specs/2026-10-06-full-opennurbs-design.md SHA256 b8a571206b29ae7beb706c2671d24031f1aa2d5a5da651c40a892668cba8c7d3",
         "docs/superpowers/plans/2026-10-06-3dm-merge-blocks.md SHA256 54a51ed7d26d1ef46510b100e4b5bb4007cd026e1badd00291270e554f1bfbaa",
         "docs/superpowers/plans/2026-10-07-3dm-hatch-loops.md SHA256 bc04ded0a4a9f934281e9e19593cb036ce778c1f064a937d617397bb30969a95"
@@ -1606,7 +1606,7 @@
       "key": "rhino5-actual-application-20261007",
       "stage": "build-validation",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "procedure_va": null,
       "status": "superseded",
@@ -1619,7 +1619,7 @@
         "H:\\FreeCAD-src\\build\\rhino5-manual-20261007-120314\\application-test-20261007-122618\\results.json",
         "H:\\FreeCAD-src\\build\\rhino5-manual-20261007-120314\\application-test-20261007-122618\\validated-lifecycle.json",
         "H:\\FreeCAD-src\\build\\rhino5-manual-20261007-120314\\application-test-20261007-122618\\analysis.json",
-        "H:\\FreeCAD-src\\build\\om9-dev\\build\\rhino5_application_reimport-1\\13f734e83bee47db9ace886598e9f144\\results.json"
+        "H:\\FreeCAD-src\\build\\lamynus-dev\\build\\rhino5_application_reimport-1\\13f734e83bee47db9ace886598e9f144\\results.json"
       ],
       "tests": [
         "Actual Rhino5.14.522.8390 eight open/save/reopen lifecycles, no invalid objects/leaves; raw inventory ordering/roundoff diagnosed.",
@@ -1638,7 +1638,7 @@
       "key": "rhino5-rdk-ring-precision-20261007",
       "stage": "build-validation",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "procedure_va": null,
       "status": "superseded",
@@ -1671,7 +1671,7 @@
       "key": "rhino5-document-orientation-20261007",
       "stage": "build-validation",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "procedure_va": null,
       "status": "in_progress",
@@ -1687,7 +1687,7 @@
         "H:\\FreeCAD-src\\build\\rhino5-retest-20261007-145055\\application-test-20261007-145132\\analysis.json",
         "H:\\FreeCAD-src\\build\\rhino5-retest-20261007-145055\\application-test-20261007-145132\\user-confirmation.json",
         "H:\\FreeCAD-src\\build\\rhino5-retest-20261007-145055\\application-test-20261007-145132\\freecad-reimport-summary.json",
-        "H:\\FreeCAD-src\\build\\om9-dev\\build\\rhino5_rdk_ring_reimport-1\\89641326d4c747f68efd4326e4f36c90\\results.json",
+        "H:\\FreeCAD-src\\build\\lamynus-dev\\build\\rhino5_rdk_ring_reimport-1\\89641326d4c747f68efd4326e4f36c90\\results.json",
         "H:\\FreeCAD-src\\build\\rhino5-retest-20261007-153354\\evidence\\rdk-legacy-decode.json",
         "H:\\FreeCAD-src\\build\\rhino5-retest-20261007-153354\\evidence\\rdk-ring-regressions.json",
         "H:\\FreeCAD-src\\build\\rhino5-retest-20261007-153354\\evidence\\rdk-ring-user-fixtures.json",
@@ -1705,7 +1705,7 @@
         "H:\\FreeCAD-src\\build\\rhino5-retest-20261007-160440\\application-test-20261007-160529\\user-confirmation.json",
         "H:\\FreeCAD-src\\build\\rhino5-retest-20261007-160440\\application-test-20261007-160529\\freecad-reimport-summary.json",
         "H:\\FreeCAD-src\\build\\rhino5-retest-20261007-160440\\application-test-20261007-160529\\identity-comparison-verification.json",
-        "H:\\FreeCAD-src\\build\\om9-dev\\build\\rhino5_rdk_ring_reimport-1\\4962e9da3f2a4a5291ff60d9336d770e\\results.json",
+        "H:\\FreeCAD-src\\build\\lamynus-dev\\build\\rhino5_rdk_ring_reimport-1\\4962e9da3f2a4a5291ff60d9336d770e\\results.json",
         "H:\\FreeCAD-src\\build\\rhino3dm-orientation-reference\\audit.json"
       ],
       "tests": [
@@ -1721,20 +1721,20 @@
         "Unknown +2 resolution bounded to converter-supported one-solid BRep; unclassified native-valid multi-shell refuses. Exact inward/native resource/render/plugin/history preservation and full128/16/6 incomplete.",
         "Original raw bbox49/50 is a confirmed Rhino5 containment measurement limitation; supplementary empirical50/50 at unchanged0.001 mm is separately scoped, not certified global extrema."
       ],
-      "next_document": "H:\\FreeCAD-src\\build\\om9-dev\\docs\\validation\\2026-10-07-rhino5-ring-bounds.md",
+      "next_document": "H:\\FreeCAD-src\\build\\lamynus-dev\\docs\\validation\\2026-10-07-rhino5-ring-bounds.md",
       "next_action": "Continue native multi-shell/resource/plugin/history audit; keep raw bbox and empirical measurement outcomes."
     },
     {
       "key": "rhino5-ring-bounds-20261007",
       "stage": "build-validation",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "procedure_va": null,
       "status": "validated",
       "outputs": [
-        "H:\\FreeCAD-src\\build\\om9-dev\\docs\\validation\\2026-10-07-rhino5-ring-bounds.md",
-        "H:\\FreeCAD-src\\build\\om9-dev\\tests\\rhino5_bounds_evidence"
+        "H:\\FreeCAD-src\\build\\lamynus-dev\\docs\\validation\\2026-10-07-rhino5-ring-bounds.md",
+        "H:\\FreeCAD-src\\build\\lamynus-dev\\tests\\rhino5_bounds_evidence"
       ],
       "evidence": [
         "H:\\FreeCAD-src\\build\\ring-bounds-diagnostic\\results-witness-green.json",
@@ -1755,14 +1755,14 @@
         "Empirical meshing screening allowance is not a certified global extrema bound.",
         "Full128/16/6/native multi-shell/resource/plugin/history semantics remain partial."
       ],
-      "next_document": "H:\\FreeCAD-src\\build\\om9-dev\\docs\\validation\\2026-10-07-rhino5-ring-bounds.md",
+      "next_document": "H:\\FreeCAD-src\\build\\lamynus-dev\\docs\\validation\\2026-10-07-rhino5-ring-bounds.md",
       "next_action": "Continue full openNURBS audit; retain raw bbox limitation and supplementary empirical scope."
     },
     {
       "key": "full-opennurbs-gap-audit-20261007",
       "stage": "inventory",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "procedure_va": null,
       "status": "validated",
@@ -1804,7 +1804,7 @@
       "key": "full-opennurbs-completion-20261007",
       "stage": "feature-port",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "procedure_va": null,
       "status": "in_progress",
@@ -1924,7 +1924,7 @@
       "key": "3dm-exchange-menu-20261008",
       "stage": "validated",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "procedure_va": null,
       "status": "validated",
@@ -1946,7 +1946,7 @@
           "result": "75 passed"
         },
         {
-          "command": "run_menu_smoke.ps1 -Macro three_dm_exchange_menu_smoke.FCMacro against om9-ui-3dm-sdk",
+          "command": "run_menu_smoke.ps1 -Macro three_dm_exchange_menu_smoke.FCMacro against lamynus-ui-3dm-sdk",
           "result": "18 actual FreeCAD checks passed; RED old SDK / GREEN new SDK"
         }
       ],
@@ -1960,7 +1960,7 @@
       "key": "native-3dm-action-gil-fix-20261008",
       "stage": "build-validation",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "procedure_va": null,
       "status": "validated",
@@ -1988,7 +1988,7 @@
       "key": "oval-wireframe-display-diagnostic-20261008",
       "stage": "build-validation",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "procedure_va": null,
       "status": "diagnosed",
@@ -2004,17 +2004,17 @@
         "Independent underlying native/OCCT curves and surfaces match sampled parameters; GUI Shaded/native CAD Wireframe comparison; Shape/source hashes unchanged"
       ],
       "uncertainties": [
-        "OM9 per-view Wireframe remains polygon-line rendering and differs from Rhino; CAD edge/isocurve adapter unimplemented.",
+        "LAMYNUS per-view Wireframe remains polygon-line rendering and differs from Rhino; CAD edge/isocurve adapter unimplemented.",
         "Sampling does not establish full trimmed geometry/topology/instance/Rhino roundtrip equivalence."
       ],
-      "next_document": "skills/openmatrix9-workspace-contract/references/grid-and-viewports.md",
+      "next_document": "skills/lamynus-workspace-contract/references/grid-and-viewports.md",
       "next_action": "Explain current display limitation; Shaded available now. CAD-wireframe per-view/picking implementation remains separate."
     },
     {
       "key": "cad-wireframe-20261008",
       "stage": "ui-viewports",
       "feature_ids": [
-        "OM9-VIEWPORT-001"
+        "LAMYNUS-VIEWPORT-001"
       ],
       "procedure_va": null,
       "status": "validated_scoped",
@@ -2022,7 +2022,7 @@
         "Gui/CadPresentation.cpp",
         "Gui/CadPresentation.h",
         "docs/validation/2026-10-08-cad-wireframe.md",
-        "skills/openmatrix9-workspace-contract"
+        "skills/lamynus-workspace-contract"
       ],
       "evidence": [
         "docs/validation/cad-wireframe-20261008/summary.json",
@@ -2052,7 +2052,7 @@
       "key": "fast-3dm-import-20261008",
       "stage": "build-validation",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "procedure_va": null,
       "status": "validated_scoped",
@@ -2080,7 +2080,7 @@
       "key": "working-modeling-phase1-20261008",
       "stage": "build-validation",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "procedure_va": null,
       "status": "validated_scoped",
@@ -2107,7 +2107,7 @@
         "FreeCAD default nonadaptive Shape.Volume differs for rational cylinder; native adaptive geometry measurement used, parent FreeCAD API unchanged",
         "Full historical51 native suites not rerun",
         "Public source audit has existing private reference/analysis/fixture/icon assets; no publication",
-        "Existing om9-dev Git worktree metadata broken before work; no commits/push/main integration; immutable backups and ledger retained"
+        "Existing lamynus-dev Git worktree metadata broken before work; no commits/push/main integration; immutable backups and ledger retained"
       ],
       "next_document": "docs/superpowers/plans/2026-10-08-rhino-modeling-phase-2-classification-snap-curves.md",
       "next_action": "Phase2 separately: classify CAD/display meshes/native Mesh/cloud without heavy point reads; bounded CAD snap and curve editing; mandatory application gate.",
@@ -2117,7 +2117,7 @@
       "key": "working-modeling-phase1-clipboard-20261009",
       "stage": "build-validation",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "status": "validated_scoped",
       "application_accepted": true,
@@ -2147,9 +2147,9 @@
       "skill_business_rules": {
         "user_approved": true,
         "status": "recorded_and_validated",
-        "skill": "openmatrix9-feature-port",
-        "source": "skills/openmatrix9-feature-port/references/rhino5-3dm-contract.md",
-        "installed": "C:/Users/nguye/.codex/skills/openmatrix9-feature-port",
+        "skill": "lamynus-feature-port",
+        "source": "skills/lamynus-feature-port/references/rhino5-3dm-contract.md",
+        "installed": "C:/Users/nguye/.codex/skills/lamynus-feature-port",
         "evidence": "docs/validation/2026-10-09-clipboard-skill-update.md",
         "validation": "Independent baseline/forward retrieval; two quick_validate passes; source/installed SHA-256, links and product evidence integrity pass."
       }
@@ -2158,7 +2158,7 @@
       "key": "working-modeling-phase2-20261009",
       "stage": "classification-snap-curve-edit",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "status": "complete_scoped",
       "outputs": [
@@ -2187,7 +2187,7 @@
       "feature_ids": [],
       "status": "validated",
       "outputs": [
-        "skills/openmatrix9-workflow/references/rust-first.md"
+        "skills/lamynus-workflow/references/rust-first.md"
       ],
       "evidence": [
         "docs/validation/2026-10-09-rust-first-skills.json",
@@ -2209,7 +2209,7 @@
       "key": "phase2-rust-migration-20261009",
       "stage": "rust-owned-phase2-core",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "status": "accepted_scoped",
       "outputs": [
@@ -2245,7 +2245,7 @@
       "key": "phase2-rhino-manual-verification-20261009",
       "stage": "build-validation",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "status": "validated_scoped",
       "outputs": [
@@ -2271,7 +2271,7 @@
       "tests": [
         {
           "command": "rtk proxy pwsh -NoProfile -File H:/FreeCAD-src/build/test-rhino5-phase2-verify-session.ps1",
-          "result": "Application8/8; Rhino3 fixtures125 checks; OM9 host35; actual saved reread55; caller dirty document/selected curve/units/tolerance preserved."
+          "result": "Application8/8; Rhino3 fixtures125 checks; LAMYNUS host35; actual saved reread55; caller dirty document/selected curve/units/tolerance preserved."
         },
         {
           "command": "rtk proxy python -m unittest discover -s tools/tests -v",
@@ -2279,7 +2279,7 @@
         },
         {
           "command": "STA warning assertion RED then GREEN using owned Rhino5 manual-entry session test",
-          "result": "RED: observed original warning with otherwise successful geometry; GREEN:9/9, warnings=[], caller snapshot unchanged; Rhino125/OM9 host35/saved reread55, tools58 and manifest verify PASS"
+          "result": "RED: observed original warning with otherwise successful geometry; GREEN:9/9, warnings=[], caller snapshot unchanged; Rhino125/LAMYNUS host35/saved reread55, tools58 and manifest verify PASS"
         }
       ],
       "execution_attempts": [
@@ -2308,15 +2308,15 @@
       "key": "phase12-performance-audit-20261009",
       "stage": "build-validation",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "status": "bounded_optimization_verified",
       "outputs": [
         "docs/validation/2026-10-09-phase12-performance-complete.md",
-        "H:\\FreeCAD-src\\build\\om9-perf-dev\\docs\\validation\\phase12-performance\\summary.json"
+        "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\docs\\validation\\phase12-performance\\summary.json"
       ],
       "evidence": [
-        "H:\\FreeCAD-src\\build\\om9-perf-dev\\docs\\validation\\phase12-performance\\summary.json"
+        "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\docs\\validation\\phase12-performance\\summary.json"
       ],
       "tests": {
         "rust": 114,
@@ -2344,20 +2344,20 @@
       "key": "rhino5-phase12-user-script-20261009",
       "stage": "build-validation",
       "feature_ids": [
-        "OM9-FILE-012"
+        "LAMYNUS-FILE-012"
       ],
       "status": "verified_after_fixture_fix",
       "outputs": [
         "docs/validation/2026-10-09-rhino5-phase12-user-script.md",
-        "H:\\FreeCAD-src\\build\\om9-perf-dev\\docs\\validation\\rhino5-phase12-user-script.json",
-        "H:\\FreeCAD-src\\build\\om9-perf-dev\\tests\\rhino5_verify_phase12.py"
+        "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\docs\\validation\\rhino5-phase12-user-script.json",
+        "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\tests\\rhino5_verify_phase12.py"
       ],
       "evidence": [
         "H:\\FreeCAD-src\\build\\rhino5-phase12-session-test\\470a077ed53a4b168099c5d11169c15a\\results.json",
         "H:\\FreeCAD-src\\build\\rhino5-phase12-user\\a8d84f0bdbd44ec8affa2c831575f66f\\phase12-verification.json",
         "H:\\FreeCAD-src\\build\\rhino5-phase12-user\\a80470d163354641a37c7605ec499d58\\phase12-verification.json",
-        "H:\\FreeCAD-src\\build\\om9-perf-dev\\build\\modeling_clipboard_publication_diagnostic-1\\8d40758af0d446548c32740c4438c1c1\\results.json",
-        "H:\\FreeCAD-src\\build\\om9-perf-dev\\build\\modeling_clipboard_publication_stable-1\\5e54e37f209247319c87b0c1b0505c2d\\results.json",
+        "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\build\\modeling_clipboard_publication_diagnostic-1\\8d40758af0d446548c32740c4438c1c1\\results.json",
+        "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\build\\modeling_clipboard_publication_stable-1\\5e54e37f209247319c87b0c1b0505c2d\\results.json",
         "H:\\FreeCAD-src\\build\\rhino5-phase12-session-test\\adb190eff50c4a30bc30d71feb6ab165\\results.json",
         "H:\\FreeCAD-src\\build\\rhino5-phase12-user\\0a73cdc66d924e3a819fb1f8caeab4ff\\phase12-verification.json",
         "H:\\FreeCAD-src\\build\\rhino5-phase12-user\\0820a4cc36784674b95da2e84f16b114\\phase12-verification.json",
@@ -2372,8 +2372,8 @@
       ],
       "tests": {
         "status": "verified_after_fixture_fix",
-        "entrypoint": "H:\\FreeCAD-src\\build\\om9-perf-dev\\tests\\rhino5_verify_phase12.py",
-        "runtime": "H:/FreeCAD-src/build/om9-perf-sdk",
+        "entrypoint": "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\tests\\rhino5_verify_phase12.py",
+        "runtime": "H:/FreeCAD-src/build/lamynus-perf-sdk",
         "manifest_sha256": "5d06e5d1fd9070a14afb69800aa53f99c6001ddc1dc4bc159959f3e7476eac6d",
         "module_sha256": "187f5c55baf2ca715409194464c76ea938c919d35ade6f3781da58cb43d3835a",
         "caller_report": "H:\\FreeCAD-src\\build\\rhino5-phase12-session-test\\adb190eff50c4a30bc30d71feb6ab165\\results.json",
@@ -2395,8 +2395,8 @@
         "remaining_total_batches": null,
         "previous_full_run": {
           "status": "verified",
-          "entrypoint": "H:\\FreeCAD-src\\build\\om9-perf-dev\\tests\\rhino5_verify_phase12.py",
-          "runtime": "H:/FreeCAD-src/build/om9-perf-sdk",
+          "entrypoint": "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\tests\\rhino5_verify_phase12.py",
+          "runtime": "H:/FreeCAD-src/build/lamynus-perf-sdk",
           "manifest_sha256": "5d06e5d1fd9070a14afb69800aa53f99c6001ddc1dc4bc159959f3e7476eac6d",
           "caller_report": "H:\\FreeCAD-src\\build\\rhino5-phase12-session-test\\470a077ed53a4b168099c5d11169c15a\\results.json",
           "caller_report_sha256": "9c15034e4c86d72e434bcc047ca50b2fa2df30fe9c6a47893d6888620223b83d",
@@ -2429,19 +2429,19 @@
           "product_changed": false,
           "reason": "Immediate synthetic Paste after rapid fixture publication can encounter a transient Windows clipboard lock. Native command logs were previously absent from assertion reports.",
           "original_run_cause_inference": "Original failure omitted native stderr; same symptom reproduced with a captured native busy exception. No attribution to a specific foreign application.",
-          "red_report": "H:\\FreeCAD-src\\build\\om9-perf-dev\\build\\modeling_clipboard_publication_diagnostic-1\\8d40758af0d446548c32740c4438c1c1\\results.json",
+          "red_report": "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\build\\modeling_clipboard_publication_diagnostic-1\\8d40758af0d446548c32740c4438c1c1\\results.json",
           "red_sha256": "8b351814762aaa2ee5e09cfe41e8ec4869b369ee985dfa388c2b9d1af8e1bee0",
-          "green_report": "H:\\FreeCAD-src\\build\\om9-perf-dev\\build\\modeling_clipboard_publication_stable-1\\5e54e37f209247319c87b0c1b0505c2d\\results.json",
+          "green_report": "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\build\\modeling_clipboard_publication_stable-1\\5e54e37f209247319c87b0c1b0505c2d\\results.json",
           "green_sha256": "1007cffc45d0821fff5e996167569abc0ea33eccf1e2e577680e63d79d3f160c",
           "shortcut_iterations": 80,
           "objects_per_shortcut": 2,
           "product_paste_retries": 0,
           "fixture_busy_reads": 10,
           "foreign_fixture_preserved": true,
-          "targeted_summary": "H:\\FreeCAD-src\\build\\om9-perf-dev\\docs\\validation\\phase12-clipboard-postfix\\attempts\\2711fc597ba0414f9c63de13ed81fd39\\summary.json",
+          "targeted_summary": "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\docs\\validation\\phase12-clipboard-postfix\\attempts\\2711fc597ba0414f9c63de13ed81fd39\\summary.json",
           "targeted_reports": 6,
           "targeted_checks": 97,
-          "report_reader_report": "H:\\FreeCAD-src\\build\\om9-perf-dev\\build\\phase12-report-reader\\c566de35a8084482979bc6318176ded9\\results.json",
+          "report_reader_report": "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\build\\phase12-report-reader\\c566de35a8084482979bc6318176ded9\\results.json",
           "new_macro": "tests/modeling_clipboard_user_smoke.FCMacro"
         },
         "diagnostic_limitations": [
@@ -2580,7 +2580,7 @@
             "caller_error": "H:\\FreeCAD-src\\build\\rhino5-phase12-user\\9974f4fd1aa94ffe8df81bcab884f987\\manual-entry-error.txt",
             "caller_error_sha256": "672f5338e4ac0877afca4683ad6db9381ba46825f3634e28cace983e69175996",
             "caller_error_message": "IronPython rb stream returns str; byte newline argument raises TypeError.",
-            "subprocess_error": "Exception: H:\\FreeCAD-src\\build\\om9-perf-dev\\tests\\run_rhino5_phase12_verify.ps1:145\r\nLine |\r\n 145 |  … e $scripts[$file]){throw \"Test script changed while running: $file\"}}\r\n     |                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | Test script changed while running: H:\\FreeCAD-src\\build\\om9-perf-dev\\tests\\rhino5_verify_phase12.py\r\n\r\n",
+            "subprocess_error": "Exception: H:\\FreeCAD-src\\build\\lamynus-perf-dev\\tests\\run_rhino5_phase12_verify.ps1:145\r\nLine |\r\n 145 |  … e $scripts[$file]){throw \"Test script changed while running: $file\"}}\r\n     |                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | Test script changed while running: H:\\FreeCAD-src\\build\\lamynus-perf-dev\\tests\\rhino5_verify_phase12.py\r\n\r\n",
             "rhino_fixtures": 14,
             "rhino_checks_reported": 621,
             "host_reports_reported": 38,
@@ -2673,8 +2673,8 @@
           "helper_sha256": "94d0c79137381cab97a2549787a73a8dcf1b8fd845103548e9f881b3e1e9a09e",
           "caller_sha256": "2a98c3ee7fb7cd2483dde10d39a2fda336d78529775ae05372f37a52c551f7c8",
           "caller_normalized_lf_sha256": "2a98c3ee7fb7cd2483dde10d39a2fda336d78529775ae05372f37a52c551f7c8",
-          "unit_report": "H:\\FreeCAD-src\\build\\om9-perf-dev\\build\\phase12-timing-unit\\9a0b1a2da8f2422c95a27e3b0826dd05\\summary.json",
-          "report_reader_report": "H:\\FreeCAD-src\\build\\om9-perf-dev\\build\\phase12-report-reader\\39488f1587484a13a6816ec5ea8d7bae\\results.json",
+          "unit_report": "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\build\\phase12-timing-unit\\9a0b1a2da8f2422c95a27e3b0826dd05\\summary.json",
+          "report_reader_report": "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\build\\phase12-report-reader\\39488f1587484a13a6816ec5ea8d7bae\\results.json",
           "product_changed": false,
           "changes": [
             "Normalize ASCII binary-stream output to text before finding newlines and parsing JSON; ASCII length preserves byte offsets.",
@@ -2713,10 +2713,10 @@
               "status": "passed_11_checks_before_cache_reload_addition"
             }
           ],
-          "entrypoint": "H:\\FreeCAD-src\\build\\om9-perf-dev\\tests\\rhino5_verify_phase12_timing.py",
+          "entrypoint": "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\tests\\rhino5_verify_phase12_timing.py",
           "full_replay_report": "H:\\FreeCAD-src\\build\\rhino5-phase12-user\\4f741966ee8541e096b4a4f80a90dc4f\\phase12-verification.json"
         },
-        "current_entrypoint": "H:\\FreeCAD-src\\build\\om9-perf-dev\\tests\\rhino5_verify_phase12_timing.py"
+        "current_entrypoint": "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\tests\\rhino5_verify_phase12_timing.py"
       },
       "uncertainties": [
         "Scoped application verifier, not full openNURBS.",
@@ -2761,19 +2761,19 @@
             "owned_pid": 25948
           }
         ],
-        "summary_writer_report": "H:\\FreeCAD-src\\build\\om9-perf-dev\\build\\phase12-timing-summary\\29f5ce48fbb544079205a597f01a757f\\results.json",
+        "summary_writer_report": "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\build\\phase12-timing-summary\\29f5ce48fbb544079205a597f01a757f\\results.json",
         "summary_writer_sha256": "3d62d58d43d662062e1bfea4141925a0225a5a731ddc6b45c5f71eabc4218bf5",
-        "timing_summary": "H:\\FreeCAD-src\\build\\om9-perf-dev\\build\\phase12-timing-summary\\29f5ce48fbb544079205a597f01a757f\\timing-summary.json",
-        "unit_report": "H:\\FreeCAD-src\\build\\om9-perf-dev\\build\\phase12-timing-unit\\017a9c995acb4d55bd322d9a72332afb\\summary.json",
+        "timing_summary": "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\build\\phase12-timing-summary\\29f5ce48fbb544079205a597f01a757f\\timing-summary.json",
+        "unit_report": "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\build\\phase12-timing-unit\\017a9c995acb4d55bd322d9a72332afb\\summary.json",
         "rows": [
           {
             "fixture": "current-ring",
             "objects": 15,
             "rhino_copy_seconds": 0.11553989996900782,
             "rhino_paste_seconds": 0.0754810000071302,
-            "om9_copy_seconds": 17.091453800036106,
-            "om9_paste_seconds": 6.16487610002514,
-            "om9_copy_stages": {
+            "lamynus_copy_seconds": 17.091453800036106,
+            "lamynus_paste_seconds": 6.16487610002514,
+            "lamynus_copy_stages": {
               "document_guard": 9.499955922365189e-06,
               "gui_snapshot": 0.45861729996977374,
               "native_encode_validate": 15.758769200008828,
@@ -2782,16 +2782,16 @@
               "clipboard_publish": 0.7963157999911346,
               "total": 17.091453800036106
             },
-            "owned_om9_session_seconds": 111.21889340004418
+            "owned_lamynus_session_seconds": 111.21889340004418
           },
           {
             "fixture": "edited-and-new",
             "objects": 3,
             "rhino_copy_seconds": 0.02933719998691231,
             "rhino_paste_seconds": 0.009875700052361935,
-            "om9_copy_seconds": 0.8812855000142008,
-            "om9_paste_seconds": 0.6114197000279091,
-            "om9_copy_stages": {
+            "lamynus_copy_seconds": 0.8812855000142008,
+            "lamynus_paste_seconds": 0.6114197000279091,
+            "lamynus_copy_stages": {
               "document_guard": 7.599999662488699e-06,
               "gui_snapshot": 0.00245939998421818,
               "native_encode_validate": 0.013282500032801181,
@@ -2800,16 +2800,16 @@
               "clipboard_publish": 0.6301019000238739,
               "total": 0.8812855000142008
             },
-            "owned_om9_session_seconds": 6.085344500024803
+            "owned_lamynus_session_seconds": 6.085344500024803
           },
           {
             "fixture": "current-mesh",
             "objects": 2,
             "rhino_copy_seconds": 2.4792020000168122,
             "rhino_paste_seconds": 0.029558899987023324,
-            "om9_copy_seconds": 1.990301100013312,
-            "om9_paste_seconds": 0.8314845999702811,
-            "om9_copy_stages": {
+            "lamynus_copy_seconds": 1.990301100013312,
+            "lamynus_paste_seconds": 0.8314845999702811,
+            "lamynus_copy_stages": {
               "document_guard": 9.300012607127428e-06,
               "gui_snapshot": 0.26794250000966713,
               "native_encode_validate": 0.9081696000066586,
@@ -2818,7 +2818,7 @@
               "clipboard_publish": 0.7051494000479579,
               "total": 1.990301100013312
             },
-            "owned_om9_session_seconds": 8.624309999984689
+            "owned_lamynus_session_seconds": 8.624309999984689
           }
         ],
         "product_changed": false,
@@ -2837,7 +2837,7 @@
         "limitations": [
           "Elapsed wall time includes small instrumentation overhead. Native encode/validate combines BRep load/conversion/archive writing/reread validation; this does not attribute its internal substeps.",
           "Stage times are inclusive; do not sum nested native/archive/clipboard stages.",
-          "Owned OM9 session includes startup, oracles, mass/topology measurements, persistence and exit, not pure Copy/Paste.",
+          "Owned LAMYNUS session includes startup, oracles, mass/topology measurements, persistence and exit, not pure Copy/Paste.",
           "Actual three-fixture probe has geometry checks and Rhino SaveAs, but does not replace the full14fixture/175saved-reread acceptance proof.",
           "Full updated caller entry is prepared; prior user ca077 full PASS belongs to the earlier test hashes.",
           "No product optimization was implemented or speedup claimed. Python is required Rhino IronPython/FreeCAD host test instrumentation, not portable product logic."
@@ -2876,8 +2876,8 @@
           "helper_sha256": "94d0c79137381cab97a2549787a73a8dcf1b8fd845103548e9f881b3e1e9a09e",
           "caller_sha256": "2a98c3ee7fb7cd2483dde10d39a2fda336d78529775ae05372f37a52c551f7c8",
           "caller_normalized_lf_sha256": "2a98c3ee7fb7cd2483dde10d39a2fda336d78529775ae05372f37a52c551f7c8",
-          "unit_report": "H:\\FreeCAD-src\\build\\om9-perf-dev\\build\\phase12-timing-unit\\9a0b1a2da8f2422c95a27e3b0826dd05\\summary.json",
-          "report_reader_report": "H:\\FreeCAD-src\\build\\om9-perf-dev\\build\\phase12-report-reader\\39488f1587484a13a6816ec5ea8d7bae\\results.json",
+          "unit_report": "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\build\\phase12-timing-unit\\9a0b1a2da8f2422c95a27e3b0826dd05\\summary.json",
+          "report_reader_report": "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\build\\phase12-report-reader\\39488f1587484a13a6816ec5ea8d7bae\\results.json",
           "product_changed": false,
           "changes": [
             "Normalize ASCII binary-stream output to text before finding newlines and parsing JSON; ASCII length preserves byte offsets.",
@@ -2916,7 +2916,7 @@
               "status": "passed_11_checks_before_cache_reload_addition"
             }
           ],
-          "entrypoint": "H:\\FreeCAD-src\\build\\om9-perf-dev\\tests\\rhino5_verify_phase12_timing.py",
+          "entrypoint": "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\tests\\rhino5_verify_phase12_timing.py",
           "full_replay_report": "H:\\FreeCAD-src\\build\\rhino5-phase12-user\\4f741966ee8541e096b4a4f80a90dc4f\\phase12-verification.json"
         },
         "latest_user_attempt": {
@@ -2956,78 +2956,78 @@
             {
               "fixture": "cm-converted-mm",
               "rhino_copy_seconds": 0.028292100003454834,
-              "om9_paste_seconds": 0.6857537000323646,
-              "om9_copy_seconds": 0.8354327999986708,
+              "lamynus_paste_seconds": 0.6857537000323646,
+              "lamynus_copy_seconds": 0.8354327999986708,
               "rhino_paste_seconds": 0.009251700015738606
             },
             {
               "fixture": "current-extrusion",
               "rhino_copy_seconds": 0.034293800010345876,
-              "om9_paste_seconds": 0.622471000009682,
-              "om9_copy_seconds": 0.7639018999761902,
+              "lamynus_paste_seconds": 0.622471000009682,
+              "lamynus_copy_seconds": 0.7639018999761902,
               "rhino_paste_seconds": 0.011088699975516647
             },
             {
               "fixture": "current-mesh",
               "rhino_copy_seconds": 2.3566723000258207,
-              "om9_paste_seconds": 0.7800387000315823,
-              "om9_copy_seconds": 1.8629666999913752,
+              "lamynus_paste_seconds": 0.7800387000315823,
+              "lamynus_copy_seconds": 1.8629666999913752,
               "rhino_paste_seconds": 0.027995800017379224
             },
             {
               "fixture": "current-point",
               "rhino_copy_seconds": 0.024125299998559058,
-              "om9_paste_seconds": 0.6127503999741748,
-              "om9_copy_seconds": 0.8492974999826401,
+              "lamynus_paste_seconds": 0.6127503999741748,
+              "lamynus_copy_seconds": 0.8492974999826401,
               "rhino_paste_seconds": 0.005818900011945516
             },
             {
               "fixture": "current-ring",
               "rhino_copy_seconds": 0.10657409997656941,
-              "om9_paste_seconds": 5.555804500007071,
-              "om9_copy_seconds": 16.145520800026134,
+              "lamynus_paste_seconds": 5.555804500007071,
+              "lamynus_copy_seconds": 16.145520800026134,
               "rhino_paste_seconds": 0.07626030000392348
             },
             {
               "fixture": "edited-and-new",
               "rhino_copy_seconds": 0.029465299972798675,
-              "om9_paste_seconds": 0.6204986000084318,
-              "om9_copy_seconds": 0.8542536999448203,
+              "lamynus_paste_seconds": 0.6204986000084318,
+              "lamynus_copy_seconds": 0.8542536999448203,
               "rhino_paste_seconds": 0.010045000002719462
             },
             {
               "fixture": "edited-cloud",
               "rhino_copy_seconds": 0.02763929998036474,
-              "om9_paste_seconds": 0.5392884999746457,
-              "om9_copy_seconds": 0.8115710000274703,
+              "lamynus_paste_seconds": 0.5392884999746457,
+              "lamynus_copy_seconds": 0.8115710000274703,
               "rhino_paste_seconds": 0.010481399949640036
             },
             {
               "fixture": "mm",
               "rhino_copy_seconds": 0.029916199971921742,
-              "om9_paste_seconds": 0.6810485000023618,
-              "om9_copy_seconds": 0.7389325000112876,
+              "lamynus_paste_seconds": 0.6810485000023618,
+              "lamynus_copy_seconds": 0.7389325000112876,
               "rhino_paste_seconds": 0.009847200009971857
             },
             {
               "fixture": "native-cm",
               "rhino_copy_seconds": 0.032478799985256046,
-              "om9_paste_seconds": 0.6952467999653891,
-              "om9_copy_seconds": 0.8273160000098869,
+              "lamynus_paste_seconds": 0.6952467999653891,
+              "lamynus_copy_seconds": 0.8273160000098869,
               "rhino_paste_seconds": 0.011409700033254921
             },
             {
               "fixture": "placed-cad",
               "rhino_copy_seconds": 0.029845699958968908,
-              "om9_paste_seconds": 0.6385824999888428,
-              "om9_copy_seconds": 0.8380290999775752,
+              "lamynus_paste_seconds": 0.6385824999888428,
+              "lamynus_copy_seconds": 0.8380290999775752,
               "rhino_paste_seconds": 0.009829099988564849
             },
             {
               "fixture": "source-and-link",
               "rhino_copy_seconds": 0.03235130000393838,
-              "om9_paste_seconds": 0.5825309000210837,
-              "om9_copy_seconds": 0.8391984999761917,
+              "lamynus_paste_seconds": 0.5825309000210837,
+              "lamynus_copy_seconds": 0.8391984999761917,
               "rhino_paste_seconds": 0.009007200016640127
             }
           ],
@@ -3043,8 +3043,8 @@
       },
       "evidence": [
         "H:\\FreeCAD-src\\build\\rhino5-phase12-user-clipboard\\fda5c6bc4f6c40268a7b08afe5db2ac2\\rhino5-results.json",
-        "H:\\FreeCAD-src\\build\\om9-perf-dev\\build\\phase12-timing-summary\\29f5ce48fbb544079205a597f01a757f\\results.json",
-        "H:\\FreeCAD-src\\build\\om9-perf-dev\\build\\phase12-timing-unit\\017a9c995acb4d55bd322d9a72332afb\\summary.json",
+        "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\build\\phase12-timing-summary\\29f5ce48fbb544079205a597f01a757f\\results.json",
+        "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\build\\phase12-timing-unit\\017a9c995acb4d55bd322d9a72332afb\\summary.json",
         "H:\\FreeCAD-src\\build\\rhino5-phase12-user\\9974f4fd1aa94ffe8df81bcab884f987\\phase12-verification.json",
         "H:\\FreeCAD-src\\build\\rhino5-timing-reader-regression\\5bb910894a9846bb9192b483319c334b\\results.json",
         "H:\\FreeCAD-src\\build\\rhino5-timing-reader-regression\\7c38ad16b42846b0b1ea6aeefe0d60c2\\results.json",
@@ -3057,14 +3057,14 @@
       "key": "modeling-phase-3-20261009",
       "stage": "application_acceptance",
       "feature_ids": [
-        "OM9-FILE-012",
-        "OM9-SURFACE-001",
-        "OM9-SURFACE-003",
-        "OM9-SURFACE-009",
-        "OM9-TOP11-005",
-        "OM9-TOP11-008",
-        "OM9-TOP11-010",
-        "OM9-SOLID-001"
+        "LAMYNUS-FILE-012",
+        "LAMYNUS-SURFACE-001",
+        "LAMYNUS-SURFACE-003",
+        "LAMYNUS-SURFACE-009",
+        "LAMYNUS-TOP11-005",
+        "LAMYNUS-TOP11-008",
+        "LAMYNUS-TOP11-010",
+        "LAMYNUS-SOLID-001"
       ],
       "status": "accepted_scoped",
       "outputs": [
@@ -3073,16 +3073,16 @@
         "tests/rhino5_verify_phase3.py"
       ],
       "evidence": [
-        "H:\\FreeCAD-src\\build\\om9-phase3-dev\\build\\phase3-gate-attempt-8\\phase3-verification.json",
+        "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\build\\phase3-gate-attempt-8\\phase3-verification.json",
         "H:\\FreeCAD-src\\build\\rhino5-phase3-user-clipboard\\edc5ab053fa94da6a9ea24c919cac957\\rhino5-results.json",
-        "H:\\FreeCAD-src\\build\\om9-phase3-dev\\build\\modeling_clipboard_saved_reimport-1\\3ab177bf672f444fb747b0c25f544d5e\\results.json",
-        "H:\\FreeCAD-src\\build\\om9-phase3-dev\\docs\\validation\\modeling-phase-3\\final-review.md",
-        "H:\\FreeCAD-src\\build\\om9-phase3-dev\\docs\\validation\\modeling-phase-3\\user-verification.json"
+        "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\build\\modeling_clipboard_saved_reimport-1\\3ab177bf672f444fb747b0c25f544d5e\\results.json",
+        "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\docs\\validation\\modeling-phase-3\\final-review.md",
+        "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\docs\\validation\\modeling-phase-3\\user-verification.json"
       ],
       "tests": [
         {
           "command": "Phase3 final application gate",
-          "result": "15 fixtures; 599 Rhino; 504 OM9 checks"
+          "result": "15 fixtures; 599 Rhino; 504 LAMYNUS checks"
         },
         {
           "command": "Rust/native/tools/format/Clippy",
@@ -3096,14 +3096,14 @@
         "status": "accepted_scoped",
         "implementation_verified": true,
         "application_accepted": true,
-        "source_root": "H:\\FreeCAD-src\\build\\om9-phase3-dev",
-        "runtime": "H:\\FreeCAD-src\\build\\om9-phase3-sdk",
-        "manifest": "H:\\FreeCAD-src\\build\\om9-phase3-sdk\\phase3-build.json",
+        "source_root": "H:\\FreeCAD-src\\build\\lamynus-phase3-dev",
+        "runtime": "H:\\FreeCAD-src\\build\\lamynus-phase3-sdk",
+        "manifest": "H:\\FreeCAD-src\\build\\lamynus-phase3-sdk\\phase3-build.json",
         "manifest_sha256": "bc22bb5c662e0e4c268a03f253d3c2a6e211842ee1e13d431f136da6e01ad622",
         "module_sha256": "5d6f16ed8df443d6dd6c240cf72b00f2531608f67702dd0e804a33144f6ea673",
         "requirements": "requirements.json",
         "requirement_groups": 18,
-        "application_gate": "H:\\FreeCAD-src\\build\\om9-phase3-dev\\build\\phase3-gate-attempt-8\\phase3-verification.json",
+        "application_gate": "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\build\\phase3-gate-attempt-8\\phase3-verification.json",
         "application_gate_sha256": "7b90afe88d305c389501a9d24082efab9f1541a6d87198339924d43b2aa26651",
         "fixtures": 15,
         "rhino_checks": 599,
@@ -3117,7 +3117,7 @@
           "host_reports": 11,
           "host_checks": 218,
           "saved_reread_checks": 120,
-          "saved_reread_report": "H:\\FreeCAD-src\\build\\om9-phase3-dev\\build\\modeling_clipboard_saved_reimport-1\\3ab177bf672f444fb747b0c25f544d5e\\results.json",
+          "saved_reread_report": "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\build\\modeling_clipboard_saved_reimport-1\\3ab177bf672f444fb747b0c25f544d5e\\results.json",
           "saved_reread_sha256": "bc197d05b3e05f7b10d7c00ad18ff1828358237fad1152d4a71bc591e0c979b3"
         },
         "rust_tests": 152,
@@ -3126,7 +3126,7 @@
         "format": "passed",
         "strict_clippy": "passed",
         "review": {
-          "report": "H:\\FreeCAD-src\\build\\om9-phase3-dev\\docs\\validation\\modeling-phase-3\\final-review.md",
+          "report": "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\docs\\validation\\modeling-phase-3\\final-review.md",
           "report_sha256": "23ce93536f0bad8382ad558d87c97f202b07dda5e102948a3a61e6d3f5e2153f",
           "reviewer": "/root/phase3_whole_review",
           "model": "gpt-6-astra/high",
@@ -3140,64 +3140,64 @@
               "finding": 1,
               "severity": "Critical",
               "test": "Trim-all empty output preserves inputs and transaction",
-              "red": "H:\\FreeCAD-src\\build\\om9-phase3-dev\\build\\modeling_phase3_review_smoke-1\\2d435ff93f1f4e1190de6bbd8ba6bf0f\\results.json",
+              "red": "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\build\\modeling_phase3_review_smoke-1\\2d435ff93f1f4e1190de6bbd8ba6bf0f\\results.json",
               "red_sha256": "9c7be4dc1a90dda2133eb0211162c504b7ef56aa262940005f564d448914ee04",
-              "green": "H:\\FreeCAD-src\\build\\om9-phase3-dev\\build\\modeling_phase3_review_smoke-1\\54287c9deddc423e9620d95c1848eddc\\results.json",
+              "green": "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\build\\modeling_phase3_review_smoke-1\\54287c9deddc423e9620d95c1848eddc\\results.json",
               "green_sha256": "c82e30c468c3a109d4215274d13db354a52f4ca9b58bcd6e04a1eb8409c1ad7b"
             },
             {
               "finding": 2,
               "severity": "Important",
               "test": "mouse Loft preserves whole imported polycurve",
-              "red": "H:\\FreeCAD-src\\build\\om9-phase3-dev\\build\\modeling_phase3_review_smoke-1\\2d435ff93f1f4e1190de6bbd8ba6bf0f\\results.json",
+              "red": "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\build\\modeling_phase3_review_smoke-1\\2d435ff93f1f4e1190de6bbd8ba6bf0f\\results.json",
               "red_sha256": "9c7be4dc1a90dda2133eb0211162c504b7ef56aa262940005f564d448914ee04",
-              "green": "H:\\FreeCAD-src\\build\\om9-phase3-dev\\build\\modeling_phase3_review_smoke-1\\54287c9deddc423e9620d95c1848eddc\\results.json",
+              "green": "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\build\\modeling_phase3_review_smoke-1\\54287c9deddc423e9620d95c1848eddc\\results.json",
               "green_sha256": "c82e30c468c3a109d4215274d13db354a52f4ca9b58bcd6e04a1eb8409c1ad7b"
             },
             {
               "finding": 3,
               "severity": "Important",
               "test": "Edit mixed unsupported preselection rejects whole set",
-              "red": "H:\\FreeCAD-src\\build\\om9-phase3-dev\\build\\modeling_phase3_review_smoke-1\\2d435ff93f1f4e1190de6bbd8ba6bf0f\\results.json",
+              "red": "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\build\\modeling_phase3_review_smoke-1\\2d435ff93f1f4e1190de6bbd8ba6bf0f\\results.json",
               "red_sha256": "9c7be4dc1a90dda2133eb0211162c504b7ef56aa262940005f564d448914ee04",
-              "green": "H:\\FreeCAD-src\\build\\om9-phase3-dev\\build\\modeling_phase3_review_smoke-1\\54287c9deddc423e9620d95c1848eddc\\results.json",
+              "green": "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\build\\modeling_phase3_review_smoke-1\\54287c9deddc423e9620d95c1848eddc\\results.json",
               "green_sha256": "c82e30c468c3a109d4215274d13db354a52f4ca9b58bcd6e04a1eb8409c1ad7b"
             },
             {
               "finding": 4,
               "severity": "Important",
               "test": "surface Join applies chosen kernel tolerance",
-              "red": "H:\\FreeCAD-src\\build\\om9-phase3-dev\\build\\modeling_phase3_review_smoke-1\\2d435ff93f1f4e1190de6bbd8ba6bf0f\\results.json",
+              "red": "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\build\\modeling_phase3_review_smoke-1\\2d435ff93f1f4e1190de6bbd8ba6bf0f\\results.json",
               "red_sha256": "9c7be4dc1a90dda2133eb0211162c504b7ef56aa262940005f564d448914ee04",
-              "green": "H:\\FreeCAD-src\\build\\om9-phase3-dev\\build\\modeling_phase3_review_smoke-1\\54287c9deddc423e9620d95c1848eddc\\results.json",
+              "green": "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\build\\modeling_phase3_review_smoke-1\\54287c9deddc423e9620d95c1848eddc\\results.json",
               "green_sha256": "c82e30c468c3a109d4215274d13db354a52f4ca9b58bcd6e04a1eb8409c1ad7b"
             },
             {
               "finding": 5,
               "severity": "Important",
               "test": "cutter constructed by actual native primitive command",
-              "red": "H:\\FreeCAD-src\\build\\om9-phase3-dev\\build\\modeling_ring_workflow_smoke-1\\2e96350a2e3048f08d158376c4627ac2\\results.json",
+              "red": "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\build\\modeling_ring_workflow_smoke-1\\2e96350a2e3048f08d158376c4627ac2\\results.json",
               "red_sha256": "37c028a4d93262d197384d83b8e6575b0cb1876f028f6042154a0b389d0034b7",
-              "green": "H:\\FreeCAD-src\\build\\om9-phase3-dev\\build\\modeling_ring_workflow_smoke-1\\7d909feb198148dc9f1e76af11cdb4e3\\results.json",
+              "green": "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\build\\modeling_ring_workflow_smoke-1\\7d909feb198148dc9f1e76af11cdb4e3\\results.json",
               "green_sha256": "7d3e6514b814905451fdc3210cbfb0dc9d06902094e3d0c1705abc5a517e500a"
             },
             {
               "finding": 6,
               "severity": "Important",
               "test": "Difference keeps independently specified negative Y region",
-              "red": "H:\\FreeCAD-src\\build\\om9-phase3-dev\\docs\\validation\\modeling-phase-3\\review-tdd-observations.md",
+              "red": "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\docs\\validation\\modeling-phase-3\\review-tdd-observations.md",
               "red_sha256": "d1f9b7f2d4d561339c7afbef7d406ca05762ccf7b9d0c2c0a67c885603570fd1",
-              "green": "H:\\FreeCAD-src\\build\\om9-phase3-dev\\build\\modeling_ring_workflow_smoke-1\\7d909feb198148dc9f1e76af11cdb4e3\\results.json",
+              "green": "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\build\\modeling_ring_workflow_smoke-1\\7d909feb198148dc9f1e76af11cdb4e3\\results.json",
               "green_sha256": "7d3e6514b814905451fdc3210cbfb0dc9d06902094e3d0c1705abc5a517e500a"
             }
           ],
           "deferred_minors": [],
           "whole_suite": {
-            "application_gate": "H:\\FreeCAD-src\\build\\om9-phase3-dev\\build\\phase3-gate-attempt-8\\phase3-verification.json",
+            "application_gate": "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\build\\phase3-gate-attempt-8\\phase3-verification.json",
             "application_gate_sha256": "7b90afe88d305c389501a9d24082efab9f1541a6d87198339924d43b2aa26651",
             "clipboard": "H:/FreeCAD-src/build/rhino5-phase3-user-clipboard/edc5ab053fa94da6a9ea24c919cac957/rhino5-results.json",
             "clipboard_sha256": "17dc626d9cbadb63988f77cce485bf9c943129f60047e2c257033397bd79cd30",
-            "saved_reread": "H:\\FreeCAD-src\\build\\om9-phase3-dev\\build\\modeling_clipboard_saved_reimport-1\\3ab177bf672f444fb747b0c25f544d5e\\results.json",
+            "saved_reread": "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\build\\modeling_clipboard_saved_reimport-1\\3ab177bf672f444fb747b0c25f544d5e\\results.json",
             "saved_reread_sha256": "bc197d05b3e05f7b10d7c00ad18ff1828358237fad1152d4a71bc591e0c979b3",
             "rust_tests": 152,
             "native_suites": 10,
@@ -3213,7 +3213,7 @@
         "remaining_total_batches": null,
         "full_opennurbs_complete": false,
         "primary_integrated": false,
-        "user_entry": "H:\\FreeCAD-src\\build\\om9-phase3-dev\\tests\\rhino5_verify_phase3.py",
+        "user_entry": "H:\\FreeCAD-src\\build\\lamynus-phase3-dev\\tests\\rhino5_verify_phase3.py",
         "limitations": [
           "Scoped analytic/native modeling evidence, not all openNURBS types/properties",
           "Surface CV, fillet/offset, history and render are not activated by this phase",
@@ -3244,7 +3244,7 @@
       "key": "layer-session-handoff-20261010",
       "stage": "build-validation",
       "feature_ids": [
-        "OM9-LAYER-001"
+        "LAMYNUS-LAYER-001"
       ],
       "status": "in_progress",
       "implementation_verified": false,
@@ -3261,14 +3261,14 @@
         "docs/validation/layer-session/matrix-idle-partial.json",
         "docs/validation/layer-session/matrix-current-preparation.json",
         "docs/validation/layer-session/matrix-load-menu-fix.json",
-        "docs/superpowers/plans/2026-10-10-matrix-om9-handoff-test.md",
+        "docs/superpowers/plans/2026-10-10-matrix-lamynus-handoff-test.md",
         "docs/validation/layer-session/matrix-handoff-test-preparation.json",
         "docs/validation/layer-session/matrix-handoff-failure-analysis.json",
         "docs/validation/layer-session/matrix-model-iterator-fix.json",
         "docs/validation/layer-session/matrix-rust-palette-preparation.json",
         "docs/validation/layer-session/matrix-witness-fix.json",
         "docs/validation/layer-session/matrix-undo-gate-preparation.json",
-        "docs/validation/layer-session/om9-only-undo-scope.json",
+        "docs/validation/layer-session/lamynus-only-undo-scope.json",
         "docs/validation/layer-session/palette-native-acceptance.json"
       ],
       "evidence": [
@@ -3276,28 +3276,28 @@
         "Real Command Copy asserts current selected geometry records2; single viewport Ctrl+V and FCStd reopen retain expected6 objects.",
         "Shared FreeCAD host unchanged; candidate plugin outputs/profile isolated.",
         "Actual direct Matrix user run232bcde1: read-only API9/9 PASS, frontend/core loaded and document stamp unchanged. Full command API gate/Undo/rollback and two-way handoff remain unverified.",
-        "Source trust foundation: Rust262, native Release8 suites, actual OM9 provenance11 and import Undo/Redo26 pass; source .3dm bytes unchanged. Retained public routing and full application acceptance still pending.",
+        "Source trust foundation: Rust262, native Release8 suites, actual LAMYNUS provenance11 and import Undo/Redo26 pass; source .3dm bytes unchanged. Retained public routing and full application acceptance still pending.",
         "Native source-owner strict type/property guards: RED5→GREEN14, current-plugin receive26 and native8 pass; full retained collection remains pending.",
         "Actual independent Matrix-loaded diagnostic plugin commands run; native Undo restores geometry/layer flags/colors but not active cursor. Prepared private cursor/Idle correction and HKLM cleanup require native replay.",
         "Actual Matrix diagnostic08fa: two one-command Undo/Redo cycles restore current layer, geometry/colors/flags; injected rollback times out with a dialog. Prepared separate native/persistent before-image fix passes offline RED/GREEN and SDK compile; full command gate remains false.",
         "User selected current Matrix dedicated blank document, no new Rhino application. Default command entry rerouted; distinct own native diagnostic GUID. Seven preparation groups pass: SDK build, Python8, registry9, actual installed IronPython4 syntax/UTF8, PS4 syntax, constrained-child rollback boundary. Actual current-session native replay pending; no product acceptance implied.",
-        "User current-session run29b06 confirms Matrix loaded but own diagnostic path loader stalls before fixture. FileName/menu-exit correction passes offline8 and installed IronPython4; actual current gate remains pending. Matrix-only diagnostic is distinct from full Matrix/OM9 Copy/Paste roundtrip.",
-        "User rejects the artificial Rhino diagnostic plugin for the transfer test. Default entry replaced with native Matrix clipboard/local Undo and one owned OM9 companion, no Rhino process/plugin/registry actions. OM9 companion actual smoke8 PASS plus offline7/installed IronPython3 and PS syntax preparation; actual Matrix two-app replay pending.",
-        "Actual Matrix/OM9 run303c FAIL: Matrix native metadata absent, empty palette/colors missing, reverse Paste/count and owned cleanup fail. Actual installed IronPython snapshot CLR Byte JSON RED->GREEN; guarded Idle and durable per-stage/terminal diagnostics prepared. Fresh owned OM9 companion e16ad8 PASS checks8; full product transfer remains unaccepted.",
+        "User current-session run29b06 confirms Matrix loaded but own diagnostic path loader stalls before fixture. FileName/menu-exit correction passes offline8 and installed IronPython4; actual current gate remains pending. Matrix-only diagnostic is distinct from full Matrix/LAMYNUS Copy/Paste roundtrip.",
+        "User rejects the artificial Rhino diagnostic plugin for the transfer test. Default entry replaced with native Matrix clipboard/local Undo and one owned LAMYNUS companion, no Rhino process/plugin/registry actions. LAMYNUS companion actual smoke8 PASS plus offline7/installed IronPython3 and PS syntax preparation; actual Matrix two-app replay pending.",
+        "Actual Matrix/LAMYNUS run303c FAIL: Matrix native metadata absent, empty palette/colors missing, reverse Paste/count and owned cleanup fail. Actual installed IronPython snapshot CLR Byte JSON RED->GREEN; guarded Idle and durable per-stage/terminal diagnostics prepared. Fresh owned LAMYNUS companion e16ad8 PASS checks8; full product transfer remains unaccepted.",
         "Installed Rhino5 SDK proves IdefObjects=true means ONLY definition members; previous native model inventory/count/cleanup were invalid. RED->GREEN iterator regression, offline10, installed IronPython5 syntax plus executed snapshot JSON pass. Actual read-only observation a8ad89 unchanged stamp, model inventory invalid. Bounded owned-fixture recovery prepared; actual recovery/full replay pending.",
         "Actual user recovery30c4 PASS removed five owned objects/30 layers; observed34-layer palette preserved, historical exact before unavailable. Separate Rust Matrix wrapper9 tests, strict fmt/Clippy, real x64 managed ABI, installed SDK adapter build/IronPython3 and harness10 pass. Full palette/own flags/digest/persistent presence use shared Rust. Current Matrix native two-app rollback/two-cycle Undo gate pending; no RHP/Rhino launch or FreeCAD/plugin rebuild.",
-        "Native dc77 run: Matrix->OM9 full palette/geometry/locks/active and actual local Undo/Redo PASS. Reverse receive failed at injected after-layer rollback and cleanup: Rhino5 SetUserString uses ConstPointer while CommitChanges refuses a document-controlled wrapper. Native helper now uses EnsurePrivateCopy + LayerTable.Modify; behavior-model RED reproduced exact failure, GREEN5 + Rust9/ABI/harness10/recovery-ownership5/installed-IronPython4 and SDK build PASS. Actual reverse rollback, repeated Undo/Redo and dc77 recovery remain pending; full handoff/UI packaging not accepted.",
+        "Native dc77 run: Matrix->LAMYNUS full palette/geometry/locks/active and actual local Undo/Redo PASS. Reverse receive failed at injected after-layer rollback and cleanup: Rhino5 SetUserString uses ConstPointer while CommitChanges refuses a document-controlled wrapper. Native helper now uses EnsurePrivateCopy + LayerTable.Modify; behavior-model RED reproduced exact failure, GREEN5 + Rust9/ABI/harness10/recovery-ownership5/installed-IronPython4 and SDK build PASS. Actual reverse rollback, repeated Undo/Redo and dc77 recovery remain pending; full handoff/UI packaging not accepted.",
         "Actual 01fe run:20 checks,16 PASS; geometry/full palette/locks/active pass BOTH directions, both injected rollback stages pass, cleanup/owned companion finish pass. Only four Matrix Undo/Redo equality checks fail. Original run lacks snapshots at those steps, so exact cause remains unproven. Prepared explicit native cursor readiness/error/10s gate (old one-yield RED3 -> GREEN3), native queue/projection trace, four Undo/Redo snapshots and field differences; full raw comparisons unchanged. Actual replay pending, application acceptance false.",
-        "User 2026-10-10 narrowed Undo/Redo to OM9 only; Matrix transfer remains required. Removed custom Matrix Undo callbacks/test commands and active-cursor code; bootstrap detaches only old owned diagnostic hooks. Historical117f report is preserved FAIL under its original broader scope; explicit reassessment passes all16 now-required native checks (both transfers, OM9 Undo/Redo, two rollback faults, cleanup). New transfer-only adapter SDK build/Rust9/ABI/harness12/witness5/recovery5/IronPython4 pass; fresh native candidate replay and OM9 UI deployment remain pending.",
-        "Native7c9 run: all16 required application checks PASS on exact current managed/Rust/OM9 candidate runtime. Both transfer directions preserve full palette, locks/visibility/current and geometry; actual OM9 Undo/Redo, two rollback injections and cleanup PASS. Original false terminal FAIL is preserved; separate handoff-verification.json confirms scoped acceptance using current evaluator. Cached old criteria reproduced under installed Rhino5 IronPython; fresh module loader resolves summary-only bug and rejects real OM9 Undo failure. No new native run, no full Tasks1-5 closure, no primary UI deployment claim."
+        "User 2026-10-10 narrowed Undo/Redo to LAMYNUS only; Matrix transfer remains required. Removed custom Matrix Undo callbacks/test commands and active-cursor code; bootstrap detaches only old owned diagnostic hooks. Historical117f report is preserved FAIL under its original broader scope; explicit reassessment passes all16 now-required native checks (both transfers, LAMYNUS Undo/Redo, two rollback faults, cleanup). New transfer-only adapter SDK build/Rust9/ABI/harness12/witness5/recovery5/IronPython4 pass; fresh native candidate replay and LAMYNUS UI deployment remain pending.",
+        "Native7c9 run: all16 required application checks PASS on exact current managed/Rust/LAMYNUS candidate runtime. Both transfer directions preserve full palette, locks/visibility/current and geometry; actual LAMYNUS Undo/Redo, two rollback injections and cleanup PASS. Original false terminal FAIL is preserved; separate handoff-verification.json confirms scoped acceptance using current evaluator. Cached old criteria reproduced under installed Rhino5 IronPython; fresh module loader resolves summary-only bug and rejects real LAMYNUS Undo failure. No new native run, no full Tasks1-5 closure, no primary UI deployment claim."
       ],
       "uncertainty": [
         "Retained archive/block full Session provenance and dependency context remains unsupported.",
         "Remaining native property/tree/Delete/transform guards and receive failure after layer projection.",
         "Actual Matrix Rust/C# product bridge, both-direction file/clipboard acceptance, heavy metadata/A-B timings and final whole-source review remain pending."
       ],
-      "next_action": "Continue OM9 product UI deployment and remaining original transfer/lifecycle/retained/performance tasks. No repeat of this five-fixture native gate required for the summary-only fix.",
-      "undo_scope": "om9_only",
+      "next_action": "Continue LAMYNUS product UI deployment and remaining original transfer/lifecycle/retained/performance tasks. No repeat of this five-fixture native gate required for the summary-only fix.",
+      "undo_scope": "lamynus_only",
       "native_transfer_scope_accepted": true
     },
     {
@@ -3311,9 +3311,9 @@
       ],
       "checks": 217.0,
       "limitations": [
-        "Stock FreeCAD 1.1 commits prior document drafts when a new transaction starts in another document; verified without OM9. Single active document workflow tested."
+        "Stock FreeCAD 1.1 commits prior document drafts when a new transaction starts in another document; verified without LAMYNUS. Single active document workflow tested."
       ],
-      "release_url": "https://github.com/MYuitsu/OpenMatrix9/releases/tag/v0.0.2",
+      "release_url": "https://github.com/MYuitsu/Lamynus/releases/tag/v0.0.2",
       "source_commit": "aebddfae3611929783ceb50b7c3edd20649b54ba",
       "installed_user_discovery_checks": 12,
       "extracted_package_startup_checks": 12,
@@ -3326,10 +3326,10 @@
       "feature_ids": [],
       "procedure_va": null,
       "outputs": [
-        "launcher/Start-OM9.cmd",
-        "launcher/Start-OM9.ps1",
-        "launcher/Start-OM9.FCMacro",
-        "launcher/OpenMatrix9.ico",
+        "launcher/Start-LAMYNUS.cmd",
+        "launcher/Start-LAMYNUS.ps1",
+        "launcher/Start-LAMYNUS.FCMacro",
+        "launcher/Lamynus.ico",
         "tools/build-launcher-bundle.py",
         "tools/tests/launcher-tests.ps1",
         "README.md",
@@ -3365,7 +3365,7 @@
       "feature_ids": [],
       "procedure_va": null,
       "outputs": [
-        "launcher/Start-OM9.ps1",
+        "launcher/Start-LAMYNUS.ps1",
         "launcher/README.md",
         "tools/build-launcher-bundle.py",
         "tools/tests/launcher-tests.ps1",
@@ -3403,16 +3403,16 @@
         "All earlier experimental stock-host and modeling limits remain."
       ],
       "next_document": "docs/validation/2026-10-11-launcher-r2.md",
-      "next_action": "Use Desktop or Start Menu icons; on a notified new release, download/extract its bundle and run its Start-OM9.cmd."
+      "next_action": "Use Desktop or Start Menu icons; on a notified new release, download/extract its bundle and run its Start-LAMYNUS.cmd."
     }
   ],
   "publication_push_20261008": {
-    "repository": "https://github.com/MYuitsu/OpenMatrix9",
+    "repository": "https://github.com/MYuitsu/Lamynus",
     "branch": "codex/3dm-preservation-fast-import",
     "feature_commit": "241274243b89125897625c76033bf556b039abcc",
     "head_commit": "85ea4d0595ae0d3416b48c968bed930381d17c46",
     "remote_verified": true,
-    "public_source": "H:/FreeCAD-src/build/om9-publish-20261008",
+    "public_source": "H:/FreeCAD-src/build/lamynus-publish-20261008",
     "main_user_changes_preserved": true,
     "private_references_excluded": true,
     "source_audit_errors": 0,

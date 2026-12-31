@@ -1,6 +1,6 @@
 {
   "level": "L1",
-  "id": "OM9-M08",
+  "id": "LAMYNUS-M08",
   "milestone": "M08",
   "title": "Advanced Jewelry Modeling",
   "planning_state": "L1_L4_SPECIFIED_NOT_IMPLEMENTED",
@@ -10,35 +10,35 @@
   "l4_count": 221,
   "modules": [
     {
-      "id": "OM9-L2-04-04",
+      "id": "LAMYNUS-L2-04-04",
       "file": "M08 - Jewelry Modeling/L2-04-04 - 01-febe-smart-target-curve-blend-network/L2.json"
     },
     {
-      "id": "OM9-L2-04-05",
+      "id": "LAMYNUS-L2-04-05",
       "file": "M08 - Jewelry Modeling/L2-04-05 - 02-febe-matrix-smartflow-history-morph/L2.json"
     },
     {
-      "id": "OM9-L2-04-06",
+      "id": "LAMYNUS-L2-04-06",
       "file": "M08 - Jewelry Modeling/L2-04-06 - 03-febe-jewelry-ornament-builder-family/L2.json"
     },
     {
-      "id": "OM9-L2-04-07",
+      "id": "LAMYNUS-L2-04-07",
       "file": "M08 - Jewelry Modeling/L2-04-07 - 04-febe-jewelry-surface-object-placement/L2.json"
     },
     {
-      "id": "OM9-L2-04-08",
+      "id": "LAMYNUS-L2-04-08",
       "file": "M08 - Jewelry Modeling/L2-04-08 - 05-febe-matrix-advanced-deformation-ux/L2.json"
     },
     {
-      "id": "OM9-L2-05-01",
+      "id": "LAMYNUS-L2-05-01",
       "file": "M08 - Jewelry Modeling/L2-05-01 - 06-febe-matrix9-smart-pattern-builder/L2.json"
     },
     {
-      "id": "OM9-L2-05-02",
+      "id": "LAMYNUS-L2-05-02",
       "file": "M08 - Jewelry Modeling/L2-05-02 - 07-febe-matrix9-rope-builder/L2.json"
     },
     {
-      "id": "OM9-L2-05-03",
+      "id": "LAMYNUS-L2-05-03",
       "file": "M08 - Jewelry Modeling/L2-05-03 - 08-febe-user-design-libraries/L2.json"
     }
   ],
@@ -86,14 +86,14 @@
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_MILESTONE_AND_OWNERS",
     "responsibility": "SmartFlow, placement, deformation, ornament, pattern, rope và library được mở SDK theo từng owner. Không kéo phạm vi AFTER vào M08.",
     "owner_ids": [
-      "OM9-L2-04-04",
-      "OM9-L2-04-05",
-      "OM9-L2-04-06",
-      "OM9-L2-04-07",
-      "OM9-L2-04-08",
-      "OM9-L2-05-01",
-      "OM9-L2-05-02",
-      "OM9-L2-05-03"
+      "LAMYNUS-L2-04-04",
+      "LAMYNUS-L2-04-05",
+      "LAMYNUS-L2-04-06",
+      "LAMYNUS-L2-04-07",
+      "LAMYNUS-L2-04-08",
+      "LAMYNUS-L2-05-01",
+      "LAMYNUS-L2-05-02",
+      "LAMYNUS-L2-05-03"
     ],
     "already_implemented_rule": "Add the missing public SDK contract/adapter/proof to the existing owner backlog; preserve validated core evidence and reuse its implementation.",
     "not_yet_implemented_rule": "Deliver shared Rust service and SDK adapter/proof together inside the same canonical L3/L2 milestone owner; do not defer SDK to a separate delivery track.",

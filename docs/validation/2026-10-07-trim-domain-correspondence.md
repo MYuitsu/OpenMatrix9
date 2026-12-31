@@ -1,4 +1,4 @@
-# OM9-FILE-012 — native curved trim domain correspondence
+# LAMYNUS-FILE-012 — native curved trim domain correspondence
 
 The native resolver validates the endpoints of each referenced trim portion by
 evaluating its C2 proxy on the actual owning surface and comparing against its

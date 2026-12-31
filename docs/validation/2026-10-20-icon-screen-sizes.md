@@ -4,7 +4,7 @@ Historical measurements before the live resize fix. For current sizing and an
 actual Windows maximize/restore check, see
 [live resize evidence](2026-10-20-fullscreen-icon-resize.md).
 
-Standalone OM9 measurement, 2026-10-20. This is a local layout audit, not a claim
+Standalone LAMYNUS measurement, 2026-10-20. This is a local layout audit, not a claim
 about market share or a physical monitor acceptance test. “2K” means QHD
 2560 × 1440 here. No runtime sizing or command behavior changed in this audit.
 

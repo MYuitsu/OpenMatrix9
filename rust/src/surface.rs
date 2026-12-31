@@ -1,4 +1,4 @@
-//! OM9-SURFACE-001/003/009: ordered surface input and command lifecycle.
+//! LAMYNUS-SURFACE-001/003/009: ordered surface input and command lifecycle.
 //! Geometry is delegated to FreeCAD's native Part/OpenCascade adapter.
 use std::{
     ffi::{CStr, c_char},
@@ -34,9 +34,9 @@ impl Kind {
     }
     pub fn feature_id(self) -> &'static str {
         match self {
-            Self::Sweep1 => "OM9-SURFACE-001",
-            Self::Sweep2 => "OM9-SURFACE-003",
-            Self::Loft => "OM9-SURFACE-009",
+            Self::Sweep1 => "LAMYNUS-SURFACE-001",
+            Self::Sweep2 => "LAMYNUS-SURFACE-003",
+            Self::Loft => "LAMYNUS-SURFACE-009",
         }
     }
     pub fn caption(self) -> &'static str {
@@ -200,7 +200,7 @@ pub fn transport(
     transport_with_height(a0, b0, t0, a, b, t, false)
 }
 /// Maintain Height keeps the section normal coordinate unchanged as width varies.
-/// OM9-SURFACE-003, Book 1 PDF175: independent of rail separation.
+/// LAMYNUS-SURFACE-003, Book 1 PDF175: independent of rail separation.
 pub fn transport_with_height(
     a0: [f64; 3],
     b0: [f64; 3],

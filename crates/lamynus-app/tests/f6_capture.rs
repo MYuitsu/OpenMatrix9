@@ -67,12 +67,12 @@ fn viewport_to_file_exports_the_unsaved_active_view_and_six_image_formats() {
     app.controller.workspace.active = ViewId::LookingDown;
     // Establish the four real viewport rectangles and the actual GPU device.
     ui_replay::screenshot(&mut app, [900., 700.], 1., 4, &dir.join("window.png")).unwrap();
-    Controller::availability("OM9-VIEW-005").unwrap();
+    Controller::availability("LAMYNUS-VIEW-005").unwrap();
     let action = app.resolve_f6_action("_ViewCapturetoFile", "Viewport to File");
     assert!(action.availability.enabled());
     for (command, origin) in [
         (action.id.as_str(), InvocationOrigin::F6),
-        ("OM9-VIEW-005", InvocationOrigin::Menu),
+        ("LAMYNUS-VIEW-005", InvocationOrigin::Menu),
     ] {
         app.controller.dispatch(command, origin).unwrap();
         assert!(app.controller.is_running());
@@ -107,7 +107,7 @@ fn viewport_to_file_exports_the_unsaved_active_view_and_six_image_formats() {
     ));
     assert_eq!(wire.dimensions(), (160, 120));
     app.controller
-        .dispatch("OM9-VIEW-005", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-VIEW-005", InvocationOrigin::Menu)
         .unwrap();
     let scaled = dir.join("scaled-native.png");
     let rect = app.view_rects[&ViewId::LookingDown];

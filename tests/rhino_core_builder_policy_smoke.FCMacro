@@ -23,7 +23,7 @@ def create_failure(kind,expected):
     d.openTransaction('Redo witness');witness.Label='Executable Redo';d.commitTransaction();d.undo()
     before=(tuple(o.Name for o in d.Objects),d.UndoCount,d.RedoCount,gem.Shape.exportBrepToString(),repr(seed.Mesh.Topology) if kind=='Mesh' else seed.Shape.exportBrepToString())
     message='';rejected=False
-    try:OM.createBuilderRecord(gem,'OM9-SETTING-001',raw,[seed])
+    try:OM.createBuilderRecord(gem,'LAMYNUS-SETTING-001',raw,[seed])
     except Exception as error:rejected=True;message=str(error)
     report['diagnostics'].append(dict(case=kind,text=message,rejected=rejected))
     check(kind+' rejects with typed Builder seed context',rejected and all(s in message for s in (expected,'Builder',seed.Name)))
@@ -33,7 +33,7 @@ def create_failure(kind,expected):
     check(kind+' retains Redo witness',witness.Label=='Executable Redo')
     App.closeDocument(d.Name)
 def replay_failure():
-    d,gem,seed,witness=baseline('Recipe');record=OM.createBuilderRecord(gem,'OM9-SETTING-001',raw,[seed]);child=d.getObject(record.OutputNames[0]);d.recompute()
+    d,gem,seed,witness=baseline('Recipe');record=OM.createBuilderRecord(gem,'LAMYNUS-SETTING-001',raw,[seed]);child=d.getObject(record.OutputNames[0]);d.recompute()
     record.Parameters='{}';d.recompute();message=record.getStatusString()
     report['diagnostics'].append(dict(case='Recipe',text=message))
     check('Stored invalid recipe rejects with typed record context',not record.isValid() and all(s in message for s in ('InvalidBasis','Builder',record.Name)))
@@ -71,7 +71,7 @@ def bad_basis():
     return c.toShape()
 
 def persisted_failure(kind):
-    d,gem,seed,witness=baseline('Stored'+kind);record=OM.createBuilderRecord(gem,'OM9-SETTING-001',raw,[seed]);child=d.getObject(record.OutputNames[0]);d.recompute()
+    d,gem,seed,witness=baseline('Stored'+kind);record=OM.createBuilderRecord(gem,'LAMYNUS-SETTING-001',raw,[seed]);child=d.getObject(record.OutputNames[0]);d.recompute()
     original_shape=gem.Shape.copy();original_templates=record.Templates.copy();original_dimensions=record.InitialDimensions
     identity=record.Name
     if kind=='Recipe':record.Parameters='{}'
@@ -95,7 +95,7 @@ def persisted_failure(kind):
     App.closeDocument(d.Name)
 
 def match_failure(kind):
-    d,gem,seed,witness=baseline('Match'+kind);record=OM.createBuilderRecord(gem,'OM9-SETTING-001',raw,[seed]);d.recompute()
+    d,gem,seed,witness=baseline('Match'+kind);record=OM.createBuilderRecord(gem,'LAMYNUS-SETTING-001',raw,[seed]);d.recompute()
     first=d.addObject('Part::Feature','FirstTarget');first.Shape=Part.makeBox(2,4,8);first.addProperty('App::PropertyString','LamynusGemShape');first.LamynusGemShape='round'
     second=d.addObject('Part::Feature','LaterTarget');second.Shape=bad_basis() if kind=='Basis' else Part.makePlane(2,4) if kind=='Dimensions' else Part.makeBox(2,4,8)
     second.addProperty('App::PropertyString','LamynusGemShape');second.LamynusGemShape='round';d.recompute()
@@ -111,7 +111,7 @@ def enter(text):
 
 def independence():
     d,gem,seed,witness=baseline('Independent');recipe=json.dumps(dict(schema=1,evaluator='lamynus.affine-template',version=1,settings={},scale=[2,3,4],offset=[1,2,3]))
-    record=OM.createBuilderRecord(gem,'OM9-SETTING-001',recipe,[seed],True);child=d.getObject(record.OutputNames[0]);d.recompute()
+    record=OM.createBuilderRecord(gem,'LAMYNUS-SETTING-001',recipe,[seed],True);child=d.getObject(record.OutputNames[0]);d.recompute()
     check('Explicit recipe retains scale offset and owned seed',abs(child.Shape.Volume-24)<1e-7 and (child.Shape.CenterOfGravity-App.Vector(2,3.5,5)).Length<1e-7)
     enter('Line');enter('1,2,3');before=console.toPlainText();gem.Shape=Part.makeBox(4,8,16);gem.Placement=App.Placement(App.Vector(10,20,30),App.Rotation(App.Vector(0,0,1),90));d.recompute()
     check('Stored dimensions scale and rotated frame applied once',abs(child.Shape.Volume-192)<1e-7 and (child.Shape.CenterOfGravity-App.Vector(5,23,37)).Length<1e-7)

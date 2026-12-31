@@ -13,7 +13,7 @@ def run():
     d=next(x for x in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'LamynusRebuildDialog') if x.isVisible())
     count=d.findChild(QtWidgets.QSpinBox,'LamynusRebuildPointCount');degree=d.findChild(QtWidgets.QSpinBox,'LamynusRebuildDegree');remove=d.findChild(QtWidgets.QCheckBox,'LamynusRebuildDeleteInput')
     check('registered schema and current values','PointCount='+str(count.value()) in prompt() and 'DeleteInput=Yes' in prompt())
-    check('generic adapter uses exact Rebuild feature identity',field().property('lamynusOptionFeatureId')=='OM9-CURVE-009')
+    check('generic adapter uses exact Rebuild feature identity',field().property('lamynusOptionFeatureId')=='LAMYNUS-CURVE-009')
     accepted=count.value();editor=raw_edit(count,'NaN')
     check('raw native number reaches Rust without Qt clamp',count.value()==accepted and editor.text()=='NaN' and 'Invalid' in prompt())
     command('DeleteInput');command();check('unrelated toggle cannot commit unresolved native numeric draft',d.isVisible() and len(doc.Objects)==1)

@@ -10,15 +10,15 @@ CPU face picking still returns the v4 face UUID from the retained display.
 This checks that portable structural/source integrity does not itself become a
 native topology attestation.
 
-With `CARGO_TARGET_DIR=L:\om9-target` and `-j 2`:
+With `CARGO_TARGET_DIR=L:\lamynus-target` and `-j 2`:
 
-- `cargo test -p om9-app --test sphere_gumball_source -j 2`: two passed.
+- `cargo test -p lamynus-app --test sphere_gumball_source -j 2`: two passed.
   After adding the CPU-pick assertion, the v4 fixture passed again separately.
-- `cargo test -p om9-archive --test project_codec_acceptance existing_v4_brep_keeps_source_and_topology_after_roundtrip -j 2`:
+- `cargo test -p lamynus-archive --test project_codec_acceptance existing_v4_brep_keeps_source_and_topology_after_roundtrip -j 2`:
   one passed for the existing independent v4 archive fixture.
 
 This is an in-memory archive and headless controller/CPU scene test. The test
 intentionally requests an API that has no default production caller; it does
 not establish safe eviction, a production cache, disk lifecycle, desktop or
 GPU behavior. The document and its history still strongly retain display.
-The open OM9 session and drawing were not modified.
+The open LAMYNUS session and drawing were not modified.

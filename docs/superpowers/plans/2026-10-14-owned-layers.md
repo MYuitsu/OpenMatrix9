@@ -1,6 +1,6 @@
 # Owned Matrix9 Layers implementation plan
 
-**Goal:** Implement the complete approved OM9-LAYER-001 interaction contract
+**Goal:** Implement the complete approved LAMYNUS-LAYER-001 interaction contract
 within the active full RCORE-00/six-image goal; no smaller completion target.
 
 **Architecture:** Safe Rust owns document layer IDs, preset identity, explicit
@@ -8,18 +8,18 @@ object visibility/selectability/Hidden, current and transactional actions.
 Egui/CMD route through the same controller; scene permissions and archive/exchange
 consume the document. Preserve approved lazy defaults and Matrix9 row layout.
 
-**Spec:** `OpenMatrix9_Codex_Spec_v2/specs/01-core/om9-layer-001-layer-management.md`,
+**Spec:** `Lamynus_Codex_Spec_v2/specs/01-core/lamynus-layer-001-layer-management.md`,
 RCORE-00 section6 and MATRIX9_SCREENSHOT_DETAILS_2026-10-14.md S2/M9IMG-04.
 
 ## Global constraints
 
 - New document current=None; no eager model groups. Lights is slot33.
 - Current and Assign are separate; Off accepts output, locks reject output.
-- Explicit object visible/selectable and OM9 Hidden remain independent.
+- Explicit object visible/selectable and LAMYNUS Hidden remain independent.
 - Basic/Advanced layout uses approved names/colors and stable UUIDs, not row offsets.
 - Advanced defaults collapsed, rename/color only17..32, no rejected footer.
 - All mutations publish atomically with Undo/Redo, stale/Cancel/budget guards;
-  source-deleted cold .om9 restores metadata. Native export losses remain explicit.
+  source-deleted cold .lamx restores metadata. Native export losses remain explicit.
 - Complete RCORE/feature/capability gates remain open until all required evidence.
 
 ## Review focus
@@ -111,18 +111,18 @@ checkout; no staging/commit or changes to skill business rules.
   label. Color changes RGB while retaining existing alpha, UUID, slot, current,
   membership/geometry. Missing preset group materializes only at affirmative
   confirmation, atomically with customization. Existing no-op preserves Redo.
-- [x] Selective Show changes only chosen captured OM9 Hidden roots. Preserve
+- [x] Selective Show changes only chosen captured LAMYNUS Hidden roots. Preserve
   explicit invisible/selectable, layer Off/lock, canvas selection and geometry.
   Empty confirmation is a no-op; stale/Cancel never publishes partial writes.
 - [x] Actual modal widgets own keyboard/pointer input, Escape/Cancel restores
   the pending draft; target/document changes dismiss stale callbacks. Test
-  invalid correction, no-op, current/scene color, Undo/Redo, budget and cold .om9.
+  invalid correction, no-op, current/scene color, Undo/Redo, budget and cold .lamx.
 - [x] Native own-app replay covers affirmative/Cancel gestures and Undo/Redo;
   source-frozen format/Clippy/full workspace/release/review and synchronized
   catalog/ledger/manifest/README evidence. Do not promote the whole feature yet.
 
 Ruling: the approved right-Show workflow targets root Hidden flags produced by
-OM9 Hide; inherited definition-member masks remain independent. Snapshot begins
+LAMYNUS Hide; inherited definition-member masks remain independent. Snapshot begins
 with no rows chosen and shows an explicit checkbox list; no unknown recovered
 default is asserted. Color UI edits RGB and retains alpha already present in
 the owned schema. These choices preserve existing data and avoid adding opacity
@@ -130,4 +130,4 @@ or changing model state on modal open/Cancel.
 
 ## Owned Layers modal checkpoint — 2026-10-14
 
-Owned Advanced Rename/Color and selective Show now have [measured modal evidence](../../validation/2026-10-14-owned-layer-modals.md): 439 workspace tests/61 focused subsets;10 native dialog checks plus13 Layers and6 viewport regressions;five bounded cold OM9 children. The earlier unavailable-dialog limitation is historical for this owned-root slice. Token/session/stale guards, Cancel/no-op/Undo/Redo, bounded RGB and snapshot storage, fixed single-line rows and reusable UI owners are verified. Full Layer output families, interactive Save/Open, OS IME/DPI, async capture/global budgets and complete Layers/M9IMG/RCORE gates remain open.
+Owned Advanced Rename/Color and selective Show now have [measured modal evidence](../../validation/2026-10-14-owned-layer-modals.md): 439 workspace tests/61 focused subsets;10 native dialog checks plus13 Layers and6 viewport regressions;five bounded cold LAMYNUS children. The earlier unavailable-dialog limitation is historical for this owned-root slice. Token/session/stale guards, Cancel/no-op/Undo/Redo, bounded RGB and snapshot storage, fixed single-line rows and reusable UI owners are verified. Full Layer output families, interactive Save/Open, OS IME/DPI, async capture/global budgets and complete Layers/M9IMG/RCORE gates remain open.

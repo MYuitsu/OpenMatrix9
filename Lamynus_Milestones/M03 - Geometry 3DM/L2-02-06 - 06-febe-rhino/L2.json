@@ -1,13 +1,13 @@
 {
   "level": "L2",
-  "id": "OM9-L2-02-06",
+  "id": "LAMYNUS-L2-02-06",
   "milestone": "M03",
   "title": "06-febe-rhino-transform-orient-workflows",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "Command sessions cho Move/Scale/Rotate/Array/Orient với pivot/ref/copy/preview kiểu Rhino.",
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/06-febe-rhino-transform-orient-workflows/module.json",
   "definition": {
-    "module_id": "OM9-L2-02-06",
+    "module_id": "LAMYNUS-L2-02-06",
     "milestone_id": "M03",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/06-febe-rhino-transform-orient-workflows/",
     "tag": "febe",
@@ -43,8 +43,8 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-01-11",
-      "OM9-L2-02-02"
+      "LAMYNUS-L2-01-11",
+      "LAMYNUS-L2-02-02"
     ],
     "downstream_contracts": [],
     "early_slices": [],
@@ -61,32 +61,32 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-02-06-001",
+      "id": "LAMYNUS-L3-02-06-001",
       "file": "M03 - Geometry 3DM/L2-02-06 - 06-febe-rhino/L3-001 - Interactive Move Copy And Rotate/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-02-06-002",
+      "id": "LAMYNUS-L3-02-06-002",
       "file": "M03 - Geometry 3DM/L2-02-06 - 06-febe-rhino/L3-002 - Interactive Scale 1d 2d 3d/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-02-06-003",
+      "id": "LAMYNUS-L3-02-06-003",
       "file": "M03 - Geometry 3DM/L2-02-06 - 06-febe-rhino/L3-003 - Interactive Mirror And Array/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-02-06-004",
+      "id": "LAMYNUS-L3-02-06-004",
       "file": "M03 - Geometry 3DM/L2-02-06 - 06-febe-rhino/L3-004 - Orient By Two Three Reference Points/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-02-06-005",
+      "id": "LAMYNUS-L3-02-06-005",
       "file": "M03 - Geometry 3DM/L2-02-06 - 06-febe-rhino/L3-005 - Align And Setpoints/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-02-06-006",
+      "id": "LAMYNUS-L3-02-06-006",
       "file": "M03 - Geometry 3DM/L2-02-06 - 06-febe-rhino/L3-006 - Transform Cancel Preview And Undo/l3.json",
       "target_implementation_milestone": "M03"
     }
@@ -98,7 +98,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-02-06",
+    "delivery_owner": "LAMYNUS-L2-02-06",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M03",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -119,12 +119,12 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-02-06-001",
-      "OM9-L3-02-06-002",
-      "OM9-L3-02-06-003",
-      "OM9-L3-02-06-004",
-      "OM9-L3-02-06-005",
-      "OM9-L3-02-06-006"
+      "LAMYNUS-L3-02-06-001",
+      "LAMYNUS-L3-02-06-002",
+      "LAMYNUS-L3-02-06-003",
+      "LAMYNUS-L3-02-06-004",
+      "LAMYNUS-L3-02-06-005",
+      "LAMYNUS-L3-02-06-006"
     ]
   },
   "product_crate": {
@@ -140,7 +140,7 @@
     "target": "standalone Rust Lamynus, Windows x64",
     "scope": "Reference-point Move/Copy, signed-axis Rotate, Scale 1D/2D/3D, mirror and linear/polar array, two/three-point orient, SetPt/align and transaction-safe preview/cancel/Undo.",
     "evidence": [
-      "implementation/design/M03/OM9-L2-02-06/README.md",
+      "implementation/design/M03/LAMYNUS-L2-02-06/README.md",
       "implementation/evidence/M03/2026-10-22-l2-02-06-checks.json",
       "implementation/evidence/M03/2026-10-22-l2-02-06-core-suite.log",
       "implementation/evidence/M03/2026-10-22-l2-02-06-kernel-suite.log",
@@ -172,12 +172,12 @@
         "kernel_all": "exit 0"
       },
       "l4_evidence": {
-        "OM9-L3-02-06-001": "5/5",
-        "OM9-L3-02-06-002": "5/5",
-        "OM9-L3-02-06-003": "5/5",
-        "OM9-L3-02-06-004": "5/5",
-        "OM9-L3-02-06-005": "5/5",
-        "OM9-L3-02-06-006": "6/6"
+        "LAMYNUS-L3-02-06-001": "5/5",
+        "LAMYNUS-L3-02-06-002": "5/5",
+        "LAMYNUS-L3-02-06-003": "5/5",
+        "LAMYNUS-L3-02-06-004": "5/5",
+        "LAMYNUS-L3-02-06-005": "5/5",
+        "LAMYNUS-L3-02-06-006": "6/6"
       }
     }
   }

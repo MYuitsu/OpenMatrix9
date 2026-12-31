@@ -2,7 +2,7 @@
 
 2026-11-02, Windows x64. Read-only investigation of two Windows LocalCrashDumps:
 PID 6152 at 16:51 and PID 23964 at 16:59. Both record exception `0xc000041d`
-at `om9!__chkstk+0x37` on the GUI thread. Each executable timestamp matches
+at `lamynus!__chkstk+0x37` on the GUI thread. Each executable timestamp matches
 the corresponding local debug binary, and cdb loaded its private PDB; cdb
 warned that the executable checksum could not be verified. These are minidumps,
 not complete memory recordings.

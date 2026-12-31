@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Super Select behind the Tools menu (OM9-L3-03-14-006).
+//! Super Select behind the Tools menu (LAMYNUS-L3-03-14-006).
 use eframe::egui::{self, Event, Modifiers, Pos2, Rect, Vec2};
 use lamynus_app::ui::MatrixApp;
 use lamynus_core::geometry::{Curve, Geometry, Mesh};

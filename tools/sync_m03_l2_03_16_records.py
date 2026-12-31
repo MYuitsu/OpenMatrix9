@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""Synchronise the OM9-L2-03-16 record set with the verified Curve menu binding.
+"""Synchronise the LAMYNUS-L2-03-16 record set with the verified Curve menu binding.
 
 The Curve Tools menu now has one interactive session for all 58 documented rows, so the
 record set written on 2026-10-23 (56 disabled placeholders, three placeholder command ids)
@@ -66,12 +66,12 @@ LOG_RUNS = [
 MILESTONE = ROOT / "Lamynus_Milestones/M03 - Geometry 3DM/L2-03-16 - 08"
 DESIGN = ROOT / "implementation/design/M03"
 EVIDENCE = ROOT / "implementation/evidence/M03"
-MODULE_ID = "OM9-L2-03-16"
+MODULE_ID = "LAMYNUS-L2-03-16"
 
 ROW_RE = re.compile(r"CurveMenuBinding \{(.*?)\n    \},", re.S)
 FIELD_RE = r'{}: "([^"]*)"'
 TABLE_RE = re.compile(
-    r'\(\s*"([^"]+)",\s*"(OM9-CURVE-\d{3})",\s*"([^"]*)",\s*"(OM9-CURVE-\d{3})",?\s*\)',
+    r'\(\s*"([^"]+)",\s*"(LAMYNUS-CURVE-\d{3})",\s*"([^"]*)",\s*"(LAMYNUS-CURVE-\d{3})",?\s*\)',
     re.S,
 )
 RESULT_RE = re.compile(r"test result: \w+\. (\d+) passed; (\d+) failed")
@@ -265,7 +265,7 @@ def dispatch_md(row: dict) -> str:
 def acceptance_md(row: dict, test: dict) -> str:
     script = row["script"] or row["source_command"]
     return (
-        f"# OM9-L4-03-16-{row['l3_id'].split('-')[-1]}-03 — {row['label']} acceptance\n\n"
+        f"# LAMYNUS-L4-03-16-{row['l3_id'].split('-')[-1]}-03 — {row['label']} acceptance\n\n"
         "- **Status:** `READY_FOR_REVIEW`\n"
         f"- **Manual gate:** `M03-UI_MANUAL_SIGNOFF_PENDING`\n"
         f"- **Command ID:** `{row['feature']}`; menu `{row['icon']}`; owner candidate `{row['owner']}`\n"
@@ -377,7 +377,7 @@ def sync_l3(row: dict, script: str, test: dict) -> bool:
     changed |= write_text(design / "dispatch_contract.md", dispatch_md(row))
 
     evidence_dir = EVIDENCE / row["l3_id"]
-    dispatch_receipt_path = evidence_dir / f"OM9-L4-03-16-{row['l3_id'].split('-')[-1]}-01.dispatch.json"
+    dispatch_receipt_path = evidence_dir / f"LAMYNUS-L4-03-16-{row['l3_id'].split('-')[-1]}-01.dispatch.json"
     dispatch = load(dispatch_receipt_path)
     dispatch.update(
         {
@@ -397,7 +397,7 @@ def sync_l3(row: dict, script: str, test: dict) -> bool:
     }
     changed |= save(dispatch_receipt_path, dispatch)
 
-    wire_receipt_path = evidence_dir / f"OM9-L4-03-16-{row['l3_id'].split('-')[-1]}-02.wire.json"
+    wire_receipt_path = evidence_dir / f"LAMYNUS-L4-03-16-{row['l3_id'].split('-')[-1]}-02.wire.json"
     wire_receipt = load(wire_receipt_path)
     wire_receipt.update(
         {
@@ -435,7 +435,7 @@ def sync_l3(row: dict, script: str, test: dict) -> bool:
     }
     changed |= save(wire_receipt_path, wire_receipt)
 
-    acceptance_path = evidence_dir / f"OM9-L4-03-16-{row['l3_id'].split('-')[-1]}-03.acceptance.json"
+    acceptance_path = evidence_dir / f"LAMYNUS-L4-03-16-{row['l3_id'].split('-')[-1]}-03.acceptance.json"
     acceptance = load(acceptance_path)
     acceptance.update(
         {
@@ -448,14 +448,14 @@ def sync_l3(row: dict, script: str, test: dict) -> bool:
             "human_approval": None,
             "commands": test["commands"],
             "artifact_paths": [
-                f"implementation/evidence/M03/{row['l3_id']}/OM9-L4-03-16-"
+                f"implementation/evidence/M03/{row['l3_id']}/LAMYNUS-L4-03-16-"
                 f"{row['l3_id'].split('-')[-1]}-03.acceptance.md"
             ],
         }
     )
     changed |= save(acceptance_path, acceptance)
     changed |= write_text(
-        evidence_dir / f"OM9-L4-03-16-{row['l3_id'].split('-')[-1]}-03.acceptance.md",
+        evidence_dir / f"LAMYNUS-L4-03-16-{row['l3_id'].split('-')[-1]}-03.acceptance.md",
         acceptance_md(row, test),
     )
     return changed
@@ -536,8 +536,8 @@ def sync_l2(rows: list[dict], test: dict) -> bool:
 def sync_readme(rows: list[dict]) -> bool:
     path = DESIGN / MODULE_ID / "README.md"
     text = (
-        "# OM9-L2-03-16 — 08-febe-matrix-curve-menu-workflows\n\n"
-        "- **Owner:** `OM9-L2-03-16` — 58 L3 / 174 L4\n"
+        "# LAMYNUS-L2-03-16 — 08-febe-matrix-curve-menu-workflows\n\n"
+        "- **Owner:** `LAMYNUS-L2-03-16` — 58 L3 / 174 L4\n"
         f"- **Date:** {DATE}\n"
         "- **Status:** 58 implemented rows, 0 disabled placeholders; all acceptance records\n"
         "  `READY_FOR_REVIEW` behind the unsigned `M03-UI` manual gate.\n\n"
@@ -547,14 +547,14 @@ def sync_readme(rows: list[dict]) -> bool:
         "documented Matrix spelling) dispatch the same Rust session; the command line can never\n"
         "reach a different implementation than the menu.\n\n"
         "## What the 2026-10-26 audit changed\n\n"
-        "- Three rows pointed at placeholder ids that no catalog contains (`OM9-CURVE-114`,\n"
-        "  `-141`, `-147`); they now use `OM9-CURVE-014`, `-042` and `-049`.\n"
+        "- Three rows pointed at placeholder ids that no catalog contains (`LAMYNUS-CURVE-114`,\n"
+        "  `-141`, `-147`); they now use `LAMYNUS-CURVE-014`, `-042` and `-049`.\n"
         "- Eleven icons in `crates/lamynus-app/src/icons.rs` mapped a row to a different command\n"
         "  (for example `Curve` ran Point, `Sketch on Mesh` ran Polygon, `Continue Interpolated\n"
         "  Curve` ran Interp Curve); every palette icon now maps to its own row.\n"
         "- `CrvStart`/`CrvEnd` were swapped against the authored catalog (032/033); the ids now\n"
         "  follow `features.json`, so menu and command line mark the same end.\n"
-        "- `Curve 2 Views with History` (`OM9-CURVE-014`) was a disabled placeholder; it now runs\n"
+        "- `Curve 2 Views with History` (`LAMYNUS-CURVE-014`) was a disabled placeholder; it now runs\n"
         "  the two-view construction and records one history recipe over both view curves that\n"
         "  `replay_history` rebuilds.\n"
         "- Documented Matrix scripts (`_Fillet`, `_Chamfer`, `_CSec`, `_ExtractWireframe`,\n"
@@ -562,9 +562,9 @@ def sync_readme(rows: list[dict]) -> bool:
         "  `_Sketch _OnMesh`, `_Polyline _OnSurface`, `_Arc _StartPoint`) are accepted command\n"
         "  aliases, and the visible menu label is accepted too.\n\n"
         "## Evidence layout\n\n"
-        "- `implementation/design/M03/OM9-L3-03-16-00X/{dispatch_contract.json,wire_ui.json,\n"
+        "- `implementation/design/M03/LAMYNUS-L3-03-16-00X/{dispatch_contract.json,wire_ui.json,\n"
         "  source_crosswalk.json,api.md,dispatch_contract.md}`\n"
-        "- `implementation/evidence/M03/OM9-L3-03-16-00X/` — one receipt per planned L4 role.\n"
+        "- `implementation/evidence/M03/LAMYNUS-L3-03-16-00X/` — one receipt per planned L4 role.\n"
         "- `implementation/evidence/AFTER/m03-l2-03-16-curve-menu-2026-10-26/` — test logs,\n"
         "  `receipt.json` and `audit.json`.\n\n"
         "## Verification\n\n"
@@ -639,11 +639,11 @@ def sync_l1(test: dict) -> bool:
     runtime["l2_03_16_curve_menu_2026_10_26"] = {
         "date": DATE,
         "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
-        "owner": "OM9-L2-03-16",
+        "owner": "LAMYNUS-L2-03-16",
         "title": "08-febe-matrix-curve-menu-workflows",
         "evidence": (
             "implementation/evidence/AFTER/m03-l2-03-16-curve-menu-2026-10-26/ + "
-            "implementation/evidence/M03/OM9-L3-03-16-* + implementation/design/M03/OM9-L3-03-16-*"
+            "implementation/evidence/M03/LAMYNUS-L3-03-16-* + implementation/design/M03/LAMYNUS-L3-03-16-*"
         ),
         "l3_delivered": 58,
         "l4_evidence": 174,
@@ -671,11 +671,11 @@ def sync_ledger(rows: list[dict], test: dict) -> bool:
         "id": "m03-l2-03-16-curve-menu-2026-10-26",
         "date": DATE,
         "milestone": "M03",
-        "module": "OM9-L2-03-16",
+        "module": "LAMYNUS-L2-03-16",
         "title": "08-febe-matrix-curve-menu-workflows",
         "status": "automated_target_validated_manual_ui_pending",
         "scope": (
-            "OM9-L2-03-16, 58 L3 / 174 L4: every documented Curve Tools row now dispatches "
+            "LAMYNUS-L2-03-16, 58 L3 / 174 L4: every documented Curve Tools row now dispatches "
             "one interactive Rust session from the Curve menu, its palette icon and the typed "
             "command/label; 58 implemented rows, 0 disabled placeholders."
         ),
@@ -686,7 +686,7 @@ def sync_ledger(rows: list[dict], test: dict) -> bool:
         "summary": (
             "Audit fixed three placeholder command ids (014/041/049), eleven icon-to-feature "
             "mismatches in icons.rs, one start/end id swap (CrvStart/CrvEnd), added the "
-            "two-view history builder OM9-CURVE-014 with replay, added documented-script "
+            "two-view history builder LAMYNUS-CURVE-014 with replay, added documented-script "
             "aliases plus a menu-label fallback, extended the 58-row parity test and rewrote "
             "the stale record set from the code."
         ),
@@ -700,7 +700,7 @@ def sync_ledger(rows: list[dict], test: dict) -> bool:
         "evidence": [
             "implementation/evidence/AFTER/m03-l2-03-16-curve-menu-2026-10-26/receipt.json",
             "implementation/evidence/AFTER/m03-l2-03-16-curve-menu-2026-10-26/audit.json",
-            "implementation/design/M03/OM9-L2-03-16/README.md",
+            "implementation/design/M03/LAMYNUS-L2-03-16/README.md",
             "crates/lamynus-app/src/curve_menu.rs",
             "crates/lamynus-app/src/session/crv2view.rs",
             "crates/lamynus-app/src/session/crv_ends.rs",

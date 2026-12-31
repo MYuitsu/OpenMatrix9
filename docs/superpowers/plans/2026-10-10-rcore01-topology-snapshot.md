@@ -46,7 +46,7 @@ or persistent subelement naming is implied by these local identities.
 - [x] Gate native input before topology queries; preserve face orientation while
   traversing loops on a forward face, retaining oriented edge uses/pcurves.
 - [x] Integrate topology JSON without replacing unknown full manifold/orientation
-  facts with incidence-based assumptions. Build only `OpenMatrix9Gui` using the
+  facts with incidence-based assumptions. Build only `LamynusGui` using the
   shared SDK/cache. Host test must load the rebuilt selected plugin and exit0.
 
 ## Task 4: Review and evidence

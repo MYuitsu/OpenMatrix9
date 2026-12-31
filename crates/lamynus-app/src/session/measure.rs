@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Measure menu read-outs (OM9-L2-03-20).
+//! Measure menu read-outs (LAMYNUS-L2-03-20).
 //!
 //! The Matrix Measure menu reports values in the Command Line and never edits the
 //! model: `Angle`, `Distance`, `Length` and `Radius` are read-only analyses, and
@@ -30,17 +30,17 @@ use super::Controller;
 mod extended;
 pub use extended::MeasureOptions;
 
-/// Matrix `Measure > Distance` (OM9-MEASURE-002).
-pub const DISTANCE: &str = "OM9-MEASURE-002";
-/// Matrix `Measure > Angle` (OM9-MEASURE-001).
-pub const ANGLE: &str = "OM9-MEASURE-001";
-/// Matrix `Measure > Length` (OM9-MEASURE-003).
-pub const LENGTH: &str = "OM9-MEASURE-003";
-/// Matrix `Measure > Radius` (OM9-MEASURE-005).
-pub const RADIUS: &str = "OM9-MEASURE-005";
-/// Matrix `Utilities > Bounding Box` with `Output=None` (OM9-UTIL-010).
-pub const BOUNDING_BOX: &str = "OM9-UTIL-010";
-/// The jewellery type/count summary (OM9-L3-03-20-004). Matrix has no menu row
+/// Matrix `Measure > Distance` (LAMYNUS-MEASURE-002).
+pub const DISTANCE: &str = "LAMYNUS-MEASURE-002";
+/// Matrix `Measure > Angle` (LAMYNUS-MEASURE-001).
+pub const ANGLE: &str = "LAMYNUS-MEASURE-001";
+/// Matrix `Measure > Length` (LAMYNUS-MEASURE-003).
+pub const LENGTH: &str = "LAMYNUS-MEASURE-003";
+/// Matrix `Measure > Radius` (LAMYNUS-MEASURE-005).
+pub const RADIUS: &str = "LAMYNUS-MEASURE-005";
+/// Matrix `Utilities > Bounding Box` with `Output=None` (LAMYNUS-UTIL-010).
+pub const BOUNDING_BOX: &str = "LAMYNUS-UTIL-010";
+/// The jewellery type/count summary (LAMYNUS-L3-03-20-004). Matrix has no menu row
 /// for a whole-document count, so it is reached by its typed name only.
 pub const OBJECT_SUMMARY: &str = "ObjectSummary";
 pub const AREA: &str = "Area";
@@ -199,7 +199,7 @@ impl Measurement {
 
 /// The label of the last measurement, tagged with the selection revision it was
 /// measured against, so a stale read-out can never be shown after a selection
-/// change (OM9-L3-03-20-005).
+/// change (LAMYNUS-L3-03-20-005).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MeasurementLabel {
     pub text: String,

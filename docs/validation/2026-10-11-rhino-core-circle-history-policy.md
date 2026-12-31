@@ -45,7 +45,7 @@ GeometryResult/parameter/attribute provenance is still an original open item.
   and two independent cold FCStd restore processes using newly produced files.
   Cold wrappers do not preimport the native module or activate the workbench;
   actual native_module is verified after the macro opens the saved document.
-- Standalone OpenMatrix9Gui build exit0; shared FreeCAD host unchanged. Plugin
+- Standalone LamynusGui build exit0; shared FreeCAD host unchanged. Plugin
   SHA256 `1b7eca8a2c80bb8bca4a0ff4676e2cb3244684da6b41f3fb92b8aa30758e06c5`. Existing Windows path and OCCT deprecation warnings remain.
 - The first two native RED trials were excluded because the source Part had
   not completed its initial recompute; BRep serialization changed on its first

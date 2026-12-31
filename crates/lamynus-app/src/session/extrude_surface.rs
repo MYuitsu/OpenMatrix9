@@ -1,10 +1,10 @@
-//! Extrude (`Extrude`, OM9-SURFACE-002): extrude selected curves upward.
+//! Extrude (`Extrude`, LAMYNUS-SURFACE-002): extrude selected curves upward.
 
 use lamynus_core::geometry::{Curve, Geometry};
 
 use super::{Controller, Error};
 
-pub const EXTRUDE: &str = "OM9-SURFACE-002";
+pub const EXTRUDE: &str = "LAMYNUS-SURFACE-002";
 
 #[derive(Debug, Clone)]
 pub struct ExtrudePending {

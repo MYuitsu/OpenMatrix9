@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Record the M05 ``OM9-L2-04-11`` halo/cluster/baguette layout capability from real runs.
+"""Record the M05 ``LAMYNUS-L2-04-11`` halo/cluster/baguette layout capability from real runs.
 
 Scope: all seven L3 of ``03-febe-gem-halo-cluster-baguette-layouts``. Every L3 is a
 manual M05-UI builder, so the run writes automated evidence only and keeps the gate OPEN;
 no reviewer signature is claimed.
 
 Each L3 directory receives ``source_crosswalk.json`` (L4-01), ``api.md`` +
-``positive.json`` + ``negative.json`` (L4-02) and one ``OM9-L4-11-00N-03`` receipt plus
+``positive.json`` + ``negative.json`` (L4-02) and one ``LAMYNUS-L4-11-00N-03`` receipt plus
 log (L4-03). The batch directory receives ``README.md``, ``observed.json`` and the two
 suite logs; the workspace check and clippy logs are reused when present.
 
@@ -28,7 +28,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 KEY = "m05-l2-04-11-gem-halo-cluster-2026-10-27"
-BATCH = ROOT / "implementation" / "evidence" / "M05" / "OM9-L2-04-11"
+BATCH = ROOT / "implementation" / "evidence" / "M05" / "LAMYNUS-L2-04-11"
 SPEC = ROOT / "Lamynus_Milestones" / "M05 - Gems and Layout" / "L2-04-11 - 03-febe-gem-halo-cluster"
 SOURCE_REVISION = "71852257e59f4117c3b3bfca73f047ac546f76c2"
 TARGET = f"Standalone Rust Lamynus; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2"
@@ -213,8 +213,8 @@ def main() -> int:
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     for number, data in LAYERS.items():
-        l3 = f"OM9-L3-04-11-{number}"
-        l4 = f"OM9-L4-11-{number}-03"
+        l3 = f"LAMYNUS-L3-04-11-{number}"
+        l4 = f"LAMYNUS-L4-11-{number}-03"
         directory = BATCH / l3
         directory.mkdir(parents=True, exist_ok=True)
         dump(directory / "source_crosswalk.json", {
@@ -317,12 +317,12 @@ def main() -> int:
     ]
 
     dump(BATCH / "observed.json", {
-        "schema": "lamynus.m05.l2_gem_evidence.v1", "l2_id": "OM9-L2-04-11",
+        "schema": "lamynus.m05.l2_gem_evidence.v1", "l2_id": "LAMYNUS-L2-04-11",
         "title": "Gem Halo Cluster Baguette Layouts", "date": "2026-10-27",
         "target": TARGET, "source_revision": SOURCE_REVISION, "checkout_dirty": True,
         "code": CHANGED,
         "checks": checks,
-        "l3": {f"OM9-L3-04-11-{n}": {"manual_gate": "OPEN", "l4_receipts": [f"OM9-L4-11-{n}-03"],
+        "l3": {f"LAMYNUS-L3-04-11-{n}": {"manual_gate": "OPEN", "l4_receipts": [f"LAMYNUS-L4-11-{n}-03"],
                                       "fixture_manifest_sha256": fixture,
                                       "tests": ["crates/lamynus-core/tests/gem_cluster.rs", "crates/lamynus-app/tests/gem_cluster_panel.rs"]}
                for n in LAYERS},

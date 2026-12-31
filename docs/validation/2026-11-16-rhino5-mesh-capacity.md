@@ -1,6 +1,6 @@
 # Rhino 5 x64 mesh capacity: bounded decompile investigation
 
-Checked 2026-11-16 at the user's request. OM9-authored derived analysis only;
+Checked 2026-11-16 at the user's request. LAMYNUS-authored derived analysis only;
 no recovered source or disassembly is reproduced. Private inputs are unchanged
 and resolve through the ignored reference-location registry.
 
@@ -28,7 +28,7 @@ for every Rhino 5 service release or later Rhino versions.
 
 DLL image base: `0x180000000`; Rhino.exe: `0x140000000`. Addresses below are
 VAs; definition lines refer to these hashed exports. This research informs
-OM9-L3-01-06-003 and M1-R capacity planning, not implementation completion.
+LAMYNUS-L3-01-06-003 and M1-R capacity planning, not implementation completion.
 
 ## Inspected managed-to-native path
 
@@ -85,7 +85,7 @@ the public command name and relationship to viewport rendering are unproved.
 Thus **64,000 is a command-local partition request**, not a global mesh/scene
 limit or proved universal display batch size.
 
-## Remaining uncertainty and OM9 consequence
+## Remaining uncertainty and LAMYNUS consequence
 
 A bounded textual search for numeric spellings of 2,000,000 in the three
 native exports found no match. Constants may reside in data or have other
@@ -98,9 +98,9 @@ points, per-mesh vertices and total cached viewport vertices are different
 quantities. Many independent spheres can hold many total vertices while
 remaining below every individual array boundary.
 
-The evidence does not justify OM9's 2M whole-scene point guard as a Rhino 5
+The evidence does not justify LAMYNUS's 2M whole-scene point guard as a Rhino 5
 compatibility ceiling. Separate parser/source guards, per-buffer/index ranges
-and RAM/VRAM admission before changing a product allowance. The completed OM9
+and RAM/VRAM admission before changing a product allowance. The completed LAMYNUS
 4M stress fixtures are separate evidence; this research changes no defaults.
 
 Next bounded investigation: actual Rhino display-buffer batching/upload and

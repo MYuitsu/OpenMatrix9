@@ -1,5 +1,5 @@
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
-     Running tests\acceptance_viewport_selection.rs (L:/om9-target\debug\deps\acceptance_viewport_selection-0da181bb662510e5.exe)
+     Running tests\acceptance_viewport_selection.rs (L:/lamynus-target\debug\deps\acceptance_viewport_selection-0da181bb662510e5.exe)
 
 running 8 tests
 test ctrl_shift_click_picks_the_face_under_the_pointer ... ok
@@ -13,7 +13,7 @@ test twenty_band_passes_leave_the_same_selection ... ok
 
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.02s
 
-     Running tests\chrome_actions.rs (L:/om9-target\debug\deps\chrome_actions-4c6a554bb0ecde97.exe)
+     Running tests\chrome_actions.rs (L:/lamynus-target\debug\deps\chrome_actions-4c6a554bb0ecde97.exe)
 
 running 13 tests
 test every_reference_menu_has_its_full_icon_list ... ok
@@ -32,7 +32,7 @@ test snaps_are_noninvoking_even_where_the_old_sidebar_displayed_point_and_line .
 
 test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.42s
 
-     Running tests\command_sessions.rs (L:/om9-target\debug\deps\command_sessions-76f42123f0ba20d0.exe)
+     Running tests\command_sessions.rs (L:/lamynus-target\debug\deps\command_sessions-76f42123f0ba20d0.exe)
 
 running 6 tests
 test unavailable_command_and_unknown_options_cannot_publish_or_replace_active_session ... ok
@@ -44,7 +44,7 @@ test scene_is_derived_from_published_document_and_recent_icons_hold_nine_complet
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests\gumball_viewport.rs (L:/om9-target\debug\deps\gumball_viewport-1367f1f2fcc31d97.exe)
+     Running tests\gumball_viewport.rs (L:/lamynus-target\debug\deps\gumball_viewport-1367f1f2fcc31d97.exe)
 
 running 3 tests
 test a_click_selects_and_a_gumball_drag_moves_the_line ... ok
@@ -53,7 +53,7 @@ test dragging_the_scale_square_scales_the_selection ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
 
-     Running tests\pick_disambiguation.rs (L:/om9-target\debug\deps\pick_disambiguation-bad21f519bcf9cec.exe)
+     Running tests\pick_disambiguation.rs (L:/lamynus-target\debug\deps\pick_disambiguation-bad21f519bcf9cec.exe)
 
 running 5 tests
 test a_click_on_two_objects_offers_a_choice_and_the_choice_selects ... ok
@@ -64,7 +64,7 @@ test the_popup_rows_name_the_type_and_escape_closes_without_selecting ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
 
-     Running tests\selection_overlay.rs (L:/om9-target\debug\deps\selection_overlay-0bd12558e6757112.exe)
+     Running tests\selection_overlay.rs (L:/lamynus-target\debug\deps\selection_overlay-0bd12558e6757112.exe)
 
 running 8 tests
 test ctrl_click_toggles_one_object_in_and_out_of_the_selection ... ok
@@ -78,7 +78,7 @@ test the_band_is_a_window_left_to_right_and_crossing_right_to_left ... ok
 
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.05s
 
-     Running tests\viewport_title_menu.rs (L:/om9-target\debug\deps\viewport_title_menu-d1a4e6b40c2c2db6.exe)
+     Running tests\viewport_title_menu.rs (L:/lamynus-target\debug\deps\viewport_title_menu-d1a4e6b40c2c2db6.exe)
 
 running 17 tests
 test wireframe_changes_only_captured_view_and_no_op_preserves_revision ... ok

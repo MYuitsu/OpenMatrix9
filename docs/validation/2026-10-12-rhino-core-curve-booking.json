@@ -6,38 +6,38 @@
   "scope": "Curve native booking identity and premature close protection; full RCORE-01 retained",
   "production_sources": [
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CoreCurvePublication.h",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CoreCurvePublication.h",
       "bytes": 1521,
       "sha256": "195085ccde5e5a9cd756c482c4d769904f68e6b3589dba4a5114ea684133058f"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CoreCurvePublication.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CoreCurvePublication.cpp",
       "bytes": 11625,
       "sha256": "c3adef5005a9f23c03f1b10212c0d3e0cd2a9ace058c00dc416385e279326391"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CurveController.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CurveController.cpp",
       "bytes": 39023,
       "sha256": "14e4adf33f036e6580c2a0e6a6798b180386e35d08c9041df7da6aa1fdf3125d"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CurveEllipse.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CurveEllipse.cpp",
       "bytes": 13646,
       "sha256": "1eb12bcc97eb271afdbef1a2482678604360c84e9beb114911a0761da664efee"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/curve_ffi.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/curve_ffi.rs",
       "bytes": 26513,
       "sha256": "4e018b2db9011e1186964e86a38a8e148f61244d0eb003c3a3b7287d98ba92c0"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/tests/rhino_core_curve_booking_callback_smoke.FCMacro",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/tests/rhino_core_curve_booking_callback_smoke.FCMacro",
       "bytes": 6744,
       "sha256": "a1ba273fee7b88d46ed711a955fb24c7ac9acdd1869ce3846ba0a22e161c4f74"
     }
   ],
   "plugin": {
-    "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+    "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
     "bytes": 16420352,
     "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
   },
@@ -52,12 +52,12 @@
     "sha256": "8819fc482151dfef1964d7d3071ebd67ab3137a5a9d660b99a708ce13c395677"
   },
   "host_executable": {
-    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
     "bytes": 743424,
     "sha256": "edacc467a1bbf247b7339496ea3e7a6fd81d73dd0dca1e33647aa3a6abd351da"
   },
   "probe": {
-    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/OM9PublicationFault.pyd",
+    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/LamynusPublicationFault.pyd",
     "bytes": 50688,
     "sha256": "9ddd7dea35932a00ea8fecbc96e0d5bd4f71b114589eac1520205ad638aa1530"
   },
@@ -91,17 +91,17 @@
       "passed": 54,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 34156,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-green56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -161,17 +161,17 @@
       "passed": 33,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 28684,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-native-green56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -231,17 +231,17 @@
       "passed": 58,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 64472,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-cold56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -301,17 +301,17 @@
       "passed": 12,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 52744,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-capture-error-green56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -371,17 +371,17 @@
       "passed": 18,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 23520,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-source-green56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -441,17 +441,17 @@
       "passed": 21,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 17496,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-source-cold56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -511,17 +511,17 @@
       "passed": 24,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 25148,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-accepted56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -581,17 +581,17 @@
       "passed": 13,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 48516,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-accepted-cold56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -651,17 +651,17 @@
       "passed": 42,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 63988,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-construction56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -721,17 +721,17 @@
       "passed": 19,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 74736,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-construction-cold56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -791,17 +791,17 @@
       "passed": 26,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 60472,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-basis56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -861,17 +861,17 @@
       "passed": 27,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 36508,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-basis-cold56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -931,17 +931,17 @@
       "passed": 59,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 7572,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-binding56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -1001,17 +1001,17 @@
       "passed": 36,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 15804,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-policy56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -1071,17 +1071,17 @@
       "passed": 33,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 4004,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-circle-history56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -1141,17 +1141,17 @@
       "passed": 16,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 42436,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-circle-context56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -1211,17 +1211,17 @@
       "passed": 61,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 7264,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-solid56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -1281,17 +1281,17 @@
       "passed": 110,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 41836,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-edit56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -1353,17 +1353,17 @@
       "passed": 120,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 42648,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-callback-green56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -1423,17 +1423,17 @@
       "passed": 60,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 36244,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-replacement-callback-green56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -1493,17 +1493,17 @@
       "passed": 210,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 8044,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-callback-green56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -1563,17 +1563,17 @@
       "passed": 60,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 15936,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-source-callback-green56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -1633,17 +1633,17 @@
       "passed": 210,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 74924,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-layer-callback-green56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -1703,17 +1703,17 @@
       "passed": 50,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "298D34471B715DC09ADB3D3283875FDAC3D74FB40D89033DB8B2EAD90E2A93D1",
         "pid": 64780,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-booking-runtime56-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-hidden-layer-green56-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-booking-runtime56-20261011/bin/LamynusGui.pyd",
         "bytes": 16420352,
         "sha256": "298d34471b715dc09adb3d3283875fdac3d74fb40d89033db8b2ead90e2a93d1"
       },
@@ -2158,17 +2158,17 @@
         "InterpCrv/commit prior native Redo still executes"
       ],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 28228,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-commit-red55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -2231,17 +2231,17 @@
         "Line/abort typed diagnostic identifies actual operation"
       ],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 17432,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-booking-abort-red55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -2366,12 +2366,12 @@
   "inventory_inputs_match_at_postrun": true,
   "inventory_scope": "Expanded selected source/resources/tests, not an exact compiler dependency certificate",
   "review_disposition": {
-    "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/reviews/2026-10-12-curve-booking-disposition.md",
+    "path": "H:/FreeCAD-src/Mod/Lamynus/docs/reviews/2026-10-12-curve-booking-disposition.md",
     "bytes": 2827,
     "sha256": "c6d9b8cdb1e0d449dc19102374294ebec5278d87c80ff361ff3747288534dfee"
   },
   "prior_checkpoint": {
-    "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/validation/2026-10-11-rhino-core-curve-publication.json",
+    "path": "H:/FreeCAD-src/Mod/Lamynus/docs/validation/2026-10-11-rhino-core-curve-publication.json",
     "bytes": 153202,
     "sha256": "7edd5b6b62ccb91de32acbc74dc4e1875e35113989681ff52d9f1939ccc45af0"
   },

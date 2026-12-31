@@ -54,7 +54,7 @@ FreeCAD PyObjectBase.setAttributeOf keeps a parent reference in its native
 attribute dictionary. Reading output.Document in an observer can therefore keep
 DocumentPy's parent owner on the rolled-back output.12 calibration assertions
 show that reading the surviving Source.Document rebinds this known host owner;
-the final oracle still requires refcount1 and does not relax or drop an OM9 owner.
+the final oracle still requires refcount1 and does not relax or drop an LAMYNUS owner.
 
 Raw output BRep comparisons rejected legitimate native placement serialization;
 RemoveLocations also rejected a valid rotated Cube (Runtime31 options45/46 plus

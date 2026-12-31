@@ -1,6 +1,6 @@
 {
-  "schema": "om9.m00.source_provenance.v1",
-  "task_id": "OM9-M00-L4-01-01-01",
+  "schema": "lamynus.m00.source_provenance.v1",
+  "task_id": "LAMYNUS-M00-L4-01-01-01",
   "gate_id": "G00-01",
   "produced_by": "tools/record_m00_l2_01_baseline.py",
   "timestamp_utc": "2026-10-15T23:37:29Z",
@@ -110,7 +110,7 @@
     "choice": "option (b) - adopt the revision that matches the working copy",
     "why": "746a17f127897e921a57118b6caad08968602bf5 is the tree actually in use (blob-identical to QymCAD/) and sits on main; the retired pin c116f8f224ebffe0ada049c91c0d15df3634f00d was a pull-request head and differed from the working copy in 33 files, with 9 files present only locally.",
     "propagated_to": [
-      "OM9_Milestones/** (19642 SHA references and 1096 blob_sha values)",
+      "LAMYNUS_Milestones/** (19642 SHA references and 1096 blob_sha values)",
       "standalone/provenance.json (m00_baseline_pin added; the consulted revision stays as history)"
     ],
     "tool": "tools/repin_qymcad_baseline.py"

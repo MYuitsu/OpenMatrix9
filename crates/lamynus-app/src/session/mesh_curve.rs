@@ -1,10 +1,10 @@
-//! Curve on Mesh (`Mesh`, OM9-CURVE-049).
+//! Curve on Mesh (`Mesh`, LAMYNUS-CURVE-049).
 
 use lamynus_core::geometry::Geometry;
 
 use super::{Controller, Error};
 
-pub const MESH_CURVE: &str = "OM9-CURVE-049";
+pub const MESH_CURVE: &str = "LAMYNUS-CURVE-049";
 
 impl Controller {
     pub fn dispatch_mesh_curve(&mut self) -> Result<(), Error> {

@@ -4,14 +4,14 @@ Date 2026-11-06, branch `codex/surfaces`. Matrix 9 runs Rhino 5 commands, so eac
 command is compared with its Rhino 5 help page (prompt order, command-line options, dialog
 options). Sources: Rhino 5 help, Surface Sidebar and Surface Tools toolbar maps
 (`docs.mcneel.com/rhino/5/help/en-us/...`), Rhino 5 User's Guide (`ref/rhino5`). Rhino 5
-help pages mostly do not state defaults; defaults below marked "OM9" are OM9 decisions.
+help pages mostly do not state defaults; defaults below marked "LAMYNUS" are LAMYNUS decisions.
 
 Legend: **Flow** = prompt order like Rhino 5; **Opt** = options present; **Geo** = geometry
 exact / within 0.001 mm; **Perf** = measured.
 
 ## Built-in vs add-on (measured, release)
 
-| Test | Built-in OM9 | Add-on before | Add-on now |
+| Test | Built-in LAMYNUS | Add-on before | Add-on now |
 |---|---|---|---|
 | Loft two r5 circles → cylinder | 0.0042 mm, 0.07 ms | 0.0002 mm, 0.23 ms | < 1e-9 mm |
 | Sweep1 r1 circle around R10 ring → torus | 0.0011 mm, 2.1 ms | 0.0002 mm, 0.61 ms | < 1e-9 mm (exact revolution) |
@@ -72,8 +72,8 @@ exact / within 0.001 mm; **Perf** = measured.
 4. **Done 2026-11-12.** Fin heights at places, CutPlane repeat + 3Point, VariableFillet handle
    options and RailType, UnrollSrf with curves/points, BlendSrf G3/G4, MatchSrf Average,
    NetworkSrf NoAutoSort. Solid (add-on, mesh): Slab, MakeHole, Rib, ArrayHole, MoveHole Copy,
-   MoveFace per Rhino 5, each checked by exact polyhedral volume; the 22 Solid commands OM9 has
-   run OM9's exact ones (`builtin = true`), checked by OM9's own OCCT kernel tests.
+   MoveFace per Rhino 5, each checked by exact polyhedral volume; the 22 Solid commands LAMYNUS has
+   run LAMYNUS's exact ones (`builtin = true`), checked by LAMYNUS's own OCCT kernel tests.
 
 Each round: speed of preview and result on empty and 5,000/20,000-object files, accuracy
 against exact references, Vietnamese strings, package tests.
@@ -89,7 +89,7 @@ same run for comparison:
 | 5,000 lines | 65.4 ms | 67.1 ms | 64.7 ms | 62.1 ms |
 | 20,000 lines | 324.5 ms | 323.8 ms | 333.6 ms | 299.4 ms |
 
-In large documents the time is OM9's commit of one new object (the same incremental path as
+In large documents the time is LAMYNUS's commit of one new object (the same incremental path as
 its own commands: at 20,000 objects ≈ 230–320 ms commit, the add-on step ≈ 5 ms). Pointer move
 while Revolve's preview follows the pointer: 0.40–0.81 ms per move, independent of the
 document size. Geometry alone (release): Sweep1 ring with two sections 17 ms (55 stations,

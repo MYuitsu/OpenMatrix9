@@ -1,4 +1,4 @@
-# Wireframe gần và xa trong viewport OM9
+# Wireframe gần và xa trong viewport LAMYNUS
 
 ## Đối chiếu Rhino 5 và Matrix9
 
@@ -6,7 +6,7 @@ Tài liệu Rhino 5 mô tả đường đẳng tham số dùng để đọc hìn
 
 ## Hiển thị trên Windows
 
-Trước thay đổi, các cạnh trong viewport dùng cùng nét GPU một pixel. OM9 hiện nội suy bề rộng từ 2 px xuống 1 px và hệ số màu từ 1 xuống 0,65 theo chiều sâu của các đường hình học trong hướng nhìn. Đây là tham số OM9 chọn theo yêu cầu thị giác và ảnh tham chiếu. Nét theo kích thước pixel của render target. Mỗi viewport tính riêng với camera hiện tại. Khi toàn bộ đường cùng độ sâu, hệ số nội suy là 0,5.
+Trước thay đổi, các cạnh trong viewport dùng cùng nét GPU một pixel. LAMYNUS hiện nội suy bề rộng từ 2 px xuống 1 px và hệ số màu từ 1 xuống 0,65 theo chiều sâu của các đường hình học trong hướng nhìn. Đây là tham số LAMYNUS chọn theo yêu cầu thị giác và ảnh tham chiếu. Nét theo kích thước pixel của render target. Mỗi viewport tính riêng với camera hiện tại. Khi toàn bộ đường cùng độ sâu, hệ số nội suy là 0,5.
 
 GPU dùng lại cặp đỉnh đang có cho mỗi đoạn, cắt đoạn tại mặt phẳng gần trước khi chiếu và ghi độ sâu tại các pixel nét vẽ. Màu cơ sở là xanh lá cho vật thể bình thường và magenta khi được chọn. Lưới, trục, dấu điểm và chế độ Shaded tiếp tục dùng đường vẽ hiện có.
 
@@ -17,13 +17,13 @@ Hai lần chạy Gem Loader trong cửa sổ Windows tạo Round Diamond Ø3,10 
 - [Round được chọn, bốn viewport](../../build/standalone-validation/ui-artifacts/wire-depth-20261122/Round-Diamond-four-selected.png)
 - [Oval được chọn, bốn viewport](../../build/standalone-validation/ui-artifacts/wire-depth-20261122/Oval-Diamond-four-selected.png)
 
-Oval OM9 còn có chùm cạnh hội tụ lệch về một bên mặt bàn. Bộ dựng Oval hiện chia mặt bàn thành quạt tam giác trước khi chuyển thành B-rep. Đây là khác biệt hình học nhìn thấy được so với ảnh Matrix9. Việc đối chiếu hình học từng kiểu cắt và duyệt giao diện bằng mắt còn mở.
+Oval LAMYNUS còn có chùm cạnh hội tụ lệch về một bên mặt bàn. Bộ dựng Oval hiện chia mặt bàn thành quạt tam giác trước khi chuyển thành B-rep. Đây là khác biệt hình học nhìn thấy được so với ảnh Matrix9. Việc đối chiếu hình học từng kiểu cắt và duyệt giao diện bằng mắt còn mở.
 
 ## Kết quả kiểm thử
 
 | Phép kiểm | Kết quả |
 | --- | --- |
 | GPU, hai đường ở hai độ sâu | 8 cấu hình gồm 2 phép chiếu, 2 hướng camera và MSAA 1×/4×. Tích phân độ phủ cho nét gần 2,00 px và nét xa 0,99–1,00 px. Đường xa vẫn thấy khi đảo camera. |
-| `antialiasing`, `render_loop`, `camera_fit` | 3 + 11 + 5 test đạt. Loạt render đầy đủ bật `om9-kernel/3dm-brep` như cấu hình ứng dụng. [GPU](../../build/standalone-validation/ui-artifacts/wire-depth-20261122/render-final.log) · [Camera](../../build/standalone-validation/ui-artifacts/wire-depth-20261122/camera.log) |
-| Standalone Windows | Build `om9-app --bin om9` với feature mặc định thành công. Cả hai mẫu được chụp từ cửa sổ ứng dụng. |
-| Kiểm thử app còn vướng | Bộ `om9-app --lib` và tích hợp `om9-app --test wireframe` bị chặn khi biên dịch các fixture B-rep cũ đang dùng API trước `CanonicalBrep`. Lượt lưu thử Round B-rep báo thiếu chứng cứ topology để lưu. Bằng chứng hình là từ phiên đang mở. |
+| `antialiasing`, `render_loop`, `camera_fit` | 3 + 11 + 5 test đạt. Loạt render đầy đủ bật `lamynus-kernel/3dm-brep` như cấu hình ứng dụng. [GPU](../../build/standalone-validation/ui-artifacts/wire-depth-20261122/render-final.log) · [Camera](../../build/standalone-validation/ui-artifacts/wire-depth-20261122/camera.log) |
+| Standalone Windows | Build `lamynus-app --bin lamynus` với feature mặc định thành công. Cả hai mẫu được chụp từ cửa sổ ứng dụng. |
+| Kiểm thử app còn vướng | Bộ `lamynus-app --lib` và tích hợp `lamynus-app --test wireframe` bị chặn khi biên dịch các fixture B-rep cũ đang dùng API trước `CanonicalBrep`. Lượt lưu thử Round B-rep báo thiếu chứng cứ topology để lưu. Bằng chứng hình là từ phiên đang mở. |

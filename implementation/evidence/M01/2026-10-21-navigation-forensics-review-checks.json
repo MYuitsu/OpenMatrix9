@@ -45,35 +45,35 @@
           "unchanged": true
         },
         {
-          "path": "crates/om9-app/src/ui.rs",
+          "path": "crates/lamynus-app/src/ui.rs",
           "unchanged": true
         },
         {
-          "path": "crates/om9-app/src/frame_pace.rs",
+          "path": "crates/lamynus-app/src/frame_pace.rs",
           "unchanged": true
         },
         {
-          "path": "crates/om9-app/src/camera_rig.rs",
+          "path": "crates/lamynus-app/src/camera_rig.rs",
           "unchanged": true
         },
         {
-          "path": "crates/om9-app/src/camera_transition.rs",
+          "path": "crates/lamynus-app/src/camera_transition.rs",
           "unchanged": true
         },
         {
-          "path": "crates/om9-app/src/interaction_log.rs",
+          "path": "crates/lamynus-app/src/interaction_log.rs",
           "unchanged": true
         },
         {
-          "path": "crates/om9-app/src/gpu_viewport.rs",
+          "path": "crates/lamynus-app/src/gpu_viewport.rs",
           "unchanged": true
         },
         {
-          "path": "crates/om9-scene/src/camera.rs",
+          "path": "crates/lamynus-scene/src/camera.rs",
           "unchanged": true
         },
         {
-          "path": "crates/om9-app/tests/navigation_input.rs",
+          "path": "crates/lamynus-app/tests/navigation_input.rs",
           "unchanged": true
         },
         {
@@ -133,9 +133,9 @@
       "check": "modified JSON parses",
       "pass": true,
       "details": [
-        "OM9_Milestones\\M01 - CAD Shell, Viewport\\L2-01-06 - Febe Viewport Gpu Draw Backend\\L2.json",
-        "OM9_Milestones\\M02 - Viewport, Gumball\\L2-03-02 - Febe Viewport Navigation Pan Zoom Orbit\\L2.json",
-        "docs\\openmatrix9-progress.json"
+        "LAMYNUS_Milestones\\M01 - CAD Shell, Viewport\\L2-01-06 - Febe Viewport Gpu Draw Backend\\L2.json",
+        "LAMYNUS_Milestones\\M02 - Viewport, Gumball\\L2-03-02 - Febe Viewport Navigation Pan Zoom Orbit\\L2.json",
+        "docs\\lamynus-progress.json"
       ]
     },
     {

@@ -1,4 +1,4 @@
-"""OM9-TRANSFORM-020/041 native cage grouped frames and deletion lifecycle."""
+"""LAMYNUS-TRANSFORM-020/041 native cage grouped frames and deletion lifecycle."""
 import os,sys,json,traceback,math
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part,Mesh

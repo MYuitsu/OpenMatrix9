@@ -1,6 +1,6 @@
 # Circle spatial tangent and AroundCurve History
 
-Approved continuation of OM9-CURVE-005's remaining supported branches.
+Approved continuation of LAMYNUS-CURVE-005's remaining supported branches.
 Source reread: Matrix8 Book1 PDF138–140, Circle through continuation before Ellipse.
 
 - Rust derives a plane from all native line endpoints/conic or NURBS poles,
@@ -21,6 +21,6 @@ Source reread: Matrix8 Book1 PDF138–140, Circle through continuation before El
 - Update Circle feature notes, spec_v1 catalogs/checklist/status/manifest and ledger
   only after verified native results, preserving the original contract/sample.
 
-OM9 decisions: plane tolerance 1e-6 mm; normalized parameter rather than arclength;
+LAMYNUS decisions: plane tolerance 1e-6 mm; normalized parameter rather than arclength;
 History snapshot Radius and full analytic native edge validation; no claim of
 original Matrix defaults or automatic topology correspondence.

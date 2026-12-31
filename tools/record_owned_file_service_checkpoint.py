@@ -10,7 +10,7 @@ PACKAGE = ROOT / "Lamynus_Codex_Spec_v2"
 RECEIPT = "docs/validation/2026-10-14-owned-file-service.json"
 REPORT = "docs/validation/2026-10-14-owned-file-service.md"
 MARKER = "## Owned File lifecycle service — 2026-10-14"
-IDS = ["OM9-FILE-002", "OM9-FILE-003", "OM9-FILE-005", "OM9-FILE-006"]
+IDS = ["LAMYNUS-FILE-002", "LAMYNUS-FILE-003", "LAMYNUS-FILE-005", "LAMYNUS-FILE-006"]
 
 
 def digest(path):

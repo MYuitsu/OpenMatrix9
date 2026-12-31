@@ -1,6 +1,6 @@
-# OM9-M05-L4-10-011-03 — Gem To Curve Surface History Links
+# LAMYNUS-M05-L4-10-011-03 — Gem To Curve Surface History Links
 
-**Stage:** E10 (M05) | **Owner:** `OM9-L2-04-10` | **Parent:** `OM9-L3-04-10-011` | **Phase:** `UI_INTEGRATION_AND_ACCEPTANCE`.
+**Stage:** E10 (M05) | **Owner:** `LAMYNUS-L2-04-10` | **Parent:** `LAMYNUS-L3-04-10-011` | **Phase:** `UI_INTEGRATION_AND_ACCEPTANCE`.
 
 **Trạng thái:** `PLANNED_BLOCKED_G00_E09`. Đây là **kế hoạch**, không phải code hay test đã chạy.
 
@@ -39,7 +39,7 @@ stable gem instance association to source path/surface.
 
 ## Phụ thuộc task trong M05
 
-`OM9-M05-L4-10-011-02`, `OM9-M05-L4-10-001-03`, `OM9-M05-L4-10-007-03`
+`LAMYNUS-M05-L4-10-011-02`, `LAMYNUS-M05-L4-10-001-03`, `LAMYNUS-M05-L4-10-007-03`
 
 ## Hướng dẫn test tay
 

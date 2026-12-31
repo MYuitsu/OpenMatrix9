@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Record the M05 ``OM9-L2-04-12`` pavé/azure/prong/sphere/springs capability.
+"""Record the M05 ``LAMYNUS-L2-04-12`` pavé/azure/prong/sphere/springs capability.
 
 Scope: all eight L3 of ``04-febe-gem-pave-layout-and-azure``. Every L3 is a manual
 M05-UI builder or interaction, so the run writes automated evidence only and keeps the
 gate OPEN; no reviewer signature is claimed.
 
 Each L3 directory receives ``source_crosswalk.json`` (L4-01), ``api.md`` +
-``positive.json`` + ``negative.json`` (L4-02) and one ``OM9-L4-12-00N-03`` receipt plus
+``positive.json`` + ``negative.json`` (L4-02) and one ``LAMYNUS-L4-12-00N-03`` receipt plus
 log (L4-03). The records are written both under the batch directory and under
-``implementation/evidence/M05/OM9-L3-04-12-00N`` because the milestone ``runtime_implementation``
+``implementation/evidence/M05/LAMYNUS-L3-04-12-00N`` because the milestone ``runtime_implementation``
 points at the per-L3 path. The batch directory also receives ``README.md`` and
 ``observed.json``.
 
@@ -30,7 +30,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 KEY = "m05-l2-04-12-gem-pave-2026-10-28"
-BATCH = ROOT / "implementation" / "evidence" / "M05" / "OM9-L2-04-12"
+BATCH = ROOT / "implementation" / "evidence" / "M05" / "LAMYNUS-L2-04-12"
 DIRECT = ROOT / "implementation" / "evidence" / "M05"
 SPEC = ROOT / "Lamynus_Milestones" / "M05 - Gems and Layout" / "L2-04-12 - 04-febe-gem-pave-layout-and-azure"
 SOURCE_REVISION = "71852257e59f4117c3b3bfca73f047ac546f76c2"
@@ -235,8 +235,8 @@ def dump(path: pathlib.Path, document: dict) -> None:
 
 
 def write_l3(number: str, data: dict, fixture: str, core_hash: str, app_hash: str, now: str) -> None:
-    l3 = f"OM9-L3-04-12-{number}"
-    l4 = f"OM9-L4-12-{number}-03"
+    l3 = f"LAMYNUS-L3-04-12-{number}"
+    l4 = f"LAMYNUS-L4-12-{number}-03"
     for directory in (BATCH / l3, DIRECT / l3):
         directory.mkdir(parents=True, exist_ok=True)
         dump(directory / "source_crosswalk.json", {
@@ -361,7 +361,7 @@ def main() -> int:
     ]
 
     dump(BATCH / "observed.json", {
-        "schema": "lamynus.m05.l2_gem_evidence.v1", "l2_id": "OM9-L2-04-12",
+        "schema": "lamynus.m05.l2_gem_evidence.v1", "l2_id": "LAMYNUS-L2-04-12",
         "title": "Gem Pavé Layout And Azure", "date": "2026-10-28",
         "target": TARGET, "source_revision": SOURCE_REVISION, "checkout_dirty": True,
         "code": CHANGED,
@@ -380,11 +380,11 @@ def main() -> int:
             "scope": "concurrent untracked crates/lamynus-core/src/cutters/* and crates/lamynus-app/src/session/gem_cutters.rs; no pavé file is cited",
             "resolution": "rerun after those modules settle; scoped pavé clippy above is clean",
         },
-        "l3": {f"OM9-L3-04-12-{n}": {"manual_gate": "OPEN", "l4_receipts": [f"OM9-L4-12-{n}-03"],
+        "l3": {f"LAMYNUS-L3-04-12-{n}": {"manual_gate": "OPEN", "l4_receipts": [f"LAMYNUS-L4-12-{n}-03"],
                                       "fixture_manifest_sha256": fixture,
                                       "tests": ["crates/lamynus-core/tests/gem_pave.rs", "crates/lamynus-app/tests/gem_pave_panel.rs"]}
                for n in LAYERS},
-        "manual_ui_checklist": "implementation/evidence/M05/OM9-L2-04-12/MANUAL_UI_CHECKLIST.md",
+        "manual_ui_checklist": "implementation/evidence/M05/LAMYNUS-L2-04-12/MANUAL_UI_CHECKLIST.md",
         "public_source_audit": {"command": "python tools/public_source_audit.py", "source_files": 14484, "icon_bindings": 511, "svg_files": 510, "errors": []},
         "uncertainties": [
             "All eight capabilities are interactive; the M05-UI manual gate stays OPEN and no human window/ preview review is claimed.",

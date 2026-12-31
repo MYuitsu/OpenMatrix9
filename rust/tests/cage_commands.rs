@@ -12,13 +12,13 @@ fn stable_catalog_and_exact_aliases() {
         Some("LAMYNUS_TransformCageEditingCreateCage")
     );
     assert_eq!(caption(ICONS[1]), Some("Cage Edit"));
-    assert_eq!(kind("OM9-TRANSFORM-041"), Kind::Create);
+    assert_eq!(kind("LAMYNUS-TRANSFORM-041"), Kind::Create);
     assert_eq!(kind("LAMYNUS_TransformCageEditingCreateCage"), Kind::Create);
     assert_eq!(kind("Cage"), Kind::Create);
     assert_eq!(kind("CageEdit"), Kind::Capture);
-    assert_eq!(kind("OM9-TRANSFORM-020"), Kind::Capture);
+    assert_eq!(kind("LAMYNUS-TRANSFORM-020"), Kind::Capture);
     assert_eq!(kind("ReleaseFromCage"), Kind::Release);
-    assert_eq!(kind("OM9-TRANSFORM-022"), Kind::Release);
+    assert_eq!(kind("LAMYNUS-TRANSFORM-022"), Kind::Release);
     assert_eq!(kind("CageAccurate"), Kind::None);
 }
 #[test]

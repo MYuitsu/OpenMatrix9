@@ -7,9 +7,9 @@ L3 đã ký: 0/3 · L4 có bằng chứng nghiệm thu: 9/12 · L4 có artefact:
 
 | L3 | Trạng thái | L4 | Ký bởi |
 | --- | --- | ---: | --- |
-| `OM9-M00-L3-04-01` 3DM capability gap and dependency candidate | TODO | 0 | — |
-| `OM9-M00-L3-04-02` NURBS / trimmed BRep / units proof | WIP | 2 | — |
-| `OM9-M00-L3-04-03` Import security and transparent limitations | WIP | 3 | — |
+| `LAMYNUS-M00-L3-04-01` 3DM capability gap and dependency candidate | TODO | 0 | — |
+| `LAMYNUS-M00-L3-04-02` NURBS / trimmed BRep / units proof | WIP | 2 | — |
+| `LAMYNUS-M00-L3-04-03` Import security and transparent limitations | WIP | 3 | — |
 
 ## Sự thật đã kiểm
 

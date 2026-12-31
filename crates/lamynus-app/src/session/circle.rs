@@ -5,7 +5,7 @@ use lamynus_core::geometry::{Curve, Geometry, Point3};
 
 use super::{Controller, Error};
 
-pub const CIRCLE: &str = "OM9-CURVE-005";
+pub const CIRCLE: &str = "LAMYNUS-CURVE-005";
 
 #[derive(Debug, Clone)]
 pub struct CirclePending {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Settings Associative Edit and Mass (`OM9-L3-04-15-010`).
+//! Settings Associative Edit and Mass (`LAMYNUS-L3-04-15-010`).
 //!
 //! One prong feature stores the gem row it was built from plus its parameter block. When the
 //! gem row changes (a stone is added, moved or removed) the feature rebuilds from the *shared*

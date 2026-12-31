@@ -1,13 +1,13 @@
 # Box/Sphere — nghiệp vụ Lamynus đã được duyệt
 
-Áp dụng cho `OM9-SOLID-012` (Box) và `OM9-SOLID-014` (Sphere). Đây là các lựa chọn của Lamynus đã có bằng chứng native; không coi chúng là defaults hay solver được khôi phục từ Matrix/Rhino. Các lệnh Sphere/Circle, SubD Sphere và Gem/Pave Sphere có hợp đồng riêng.
+Áp dụng cho `LAMYNUS-SOLID-012` (Box) và `LAMYNUS-SOLID-014` (Sphere). Đây là các lựa chọn của Lamynus đã có bằng chứng native; không coi chúng là defaults hay solver được khôi phục từ Matrix/Rhino. Các lệnh Sphere/Circle, SubD Sphere và Gem/Pave Sphere có hợp đồng riêng.
 
 ## Tra cứu phạm vi hiện hành
 
 Trong checkout đang làm việc, tra exact ID qua workflow router. Nền tảng document/BRep/tessellation theo M01 L2-01-03/01-05/01-06; đọc exact feature trong milestone sở hữu. Phân biệt supported slice với hợp đồng mục tiêu và tài liệu code mẫu.
 
-- Box, binding menu M03 và định danh lệnh dùng `feature OM9-L3-03-18-012`.
-- Sphere, binding menu M03 và định danh lệnh dùng `feature OM9-L3-03-18-013`.
+- Box, binding menu M03 và định danh lệnh dùng `feature LAMYNUS-L3-03-18-012`.
+- Sphere, binding menu M03 và định danh lệnh dùng `feature LAMYNUS-L3-03-18-013`.
 - Bằng chứng: `docs/validation/2026-10-09-solid-box-sphere-options.md`, ledger `docs/lamynus-progress.json`; fixtures `rust/tests/solid_options.rs`, `tests/solid_options_smoke.FCMacro` cùng các test core.
 - Box hiện hành: `docs/validation/2026-10-12-box-documented-workflow.md` và `.json`; `rust/tests/box_documented_workflow.rs`, `tests/box_documented_workflow_smoke.FCMacro`. Nội dung chọn phương pháp bắt buộc của báo cáo này đã được supersede bởi correction Box mặc định theo video; xem báo cáo hiện hành dưới đây.
 

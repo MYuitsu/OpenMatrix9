@@ -1,4 +1,4 @@
-// OM9-FILE-012: application-owned correction for the verified SDK Read defect.
+// LAMYNUS-FILE-012: application-owned correction for the verified SDK Read defect.
 // This text replaces only Read in a generated copy; upstream source stays intact.
 #include <memory>
 bool

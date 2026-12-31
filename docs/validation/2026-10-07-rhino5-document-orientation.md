@@ -1,4 +1,4 @@
-# OM9-FILE-012 — actual Rhino5 signed geometry and member safeguard
+# LAMYNUS-FILE-012 — actual Rhino5 signed geometry and member safeguard
 
 Status: **partial / in_progress**. Full openNURBS128/16/6 and native
 renderer/resource/plugin/history semantics remain incomplete. Public repository

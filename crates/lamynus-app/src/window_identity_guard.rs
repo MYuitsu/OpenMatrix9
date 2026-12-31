@@ -3,7 +3,7 @@
 //! own with `.id(...)`.
 //!
 //! Adapted from the pinned QymCAD `window_identity_guard.rs` (746a17f1) after
-//! reading it in the source audit of `OM9-L3-01-01-001`. The reason is the same:
+//! reading it in the source audit of `LAMYNUS-L3-01-01-001`. The reason is the same:
 //! `Window::new` derives its identity from the title text, so a window named only
 //! by its title moves, loses its size and leaves stale entries behind when the
 //! title changes (a renamed or translated title, a title that names its content).

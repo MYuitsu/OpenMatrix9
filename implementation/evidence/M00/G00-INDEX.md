@@ -6,9 +6,9 @@ trong `implementation/evidence/M00/<gate>/` + **một review record**, không b�
 | Gate | L2 | Nội dung | Trạng thái | Bằng chứng |
 | --- | --- | --- | --- | --- |
 | `G00-01` | L2-01 | QymCAD GitHub & source reuse | **OPEN** (không đổi từ 2026-10-15) | `G00-01/STATUS-SUMMARY.md`, 2 bản audit trong `docs/validation/` |
-| `G00-02` | L2-02 | OCCT bridge & numerical geometry | **PARTIAL** (L3-01 4/4, WIP) | `OM9-M00-L3-02-01/`, 3 design note trong `design/M00/OM9-L2-02/`, 2 JSON conformance |
+| `G00-02` | L2-02 | OCCT bridge & numerical geometry | **PARTIAL** (L3-01 4/4, WIP) | `LAMYNUS-M00-L3-02-01/`, 3 design note trong `design/M00/LAMYNUS-L2-02/`, 2 JSON conformance |
 | `G00-03` | L2-03 | UI/Viewport/GPU | **NOT_STARTED** | — |
-| `G00-04` | L2-04 | 3DM / openNURBS | **NOT_STARTED** (đã có probe 8.0.1/openNURBS nhưng chưa đúng L4) | `M01/OM9-L2-01-05/NATIVE-TOOLCHAIN-PROOF.json` |
+| `G00-04` | L2-04 | 3DM / openNURBS | **NOT_STARTED** (đã có probe 8.0.1/openNURBS nhưng chưa đúng L4) | `M01/LAMYNUS-L2-01-05/NATIVE-TOOLCHAIN-PROOF.json` |
 | `G00-05` | L2-05 | Associative history & stable topology | **NOT_STARTED** | — |
 | `G00-06` | L2-06 | License / redistribution | **NOT_STARTED** (đã xác minh license files) | `LICENSE_LGPL_21.txt`, `OCCT_LGPL_EXCEPTION.txt`, `native/occt/pin.json` |
 | `G00-07` | L2-07 | Reproducible build & CI | **NOT_STARTED** (đã có fetch tool + digest) | `implementation/tools/fetch_occt.py` |
@@ -25,7 +25,7 @@ trong `implementation/evidence/M00/<gate>/` + **một review record**, không b�
 
 | L3 | Trạng thái | Bằng chứng |
 | --- | --- | --- |
-| `L3-01` Toolchain & C ABI | **4/4 L4**, dashboard 🟡 WIP (chờ ký) | `OM9-M00-L3-02-01/` (audit, compile log, probe JSON, Rust proof log), `source_crosswalk.json` |
+| `L3-01` Toolchain & C ABI | **4/4 L4**, dashboard 🟡 WIP (chờ ký) | `LAMYNUS-M00-L3-02-01/` (audit, compile log, probe JSON, Rust proof log), `source_crosswalk.json` |
 | `L3-02` Lifetime/threading/error | chưa làm | — |
 | `L3-03` Numeric invariants | chưa làm | — |
 
@@ -38,7 +38,7 @@ Sự thật đã đo:
   trên bản stock; bản vá `TKG3d` còn ≤ 1,6e-05. Gate tự phát hiện (`occt_upgrade_gate.py`).
 - Rust proof harness `native/occt-rust-proof`: 4 test, box 400, drilled giải tích, input sai →
   `Standard_ConstructionError`.
-- Đạo hàm offset do Rust sở hữu (`crates/om9-core/src/offset_curve.rs`, 12 test) → patch là backstop.
+- Đạo hàm offset do Rust sở hữu (`crates/lamynus-core/src/offset_curve.rs`, 12 test) → patch là backstop.
 
 Đóng gate khi: L3-02 + L3-03 có bằng chứng, và L3-01..03 có review record.
 

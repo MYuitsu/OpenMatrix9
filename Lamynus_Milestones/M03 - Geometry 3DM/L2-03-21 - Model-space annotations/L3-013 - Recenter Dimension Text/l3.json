@@ -1,16 +1,16 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-21-013",
+  "id": "LAMYNUS-L3-03-21-013",
   "milestone": "M03",
-  "parent_l2_id": "OM9-L2-03-21",
+  "parent_l2_id": "LAMYNUS-L2-03-21",
   "title": "Recenter Dimension Text",
-  "feature_id": "OM9-MEASURE-017",
+  "feature_id": "LAMYNUS-MEASURE-017",
   "command_alias": "DimRecenter",
   "planning_state": "IMPLEMENTED_WITH_SCOPED_AUTOMATED_EVIDENCE",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-03-21-013",
-    "module_id": "OM9-L2-03-21",
+    "l3_id": "LAMYNUS-L3-03-21-013",
+    "module_id": "LAMYNUS-L2-03-21",
     "implementation_role": "model_space_annotation",
     "goal": "Recenter Dimension Text through shared typed annotation owner",
     "contract": "implementation/design/M03/measure-completion-20261026/ANNOTATION-CONTRACT.md",
@@ -27,15 +27,15 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-03-21-013-01",
+      "id": "LAMYNUS-L4-03-21-013-01",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-013 - Recenter Dimension Text/L4-01 - Model and geometry/l4.json"
     },
     {
-      "id": "OM9-L4-03-21-013-02",
+      "id": "LAMYNUS-L4-03-21-013-02",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-013 - Recenter Dimension Text/L4-02 - Menu and command interaction/l4.json"
     },
     {
-      "id": "OM9-L4-03-21-013-03",
+      "id": "LAMYNUS-L4-03-21-013-03",
       "file": "M03 - Geometry 3DM/L2-03-21 - Model-space annotations/L3-013 - Recenter Dimension Text/L4-03 - Acceptance and persistence/l4.json"
     }
   ],
@@ -87,7 +87,7 @@
       "manual_gate_promoted": false,
       "scope": "Recenter Dimension Text"
     },
-    "OM9-L3-03-21-013_2026_10_27": {
+    "LAMYNUS-L3-03-21-013_2026_10_27": {
       "date": "2026-10-27",
       "state": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
       "scope": "moves the stored text point back onto the annotation's own layout centre and commits immediately: there is no question to answer because the layout owner already knows the centre.",
@@ -96,16 +96,16 @@
         "crates/lamynus-app/src/session/annotation.rs"
       ],
       "l4_verified": [
-        "OM9-L3-03-21-013-01"
+        "LAMYNUS-L3-03-21-013-01"
       ],
       "tests": {
         "app_annotation": "8 passed; 0 failed",
         "app_annotation_ui": "3 passed; 0 failed"
       },
       "evidence": [
-        "implementation/design/M03/OM9-L3-03-21-013/README.md",
-        "implementation/fixtures/M03/OM9-L3-03-21-013/positive.json",
-        "implementation/evidence/M03/OM9-L3-03-21-013/OM9-L3-03-21-013-01.json"
+        "implementation/design/M03/LAMYNUS-L3-03-21-013/README.md",
+        "implementation/fixtures/M03/LAMYNUS-L3-03-21-013/positive.json",
+        "implementation/evidence/M03/LAMYNUS-L3-03-21-013/LAMYNUS-L3-03-21-013-01.json"
       ],
       "manual_gate": "M03-UI"
     }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L2-01-08 precision and performance contract.
+//! LAMYNUS-L2-01-08 precision and performance contract.
 //!
 //! CAD accuracy means the numeric layer must state what it guarantees and prove it, so this
 //! file measures instead of assuming:

@@ -159,87 +159,87 @@
     "ignored": 1
   },
   "latest_target_counts": {
-    "om9-app::display_persistence": {
+    "lamynus-app::display_persistence": {
       "passed": 2,
       "failed": 0,
       "ignored": 0
     },
-    "om9-app::escape_commands": {
+    "lamynus-app::escape_commands": {
       "passed": 1,
       "failed": 0,
       "ignored": 0
     },
-    "om9-app::f6_context": {
+    "lamynus-app::f6_context": {
       "passed": 2,
       "failed": 0,
       "ignored": 0
     },
-    "om9-app::file_lifecycle": {
+    "lamynus-app::file_lifecycle": {
       "passed": 20,
       "failed": 0,
       "ignored": 0
     },
-    "om9-app::file_widgets": {
+    "lamynus-app::file_widgets": {
       "passed": 21,
       "failed": 0,
       "ignored": 0
     },
-    "om9-app::global_status_surface": {
+    "lamynus-app::global_status_surface": {
       "passed": 10,
       "failed": 0,
       "ignored": 0
     },
-    "om9-app::layer_dialogs": {
+    "lamynus-app::layer_dialogs": {
       "passed": 11,
       "failed": 0,
       "ignored": 0
     },
-    "om9-app::lib": {
+    "lamynus-app::lib": {
       "passed": 509,
       "failed": 0,
       "ignored": 1
     },
-    "om9-app::mesh_fill": {
+    "lamynus-app::mesh_fill": {
       "passed": 2,
       "failed": 0,
       "ignored": 0
     },
-    "om9-app::pictureframe_persistence": {
+    "lamynus-app::pictureframe_persistence": {
       "passed": 3,
       "failed": 0,
       "ignored": 0
     },
-    "om9-app::project_manager_persistence": {
+    "lamynus-app::project_manager_persistence": {
       "passed": 5,
       "failed": 0,
       "ignored": 0
     },
-    "om9-app::shell_docking": {
+    "lamynus-app::shell_docking": {
       "passed": 10,
       "failed": 0,
       "ignored": 0
     },
-    "om9-app::solid_difference_ui": {
+    "lamynus-app::solid_difference_ui": {
       "passed": 1,
       "failed": 0,
       "ignored": 0
     },
-    "om9-app::transform_corrections": {
+    "lamynus-app::transform_corrections": {
       "passed": 7,
       "failed": 0,
       "ignored": 0
     },
-    "om9-app::ui_events": {
+    "lamynus-app::ui_events": {
       "passed": 7,
       "failed": 0,
       "ignored": 0
     },
-    "om9-app::viewport_layout": {
+    "lamynus-app::viewport_layout": {
       "passed": 3,
       "failed": 0,
       "ignored": 0
     },
-    "om9-plugin-host::lib": {
+    "lamynus-plugin-host::lib": {
       "passed": 55,
       "failed": 0,
       "ignored": 0
@@ -247,7 +247,7 @@
   },
   "retained_ignored_cases": [
     {
-      "target": "om9-app::lib",
+      "target": "lamynus-app::lib",
       "test": "ui::tests::surface_ui_grouped_release_probe",
       "result": "ignored",
       "log": "build/standalone-validation/ui-artifacts/fix21-20261105/final-app.log"
@@ -261,7 +261,7 @@
       "args": [
         "test",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "--locked",
         "-j",
         "2",
@@ -307,7 +307,7 @@
       "args": [
         "test",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "--locked",
         "-j",
         "2",
@@ -334,7 +334,7 @@
       "args": [
         "test",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "--locked",
         "-j",
         "2",
@@ -353,7 +353,7 @@
       "args": [
         "test",
         "-p",
-        "om9-plugin-host",
+        "lamynus-plugin-host",
         "--locked",
         "-j",
         "2",
@@ -372,7 +372,7 @@
         "build",
         "--release",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "--locked",
         "-j",
         "2"
@@ -387,7 +387,7 @@
       "args": [
         "test",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "--locked",
         "-j",
         "2",
@@ -424,7 +424,7 @@
       "args": [
         "test",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "--locked",
         "-j",
         "2",
@@ -443,7 +443,7 @@
       "args": [
         "test",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "--locked",
         "-j",
         "2",
@@ -461,7 +461,7 @@
       "args": [
         "test",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "--locked",
         "-j",
         "2",
@@ -479,7 +479,7 @@
       "args": [
         "test",
         "-p",
-        "om9-plugin-host",
+        "lamynus-plugin-host",
         "--locked",
         "-j",
         "2",
@@ -497,7 +497,7 @@
       "args": [
         "test",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "--locked",
         "-j",
         "2",
@@ -515,7 +515,7 @@
       "args": [
         "test",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "--locked",
         "-j",
         "2",
@@ -533,7 +533,7 @@
       "args": [
         "test",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "--locked",
         "-j",
         "2",
@@ -551,7 +551,7 @@
       "args": [
         "test",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "--locked",
         "-j",
         "2",
@@ -597,7 +597,7 @@
       "args": [
         "test",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "--locked",
         "-j",
         "2",
@@ -625,7 +625,7 @@
         "build",
         "--release",
         "-p",
-        "om9-app",
+        "lamynus-app",
         "--locked",
         "-j",
         "2"
@@ -641,14 +641,14 @@
       {
         "mode": "--create-fixture",
         "exit_code": 0,
-        "stdout": "H:\\OpenMatrix9\\build\\standalone-validation\\ui-artifacts\\fix21-20261105\\release-create.stdout.log",
-        "stderr": "H:\\OpenMatrix9\\build\\standalone-validation\\ui-artifacts\\fix21-20261105\\release-create.stderr.log"
+        "stdout": "H:\\Lamynus\\build\\standalone-validation\\ui-artifacts\\fix21-20261105\\release-create.stdout.log",
+        "stderr": "H:\\Lamynus\\build\\standalone-validation\\ui-artifacts\\fix21-20261105\\release-create.stderr.log"
       },
       {
         "mode": "--inspect",
         "exit_code": 0,
-        "stdout": "H:\\OpenMatrix9\\build\\standalone-validation\\ui-artifacts\\fix21-20261105\\release-inspect.stdout.log",
-        "stderr": "H:\\OpenMatrix9\\build\\standalone-validation\\ui-artifacts\\fix21-20261105\\release-inspect.stderr.log"
+        "stdout": "H:\\Lamynus\\build\\standalone-validation\\ui-artifacts\\fix21-20261105\\release-inspect.stdout.log",
+        "stderr": "H:\\Lamynus\\build\\standalone-validation\\ui-artifacts\\fix21-20261105\\release-inspect.stderr.log"
       }
     ],
     "objects": 4,
@@ -657,26 +657,26 @@
   },
   "source_manifest_sha256": "18ac19936e75167500c99ed30b082d6c11feea8c9a655dfec6580ce32c5daec3",
   "source_files_sha256": {
-    "crates/om9-app/src/session.rs": "c3587256ac5b5d5aaa0806cbb3f984cf57c80feff2a3e6614badbb8d19f28e40",
-    "crates/om9-app/src/session/display_state.rs": "2eae7a3e7b76ea9bcd8b7afedf3d05c9a46b4909554edcbbd9f875b3c4c07ee4",
-    "crates/om9-app/src/session/f6_state.rs": "803fa5ca6d930b91fb9f6cb24d809ca9b519e0925c00385654b5e31dfdd25701",
-    "crates/om9-app/src/session/pictureframe_state.rs": "5d0010b78cd3a661487d0b6bc15c4dff58aec3722672772198f6aac07eac3454",
-    "crates/om9-app/src/session/project_state.rs": "639cf4be315b639d31399d3eaff74d64fa2330ea23a7e04ad6f6336d2619804d",
-    "crates/om9-app/src/status_surface.rs": "6866bb5686d7ba4503d9c030a18c76effcc6e61188cee70ac740320e2a524587",
-    "crates/om9-app/src/ui.rs": "a4b153e33e1dc73a1ad62a16bbd571374f4cba4a7e2c3deff2689ed815bbc625",
-    "crates/om9-app/src/ui/chrome.rs": "159646f035781dbc0929edbca31c3315482f56c6e7105f1f39ae6303412e0282",
-    "crates/om9-app/src/ui/files.rs": "931da714fe8cc660c4334df32a1092d5d8903ce80c311d3dd9433f1144263f23",
-    "crates/om9-app/src/ui/icon_size_audit.rs": "b9dfb030a942564f6cc9488261727f454e801710b089414e0d135728ddc25da5",
-    "crates/om9-app/tests/common/gpu_frames.rs": "2ffe1c09eca0c57a096c0aba0af50493c08feb6bef9fdd185dbc1ead823acf97",
-    "crates/om9-app/tests/escape_commands.rs": "734c402dffcaffa720c61a5db7d1901aee428dbece251ae3cd42bc9180ac4c56",
-    "crates/om9-app/tests/layer_dialogs.rs": "1e1df05134a7c0be162a0e496fb622019789968b23a2fe68e897c7dec772c4f1",
-    "crates/om9-app/tests/mesh_fill.rs": "872a1bd22c8dc3d7ececc4d6a5fde4dd58873192a98a283fa1c235a739ddeed9",
-    "crates/om9-app/tests/project_manager_persistence.rs": "8a2f67bc3578d18a12d7acdb0570fd6b2c7a3a59ad1e8547d54b2664a1ba257d",
-    "crates/om9-app/tests/solid_difference_ui.rs": "9fd3f21155055175249261bcf89616a48ae0731dd33c566396a7773ffa352c92",
-    "crates/om9-app/tests/transform_corrections.rs": "5ccfe48b1dd2a149dc3efcbfbf0172a0a2abc7d900f7d0748aa541e192b82d07",
-    "crates/om9-app/tests/ui_events.rs": "f36ed46413721989e0c27a2e6e5a52d48a22ed2cf0693ba4ba82a3618ff32db9",
-    "crates/om9-app/tests/viewport_layout.rs": "827bbd478c685cc84bf618d8d7fd9456847983b7f671c3f9a87bba1c96a5fa30",
-    "crates/om9-plugin-host/src/staged.rs": "65ac232cdc9daf937e0780e1f41e3ffb0ce0d7377dca3f7f95a49b22ec728e9e"
+    "crates/lamynus-app/src/session.rs": "c3587256ac5b5d5aaa0806cbb3f984cf57c80feff2a3e6614badbb8d19f28e40",
+    "crates/lamynus-app/src/session/display_state.rs": "2eae7a3e7b76ea9bcd8b7afedf3d05c9a46b4909554edcbbd9f875b3c4c07ee4",
+    "crates/lamynus-app/src/session/f6_state.rs": "803fa5ca6d930b91fb9f6cb24d809ca9b519e0925c00385654b5e31dfdd25701",
+    "crates/lamynus-app/src/session/pictureframe_state.rs": "5d0010b78cd3a661487d0b6bc15c4dff58aec3722672772198f6aac07eac3454",
+    "crates/lamynus-app/src/session/project_state.rs": "639cf4be315b639d31399d3eaff74d64fa2330ea23a7e04ad6f6336d2619804d",
+    "crates/lamynus-app/src/status_surface.rs": "6866bb5686d7ba4503d9c030a18c76effcc6e61188cee70ac740320e2a524587",
+    "crates/lamynus-app/src/ui.rs": "a4b153e33e1dc73a1ad62a16bbd571374f4cba4a7e2c3deff2689ed815bbc625",
+    "crates/lamynus-app/src/ui/chrome.rs": "159646f035781dbc0929edbca31c3315482f56c6e7105f1f39ae6303412e0282",
+    "crates/lamynus-app/src/ui/files.rs": "931da714fe8cc660c4334df32a1092d5d8903ce80c311d3dd9433f1144263f23",
+    "crates/lamynus-app/src/ui/icon_size_audit.rs": "b9dfb030a942564f6cc9488261727f454e801710b089414e0d135728ddc25da5",
+    "crates/lamynus-app/tests/common/gpu_frames.rs": "2ffe1c09eca0c57a096c0aba0af50493c08feb6bef9fdd185dbc1ead823acf97",
+    "crates/lamynus-app/tests/escape_commands.rs": "734c402dffcaffa720c61a5db7d1901aee428dbece251ae3cd42bc9180ac4c56",
+    "crates/lamynus-app/tests/layer_dialogs.rs": "1e1df05134a7c0be162a0e496fb622019789968b23a2fe68e897c7dec772c4f1",
+    "crates/lamynus-app/tests/mesh_fill.rs": "872a1bd22c8dc3d7ececc4d6a5fde4dd58873192a98a283fa1c235a739ddeed9",
+    "crates/lamynus-app/tests/project_manager_persistence.rs": "8a2f67bc3578d18a12d7acdb0570fd6b2c7a3a59ad1e8547d54b2664a1ba257d",
+    "crates/lamynus-app/tests/solid_difference_ui.rs": "9fd3f21155055175249261bcf89616a48ae0731dd33c566396a7773ffa352c92",
+    "crates/lamynus-app/tests/transform_corrections.rs": "5ccfe48b1dd2a149dc3efcbfbf0172a0a2abc7d900f7d0748aa541e192b82d07",
+    "crates/lamynus-app/tests/ui_events.rs": "f36ed46413721989e0c27a2e6e5a52d48a22ed2cf0693ba4ba82a3618ff32db9",
+    "crates/lamynus-app/tests/viewport_layout.rs": "827bbd478c685cc84bf618d8d7fd9456847983b7f671c3f9a87bba1c96a5fa30",
+    "crates/lamynus-plugin-host/src/staged.rs": "65ac232cdc9daf937e0780e1f41e3ffb0ce0d7377dca3f7f95a49b22ec728e9e"
   },
   "release_executable_sha256": "7e548b5ea77cf3646d343e40a35d19e2b8c03ca97bd25a048a79b145b6254e2e",
   "logs": "build/standalone-validation/ui-artifacts/fix21-20261105",

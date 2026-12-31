@@ -1,12 +1,12 @@
-//! Quick Curve Blend (`Blend`, OM9-CURVE-011): G1 bridge between two curves.
+//! Quick Curve Blend (`Blend`, LAMYNUS-CURVE-011): G1 bridge between two curves.
 
 use lamynus_core::geometry::{Curve, Geometry, Point3};
 
 use super::{Controller, Error};
 
-pub const BLEND: &str = "OM9-CURVE-011";
-pub const BLEND_CRV: &str = "OM9-CURVE-012";
-pub const MATCH: &str = "OM9-CURVE-052";
+pub const BLEND: &str = "LAMYNUS-CURVE-011";
+pub const BLEND_CRV: &str = "LAMYNUS-CURVE-012";
+pub const MATCH: &str = "LAMYNUS-CURVE-052";
 
 #[derive(Debug, Clone)]
 pub struct BlendPending {

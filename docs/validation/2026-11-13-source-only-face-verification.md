@@ -12,12 +12,12 @@ One fixture starts real verification with ordinary and remeshed display, drops t
 
 ## Validation
 
-Default features, OCCT runtime on PATH, `CARGO_TARGET_DIR=L:\om9-target`, `-j 2`:
+Default features, OCCT runtime on PATH, `CARGO_TARGET_DIR=L:\lamynus-target`, `-j 2`:
 
-- `cargo test -p om9-app -j 2 --lib face_verification_ -- --nocapture`: 3 passed, including the ordinary/remeshed lifetime fixture and stale/cancel checks.
-- `cargo test -p om9-app -j 2 --lib source_face_capture_refusal -- --nocapture`: 1 passed.
-- `cargo test -p om9-app -j 2 --lib isocurve_worker_ -- --nocapture`: 3 passed; `--lib large_face_extract` and `--lib shell_worker`: 3 passed each.
-- `cargo test -p om9-app -j 2 --test isocurve`: 55 passed, 4 ignored; `cargo test -p om9-scene -j 2 --lib`: 47 passed. `cargo check -p om9-app -j 2 --no-default-features` passed with 21 warnings.
+- `cargo test -p lamynus-app -j 2 --lib face_verification_ -- --nocapture`: 3 passed, including the ordinary/remeshed lifetime fixture and stale/cancel checks.
+- `cargo test -p lamynus-app -j 2 --lib source_face_capture_refusal -- --nocapture`: 1 passed.
+- `cargo test -p lamynus-app -j 2 --lib isocurve_worker_ -- --nocapture`: 3 passed; `--lib large_face_extract` and `--lib shell_worker`: 3 passed each.
+- `cargo test -p lamynus-app -j 2 --test isocurve`: 55 passed, 4 ignored; `cargo test -p lamynus-scene -j 2 --lib`: 47 passed. `cargo check -p lamynus-app -j 2 --no-default-features` passed with 21 warnings.
 - Public source audit: 15,992 source files, 594 icon bindings, 593 SVGs, no errors. `git diff --check` passed with CRLF notices; artifact pruning removed zero runs and retained 169 older cited runs.
 
 The first integration run after early release exposed the old test's unconditional pressure-refusal assumption; the revised test accepts the successful no-document-change path as well, and the separate capture-refusal fixture preserves a deterministic budget-refusal check. These tests do not establish physical desktop/GPU, physical OOM, native peak or all topology/instance behavior. Full C0–C5, source-only document/history, general cache eviction and codec v5 remain open. Next: migrate the remaining face construction consumers away from document captures and complete canonical representation ownership and guarded restore.

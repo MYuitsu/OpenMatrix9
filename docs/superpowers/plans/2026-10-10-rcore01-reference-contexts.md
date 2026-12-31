@@ -9,7 +9,7 @@ Link/LinkElement/array membership, suppression, configured reference paths and
 native placement queries. It retains no native pointers in Rust. Python is a
 native host fixture only. Reuse all existing geometry readers and source guards.
 
-The path grammar and budgets are OM9/FreeCAD decisions, not recovered Rhino
+The path grammar and budgets are LAMYNUS/FreeCAD decisions, not recovered Rhino
 syntax. Rhino 5 Block help documents definition/instance identity; it does not
 specify FreeCAD member paths. Keep configured topology traversal and ambiguous
 overlapping selections explicitly unsupported until validated.

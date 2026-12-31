@@ -54,11 +54,11 @@ unsafe fn input<'a>(p:*const c_char)->Option<&'a str>{if p.is_null(){None}else{u
 pub unsafe extern "C" fn lamynus_history_command_kind(p:*const c_char)->u32{
     let name=unsafe{input(p)}.unwrap_or("").to_ascii_lowercase();
     match name.strip_prefix("lamynus_").unwrap_or(&name){
-        "om9-info-015"|"history"|"rhinohistoryon"=>1,
-        "om9-info-016"|"matrixclearobjecthistory"|"infosettingsgvclearhistory"=>2,
-        "om9-info-017"|"matrixhistoryrecord"|"gvhistoryrecordon"=>3,
-        "om9-info-018"|"matrixhistoryupdate"|"gvhistoryupdateon"=>4,
-        "om9-tools-017"|"gvjoinhistory"|"joinhistory"=>5,_=>0
+        "lamynus-info-015"|"history"|"rhinohistoryon"=>1,
+        "lamynus-info-016"|"matrixclearobjecthistory"|"infosettingsgvclearhistory"=>2,
+        "lamynus-info-017"|"matrixhistoryrecord"|"gvhistoryrecordon"=>3,
+        "lamynus-info-018"|"matrixhistoryupdate"|"gvhistoryupdateon"=>4,
+        "lamynus-tools-017"|"gvjoinhistory"|"joinhistory"=>5,_=>0
     }
 }
 #[unsafe(no_mangle)]

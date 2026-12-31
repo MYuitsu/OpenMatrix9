@@ -1,4 +1,4 @@
-# OM9-SNAP-007 original command/state and point-object geometry.
+# LAMYNUS-SNAP-007 original command/state and point-object geometry.
 import os,json,traceback
 from pathlib import Path
 import sys
@@ -26,7 +26,7 @@ def run():
         window=Gui.getMainWindow();window.show();window.resize(1500,1000);settle()
         field=command_input(window);prompt=command_prompt(window)
         action=window.findChild(QtGui.QAction,'Osnap P');button=window.findChild(QtWidgets.QToolButton,'LamynusSnapPoint')
-        check('OM9-SNAP-007 original Point menu and sidebar registered',action is not None and action.isCheckable() and action.isEnabled() and button is not None and button.isEnabled())
+        check('LAMYNUS-SNAP-007 original Point menu and sidebar registered',action is not None and action.isCheckable() and action.isEnabled() and button is not None and button.isEnabled())
         area=window.findChild(QtWidgets.QMdiArea);sub=next(s for s in area.subWindowList() if s.widget().property('lamynusViewSlot')==0);area.setActiveSubWindow(sub);settle()
         target=next(w for w in sub.widget().findChildren(QtWidgets.QWidget) if w.metaObject().className()=='Gui::View3DInventorViewer').viewport();pixel=target.rect().center()+QtCore.QPoint(3,2)
         cmd('Osnap P');check('CMD enables Point independently',action.isChecked())

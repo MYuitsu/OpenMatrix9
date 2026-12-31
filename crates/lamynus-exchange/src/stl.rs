@@ -1,4 +1,4 @@
-//! Binary STL export (`OM9-L3-01-12-008`, `OM9-L3-01-12-009`).
+//! Binary STL export (`LAMYNUS-L3-01-12-008`, `LAMYNUS-L3-01-12-009`).
 //!
 //! STL carries no unit and no topology, so two things must be decided on the way out and written down:
 //! the **scale** applied to every coordinate (Lamynus stores millimetres; a slicer that expects inches gets

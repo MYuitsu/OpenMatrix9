@@ -292,8 +292,8 @@ fn dupedge_old_display_viewport(preselected: bool, recovery_stage: u8) {
             assert!(matches!(app.controller.request_dupedge_source_view(id),Err(Error::Budget(_))),"worker reservation must fail under pressure");
         }
     }
-    if preselected && recovery_stage==10 {app.transcript.set_draft("OM9-CURVE-040");app.submit_draft();}
-    else if preselected { app.invoke("OM9-CURVE-040", InvocationOrigin::Menu); }
+    if preselected && recovery_stage==10 {app.transcript.set_draft("LAMYNUS-CURVE-040");app.submit_draft();}
+    else if preselected { app.invoke("LAMYNUS-CURVE-040", InvocationOrigin::Menu); }
     else { app.transcript.set_draft(""); app.submit_draft(); }
     if recovery_stage==2 || recovery_stage>=4 {
         assert!(app.memory_recovery_open,"{}",app.status_line());assert!(!app.controller.dupedge_source_view_pending());
@@ -561,7 +561,7 @@ fn certified_intersection_reopened_result_renders_and_undoes_in_gpu_viewport() {
     let ctx = egui::Context::default(); settle(&mut app, &ctx);
     app.controller.select_objects(&ids).unwrap();
     let before = app.controller.document().clone();
-    app.invoke("OM9-SOLID-004", InvocationOrigin::Menu);
+    app.invoke("LAMYNUS-SOLID-004", InvocationOrigin::Menu);
     for command in ["DeleteInput=Yes", "Intersection", ""] {
         app.transcript.set_draft(command); app.submit_draft();
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
@@ -634,7 +634,7 @@ fn extract_wireframe_reopened_box_uses_published_gpu_viewport_and_one_undo() {
         pos,button:egui::PointerButton::Primary,pressed,modifiers:egui::Modifiers::NONE}]);}
     assert!(app.selected_objects().contains(&id),"box must be selected on the published image");
     let before=app.controller.document().clone();
-    app.invoke("OM9-CURVE-054",InvocationOrigin::Menu);
+    app.invoke("LAMYNUS-CURVE-054",InvocationOrigin::Menu);
     let deadline=std::time::Instant::now()+std::time::Duration::from_secs(30);
     while app.controller.brep_wireframe_worker_pending() {
         frame(&mut app,&ctx,vec![]);

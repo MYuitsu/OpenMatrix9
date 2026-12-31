@@ -1,6 +1,6 @@
 # Gem Cutter Library menu validation
 
-OM9-L3-04-16-003 remains partial. With Matrix 0.9.5 enabled, selecting one mesh band and 18 native gems previously left the unchanged band and 18 separate cutters despite Boolean=On. The dispatcher now uses the host cutter for a single mesh body and host-readable gems when the command owner is om9_matrix or om9_cutters. SDK gem records the host cannot interpret fall back to the existing handler.
+LAMYNUS-L3-04-16-003 remains partial. With Matrix 0.9.5 enabled, selecting one mesh band and 18 native gems previously left the unchanged band and 18 separate cutters despite Boolean=On. The dispatcher now uses the host cutter for a single mesh body and host-readable gems when the command owner is lamynus_matrix or lamynus_cutters. SDK gem records the host cannot interpret fall back to the existing handler.
 
 ## Reproduction
 

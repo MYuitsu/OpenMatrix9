@@ -54,11 +54,11 @@ Malformed maps, missing/wrong host types, foreign namespace source/targets, coll
 
 Full openNURBS remains in progress. This migration coverage uses supported simulated legacy layouts, with explicit native snapshot provenance. Recursive copies that duplicate archive owners, nested copied ownership sharing, real historical FCStd representation upgrades and missing proxy membership provenance remain pending. Unknown/opaque plugin identity references are still gated.
 
-Linked/external resources, full appearance/annotation/settings/history/reference semantics, array/subelement handling and large graph performance need further implementation and fixtures. Different-source document policy, shared standard/menu/CMD preservation routing, final whole-package review/public integration and actual Rhino5 application acceptance remain pending. The public checkout has concurrent unrelated work; this package stays in `build/om9-dev` with isolated runtime `build/3dm-preservation-sdk`. Native copied-data limits remain per namespace, not global RSS guarantees. Derived display fingerprints use12 significant digits.
+Linked/external resources, full appearance/annotation/settings/history/reference semantics, array/subelement handling and large graph performance need further implementation and fixtures. Different-source document policy, shared standard/menu/CMD preservation routing, final whole-package review/public integration and actual Rhino5 application acceptance remain pending. The public checkout has concurrent unrelated work; this package stays in `build/lamynus-dev` with isolated runtime `build/3dm-preservation-sdk`. Native copied-data limits remain per namespace, not global RSS guarantees. Derived display fingerprints use12 significant digits.
 
 ## Technical status synchronization
 
-OM9-FILE-012 Spec v1 implementation notes, feature/support docs, README and ledger record this scope. The extension has no FEATURES catalog record or IMPLEMENTATION_STATUS.md in this package; source-derived catalog metadata remains unchanged. The extension spec's MANIFEST entry is refreshed.
+LAMYNUS-FILE-012 Spec v1 implementation notes, feature/support docs, README and ledger record this scope. The extension has no FEATURES catalog record or IMPLEMENTATION_STATUS.md in this package; source-derived catalog metadata remains unchanged. The extension spec's MANIFEST entry is refreshed.
 
 ## Fingerprints
 
@@ -67,11 +67,11 @@ OM9-FILE-012 Spec v1 implementation notes, feature/support docs, README and ledg
 - `ThreeDmMigration.py` SHA256 `5f7c673410758b7fe733d26264f11deff952ecdaf8e278a92c2771f4e8622dc7`
 - `tests/three_dm_affine_target_migration_smoke.FCMacro` SHA256 `308078854970d0752d962f437c6251d6f9f969f966dbb5da0f11c98b0b1df1df`
 - `docs/development/3dm-structural-blocks.md` SHA256 `cff629bacdcf5270c394a4eb12901026a483904cf4b29ad22e50441a0edd6b4d`
-- `docs/features/OM9-FILE-012.md` SHA256 `86498d5b93e4c7f71963363e5d26cbb14a211b79bbc39e8c1511cb0892406cbf`
+- `docs/features/LAMYNUS-FILE-012.md` SHA256 `86498d5b93e4c7f71963363e5d26cbb14a211b79bbc39e8c1511cb0892406cbf`
 - `docs/features/3dm-support-matrix.md` SHA256 `2e7b19eb3e975730c33a66aa8a62ed3c1ac0582260ffdc6edc48e97ca1617c2e`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-file-012-rhino5-3dm-exchange.md` SHA256 `789cacf54df95bd4fe9104f7bf5721dd824625a8ba5ab24a02558bf57b75b988`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/MANIFEST.json` SHA256 `ff62380d9307b76a0ea60c757eed6db346beda88a63805f27eed14bd58c91c31`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/specs/01-core/lamynus-file-012-rhino5-3dm-exchange.md` SHA256 `789cacf54df95bd4fe9104f7bf5721dd824625a8ba5ab24a02558bf57b75b988`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/MANIFEST.json` SHA256 `ff62380d9307b76a0ea60c757eed6db346beda88a63805f27eed14bd58c91c31`
 - `docs/superpowers/specs/2026-10-06-full-opennurbs-design.md` SHA256 `3ab5944169922a88decbeb24803852a61000d8a339136fb8e2a5cb5bb3ceeefc`
 - `docs/superpowers/plans/2026-10-06-3dm-merge-blocks.md` SHA256 `ebb3307abd6781233b46a59eefc5a7408bf1b03c4c22edb8ee0238b79200fb8b`
 - `README.md` SHA256 `375c24134b6d18a0647d5e76d697667b2049ab09d52a3dc4b4f95ffd2f3416bc`
-- Isolated `OpenMatrix9Gui.pyd` SHA256 `0c4d8869afeea9e182df0e56bcb96d37b66b5150b3bd87fc8a6d1cfc19c50464`
+- Isolated `LamynusGui.pyd` SHA256 `0c4d8869afeea9e182df0e56bcb96d37b66b5150b3bd87fc8a6d1cfc19c50464`

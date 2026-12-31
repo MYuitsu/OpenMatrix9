@@ -44,7 +44,7 @@ the newly linked GUI DLL;1135/25 is the sum of distinct cohorts, not a claim of
 1135 matching new-GUI assertions. The unchanged218 Rust source hashes reuse the
 previous808 passing Rust tests; no fresh Rust execution is claimed.
 
-The standalone OM9 plugin was built using the single SDK. Camera correction
+The standalone LAMYNUS plugin was built using the single SDK. Camera correction
 required compiling only native View3DInventor.cpp and relinking a separate GUI
 DLL against remaining SDK objects/resources; there was no root configure/full
 FreeCAD build. Shared SDK executable/App/Gui/Base hashes are unchanged.

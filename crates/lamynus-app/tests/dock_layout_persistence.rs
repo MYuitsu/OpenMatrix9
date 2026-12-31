@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Contract tests for OM9-L3-01-01-005 (Docking Layout Persistence), driven by
-//! the fixtures in `implementation/fixtures/M01/OM9-L3-01-01-005/`.
+//! Contract tests for LAMYNUS-L3-01-01-005 (Docking Layout Persistence), driven by
+//! the fixtures in `implementation/fixtures/M01/LAMYNUS-L3-01-01-005/`.
 use lamynus_app::dock_layout::{DockLayout, DockSide, FloatRect, PanelId, SectionId};
 use lamynus_app::panel_ops::{ColumnSide, FloatOrigin, PanelOp, WorkArea};
 use lamynus_app::ui::MatrixApp;
@@ -25,7 +25,7 @@ fn interactive_source_build_resolves_checkout_preferences() {
 
 fn fixture(name: &str) -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../implementation/fixtures/M01/OM9-L3-01-01-005")
+        .join("../../implementation/fixtures/M01/LAMYNUS-L3-01-01-005")
         .join(name);
     serde_json::from_slice(&std::fs::read(&path).expect("fixture readable")).expect("fixture JSON")
 }
@@ -416,7 +416,7 @@ fn fixture_design_pair_is_present() {
         let _ = fixture(name);
     }
     let api = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../implementation/design/M01/OM9-L3-01-01-005/api.md");
+        .join("../../implementation/design/M01/LAMYNUS-L3-01-01-005/api.md");
     assert!(api.exists(), "{}", api.display());
 }
 

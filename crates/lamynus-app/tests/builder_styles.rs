@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Builder styles through the controller (`OM9-L3-03-12-001` … `-006`): the browser list, the
+//! Builder styles through the controller (`LAMYNUS-L3-03-12-001` … `-006`): the browser list, the
 //! preview-only apply, user saves, the mode filter, attribute matching and persistence.
 use lamynus_app::session::Controller;
 use lamynus_core::{

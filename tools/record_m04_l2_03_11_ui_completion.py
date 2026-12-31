@@ -4,7 +4,7 @@
 Scope: the L2-03-11 capabilities that were still open after the first builder slice
 (``m04-builder-ui-history-journal-2026-10-27``):
 
-* mode tabs and per-tab parameters (``OM9-L3-03-11-002``);
+* mode tabs and per-tab parameters (``LAMYNUS-L3-03-11-002``);
 * typed controls with step quantisation and sliders (``-003``);
 * live preview lifecycle: no document write before Apply (``-004``);
 * viewport handles bound to one parameter authority, locked inputs read-only (``-005``);
@@ -33,7 +33,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 KEY = "m04-l2-03-11-ui-completion-2026-10-27"
-OUTPUT = ROOT / "implementation" / "evidence" / "M04" / "OM9-L2-03-11-COMPLETION"
+OUTPUT = ROOT / "implementation" / "evidence" / "M04" / "LAMYNUS-L2-03-11-COMPLETION"
 
 CODE = [
     "crates/lamynus-core/src/builder.rs",
@@ -51,7 +51,7 @@ CODE = [
 
 L3_COVERAGE = [
     {
-        "l3": "OM9-L3-03-11-001",
+        "l3": "LAMYNUS-L3-03-11-001",
         "capability": "Builder Typed Input Boxes",
         "code": [
             "builder::BuilderField domains + BuilderSession::new role/kind checks",
@@ -60,7 +60,7 @@ L3_COVERAGE = [
         "state": "automated_verified_manual_gate_open",
     },
     {
-        "l3": "OM9-L3-03-11-002",
+        "l3": "LAMYNUS-L3-03-11-002",
         "capability": "Builder Mode Tabs And Context",
         "code": [
             "Controller::builder_tabs + builder_saved + switch_builder (five modes)",
@@ -71,7 +71,7 @@ L3_COVERAGE = [
         "state": "automated_verified_manual_gate_open",
     },
     {
-        "l3": "OM9-L3-03-11-003",
+        "l3": "LAMYNUS-L3-03-11-003",
         "capability": "Builder Parameter Controls And Sliders",
         "code": [
             "BuilderField::step/quantize/slider_ratio/from_slider_ratio",
@@ -84,7 +84,7 @@ L3_COVERAGE = [
         "state": "automated_verified_manual_gate_open",
     },
     {
-        "l3": "OM9-L3-03-11-004",
+        "l3": "LAMYNUS-L3-03-11-004",
         "capability": "Builder Live Preview Lifecycle",
         "code": [
             "BuilderSession::refresh writes only the preview; plan() is the only document record",
@@ -94,7 +94,7 @@ L3_COVERAGE = [
         "state": "automated_verified_manual_gate_open",
     },
     {
-        "l3": "OM9-L3-03-11-005",
+        "l3": "LAMYNUS-L3-03-11-005",
         "capability": "Builder Viewport Control Handles",
         "code": [
             "BuilderSession::editable + handles hidden for a locked input",
@@ -106,7 +106,7 @@ L3_COVERAGE = [
         "state": "automated_verified_pointer_frame_open",
     },
     {
-        "l3": "OM9-L3-03-11-006",
+        "l3": "LAMYNUS-L3-03-11-006",
         "capability": "Builder Handle And Panel Bidirectional Sync",
         "code": [
             "BuilderSession::revision + set_field_at stale refusal",
@@ -118,7 +118,7 @@ L3_COVERAGE = [
         "state": "automated_verified_manual_gate_open",
     },
     {
-        "l3": "OM9-L3-03-11-007",
+        "l3": "LAMYNUS-L3-03-11-007",
         "capability": "Builder Profile Selector Window",
         "code": [
             "producers::ProfilePreset library + RailProfileProducer preset parameter",
@@ -131,7 +131,7 @@ L3_COVERAGE = [
         "state": "automated_verified_manual_gate_open",
     },
     {
-        "l3": "OM9-L3-03-11-008",
+        "l3": "LAMYNUS-L3-03-11-008",
         "capability": "Builder Accept Cancel Reset And Undo",
         "code": [
             "Controller::builder_apply inserts entity+recipe+result in one transaction",
@@ -142,7 +142,7 @@ L3_COVERAGE = [
         "state": "automated_verified_manual_gate_open",
     },
     {
-        "l3": "OM9-L3-03-11-009",
+        "l3": "LAMYNUS-L3-03-11-009",
         "capability": "Builder F6 And Commandline Input Binding",
         "code": [
             "f6::builder_prefill + ui::builder_from_prefill via Controller::begin_builder",
@@ -305,7 +305,7 @@ def main() -> int:
         "l3_coverage": L3_COVERAGE,
         "checks": results,
         "manual_gates": [
-            "OM9-L3-03-11-* keep their plan status: the M04-UI manual gate (real pointer gesture on "
+            "LAMYNUS-L3-03-11-* keep their plan status: the M04-UI manual gate (real pointer gesture on "
             "the panel and handles, human review) is not signed by this batch.",
             "No screenshot or pointer-frame evidence is recorded; the tests prove the model, the "
             "command frame, the controller service and the transaction/journal behavior.",
@@ -327,9 +327,9 @@ def main() -> int:
     )
     readme = f"""# M04 L2-03-11 builder UI completion
 
-This directory records the second builder slice for `OM9-L2-03-11` (02-febe-matrix-builder-ui-
+This directory records the second builder slice for `LAMYNUS-L2-03-11` (02-febe-matrix-builder-ui-
 and-live-handles). It completes the capabilities the first slice
-(`../OM9-L2-03-11/`) left open and re-uses that code instead of adding a second builder.
+(`../LAMYNUS-L2-03-11/`) left open and re-uses that code instead of adding a second builder.
 
 ## What changed on top of the first slice
 
@@ -381,9 +381,9 @@ See `observed.json` and the logs here. Focused commands:
         "stage": "feature-port",
         "status": "builder_ui_completion_automated_verified_manual_gates_open",
         "target": observed["target"],
-        "feature_ids": ["OM9-L2-03-11"],
+        "feature_ids": ["LAMYNUS-L2-03-11"],
         "scope": (
-            "M04 OM9-L2-03-11 completion: mode tabs với parameter riêng từng tab (5 mode), "
+            "M04 LAMYNUS-L2-03-11 completion: mode tabs với parameter riêng từng tab (5 mode), "
             "step-quantised field + slider, stale panel event bị từ chối khi handle drag mới hơn, "
             "locked input thành read-only và không vẽ handle, profile selector window, "
             "Enter/Escape/Reset/one-Undo và F6/command line dùng chung một service. "
@@ -391,17 +391,17 @@ See `observed.json` and the logs here. Focused commands:
         ),
         "outputs": CODE
         + [
-            "implementation/evidence/M04/OM9-L2-03-11-COMPLETION/",
+            "implementation/evidence/M04/LAMYNUS-L2-03-11-COMPLETION/",
             "tools/record_m04_l2_03_11_ui_completion.py",
         ],
         "evidence": [
-            "implementation/evidence/M04/OM9-L2-03-11-COMPLETION/observed.json",
-            "implementation/evidence/M04/OM9-L2-03-11-COMPLETION/README.md",
-            "implementation/evidence/M04/OM9-L2-03-11-COMPLETION/core-builder-controls.log",
-            "implementation/evidence/M04/OM9-L2-03-11-COMPLETION/app-builder-controls.log",
-            "implementation/evidence/M04/OM9-L2-03-11-COMPLETION/occt-chain.log",
-            "implementation/evidence/M04/OM9-L2-03-11-COMPLETION/clippy-core.log",
-            "implementation/evidence/M04/OM9-L2-03-11-COMPLETION/workspace-check.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-11-COMPLETION/observed.json",
+            "implementation/evidence/M04/LAMYNUS-L2-03-11-COMPLETION/README.md",
+            "implementation/evidence/M04/LAMYNUS-L2-03-11-COMPLETION/core-builder-controls.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-11-COMPLETION/app-builder-controls.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-11-COMPLETION/occt-chain.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-11-COMPLETION/clippy-core.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-11-COMPLETION/workspace-check.log",
         ],
         "tests": {
             "core_builder_controls": "7 passed (step quantisation, slider, stale event, locked input, typed slot, tab schema)",
@@ -455,13 +455,13 @@ See `observed.json` and the logs here. Focused commands:
             ],
         },
         "evidence": [
-            "implementation/evidence/M04/OM9-L2-03-11-COMPLETION/observed.json",
-            "implementation/evidence/M04/OM9-L2-03-11-COMPLETION/README.md",
-            "implementation/evidence/M04/OM9-L2-03-11-COMPLETION/core-builder-controls.log",
-            "implementation/evidence/M04/OM9-L2-03-11-COMPLETION/app-builder-controls.log",
-            "implementation/evidence/M04/OM9-L2-03-11-COMPLETION/occt-chain.log",
-            "implementation/evidence/M04/OM9-L2-03-11-COMPLETION/clippy-core.log",
-            "implementation/evidence/M04/OM9-L2-03-11-COMPLETION/workspace-check.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-11-COMPLETION/observed.json",
+            "implementation/evidence/M04/LAMYNUS-L2-03-11-COMPLETION/README.md",
+            "implementation/evidence/M04/LAMYNUS-L2-03-11-COMPLETION/core-builder-controls.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-11-COMPLETION/app-builder-controls.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-11-COMPLETION/occt-chain.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-11-COMPLETION/clippy-core.log",
+            "implementation/evidence/M04/LAMYNUS-L2-03-11-COMPLETION/workspace-check.log",
         ],
         "l3_coverage": {item["l3"]: item["state"] for item in L3_COVERAGE},
         "tests": [f"{result['artifact']}: exit {result['exit_code']}" for result in results],

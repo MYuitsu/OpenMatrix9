@@ -8,7 +8,7 @@ instead of a one-off opinion:
 1. ``LEGACY_HOST``  — the module is a C ABI / Qt glue shell: it exports ``extern "C"`` or
    ``no_mangle`` symbols and has (almost) no portable public API of its own.
 2. ``BLOCKED``      — the portable behaviour needs OCCT: the file touches ``TopoDS``/``BRep``/
-   ``TopExp``/``opencascade``. These wait for ``OM9-L2-01-05`` and the M00 OCCT decision.
+   ``TopExp``/``opencascade``. These wait for ``LAMYNUS-L2-01-05`` and the M00 OCCT decision.
 3. ``COVERED``      — the target already owns the same behaviour (curated table below).
 4. ``STUB``         — an empty shell with no public item.
 5. ``PORT``         — portable logic that the target does not have yet.
@@ -47,11 +47,11 @@ REVIEW = [
 ]
 
 # Reading exceptions: these modules do not touch OCCT symbols directly, but their payload is
-# solid topology, so they stay blocked behind `OM9-L2-01-05` until that kernel exists.
+# solid topology, so they stay blocked behind `LAMYNUS-L2-01-05` until that kernel exists.
 SOLID_TOPOLOGY = {
-    "topology_snapshot.rs": "payload is solid topology; waits for `OM9-L2-01-05`",
-    "edge_geometry.rs": "payload is B-Rep edge geometry; waits for `OM9-L2-01-05`",
-    "shape_validation.rs": "validates native shapes; waits for `OM9-L2-01-05`",
+    "topology_snapshot.rs": "payload is solid topology; waits for `LAMYNUS-L2-01-05`",
+    "edge_geometry.rs": "payload is B-Rep edge geometry; waits for `LAMYNUS-L2-01-05`",
+    "shape_validation.rs": "validates native shapes; waits for `LAMYNUS-L2-01-05`",
 }
 
 OCCT = re.compile(r"TopoDS|BRep|TopExp|TopTools|opencascade|occ::")
@@ -69,7 +69,7 @@ def classify(path: pathlib.Path) -> tuple[str, str]:
     kb = len(text.encode("utf-8")) / 1024
     public = len(PUB.findall(text))
     if OCCT.search(text):
-        return "BLOCKED", "needs OCCT (`OM9-L2-01-05`, M00 decision)"
+        return "BLOCKED", "needs OCCT (`LAMYNUS-L2-01-05`, M00 decision)"
     # A `*_ffi` module is the C ABI shell by naming convention, whatever helpers it holds.
     if name.endswith("_ffi.rs") or (FFI.search(text) and public <= 2):
         return "LEGACY_HOST", "C ABI glue: exports symbols, owns no portable API"

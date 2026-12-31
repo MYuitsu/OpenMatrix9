@@ -30,7 +30,7 @@ storage and nonoverlapping writable output remain caller obligations.
 **632 full Rust tests and 1937 FreeCAD checks passed** on one
 matching plugin, all12 actual host process exits0:921 new edge/vertex checks and
 1016 discrete/cold/instance/world/support/topology/descriptor/import regressions.
-Only OpenMatrix9Gui was built against the existing shared SDK,14 workers; the
+Only LamynusGui was built against the existing shared SDK,14 workers; the
 FreeCAD host was unchanged. Plugin SHA256:`029b0b26da2babdafad4fc860244fc38a0993ffd4adf3875958f264670b30fda`.
 [Machine evidence](2026-10-10-rhino-core-edge-geometry.json) records source/native
 dependency/test/helper/report/log/runtime fingerprints.

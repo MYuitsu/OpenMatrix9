@@ -1,5 +1,5 @@
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
-     Running tests\transform_sessions.rs (L:\om9-target\debug\deps\transform_sessions-c856d8e5811067f5.exe)
+     Running tests\transform_sessions.rs (L:\lamynus-target\debug\deps\transform_sessions-c856d8e5811067f5.exe)
 
 running 8 tests
 {"copy_option":true,"move_preview":[[1.0,0.0,0.0,3.0],[0.0,1.0,0.0,4.0],[0.0,0.0,1.0,5.0],[0.0,0.0,0.0,1.0]],"rotate_angle_rad":1.5707963267948966,"scale_factor":2.0,"setpoint_maps":[4.0,6.0,3.0],"status":"measured"}

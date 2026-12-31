@@ -1,13 +1,13 @@
 {
   "level": "L2",
-  "id": "OM9-L2-04-12",
+  "id": "LAMYNUS-L2-04-12",
   "milestone": "M05",
   "title": "04-febe-gem-pave-layout-and-azure",
   "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
   "scope": "Auto Pavé/Pavé/Azure layout",
   "source_original_path": "specs/05-ms05-gems-and-layout/04-febe-gem-pave-layout-and-azure/module.json",
   "definition": {
-    "module_id": "OM9-L2-04-12",
+    "module_id": "LAMYNUS-L2-04-12",
     "milestone_id": "M05",
     "module_path": "specs/05-ms05-gems-and-layout/04-febe-gem-pave-layout-and-azure/",
     "tag": "febe",
@@ -31,7 +31,7 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-04-10"
+      "LAMYNUS-L2-04-10"
     ],
     "downstream_contracts": [],
     "early_slices": [],
@@ -45,42 +45,42 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-04-12-001",
+      "id": "LAMYNUS-L3-04-12-001",
       "file": "M05 - Gems and Layout/L2-04-12 - 04-febe-gem-pave-layout-and-azure/L3-001 - Auto Pave Builder/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-12-002",
+      "id": "LAMYNUS-L3-04-12-002",
       "file": "M05 - Gems and Layout/L2-04-12 - 04-febe-gem-pave-layout-and-azure/L3-002 - Manual Pave Builder/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-12-003",
+      "id": "LAMYNUS-L3-04-12-003",
       "file": "M05 - Gems and Layout/L2-04-12 - 04-febe-gem-pave-layout-and-azure/L3-003 - Pave Azure Builder/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-12-004",
+      "id": "LAMYNUS-L3-04-12-004",
       "file": "M05 - Gems and Layout/L2-04-12 - 04-febe-gem-pave-layout-and-azure/L3-004 - Pave Prong Layout/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-12-005",
+      "id": "LAMYNUS-L3-04-12-005",
       "file": "M05 - Gems and Layout/L2-04-12 - 04-febe-gem-pave-layout-and-azure/L3-005 - Pave Sphere Layout/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-12-006",
+      "id": "LAMYNUS-L3-04-12-006",
       "file": "M05 - Gems and Layout/L2-04-12 - 04-febe-gem-pave-layout-and-azure/L3-006 - Gem Springs And Relaxation/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-12-007",
+      "id": "LAMYNUS-L3-04-12-007",
       "file": "M05 - Gems and Layout/L2-04-12 - 04-febe-gem-pave-layout-and-azure/L3-007 - Pave Region Controls And Preview/l3.json",
       "target_implementation_milestone": "M05"
     },
     {
-      "id": "OM9-L3-04-12-008",
+      "id": "LAMYNUS-L3-04-12-008",
       "file": "M05 - Gems and Layout/L2-04-12 - 04-febe-gem-pave-layout-and-azure/L3-008 - Pave History Geometry Refresh/l3.json",
       "target_implementation_milestone": "M05"
     }
@@ -91,7 +91,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-04-12",
+    "delivery_owner": "LAMYNUS-L2-04-12",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M05",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -112,14 +112,14 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-04-12-001",
-      "OM9-L3-04-12-002",
-      "OM9-L3-04-12-003",
-      "OM9-L3-04-12-004",
-      "OM9-L3-04-12-005",
-      "OM9-L3-04-12-006",
-      "OM9-L3-04-12-007",
-      "OM9-L3-04-12-008"
+      "LAMYNUS-L3-04-12-001",
+      "LAMYNUS-L3-04-12-002",
+      "LAMYNUS-L3-04-12-003",
+      "LAMYNUS-L3-04-12-004",
+      "LAMYNUS-L3-04-12-005",
+      "LAMYNUS-L3-04-12-006",
+      "LAMYNUS-L3-04-12-007",
+      "LAMYNUS-L3-04-12-008"
     ]
   },
   "runtime_implementation": {
@@ -144,41 +144,41 @@
       ]
     },
     "evidence": [
-      "implementation/evidence/M05/OM9-L2-04-12/observed.json",
-      "implementation/evidence/M05/OM9-L2-04-12/README.md",
-      "implementation/evidence/M05/OM9-L2-04-12/core-gem-pave.log",
-      "implementation/evidence/M05/OM9-L2-04-12/app-gem-pave-panel.log",
-      "implementation/evidence/M05/OM9-L2-04-12/workspace-check.log",
-      "implementation/evidence/M05/OM9-L2-04-12/clippy-gem-pave-lib.log",
-      "implementation/evidence/M05/OM9-L2-04-12/MANUAL_UI_CHECKLIST.md",
-      "implementation/evidence/M05/OM9-L2-04-12/workspace-all-targets-blocked.log",
-      "implementation/evidence/M05/OM9-L2-04-12/clippy-strict-blocked.log"
+      "implementation/evidence/M05/LAMYNUS-L2-04-12/observed.json",
+      "implementation/evidence/M05/LAMYNUS-L2-04-12/README.md",
+      "implementation/evidence/M05/LAMYNUS-L2-04-12/core-gem-pave.log",
+      "implementation/evidence/M05/LAMYNUS-L2-04-12/app-gem-pave-panel.log",
+      "implementation/evidence/M05/LAMYNUS-L2-04-12/workspace-check.log",
+      "implementation/evidence/M05/LAMYNUS-L2-04-12/clippy-gem-pave-lib.log",
+      "implementation/evidence/M05/LAMYNUS-L2-04-12/MANUAL_UI_CHECKLIST.md",
+      "implementation/evidence/M05/LAMYNUS-L2-04-12/workspace-all-targets-blocked.log",
+      "implementation/evidence/M05/LAMYNUS-L2-04-12/clippy-strict-blocked.log"
     ],
     "notes": "Pavé/azure/prong/sphere/spring plans are typed and reuse lamynus_core::gem/surface_kernel; không duplicate gem placement primitive. Auto/Manual nhận curve attractor, closed edge curves và saved styles. Azure profiles là curve kín, prong curves là marker; metal cutting/prong solids thuộc M06/M07. Feature lamynus.gem.pave giữ host, params, child GemIds/UVs, manual count và source ids; Refresh resolve source, báo conflict thay vì bỏ stone. Sphere có Radius/Count viewport handles. Gate M05-UI của 8 L3 còn mở; checklist thủ công ở MANUAL_UI_CHECKLIST.md, không có chữ ký reviewer. Scoped lib/test checks pass; full workspace-all-targets và strict clippy đang bị chặn bởi module cutters/gem_cutters concurrent (log blocked giữ exit 1, không báo PASS giả).",
     "l3_coverage": {
-      "OM9-L3-04-12-001": "automated_verified_manual_gate_open",
-      "OM9-L3-04-12-002": "automated_verified_manual_gate_open",
-      "OM9-L3-04-12-003": "automated_verified_manual_gate_open",
-      "OM9-L3-04-12-004": "automated_verified_manual_gate_open",
-      "OM9-L3-04-12-005": "automated_verified_manual_gate_open",
-      "OM9-L3-04-12-006": "automated_verified_manual_gate_open",
-      "OM9-L3-04-12-007": "automated_verified_manual_gate_open",
-      "OM9-L3-04-12-008": "automated_verified_manual_gate_open"
+      "LAMYNUS-L3-04-12-001": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-12-002": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-12-003": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-12-004": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-12-005": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-12-006": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-12-007": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-04-12-008": "automated_verified_manual_gate_open"
     },
     "l4": {
       "planned": 24,
       "artifacts": 24,
       "receipts": [
-        "OM9-L4-12-001-03",
-        "OM9-L4-12-002-03",
-        "OM9-L4-12-003-03",
-        "OM9-L4-12-004-03",
-        "OM9-L4-12-005-03",
-        "OM9-L4-12-006-03",
-        "OM9-L4-12-007-03",
-        "OM9-L4-12-008-03"
+        "LAMYNUS-L4-12-001-03",
+        "LAMYNUS-L4-12-002-03",
+        "LAMYNUS-L4-12-003-03",
+        "LAMYNUS-L4-12-004-03",
+        "LAMYNUS-L4-12-005-03",
+        "LAMYNUS-L4-12-006-03",
+        "LAMYNUS-L4-12-007-03",
+        "LAMYNUS-L4-12-008-03"
       ]
     },
-    "manual_ui_checklist": "implementation/evidence/M05/OM9-L2-04-12/MANUAL_UI_CHECKLIST.md"
+    "manual_ui_checklist": "implementation/evidence/M05/LAMYNUS-L2-04-12/MANUAL_UI_CHECKLIST.md"
   }
 }

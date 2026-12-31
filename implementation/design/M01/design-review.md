@@ -1,6 +1,6 @@
-# Design review: M01 backend trio (OM9-L2-01-08, OM9-L2-01-02, OM9-L2-01-03)
+# Design review: M01 backend trio (LAMYNUS-L2-01-08, LAMYNUS-L2-01-02, LAMYNUS-L2-01-03)
 
-Reviewed: `IMPLEMENTATION-CHECKLIST.md`, `OM9-L2-01-0{8,2,3}/{crosswalk.json, api.md, oracles.json}`,
+Reviewed: `IMPLEMENTATION-CHECKLIST.md`, `LAMYNUS-L2-01-0{8,2,3}/{crosswalk.json, api.md, oracles.json}`,
 `.agents/tasks/m01-l2-01-02-03-backend/{stub-integration-note.md, m00-decisions.md}`. Cited source was
 re-read in the working tree (no builds or tests run, per the step instructions).
 
@@ -32,12 +32,12 @@ budget rules are not pinned down.
 **H1. The L4-05 artifacts that unblock the UI L3s are never produced, and 02 runs before an artifact it depends on.**
 Where: checklist §0 ("DONE_WITH_EVIDENCE L3s only get `<L4-05-id>.regression.log`"), 2.8 (only 006/007/008), 3.10 (only 001/006).
 `Lamynus_Milestones/.../L2-01-01/L3-00{1..8}/L4-03/l4.json` and `L2-03-07/L3-00{1..8}/L4-03/l4.json` declare
-`depends_on_task_ids: ["OM9-L4-01-02-001-05", "OM9-L4-01-03-001-05", ...]`.
-`OM9-L4-01-02-001-05` (outputs `implementation/evidence/M01/OM9-L3-01-02-001/OM9-L4-01-02-001-05.regression.log`
+`depends_on_task_ids: ["LAMYNUS-L4-01-02-001-05", "LAMYNUS-L4-01-03-001-05", ...]`.
+`LAMYNUS-L4-01-02-001-05` (outputs `implementation/evidence/M01/LAMYNUS-L3-01-02-001/LAMYNUS-L4-01-02-001-05.regression.log`
 plus `.evidence.json` per its runbook) is never written, because L3-01-02-001 is PARTIAL. So even with every
 test green, L3-01-01-002/-003 stay BLOCKED_DEPENDENCY. That defeats the user's request "Làm cho xong 2 cái kia để
-không bị block nữa". Separately, `L2-01-02/L3-002/L4-03` depends on `OM9-L4-01-03-001-05` and
-`OM9-L4-01-02-001-05`. The checklist writes the first only in 3.10 (after loop 02), and item 2.1 bundles
+không bị block nữa". Separately, `L2-01-02/L3-002/L4-03` depends on `LAMYNUS-L4-01-03-001-05` and
+`LAMYNUS-L4-01-02-001-05`. The checklist writes the first only in 3.10 (after loop 02), and item 2.1 bundles
 L3-001 and L3-002 with no L4-05 checkpoint between them.
 Fix (concrete):
 - §0: replace the rule with "Every L3 whose targeted tests are GREEN gets
@@ -46,8 +46,8 @@ Fix (concrete):
   sub-item records it in evidence.json as `open_sub_items` and still gets its regression log."
 - New item **2.0** before 2.1: rerun `cargo test -p lamynus-core --test atomic_transactions --test model_admission`,
   `cargo test -p lamynus-archive --test container_admission` and `cargo test -p lamynus-app --test cold_reopen` into
-  `OM9-L3-01-03-001/OM9-L4-01-03-001-05.regression.log` (L3-01-03-001 is DONE_WITH_EVIDENCE today).
-- Split 2.1 into 2.1a (L3-001 registry → GREEN → write `OM9-L4-01-02-001-05.regression.log` from
+  `LAMYNUS-L3-01-03-001/LAMYNUS-L4-01-03-001-05.regression.log` (L3-01-03-001 is DONE_WITH_EVIDENCE today).
+- Split 2.1 into 2.1a (L3-001 registry → GREEN → write `LAMYNUS-L4-01-02-001-05.regression.log` from
   `cargo test -p lamynus-app --lib session::registry --test command_registry --test command_sessions --test file_widgets`)
   and 2.1b (L3-002 descriptor).
 - 2.8 and 3.10: write L4-05 logs for **all** L3s of the module, not only the DONE ones.
@@ -84,12 +84,12 @@ maps to `Invalid(spec.invalid_value)`."
 
 **M3. Registry name index: same-descriptor duplicates and `DuplicateAlias` semantics are undefined.**
 Where: 02 api.md §3 (`BTreeMap<String, Vec<CommandId>>`, "match on name, command and aliases").
-Catalog `OM9-CURVE-002` has `name: "Line"` and `command: "Line"` (verified in `assets/features.json`). Indexing both
+Catalog `LAMYNUS-CURVE-002` has `name: "Line"` and `command: "Line"` (verified in `assets/features.json`). Indexing both
 pushes the same ID twice under `"line"`. A literal reading of "≥ 2 implemented match → Ambiguous", or a build-time
 alias check, then breaks the primary oracle `resolve_name("LINE")`.
 Fix: use `BTreeMap<String /* ASCII-lowercased */, BTreeSet<CommandId>>`. `DuplicateAlias` fires only when one key maps
 to two **different implemented** IDs (`first != second`). `Ambiguous` counts distinct implemented IDs. Add the
-unit test `resolve_name("line")` on the real catalog == `OM9-CURVE-002` (not Ambiguous).
+unit test `resolve_name("line")` on the real catalog == `LAMYNUS-CURVE-002` (not Ambiguous).
 
 **M4. The Line `BothSides` phase contradicts the approved workspace contract.**
 Where: 02 api.md §5 ("BothSides (B, Boolean, AnyStep) ... current behavior kept") vs
@@ -151,7 +151,7 @@ L3-002/003 stub.
 Fix: (a) Define the trigger: "UI workflow done = `.agents/tasks/m01-l3-003-panels/` contains its final verification/closeout
 file and `git status --porcelain standalone/crates/lamynus-app/src/ui.rs src/workbench_regions.rs` shows no edits in
 progress for 10 min, or the orchestrator receives that workflow's success message." (b) Reorder §3: add the frame
-test first, run it, and save `implementation/evidence/M01/OM9-L3-01-01-002/stub-swap.red.log`. Then apply steps 1-2
+test first, run it, and save `implementation/evidence/M01/LAMYNUS-L3-01-01-002/stub-swap.red.log`. Then apply steps 1-2
 and save `stub-swap.target-test.log`. (c) Name the step that applies it: a finalize item "F1 apply
 stub-integration-note.md §3" in the checklist.
 
@@ -179,7 +179,7 @@ stub-integration-note.md §3" in the checklist.
   shared by command and document observers.
 - **N9.** Refusing Line/Point dispatch when `scene == None` (02 §4) changes behavior: today the session starts and
   `accept_world_point` fails with `Missing("command scene")`. Add it to the §0 business-rule list.
-- **N10.** Items 2.7/3.9 have no evidence directory. Use `implementation/evidence/M01/OM9-L3-01-01-002/`.
+- **N10.** Items 2.7/3.9 have no evidence directory. Use `implementation/evidence/M01/LAMYNUS-L3-01-01-002/`.
 - **N11.** With bare Numbers refused, `source_binding.rs:173-174` (`Number(NaN)`, `Number(0.)`) now fail for "missing
   unit", not for their original reasons. Add `Quantity{Length}` NaN and exclusive-min cases to that test.
 - **N12.** Pruning a group member on Delete/Move: say whether `Group.revision` is bumped (this drives `GroupModified`).
@@ -203,7 +203,7 @@ stub-integration-note.md §3" in the checklist.
   `controller/dock/status/region_plan/region_error` fields. `ui.rs` handles `scene() == None`. `session::hosts` can reach
   the private `scene` field and `refresh_scene`, because `hosts` is a descendant of `session`.
 - `lib.rs` declares `pub mod workbench_regions`/`dock_layout`. `DockLayout::matrix_default`, `WindowSize{width,height}` are public.
-- `features.json`: 607 entries, all IDs match `^OM9-[A-Z0-9]+(-[A-Z0-9]+)+$`, no `OM9-EDIT-*` IDs, `command` is null for 152
+- `features.json`: 607 entries, all IDs match `^LAMYNUS-[A-Z0-9]+(-[A-Z0-9]+)+$`, no `LAMYNUS-EDIT-*` IDs, `command` is null for 152
   entries, there are no Undo/Redo entries, File names are `New/Open/Save/Save As`, and duplicate commands include `dim`,
   `extrudecrv`, `gvrpsupportline`.
 - Undo/Redo texts are `Missing("Undo entry")`/`Missing("Redo entry")` (`transaction.rs:2086, 2105`). The private `option()`
@@ -221,7 +221,7 @@ stub-integration-note.md §3" in the checklist.
 
 ## Unverified or wrong assumptions
 
-- Wrong: the plan does not unblock `OM9-L4-01-02-001-05` (H1).
+- Wrong: the plan does not unblock `LAMYNUS-L4-01-02-001-05` (H1).
 - Wrong: "Line BothSides AnyStep follows the approved row" (M4).
 - Wrong citation: `ui.rs:274` for the catalog (it is `:351`), and `layers.rs:191` (it is `:194`) (N1).
 - Unverified (no run allowed): the probe counts (15461/199999) and that `float_roundtrip` leaves every golden byte test

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Rust2024, C++/Qt6/FreeCAD/OCCT/Coin, native FreeCAD macro fixture.
 
-**Spec:** `OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`, RCORE-01.T08 and ownership/preview clauses. This is an authored Rebuild result-publication proof; no all-worker/thread-safety certificate.
+**Spec:** `Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`, RCORE-01.T08 and ownership/preview clauses. This is an authored Rebuild result-publication proof; no all-worker/thread-safety certificate.
 
 ## Global constraints
 
@@ -31,15 +31,15 @@
 ### Task1: Portable bounded request gate
 
 **Files:** create `rust/src/result_publication.rs`, `rust/tests/result_publication.rs`; modify `rust/src/lib.rs`.
-**Interfaces:** fixed-width `Gate { next:u64,current:u64,slots:[u64;16] }`; init next1. Rust `issue`, `invalidate`, `claim(ticket,context_valid)`, `retire(ticket)`, `pending`; borrowed synchronous C ABI `om9_result_*`. No allocation or host addresses retained.
+**Interfaces:** fixed-width `Gate { next:u64,current:u64,slots:[u64;16] }`; init next1. Rust `issue`, `invalidate`, `claim(ticket,context_valid)`, `retire(ticket)`, `pending`; borrowed synchronous C ABI `lamynus_result_*`. No allocation or host addresses retained.
 
 - [x] Write tests for monotonic/replay/cancel/newer-result/invalid-context/capacity/exhaustion and ABI layout/null handling; observe RED before implementation.
 - [x] Implement the safe gate and small synchronous ABI, then run Rust suite and Clippy.
 
 ### Task2: Guard the actual native result-publication boundary
 
-**Files:** modify `Gui/CoreRebuild.cpp`, `Gui/CoreRebuild.h`, `Gui/AppOpenMatrix9Gui.cpp`; create `tests/rhino_core_delayed_publication_smoke.FCMacro`.
-**Interfaces:** `CoreRebuild::publish(shared_ptr<Result>)` resolves current document by copied name, verifies all copied ObjectSnapshot values, then claims Rust ticket exactly once. The existing preview/commit body consumes these same native outputs. QObject-context queued callback is GUI-thread-only. A test API only when `OM9_TEST_NATIVE_DIR` is set controls hold/release FIFO and returns actual envelope/shape/preview counters.
+**Files:** modify `Gui/CoreRebuild.cpp`, `Gui/CoreRebuild.h`, `Gui/AppLamynusGui.cpp`; create `tests/rhino_core_delayed_publication_smoke.FCMacro`.
+**Interfaces:** `CoreRebuild::publish(shared_ptr<Result>)` resolves current document by copied name, verifies all copied ObjectSnapshot values, then claims Rust ticket exactly once. The existing preview/commit body consumes these same native outputs. QObject-context queued callback is GUI-thread-only. A test API only when `LAMYNUS_TEST_NATIVE_DIR` is set controls hold/release FIFO and returns actual envelope/shape/preview counters.
 
 - [x] Add a host RED for a real solved result pending publication; source-edit and close before late delivery must reject. Record exact baseline/actual output owners; never regenerate on release.
 - [x] Move the existing publication body behind the shared gate. Queue previews; immediate commit uses the same validation. Invalidate on options/cancel/start; document close cancellation uses existing signals. Owned envelope destructor releases shapes under GIL and retires its ticket once.

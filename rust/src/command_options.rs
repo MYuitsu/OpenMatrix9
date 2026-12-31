@@ -1,4 +1,4 @@
-//! RCORE-04 / OM9-BUILDERCORE-001: owned options, input phases and proposals.
+//! RCORE-04 / LAMYNUS-BUILDERCORE-001: owned options, input phases and proposals.
 //! A proposal becomes accepted state only after the native consumer approves it.
 use std::collections::{BTreeMap, BTreeSet};
 

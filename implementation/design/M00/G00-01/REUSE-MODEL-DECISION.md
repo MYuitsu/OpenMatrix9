@@ -1,6 +1,6 @@
 # Quyết định mô hình tái sử dụng QymCAD
 
-Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `OM9-M00-L4-01-03-03`
+Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `LAMYNUS-M00-L4-01-03-03`
 
 ## Quyết định
 

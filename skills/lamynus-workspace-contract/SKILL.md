@@ -25,9 +25,9 @@ Người dùng duyệt ngày 2026-10-11: "ghi vào quy tắt".
 - Khi Lamynus khởi động, ẩn dock `Tasks` nếu không có Task dialog đang chạy. Lệnh cần Task vẫn được mở khung này bình thường; không đóng hoặc ẩn Task đang hoạt động.
 - Đây là mặc định riêng của Lamynus, áp dụng trong phạm vi khởi động. Không suy rộng thành quy tắc cho mọi workspace/editing domain hoặc chứng nhận toàn bộ vòng đời dock/Task.
 
-## Vùng workbench docking (OM9-L3-01-01-002)
+## Vùng workbench docking (LAMYNUS-L3-01-01-002)
 
-Người dùng đồng ý ngày 2026-10-16: trả lời "làm xong các việc chưa xong cho xong M01 L2-01-01 L3-002" cho đề xuất nội dung skill trong báo cáo cuối của OM9-L3-01-01-002.
+Người dùng đồng ý ngày 2026-10-16: trả lời "làm xong các việc chưa xong cho xong M01 L2-01-01 L3-002" cho đề xuất nội dung skill trong báo cáo cuối của LAMYNUS-L3-01-01-002.
 
 Người dùng đồng ý ngày 2026-10-16: quyết định cửa sổ tối thiểu 1280x720 logic, ngưỡng dock phải giao cho agent chọn (chỉ cập nhật hai dòng số tối thiểu và ngưỡng dock bên dưới).
 

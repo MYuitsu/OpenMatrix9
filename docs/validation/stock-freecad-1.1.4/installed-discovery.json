@@ -13,11 +13,11 @@
       "passed": true
     },
     {
-      "name": "OM9 workbench activated",
+      "name": "LAMYNUS workbench activated",
       "passed": true
     },
     {
-      "name": "OM9 sidebar present",
+      "name": "LAMYNUS sidebar present",
       "passed": true
     },
     {
@@ -50,7 +50,7 @@
     }
   ],
   "ok": true,
-  "module": "C:\\Users\\nguye\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Roaming\\FreeCAD\\v1-1\\Mod\\OpenMatrix9\\bin\\OpenMatrix9Gui.pyd",
+  "module": "C:\\Users\\nguye\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Roaming\\FreeCAD\\v1-1\\Mod\\Lamynus\\bin\\LamynusGui.pyd",
   "version": [
     "1",
     "1",
@@ -65,8 +65,8 @@
   "user_data": "C:\\Users\\nguye\\AppData\\Roaming\\FreeCAD\\v1-1\\",
   "user_addons": "",
   "module_search": [
-    "C:\\Users\\nguye\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Roaming\\FreeCAD\\v1-1\\Mod\\OpenMatrix9\\bin",
-    "C:\\Users\\nguye\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Roaming\\FreeCAD\\v1-1\\Mod\\OpenMatrix9",
+    "C:\\Users\\nguye\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Roaming\\FreeCAD\\v1-1\\Mod\\Lamynus\\bin",
+    "C:\\Users\\nguye\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Roaming\\FreeCAD\\v1-1\\Mod\\Lamynus",
     "C:\\Program Files\\FreeCAD 1.1\\Mod\\Web",
     "C:\\Program Files\\FreeCAD 1.1\\Mod\\Tux",
     "C:\\Program Files\\FreeCAD 1.1\\Mod\\Test",

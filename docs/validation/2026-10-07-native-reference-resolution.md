@@ -1,4 +1,4 @@
-# OM9-FILE-012 — owning-model native reference graph
+# LAMYNUS-FILE-012 — owning-model native reference graph
 
 `Gui/ThreeDmNativeReferences.cpp` builds derived native geometry with explicit
 source-model lifetime ownership. It resolves owner UUIDs/components/domain and

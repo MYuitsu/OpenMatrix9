@@ -1,6 +1,6 @@
-# OM9-M05-L4-11-005-03 — Gems Between Two Curves
+# LAMYNUS-M05-L4-11-005-03 — Gems Between Two Curves
 
-**Stage:** E10 (M05) | **Owner:** `OM9-L2-04-11` | **Parent:** `OM9-L3-04-11-005` | **Phase:** `UI_INTEGRATION_AND_ACCEPTANCE`.
+**Stage:** E10 (M05) | **Owner:** `LAMYNUS-L2-04-11` | **Parent:** `LAMYNUS-L3-04-11-005` | **Phase:** `UI_INTEGRATION_AND_ACCEPTANCE`.
 
 **Trạng thái:** `PLANNED_BLOCKED_G00_E09`. Đây là **kế hoạch**, không phải code hay test đã chạy.
 
@@ -39,7 +39,7 @@ layout gems in bounded channel between curves.
 
 ## Phụ thuộc task trong M05
 
-`OM9-M05-L4-11-005-02`, `OM9-M05-L4-10-001-03`, `OM9-M05-L4-10-004-03`
+`LAMYNUS-M05-L4-11-005-02`, `LAMYNUS-M05-L4-10-001-03`, `LAMYNUS-M05-L4-10-004-03`
 
 ## Hướng dẫn test tay
 

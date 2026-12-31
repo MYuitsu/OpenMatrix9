@@ -466,7 +466,7 @@
     }
   },
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-perf-sdk\\bin\\OpenMatrix9Gui.pyd",
+  "module": "H:\\FreeCAD-src\\build\\lamynus-perf-sdk\\bin\\LamynusGui.pyd",
   "fixture": {
     "mesh_facets": 20000,
     "placement": [
@@ -476,4 +476,4 @@
     ]
   }
 }
-Artifacts: H:\FreeCAD-src\build\om9-perf-dev\build\modeling_perf_json_ab-1\c2962ff560654757af8e6449127154ce
+Artifacts: H:\FreeCAD-src\build\lamynus-perf-dev\build\modeling_perf_json_ab-1\c2962ff560654757af8e6449127154ce

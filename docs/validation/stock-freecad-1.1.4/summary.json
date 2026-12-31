@@ -56,7 +56,7 @@
   "ok": true,
   "host": "C:/Program Files/FreeCAD 1.1",
   "limitations": [
-    "Stock FreeCAD 1.1 commits prior document drafts when a new transaction starts in another document; verified without OM9. Single active document workflow tested."
+    "Stock FreeCAD 1.1 commits prior document drafts when a new transaction starts in another document; verified without LAMYNUS. Single active document workflow tested."
   ],
   "plugin_sha256": "d8ff685215348310844019c7611cf709a97fd0db45a8d83a98312ae84913c699",
   "oracle_sha256": "8114722e0d6bf39960bae83924dc21aac9486e1fc9f83599c9582c1560fad007",

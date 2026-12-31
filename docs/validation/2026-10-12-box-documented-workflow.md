@@ -43,16 +43,16 @@ Full Rust: **1042/1042**, 135 suites, exit 0. Native cuối cùng: **1195/1195**
 | core_extended_input | 58 | 0 |
 | layer_panel | 71 | 0 |
 
-Chi tiết hash, nguồn, App/Gui đã nạp, stdout và artifact paths: [machine evidence](2026-10-12-box-documented-workflow.json). Artifacts nằm trên C: trong `C:/Users/nguye/AppData/Local/Temp/om9-box-documented-20261012`; mô hình native FCStd được giữ ở đó. Các lần RED, lỗi setup thiếu environment và assertion prompt cũ bị loại khỏi tổng cuối; không bỏ kiểm hình học/state để đạt xanh.
+Chi tiết hash, nguồn, App/Gui đã nạp, stdout và artifact paths: [machine evidence](2026-10-12-box-documented-workflow.json). Artifacts nằm trên C: trong `C:/Users/nguye/AppData/Local/Temp/lamynus-box-documented-20261012`; mô hình native FCStd được giữ ở đó. Các lần RED, lỗi setup thiếu environment và assertion prompt cũ bị loại khỏi tổng cuối; không bỏ kiểm hình học/state để đạt xanh.
 
-Build plugin qua `build/build-om9-plugin.ps1`, dùng cache duy nhất `build/openmatrix9-history-cage`, Rust target/runtime trên C:, SDK chung `build/relWithDebInfo`. App299 đã có inputs/source snapshot; hoàn tất lại compile-object/link đã cấu hình, quan sát exit0, dùng cặp DLL/import cùng thư mục và validator 190 source rows. Không reconfigure root hoặc copy runtime FreeCAD. SHA/nguồn là evidence của candidate, không chứng chỉ ABI/compiler đầy đủ. Không claim clean logs: legacy fault fixtures có warning khi trực tiếp clear transcript và các fault tạo diagnostic dự kiến.
+Build plugin qua `build/build-lamynus-plugin.ps1`, dùng cache duy nhất `build/lamynus-history-cage`, Rust target/runtime trên C:, SDK chung `build/relWithDebInfo`. App299 đã có inputs/source snapshot; hoàn tất lại compile-object/link đã cấu hình, quan sát exit0, dùng cặp DLL/import cùng thư mục và validator 190 source rows. Không reconfigure root hoặc copy runtime FreeCAD. SHA/nguồn là evidence của candidate, không chứng chỉ ABI/compiler đầy đủ. Không claim clean logs: legacy fault fixtures có warning khi trực tiếp clear transcript và các fault tạo diagnostic dự kiến.
 
 ## Phạm vi còn mở
 
 Feature giữ `partially_implemented / validated_supported_slice`. Associative History, đầy đủ Box Builder/Styles, solver Matrix riêng và toàn bộ foundation acceptance chưa được chứng nhận bởi correction này. Đồng bộ CMD–Builder được hồi quy bằng consumer Builder/Rebuild hiện có, không claim Box có panel Builder mới.
 
-Người dùng đã đồng ý “Có, cập nhật skill”. Đã lưu quy tắc Box vào `skills/openmatrix9-feature-port/references/solid-box-sphere-contract.md` và đồng bộ bản cài trong `C:/Users/nguye/.codex/skills/openmatrix9-feature-port/references/solid-box-sphere-contract.md`: bắt buộc chọn phương pháp, bỏ Corners, hai endpoint cho 3Point/Vertical và hai đường nhập Center. Hash hai bản khớp; chỉ sửa phần hợp đồng Box, giữ phần Sphere/Cube và giới hạn hiện có.
+Người dùng đã đồng ý “Có, cập nhật skill”. Đã lưu quy tắc Box vào `skills/lamynus-feature-port/references/solid-box-sphere-contract.md` và đồng bộ bản cài trong `C:/Users/nguye/.codex/skills/lamynus-feature-port/references/solid-box-sphere-contract.md`: bắt buộc chọn phương pháp, bỏ Corners, hai endpoint cho 3Point/Vertical và hai đường nhập Center. Hash hai bản khớp; chỉ sửa phần hợp đồng Box, giữ phần Sphere/Cube và giới hạn hiện có.
 
 ## Cửa sổ native để người dùng thử
 
-Đã mở `OM9 — Box theo tài liệu`, PID81336, plugin đúng SHA của 17 fixtures cuối, `ready/visible/focused=true`, prompt bắt buộc chọn phương pháp. Có đường tròn mẫu Rebuild; các lệnh Box/Sphere/Circle/Rebuild vẫn thử được trong cùng cửa sổ. Receipt và ảnh ở `manual01/`; cửa sổ giữ mở cho người dùng.
+Đã mở `LAMYNUS — Box theo tài liệu`, PID81336, plugin đúng SHA của 17 fixtures cuối, `ready/visible/focused=true`, prompt bắt buộc chọn phương pháp. Có đường tròn mẫu Rebuild; các lệnh Box/Sphere/Circle/Rebuild vẫn thử được trong cùng cửa sổ. Receipt và ảnh ở `manual01/`; cửa sổ giữ mở cho người dùng.

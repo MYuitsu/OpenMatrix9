@@ -1,8 +1,8 @@
 {
   "schema_version": "lamynus.m08.l4.v1",
-  "task_id": "OM9-L4-04-06-005-01",
-  "parent_l3_id": "OM9-L3-04-06-005",
-  "owner_module_id": "OM9-L2-04-06",
+  "task_id": "LAMYNUS-L4-04-06-005-01",
+  "parent_l3_id": "LAMYNUS-L3-04-06-005",
+  "owner_module_id": "LAMYNUS-L2-04-06",
   "parent_capability_id": "cap.04-06.ornament-pattern-builder",
   "milestone_id": "M08",
   "target_milestone": "M08",
@@ -65,12 +65,12 @@
     "Pattern source, path/surface, repeat count, spacing and orientation"
   ],
   "outputs": [
-    "implementation/evidence/M08/OM9-L4-04-06-005-01/source-audit.md",
-    "implementation/evidence/M08/OM9-L4-04-06-005-01/contract-review.md"
+    "implementation/evidence/M08/LAMYNUS-L4-04-06-005-01/source-audit.md",
+    "implementation/evidence/M08/LAMYNUS-L4-04-06-005-01/contract-review.md"
   ],
   "api_contract_and_callers": [
-    "Canonical owner: OM9-L2-04-06; capability: cap.04-06.ornament-pattern-builder; role: interactive_feature.",
-    "Dependent owner modules (check actual API after source audit): OM9-L2-03-11, OM9-L2-04-02.",
+    "Canonical owner: LAMYNUS-L2-04-06; capability: cap.04-06.ornament-pattern-builder; role: interactive_feature.",
+    "Dependent owner modules (check actual API after source audit): LAMYNUS-L2-03-11, LAMYNUS-L2-04-02.",
     "Typed contract MUST include IDs/units/frames/tolerance/transaction/errors, and preview snapshot; specific Rust structs/functions not asserted until local inspection.",
     "Only this L3 owns described feature. Other menus/services are callers; use shared kernel and feature graph."
   ],
@@ -90,8 +90,8 @@
   ],
   "depends_on_task_ids": [],
   "depends_on_module_ids": [
-    "OM9-L2-03-11",
-    "OM9-L2-04-02"
+    "LAMYNUS-L2-03-11",
+    "LAMYNUS-L2-04-02"
   ],
   "geometry_invariants": [
     "Canonical shapes/curves via Rust domain + OCCT FFI; never treat renderer tessellation or viewport cache as authoritative BRep.",
@@ -113,7 +113,7 @@
     "specs/08-ms08-advanced-jewelry-modeling/03-febe-jewelry-ornament-builder-family/005-febe-ornament-pattern-builder/l3.json (READ ONLY)",
     "specs/08-ms08-advanced-jewelry-modeling/03-febe-jewelry-ornament-builder-family/module.json (READ ONLY)",
     "REAL_SOURCE_FILES_MUST_BE_DISCOVERED_AND_LOGGED_IN_PHASE_01 (no invented crate paths)",
-    "implementation/evidence/M08/OM9-L4-04-06-005-01/*",
+    "implementation/evidence/M08/LAMYNUS-L4-04-06-005-01/*",
     "tests/fixtures/m08/* (proposed only; create in actual implementation workspace after checkout)"
   ],
   "automated_tests": [

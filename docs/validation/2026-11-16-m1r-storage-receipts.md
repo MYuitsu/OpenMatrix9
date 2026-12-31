@@ -52,7 +52,7 @@ Creation responsiveness still fails the M1-R latency objective.
 Peak sampled private bytes are 782.19/1290.82 MiB at 512 and
 1210.31/1617.98 MiB at 768 (Light/High). Sampling is 1 Hz; working-set peaks
 and private allocations measure different things. GPU adapter memory is
-recorded in JSON and includes other applications; it is not OM9-only VRAM.
+recorded in JSON and includes other applications; it is not LAMYNUS-only VRAM.
 
 The six small configurations passed before the large batch; orbit FPS ranges
 29.35–30.08. Light/High exact-source fingerprint multisets match at every
@@ -216,7 +216,7 @@ then `shared-large` uses detailed commit logging **off**, four viewports, normal
 Sphere commands, full ordinary Undo and a 30 Hz replay scheduler cap. It is a
 single paced run per configuration: each new sphere must publish in all four
 viewports before the next command. It does not establish unpaced burst latency.
-The fixture retains the prior benchmark's `OM9_MAX_OBJECTS=400000` for sizes
+The fixture retains the prior benchmark's `LAMYNUS_MAX_OBJECTS=400000` for sizes
 above 16 (`100000` at 16), allowing retained-version object slots; this is not
 a claim for an unmodified default object-count limit. Undo remains enabled,
 with its ordinary 1024 MiB soft quota and minimum one step. No Undo depth,
@@ -282,7 +282,7 @@ process as soon as the audit reports failure; its partial-line/cursor check
 passed (`check-audit-watchdog.py`).
 
 [Point-ceiling research](2026-11-16-viewport-point-ceilings.md) distinguishes
-Blender's declared per-mesh vertex ceiling, Rhino 5 RAM guidance and OM9's
+Blender's declared per-mesh vertex ceiling, Rhino 5 RAM guidance and LAMYNUS's
 whole-scene display points. The final stress matrix explicitly sets four
 million points for **every** size/profile, in addition to the previously
 recorded object-slot allowance. This preserves the application default and

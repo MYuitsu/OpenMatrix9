@@ -3,9 +3,9 @@
   "version": "0.3.5-202610121520",
   "scope": "whole_object_multi_selection_gumball",
   "feature_ids": [
-    "OM9-INFO-020",
-    "OM9-INFO-021",
-    "OM9-INFO-022"
+    "LAMYNUS-INFO-020",
+    "LAMYNUS-INFO-021",
+    "LAMYNUS-INFO-022"
   ],
   "base_commit": "4e3a1b6aded09737afe7c1b4c25979758450e271",
   "plugin_sha256": "c013417b56abe9cc2613d88047161660fbb7957cba5aace3578889440aa1af33",
@@ -188,7 +188,7 @@
     "tests_executed": false
   },
   "limits": [
-    "Object multi-owner CPlane basis is an explicit OM9 policy, not Rhino internals certification.",
+    "Object multi-owner CPlane basis is an explicit LAMYNUS policy, not Rhino internals certification.",
     "Ambiguous/mixed components retain native UnsupportedFrame protection.",
     "Local tests do not assert runtime execution of the distinct CI binary.",
     "Known stock host save/transaction and unsupported graph limits remain as documented.",

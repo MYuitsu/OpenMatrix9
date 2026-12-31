@@ -1,9 +1,9 @@
 {
-  "skill": "openmatrix9-layers-contract",
+  "skill": "lamynus-layers-contract",
   "saved_at": "2026-10-11T07:17:34+07:00",
   "user_authorization": "có lưu trong skill mới",
-  "source": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\skills\\openmatrix9-layers-contract",
-  "installed": "C:\\Users\\nguye\\.codex\\skills\\openmatrix9-layers-contract",
+  "source": "H:\\FreeCAD-src\\Mod\\Lamynus\\skills\\lamynus-layers-contract",
+  "installed": "C:\\Users\\nguye\\.codex\\skills\\lamynus-layers-contract",
   "source_and_installed_sha256": {
     "SKILL.md": "a37556bc663509e1e0ee4f74a5036d38978e6cc89073dab0fbad6fb0061203b6",
     "agents/openai.yaml": "62e66a4b3de00a2798453231255e88816ca899ff199a5511026aa217852bd57c"
@@ -13,7 +13,7 @@
     "quick_validate_installed": "passed",
     "behavioral_reference_application": "passed; independently retrieves gestures and applies visibility/dependency/lifetime constraints"
   },
-  "scope": "New approved OM9-LAYER-001 reference skill; no native behavior or implementation status changed",
+  "scope": "New approved LAMYNUS-LAYER-001 reference skill; no native behavior or implementation status changed",
   "checks": [
     {
       "name": "Install target absent or identical: SKILL.md",

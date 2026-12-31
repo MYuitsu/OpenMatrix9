@@ -6,7 +6,7 @@ Nonperiodic NURBS may have unclamped support knots. Exact knot insertion at an i
 
 Three unit tests cover clamped and unclamped rational multispan backing, orientations, both interior trim boundaries and one interior boundary. The newly included cases compare 101 points per interval with error under 1e-10 and verify refusal of the untrimmed unclamped boundary. The app fixture covers three backing/trim configurations, two orientations and both CMD and toolbar (12 combinations), tests midpoint, sampled displacement <= 0.000401 for gap 0.0008, archive roundtrip and Undo/Redo. These fixtures are not proof for all NURBS or precision scales.
 
-Windows x64, CARGO_TARGET_DIR=L:\om9-target, -j 2: three core unit tests passed, 48 core integration tests passed, 164 app Top11/options/BRep/snapshot tests passed, 93 no-default Top11/options tests passed (existing unrelated warnings).
+Windows x64, CARGO_TARGET_DIR=L:\lamynus-target, -j 2: three core unit tests passed, 48 core integration tests passed, 164 app Top11/options/BRep/snapshot tests passed, 93 no-default Top11/options tests passed (existing unrelated warnings).
 
 Unclamped support endpoint adjustment, periodic NURBS, discontinuous trim boundary, extreme precision, aggregate memory, general geometry, broader 3DM interoperability and physical M03-UI acceptance remain open. No native or openNURBS measurement was performed.
 

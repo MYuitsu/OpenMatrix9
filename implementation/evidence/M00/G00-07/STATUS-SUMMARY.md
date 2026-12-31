@@ -7,15 +7,15 @@ L3 đã ký: 0/3 · L4 có bằng chứng nghiệm thu: 5/11 · L4 có artefact:
 
 | L3 | Trạng thái | L4 | Ký bởi |
 | --- | --- | ---: | --- |
-| `OM9-M00-L3-07-01` Windows 10/11 x64 baseline | WIP | 3 | — |
-| `OM9-M00-L3-07-02` Linux optional & packaged OCCT | WIP | 3 | — |
-| `OM9-M00-L3-07-03` Continuous verification and gate handoff | WIP | 3 | — |
+| `LAMYNUS-M00-L3-07-01` Windows 10/11 x64 baseline | WIP | 3 | — |
+| `LAMYNUS-M00-L3-07-02` Linux optional & packaged OCCT | WIP | 3 | — |
+| `LAMYNUS-M00-L3-07-03` Continuous verification and gate handoff | WIP | 3 | — |
 
 ## Sự thật đã kiểm
 
 - toolchain: MSVC 14.44.35207, CMake 4.x, VS2022 x64; OCCT pin 8.0.1 (the L4 text still says 7.8.1, superseded by the pin)
 - fetch_occt.py --verify-only confirms every upstream digest; audit_milestone_tree.py reports 0 findings
-- test matrix: cargo test -p om9-core (44 suites, 374 tests) and the native harness (12 tests) pass with -j 2
+- test matrix: cargo test -p lamynus-core (44 suites, 374 tests) and the native harness (12 tests) pass with -j 2
 - fallback renderer measured: Microsoft Basic Render Driver (WARP) renders at 6.9 ms per 640x360 frame
 - the five M00 protocol tools exist and were run: validate_m00_v013 (PASS), next_m00_task (blocked on the approval L4), validate_m00_execution (12 records, 0 invalid; self-test 6/6), m00_capture and m00_init_evidence
 

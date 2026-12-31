@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-10-02-004",
+  "id": "LAMYNUS-L3-10-02-004",
   "milestone": "AFTER",
-  "parent_l2_id": "OM9-L2-10-02",
+  "parent_l2_id": "LAMYNUS-L2-10-02",
   "title": "Mesh Reduction Advanced",
   "runtime_implementation": {
     "tools_advanced_input_2026_12_28": {"status": "partial", "scope": "Mesh Repair 11 to 12 faces, Object Checker before and after, Mesh Reducer with Delete.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"}
@@ -13,12 +13,12 @@
   "source_original_path": "specs/90-after/05-jewelry-finishing-after/02-febe-advanced-jewelry-mesh-repair/004-febe-mesh-reduction-advanced/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-10-02-004",
+    "l3_id": "LAMYNUS-L3-10-02-004",
     "capability_id": "cap.10-02.mesh-reduction-advanced",
-    "stable_owner_key": "OM9-L2-10-02/mesh-reduction-advanced",
+    "stable_owner_key": "LAMYNUS-L2-10-02/mesh-reduction-advanced",
     "title": "Mesh Reduction Advanced",
     "slug": "mesh-reduction-advanced",
-    "module_id": "OM9-L2-10-02",
+    "module_id": "LAMYNUS-L2-10-02",
     "module_path": "specs/90-after/05-jewelry-finishing-after/02-febe-advanced-jewelry-mesh-repair/",
     "l3_path": "specs/90-after/05-jewelry-finishing-after/02-febe-advanced-jewelry-mesh-repair/004-febe-mesh-reduction-advanced/",
     "tag": "febe",

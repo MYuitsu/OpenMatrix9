@@ -1,9 +1,9 @@
 {
   "level": "L4",
-  "id": "OM9-L4-01-13-006-07",
+  "id": "LAMYNUS-L4-01-13-006-07",
   "milestone": "M03",
-  "parent_l3_id": "OM9-L3-01-13-006",
-  "owner_l2_id": "OM9-L2-01-13",
+  "parent_l3_id": "LAMYNUS-L3-01-13-006",
+  "owner_l2_id": "LAMYNUS-L2-01-13",
   "title": "Parameter Implementation — .3dm NURBS Surface And Trimmed B-Rep",
   "task_role": "PARAMETER_IMPLEMENTATION",
   "planning_state": "NOT_STARTED",
@@ -15,12 +15,12 @@
   "preconditions": {
     "milestone": "M03 prior gates and existing menu-binding L4 verified",
     "required_l4_verified_ids": [
-      "OM9-L4-01-13-006-01",
-      "OM9-L4-01-13-006-02",
-      "OM9-L4-01-13-006-03",
-      "OM9-L4-01-13-006-04",
-      "OM9-L4-01-13-006-05",
-      "OM9-L4-01-13-006-06"
+      "LAMYNUS-L4-01-13-006-01",
+      "LAMYNUS-L4-01-13-006-02",
+      "LAMYNUS-L4-01-13-006-03",
+      "LAMYNUS-L4-01-13-006-04",
+      "LAMYNUS-L4-01-13-006-05",
+      "LAMYNUS-L4-01-13-006-06"
     ],
     "technical_environment": "Real Lamynus fork, pinned QymCAD audit checkout, Rust/OCCT toolchain, test fixtures",
     "owners": [],
@@ -98,7 +98,7 @@
     "missing": [
       "domain inputs: type/default/range/unit/prompt"
     ],
-    "implementation_l4": "OM9-L4-01-13-006-07"
+    "implementation_l4": "LAMYNUS-L4-01-13-006-07"
   },
   "work_plan": {
     "steps": [
@@ -131,8 +131,8 @@
     "commands_not_executed": true
   },
   "acceptance": {
-    "positive_fixture_id": "OM9-L3-01-13-006-PARAM-POSITIVE",
-    "negative_fixture_id": "OM9-L3-01-13-006-PARAM-NEGATIVE",
+    "positive_fixture_id": "LAMYNUS-L3-01-13-006-PARAM-POSITIVE",
+    "negative_fixture_id": "LAMYNUS-L3-01-13-006-PARAM-NEGATIVE",
     "required_receipts": [
       "parameter_schema",
       "inline_option_schema",
@@ -140,8 +140,8 @@
       "keyboard_and_click_fixtures",
       "command_dispatch"
     ],
-    "required_artifact_after_execution": "implementation/M03/OM9-L3-01-13-006/command_inline_contract.json",
-    "required_evidence_after_execution": "implementation/evidence/M03/OM9-L4-01-13-006-07.json",
+    "required_artifact_after_execution": "implementation/M03/LAMYNUS-L3-01-13-006/command_inline_contract.json",
+    "required_evidence_after_execution": "implementation/evidence/M03/LAMYNUS-L4-01-13-006-07.json",
     "expected_observable": "Every inline option has typed value/activation/availability metadata and keyboard/click routes through Controller::submit.",
     "negative_observable": "Invalid, stale, hidden or conflicting inline input is refused with a visible reason, draft/focus preserved and no document mutation.",
     "gate": "EXECUTION_REQUIRED",
@@ -227,8 +227,8 @@
       "license approval pending",
       "unverified previous-gate approval"
     ],
-    "output_location_after_execution": "implementation/M03/OM9-L3-01-13-006/01_source_map.json",
-    "evidence_location_after_execution": "implementation/evidence/M03/OM9-L4-01-13-006-01.json",
+    "output_location_after_execution": "implementation/M03/LAMYNUS-L3-01-13-006/01_source_map.json",
+    "evidence_location_after_execution": "implementation/evidence/M03/LAMYNUS-L4-01-13-006-01.json",
     "not_executed": true,
     "binary_fixture_gate": {
       "requires_real_binary_for_runtime_roles": false,
@@ -367,7 +367,7 @@
         "path": "Matrix/Utilities/Helpers/ExportHelper.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "ExportHelper",
-        "role_for_this_task": "M03 OM9-L2-01-13 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-01-13 reference source",
         "source_role": "3dm/format export-import helper",
         "detail": "Export helper plus the file/project entry points (modFileSystem 52 declarations, clsMInterface Import/Export, frmDialogSave, frmMenuProjects) - the Matrix9 path a 3DM import/export task must be compared against.",
         "observed_identifiers": [
@@ -387,7 +387,7 @@
         "path": "Matrix/MatrixData/MatrixPoint.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "MatrixData family",
-        "role_for_this_task": "M03 OM9-L2-01-13 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-01-13 reference source",
         "source_role": "typed Rhino object data wrappers",
         "detail": "Typed Matrix data wrappers: MatrixPoint, MatrixCurve, MatrixSurface, MatrixProfile, MatrixBoolean, MatrixDouble(Length/Angle/PointOnCrv), MatrixGemInstance(List), MatrixGemBlock(List), MatrixList - i.e. the Matrix9 view of Rhino-like object types.",
         "observed_identifiers": [
@@ -416,7 +416,7 @@
         "path": "Matrix90/modFileSystem.bas",
         "root": "ref/matrix/vb6-lite",
         "unit": "modFileSystem",
-        "role_for_this_task": "M03 OM9-L2-01-13 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-01-13 reference source",
         "source_role": "file/project I-O",
         "detail": "File-system and project path module (52 declarations) behind Matrix file actions.",
         "observed_identifiers": [
@@ -647,7 +647,7 @@
     "role": "IMPLEMENT",
     "role_label_on_record": "PARAMETER_IMPLEMENTATION",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-01-13",
+    "owner_boundary": "LAMYNUS-L2-01-13",
     "goal": "Implement domain command-inline parameters for .3dm NURBS Surface And Trimmed B-Rep",
     "algorithm_on_record": "None",
     "proposed_signature_on_record": "",
@@ -655,7 +655,7 @@
     "not_runtime_evidence": true,
     "must_not_be_reported_as_implemented": true,
     "reference_note": "adapt the pinned algorithm, do not copy it; licence scope comes from M00",
-    "sketch": "// Parameter Implementation — .3dm NURBS Surface And Trimmed B-Rep\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n///\n/// Owner: OM9-L2-01-13\n/// Positive fixture: valid input from the fixture\n/// Negative fixture: invalid, empty or degenerate input\n///\n/// Algorithm notes carried from the planning record:\n//   1. None\n//   2. --- bước thuật toán domain đã trích (phải đo lại hằng số trước khi dùng) ---\n//   3. D1. Làm sạch: sau khi dựng, kiểm tra naked edges, clean brep, sửa hướng solid; nếu không sạch thì không được coi là khối kín.\npub fn lamynus_l4_01_13_006_07(/* typed inputs from the contract */) -> Result</* Output */, Error> {\n    // TODO(OM9-L4-01-13-006-07): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"OM9-L4-01-13-006-07 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: valid input from the fixture\n    #[test]\n    fn positive_om9_l4_01_13_006_07() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: measured positive oracle\n        unimplemented!()\n    }\n\n    // Negative: invalid, empty or degenerate input\n    #[test]\n    fn negative_om9_l4_01_13_006_07() {\n        // Oracle: typed error with unchanged state\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}",
+    "sketch": "// Parameter Implementation — .3dm NURBS Surface And Trimmed B-Rep\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n///\n/// Owner: LAMYNUS-L2-01-13\n/// Positive fixture: valid input from the fixture\n/// Negative fixture: invalid, empty or degenerate input\n///\n/// Algorithm notes carried from the planning record:\n//   1. None\n//   2. --- bước thuật toán domain đã trích (phải đo lại hằng số trước khi dùng) ---\n//   3. D1. Làm sạch: sau khi dựng, kiểm tra naked edges, clean brep, sửa hướng solid; nếu không sạch thì không được coi là khối kín.\npub fn lamynus_l4_01_13_006_07(/* typed inputs from the contract */) -> Result</* Output */, Error> {\n    // TODO(LAMYNUS-L4-01-13-006-07): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"LAMYNUS-L4-01-13-006-07 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: valid input from the fixture\n    #[test]\n    fn positive_lamynus_l4_01_13_006_07() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: measured positive oracle\n        unimplemented!()\n    }\n\n    // Negative: invalid, empty or degenerate input\n    #[test]\n    fn negative_lamynus_l4_01_13_006_07() {\n        // Oracle: typed error with unchanged state\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}",
     "domain_algorithm_reference": {
       "note_id": "algo.geometry.kernel-calls",
       "stage": "Dùng chung cho bước 1, 2, 8 (thân, vành, cutter)",

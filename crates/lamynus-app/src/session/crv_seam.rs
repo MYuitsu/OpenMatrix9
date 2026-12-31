@@ -1,10 +1,10 @@
-//! Adjust Closed Curve Seam (`CrvSeam`, OM9-CURVE-031).
+//! Adjust Closed Curve Seam (`CrvSeam`, LAMYNUS-CURVE-031).
 
 use lamynus_core::geometry::{Curve, Geometry};
 
 use super::{Controller, Error};
 
-pub const CRV_SEAM: &str = "OM9-CURVE-031";
+pub const CRV_SEAM: &str = "LAMYNUS-CURVE-031";
 
 #[derive(Debug, Clone)]
 pub struct CrvSeamPending {

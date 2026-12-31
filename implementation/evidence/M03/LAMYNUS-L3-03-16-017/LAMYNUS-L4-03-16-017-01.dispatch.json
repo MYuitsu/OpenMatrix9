@@ -1,0 +1,24 @@
+{
+  "schema": "lamynus.m03.l2-03-16.l4.receipt.v1",
+  "task_id": "LAMYNUS-L4-03-16-017-01",
+  "role": "DISPATCH_CONTRACT",
+  "l3": "LAMYNUS-L3-03-16-017",
+  "date": "2026-10-26",
+  "status": "DISPATCH_CONTRACT_READY",
+  "command_id": "LAMYNUS-CURVE-017",
+  "source_command": "Intersection",
+  "menu_icon": "CurveCurveFromObjectsIntersection",
+  "owner_candidate": "LAMYNUS-L3-02-04-009",
+  "binding_state": "IMPLEMENTED",
+  "disabled_reason": "",
+  "artifact_paths": [
+    "implementation/design/M03/LAMYNUS-L3-03-16-017/dispatch_contract.json",
+    "implementation/design/M03/LAMYNUS-L3-03-16-017/dispatch_contract.md"
+  ],
+  "artifact_sha256": {
+    "implementation/design/M03/LAMYNUS-L3-03-16-017/dispatch_contract.json": "6c36a9ff5b5a7a3ab507ae54b13e60c3ad1a2b751f94b5a59d1aff0649bc6fbc",
+    "implementation/design/M03/LAMYNUS-L3-03-16-017/dispatch_contract.md": "71529abeb3d0c0d24e3546a9dbaafece2855a33d5c342fa3b89984de5454dabd"
+  },
+  "reviewer": "document review only; not a runtime feature claim",
+  "documented_script": "Intersect"
+}

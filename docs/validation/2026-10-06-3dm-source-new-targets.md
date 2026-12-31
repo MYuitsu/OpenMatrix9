@@ -4,7 +4,7 @@ Verified in the development checkout and installed SDK scripts. This supersedes 
 
 ## Supported behavior
 
-Existing rigid App::Link references use their current explicit definition target. Existing affine references use their editable OM9DefinitionTargetUUID while retaining the immutable native instance matrix and source snapshot. Both now accept creation-identified new definitions in the same document. Source instance UUIDs remain stable; new definition/member IDs retain their creation identity. A new target with archive ownership must match the source reference namespace. An unowned new target can be staged separately under two imported source namespaces, with independently remapped output graphs.
+Existing rigid App::Link references use their current explicit definition target. Existing affine references use their editable LamynusDefinitionTargetUUID while retaining the immutable native instance matrix and source snapshot. Both now accept creation-identified new definitions in the same document. Source instance UUIDs remain stable; new definition/member IDs retain their creation identity. A new target with archive ownership must match the source reference namespace. An unowned new target can be staged separately under two imported source namespaces, with independently remapped output graphs.
 
 Current target identity participates in source signatures, dependency traversal, canonical member overlays, independent copied-member overlays and selected/copy instance requests. New-definition dependencies enter a growing scoped staging worklist alongside new member references. Final native closure includes the current new/imported graph and excludes an obsolete source target. Source attributes/snapshots and native matrices remain provenance; no fabricated source record or flattened preview becomes authoritative geometry.
 
@@ -20,7 +20,7 @@ The new source-to-new target fixture originally failed at source_signature with 
 
 The fresh new-block regression then failed when importing a just-exported graph into a document still containing its unsourced originals. Artifact diagnostics proved the original creation UUIDs equal the native definition UUIDs as intended. The initial resolver incorrectly mixed those new hosts into the imported source namespace and reported an ambiguous target. The corrected resolver gives verified source records their archive scope; an explicit new link target colliding with that namespace is rejected instead of silently resolving as source geometry. Reimport and subsequent preserved export now pass.
 
-The centimeter fixture is a reflected/nonuniform affine reference, not an App::Link; its test uses OM9DefinitionTargetUUID and retains its original matrix. New millimeter geometry stays unscaled by source-unit normalization. Solid volume1440 and live/native world bounds agree after the affine transform and rigid delta. The source bytes remain unchanged.
+The centimeter fixture is a reflected/nonuniform affine reference, not an App::Link; its test uses LamynusDefinitionTargetUUID and retains its original matrix. New millimeter geometry stays unscaled by source-unit normalization. Solid volume1440 and live/native world bounds agree after the affine transform and rigid delta. The source bytes remain unchanged.
 
 ## Validation
 

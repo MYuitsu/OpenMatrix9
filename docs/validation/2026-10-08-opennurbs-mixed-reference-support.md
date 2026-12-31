@@ -12,7 +12,7 @@ PolyEdgeSegment, losing wrapper metadata. All3 reversed sources lose reversal.
 These3 saved parents become disconnected at the joint, and the native resolver
 correctly rejects them. No saved reversed shape equivalence is claimed.
 
-OM9 previously missed top-level ordinary PolyCurve containing native references:
+LAMYNUS previously missed top-level ordinary PolyCurve containing native references:
 no typed child/owner inventory, no bounded root resolution and no common writer
 target guard. A native regression observed that gap RED before implementation.
 The new bounded owning-tree admission scan uses depth/node/cycle limits, keeps

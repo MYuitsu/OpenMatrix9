@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Contract tests for OM9-L3-01-02-011 (Command Availability Preconditions),
-//! driven by the fixtures in `implementation/fixtures/M01/OM9-L3-01-02-011/`.
+//! Contract tests for LAMYNUS-L3-01-02-011 (Command Availability Preconditions),
+//! driven by the fixtures in `implementation/fixtures/M01/LAMYNUS-L3-01-02-011/`.
 use lamynus_core::capability::{
     Availability, Backend, CapabilityRegistry, ContextState, Operation, Phase, Preconditions,
     Receipt, ReceiptScope,
@@ -11,7 +11,7 @@ use std::path::Path;
 
 fn fixture(name: &str) -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../implementation/fixtures/M01/OM9-L3-01-02-011")
+        .join("../../implementation/fixtures/M01/LAMYNUS-L3-01-02-011")
         .join(name);
     serde_json::from_slice(&std::fs::read(&path).expect("fixture readable")).expect("fixture JSON")
 }
@@ -284,6 +284,6 @@ fn fixture_design_pair_is_present() {
         let _ = fixture(name);
     }
     let api = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../implementation/design/M01/OM9-L3-01-02-011/api.md");
+        .join("../../implementation/design/M01/LAMYNUS-L3-01-02-011/api.md");
     assert!(api.exists(), "{}", api.display());
 }

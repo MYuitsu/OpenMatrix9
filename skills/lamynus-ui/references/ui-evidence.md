@@ -8,17 +8,17 @@ Use `search Snap --domain M02` to find snap contracts. Check `total`, narrow the
 
 | Work being done | Read next | Verify before enabling |
 |---|---|---|
-| Overall startup/sidebar | `OM9-L2-01-01`, accepted menu design; selected screenshot; `frmMaster.frm` only for shell/control identity | Sidebar order, document editing, dock restoration |
+| Overall startup/sidebar | `LAMYNUS-L2-01-01`, accepted menu design; selected screenshot; `frmMaster.frm` only for shell/control identity | Sidebar order, document editing, dock restoration |
 | ICON HISTORY | `frmMenuIconHistory.frm`, accepted design | Latest successful commands only, nine recent commands per v2 UI contract; legacy capacity20 does not override it; own Undo/Redo availability |
-| MAIN MENU | `Resources/menu/layout.json`, `OM9-L2-03-07`, `frmMenuTools.frm` | Current layout: 18 groups, 11 quick icons, Custom and Reset; remeasure if changed |
-| DISPLAY | `frmCMenuDisplay.frm`; `OM9-L2-03-05` | Native view mode/grid command identity and document requirements |
-| SNAPS | `frmMenuSnaps.frm`; `OM9-L2-02-03` and `OM9-L2-03-04` | Actual geometric snapping integration; a toggle drawing alone is insufficient |
-| INFO & SETTINGS | `frmMenuInfoSettings.frm`; `OM9-L2-03-14` for object information | own Lamynus property/settings contracts; no execution of Rhino macro text |
+| MAIN MENU | `Resources/menu/layout.json`, `LAMYNUS-L2-03-07`, `frmMenuTools.frm` | Current layout: 18 groups, 11 quick icons, Custom and Reset; remeasure if changed |
+| DISPLAY | `frmCMenuDisplay.frm`; `LAMYNUS-L2-03-05` | Native view mode/grid command identity and document requirements |
+| SNAPS | `frmMenuSnaps.frm`; `LAMYNUS-L2-02-03` and `LAMYNUS-L2-03-04` | Actual geometric snapping integration; a toggle drawing alone is insufficient |
+| INFO & SETTINGS | `frmMenuInfoSettings.frm`; `LAMYNUS-L2-03-14` for object information | own Lamynus property/settings contracts; no execution of Rhino macro text |
 | LAYERS | `frmMenuLayers.frm`, [Layers contract](../../lamynus-layers-contract/SKILL.md) | Visibility, selection, color and save behavior; leave unsupported semantics disabled |
-| PROJECTS | `frmMenuProjects.frm`, `OM9-L2-03-15` and [Project Manager](project-manager.md) | Files/database are a separate behavior slice |
-| F6/context menu | `OM9-L2-03-09`, `ref/ContextMenu.xml`, `ref/RightClick.ini` | Selection-sensitive command availability |
-| Four views/grid/theme | `OM9-L2-03-01`, [accepted command/grid theme](command-grid-theme.md), packaged reference screenshot and own scene/view/camera APIs | Real camera/model interaction, black canvases, world-space major/minor grid and theme restoration |
-| Command region | [accepted command/grid theme](command-grid-theme.md), `OM9-L2-03-10` | Top green transcript + inline input, shared native geometry, recall/draft/Esc and focus guards |
+| PROJECTS | `frmMenuProjects.frm`, `LAMYNUS-L2-03-15` and [Project Manager](project-manager.md) | Files/database are a separate behavior slice |
+| F6/context menu | `LAMYNUS-L2-03-09`, `ref/ContextMenu.xml`, `ref/RightClick.ini` | Selection-sensitive command availability |
+| Four views/grid/theme | `LAMYNUS-L2-03-01`, [accepted command/grid theme](command-grid-theme.md), packaged reference screenshot and own scene/view/camera APIs | Real camera/model interaction, black canvases, world-space major/minor grid and theme restoration |
+| Command region | [accepted command/grid theme](command-grid-theme.md), `LAMYNUS-L2-03-10` | Top green transcript + inline input, shared native geometry, recall/draft/Esc and focus guards |
 | Section title styling | `ctrTitleBar.123`, `.ctx` | Parent/control units, font, color encoding and runtime dimensions |
 | One icon | `ref/Matrix.rui` macro/GUID/bitmap metadata; selected `.frx`/`.ctx` pointer from form | Resource identity and image dimensions match the command |
 

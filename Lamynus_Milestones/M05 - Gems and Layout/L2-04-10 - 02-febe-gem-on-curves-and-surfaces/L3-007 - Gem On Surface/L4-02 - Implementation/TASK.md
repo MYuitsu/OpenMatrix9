@@ -1,6 +1,6 @@
-# OM9-M05-L4-10-007-02 — Gem On Surface
+# LAMYNUS-M05-L4-10-007-02 — Gem On Surface
 
-**Stage:** E10 (M05) | **Owner:** `OM9-L2-04-10` | **Parent:** `OM9-L3-04-10-007` | **Phase:** `DOMAIN_IMPLEMENTATION`.
+**Stage:** E10 (M05) | **Owner:** `LAMYNUS-L2-04-10` | **Parent:** `LAMYNUS-L3-04-10-007` | **Phase:** `DOMAIN_IMPLEMENTATION`.
 
 **Trạng thái:** `PLANNED_BLOCKED_G00_E09`. Đây là **kế hoạch**, không phải code hay test đã chạy.
 
@@ -39,7 +39,7 @@ map gem frames via surface UV and normal.
 
 ## Phụ thuộc task trong M05
 
-`OM9-M05-L4-10-007-01`, `OM9-M05-L4-09-006-02`, `OM9-M05-L4-09-008-02`
+`LAMYNUS-M05-L4-10-007-01`, `LAMYNUS-M05-L4-09-006-02`, `LAMYNUS-M05-L4-09-008-02`
 
 ## Hướng dẫn test tay
 

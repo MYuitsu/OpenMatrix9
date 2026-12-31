@@ -60,7 +60,7 @@ Arrays/reference contexts and all original topology/report/gate gaps remain open
    mirrored/nonuniform links, groups with shared mesh/cloud definitions; source
    kernels/placements/history untouched, replacement/close lifetime; explicit
    unsupported selectors and malformed prepared native data reject atomically.
-3. [x] Build only OpenMatrix9Gui on shared SDK; full Rust, new native fixture and
+3. [x] Build only LamynusGui on shared SDK; full Rust, new native fixture and
    prior instance/world/support/topology/descriptor/import fixtures on matching
    plugin. Fresh review findings reproduced/fixed; exact fingerprints/results,
    original audit, chapter/status/README/ledger/lookup/MANIFEST synchronized.

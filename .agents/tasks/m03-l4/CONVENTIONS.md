@@ -1,7 +1,7 @@
-# M03 L4 authoring conventions (om9.l4.v1)
+# M03 L4 authoring conventions (lamynus.l4.v1)
 
 Authority: this file is the single source of truth for every L4 written under
-`OM9_Milestones/M03 - Curve, Surface, Solid and 3DM Exchange/`. `validate_l4.py` (same folder)
+`LAMYNUS_Milestones/M03 - Curve, Surface, Solid and 3DM Exchange/`. `validate_l4.py` (same folder)
 enforces it mechanically and reads the tolerance glossary from section 12.
 
 Scope of the whole task: SPEC ONLY. Nothing here writes Rust/C++/Python product code. Authors only
@@ -17,29 +17,29 @@ Checked on this machine while writing the convention (commands and counts are re
 
 | Fact | Value |
 |---|---|
-| M03 root | `H:\OpenMatrix9\OM9_Milestones\M03 - Curve, Surface, Solid and 3DM Exchange` (74 chars) |
-| Hierarchy | 1 L1 (`L1.json`, `l4_count: 0`), 14 L2 (`L2.json`), 243 L3 (`l3.json`, `schema_version: om9.l3.v1`) |
+| M03 root | `H:\Lamynus\LAMYNUS_Milestones\M03 - Curve, Surface, Solid and 3DM Exchange` (74 chars) |
+| Hierarchy | 1 L1 (`L1.json`, `l4_count: 0`), 14 L2 (`L2.json`), 243 L3 (`l3.json`, `schema_version: lamynus.l3.v1`) |
 | L3 roles | `backend_framework`/tag `be` = 36, `interactive_feature`/`febe` = 42, `ui_command_adapter`/`febe` = 165 |
 | Existing L4 in M03 | NONE. `Get-ChildItem -Recurse -Directory -Filter 'L4*'` and `-File l4*` both return 0 under M03 |
 | Existing L4 elsewhere | M00 = 73, M01 = 516, M02 = 306 `l4.json` (other schema, see 0.1). M04-M09, ZAFTER = 0 |
 | Pre-existing M03 files | 2960 files (fingerprinted in `validate_l4.py`, `EXPECTED_DIGESTS`) |
-| `OpenMatrix9_Codex_Spec_v2` | DOES NOT EXIST at `H:\OpenMatrix9\OpenMatrix9_Codex_Spec_v2` (AGENTS.md names it, the folder is absent). Do not cite `specs/02-curve`. Use the L3 `reference\` text, the legacy Rust in `rust/src`, and QymCAD samples instead. |
+| `Lamynus_Codex_Spec_v2` | DOES NOT EXIST at `H:\Lamynus\Lamynus_Codex_Spec_v2` (AGENTS.md names it, the folder is absent). Do not cite `specs/02-curve`. Use the L3 `reference\` text, the legacy Rust in `rust/src`, and QymCAD samples instead. |
 | OCCT on this machine | No `OCCT_*` env vars, no OCCT install except inside `C:\Program Files\FreeCAD 1.1`. Native OCCT tests therefore cannot be assumed runnable: see 10.3. |
-| Rust toolchain | `cargo 1.98.1`, workspace edition 2024, `rust-version` 1.88 (`om9-app` 1.95), Python 3.13 |
-| Test command verified | `cargo test --locked --manifest-path standalone/Cargo.toml -p om9-core circle_native_parameter_mapping` -> `1 passed`, exit 0, about 10 s (run from `H:\OpenMatrix9`) |
+| Rust toolchain | `cargo 1.98.1`, workspace edition 2024, `rust-version` 1.88 (`lamynus-app` 1.95), Python 3.13 |
+| Test command verified | `cargo test --locked --manifest-path standalone/Cargo.toml -p lamynus-core circle_native_parameter_mapping` -> `1 passed`, exit 0, about 10 s (run from `H:\Lamynus`) |
 
 ### 0.1 Difference from the existing M00/M01/M02 L4 files
 
 M00-M02 L4 use the older "process step" schema (`task{}`, `implementation_contract{}`, `agent_runbook_markdown`,
 folder `L4-NN - Source Audit|API Contract|Implementation|Integration|Regression|Acceptance`, id suffix 2 digits).
-M03 deliberately uses a richer, per-capability schema (`om9.l4.v1`) with 3-digit folders as directed by the
+M03 deliberately uses a richer, per-capability schema (`lamynus.l4.v1`) with 3-digit folders as directed by the
 planning task, because each M03 L4 must be implementable by a small model from the file alone.
-The id scheme stays compatible: `OM9-L4-<L2 digits>-<L3 number>-<NN>` (M02 example `OM9-L4-01-07-001-03`).
+The id scheme stays compatible: `LAMYNUS-L4-<L2 digits>-<L3 number>-<NN>` (M02 example `LAMYNUS-L4-01-07-001-03`).
 L2 ids are unique across all milestones (102 L2 checked, 0 duplicates), so M03 L4 ids never collide with M00-M02.
 
 ---------------------------------------------------------------------------------------------------
 
-## 1. Language and ownership rules (from AGENTS.md and `skills/openmatrix9-workflow/references/rust-first.md`)
+## 1. Language and ownership rules (from AGENTS.md and `skills/lamynus-workflow/references/rust-first.md`)
 
 1. Rust is the first choice. Safe Rust owns model, validation, algorithms, command sessions, undo/transactions, scene, tests.
 2. C++ only for a necessary OCCT or openNURBS adapter (C ABI shim). An L4 containing C++ files must have
@@ -47,11 +47,11 @@ L2 ids are unique across all milestones (102 L2 checked, 0 duplicates), so M03 L
 3. Python only for tooling/fixtures with a real constraint (`owner_layer` = `fixture-tool`, `language_note` required).
 4. Every adapter L4 must keep `unsafe` inside a named `ffi*.rs` file, no OCCT handle crossing the C ABI unless an
    earlier L4 defined its lifecycle, no panic/exception crossing the ABI, allocation and free on the same side.
-5. QymCAD (`H:\OpenMatrix9\QymCAD`) is a SAMPLE source only. OM9 never build-depends on it. L4 lists QymCAD files under
+5. QymCAD (`H:\Lamynus\QymCAD`) is a SAMPLE source only. LAMYNUS never build-depends on it. L4 lists QymCAD files under
    `references.qymcad` (repo-relative `QymCAD/crates/...`). `files.*` and `reuse_symbols` must never point into `QymCAD/`.
    When an L4 adapts a QymCAD routine it states so in `references.qymcad`; `QymCAD/THIRD-PARTY-NOTICES.md` and `QymCAD/LICENSE` apply.
-6. New code goes to the standalone workspace `standalone/`. The legacy crate `rust/` (`openmatrix9_rust`, FreeCAD host era)
-   and `Gui/*.cpp` are PORT SOURCES only (`references.legacy_om9`); AGENTS.md requires migration, not extension.
+6. New code goes to the standalone workspace `standalone/`. The legacy crate `rust/` (`lamynus_rust`, FreeCAD host era)
+   and `Gui/*.cpp` are PORT SOURCES only (`references.legacy_lamynus`); AGENTS.md requires migration, not extension.
 7. Unsupported commands/options stay VISIBLE and DISABLED with a reason (standalone README). Any L4 with prompts lists
    disabled options with `enabled:false` plus `reason`.
 8. Business behavior comes from the L3 `reference\` manual text (Matrix 8/9, Rhino 5) and the legacy Rust prompts. An
@@ -123,9 +123,9 @@ The 36-character universal cap is used everywhere so authors never need this tab
 
 | Level | Pattern | Example |
 |---|---|---|
-| L2 | `OM9-L2-<LL>-<NN>` | `OM9-L2-01-09` |
-| L3 | `OM9-L3-<LL>-<NN>-<NNN>` | `OM9-L3-01-09-001` |
-| **L4** | `OM9-L4-<LL>-<NN>-<NNN>-<NN>` = L3 id with `L3` replaced by `L4` plus `-<seq 2 digits>` | `OM9-L4-01-09-001-03` |
+| L2 | `LAMYNUS-L2-<LL>-<NN>` | `LAMYNUS-L2-01-09` |
+| L3 | `LAMYNUS-L3-<LL>-<NN>-<NNN>` | `LAMYNUS-L3-01-09-001` |
+| **L4** | `LAMYNUS-L4-<LL>-<NN>-<NNN>-<NN>` = L3 id with `L3` replaced by `L4` plus `-<seq 2 digits>` | `LAMYNUS-L4-01-09-001-03` |
 
 * `seq` (integer) = folder number `L4-003` = id suffix `03`. Maximum 99 L4 per L3 (in practice 3-8).
 * `parent_l3_id` and `parent_l2_id` must equal the values in the parent `l3.json`.
@@ -135,7 +135,7 @@ The 36-character universal cap is used everywhere so authors never need this tab
 
 ---------------------------------------------------------------------------------------------------
 
-## 4. l4.json schema (`om9.l4.v1`)
+## 4. l4.json schema (`lamynus.l4.v1`)
 
 Unknown keys are rejected. Types: S string (non-empty), I integer, B boolean, L[x] list, O object, `S|null` nullable.
 
@@ -143,7 +143,7 @@ Unknown keys are rejected. Types: S string (non-empty), I integer, B boolean, L[
 
 | Field | Type | Rule |
 |---|---|---|
-| `schema_version` | S | exactly `om9.l4.v1` |
+| `schema_version` | S | exactly `lamynus.l4.v1` |
 | `level` | S | `L4` |
 | `id` | S | pattern in section 3 |
 | `milestone` | S | `M03` |
@@ -188,7 +188,7 @@ Unknown keys are rejected. Types: S string (non-empty), I integer, B boolean, L[
 "dependencies": {
   "depends_on_l4": L[id]                       // DAG; may be []; ids must exist; no self, no cycles; M03 ids only
   "external_contracts": L[{                    // other L2/milestone services this task relies on
-      "l2_id": "OM9-L2-xx-xx",                 // must exist in OM9_Milestones
+      "l2_id": "LAMYNUS-L2-xx-xx",                 // must exist in LAMYNUS_Milestones
       "contract": S,                           // what is relied on, in one sentence
       "status": "existing" | "planned" }]
   "reuse_symbols": L[{                         // symbols to reuse (or sibling symbols to call)
@@ -214,7 +214,7 @@ Unknown keys are rejected. Types: S string (non-empty), I integer, B boolean, L[
 }
 ```
 
-* Paths are repo-relative (`standalone/crates/...`), never under `QymCAD/` or `OM9_Milestones/`.
+* Paths are repo-relative (`standalone/crates/...`), never under `QymCAD/` or `LAMYNUS_Milestones/`.
 * `modify` of a file that exists today uses `from_l4: null`. `modify` of a file that a sibling L4 creates sets `from_l4` to that
   L4 id (must be in `depends_on_l4` and list the path in its `files.create`).
 * `tests.file` and every `api.signatures[].path` must appear in `create` or `modify`.
@@ -257,7 +257,7 @@ Units are `mm`, `rad`, `deg`, `mm3`, `mm2`, `none`, `bytes`, `index`, `fraction`
 
 ```
 "interaction": {
-  "feature_id":   "OM9-SOLID-012",              // id in standalone/crates/om9-app/assets/features.json
+  "feature_id":   "LAMYNUS-SOLID-012",              // id in standalone/crates/lamynus-app/assets/features.json
   "command":      S,                            // original Matrix9 command name, unchanged
   "entry_points": L[S] >= 1,                    // e.g. "menu: Solid > Box", "cmd: Box"
   "prompts": L[{ "id": S, "text": S, "accepts": S,
@@ -298,7 +298,7 @@ Units are `mm`, `rad`, `deg`, `mm3`, `mm2`, `none`, `bytes`, `index`, `fraction`
   "text":       L[S],    // "../reference/text/<file>.md" (L3 reference) or "../../reference/text/<file>.md" (L2 shared reference)
   "images":     L[S],    // "../reference/images/<file>.png"
   "qymcad":     L[S],    // "QymCAD/crates/<crate>/<path>" repo-relative, sample only
-  "legacy_om9": L[S],    // "rust/src/solid.rs", "Gui/CoreSolidResult.cpp": port sources
+  "legacy_lamynus": L[S],    // "rust/src/solid.rs", "Gui/CoreSolidResult.cpp": port sources
   "behavior_notes": L[S],// what the manual says that this task implements
   "no_reference_reason": S | null   // required when text and images are both empty (13 M03 L3 have no reference text)
 }
@@ -338,7 +338,7 @@ in any value; the validator rejects them (also in `L4.md` and `L4_INDEX.md`).
 
 ---------------------------------------------------------------------------------------------------
 
-## 6. Example 1 - backend / OCCT L4 (L3 `OM9-L3-01-09-001`, tag `be`)
+## 6. Example 1 - backend / OCCT L4 (L3 `LAMYNUS-L3-01-09-001`, tag `be`)
 
 Planned L4 split of that L3 (see 8.1): `001 Primitive Spec And Errors`, `002 Analytic Mass Oracle`, `003 OCCT Crate And ABI`,
 `004 OCCT Box Sphere Builders` (this example), `005 OCCT Cylinder Cone Torus`, `006 OCCT Pyramid Tube Ellipsoid`.
@@ -346,22 +346,22 @@ The example is checked by `python validate_l4.py <root> --check-examples CONVENT
 
 ```json l4-example folder="L4-004 - OCCT Box Sphere Builders"
 {
-  "schema_version": "om9.l4.v1",
+  "schema_version": "lamynus.l4.v1",
   "level": "L4",
-  "id": "OM9-L4-01-09-001-04",
+  "id": "LAMYNUS-L4-01-09-001-04",
   "milestone": "M03",
-  "parent_l3_id": "OM9-L3-01-09-001",
-  "parent_l2_id": "OM9-L2-01-09",
+  "parent_l3_id": "LAMYNUS-L3-01-09-001",
+  "parent_l2_id": "LAMYNUS-L2-01-09",
   "seq": 4,
   "title": "OCCT Box And Sphere Builders",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "tag": "be",
   "owner_layer": "occt-adapter",
   "language": "rust",
-  "language_note": "OCCT exposes only a C++ API, so the two BRepPrimAPI calls live in standalone/crates/om9-occt/native/om9_occt_prim.cpp behind a C ABI; every other file is safe Rust and unsafe is confined to ffi_prim.rs.",
+  "language_note": "OCCT exposes only a C++ API, so the two BRepPrimAPI calls live in standalone/crates/lamynus-occt/native/lamynus_occt_prim.cpp behind a C ABI; every other file is safe Rust and unsafe is confined to ffi_prim.rs.",
   "kind": "adapter",
   "size": { "impl_loc": 215, "test_loc": 190 },
-  "goal": "Add build_primitive to the om9-occt crate so a validated PrimitiveSpec::Box or PrimitiveSpec::Sphere becomes an exact OCCT solid and only an owned BrepSummary (counts, volume, area, validity) returns to Rust.",
+  "goal": "Add build_primitive to the lamynus-occt crate so a validated PrimitiveSpec::Box or PrimitiveSpec::Sphere becomes an exact OCCT solid and only an owned BrepSummary (counts, volume, area, validity) returns to Rust.",
   "scope": {
     "inputs": [
       "PrimitiveSpec::Box { origin: Point3 (mm), axes: [Point3; 3] (right-handed unit vectors), size: [f64; 3] (mm, each > 0) }",
@@ -373,61 +373,61 @@ The example is checked by `python validate_l4.py <root> --check-examples CONVENT
       "Err(KernelError) for invalid input, missing OCCT, OCCT failure or invalid result, leaving no allocation behind"
     ],
     "not_in_this_task": [
-      "Cylinder, cone, torus, pyramid, tube and ellipsoid builders (OM9-L4-01-09-001-05 and OM9-L4-01-09-001-06)",
-      "Defining PrimitiveSpec, KernelError, BrepSummary, RawSummary or the crate skeleton (OM9-L4-01-09-001-01 and OM9-L4-01-09-001-03)",
-      "Storing the shape in the document, History or Undo (OM9-L2-01-05 transaction path)",
+      "Cylinder, cone, torus, pyramid, tube and ellipsoid builders (LAMYNUS-L4-01-09-001-05 and LAMYNUS-L4-01-09-001-06)",
+      "Defining PrimitiveSpec, KernelError, BrepSummary, RawSummary or the crate skeleton (LAMYNUS-L4-01-09-001-01 and LAMYNUS-L4-01-09-001-03)",
+      "Storing the shape in the document, History or Undo (LAMYNUS-L2-01-05 transaction path)",
       "Tessellation or meshing of the solid",
-      "Matrix Box and Sphere prompts (OM9-L3-03-18-012 and OM9-L3-03-18-013)"
+      "Matrix Box and Sphere prompts (LAMYNUS-L3-03-18-012 and LAMYNUS-L3-03-18-013)"
     ]
   },
   "dependencies": {
-    "depends_on_l4": ["OM9-L4-01-09-001-01", "OM9-L4-01-09-001-02", "OM9-L4-01-09-001-03"],
+    "depends_on_l4": ["LAMYNUS-L4-01-09-001-01", "LAMYNUS-L4-01-09-001-02", "LAMYNUS-L4-01-09-001-03"],
     "external_contracts": [
-      { "l2_id": "OM9-L2-01-05", "contract": "OCCT bridge lifecycle rule: no TopoDS_Shape outlives one C call, so this adapter returns owned summaries only.", "status": "planned" },
-      { "l2_id": "OM9-L2-01-08", "contract": "The document absolute tolerance in millimetres is supplied by the caller (om9_core::history::Tolerance.absolute_mm).", "status": "existing" }
+      { "l2_id": "LAMYNUS-L2-01-05", "contract": "OCCT bridge lifecycle rule: no TopoDS_Shape outlives one C call, so this adapter returns owned summaries only.", "status": "planned" },
+      { "l2_id": "LAMYNUS-L2-01-08", "contract": "The document absolute tolerance in millimetres is supplied by the caller (lamynus_core::history::Tolerance.absolute_mm).", "status": "existing" }
     ],
     "reuse_symbols": [
-      { "path": "standalone/crates/om9-core/src/geometry.rs", "symbol": "finite", "kind": "fn", "status": "existing", "from_l4": null, "signature": null, "use": "Reject non-finite origin or center coordinates before marshalling." },
-      { "path": "standalone/crates/om9-core/src/geometry.rs", "symbol": "Point3", "kind": "type", "status": "existing", "from_l4": null, "signature": null, "use": "Coordinate type of PrimitiveSpec fields." },
-      { "path": "standalone/crates/om9-kernel/src/primitive.rs", "symbol": "PrimitiveSpec::validate", "kind": "method", "status": "planned", "from_l4": "OM9-L4-01-09-001-01", "signature": "pub fn validate(&self) -> Result<(), KernelError>", "use": "First step of build_primitive; its error is returned unchanged." },
-      { "path": "standalone/crates/om9-kernel/src/error.rs", "symbol": "KernelError", "kind": "enum", "status": "planned", "from_l4": "OM9-L4-01-09-001-01", "signature": "pub enum KernelError { InvalidParameter { name: &'static str, reason: &'static str }, DegenerateInput(&'static str), OcctUnavailable, OcctFailure { operation: &'static str, code: i32 }, InvalidResult(&'static str) }", "use": "Error type of every function in this task." },
-      { "path": "standalone/crates/om9-kernel/src/analytic.rs", "symbol": "mass_properties", "kind": "fn", "status": "planned", "from_l4": "OM9-L4-01-09-001-02", "signature": "pub fn mass_properties(spec: &PrimitiveSpec) -> Result<MassProperties, KernelError>", "use": "Independent oracle for the native tests (volume and area formulas)." },
-      { "path": "standalone/crates/om9-occt/src/raw.rs", "symbol": "map_status", "kind": "fn", "status": "planned", "from_l4": "OM9-L4-01-09-001-03", "signature": "pub(crate) fn map_status(operation: &'static str, code: i32) -> Result<(), KernelError>", "use": "Turns the C status code into KernelError after each FFI call." },
-      { "path": "standalone/crates/om9-occt/src/raw.rs", "symbol": "summary_from_raw", "kind": "fn", "status": "planned", "from_l4": "OM9-L4-01-09-001-03", "signature": "pub(crate) fn summary_from_raw(raw: &RawSummary) -> Result<BrepSummary, KernelError>", "use": "Converts the repr(C) summary into the owned BrepSummary." },
-      { "path": "standalone/crates/om9-occt/native/om9_occt_abi.h", "symbol": "Om9OcctSummary", "kind": "cpp-class", "status": "planned", "from_l4": "OM9-L4-01-09-001-03", "signature": "typedef struct Om9OcctSummary { uint32_t face_count; uint32_t edge_count; uint32_t vertex_count; double volume_mm3; double area_mm2; int32_t is_valid; int32_t is_closed; } Om9OcctSummary;", "use": "C struct filled by the two C++ builders." }
+      { "path": "standalone/crates/lamynus-core/src/geometry.rs", "symbol": "finite", "kind": "fn", "status": "existing", "from_l4": null, "signature": null, "use": "Reject non-finite origin or center coordinates before marshalling." },
+      { "path": "standalone/crates/lamynus-core/src/geometry.rs", "symbol": "Point3", "kind": "type", "status": "existing", "from_l4": null, "signature": null, "use": "Coordinate type of PrimitiveSpec fields." },
+      { "path": "standalone/crates/lamynus-kernel/src/primitive.rs", "symbol": "PrimitiveSpec::validate", "kind": "method", "status": "planned", "from_l4": "LAMYNUS-L4-01-09-001-01", "signature": "pub fn validate(&self) -> Result<(), KernelError>", "use": "First step of build_primitive; its error is returned unchanged." },
+      { "path": "standalone/crates/lamynus-kernel/src/error.rs", "symbol": "KernelError", "kind": "enum", "status": "planned", "from_l4": "LAMYNUS-L4-01-09-001-01", "signature": "pub enum KernelError { InvalidParameter { name: &'static str, reason: &'static str }, DegenerateInput(&'static str), OcctUnavailable, OcctFailure { operation: &'static str, code: i32 }, InvalidResult(&'static str) }", "use": "Error type of every function in this task." },
+      { "path": "standalone/crates/lamynus-kernel/src/analytic.rs", "symbol": "mass_properties", "kind": "fn", "status": "planned", "from_l4": "LAMYNUS-L4-01-09-001-02", "signature": "pub fn mass_properties(spec: &PrimitiveSpec) -> Result<MassProperties, KernelError>", "use": "Independent oracle for the native tests (volume and area formulas)." },
+      { "path": "standalone/crates/lamynus-occt/src/raw.rs", "symbol": "map_status", "kind": "fn", "status": "planned", "from_l4": "LAMYNUS-L4-01-09-001-03", "signature": "pub(crate) fn map_status(operation: &'static str, code: i32) -> Result<(), KernelError>", "use": "Turns the C status code into KernelError after each FFI call." },
+      { "path": "standalone/crates/lamynus-occt/src/raw.rs", "symbol": "summary_from_raw", "kind": "fn", "status": "planned", "from_l4": "LAMYNUS-L4-01-09-001-03", "signature": "pub(crate) fn summary_from_raw(raw: &RawSummary) -> Result<BrepSummary, KernelError>", "use": "Converts the repr(C) summary into the owned BrepSummary." },
+      { "path": "standalone/crates/lamynus-occt/native/lamynus_occt_abi.h", "symbol": "LamynusOcctSummary", "kind": "cpp-class", "status": "planned", "from_l4": "LAMYNUS-L4-01-09-001-03", "signature": "typedef struct LamynusOcctSummary { uint32_t face_count; uint32_t edge_count; uint32_t vertex_count; double volume_mm3; double area_mm2; int32_t is_valid; int32_t is_closed; } LamynusOcctSummary;", "use": "C struct filled by the two C++ builders." }
     ]
   },
   "files": {
     "create": [
-      { "path": "standalone/crates/om9-occt/src/ops/primitive.rs", "language": "rust", "purpose": "build_primitive, BoxArgs, SphereArgs, box_args, sphere_args and the in-module tests." },
-      { "path": "standalone/crates/om9-occt/src/ffi_prim.rs", "language": "rust", "purpose": "The only unsafe code of this task: extern declarations and two safe call wrappers, compiled only with feature occt." },
-      { "path": "standalone/crates/om9-occt/native/om9_occt_prim.cpp", "language": "cpp", "purpose": "extern C om9_occt_make_box and om9_occt_make_sphere using BRepPrimAPI_MakeBox and BRepPrimAPI_MakeSphere." }
+      { "path": "standalone/crates/lamynus-occt/src/ops/primitive.rs", "language": "rust", "purpose": "build_primitive, BoxArgs, SphereArgs, box_args, sphere_args and the in-module tests." },
+      { "path": "standalone/crates/lamynus-occt/src/ffi_prim.rs", "language": "rust", "purpose": "The only unsafe code of this task: extern declarations and two safe call wrappers, compiled only with feature occt." },
+      { "path": "standalone/crates/lamynus-occt/native/lamynus_occt_prim.cpp", "language": "cpp", "purpose": "extern C lamynus_occt_make_box and lamynus_occt_make_sphere using BRepPrimAPI_MakeBox and BRepPrimAPI_MakeSphere." }
     ],
     "modify": [
-      { "path": "standalone/crates/om9-occt/src/ops/mod.rs", "language": "rust", "change": "Add the line pub mod primitive;", "from_l4": "OM9-L4-01-09-001-03" },
-      { "path": "standalone/crates/om9-occt/src/lib.rs", "language": "rust", "change": "Add #[cfg(feature = \"occt\")] #[allow(unsafe_code)] mod ffi_prim;", "from_l4": "OM9-L4-01-09-001-03" },
-      { "path": "standalone/crates/om9-occt/build.rs", "language": "rust", "change": "Add native/om9_occt_prim.cpp to the cc::Build file list and to the rerun-if-changed list.", "from_l4": "OM9-L4-01-09-001-03" }
+      { "path": "standalone/crates/lamynus-occt/src/ops/mod.rs", "language": "rust", "change": "Add the line pub mod primitive;", "from_l4": "LAMYNUS-L4-01-09-001-03" },
+      { "path": "standalone/crates/lamynus-occt/src/lib.rs", "language": "rust", "change": "Add #[cfg(feature = \"occt\")] #[allow(unsafe_code)] mod ffi_prim;", "from_l4": "LAMYNUS-L4-01-09-001-03" },
+      { "path": "standalone/crates/lamynus-occt/build.rs", "language": "rust", "change": "Add native/lamynus_occt_prim.cpp to the cc::Build file list and to the rerun-if-changed list.", "from_l4": "LAMYNUS-L4-01-09-001-03" }
     ]
   },
   "api": {
     "signatures": [
       {
-        "path": "standalone/crates/om9-occt/src/ops/primitive.rs",
+        "path": "standalone/crates/lamynus-occt/src/ops/primitive.rs",
         "code": "pub fn build_primitive(spec: &PrimitiveSpec, tolerance_mm: f64) -> Result<BrepSummary, KernelError>;\npub(crate) struct BoxArgs { pub origin: [f64; 3], pub axes: [f64; 9], pub size: [f64; 3] }\npub(crate) struct SphereArgs { pub center: [f64; 3], pub radius: f64 }\npub(crate) fn box_args(spec: &PrimitiveSpec) -> Result<BoxArgs, KernelError>;\npub(crate) fn sphere_args(spec: &PrimitiveSpec) -> Result<SphereArgs, KernelError>;"
       },
       {
-        "path": "standalone/crates/om9-occt/src/ffi_prim.rs",
-        "code": "#[cfg(feature = \"occt\")]\nunsafe extern \"C\" {\n    fn om9_occt_make_box(origin: *const f64, axes: *const f64, size: *const f64, tolerance_mm: f64, out: *mut RawSummary) -> i32;\n    fn om9_occt_make_sphere(center: *const f64, radius: f64, tolerance_mm: f64, out: *mut RawSummary) -> i32;\n}\n#[cfg(feature = \"occt\")]\npub(crate) fn call_make_box(args: &BoxArgs, tolerance_mm: f64) -> Result<RawSummary, KernelError>;\n#[cfg(feature = \"occt\")]\npub(crate) fn call_make_sphere(args: &SphereArgs, tolerance_mm: f64) -> Result<RawSummary, KernelError>;"
+        "path": "standalone/crates/lamynus-occt/src/ffi_prim.rs",
+        "code": "#[cfg(feature = \"occt\")]\nunsafe extern \"C\" {\n    fn lamynus_occt_make_box(origin: *const f64, axes: *const f64, size: *const f64, tolerance_mm: f64, out: *mut RawSummary) -> i32;\n    fn lamynus_occt_make_sphere(center: *const f64, radius: f64, tolerance_mm: f64, out: *mut RawSummary) -> i32;\n}\n#[cfg(feature = \"occt\")]\npub(crate) fn call_make_box(args: &BoxArgs, tolerance_mm: f64) -> Result<RawSummary, KernelError>;\n#[cfg(feature = \"occt\")]\npub(crate) fn call_make_sphere(args: &SphereArgs, tolerance_mm: f64) -> Result<RawSummary, KernelError>;"
       },
       {
-        "path": "standalone/crates/om9-occt/native/om9_occt_prim.cpp",
-        "code": "extern \"C\" int32_t om9_occt_make_box(const double origin[3], const double axes[9], const double size[3], double tolerance_mm, Om9OcctSummary* out);\nextern \"C\" int32_t om9_occt_make_sphere(const double center[3], double radius, double tolerance_mm, Om9OcctSummary* out);"
+        "path": "standalone/crates/lamynus-occt/native/lamynus_occt_prim.cpp",
+        "code": "extern \"C\" int32_t lamynus_occt_make_box(const double origin[3], const double axes[9], const double size[3], double tolerance_mm, LamynusOcctSummary* out);\nextern \"C\" int32_t lamynus_occt_make_sphere(const double center[3], double radius, double tolerance_mm, LamynusOcctSummary* out);"
       }
     ],
     "data_structures": [
       {
         "name": "BoxArgs",
-        "path": "standalone/crates/om9-occt/src/ops/primitive.rs",
+        "path": "standalone/crates/lamynus-occt/src/ops/primitive.rs",
         "fields": [
           { "name": "origin", "type": "[f64; 3]", "unit": "mm", "constraint": "finite, each |v| <= MAX_COORD_MM" },
           { "name": "axes", "type": "[f64; 9]", "unit": "none", "constraint": "row-major x0,x1,x2,y0,y1,y2,z0,z1,z2; orthonormal within CPLANE_ORTHO_TOL; y = z cross x" },
@@ -436,7 +436,7 @@ The example is checked by `python validate_l4.py <root> --check-examples CONVENT
       },
       {
         "name": "SphereArgs",
-        "path": "standalone/crates/om9-occt/src/ops/primitive.rs",
+        "path": "standalone/crates/lamynus-occt/src/ops/primitive.rs",
         "fields": [
           { "name": "center", "type": "[f64; 3]", "unit": "mm", "constraint": "finite, each |v| + radius <= MAX_COORD_MM" },
           { "name": "radius", "type": "f64", "unit": "mm", "constraint": "in [MIN_DIM_MM, MAX_COORD_MM]" }
@@ -497,11 +497,11 @@ The example is checked by `python validate_l4.py <root> --check-examples CONVENT
     ]
   },
   "interaction": null,
-  "interaction_na_reason": "Backend adapter without prompts; the Matrix Box and Sphere commands that call it are specified in OM9-L3-03-18-012 and OM9-L3-03-18-013.",
+  "interaction_na_reason": "Backend adapter without prompts; the Matrix Box and Sphere commands that call it are specified in LAMYNUS-L3-03-18-012 and LAMYNUS-L3-03-18-013.",
   "tests": {
-    "file": "standalone/crates/om9-occt/src/ops/primitive.rs",
-    "command": "cargo test --locked --manifest-path standalone/Cargo.toml -p om9-occt prim_",
-    "native_command": "cargo test --locked --manifest-path standalone/Cargo.toml -p om9-occt --features occt prim_ -- --ignored",
+    "file": "standalone/crates/lamynus-occt/src/ops/primitive.rs",
+    "command": "cargo test --locked --manifest-path standalone/Cargo.toml -p lamynus-occt prim_",
+    "native_command": "cargo test --locked --manifest-path standalone/Cargo.toml -p lamynus-occt --features occt prim_ -- --ignored",
     "cases": [
       { "name": "prim_box_args_flatten_axes_row_major", "kind": "positive", "runs_in": "portable", "input": "PrimitiveSpec::Box { origin [1,2,3], axes x=[0,1,0] y=[-1,0,0] z=[0,0,1], size [10,20,30] }", "expected": "BoxArgs { origin [1,2,3], axes [0,1,0,-1,0,0,0,0,1], size [10,20,30] }" },
       { "name": "prim_sphere_args_copy_center_and_radius", "kind": "positive", "runs_in": "portable", "input": "PrimitiveSpec::Sphere { center [-5,0,2.5], radius 7.25 }", "expected": "SphereArgs { center [-5,0,2.5], radius 7.25 }" },
@@ -514,10 +514,10 @@ The example is checked by `python validate_l4.py <root> --check-examples CONVENT
     "fixtures": []
   },
   "definition_of_done": [
-    "cargo test --locked --manifest-path standalone/Cargo.toml -p om9-occt prim_ passes with 5 portable tests.",
-    "cargo test --locked --manifest-path standalone/Cargo.toml -p om9-occt --features occt prim_ -- --ignored passes on a machine with OCCT_INCLUDE_DIR and OCCT_LIB_DIR set; if OCCT is absent the session note says 'native tests not run: OCCT missing'.",
-    "cargo clippy --locked --manifest-path standalone/Cargo.toml -p om9-occt --all-targets -- -D warnings is clean.",
-    "cargo fmt --manifest-path standalone/Cargo.toml -p om9-occt --check is clean.",
+    "cargo test --locked --manifest-path standalone/Cargo.toml -p lamynus-occt prim_ passes with 5 portable tests.",
+    "cargo test --locked --manifest-path standalone/Cargo.toml -p lamynus-occt --features occt prim_ -- --ignored passes on a machine with OCCT_INCLUDE_DIR and OCCT_LIB_DIR set; if OCCT is absent the session note says 'native tests not run: OCCT missing'.",
+    "cargo clippy --locked --manifest-path standalone/Cargo.toml -p lamynus-occt --all-targets -- -D warnings is clean.",
+    "cargo fmt --manifest-path standalone/Cargo.toml -p lamynus-occt --check is clean.",
     "unsafe code exists only in ffi_prim.rs, each block has a SAFETY comment, and no qymcad crate appears in any Cargo.toml.",
     "No OCCT handle crosses the ABI and the C++ file frees every local before returning."
   ],
@@ -537,7 +537,7 @@ The example is checked by `python validate_l4.py <root> --check-examples CONVENT
       "QymCAD/crates/qymcad-kernel/src/shape/build.rs",
       "QymCAD/crates/qymcad-kernel/tests/every_entry_catches_what_occt_throws.rs"
     ],
-    "legacy_om9": [
+    "legacy_lamynus": [
       "rust/src/solid.rs",
       "Gui/CoreSolidResult.cpp"
     ],
@@ -548,9 +548,9 @@ The example is checked by `python validate_l4.py <root> --check-examples CONVENT
     "no_reference_reason": null
   },
   "assumptions": [
-    { "id": "A1", "statement": "Which task creates the om9-occt crate if M01 OM9-L2-01-05 lands first.", "chosen": "OM9-L4-01-09-001-03 creates it; if the crate already exists that L4 only adds missing files." },
+    { "id": "A1", "statement": "Which task creates the lamynus-occt crate if M01 LAMYNUS-L2-01-05 lands first.", "chosen": "LAMYNUS-L4-01-09-001-03 creates it; if the crate already exists that L4 only adds missing files." },
     { "id": "A2", "statement": "Whether sphere edge and vertex counts are stable across OCCT versions.", "chosen": "They are not asserted; only face_count == 1 is checked for the sphere because seam and degenerate edge counting is version dependent." },
-    { "id": "A3", "statement": "The exact wording of PrimitiveSpec::validate messages.", "chosen": "They are owned by OM9-L4-01-09-001-01; tests here match on the variant and the field name only." },
+    { "id": "A3", "statement": "The exact wording of PrimitiveSpec::validate messages.", "chosen": "They are owned by LAMYNUS-L4-01-09-001-01; tests here match on the variant and the field name only." },
     { "id": "A4", "statement": "Whether BRepGProp should use an epsilon integration mode.", "chosen": "Use the default exact analytic integration (no epsilon argument) because both solids are analytic." }
   ]
 }
@@ -558,7 +558,7 @@ The example is checked by `python validate_l4.py <root> --check-examples CONVENT
 
 ---------------------------------------------------------------------------------------------------
 
-## 7. Example 2 - febe / UI menu-binding L4 (L3 `OM9-L3-03-18-012`, tag `febe`, "Solid · Box - menu binding")
+## 7. Example 2 - febe / UI menu-binding L4 (L3 `LAMYNUS-L3-03-18-012`, tag `febe`, "Solid · Box - menu binding")
 
 Planned L4 split of that L3 (see 8.2): `001 Box Registry And Types`, `002 Box Corners Prompt Session` (this example),
 `003 Box Mode Options Session`, `004 Box Commit And Undo Publish`, `005 Box Menu Cmd Parity Test`.
@@ -567,12 +567,12 @@ Prompt strings and Enter/Undo/Esc behavior are ported from the legacy `rust/src/
 
 ```json l4-example folder="L4-002 - Box Corners Prompt Session"
 {
-  "schema_version": "om9.l4.v1",
+  "schema_version": "lamynus.l4.v1",
   "level": "L4",
-  "id": "OM9-L4-03-18-012-02",
+  "id": "LAMYNUS-L4-03-18-012-02",
   "milestone": "M03",
-  "parent_l3_id": "OM9-L3-03-18-012",
-  "parent_l2_id": "OM9-L2-03-18",
+  "parent_l3_id": "LAMYNUS-L3-03-18-012",
+  "parent_l2_id": "LAMYNUS-L2-03-18",
   "seq": 2,
   "title": "Box Corners Prompt Session",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
@@ -581,7 +581,7 @@ Prompt strings and Enter/Undo/Esc behavior are ported from the legacy `rust/src/
   "language": "rust",
   "kind": "command-session",
   "size": { "impl_loc": 190, "test_loc": 200 },
-  "goal": "Implement BoxCornersSession in om9-commands so the default Box method asks First corner of base, Other corner of base and Height with the Matrix Enter, Undo and Esc behavior and yields exactly one BoxRequest.",
+  "goal": "Implement BoxCornersSession in lamynus-commands so the default Box method asks First corner of base, Other corner of base and Height with the Matrix Enter, Undo and Esc behavior and yields exactly one BoxRequest.",
   "scope": {
     "inputs": [
       "PlaneFrame { origin: Point3 (mm), axes: [Point3; 3] } captured from the active CPlane when the command starts",
@@ -595,59 +595,59 @@ Prompt strings and Enter/Undo/Esc behavior are ported from the legacy `rust/src/
       "Err(CommandError) with the session state unchanged for any rejected input"
     ],
     "not_in_this_task": [
-      "Diagonal, 3Point, Vertical, Center and Cube methods (OM9-L4-03-18-012-03)",
-      "Building the BRep, publishing to the document, History and Undo of the document (OM9-L4-03-18-012-04)",
-      "Registry entry, menu and CMD wiring, availability (OM9-L4-03-18-012-01)",
+      "Diagonal, 3Point, Vertical, Center and Cube methods (LAMYNUS-L4-03-18-012-03)",
+      "Building the BRep, publishing to the document, History and Undo of the document (LAMYNUS-L4-03-18-012-04)",
+      "Registry entry, menu and CMD wiring, availability (LAMYNUS-L4-03-18-012-01)",
       "Rubber-band wire preview drawing",
-      "Parsing unit suffixes such as 10mm or 1in; the caller converts text with om9_core::geometry::Unit"
+      "Parsing unit suffixes such as 10mm or 1in; the caller converts text with lamynus_core::geometry::Unit"
     ]
   },
   "dependencies": {
-    "depends_on_l4": ["OM9-L4-03-18-012-01"],
+    "depends_on_l4": ["LAMYNUS-L4-03-18-012-01"],
     "external_contracts": [
-      { "l2_id": "OM9-L2-01-09", "contract": "The primitive service consumes BoxRequest; this task only produces the request and never calls it.", "status": "planned" },
-      { "l2_id": "OM9-L2-03-07", "contract": "Matrix main menu and the CMD frame start the same registry entry OM9-SOLID-012.", "status": "planned" }
+      { "l2_id": "LAMYNUS-L2-01-09", "contract": "The primitive service consumes BoxRequest; this task only produces the request and never calls it.", "status": "planned" },
+      { "l2_id": "LAMYNUS-L2-03-07", "contract": "Matrix main menu and the CMD frame start the same registry entry LAMYNUS-SOLID-012.", "status": "planned" }
     ],
     "reuse_symbols": [
-      { "path": "standalone/crates/om9-core/src/geometry.rs", "symbol": "finite", "kind": "fn", "status": "existing", "from_l4": null, "signature": null, "use": "Reject non-finite point coordinates before any state change." },
-      { "path": "standalone/crates/om9-core/src/geometry.rs", "symbol": "Point3", "kind": "type", "status": "existing", "from_l4": null, "signature": null, "use": "Coordinate type of every point in the session." },
-      { "path": "standalone/crates/om9-commands/src/session.rs", "symbol": "CommandSession", "kind": "trait", "status": "planned", "from_l4": "OM9-L4-03-18-012-01", "signature": "pub trait CommandSession { fn prompt(&self) -> Prompt; fn accept(&mut self, input: SessionInput) -> Result<SessionStep, CommandError>; fn undo(&mut self) -> Result<(), CommandError>; fn cancel(&mut self); }", "use": "Trait implemented by BoxCornersSession." },
-      { "path": "standalone/crates/om9-commands/src/session.rs", "symbol": "SessionInput", "kind": "enum", "status": "planned", "from_l4": "OM9-L4-03-18-012-01", "signature": "pub enum SessionInput { Point(Point3), Number(f64), Enter, Option(String) }", "use": "Input accepted by accept." },
-      { "path": "standalone/crates/om9-commands/src/session.rs", "symbol": "SessionStep", "kind": "enum", "status": "planned", "from_l4": "OM9-L4-03-18-012-01", "signature": "pub enum SessionStep { Continue, Done(CommandOutput) }", "use": "Result of an accepted input." },
-      { "path": "standalone/crates/om9-commands/src/session.rs", "symbol": "Prompt", "kind": "struct", "status": "planned", "from_l4": "OM9-L4-03-18-012-01", "signature": "pub struct Prompt { pub id: &'static str, pub text: String, pub options: Vec<PromptOption> }", "use": "Prompt snapshot returned by prompt()." },
-      { "path": "standalone/crates/om9-commands/src/session.rs", "symbol": "PromptOption", "kind": "struct", "status": "planned", "from_l4": "OM9-L4-03-18-012-01", "signature": "pub struct PromptOption { pub name: &'static str, pub alias: Option<&'static str>, pub enabled: bool, pub reason: Option<&'static str> }", "use": "One visible option; disabled ones carry a reason." },
-      { "path": "standalone/crates/om9-commands/src/session.rs", "symbol": "CommandError", "kind": "enum", "status": "planned", "from_l4": "OM9-L4-03-18-012-01", "signature": "pub enum CommandError { PointRequired, InvalidValue(&'static str), OptionDisabled { name: String }, NothingToUndo, Finished }", "use": "Error type of accept and undo." },
-      { "path": "standalone/crates/om9-commands/src/solid/mod.rs", "symbol": "BoxRequest", "kind": "struct", "status": "planned", "from_l4": "OM9-L4-03-18-012-01", "signature": "pub struct BoxRequest { pub origin: Point3, pub axes: [Point3; 3], pub size: [f64; 3] }", "use": "Value produced when the command completes." },
-      { "path": "standalone/crates/om9-commands/src/session.rs", "symbol": "PlaneFrame", "kind": "struct", "status": "planned", "from_l4": "OM9-L4-03-18-012-01", "signature": "pub struct PlaneFrame { pub origin: Point3, pub axes: [Point3; 3] }", "use": "Frame captured from the CPlane; axes[2] is the Height direction." }
+      { "path": "standalone/crates/lamynus-core/src/geometry.rs", "symbol": "finite", "kind": "fn", "status": "existing", "from_l4": null, "signature": null, "use": "Reject non-finite point coordinates before any state change." },
+      { "path": "standalone/crates/lamynus-core/src/geometry.rs", "symbol": "Point3", "kind": "type", "status": "existing", "from_l4": null, "signature": null, "use": "Coordinate type of every point in the session." },
+      { "path": "standalone/crates/lamynus-commands/src/session.rs", "symbol": "CommandSession", "kind": "trait", "status": "planned", "from_l4": "LAMYNUS-L4-03-18-012-01", "signature": "pub trait CommandSession { fn prompt(&self) -> Prompt; fn accept(&mut self, input: SessionInput) -> Result<SessionStep, CommandError>; fn undo(&mut self) -> Result<(), CommandError>; fn cancel(&mut self); }", "use": "Trait implemented by BoxCornersSession." },
+      { "path": "standalone/crates/lamynus-commands/src/session.rs", "symbol": "SessionInput", "kind": "enum", "status": "planned", "from_l4": "LAMYNUS-L4-03-18-012-01", "signature": "pub enum SessionInput { Point(Point3), Number(f64), Enter, Option(String) }", "use": "Input accepted by accept." },
+      { "path": "standalone/crates/lamynus-commands/src/session.rs", "symbol": "SessionStep", "kind": "enum", "status": "planned", "from_l4": "LAMYNUS-L4-03-18-012-01", "signature": "pub enum SessionStep { Continue, Done(CommandOutput) }", "use": "Result of an accepted input." },
+      { "path": "standalone/crates/lamynus-commands/src/session.rs", "symbol": "Prompt", "kind": "struct", "status": "planned", "from_l4": "LAMYNUS-L4-03-18-012-01", "signature": "pub struct Prompt { pub id: &'static str, pub text: String, pub options: Vec<PromptOption> }", "use": "Prompt snapshot returned by prompt()." },
+      { "path": "standalone/crates/lamynus-commands/src/session.rs", "symbol": "PromptOption", "kind": "struct", "status": "planned", "from_l4": "LAMYNUS-L4-03-18-012-01", "signature": "pub struct PromptOption { pub name: &'static str, pub alias: Option<&'static str>, pub enabled: bool, pub reason: Option<&'static str> }", "use": "One visible option; disabled ones carry a reason." },
+      { "path": "standalone/crates/lamynus-commands/src/session.rs", "symbol": "CommandError", "kind": "enum", "status": "planned", "from_l4": "LAMYNUS-L4-03-18-012-01", "signature": "pub enum CommandError { PointRequired, InvalidValue(&'static str), OptionDisabled { name: String }, NothingToUndo, Finished }", "use": "Error type of accept and undo." },
+      { "path": "standalone/crates/lamynus-commands/src/solid/mod.rs", "symbol": "BoxRequest", "kind": "struct", "status": "planned", "from_l4": "LAMYNUS-L4-03-18-012-01", "signature": "pub struct BoxRequest { pub origin: Point3, pub axes: [Point3; 3], pub size: [f64; 3] }", "use": "Value produced when the command completes." },
+      { "path": "standalone/crates/lamynus-commands/src/session.rs", "symbol": "PlaneFrame", "kind": "struct", "status": "planned", "from_l4": "LAMYNUS-L4-03-18-012-01", "signature": "pub struct PlaneFrame { pub origin: Point3, pub axes: [Point3; 3] }", "use": "Frame captured from the CPlane; axes[2] is the Height direction." }
     ]
   },
   "files": {
     "create": [
-      { "path": "standalone/crates/om9-commands/src/solid/box_session.rs", "language": "rust", "purpose": "BoxCornersSession state machine for the default Corners method." },
-      { "path": "standalone/crates/om9-commands/tests/box_corners_session.rs", "language": "rust", "purpose": "Integration tests that drive BoxCornersSession only through the public CommandSession trait." }
+      { "path": "standalone/crates/lamynus-commands/src/solid/box_session.rs", "language": "rust", "purpose": "BoxCornersSession state machine for the default Corners method." },
+      { "path": "standalone/crates/lamynus-commands/tests/box_corners_session.rs", "language": "rust", "purpose": "Integration tests that drive BoxCornersSession only through the public CommandSession trait." }
     ],
     "modify": [
-      { "path": "standalone/crates/om9-commands/src/solid/mod.rs", "language": "rust", "change": "Add the line pub mod box_session; and re-export BoxCornersSession.", "from_l4": "OM9-L4-03-18-012-01" }
+      { "path": "standalone/crates/lamynus-commands/src/solid/mod.rs", "language": "rust", "change": "Add the line pub mod box_session; and re-export BoxCornersSession.", "from_l4": "LAMYNUS-L4-03-18-012-01" }
     ]
   },
   "api": {
     "signatures": [
       {
-        "path": "standalone/crates/om9-commands/src/solid/box_session.rs",
+        "path": "standalone/crates/lamynus-commands/src/solid/box_session.rs",
         "code": "pub struct BoxCornersSession { /* private: frame, phase, first, length, width, history */ }\nimpl BoxCornersSession {\n    pub fn new(frame: PlaneFrame) -> Self;\n}\nimpl CommandSession for BoxCornersSession {\n    fn prompt(&self) -> Prompt;\n    fn accept(&mut self, input: SessionInput) -> Result<SessionStep, CommandError>;\n    fn undo(&mut self) -> Result<(), CommandError>;\n    fn cancel(&mut self);\n}\nfn dimension(n: f64) -> Result<f64, CommandError>;"
       }
     ],
     "data_structures": [
       {
         "name": "BoxPhase",
-        "path": "standalone/crates/om9-commands/src/solid/box_session.rs",
+        "path": "standalone/crates/lamynus-commands/src/solid/box_session.rs",
         "fields": [
           { "name": "FirstCorner | OtherCorner | Height | Finished | Canceled", "type": "enum", "unit": "none", "constraint": "transitions only FirstCorner -> OtherCorner -> Height -> Finished; undo moves one step back; cancel is terminal" }
         ]
       },
       {
         "name": "BoxCornersSession",
-        "path": "standalone/crates/om9-commands/src/solid/box_session.rs",
+        "path": "standalone/crates/lamynus-commands/src/solid/box_session.rs",
         "fields": [
           { "name": "frame", "type": "PlaneFrame", "unit": "mm", "constraint": "axes orthonormal and right-handed (checked by the caller from CPlane)" },
           { "name": "phase", "type": "BoxPhase", "unit": "none", "constraint": "see BoxPhase" },
@@ -661,7 +661,7 @@ Prompt strings and Enter/Undo/Esc behavior are ported from the legacy `rust/src/
     "error_variants": [
       { "enum": "CommandError", "variant": "PointRequired", "display": "Enter a point or dimension before confirming", "when": "Enter is pressed at FirstCorner or OtherCorner" },
       { "enum": "CommandError", "variant": "InvalidValue(&'static str)", "display": "the carried message, for example: Enter a value other than zero", "when": "a dimension is zero, below MIN_DIM_MM, above MAX_COORD_MM or non-finite, or the input kind does not fit the phase" },
-      { "enum": "CommandError", "variant": "OptionDisabled { name }", "display": "Option is unavailable at this step", "when": "a mode keyword (Diagonal, 3Point, Vertical, Center) is typed before OM9-L4-03-18-012-03 enables it" },
+      { "enum": "CommandError", "variant": "OptionDisabled { name }", "display": "Option is unavailable at this step", "when": "a mode keyword (Diagonal, 3Point, Vertical, Center) is typed before LAMYNUS-L4-03-18-012-03 enables it" },
       { "enum": "CommandError", "variant": "NothingToUndo", "display": "No input to undo", "when": "undo at FirstCorner with an empty history" },
       { "enum": "CommandError", "variant": "Finished", "display": "command already finished", "when": "any input after Done or cancel" }
     ],
@@ -683,7 +683,7 @@ Prompt strings and Enter/Undo/Esc behavior are ported from the legacy `rust/src/
     ],
     "steps": [
       { "n": 1, "action": "new(frame): phase = FirstCorner, first = None, length = 0, width = 0, history empty.", "formula": null, "on_failure": null },
-      { "n": 2, "action": "prompt(): FirstCorner -> id corner1, text \"First corner of base\", options Diagonal(D), 3Point(3P), Vertical(V), Center(C) all enabled=false with reason \"Box mode options are enabled by OM9-L4-03-18-012-03\"; OtherCorner -> id corner2, text \"Other corner of base\", no options; Height -> id height, text \"Height. Press Enter to use width <W mm>\" with W the absolute width formatted by Rust {} (20.0 prints 20, 12.5 prints 12.5), no options.", "formula": "W = |width|", "on_failure": null },
+      { "n": 2, "action": "prompt(): FirstCorner -> id corner1, text \"First corner of base\", options Diagonal(D), 3Point(3P), Vertical(V), Center(C) all enabled=false with reason \"Box mode options are enabled by LAMYNUS-L4-03-18-012-03\"; OtherCorner -> id corner2, text \"Other corner of base\", no options; Height -> id height, text \"Height. Press Enter to use width <W mm>\" with W the absolute width formatted by Rust {} (20.0 prints 20, 12.5 prints 12.5), no options.", "formula": "W = |width|", "on_failure": null },
       { "n": 3, "action": "accept(Point p) at FirstCorner: check finite(p) and |each coordinate| <= MAX_COORD_MM, push a snapshot, set first = p, phase = OtherCorner, return Continue.", "formula": null, "on_failure": "InvalidValue(\"Invalid point coordinates\")" },
       { "n": 4, "action": "accept(Point p) at OtherCorner: compute the signed extents along the frame axes, validate each with dimension(), push a snapshot, store length and width, phase = Height, return Continue.", "formula": "d = p - first; length = d . axes[0]; width = d . axes[1]", "on_failure": "the dimension() error; state unchanged" },
       { "n": 5, "action": "dimension(n): reject non-finite, zero, tiny and huge values in this order.", "formula": "not finite -> \"Enter a valid number\"; n == 0 -> \"Enter a value other than zero\"; |n| < MIN_DIM_MM -> \"This value is too small. Enter a larger value\"; |n| > MAX_COORD_MM -> \"This value is too large. Enter a smaller value\"", "on_failure": "InvalidValue(<message>)" },
@@ -706,11 +706,11 @@ Prompt strings and Enter/Undo/Esc behavior are ported from the legacy `rust/src/
     ]
   },
   "interaction": {
-    "feature_id": "OM9-SOLID-012",
+    "feature_id": "LAMYNUS-SOLID-012",
     "command": "Box",
     "entry_points": [
       "menu: Solid > Box",
-      "cmd: Box (same registry entry and same BoxCornersSession as the menu; see OM9-L4-03-18-012-01)"
+      "cmd: Box (same registry entry and same BoxCornersSession as the menu; see LAMYNUS-L4-03-18-012-01)"
     ],
     "prompts": [
       {
@@ -718,10 +718,10 @@ Prompt strings and Enter/Undo/Esc behavior are ported from the legacy `rust/src/
         "text": "First corner of base",
         "accepts": "A point picked on the CPlane or typed as x,y[,z] in page units",
         "options": [
-          { "name": "Diagonal", "alias": "D", "default": null, "enabled": false, "reason": "Box mode options are enabled by OM9-L4-03-18-012-03" },
-          { "name": "3Point", "alias": "3P", "default": null, "enabled": false, "reason": "Box mode options are enabled by OM9-L4-03-18-012-03" },
-          { "name": "Vertical", "alias": "V", "default": null, "enabled": false, "reason": "Box mode options are enabled by OM9-L4-03-18-012-03" },
-          { "name": "Center", "alias": "C", "default": null, "enabled": false, "reason": "Box mode options are enabled by OM9-L4-03-18-012-03" }
+          { "name": "Diagonal", "alias": "D", "default": null, "enabled": false, "reason": "Box mode options are enabled by LAMYNUS-L4-03-18-012-03" },
+          { "name": "3Point", "alias": "3P", "default": null, "enabled": false, "reason": "Box mode options are enabled by LAMYNUS-L4-03-18-012-03" },
+          { "name": "Vertical", "alias": "V", "default": null, "enabled": false, "reason": "Box mode options are enabled by LAMYNUS-L4-03-18-012-03" },
+          { "name": "Center", "alias": "C", "default": null, "enabled": false, "reason": "Box mode options are enabled by LAMYNUS-L4-03-18-012-03" }
         ],
         "on_enter": "Error: Enter a point or dimension before confirming",
         "on_esc": "Cancel the session; the document is unchanged",
@@ -755,12 +755,12 @@ Prompt strings and Enter/Undo/Esc behavior are ported from the legacy `rust/src/
       "esc": "Cancels the session at every prompt without changing the document.",
       "undo": "Steps back one accepted input; an error at corner1 with nothing to undo."
     },
-    "preview": "The wire box preview after the second corner is drawn by OM9-L4-03-18-012-04 and is not part of this task.",
+    "preview": "The wire box preview after the second corner is drawn by LAMYNUS-L4-03-18-012-04 and is not part of this task.",
     "source_note": "Prompt texts and Enter defaults ported from rust/src/solid.rs (Session::command_options phases 1, 2 and 4, input_inner, finish_box); step order from Book 1 p.232-233 Box steps."
   },
   "tests": {
-    "file": "standalone/crates/om9-commands/tests/box_corners_session.rs",
-    "command": "cargo test --locked --manifest-path standalone/Cargo.toml -p om9-commands box_corners_",
+    "file": "standalone/crates/lamynus-commands/tests/box_corners_session.rs",
+    "command": "cargo test --locked --manifest-path standalone/Cargo.toml -p lamynus-commands box_corners_",
     "native_command": null,
     "cases": [
       { "name": "box_corners_flow_commits_with_enter_height", "kind": "positive", "runs_in": "portable", "input": "frame = world XY (origin [0,0,0], axes identity); Point [0,0,0]; Point [10,20,0]; then Enter", "expected": "after the second point prompt id is height with text \"Height. Press Enter to use width <20 mm>\"; Enter returns Done(Box(BoxRequest { origin [0,0,0], axes identity, size [10,20,20] }))" },
@@ -770,24 +770,24 @@ Prompt strings and Enter/Undo/Esc behavior are ported from the legacy `rust/src/
       { "name": "box_corners_zero_length_rejected_state_kept", "kind": "negative", "runs_in": "portable", "input": "same frame; Point [0,0,0]; Point [0,20,0]", "expected": "second accept returns Err(InvalidValue(\"Enter a value other than zero\")); prompt() still has id corner2 and text \"Other corner of base\"" },
       { "name": "box_corners_height_out_of_range_rejected", "kind": "negative", "runs_in": "portable", "input": "same frame; Point [0,0,0]; Point [10,20,0]; Number 1e-8; then Number 2e9", "expected": "first Err(InvalidValue(\"This value is too small. Enter a larger value\")), second Err(InvalidValue(\"This value is too large. Enter a smaller value\")); prompt id stays height" },
       { "name": "box_corners_undo_walks_back_then_reports_empty", "kind": "edge", "runs_in": "portable", "input": "same frame; Point [0,0,0]; Point [10,20,0]; undo; undo; undo", "expected": "after the first undo prompt id is corner2, after the second corner1, third undo returns Err(NothingToUndo) displaying \"No input to undo\"" },
-      { "name": "box_corners_mode_options_visible_but_disabled", "kind": "positive", "runs_in": "portable", "input": "new session; read prompt(); accept(Option(\"Diagonal\"))", "expected": "options names [Diagonal, 3Point, Vertical, Center], aliases [D, 3P, V, C], all enabled false with reason \"Box mode options are enabled by OM9-L4-03-18-012-03\"; accept returns Err(OptionDisabled { name: \"Diagonal\" })" },
+      { "name": "box_corners_mode_options_visible_but_disabled", "kind": "positive", "runs_in": "portable", "input": "new session; read prompt(); accept(Option(\"Diagonal\"))", "expected": "options names [Diagonal, 3Point, Vertical, Center], aliases [D, 3P, V, C], all enabled false with reason \"Box mode options are enabled by LAMYNUS-L4-03-18-012-03\"; accept returns Err(OptionDisabled { name: \"Diagonal\" })" },
       { "name": "box_corners_cancel_then_input_reports_finished", "kind": "negative", "runs_in": "portable", "input": "new session; Point [0,0,0]; cancel(); accept(Point [1,1,0])", "expected": "Err(Finished) displaying \"command already finished\"" }
     ],
     "fixtures": []
   },
   "definition_of_done": [
-    "cargo test --locked --manifest-path standalone/Cargo.toml -p om9-commands box_corners_ passes with 9 tests.",
-    "cargo clippy --locked --manifest-path standalone/Cargo.toml -p om9-commands --all-targets -- -D warnings is clean.",
-    "cargo fmt --manifest-path standalone/Cargo.toml -p om9-commands --check is clean.",
+    "cargo test --locked --manifest-path standalone/Cargo.toml -p lamynus-commands box_corners_ passes with 9 tests.",
+    "cargo clippy --locked --manifest-path standalone/Cargo.toml -p lamynus-commands --all-targets -- -D warnings is clean.",
+    "cargo fmt --manifest-path standalone/Cargo.toml -p lamynus-commands --check is clean.",
     "Prompt ids and texts equal the table in interaction.prompts character for character.",
-    "The module has no dependency on om9-app, egui or any scene type, so the session is testable headless.",
+    "The module has no dependency on lamynus-app, egui or any scene type, so the session is testable headless.",
     "No code in the task reads or writes a document, and no qymcad crate appears in any Cargo.toml."
   ],
   "references": {
     "text": ["../reference/text/m8book1__p232-233__box.md"],
     "images": ["../reference/images/m8book1_p232_img01.png"],
     "qymcad": [],
-    "legacy_om9": ["rust/src/solid.rs", "rust/src/command_options.rs"],
+    "legacy_lamynus": ["rust/src/solid.rs", "rust/src/command_options.rs"],
     "behavior_notes": [
       "Book 1 p.232-233 Box steps: select Box from the Solid menu, pick the first corner of the base, pick the other corner, then the height; Enter at height reuses the width.",
       "Legacy Session shows the option keywords Diagonal, 3Point, Vertical, Center and Cube on the first prompt only; here they are visible but disabled until the mode task lands."
@@ -811,9 +811,9 @@ implementation lines is split. A trivial L3 may have 2 L4 (never 1 unless `impl_
 
 ### 8.1 `backend_framework` (tag `be`, 36 L3: L2-01-09/10/11/13)
 
-1. `Spec And Errors` - data types, `KernelError` variants, `validate()` in `om9-kernel` (pure Rust). First L4 creates the crate.
+1. `Spec And Errors` - data types, `KernelError` variants, `validate()` in `lamynus-kernel` (pure Rust). First L4 creates the crate.
 2. `Analytic Oracle` or `Algorithm Core` - pure-Rust formulas/algorithm (volume/area, frame math, matrix composition) that double as the test oracle.
-3. `Adapter Skeleton And ABI` - ONLY for the first OCCT/openNURBS L3 of the program: `om9-occt` crate, `build.rs`, feature `occt`, `RawSummary`, `map_status`.
+3. `Adapter Skeleton And ABI` - ONLY for the first OCCT/openNURBS L3 of the program: `lamynus-occt` crate, `build.rs`, feature `occt`, `RawSummary`, `map_status`.
 4..n. One adapter operation family per L4 (C++ shim + safe wrapper + tests).
 n+1. `Fixture And Regression` - golden numbers, degenerate inputs, cancellation.
 The L3 `api_contract.edge_cases` ("Invalid/empty geometry, cancellation, tolerance/pathological input") must each appear as an
@@ -821,9 +821,9 @@ The L3 `api_contract.edge_cases` ("Invalid/empty geometry, cancellation, toleran
 
 ### 8.2 `interactive_feature` (tag `febe`, 42 L3: L2-01-13 UI, 02-04/05/06, 03-19/20) and `ui_command_adapter` (165 menu bindings)
 
-1. `Registry Entry And Types` - register `feature_id` (see `standalone/crates/om9-app/assets/features.json`), availability through
-   `om9_core::capability::CapabilityRegistry::availability(operation_id)` (disabled with reason until the owner capability has
-   receipts), request/response types. First menu L3 of a family also creates the family module (`om9-commands/src/<family>/mod.rs`).
+1. `Registry Entry And Types` - register `feature_id` (see `standalone/crates/lamynus-app/assets/features.json`), availability through
+   `lamynus_core::capability::CapabilityRegistry::availability(operation_id)` (disabled with reason until the owner capability has
+   receipts), request/response types. First menu L3 of a family also creates the family module (`lamynus-commands/src/<family>/mod.rs`).
 2..k. One L4 per prompt flow or method (exact prompts, options, defaults, Enter/Esc/Undo from the manual and legacy Rust).
 k+1. `Commit And Undo Publish` - build the owner request, call the owning L2 service (NEVER reimplement geometry in a menu adapter),
    publish through `TransactionCoordinator`/`TransactionRequest::new(label, mutations)`, one Undo step, visible failure message.
@@ -836,43 +836,43 @@ bindings so the dependency ids exist.
 ### 8.3 Per-L3 `L4_INDEX.md` format (required, validated)
 
 ```markdown
-# L4 Index - OM9-L3-03-18-012 - Solid · Box — menu binding
+# L4 Index - LAMYNUS-L3-03-18-012 - Solid · Box — menu binding
 
-- L3: OM9-L3-03-18-012 (`l3.json` in this folder)
-- Owner L2: OM9-L2-03-18
+- L3: LAMYNUS-L3-03-18-012 (`l3.json` in this folder)
+- Owner L2: LAMYNUS-L2-03-18
 - Role: ui_command_adapter (febe)
-- Module path: standalone/crates/om9-commands/src/solid/
+- Module path: standalone/crates/lamynus-commands/src/solid/
 - L4 count: 5; total estimated implementation LOC: 860
 
 ## L4 list
 
 | Seq | L4 id | Folder | Title | Kind | Layer | Depends on (L4) | LOC impl/test |
 |---|---|---|---|---|---|---|---|
-| 1 | OM9-L4-03-18-012-01 | L4-001 - Box Registry And Types | Box Registry And Types | contract | command-session | none | 170/150 |
-| 2 | OM9-L4-03-18-012-02 | L4-002 - Box Corners Prompt Session | Box Corners Prompt Session | command-session | command-session | OM9-L4-03-18-012-01 | 190/200 |
-| 3 | OM9-L4-03-18-012-03 | L4-003 - Box Mode Options Session | Box Mode Options Session | command-session | command-session | OM9-L4-03-18-012-02 | 180/190 |
-| 4 | OM9-L4-03-18-012-04 | L4-004 - Box Commit And Undo Publish | Box Commit And Undo Publish | ui-binding | ui-binding | OM9-L4-03-18-012-03, OM9-L4-01-09-001-04 | 200/180 |
-| 5 | OM9-L4-03-18-012-05 | L4-005 - Box Menu Cmd Parity Test | Box Menu Cmd Parity Test | integration-test | ui-binding | OM9-L4-03-18-012-04 | 120/160 |
+| 1 | LAMYNUS-L4-03-18-012-01 | L4-001 - Box Registry And Types | Box Registry And Types | contract | command-session | none | 170/150 |
+| 2 | LAMYNUS-L4-03-18-012-02 | L4-002 - Box Corners Prompt Session | Box Corners Prompt Session | command-session | command-session | LAMYNUS-L4-03-18-012-01 | 190/200 |
+| 3 | LAMYNUS-L4-03-18-012-03 | L4-003 - Box Mode Options Session | Box Mode Options Session | command-session | command-session | LAMYNUS-L4-03-18-012-02 | 180/190 |
+| 4 | LAMYNUS-L4-03-18-012-04 | L4-004 - Box Commit And Undo Publish | Box Commit And Undo Publish | ui-binding | ui-binding | LAMYNUS-L4-03-18-012-03, LAMYNUS-L4-01-09-001-04 | 200/180 |
+| 5 | LAMYNUS-L4-03-18-012-05 | L4-005 - Box Menu Cmd Parity Test | Box Menu Cmd Parity Test | integration-test | ui-binding | LAMYNUS-L4-03-18-012-04 | 120/160 |
 
 ## Dependency order
 
-1. OM9-L4-03-18-012-01
-2. OM9-L4-03-18-012-02
-3. OM9-L4-03-18-012-03
-4. OM9-L4-03-18-012-04
-5. OM9-L4-03-18-012-05
+1. LAMYNUS-L4-03-18-012-01
+2. LAMYNUS-L4-03-18-012-02
+3. LAMYNUS-L4-03-18-012-03
+4. LAMYNUS-L4-03-18-012-04
+5. LAMYNUS-L4-03-18-012-05
 
 ## Recommended implementation order
 
-1. OM9-L4-03-18-012-01 - everything else needs its types
-2. OM9-L4-03-18-012-02 - first complete prompt flow, testable headless
-3. OM9-L4-03-18-012-03 - remaining methods reuse the same session types
-4. OM9-L4-03-18-012-04 - needs the OCCT builders of the other L3, so it goes last among the code tasks
-5. OM9-L4-03-18-012-05 - closes the L3 with the menu versus CMD parity check
+1. LAMYNUS-L4-03-18-012-01 - everything else needs its types
+2. LAMYNUS-L4-03-18-012-02 - first complete prompt flow, testable headless
+3. LAMYNUS-L4-03-18-012-03 - remaining methods reuse the same session types
+4. LAMYNUS-L4-03-18-012-04 - needs the OCCT builders of the other L3, so it goes last among the code tasks
+5. LAMYNUS-L4-03-18-012-05 - closes the L3 with the menu versus CMD parity check
 
 ## Cross-L3 notes
 
-- OM9-L4-03-18-012-04 needs OM9-L4-01-09-001-04 (OCCT Box Sphere Builders) first; author and implement that L3 before this one.
+- LAMYNUS-L4-03-18-012-04 needs LAMYNUS-L4-01-09-001-04 (OCCT Box Sphere Builders) first; author and implement that L3 before this one.
 ```
 
 Validator rules for the index: first line is `# L4 Index - <L3 id> - <title>`; the three sections exist; the table lists every L4 id
@@ -897,22 +897,22 @@ function name, and is never normative: `l4.json` wins on any conflict.
 
 | Crate | Key modules (verified) | M03 relevance |
 |---|---|---|
-| `om9-core` (`#![forbid(unsafe_code)]`) | `geometry` (Point3, Transform, Curve, NurbsCurve, NurbsSurface, Geometry, Unit, Bounds), `evaluation`, `request`, `result`, `capability`, `history`, `transaction`, `model`, `identity`, `budget`, `error`, `retained`, `layers`, `jobs`, `resource` | numeric types, errors, transactions, capability gating, units/tolerance |
-| `om9-scene` | `scene` (Scene, pick), `affine` (AffineGesture), `camera` (CPlane, ray), `workspace` (ViewId), `picking`, `grid` | CPlane frames, previews, gumball-style transforms |
-| `om9-app` (`rust-version` 1.95) | `session` (Controller: dispatch/submit/prompt/cancel/availability; today only `OM9-CURVE-002` Line, `OM9-CURVE-034` Point), `transcript`, `ui/*`, `assets/features.json` (feature ids), `layer_command` | command routing, CMD frame, menu IDs |
-| `om9-exchange` | `ImportCapture`, `SourcePreparation`, `ImportOptions`, `ImportMode`, `ImportReceipt`, `NativeExchange`, `ValidatedExport`, `import_dto`, `retained_*` | `.3dm` import/export (L2-01-13) |
-| `om9-archive` | `.om9` container, `admit_json`, atomic file | persistence |
-| `om9-native-owner` | Win32 process/file adapters | file picker (L2-01-13 L3-010) |
+| `lamynus-core` (`#![forbid(unsafe_code)]`) | `geometry` (Point3, Transform, Curve, NurbsCurve, NurbsSurface, Geometry, Unit, Bounds), `evaluation`, `request`, `result`, `capability`, `history`, `transaction`, `model`, `identity`, `budget`, `error`, `retained`, `layers`, `jobs`, `resource` | numeric types, errors, transactions, capability gating, units/tolerance |
+| `lamynus-scene` | `scene` (Scene, pick), `affine` (AffineGesture), `camera` (CPlane, ray), `workspace` (ViewId), `picking`, `grid` | CPlane frames, previews, gumball-style transforms |
+| `lamynus-app` (`rust-version` 1.95) | `session` (Controller: dispatch/submit/prompt/cancel/availability; today only `LAMYNUS-CURVE-002` Line, `LAMYNUS-CURVE-034` Point), `transcript`, `ui/*`, `assets/features.json` (feature ids), `layer_command` | command routing, CMD frame, menu IDs |
+| `lamynus-exchange` | `ImportCapture`, `SourcePreparation`, `ImportOptions`, `ImportMode`, `ImportReceipt`, `NativeExchange`, `ValidatedExport`, `import_dto`, `retained_*` | `.3dm` import/export (L2-01-13) |
+| `lamynus-archive` | `.lamx` container, `admit_json`, atomic file | persistence |
+| `lamynus-native-owner` | Win32 process/file adapters | file picker (L2-01-13 L3-010) |
 
 ### 9.2 Native (C++) already in the standalone profile
 
-`standalone/native/CMakeLists.txt` (CMake 3.25, C++20, VS2022 x64): targets `om9-exchange-native` (`native_exchange.cpp`; modes `--write`,
+`standalone/native/CMakeLists.txt` (CMake 3.25, C++20, VS2022 x64): targets `lamynus-exchange-native` (`native_exchange.cpp`; modes `--write`,
 `--inspect`, `--inventory-source`, `--project-source`, `--prepare-retained-source`, `--write-retained`, `--inspect-retained-current`) and
-`om9-opennurbs-probe` (`opennurbs_probe.cpp`). openNURBS is pinned at `eb92af3ba1806b0a34a99aba0d3bda83e3d46083`
+`lamynus-opennurbs-probe` (`opennurbs_probe.cpp`). openNURBS is pinned at `eb92af3ba1806b0a34a99aba0d3bda83e3d46083`
 in `build/standalone-deps/opennurbs`. Python receipts: `tools/validate_standalone_{foundation,ui,exchange,import,resources,opennurbs_probe}.py`.
 There is NO OCCT crate in the standalone profile.
 
-### 9.3 Legacy crate (port source only) `rust/` = `openmatrix9_rust` (`staticlib` + `rlib`, run `cargo test --manifest-path rust/Cargo.toml`)
+### 9.3 Legacy crate (port source only) `rust/` = `lamynus_rust` (`staticlib` + `rlib`, run `cargo test --manifest-path rust/Cargo.toml`)
 
 Relevant modules: `solid.rs` (Box/Sphere sessions, exact prompts), `surface.rs` (Sweep1/Sweep2/Loft sessions), `curve.rs`, `circle.rs`, `ellipse.rs`,
 `rectangle.rs`, `spline.rs`, `nurbs_basis.rs`, `polycurve_contract.rs`, `geometry_contract.rs`, `tolerances.rs`, `units.rs`, `command_options.rs`
@@ -924,9 +924,9 @@ Relevant modules: `solid.rs` (Box/Sphere sessions, exact prompts), `surface.rs` 
 
 | Crate (path) | Purpose | Rules |
 |---|---|---|
-| `om9-kernel` (`standalone/crates/om9-kernel`) | Pure-Rust geometry-kernel contracts and algorithms: `error` (KernelError), `tol`, `frame`, `primitive`, `analytic`, `profile`, `extrude`, `revolve`, `loft`, `sweep`, `boolean`, `blend`, `shell`, `heal`, `xform`, `pattern`, `brep` (BrepSummary + trait) | `#![forbid(unsafe_code)]`; depends on `om9-core` only; created by the first be-L3 L4 (`OM9-L4-01-09-001-01`) |
-| `om9-occt` (`standalone/crates/om9-occt`) | Capability-scoped OCCT adapter. `src/lib.rs`, `src/raw.rs` (repr(C) summary, `map_status`), `src/ops/<family>.rs` safe wrappers, `src/ffi_<family>.rs` (only place with `unsafe`), `native/*.cpp`, `native/om9_occt_abi.h`, `build.rs` | cargo feature `occt` (default off); `build.rs` uses `cc =1.8.0` and env `OCCT_INCLUDE_DIR`, `OCCT_LIB_DIR`; MSVC needs `/EHa`, `NOMINMAX`, `WIN32_LEAN_AND_MEAN` (pattern from `QymCAD/crates/qymcad-kernel/build.rs`); created by `OM9-L4-01-09-001-03` |
-| `om9-commands` (`standalone/crates/om9-commands`) | Headless command sessions and menu-family registry: `session.rs` (CommandSession, Prompt, SessionInput, SessionStep, CommandError, PlaneFrame), `registry.rs`, `solid/`, `curve/`, `surface/`, `transform/`, `top11/`, `utility/`, `measure/` | no dependency on `om9-app`/egui; `om9-app` calls it from `Controller::dispatch`; created by `OM9-L4-03-18-012-01` (or the first febe L4 written) |
+| `lamynus-kernel` (`standalone/crates/lamynus-kernel`) | Pure-Rust geometry-kernel contracts and algorithms: `error` (KernelError), `tol`, `frame`, `primitive`, `analytic`, `profile`, `extrude`, `revolve`, `loft`, `sweep`, `boolean`, `blend`, `shell`, `heal`, `xform`, `pattern`, `brep` (BrepSummary + trait) | `#![forbid(unsafe_code)]`; depends on `lamynus-core` only; created by the first be-L3 L4 (`LAMYNUS-L4-01-09-001-01`) |
+| `lamynus-occt` (`standalone/crates/lamynus-occt`) | Capability-scoped OCCT adapter. `src/lib.rs`, `src/raw.rs` (repr(C) summary, `map_status`), `src/ops/<family>.rs` safe wrappers, `src/ffi_<family>.rs` (only place with `unsafe`), `native/*.cpp`, `native/lamynus_occt_abi.h`, `build.rs` | cargo feature `occt` (default off); `build.rs` uses `cc =1.8.0` and env `OCCT_INCLUDE_DIR`, `OCCT_LIB_DIR`; MSVC needs `/EHa`, `NOMINMAX`, `WIN32_LEAN_AND_MEAN` (pattern from `QymCAD/crates/qymcad-kernel/build.rs`); created by `LAMYNUS-L4-01-09-001-03` |
+| `lamynus-commands` (`standalone/crates/lamynus-commands`) | Headless command sessions and menu-family registry: `session.rs` (CommandSession, Prompt, SessionInput, SessionStep, CommandError, PlaneFrame), `registry.rs`, `solid/`, `curve/`, `surface/`, `transform/`, `top11/`, `utility/`, `measure/` | no dependency on `lamynus-app`/egui; `lamynus-app` calls it from `Controller::dispatch`; created by `LAMYNUS-L4-03-18-012-01` (or the first febe L4 written) |
 
 Whichever L4 reaches a new crate first creates it with the same skeleton; later L4 only `modify` (with `from_l4`).
 
@@ -934,20 +934,20 @@ Whichever L4 reaches a new crate first creates it with the same skeleton; later 
 
 | L2 | Kind | Pure-Rust logic | Native adapter | Command/UI |
 |---|---|---|---|---|
-| OM9-L2-01-09 creation ops | be | `om9-kernel` primitive/profile/extrude/revolve/loft/sweep | `om9-occt` `ops/*` | - |
-| OM9-L2-01-10 boolean/fillet/shell | be | `om9-kernel` boolean/blend/shell/heal | `om9-occt` `ops/*` | - |
-| OM9-L2-01-11 transforms/patterns | be | `om9-kernel` `xform`, `pattern` (extends `om9_core::geometry::Transform`) | only where a BRep must be moved | - |
-| OM9-L2-01-13 `.3dm` import | be + 2 febe | `om9-exchange` | `standalone/native` openNURBS | `om9-app` (picker, options, summary) |
-| OM9-L2-02-04 / 02-05 / 02-06 freeform workflows | febe | `om9-kernel` (curve/surface algorithms) | `om9-occt` for BRep dependent ops | `om9-commands` `curve/`, `surface/`, `transform/` |
-| OM9-L2-03-08 Top11 | febe | - | - | `om9-commands` `top11/` + `om9-app` toolbar |
-| OM9-L2-03-16 / 03-17 / 03-18 / 04-01 menu bindings | febe | owner crates above | owner crates above | `om9-commands` family modules + `om9-app` `Controller::availability` |
-| OM9-L2-03-19 / 03-20 utilities and measure | febe | `om9-kernel` (health, bounds, measure) | `om9-occt` (validity checks) | `om9-commands` `utility/`, `measure/` |
+| LAMYNUS-L2-01-09 creation ops | be | `lamynus-kernel` primitive/profile/extrude/revolve/loft/sweep | `lamynus-occt` `ops/*` | - |
+| LAMYNUS-L2-01-10 boolean/fillet/shell | be | `lamynus-kernel` boolean/blend/shell/heal | `lamynus-occt` `ops/*` | - |
+| LAMYNUS-L2-01-11 transforms/patterns | be | `lamynus-kernel` `xform`, `pattern` (extends `lamynus_core::geometry::Transform`) | only where a BRep must be moved | - |
+| LAMYNUS-L2-01-13 `.3dm` import | be + 2 febe | `lamynus-exchange` | `standalone/native` openNURBS | `lamynus-app` (picker, options, summary) |
+| LAMYNUS-L2-02-04 / 02-05 / 02-06 freeform workflows | febe | `lamynus-kernel` (curve/surface algorithms) | `lamynus-occt` for BRep dependent ops | `lamynus-commands` `curve/`, `surface/`, `transform/` |
+| LAMYNUS-L2-03-08 Top11 | febe | - | - | `lamynus-commands` `top11/` + `lamynus-app` toolbar |
+| LAMYNUS-L2-03-16 / 03-17 / 03-18 / 04-01 menu bindings | febe | owner crates above | owner crates above | `lamynus-commands` family modules + `lamynus-app` `Controller::availability` |
+| LAMYNUS-L2-03-19 / 03-20 utilities and measure | febe | `lamynus-kernel` (health, bounds, measure) | `lamynus-occt` (validity checks) | `lamynus-commands` `utility/`, `measure/` |
 
 ---------------------------------------------------------------------------------------------------
 
 ## 10. Tests
 
-### 10.1 Exact commands (run from `H:\OpenMatrix9`; verified: exit 0, `1 passed`)
+### 10.1 Exact commands (run from `H:\Lamynus`; verified: exit 0, `1 passed`)
 
 ```powershell
 # portable test of one L4 (crate in the standalone workspace)
@@ -972,7 +972,7 @@ cargo clippy --locked --manifest-path standalone/Cargo.toml -p <crate> --all-tar
 * Public-API tests: `standalone/crates/<crate>/tests/<topic>_<what>.rs`, topic = the L3 module name.
 * Test function names are snake_case, begin with an L4-specific prefix (`prim_`, `box_corners_`) that is also the command filter, and are unique in the crate.
 * Floating point: compare analytic pure-Rust results with `TEST_ABS_EPS`, OCCT mass properties with `TEST_VOL_REL_EPS` (glossary).
-  Existing tests use the same style (`standalone/crates/om9-core/tests/curve_oracles.rs`).
+  Existing tests use the same style (`standalone/crates/lamynus-core/tests/curve_oracles.rs`).
 
 ### 10.3 Portable versus native
 
@@ -988,24 +988,24 @@ marked `runs_in: native-ignored`, guarded by `#[ignore = "requires OCCT: set OCC
 
 | File | Symbols | Use |
 |---|---|---|
-| `om9-core/src/geometry.rs` | `Point3 = [f64;3]`, `finite(p)`, `valid_domain`, `Bounds`, `Unit::{factor,length_to_mm}`, `Transform::{identity,translation,scale,validate,compose,point}`, `NurbsCurve::{validate,convert_lengths}`, `NurbsSurface::validate`, `Curve::{Line,Circle,Nurbs,Polycurve}`, `Geometry`, `GeometryKind`, `Mesh`, `Cloud` | vector math, validation, unit conversion |
-| `om9-core/src/error.rs` | `Error::{Invalid,Budget,Overflow,Missing,Stale,Permission,Unsupported,Canceled,Busy,WrongOwner,Io}`, `Result` | error mapping target |
-| `om9-core/src/budget.rs` | `Limits` (default `max_degree` 32, `max_depth` 32, `max_points` 2_000_000), `Usage` | resource limits |
-| `om9-core/src/evaluation.rs` | `Parameter::{Native,Fraction}`, `CurveEvaluator::{capture,evaluate}`, `evaluate_curve` | curve evaluation oracle |
-| `om9-core/src/history.rs` | `Tolerance { absolute_mm, relative, angular_rad }`, `Tolerance::validate`, `Recipe` | document tolerance carrier |
-| `om9-core/src/retained.rs` | `NativeUnits { absolute_tolerance, angular_tolerance_radians, relative_tolerance, millimeters_per_unit }` | `.3dm` unit/tolerance mapping |
-| `om9-core/src/capability.rs` | `CapabilityRegistry::{register,availability,admit}`, `Operation`, `Backend::{Rust,Native}`, `Receipt`, `ReceiptScope`, `Availability` | gate commands until receipts exist |
-| `om9-core/src/request.rs` | `RequestSchema`, `Role`, `OptionDomain`, `Selection`, `SourceBinding`, `BoundInput`, `AdmittedRequest`, `admit` | selection-to-request binding |
-| `om9-core/src/result.rs` | `PreparedOutput`, `PreparedResult`, `ConversionReport`, `Exactness`, `ParameterMap`, `ResultStatus`, `PublishedResult` | publishing operation results |
-| `om9-core/src/transaction.rs` | `TransactionCoordinator`, `TransactionRequest::new`, `Mutation::{Placement,Publish,Layers,..}`, `PreparedTransaction`, `CommitReceipt`, `Cancellation`, `World` | atomic publish, Undo |
-| `om9-core/src/identity.rs` | `DocumentId`, `ObjectId`, `DefinitionId`, `LayerId`, `SourceStamp` | ids |
-| `om9-core/src/model.rs` | `Document`, `Entity`, `Definition`, `Layer`, `Attributes`, `Permissions` | document model |
-| `om9-scene/src/camera.rs` | `CPlane { origin, x, .. }`, `ray` | CPlane frame |
-| `om9-scene/src/affine.rs` | `AffineGesture::{begin,update,cancel,prepare}` | interactive transforms |
-| `om9-scene/src/scene.rs` | `Scene`, `Scene::pick` | picking |
-| `om9-app/src/session.rs` | `Controller::{dispatch,submit,prompt,cancel,undo,redo,accept_world_point,availability,preview}`, `InvocationOrigin::{Menu,Cmd}`, `LINE`, `POINT`, `DispatchOutcome` | existing command session pattern (Line/Point) |
-| `om9-app/src/transcript.rs` | `Transcript::{set_prompt,append_history,record_command}`, `MAX_BYTES` 64 KiB, `MAX_DRAFT_BYTES` 4096 | CMD frame |
-| `om9-exchange/src/lib.rs` | `ImportCapture`, `SourcePreparation`, `ImportOptions`, `ImportMode`, `ImportReceipt`, `PreparedNativeImport`, `UnitResolution`, `NativeExchange`, `ValidatedExport` | `.3dm` import |
+| `lamynus-core/src/geometry.rs` | `Point3 = [f64;3]`, `finite(p)`, `valid_domain`, `Bounds`, `Unit::{factor,length_to_mm}`, `Transform::{identity,translation,scale,validate,compose,point}`, `NurbsCurve::{validate,convert_lengths}`, `NurbsSurface::validate`, `Curve::{Line,Circle,Nurbs,Polycurve}`, `Geometry`, `GeometryKind`, `Mesh`, `Cloud` | vector math, validation, unit conversion |
+| `lamynus-core/src/error.rs` | `Error::{Invalid,Budget,Overflow,Missing,Stale,Permission,Unsupported,Canceled,Busy,WrongOwner,Io}`, `Result` | error mapping target |
+| `lamynus-core/src/budget.rs` | `Limits` (default `max_degree` 32, `max_depth` 32, `max_points` 2_000_000), `Usage` | resource limits |
+| `lamynus-core/src/evaluation.rs` | `Parameter::{Native,Fraction}`, `CurveEvaluator::{capture,evaluate}`, `evaluate_curve` | curve evaluation oracle |
+| `lamynus-core/src/history.rs` | `Tolerance { absolute_mm, relative, angular_rad }`, `Tolerance::validate`, `Recipe` | document tolerance carrier |
+| `lamynus-core/src/retained.rs` | `NativeUnits { absolute_tolerance, angular_tolerance_radians, relative_tolerance, millimeters_per_unit }` | `.3dm` unit/tolerance mapping |
+| `lamynus-core/src/capability.rs` | `CapabilityRegistry::{register,availability,admit}`, `Operation`, `Backend::{Rust,Native}`, `Receipt`, `ReceiptScope`, `Availability` | gate commands until receipts exist |
+| `lamynus-core/src/request.rs` | `RequestSchema`, `Role`, `OptionDomain`, `Selection`, `SourceBinding`, `BoundInput`, `AdmittedRequest`, `admit` | selection-to-request binding |
+| `lamynus-core/src/result.rs` | `PreparedOutput`, `PreparedResult`, `ConversionReport`, `Exactness`, `ParameterMap`, `ResultStatus`, `PublishedResult` | publishing operation results |
+| `lamynus-core/src/transaction.rs` | `TransactionCoordinator`, `TransactionRequest::new`, `Mutation::{Placement,Publish,Layers,..}`, `PreparedTransaction`, `CommitReceipt`, `Cancellation`, `World` | atomic publish, Undo |
+| `lamynus-core/src/identity.rs` | `DocumentId`, `ObjectId`, `DefinitionId`, `LayerId`, `SourceStamp` | ids |
+| `lamynus-core/src/model.rs` | `Document`, `Entity`, `Definition`, `Layer`, `Attributes`, `Permissions` | document model |
+| `lamynus-scene/src/camera.rs` | `CPlane { origin, x, .. }`, `ray` | CPlane frame |
+| `lamynus-scene/src/affine.rs` | `AffineGesture::{begin,update,cancel,prepare}` | interactive transforms |
+| `lamynus-scene/src/scene.rs` | `Scene`, `Scene::pick` | picking |
+| `lamynus-app/src/session.rs` | `Controller::{dispatch,submit,prompt,cancel,undo,redo,accept_world_point,availability,preview}`, `InvocationOrigin::{Menu,Cmd}`, `LINE`, `POINT`, `DispatchOutcome` | existing command session pattern (Line/Point) |
+| `lamynus-app/src/transcript.rs` | `Transcript::{set_prompt,append_history,record_command}`, `MAX_BYTES` 64 KiB, `MAX_DRAFT_BYTES` 4096 | CMD frame |
+| `lamynus-exchange/src/lib.rs` | `ImportCapture`, `SourcePreparation`, `ImportOptions`, `ImportMode`, `ImportReceipt`, `PreparedNativeImport`, `UnitResolution`, `NativeExchange`, `ValidatedExport` | `.3dm` import |
 
 ### 11.2 Legacy Rust to port (read-only)
 
@@ -1020,14 +1020,14 @@ marked `runs_in: native-ignored`, guarded by `#[ignore = "requires OCCT: set OCC
 
 ## 12. Glossary of tolerances and constants (single source; the validator reads this table)
 
-Use these names and values only. A value differing from this table fails validation. Sources are real repo locations or explicit OM9 test policy.
+Use these names and values only. A value differing from this table fails validation. Sources are real repo locations or explicit LAMYNUS test policy.
 
 <!-- GLOSSARY:BEGIN -->
 | Name | Value | Unit | Source |
 |---|---|---|---|
-| DOC_ABS_TOL_MM | 0.001 | mm | Default document absolute tolerance: M01 `OM9-L3-01-08-003` positive case; `om9-core/src/retained.rs` fixture |
-| DOC_ANG_TOL_RAD | 0.001 | rad | `om9-core/src/retained.rs` fixture `angular_tolerance_radians`; OM9 default for L4 unless a document supplies another |
-| DOC_REL_TOL | 0 | none | `om9-core/src/retained.rs` fixture `relative_tolerance`; relative tolerance off unless an operation sets it |
+| DOC_ABS_TOL_MM | 0.001 | mm | Default document absolute tolerance: M01 `LAMYNUS-L3-01-08-003` positive case; `lamynus-core/src/retained.rs` fixture |
+| DOC_ANG_TOL_RAD | 0.001 | rad | `lamynus-core/src/retained.rs` fixture `angular_tolerance_radians`; LAMYNUS default for L4 unless a document supplies another |
+| DOC_REL_TOL | 0 | none | `lamynus-core/src/retained.rs` fixture `relative_tolerance`; relative tolerance off unless an operation sets it |
 | MIN_DIM_MM | 1e-7 | mm | `rust/src/solid.rs` `MIN`; `rust/src/curve.rs` minimum segment; smallest accepted dimension |
 | MAX_COORD_MM | 1e9 | mm | `rust/src/solid.rs` `finite()`; largest accepted coordinate magnitude |
 | JOIN_CURVES_TOL_MM | 1e-7 | mm | `rust/src/tolerances.rs` legacy `Operation::JoinCurves` |
@@ -1036,24 +1036,24 @@ Use these names and values only. A value differing from this table fails validat
 | TOL_MAX_MM | 1e6 | mm | `rust/src/tolerances.rs` highest accepted effective tolerance |
 | NUMERIC_FLOOR_FACTOR | 32 | none | `rust/src/tolerances.rs`: floor = 32 * f64::EPSILON * max(1, coordinate bound) |
 | AFFINE_EPS_FACTOR | 64 | none | `rust/src/geometry_frame.rs` EPS and `solid.rs` frame check: 64 * f64::EPSILON |
-| FRAME_UNIT_TOL | 1e-12 | none | `om9-core/src/geometry.rs` Circle orthonormal frame check |
+| FRAME_UNIT_TOL | 1e-12 | none | `lamynus-core/src/geometry.rs` Circle orthonormal frame check |
 | CPLANE_ORTHO_TOL | 1e-6 | none | `rust/src/solid.rs` `validate_frame` orthonormality |
 | CPLANE_RIGHT_HAND_MIN | 0.999999 | none | `rust/src/solid.rs` `validate_frame`: z . (x cross y) must be >= this |
 | MIN_UNIT_NORM | 1e-10 | none | `rust/src/surface.rs` `unit()` rejects shorter vectors |
 | RADIUS_CONSTRAINT_REL_TOL | 1e-6 | none | `rust/src/curve.rs` radius constraint check, relative to max(1, r) |
-| NURBS_MAX_DEGREE | 32 | none | `om9-core/src/budget.rs` `Limits::default().max_degree` |
-| MAX_NESTING_DEPTH | 32 | none | `om9-core/src/budget.rs` `Limits::default().max_depth` |
-| MAX_POINTS | 2000000 | none | `om9-core/src/budget.rs` `Limits::default().max_points` |
-| COMMAND_INPUT_MAX_BYTES | 4096 | bytes | `om9-app/src/session.rs` `submit_effect` input cap |
-| MM_PER_UM | 0.001 | mm | `om9_core::geometry::Unit::Micrometer.factor()` |
+| NURBS_MAX_DEGREE | 32 | none | `lamynus-core/src/budget.rs` `Limits::default().max_degree` |
+| MAX_NESTING_DEPTH | 32 | none | `lamynus-core/src/budget.rs` `Limits::default().max_depth` |
+| MAX_POINTS | 2000000 | none | `lamynus-core/src/budget.rs` `Limits::default().max_points` |
+| COMMAND_INPUT_MAX_BYTES | 4096 | bytes | `lamynus-app/src/session.rs` `submit_effect` input cap |
+| MM_PER_UM | 0.001 | mm | `lamynus_core::geometry::Unit::Micrometer.factor()` |
 | MM_PER_CM | 10 | mm | `Unit::Centimeter.factor()` |
 | MM_PER_M | 1000 | mm | `Unit::Meter.factor()` |
 | MM_PER_INCH | 25.4 | mm | `Unit::Inch.factor()` |
 | MM_PER_FOOT | 304.8 | mm | `Unit::Foot.factor()` |
 | DEG_TO_RAD | 0.017453292519943295 | rad | pi / 180; `rust/src/units.rs` `parse_angle` |
-| TEST_ABS_EPS | 1e-10 | mm | OM9 test policy, matches `om9-core/tests/curve_oracles.rs` |
-| TEST_ANGLE_EPS_RAD | 1e-9 | rad | OM9 test policy for angle comparisons |
-| TEST_VOL_REL_EPS | 1e-6 | none | OM9 test policy for OCCT mass properties against analytic formulas |
+| TEST_ABS_EPS | 1e-10 | mm | LAMYNUS test policy, matches `lamynus-core/tests/curve_oracles.rs` |
+| TEST_ANGLE_EPS_RAD | 1e-9 | rad | LAMYNUS test policy for angle comparisons |
+| TEST_VOL_REL_EPS | 1e-6 | none | LAMYNUS test policy for OCCT mass properties against analytic formulas |
 <!-- GLOSSARY:END -->
 
 Notes: canonical internal length unit is the millimetre; angles are radians internally and degrees at the UI; a document's own tolerance
@@ -1086,11 +1086,11 @@ overrides `DOC_*` defaults at run time, but L4 test expectations always use the 
 Run (PowerShell, any directory):
 
 ```powershell
-$m03 = 'H:\OpenMatrix9\OM9_Milestones\M03 - Curve, Surface, Solid and 3DM Exchange'
-python H:\OpenMatrix9\.agents\tasks\m03-l4\validate_l4.py $m03                         # whole tree
-python H:\OpenMatrix9\.agents\tasks\m03-l4\validate_l4.py $m03 L2-01-09                 # one branch (prefix or path)
-python H:\OpenMatrix9\.agents\tasks\m03-l4\validate_l4.py $m03 --check-examples H:\OpenMatrix9\.agents\tasks\m03-l4\CONVENTIONS.md
-python H:\OpenMatrix9\.agents\tasks\m03-l4\validate_l4.py $m03 --print-digests         # fingerprint of pre-existing files
+$m03 = 'H:\Lamynus\LAMYNUS_Milestones\M03 - Curve, Surface, Solid and 3DM Exchange'
+python H:\Lamynus\.agents\tasks\m03-l4\validate_l4.py $m03                         # whole tree
+python H:\Lamynus\.agents\tasks\m03-l4\validate_l4.py $m03 L2-01-09                 # one branch (prefix or path)
+python H:\Lamynus\.agents\tasks\m03-l4\validate_l4.py $m03 --check-examples H:\Lamynus\.agents\tasks\m03-l4\CONVENTIONS.md
+python H:\Lamynus\.agents\tasks\m03-l4\validate_l4.py $m03 --print-digests         # fingerprint of pre-existing files
 ```
 
 Exit 0 = PASS, 1 = FAIL, 2 = usage error. Checks and counters printed in the summary:

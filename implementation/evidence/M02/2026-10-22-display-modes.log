@@ -1,6 +1,6 @@
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 3.74s
-     Running tests\display_modes.rs (L:/om9-target\debug\deps\display_modes-1303279dc63042ec.exe)
+     Running tests\display_modes.rs (L:/lamynus-target\debug\deps\display_modes-1303279dc63042ec.exe)
 
 running 3 tests
 test a_display_preset_restores_wireframe_and_edge_preferences ... ok

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `OM9-L3-03-09-*`: F6 context classification, custom-menu persistence and provider gates.
+//! `LAMYNUS-L3-03-09-*`: F6 context classification, custom-menu persistence and provider gates.
 use lamynus_app::{f6::ContextKind, ui::MatrixApp};
 use lamynus_core::model::Document;
 
@@ -437,7 +437,7 @@ fn mesh_outline_matches_measured_rhino5_world_contours() {
         trials: Vec<Trial>,
     }
     let fixture: Fixture = serde_json::from_str(include_str!(
-        "../../../implementation/fixtures/M02/OM9-L3-03-09-003/mesh-outline-rhino5.json"
+        "../../../implementation/fixtures/M02/LAMYNUS-L3-03-09-003/mesh-outline-rhino5.json"
     ))
     .unwrap();
     let plane = CPlane::world_xy()
@@ -1086,7 +1086,7 @@ fn f6_uses_the_selected_class_and_empty_general_context() {
         one_curve
             .actions
             .iter()
-            .any(|a| a.id == "OM9-CURVE-018" && a.label == "Offset" && a.availability.enabled())
+            .any(|a| a.id == "LAMYNUS-CURVE-018" && a.label == "Offset" && a.availability.enabled())
     );
     assert!(
         context
@@ -1300,7 +1300,7 @@ fn duplicate_tspline_faces_selects_new_cages_and_preserves_both_sources() {
     let mut ids = Vec::new();
     for x in [0., 20.] {
         app.controller
-            .dispatch("OM9-TSPLINE-048", InvocationOrigin::Menu)
+            .dispatch("LAMYNUS-TSPLINE-048", InvocationOrigin::Menu)
             .unwrap();
         app.controller.session_point([x, 0., 0.]).unwrap();
         app.controller.session_point([x + 10., 10., 0.]).unwrap();
@@ -1979,7 +1979,7 @@ fn split_curve_network_uses_document_or_custom_tolerance_and_one_undo() {
         c.undo().unwrap();
         assert_eq!(c.document(), &doc);
         c.select_objects(&ids).unwrap();
-        c.dispatch("OM9-TSPLINE-069", InvocationOrigin::Menu)
+        c.dispatch("LAMYNUS-TSPLINE-069", InvocationOrigin::Menu)
             .unwrap();
         c.submit("Display").unwrap();
         c.cancel();
@@ -2252,7 +2252,7 @@ fn from_lines_large_smooth_cage_round_trips_and_edits_each_logical_face_once() {
     let mut app = MatrixApp::new(doc).unwrap();
     let c = &mut app.controller;
     c.select_objects(&sources).unwrap();
-    c.dispatch("OM9-TSPLINE-072", InvocationOrigin::Menu)
+    c.dispatch("LAMYNUS-TSPLINE-072", InvocationOrigin::Menu)
         .unwrap();
     let wait = |c: &mut lamynus_app::session::Controller| {
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
@@ -2455,7 +2455,7 @@ fn extrude_lines_cmd_postselection_direction_and_base_in_inches() {
     c.undo().unwrap();
     assert_eq!(c.document(), &doc);
     c.select_objects(&[id]).unwrap();
-    c.dispatch("OM9-TSPLINE-073", InvocationOrigin::Menu)
+    c.dispatch("LAMYNUS-TSPLINE-073", InvocationOrigin::Menu)
         .unwrap();
     for t in [
         "BothSides=Yes",
@@ -2550,7 +2550,7 @@ fn extrude_lines_preserves_placed_circle_and_rational_nurbs_after_reload() {
     let mut app = MatrixApp::new(doc.clone()).unwrap();
     let c = &mut app.controller;
     c.select_objects(&ids).unwrap();
-    c.dispatch("OM9-TSPLINE-073", InvocationOrigin::Menu)
+    c.dispatch("LAMYNUS-TSPLINE-073", InvocationOrigin::Menu)
         .unwrap();
     for t in ["BothSides=Yes", "DeleteInput=Yes", "Direction", "w1,1,1"] {
         c.submit_effect(t).unwrap();

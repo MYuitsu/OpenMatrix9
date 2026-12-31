@@ -1,18 +1,18 @@
 #!/usr/bin/env python
-"""OM9-L2-03-14 — one automated verification pass (all eight L3 + lints + real window)."""
+"""LAMYNUS-L2-03-14 — one automated verification pass (all eight L3 + lints + real window)."""
 from __future__ import annotations
 import argparse, pathlib, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TESTS = [
-    ("OM9-L3-03-14-001", "Matrix Layer Category Palette", "layer_category_palette"),
-    ("OM9-L3-03-14-002", "Current Layer And Assignment UI", "layer_current_and_assign"),
-    ("OM9-L3-03-14-003", "Layer Visible And Locked Controls", "layer_visible_locked"),
-    ("OM9-L3-03-14-004", "Select All Objects By Layer", "layer_select_by_layer"),
-    ("OM9-L3-03-14-005", "Matrix Object Info Overlay", "object_info_overlay"),
-    ("OM9-L3-03-14-006", "Superselect By Jewelry Object Type", "superselect_jewelry"),
-    ("OM9-L3-03-14-007", "Object Property Editor Adapter", "property_editor_adapter"),
-    ("OM9-L3-03-14-008", "Layer State Persistence Visual Check", "layer_state_persistence"),
+    ("LAMYNUS-L3-03-14-001", "Matrix Layer Category Palette", "layer_category_palette"),
+    ("LAMYNUS-L3-03-14-002", "Current Layer And Assignment UI", "layer_current_and_assign"),
+    ("LAMYNUS-L3-03-14-003", "Layer Visible And Locked Controls", "layer_visible_locked"),
+    ("LAMYNUS-L3-03-14-004", "Select All Objects By Layer", "layer_select_by_layer"),
+    ("LAMYNUS-L3-03-14-005", "Matrix Object Info Overlay", "object_info_overlay"),
+    ("LAMYNUS-L3-03-14-006", "Superselect By Jewelry Object Type", "superselect_jewelry"),
+    ("LAMYNUS-L3-03-14-007", "Object Property Editor Adapter", "property_editor_adapter"),
+    ("LAMYNUS-L3-03-14-008", "Layer State Persistence Visual Check", "layer_state_persistence"),
     ("L3-006 UI", "Tools menu picks the semantic gem", "super_select_ui"),
     ("L3-007 UI", "Edit menu edits one property in one transaction", "property_menu_ui"),
 ]
@@ -51,7 +51,7 @@ def main() -> int:
         code, line = run(WINDOW)
         rows.append(("real-window", "", code == 0, line)); failures += code != 0
     width = max(len(r[0]) for r in rows)
-    print("\nOM9-L2-03-14 — automated verification")
+    print("\nLAMYNUS-L2-03-14 — automated verification")
     for name, title, ok, line in rows:
         print(f"{name.ljust(width)}  {'ok' if ok else 'FAILED':6}  {title}")
         if line:

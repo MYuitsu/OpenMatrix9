@@ -1,6 +1,6 @@
 # Register Command Line Options for a command
 
-RCORE-04 and OM9-BUILDERCORE-001 use one Rust reducer and one Qt binding layer.
+RCORE-04 and LAMYNUS-BUILDERCORE-001 use one Rust reducer and one Qt binding layer.
 OffsetBezier is not the implementation scope or a special case in that engine.
 Every supported command supplies its own schema, current values, availability
 and native construction adapter. Registering a schema does not enable an

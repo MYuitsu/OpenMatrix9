@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Project-manager state embedded as an opaque `.lamx` resource (OM9-L2-03-15).
+//! Project-manager state embedded as an opaque `.lamx` resource (LAMYNUS-L2-03-15).
 use lamynus_core::{
     Error, Result,
     budget::Usage,

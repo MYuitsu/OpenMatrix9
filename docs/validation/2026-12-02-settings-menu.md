@@ -1,6 +1,6 @@
-# Settings trong Matrix 9 và OM9
+# Settings trong Matrix 9 và LAMYNUS
 
-Hai bản `Config/MainMenu.ini` và `Defaults/Settings/MainMenu.ini` của Matrix90 cài trên Windows có cùng 12 mã, cùng thứ tự ở Menu16. Đối chiếu với `Resources/menu/MainMenu.ini` và danh sách mà sidebar OM9 sử dụng cho thấy thiếu 0 biểu tượng. Trước khi sửa, 1/12 biểu tượng dẫn tới lệnh tích hợp khi tắt gói OM9 Matrix. Mười biểu tượng khác dùng ID tính năng trong khi controller nhận mã Builder. Sau khi sửa có 11/12 lệnh tích hợp và 12/12 khi bật gói. Cột kết quả dưới đây ghi phạm vi đã có fixture.
+Hai bản `Config/MainMenu.ini` và `Defaults/Settings/MainMenu.ini` của Matrix90 cài trên Windows có cùng 12 mã, cùng thứ tự ở Menu16. Đối chiếu với `Resources/menu/MainMenu.ini` và danh sách mà sidebar LAMYNUS sử dụng cho thấy thiếu 0 biểu tượng. Trước khi sửa, 1/12 biểu tượng dẫn tới lệnh tích hợp khi tắt gói LAMYNUS Matrix. Mười biểu tượng khác dùng ID tính năng trong khi controller nhận mã Builder. Sau khi sửa có 11/12 lệnh tích hợp và 12/12 khi bật gói. Cột kết quả dưới đây ghi phạm vi đã có fixture.
 
 | Ô | Tên hiển thị | Lệnh Matrix | Khi tắt gói | Kết quả và giới hạn |
 |---:|---|---|---|---|
@@ -10,7 +10,7 @@ Hai bản `Config/MainMenu.ini` và `Defaults/Settings/MainMenu.ini` của Matri
 | 4 | Pull Object to Rail | `gvPullToRail` | Có | Di chuyển/biến dạng mesh theo rail, có fixture Mode, Zone và Gap. Chưa so kết quả trên đầu ổ bất kỳ. |
 | 5 | Bezel Cutter Builder (Scallop Bezel) | `gvBezelCutter` | Có | Dựng cutter, chỉnh kích thước, thử cắt bề mặt. Settings và Cutters dùng chung mã. |
 | 6 | Prong Builder | `gvProngAdder` | Có | Xem trước chấu theo hàng đá, đổi thông số, tạo chấu và Undo. Hình chấu của mọi style chưa được so với Matrix. |
-| 7 | Prong Editor | `gvProngEditor` | Có | Chỉnh chấu đã tạo, thử chọn nhiều chấu và Undo. Phạm vi fixture dùng chấu OM9. |
+| 7 | Prong Editor | `gvProngEditor` | Có | Chỉnh chấu đã tạo, thử chọn nhiều chấu và Undo. Phạm vi fixture dùng chấu LAMYNUS. |
 | 8 | Prong on Surface | `gvProngOnSurface` | Có | Đặt nhiều chấu, chỉnh hướng, thử trên mặt và mesh. Chưa so thao tác trên mặt trim phức tạp. |
 | 9 | Bead on Surface | `gvOrientOnSurface` | Có | Bản tích hợp đặt bi theo UV. Gói có thêm chế độ Object để định hướng bản sao, xoay, đảo hướng và xem trước mesh đã chọn. |
 | 10 | Metal from Gems | `gvMetalPiece` | Có | Dựng kim loại hoặc cutter từ hàng đá, dùng được đường biên đã chọn. Chưa so mọi kiểu góc và hai đầu hàng. |
@@ -27,7 +27,7 @@ Trong bản VB6 decompile, các form Head, Bezel, Bezel Cutter, Prong Adder, Pro
 
 ### Video hướng dẫn 12 lệnh
 
-[Mở video Settings có phụ đề tiếng Việt](../../build/settings-recording-20261202/OM9-Settings-12-lenh-v2.mp4). Mỗi chương trình diễn một ví dụ trên giao diện OM9, từ đầu vào được chọn đến kết quả sau Enter. Hình được ghi từ cùng cây widget và viewport GPU với ứng dụng, dùng đầu vào chuột và bàn phím phát lại. Các mẫu đầu vào được chuẩn bị và chọn bằng controller. Cả 12 ví dụ đều thay đổi tài liệu và tạo bước Undo. Số vật thể giữ nguyên ở Pull Object to Rail và Prong Editor vì hai lệnh chỉnh vật thể hiện hữu.
+[Mở video Settings có phụ đề tiếng Việt](../../build/settings-recording-20261202/LAMYNUS-Settings-12-lenh-v2.mp4). Mỗi chương trình diễn một ví dụ trên giao diện LAMYNUS, từ đầu vào được chọn đến kết quả sau Enter. Hình được ghi từ cùng cây widget và viewport GPU với ứng dụng, dùng đầu vào chuột và bàn phím phát lại. Các mẫu đầu vào được chuẩn bị và chọn bằng controller. Cả 12 ví dụ đều thay đổi tài liệu và tạo bước Undo. Số vật thể giữ nguyên ở Pull Object to Rail và Prong Editor vì hai lệnh chỉnh vật thể hiện hữu.
 
 | Mốc | Lệnh | Ví dụ trong video |
 |---|---|---|
@@ -46,13 +46,13 @@ Trong bản VB6 decompile, các form Head, Bezel, Bezel Cutter, Prong Adder, Pro
 
 Ở 00:35 trong lần quay đầu, các đường chéo nối về đỉnh đầu tiên khi chia tam giác mặt bàn đá oval. Bộ lọc cạnh hiển thị nay nhận diện hai tam giác kề nhau trên mặt bàn phẳng và giữ đường bao. Chương Clayoo quay lại bằng góc nhìn từ trên và góc ngang tô mặt. Với đá 6 × 3 mm, tâm hộp bao XY sau khi tạo vành là (0, 0) mm cho cả hai vật thể. So sánh trước và sau xác nhận mesh và phép đặt của đá không đổi. [Xem riêng chương Clayoo Bezel](../../build/settings-recording-20261202/oval-fixed/Clayoo-Bezel.mp4).
 
-Mẫu oval trong thư viện Diamond của Matrix 9 có một mặt bàn phẳng với tám cạnh. Trong OM9, Gem Loader nay giữ mặt bàn thành một mặt CAD khi tạo B-rep. Kiểm thử với 4, 16 và 128 đỉnh xác nhận số cạnh CAD trên mặt bàn bằng số cạnh đường bao và thể tích khối khớp mesh trong 0,000001 mm³. Trên viên oval 6 × 3 × 2 mm, hai ảnh lấy từ cùng một camera sau khi tạo B-rep bằng CMD. Các cạnh hội tụ xuống chóp đá vẫn nhìn xuyên được trong Wireframe. Undo trả tài liệu về trạng thái trống. Mẫu OM9 mặc định có 16 cạnh mặt bàn, nên kết quả này chỉ xác nhận cách biểu diễn mặt phẳng và đường biên. [Đối chiếu Wireframe và Shaded trong OM9](../../build/settings-recording-20261202/oval-fixed/Oval-Wireframe-Shaded.png).
+Mẫu oval trong thư viện Diamond của Matrix 9 có một mặt bàn phẳng với tám cạnh. Trong LAMYNUS, Gem Loader nay giữ mặt bàn thành một mặt CAD khi tạo B-rep. Kiểm thử với 4, 16 và 128 đỉnh xác nhận số cạnh CAD trên mặt bàn bằng số cạnh đường bao và thể tích khối khớp mesh trong 0,000001 mm³. Trên viên oval 6 × 3 × 2 mm, hai ảnh lấy từ cùng một camera sau khi tạo B-rep bằng CMD. Các cạnh hội tụ xuống chóp đá vẫn nhìn xuyên được trong Wireframe. Undo trả tài liệu về trạng thái trống. Mẫu LAMYNUS mặc định có 16 cạnh mặt bàn, nên kết quả này chỉ xác nhận cách biểu diễn mặt phẳng và đường biên. [Đối chiếu Wireframe và Shaded trong LAMYNUS](../../build/settings-recording-20261202/oval-fixed/Oval-Wireframe-Shaded.png).
 
 FFmpeg đã giải mã toàn bộ 2.882 khung hình H.264. FFprobe xác nhận 12 chương, 1440 × 1000, 12 fps, 240,167 giây. SHA-256 của MP4 là `F37E4E64E2AE2B6AF244F860787203D509A35AB3D8DB17CEFB373BE3AC83DE8C`. Video dùng Book 2 trang PDF 242–271 và Addendum trang PDF 20–22 làm hướng dẫn. Việc đo so sánh với mô hình xuất từ Matrix 9 vẫn còn mở.
 
 - Kiểm thử `settings_commands`, `head_commands` và `ring_cutters` chạy với OCCT. Ca Prong Builder đi từ mã biểu tượng qua controller đến số lượng chấu thực tế và dữ liệu của từng chấu.
 - Ca add-on `object_on_surface_previews_the_same_oriented_copy_it_commits` kiểm tra điểm đặt, trục X/Z, đỉnh và tam giác preview của một khối bất đối xứng khi xoay 90°, bật Flip và đặt offset 0,5 mm. Ca Clayoo kiểm cả thứ tự mép trong/ngoài vì một mesh tự cắt vẫn có thể kín và có thể tích dương.
-- Hai ca tích hợp kiểm cả 12 mã với gói tắt và bật. Một ca nạp gói qua DLL Windows thật trong hồ sơ tạm. Cả hai chạy Clayoo Bezel lần lượt bằng biểu tượng và CMD với đá oval OM9 6 × 3 mm, xoay 90° và tịnh tiến. Preview giữ nguyên tài liệu. Khi xác nhận, tâm và trục dài của vành khớp đá, bản ghi đá gốc còn nguyên, style được lưu riêng và một lần Undo khôi phục các vật thể ban đầu. Chưa kiểm đá nằm trong block instance.
+- Hai ca tích hợp kiểm cả 12 mã với gói tắt và bật. Một ca nạp gói qua DLL Windows thật trong hồ sơ tạm. Cả hai chạy Clayoo Bezel lần lượt bằng biểu tượng và CMD với đá oval LAMYNUS 6 × 3 mm, xoay 90° và tịnh tiến. Preview giữ nguyên tài liệu. Khi xác nhận, tâm và trục dài của vành khớp đá, bản ghi đá gốc còn nguyên, style được lưu riêng và một lần Undo khôi phục các vật thể ban đầu. Chưa kiểm đá nằm trong block instance.
 - Fixture Python kiểm SVG Settings được ưu tiên khi xuất và Clayoo dùng lại đúng tài nguyên SubD.
 - Đã đạt 53 ca ứng dụng (Settings, Head, Ring Cutters và danh mục), 22 ca của hai thư viện add-on, 2 ca tích hợp ở trên và 19 ca xuất biểu tượng. Khi chạy rộng hơn, hai ca ngoài Settings còn lỗi ở Union và Box. Bộ kiểm đồng bộ tài liệu toàn gói còn báo các trang lệnh Gems/SubD lệch manifest.
-- Chưa đo sai số so với hình học xuất từ Matrix 9 trên cùng bộ đá, chưa nghiệm thu bằng chuột và ảnh chụp đủ 12 bảng trên desktop. Bước đối chiếu tiếp theo là dựng cùng một bezel trên cùng đá oval trong Matrix và OM9, đo tiết diện tại girdle, chân, seat và dome khi thay từng tham số của Addendum trang 21–22.
+- Chưa đo sai số so với hình học xuất từ Matrix 9 trên cùng bộ đá, chưa nghiệm thu bằng chuột và ảnh chụp đủ 12 bảng trên desktop. Bước đối chiếu tiếp theo là dựng cùng một bezel trên cùng đá oval trong Matrix và LAMYNUS, đo tiết diện tại girdle, chân, seat và dome khi thay từng tham số của Addendum trang 21–22.

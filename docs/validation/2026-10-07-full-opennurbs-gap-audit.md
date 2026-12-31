@@ -11,7 +11,7 @@ trao đổi 3DM được kiểm chứng, nhưng còn thiếu adapter, ngữ ngh�
 tương thích phiên bản và kiểm chứng theo từng loại dữ liệu. Đây là kiểm toán
 code và bằng chứng hiện có; không phải một lượt chạy mới toàn bộ CAD tests.
 
-Phạm vi kiểm tra: source `H:/FreeCAD-src/build/om9-dev`; openNURBS pin
+Phạm vi kiểm tra: source `H:/FreeCAD-src/build/lamynus-dev`; openNURBS pin
 `eb92af3ba1806b0a34a99aba0d3bda83e3d46083`; xuất công khai nhắm Rhino5/V5.
 Hợp đồng đã duyệt: `docs/superpowers/specs/2026-10-06-full-opennurbs-design.md`.
 Dữ liệu kiểm toán: `docs/3dm-full-support-audit.json`; chạy lại bằng
@@ -99,7 +99,7 @@ ngưỡng0.001 mm; raw bbox49/50 vẫn riêng. Đây là dữ liệu test lịch
 ở slice trước, không phải native/GUI run mới trong kiểm toán này. Nó không bao
 phủ annotation, render resources, SubD, toàn bộ16 component/6 document categories.
 
-So sánh trực tiếp5 file đại diện với `H:/FreeCAD-src/Mod/OpenMatrix9`: ba file
+So sánh trực tiếp5 file đại diện với `H:/FreeCAD-src/Mod/Lamynus`: ba file
 `ThreeDm.py`, `Gui/ThreeDmArchive.cpp`, `Gui/ThreeDmBrep.cpp` khác SHA; primary
 chưa có `Gui/ThreeDmMerge.cpp` và `docs/3dm-coverage.json`. Vì vậy không được gắn
 bằng chứng runtime riêng cho source/binary public hoặc bản FreeCAD cài sẵn.

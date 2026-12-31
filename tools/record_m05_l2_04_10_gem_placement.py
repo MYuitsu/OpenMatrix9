@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Record the M05 ``OM9-L2-04-10`` gems-on-curves/surfaces capability from real runs.
+"""Record the M05 ``LAMYNUS-L2-04-10`` gems-on-curves/surfaces capability from real runs.
 
 Scope: all eleven L3 of ``02-febe-gem-on-curves-and-surfaces``:
 
-* ``OM9-L3-04-10-001`` gem on curve basic;
-* ``OM9-L3-04-10-002`` gem on curve advanced (taper);
-* ``OM9-L3-04-10-003`` gem count on curve;
-* ``OM9-L3-04-10-004`` gem list on curve (heterogeneous stones);
-* ``OM9-L3-04-10-005`` gem on curve multi (atomic);
-* ``OM9-L3-04-10-006`` gem profile curve and guides;
-* ``OM9-L3-04-10-007`` gem on surface;
-* ``OM9-L3-04-10-008`` gem follow underlying curve;
-* ``OM9-L3-04-10-009`` gem flow placement;
-* ``OM9-L3-04-10-010`` gem splop on surface;
-* ``OM9-L3-04-10-011`` gem to curve/surface history links.
+* ``LAMYNUS-L3-04-10-001`` gem on curve basic;
+* ``LAMYNUS-L3-04-10-002`` gem on curve advanced (taper);
+* ``LAMYNUS-L3-04-10-003`` gem count on curve;
+* ``LAMYNUS-L3-04-10-004`` gem list on curve (heterogeneous stones);
+* ``LAMYNUS-L3-04-10-005`` gem on curve multi (atomic);
+* ``LAMYNUS-L3-04-10-006`` gem profile curve and guides;
+* ``LAMYNUS-L3-04-10-007`` gem on surface;
+* ``LAMYNUS-L3-04-10-008`` gem follow underlying curve;
+* ``LAMYNUS-L3-04-10-009`` gem flow placement;
+* ``LAMYNUS-L3-04-10-010`` gem splop on surface;
+* ``LAMYNUS-L3-04-10-011`` gem to curve/surface history links.
 
 Every L3 in this module is a command with a human-facing M05-UI gate
 (``requires_manual_test: true``), so no reviewer signature is claimed and no
@@ -21,7 +21,7 @@ Every L3 in this module is a command with a human-facing M05-UI gate
 never DONE.
 
 Each L3 directory receives ``source_crosswalk.json`` (L4-01), ``api.md`` +
-``positive.json`` + ``negative.json`` (L4-02), one ``OM9-L4-10-0xx-03`` receipt + log
+``positive.json`` + ``negative.json`` (L4-02), one ``LAMYNUS-L4-10-0xx-03`` receipt + log
 (L4-03) and ``observed.json``.
 
 Usage::
@@ -42,7 +42,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 KEY = "m05-l2-04-10-gem-placement-2026-10-27"
 MILESTONE_KEY = "M05"
-BATCH = ROOT / "implementation" / "evidence" / MILESTONE_KEY / "OM9-L2-04-10"
+BATCH = ROOT / "implementation" / "evidence" / MILESTONE_KEY / "LAMYNUS-L2-04-10"
 L3_ROOT = (
     ROOT
     / "Lamynus_Milestones"
@@ -164,7 +164,7 @@ CHANGED = [
 MANUAL = "M05-UI"
 
 L3_PACKAGES = {
-    "OM9-L3-04-10-001": {
+    "LAMYNUS-L3-04-10-001": {
         "title": "Gem On Curve Basic",
         "folder": "L3-001 - Gem On Curve Basic",
         "command": "BuilderGemOnCrv / gvGemOnCrv",
@@ -216,7 +216,7 @@ L3_PACKAGES = {
             "an_option_the_tool_does_not_use_is_a_typed_refusal",
         ],
     },
-    "OM9-L3-04-10-002": {
+    "LAMYNUS-L3-04-10-002": {
         "title": "Gem On Curve Advanced",
         "folder": "L3-002 - Gem On Curve Advanced",
         "command": "BuilderGemOnCrvAdvanced / gvGemOnCrvAdvanced",
@@ -252,7 +252,7 @@ L3_PACKAGES = {
         "positive_note": "monotonic variable-diameter row between the two requested sizes",
         "negative_note": "bad sizes and mismatched spec lists are typed refusals",
     },
-    "OM9-L3-04-10-003": {
+    "LAMYNUS-L3-04-10-003": {
         "title": "Gem Count On Curve",
         "folder": "L3-003 - Gem Count On Curve",
         "command": "BuilderGemCountOnCrv / gvGemCountOnCrv",
@@ -289,7 +289,7 @@ L3_PACKAGES = {
         "positive_note": "fit count derives from arc length, stone diameter and the requested gap",
         "negative_note": "a non-fitting row is refused instead of placing a partial row",
     },
-    "OM9-L3-04-10-004": {
+    "LAMYNUS-L3-04-10-004": {
         "title": "Gem List On Curve",
         "folder": "L3-004 - Gem List On Curve",
         "command": "BuilderGemListOnCrv / gvGemListOnCrv",
@@ -324,7 +324,7 @@ L3_PACKAGES = {
         "positive_note": "heterogeneous diameters placed in order with per-stone specs",
         "negative_note": "empty or invalid stone lists are typed refusals",
     },
-    "OM9-L3-04-10-005": {
+    "LAMYNUS-L3-04-10-005": {
         "title": "Gem On Curve Multi",
         "folder": "L3-005 - Gem On Curve Multi",
         "command": "BuilderGemOnCrvMulti / gvGemOnCrvMulti",
@@ -359,7 +359,7 @@ L3_PACKAGES = {
         "positive_note": "one atomic transaction for a run on every selected curve",
         "negative_note": "missing curves and unplaceable curves are typed refusals",
     },
-    "OM9-L3-04-10-006": {
+    "LAMYNUS-L3-04-10-006": {
         "title": "Gem Profile Curve And Guides",
         "folder": "L3-006 - Gem Profile Curve And Guides",
         "command": "BuilderGemProfile / BuilderGemGuides / gvGemProfile / gvGemGuides",
@@ -394,7 +394,7 @@ L3_PACKAGES = {
         "positive_note": "profile, girdle and per-stone guide curves built from the placement",
         "negative_note": "too few stones and degenerate guides are typed refusals",
     },
-    "OM9-L3-04-10-007": {
+    "LAMYNUS-L3-04-10-007": {
         "title": "Gem On Surface",
         "folder": "L3-007 - Gem On Surface",
         "command": "BuilderGemOnSurface / gvGemOnSurface",
@@ -430,7 +430,7 @@ L3_PACKAGES = {
         "positive_note": "surface normal frame, UV grid placement and a UV-bearing link",
         "negative_note": "out-of-domain UVs and degenerate normals are typed refusals",
     },
-    "OM9-L3-04-10-008": {
+    "LAMYNUS-L3-04-10-008": {
         "title": "Gem Follow Underlying Curve",
         "folder": "L3-008 - Gem Follow Underlying Curve",
         "command": "BuilderGemFollow / gvGemFollow",
@@ -465,7 +465,7 @@ L3_PACKAGES = {
         "positive_note": "arc-length follow reuses the link and keeps gem identity",
         "negative_note": "lost sources become visible conflicts; stale writes are refused",
     },
-    "OM9-L3-04-10-009": {
+    "LAMYNUS-L3-04-10-009": {
         "title": "Gem Flow Placement",
         "folder": "L3-009 - Gem Flow Placement",
         "command": "BuilderGVDGemFlow / gvGemFlow",
@@ -510,7 +510,7 @@ L3_PACKAGES = {
             "flow_carries_surface_stones_onto_another_surface",
         ],
     },
-    "OM9-L3-04-10-010": {
+    "LAMYNUS-L3-04-10-010": {
         "title": "Gem Splop On Surface",
         "folder": "L3-010 - Gem Splop On Surface",
         "command": "BuilderGVDGemSplop / gvGemSplop",
@@ -545,7 +545,7 @@ L3_PACKAGES = {
         "positive_note": "sphere-style projection onto the surface normal with a UV link",
         "negative_note": "degenerate normals and bad parameters are typed refusals",
     },
-    "OM9-L3-04-10-011": {
+    "LAMYNUS-L3-04-10-011": {
         "title": "Gem To Curve Surface History Links",
         "folder": "L3-011 - Gem To Curve Surface History Links",
         "command": "GemPlacementLinks / gvGemPlacementLinks",
@@ -715,7 +715,7 @@ def main() -> int:
             ],
             "planning_tree_touched": False,
             "notes": [
-                "The gem body remains the mesh/record owner of OM9-L2-04-09; this module only "
+                "The gem body remains the mesh/record owner of LAMYNUS-L2-04-09; this module only "
                 "computes placement stations and the link.",
                 "The Matrix command names of the family are preserved and dispatch to one session.",
                 "Placement is pure data: no function mutates the document, the caller commits one "
@@ -923,7 +923,7 @@ def main() -> int:
         BATCH / "observed.json",
         {
             "schema": "lamynus.m05.l2_gem_placement_evidence.v1",
-            "l2_id": "OM9-L2-04-10",
+            "l2_id": "LAMYNUS-L2-04-10",
             "title": "Gems On Curves And Surfaces",
             "date": "2026-10-27",
             "target": TARGET,
@@ -964,7 +964,7 @@ def main() -> int:
         },
     )
     (BATCH / "README.md").write_text(
-        f"""# OM9-L2-04-10 Gems On Curves And Surfaces — evidence
+        f"""# LAMYNUS-L2-04-10 Gems On Curves And Surfaces — evidence
 
 Automated run on 2026-10-27 (`{TARGET}`), source revision `{head}`
 ({'dirty' if dirty else 'clean'} checkout).
@@ -1010,9 +1010,9 @@ All eleven L3 are commands with a human-facing M05-UI gate, so none is marked DO
         "stage": "feature-port",
         "status": "gem_placement_automated_verified_manual_gates_open",
         "target": TARGET,
-        "feature_ids": ["OM9-L2-04-10"],
+        "feature_ids": ["LAMYNUS-L2-04-10"],
         "scope": (
-            "M05 OM9-L2-04-10 gems on curves and surfaces: typed placement owner in "
+            "M05 LAMYNUS-L2-04-10 gems on curves and surfaces: typed placement owner in "
             "lamynus-core::gem_placement (arc-length rows, taper, count, heterogeneous list, atomic "
             "multi, profile/guides, surface frames, follow/flow/splop) plus the persisted "
             "lamynus.gem.placement link; lamynus-app session wires the eleven Matrix commands and applies "
@@ -1027,9 +1027,9 @@ All eleven L3 are commands with a human-facing M05-UI gate, so none is marked DO
         ),
         "outputs": CHANGED,
         "evidence": [
-            "implementation/evidence/M05/OM9-L2-04-10/observed.json",
-            "implementation/evidence/M05/OM9-L2-04-10/README.md",
-            *[f"implementation/evidence/M05/OM9-L2-04-10/{item['artifact']}" for item in results],
+            "implementation/evidence/M05/LAMYNUS-L2-04-10/observed.json",
+            "implementation/evidence/M05/LAMYNUS-L2-04-10/README.md",
+            *[f"implementation/evidence/M05/LAMYNUS-L2-04-10/{item['artifact']}" for item in results],
             *[
                 f"implementation/evidence/M05/{l3}/observed.json"
                 for l3 in L3_PACKAGES
@@ -1086,11 +1086,11 @@ All eleven L3 are commands with a human-facing M05-UI gate, so none is marked DO
             ],
         },
         "evidence": [
-            "implementation/evidence/M05/OM9-L2-04-10/observed.json",
-            "implementation/evidence/M05/OM9-L2-04-10/README.md",
-            "implementation/evidence/M05/OM9-L2-04-10/core-gem-placement.log",
-            "implementation/evidence/M05/OM9-L2-04-10/app-gem-placement.log",
-            "implementation/evidence/M05/OM9-L2-04-10/workspace-check.log",
+            "implementation/evidence/M05/LAMYNUS-L2-04-10/observed.json",
+            "implementation/evidence/M05/LAMYNUS-L2-04-10/README.md",
+            "implementation/evidence/M05/LAMYNUS-L2-04-10/core-gem-placement.log",
+            "implementation/evidence/M05/LAMYNUS-L2-04-10/app-gem-placement.log",
+            "implementation/evidence/M05/LAMYNUS-L2-04-10/workspace-check.log",
         ],
         "notes": (
             "Placement trả dữ liệu thuần; apply là một transaction. Link lamynus.gem.placement lưu "

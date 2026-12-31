@@ -128,7 +128,7 @@ void commit(App::Document& doc,const char* label) {
     const bool deformable=lamynus_circle_deformable();const double fitDeviation=lamynus_circle_deviation(false),approxDeviation=lamynus_circle_deviation(true);
     QJsonObject metadata{{"LamynusCurveConstruction",QString::fromStdString(construction)},{"LamynusGeometryResult",QString::fromStdString(result)}};
     if(!units.empty())metadata["LamynusUnitContext"]=QString::fromStdString(units);
-    if(std::string(label)=="Circle"||std::string(label)=="Rectangle")metadata["LamynusFeatureId"]=std::string(label)=="Circle"?"OM9-CURVE-005":"OM9-CURVE-004";
+    if(std::string(label)=="Circle"||std::string(label)=="Rectangle")metadata["LamynusFeatureId"]=std::string(label)=="Circle"?"LAMYNUS-CURVE-005":"LAMYNUS-CURVE-004";
     if(std::string(label)=="Circle"){metadata["CircleDeformable"]=deformable;metadata["CircleFitDeviation"]=fitDeviation;metadata["CircleApproxDeviation"]=approxDeviation;}
     LamynusGui::CurvePublication publication(doc,label,construction,units,circleLayer);
     publication.prepare(shape.value,outputName,metadata);publication.open();
@@ -142,7 +142,7 @@ void commit(App::Document& doc,const char* label) {
         if(!historyCreated&&PyObject_SetAttrString(object.value,"Shape",shape.value)<0)throw std::runtime_error("Cannot assign Curve shape");
         if(std::string(label)=="Rectangle"||std::string(label)=="Circle") {
             PyRef property(PyObject_CallMethod(object.value,"addProperty","sss","App::PropertyString","LamynusFeatureId","Lamynus"));
-            PyRef id(PyUnicode_FromString(std::string(label)=="Circle"?"OM9-CURVE-005":"OM9-CURVE-004"));
+            PyRef id(PyUnicode_FromString(std::string(label)=="Circle"?"LAMYNUS-CURVE-005":"LAMYNUS-CURVE-004"));
             if(PyObject_SetAttrString(object.value,"LamynusFeatureId",id.value)<0)throw std::runtime_error("Cannot assign Curve feature ID");
         }
         if(std::string(label)=="Circle") {
@@ -478,7 +478,7 @@ bool CurveController::eventFilter(QObject* watched,QEvent* event) {
             else if(lamynus_ellipse_reference_mode()==1)return false;
             {Base::PyGILStateLocker lock;verifyEllipseReferences(*App::GetApplication().getActiveDocument());}
         }
-        // OM9-CURVE-003: close within 10 logical pixels, independently of Osnap.
+        // LAMYNUS-CURVE-003: close within 10 logical pixels, independently of Osnap.
         if(QString::fromUtf8(lamynus_command_id(command))=="InterpCrv"&&lamynus_curve_preview_count()>=3&&!mouse->modifiers().testFlag(Qt::AltModifier)){
             const double first[3]={lamynus_curve_preview_coordinate(0,0),lamynus_curve_preview_coordinate(0,1),lamynus_curve_preview_coordinate(0,2)};
             SbVec3f projected;viewer->getSoRenderManager()->getCamera()->getViewVolume(float(viewer->viewport()->width())/viewer->viewport()->height()).projectToScreen(SbVec3f(float(first[0]),float(first[1]),float(first[2])),projected);

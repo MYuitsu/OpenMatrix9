@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Contract tests for OM9-L3-01-02-005 (Command Option Parser) and
-//! OM9-L3-01-02-009 (Command Repeat And Dispatch), driven by their fixtures.
+//! Contract tests for LAMYNUS-L3-01-02-005 (Command Option Parser) and
+//! LAMYNUS-L3-01-02-009 (Command Repeat And Dispatch), driven by their fixtures.
 use lamynus_app::option_parser::parse_option;
 use lamynus_app::session::{CmdPhase, Controller, InvocationOrigin, LINE, POINT};
 use lamynus_core::budget::Limits;
@@ -59,7 +59,7 @@ fn phase_name(phase: CmdPhase) -> &'static str {
 
 #[test]
 fn o1_to_o4_the_parser_reads_the_declared_options() {
-    let document = fixture("OM9-L3-01-02-005", "positive.json");
+    let document = fixture("LAMYNUS-L3-01-02-005", "positive.json");
     let descriptor = Controller::line_descriptor();
 
     // O1: a flag, without case or padding.
@@ -146,7 +146,7 @@ fn o1_to_o4_the_parser_reads_the_declared_options() {
 
 #[test]
 fn p1_to_p10_every_bad_option_is_refused_with_a_reason() {
-    let document = fixture("OM9-L3-01-02-005", "negative.json");
+    let document = fixture("LAMYNUS-L3-01-02-005", "negative.json");
     for case in document["cases"].as_array().unwrap() {
         let id = case["id"].as_str().unwrap();
         let typed = case["typed"].as_str().unwrap();
@@ -172,7 +172,7 @@ fn p1_to_p10_every_bad_option_is_refused_with_a_reason() {
 
 #[test]
 fn q1_to_q3_and_r1_to_r4_repeat_runs_the_last_repeatable_command() {
-    let document = fixture("OM9-L3-01-02-009", "positive.json");
+    let document = fixture("LAMYNUS-L3-01-02-009", "positive.json");
 
     // Q1: LINE, then an empty Enter repeats it in a fresh session.
     let case = &document["positive_cases"][0];
@@ -280,7 +280,7 @@ fn q1_to_q3_and_r1_to_r4_repeat_runs_the_last_repeatable_command() {
 
 #[test]
 fn s1_to_s3_a_destructive_command_is_never_repeated() {
-    let document = fixture("OM9-L3-01-02-009", "negative.json");
+    let document = fixture("LAMYNUS-L3-01-02-009", "negative.json");
 
     // S1: no file feature may ever enter the repeat slot.
     let case = &document["cases"][0];
@@ -326,7 +326,7 @@ fn s1_to_s3_a_destructive_command_is_never_repeated() {
 
 #[test]
 fn fixture_design_pairs_are_present() {
-    for l3 in ["OM9-L3-01-02-005", "OM9-L3-01-02-009"] {
+    for l3 in ["LAMYNUS-L3-01-02-005", "LAMYNUS-L3-01-02-009"] {
         for name in ["positive.json", "negative.json"] {
             let _ = fixture(l3, name);
         }
@@ -339,7 +339,7 @@ fn fixture_design_pairs_are_present() {
 }
 
 /// A bare number follows the document unit (Matrix behaviour); an explicit suffix
-/// always wins (OM9-L3-01-08-001). The command layer shares the single unit table
+/// always wins (LAMYNUS-L3-01-08-001). The command layer shares the single unit table
 /// with the typed numeric layer, so it cannot drift.
 #[test]
 fn a_bare_option_number_follows_the_document_unit() {

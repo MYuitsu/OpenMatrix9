@@ -57,11 +57,11 @@ exe when hardlinks are unavailable. No FreeCAD host or dependency runtime is clo
 no root CMake configuration is run, and no user application is stopped.
 
 The shared Gumball host PID75944 remains live at read-only inspection. Matching
-OM9 GUI acceptance requires that host to close before updating the shared App
-DLL, followed by the standalone OpenMatrix9Gui build and existing caller checks.
+LAMYNUS GUI acceptance requires that host to close before updating the shared App
+DLL, followed by the standalone LamynusGui build and existing caller checks.
 Runtime21/API11 caller462 checks and Rust808 are historical evidence and are
 not relabeled as API19 GUI acceptance. These C++ changes are required native
-journal/signal/ownership adapters; portable OM9 logic and existing solvers are reused.
+journal/signal/ownership adapters; portable LAMYNUS logic and existing solvers are reused.
 
 ## Remaining full chapter work
 

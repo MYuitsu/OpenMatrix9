@@ -1,4 +1,4 @@
-# Durable Builder History foundation — OM9-HISTORY-001 / OM9-GEM-027
+# Durable Builder History foundation — LAMYNUS-HISTORY-001 / LAMYNUS-GEM-027
 
 <!-- rhino-core-builder-conversion-20261011:start -->
 Builder giữ native ModifiedShape topology map, template snapshot độc lập và
@@ -86,7 +86,7 @@ current dimensions before writes.
 All mutating APIs require valid native wrappers, objects still contained by their
 documents, and the active editable GUI document with FreeCAD Control permission,
 no active edit task and no closing document. `featureId` requires the exact
-syntactic form `OM9-<1–16 uppercase domain letters>-<001–999>`. This stores feature
+syntactic form `LAMYNUS-<1–16 uppercase domain letters>-<001–999>`. This stores feature
 identity; it does not claim the corresponding original command solver exists.
 Generic builder names and malformed identities are rejected before writes.
 

@@ -1,10 +1,10 @@
-//! Arc Blend (`ArcBlend`, OM9-CURVE-056): tangent arc between two curve ends.
+//! Arc Blend (`ArcBlend`, LAMYNUS-CURVE-056): tangent arc between two curve ends.
 
 use lamynus_core::geometry::{Curve, Geometry, Point3};
 
 use super::{Controller, Error};
 
-pub const ARC_BLEND: &str = "OM9-CURVE-056";
+pub const ARC_BLEND: &str = "LAMYNUS-CURVE-056";
 
 #[derive(Debug, Clone)]
 pub struct ArcBlendPending {

@@ -1,10 +1,10 @@
-//! Apply UV Curves (`ApplyCrv`, OM9-CURVE-024).
+//! Apply UV Curves (`ApplyCrv`, LAMYNUS-CURVE-024).
 
 use lamynus_core::geometry::Geometry;
 
 use super::{Controller, Error};
 
-pub const APPLY_CRV: &str = "OM9-CURVE-024";
+pub const APPLY_CRV: &str = "LAMYNUS-CURVE-024";
 
 impl Controller {
     pub fn dispatch_apply_crv(&mut self) -> Result<(), Error> {

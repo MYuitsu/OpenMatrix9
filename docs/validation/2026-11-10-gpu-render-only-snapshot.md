@@ -21,7 +21,7 @@ held usable, charged render buffers. The complete offscreen GPU publication
 suite passed 29 tests, including Sphere selection, preview visibility,
 Undo/Redo, old-document rejection and resource lifetime. The no-default
 presentation suite passed 14 tests and a no-default old-document offscreen
-test passed. Builds used `CARGO_TARGET_DIR=L:/om9-target` and `-j 2`.
+test passed. Builds used `CARGO_TARGET_DIR=L:/lamynus-target` and `-j 2`.
 Public-source audit and `git diff --check` passed.
 
 This change does not remove display ownership from a live document or Undo,

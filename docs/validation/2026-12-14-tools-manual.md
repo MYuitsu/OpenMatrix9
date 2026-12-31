@@ -1,6 +1,6 @@
 # Tools · Đối chiếu 31 lệnh với Matrix
 
-Phạm vi là 31 nút trong Resources/menu/layout.json. Số trang dưới đây tính theo PDF Matrix 8 Book 2, chương Tools. Danh mục gốc ở trang 133. Đối chiếu thêm thao tác F6, MSR và Sweep trong Book 1. Những tiện ích OM9 được ghi riêng. Các trang và tệp mẫu thương mại ở ngoài kho mã.
+Phạm vi là 31 nút trong Resources/menu/layout.json. Số trang dưới đây tính theo PDF Matrix 8 Book 2, chương Tools. Danh mục gốc ở trang 133. Đối chiếu thêm thao tác F6, MSR và Sweep trong Book 1. Những tiện ích LAMYNUS được ghi riêng. Các trang và tệp mẫu thương mại ở ngoài kho mã.
 
 ## Kiểm tra theo lệnh
 
@@ -45,7 +45,7 @@ Phạm vi là 31 nút trong Resources/menu/layout.json. Số trang dưới đây
 - Dùng phiên bản Matrix đã tạo lại từ manifest nguồn. Kiểm thử Tools riêng và Matrix chung, kiểm tra cả khi tắt add-on.
 - Mỗi lệnh cần thử bằng menu, CMD, các đường F6 và MCP được hỗ trợ. So sánh nguồn, xem trước, kết quả, Cancel, Undo, Redo, lưu và mở lại. Kết quả gọi qua controller chưa xác nhận thao tác chuột hoặc ảnh GPU.
 - Tệp DDLR-651 chỉ dùng làm dữ liệu kiểm thử riêng. Kiểm tra mã đối tượng, layer, 19 viên đá, mặt NURBS và độ thẳng của tiết diện sau khi thay Bottom Thickness. Không lưu đè tệp nguồn.
-- Trình đọc 3DM cần worker trao đổi dữ liệu của OM9. Tệp xem trước không được ghi vào bản vẽ trước khi nhấn Add. Mở lại thư mục khi tệp đã thay đổi.
+- Trình đọc 3DM cần worker trao đổi dữ liệu của LAMYNUS. Tệp xem trước không được ghi vào bản vẽ trước khi nhấn Add. Mở lại thư mục khi tệp đã thay đổi.
 
 ## Kết quả Windows ngày 14-12-2026
 
@@ -68,5 +68,5 @@ Danh mục tại máy có 244 tệp Bermark. Một mẫu Engagement đã qua xem
 ### Bản thử
 
 - Host debug được build với hai worker BRep hiện hữu và dấu kiểm SHA-256 trong cargo-20261214-174004-234294-16116.log.
-- Gói Matrix dùng bản dựng riêng có tính năng export trong cargo-20261214-173757-837348-57820.log. Kiểm tra bằng om9-addon validate cho kết quả 344 tệp, 339 lệnh và 741 thiết lập trên toàn gói. SHA-256 ZIP là `f2408bb4075a5d2a417599e27f9c63f0762c37d963bb7302a586036b463cd4bb`.
+- Gói Matrix dùng bản dựng riêng có tính năng export trong cargo-20261214-173757-837348-57820.log. Kiểm tra bằng lamynus-addon validate cho kết quả 344 tệp, 339 lệnh và 741 thiết lập trên toàn gói. SHA-256 ZIP là `f2408bb4075a5d2a417599e27f9c63f0762c37d963bb7302a586036b463cd4bb`.
 - Không chép thư viện thương mại, tài liệu PDF hoặc mô hình riêng vào gói. Gói ZIP là add-on, cần host mới để có đầy đủ thay đổi History, giao diện thư viện và tiến trình nền. Chưa thay phiên bản release hay cấu hình MCP đang hoạt động.

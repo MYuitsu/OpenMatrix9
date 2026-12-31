@@ -1,4 +1,4 @@
-//! OM9-VIEW-003/004/008/009 shared viewport behavior.
+//! LAMYNUS-VIEW-003/004/008/009 shared viewport behavior.
 use std::sync::{
     Mutex, OnceLock,
     atomic::{AtomicBool, Ordering},

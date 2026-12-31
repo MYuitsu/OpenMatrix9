@@ -2,7 +2,7 @@
 
 ## Fixture and method
 
-This test opens the existing local `Oval-Pave.om9` study. The source has 56 meshes including one oval center stone, 14 round side stones, 36 prongs, a band, two gallery rails and two pipes. Its SHA-256 is `cf70880708f105246ba70908ee1041196ce52190ec2f7e01da4b226fa5d3d605`. The jewelry model and screenshots stay in the ignored build tree. Tests open the archive in place without saving it.
+This test opens the existing local `Oval-Pave.lamx` study. The source has 56 meshes including one oval center stone, 14 round side stones, 36 prongs, a band, two gallery rails and two pipes. Its SHA-256 is `cf70880708f105246ba70908ee1041196ce52190ec2f7e01da4b226fa5d3d605`. The jewelry model and screenshots stay in the ignored build tree. Tests open the archive in place without saving it.
 
 The first replay with the previous executable stalled during startup before any camera input. The baseline below adds a repaint request during the diagnostic UI pass and an orbit-only path to the existing native-window navigation replay. Both builds use the same renderer settings, scene, framing, scripted right-button input and automatic cadence. The tests maximize Perspective, fit the model and move the eye closer by dividing target distance by the zoom factor. The test takes a screenshot with the button down, then releases at the same cursor location and waits for a settled image. The final harness adds four stationary pointer ticks before capture so the prior submission can publish. Screenshot encoding is synchronous and not representative of interactive work.
 
@@ -10,17 +10,17 @@ The default Light run uses a 1600 × 1000 native window. The CAD pane expands to
 
 ## Reproduction
 
-Use an empty interaction log path on each run and leave `OM9_FRAME_HZ` unset. Replace the paths with local absolute paths when using another checkout. The example shows the final Shaded run. For the close pass use zoom 2.1 and 454 steps. For Wireframe and Plastic substitute the corresponding command. No audit variables are needed in normal use.
+Use an empty interaction log path on each run and leave `LAMYNUS_FRAME_HZ` unset. Replace the paths with local absolute paths when using another checkout. The example shows the final Shaded run. For the close pass use zoom 2.1 and 454 steps. For Wireframe and Plastic substitute the corresponding command. No audit variables are needed in normal use.
 
 ```powershell
-$env:OM9_NAVIGATION_AUDIT = "364"
-$env:OM9_NAVIGATION_AUDIT_VIEWS = "1"
-$env:OM9_NAVIGATION_AUDIT_ORBIT = "Shaded"
-$env:OM9_NAVIGATION_AUDIT_ZOOM = "1.22"
-$env:OM9_INTERACTION_LOG = "L:/OpenMatrix9/build/logs/pave-example.jsonl"
-$env:OM9_NAVIGATION_AUDIT_MOVING_SCREENSHOT = "L:/OpenMatrix9/build/logs/pave-example-moving.png"
-$env:OM9_NAVIGATION_AUDIT_SCREENSHOT = "L:/OpenMatrix9/build/logs/pave-example.png"
-rtk proxy target/release/om9.exe --ui build/logs/ring-mcp-1213-0744/Oval-Pave.om9
+$env:LAMYNUS_NAVIGATION_AUDIT = "364"
+$env:LAMYNUS_NAVIGATION_AUDIT_VIEWS = "1"
+$env:LAMYNUS_NAVIGATION_AUDIT_ORBIT = "Shaded"
+$env:LAMYNUS_NAVIGATION_AUDIT_ZOOM = "1.22"
+$env:LAMYNUS_INTERACTION_LOG = "L:/Lamynus/build/logs/pave-example.jsonl"
+$env:LAMYNUS_NAVIGATION_AUDIT_MOVING_SCREENSHOT = "L:/Lamynus/build/logs/pave-example-moving.png"
+$env:LAMYNUS_NAVIGATION_AUDIT_SCREENSHOT = "L:/Lamynus/build/logs/pave-example.png"
+rtk proxy target/release/lamynus.exe --ui build/logs/ring-mcp-1213-0744/Oval-Pave.lamx
 ```
 
 For each run, count distinct published Perspective frame IDs over the dragging interval, excluding the initial 500 ms and final 250 ms. Divide this count by the full remaining time. Compute publication gaps from successive timestamps in that window. GPU times come from the viewport timer, excluding application presentation and VSync. Inspect `viewport_counters` for moving target size, sample count, preparation counts and target rebuilds. Compare the final held and released RGB frames in the viewport at identical camera coordinates.
@@ -36,7 +36,7 @@ At 60 Hz the application can now accept a native redraw callback up to 3 ms befo
 
 ## Timing
 
-The tables give the rate of new camera frames published by OM9. A displayed revision is counted once. Timings in milliseconds use integer event timestamps except for the GPU timer. Small deviations above 60 result from counting whole frames within a finite window. A gap over 33 ms may be visible as a hitch. This is an application measurement and cannot establish the exact display scan-out rate.
+The tables give the rate of new camera frames published by LAMYNUS. A displayed revision is counted once. Timings in milliseconds use integer event timestamps except for the GPU timer. Small deviations above 60 result from counting whole frames within a finite window. A gap over 33 ms may be visible as a hitch. This is an application measurement and cannot establish the exact display scan-out rate.
 
 | Run | FPS | Median gap | p95 gap | Longest gap | Gaps >33 ms | Median GPU |
 |---|---:|---:|---:|---:|---:|---:|
@@ -75,11 +75,11 @@ Three additional 2.1× replays per build follow. The intermediate build includes
 
 ## Regression checks and local evidence
 
-All local run names below are relative to `build/logs/`. The fixture stayed at its original SHA-256. The named release builds use `python tools/cargo_logged.py build --locked --release -p om9-app --config profile.release.package.om9-app.codegen-units=128 --bin om9 -j 2` with the two existing worker hashes.
+All local run names below are relative to `build/logs/`. The fixture stayed at its original SHA-256. The named release builds use `python tools/cargo_logged.py build --locked --release -p lamynus-app --config profile.release.package.lamynus-app.codegen-units=128 --bin lamynus -j 2` with the two existing worker hashes.
 
 * Baseline with diagnostic replay, `cargo-20261230-023338-852764-39812.log`, binary SHA-256 `e8947d5140636536f4cef76d4266bbe7a847e76b3f58161719e601746b6cfb66`.
 * Intermediate build, `cargo-20261230-024613-578286-22488.log`. Linking succeeded, but Windows denied removal of the running executable. The previous file was preserved and the linked dependency installed via a hard link with matching SHA-256 in `ring-release-install-1230.log`. No active session was closed.
-* Final build, `cargo-20261230-030249-407421-30596.log`. Cargo exited successfully. Tested `target/release/om9.exe` SHA-256 `7ad41283dc385f980366bd800b90a262a330c3bbe1463dccc1b06b08a357736a`.
+* Final build, `cargo-20261230-030249-407421-30596.log`. Cargo exited successfully. Tested `target/release/lamynus.exe` SHA-256 `7ad41283dc385f980366bd800b90a262a330c3bbe1463dccc1b06b08a357736a`.
 * Integration, `cargo-20261230-030256-082307-43384.log`, 104 passed across mesh fill, GPU navigation publication, viewport title menu, detail, maximize, deadlines, drag, lifecycle, precision and gems on curves. The first implementation failed the shared geometry reuse check. The corrected presentation cache passes it.
 * Focused library tests, `cargo-20261230-030657-169363-12924.log`, 37 passed under `gpu_viewport::`, `navigation_audit::` and `frame_scheduler::`. Both runs used the logged test wrapper with `-j 2` and one test thread.
 * Artifact retention, one Python test passed in `ring-pruning-tests-1230.log`.

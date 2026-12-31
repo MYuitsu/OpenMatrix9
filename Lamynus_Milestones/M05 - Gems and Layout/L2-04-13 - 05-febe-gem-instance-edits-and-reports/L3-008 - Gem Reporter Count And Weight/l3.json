@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-04-13-008",
+  "id": "LAMYNUS-L3-04-13-008",
   "milestone": "M05",
-  "parent_l2_id": "OM9-L2-04-13",
+  "parent_l2_id": "LAMYNUS-L2-04-13",
   "title": "Gem Reporter Count And Weight",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -55,12 +55,12 @@
   "source_original_path": "specs/05-ms05-gems-and-layout/05-febe-gem-instance-edits-and-reports/008-febe-gem-reporter-count-and-weight/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-13-008",
+    "l3_id": "LAMYNUS-L3-04-13-008",
     "capability_id": "cap.04-13.gem-reporter-count-and-weight",
-    "stable_owner_key": "OM9-L2-04-13/gem-reporter-count-and-weight",
+    "stable_owner_key": "LAMYNUS-L2-04-13/gem-reporter-count-and-weight",
     "title": "Gem Reporter Count And Weight",
     "slug": "gem-reporter-count-and-weight",
-    "module_id": "OM9-L2-04-13",
+    "module_id": "LAMYNUS-L2-04-13",
     "module_path": "specs/05-ms05-gems-and-layout/05-febe-gem-instance-edits-and-reports/",
     "l3_path": "specs/05-ms05-gems-and-layout/05-febe-gem-instance-edits-and-reports/008-febe-gem-reporter-count-and-weight/",
     "tag": "febe",
@@ -75,8 +75,8 @@
     "parent_scope": "Gem Control/Map/Reporter, gemstone editing",
     "parent_exclusions": "Gem metadata owner là CAD Base, không nhân đôi.",
     "depends_on_module_ids": [
-      "OM9-L2-04-09",
-      "OM9-L2-04-10"
+      "LAMYNUS-L2-04-09",
+      "LAMYNUS-L2-04-10"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -138,42 +138,42 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-13-008-01",
+      "id": "LAMYNUS-L4-13-008-01",
       "file": "M05 - Gems and Layout/L2-04-13 - 05-febe-gem-instance-edits-and-reports/L3-008 - Gem Reporter Count And Weight/L4-01 - Source Map/l4.json",
       "title": "Source Map — Gem Reporter Count And Weight",
       "role": "SOURCE_MAP",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-13-008-02",
+      "id": "LAMYNUS-L4-13-008-02",
       "file": "M05 - Gems and Layout/L2-04-13 - 05-febe-gem-instance-edits-and-reports/L3-008 - Gem Reporter Count And Weight/L4-02 - Implementation/l4.json",
       "title": "Implementation — Gem Reporter Count And Weight",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-13-008-01",
-        "OM9-L4-09-001-02",
-        "OM9-L4-10-001-02",
-        "OM9-L4-12-001-02"
+        "LAMYNUS-L4-13-008-01",
+        "LAMYNUS-L4-09-001-02",
+        "LAMYNUS-L4-10-001-02",
+        "LAMYNUS-L4-12-001-02"
       ]
     },
     {
-      "id": "OM9-L4-13-008-03",
+      "id": "LAMYNUS-L4-13-008-03",
       "file": "M05 - Gems and Layout/L2-04-13 - 05-febe-gem-instance-edits-and-reports/L3-008 - Gem Reporter Count And Weight/L4-03 - UI Integration And Acceptance/l4.json",
       "title": "UI Integration And Acceptance — Gem Reporter Count And Weight",
       "role": "WIRE_UI",
       "depends_on_l4_ids": [
-        "OM9-L4-13-008-02",
-        "OM9-L4-09-001-02",
-        "OM9-L4-10-001-03",
-        "OM9-L4-12-001-03"
+        "LAMYNUS-L4-13-008-02",
+        "LAMYNUS-L4-09-001-02",
+        "LAMYNUS-L4-10-001-03",
+        "LAMYNUS-L4-12-001-03"
       ]
     }
   ],
   "l4_status": "PLANNED_NOT_EXECUTED",
   "task_ids": [
-    "OM9-L4-13-008-01",
-    "OM9-L4-13-008-02",
-    "OM9-L4-13-008-03"
+    "LAMYNUS-L4-13-008-01",
+    "LAMYNUS-L4-13-008-02",
+    "LAMYNUS-L4-13-008-03"
   ],
   "runtime_implementation": {
     "three_route_replay_20261230": {
@@ -193,9 +193,9 @@
     },
     "command": "BuilderGemReporter / gvGemReport",
     "evidence": [
-      "implementation/evidence/M05/OM9-L3-04-13-008/observed.json",
-      "implementation/evidence/M05/OM9-L3-04-13-008/source_crosswalk.json",
-      "implementation/evidence/M05/OM9-L3-04-13-008/api.md"
+      "implementation/evidence/M05/LAMYNUS-L3-04-13-008/observed.json",
+      "implementation/evidence/M05/LAMYNUS-L3-04-13-008/source_crosswalk.json",
+      "implementation/evidence/M05/LAMYNUS-L3-04-13-008/api.md"
     ],
     "manual_gate": "M05-UI",
     "tests": [

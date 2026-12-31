@@ -1,6 +1,6 @@
-# OM9-M05-L4-12-004-02 — Pave Prong Layout
+# LAMYNUS-M05-L4-12-004-02 — Pave Prong Layout
 
-**Stage:** E10 (M05) | **Owner:** `OM9-L2-04-12` | **Parent:** `OM9-L3-04-12-004` | **Phase:** `DOMAIN_IMPLEMENTATION`.
+**Stage:** E10 (M05) | **Owner:** `LAMYNUS-L2-04-12` | **Parent:** `LAMYNUS-L3-04-12-004` | **Phase:** `DOMAIN_IMPLEMENTATION`.
 
 **Trạng thái:** `PLANNED_BLOCKED_G00_E09`. Đây là **kế hoạch**, không phải code hay test đã chạy.
 
@@ -39,7 +39,7 @@ distribute shared prong markers for stone layout.
 
 ## Phụ thuộc task trong M05
 
-`OM9-M05-L4-12-004-01`, `OM9-M05-L4-12-001-02`
+`LAMYNUS-M05-L4-12-004-01`, `LAMYNUS-M05-L4-12-001-02`
 
 ## Hướng dẫn test tay
 

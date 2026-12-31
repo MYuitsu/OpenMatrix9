@@ -1,10 +1,10 @@
-//! Polygon command (`Polygon`, OM9-CURVE-028).
+//! Polygon command (`Polygon`, LAMYNUS-CURVE-028).
 
 use lamynus_core::geometry::{Geometry, Point3};
 
 use super::{Controller, Error};
 
-pub const POLYGON: &str = "OM9-CURVE-028";
+pub const POLYGON: &str = "LAMYNUS-CURVE-028";
 
 #[derive(Debug, Clone)]
 pub struct PolygonPending {

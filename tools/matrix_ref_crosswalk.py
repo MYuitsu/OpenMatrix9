@@ -1401,34 +1401,34 @@ RHINO5 = {
 # --------------------------------------------------------------------------
 L3_ANCHORS = {
     # ================= M00 =================
-    "OM9-M00-L3-01-01": dict(
+    "LAMYNUS-M00-L3-01-01": dict(
         rcore=["RCORE-10"],
         mx={"mx-export-manifest": "provenance format to mirror for the QymCAD pin record",
             "mx-vb6-manifest": "second provenance example (two binaries, hash + limitation note)"},
         focus="Ghi provenance nguồn QymCAD theo cùng chuẩn manifest đã dùng cho Matrix9 (owner, revision, sha256, công cụ, giới hạn đã biết)."),
-    "OM9-M00-L3-01-02": dict(
+    "LAMYNUS-M00-L3-01-02": dict(
         mx={"mx-export-manifest": "workspace/project inventory precedent",
             "mx-native-inspection": "per-binary resource inventory precedent"},
         focus="Đối chiếu bản đồ workspace 19 crate với cách manifest Matrix9 liệt kê từng assembly và resource."),
-    "OM9-M00-L3-01-03": dict(
+    "LAMYNUS-M00-L3-01-03": dict(
         mx={"mx-com-interface": "REUSE/ADAPT/ADD precedent: managed interface over native code",
             "mx-clsminterface": "second precedent: VB6 facade kept behind the managed layer",
             "mx-mod-vb-core": "example of glue that must be re-authored, not ported"},
         focus="Dùng quan hệ .NET-Matrix / COMInterface / clsMInterface / modVBCoreReplacement làm ví dụ cho quyết định REUSE/ADAPT/ADD và cho phần glue phải viết lại."),
-    "OM9-M00-L3-02-01": dict(
+    "LAMYNUS-M00-L3-02-01": dict(
         rcore=["RCORE-10"],
         mx={"mx-mod-rhino-controls": "native host-call layer that Lamynus replaces with an OCCT FFI bridge"},
         focus="Chốt ABI/ownership cho bridge OCCT; ghi rõ lớp host-call kiểu modRhinoControls không được tái tạo."),
-    "OM9-M00-L3-02-02": dict(
+    "LAMYNUS-M00-L3-02-02": dict(
         rcore=["RCORE-07"],
         mx={"mx-mod-rhino-controls": "host-call lifetime boundary precedent"},
         focus="Chứng minh lifetime/threading/error của FFI; không suy NURBS semantics từ lớp host-call."),
-    "OM9-M00-L3-02-03": dict(
+    "LAMYNUS-M00-L3-02-03": dict(
         rcore=["RCORE-01", "RCORE-02", "RCORE-07"],
         mx={"mx-matrixdata": "typed numeric/geometry wrappers whose units semantics must be re-proved",
             "mx-matrixdata-base": "EDataUsage-style usage typing precedent"},
         focus="Fixture số học phải ghi đơn vị/tolerance rõ; typed wrapper kiểu MatrixData không chứng minh hình học đúng."),
-    "OM9-M00-L3-03-01": dict(
+    "LAMYNUS-M00-L3-03-01": dict(
         rcore=["RCORE-12", "RCORE-04"],
         mx={"mx-frm-master": "source shell composition (command bar + panel + viewport host)",
             "mx-frm-cpanel": "dockable panel container reused by all sidebar sections",
@@ -1437,373 +1437,373 @@ L3_ANCHORS = {
             "mx-wpf-resources": "managed theme resources",
             "mx-frm-cmenu-display": "example sidebar section shell"},
         focus="Ghi rõ kiến trúc UI nguồn (.NET Matrix + VB6 Matrix90 + MatrixCmdBar OCCT-free UI shell) và giới hạn: chỉ dùng để tái tạo hành vi, không copy control/resource."),
-    "OM9-M00-L3-03-02": dict(
+    "LAMYNUS-M00-L3-03-02": dict(
         rcore=["RCORE-12"],
         mx={"mx-display-net": "display/shade mode pipeline precedent",
             "mx-frm-dialog-vga": "graphics-adapter diagnostic surface precedent",
             "mx-frm-dialog-shade-select": "shade mode chooser precedent"},
         focus="Đo FPS/first-frame/memory và device-loss; đối chiếu cách Matrix9 báo lỗi adapter nhưng không lấy số liệu từ nó."),
-    "OM9-M00-L3-03-03": dict(
+    "LAMYNUS-M00-L3-03-03": dict(
         rcore=["RCORE-05", "RCORE-06"],
         mx={"mx-mouse-callback": "pointer routing precedent",
             "mx-tube-handles": "Matrix handle implementation precedent",
             "mx-ctrl-inbox": "in-box input controls for pick/preview"},
         focus="Chứng minh hit test + transactional selection; handle/pick contract lấy từ RCORE-05/06, không suy từ tên class Matrix."),
-    "OM9-M00-L3-04-01": dict(
+    "LAMYNUS-M00-L3-04-01": dict(
         rcore=["RCORE-10"],
         mx={"mx-mod-file-system": "file/project I-O surface precedent",
             "mx-frm-dialog-save": "save dialog with format choices"},
         focus="Chứng minh khoảng trống 3DM/openNURBS; ghi rõ Matrix9 dùng host Rhino cho 3DM, không phải bằng chứng Lamynus có codec."),
-    "OM9-M00-L3-04-02": dict(
+    "LAMYNUS-M00-L3-04-02": dict(
         rcore=["RCORE-01", "RCORE-02", "RCORE-10"],
         mx={"mx-matrixdata": "typed object wrappers to map onto Lamynus typed entities"},
         focus="Proof NURBS/trimmed BRep/units phải đo bằng fixture; wrapper kiểu MatrixData chỉ là hợp đồng kiểu."),
-    "OM9-M00-L3-04-03": dict(
+    "LAMYNUS-M00-L3-04-03": dict(
         rcore=["RCORE-10"],
         mx={"mx-frm-dialog-save": "failure/partial-write surface precedent",
             "mx-frm-debuglog": "diagnostic reporting precedent"},
         focus="Thiết kế báo cáo lỗi/partial import; đối chiếu cách Matrix9 hiện lỗi nhưng không dùng làm bằng chứng runtime."),
-    "OM9-M00-L3-05-01": dict(
+    "LAMYNUS-M00-L3-05-01": dict(
         rcore=["RCORE-09"],
         mx={"mx-mod-project-manager": "persistence/identity backend precedent"},
         focus="Kiến trúc naming/rebind lấy từ RCORE-09 + QymCAD kernel, không suy từ tên hàm Matrix."),
-    "OM9-M00-L3-05-02": dict(
+    "LAMYNUS-M00-L3-05-02": dict(
         rcore=["RCORE-09", "RCORE-04"],
         mx={"mx-mod-project-manager": "regeneration/persistence backend precedent",
             "mx-frm-project-manager": "UI surface for stored project state"},
         focus="Stress regeneration/persistence phải có log thật; UI Matrix chỉ cho biết bề mặt thao tác."),
-    "OM9-M00-L3-06-01": dict(
+    "LAMYNUS-M00-L3-06-01": dict(
         mx={"mx-export-manifest": "assembly hash inventory used for the reference inventory",
             "mx-vb6-manifest": "second hash inventory",
             "mx-native-inspection": "resource inventory",
             "mx-mkey": "entitlement/licence path that must not be reproduced"},
         focus="Quyết định license phải tách rõ nguồn public (QymCAD/OCCT/Rhino5 guide) và nguồn private (Matrix9 export, Ghidra, manual) - bằng chứng: manifest hash hiện có."),
-    "OM9-M00-L3-06-02": dict(
+    "LAMYNUS-M00-L3-06-02": dict(
         mx={"mx-native-inspection": "BITMAP/ICON/CUSTOM resource inventory for trademark review",
             "mx-export-manifest": "assembly inventory for notices/SBOM scope",
             "mx-tool-help": "in-product help topics whose text is copyrighted"},
         focus="Phân loại asset/thương hiệu trước khi phát hành; ref/matrix là nguồn private, không được đưa vào repo public."),
-    "OM9-M00-L3-07-01": dict(
+    "LAMYNUS-M00-L3-07-01": dict(
         rcore=["RCORE-02"],
         mx={"mx-frm-dialog-vga": "adapter/diagnostic surface to reproduce on Windows baseline"},
         focus="Baseline Windows phải ghi toolchain/OCCT thật; không lấy cấu hình từ Matrix9 đã cài."),
-    "OM9-M00-L3-07-02": dict(
+    "LAMYNUS-M00-L3-07-02": dict(
         rcore=["RCORE-02"],
         focus="Linux/OCCT packaged baseline chỉ được ghi khi có môi trường thật; không suy từ tài liệu Rhino 5."),
-    "OM9-M00-L3-07-03": dict(
+    "LAMYNUS-M00-L3-07-03": dict(
         mx={"mx-export-manifest": "artifact/hash capture precedent for gate handoff"},
         focus="Gate handoff phải có artifact hash + lệnh thật; manifest Matrix9 là ví dụ định dạng, không phải evidence."),
 
     # ================= M01: L2-01-01 shell/docking =================
-    "OM9-L3-01-01-001": dict(
+    "LAMYNUS-L3-01-01-001": dict(
         rcore=["RCORE-12", "RCORE-04"],
         mx={"mx-frm-master": "shell bootstrap: command bar + host timers + window caption",
             "mx-cmdbar": "command bar docked control",
             "mx-mod-windows-messaging": "window-message dispatch between shell and host"},
         focus="Cửa sổ chính phải có command bar + host hook tương đương frmMaster/vbalCommandBar; caption 'Matrix - Untitled.3dm' là bằng chứng bề mặt, không phải contract."),
-    "OM9-L3-01-01-002": dict(
+    "LAMYNUS-L3-01-01-002": dict(
         rcore=["RCORE-12"],
         mx={"mx-frm-cpanel": "dockable panel container",
             "mx-frm-master": "shell that hosts docked sections",
             "mx-cmdbar": "docked command bar behaviour"},
         focus="Vùng dock trái/giữa/phải phải chứa được các section dạng frmCPanel; ghi rõ container không tự sở hữu business logic."),
-    "OM9-L3-01-01-003": dict(
+    "LAMYNUS-L3-01-01-003": dict(
         mx={"mx-frm-cpanel": "panel container with title bar affordances",
             "mx-cmdbar": "float/dock behaviour of the command bar"},
         focus="Reorder/collapse/float của panel phải giữ identity section; không tái tạo cơ chế float của vbalCommandBar."),
-    "OM9-L3-01-01-004": dict(
+    "LAMYNUS-L3-01-01-004": dict(
         mx={"mx-frm-master": "original window composition to compare the default layout against",
             "mx-frm-cpanel": "default panel placement"},
         focus="Default layout phải là quyết định Lamynus có thể tái lập; thứ tự section lấy từ danh sách form sidebar đã đọc."),
-    "OM9-L3-01-01-005": dict(
+    "LAMYNUS-L3-01-01-005": dict(
         mx={"mx-config": "persisted user configuration precedent",
             "mx-frm-master": "window geometry/state owner"},
         focus="Persistence phải tách vị trí panel khỏi document state; config Matrix9 chỉ là tiền lệ định dạng."),
-    "OM9-L3-01-01-006": dict(
+    "LAMYNUS-L3-01-01-006": dict(
         rcore=["RCORE-10"],
         mx={"mx-frm-master": "document window caption and title state",
             "mx-frm-menu-icon-history": "undo/redo state surfaced per window"},
         focus="Title/current document/unsaved marker phải theo document thật; caption Matrix9 là ví dụ, không phải định dạng bắt buộc."),
-    "OM9-L3-01-01-007": dict(
+    "LAMYNUS-L3-01-01-007": dict(
         rcore=["RCORE-04"],
         mx={"mx-frm-messages": "Matrix message surface",
             "mx-frm-debuglog": "diagnostic log surface",
             "mx-mod-menu-controls": "availability state shown to the user"},
         focus="Lỗi không nghiêm trọng và trạng thái lệnh phải hiện rõ; đối chiếu frmMessages/frmDebugLog nhưng không copy nội dung."),
-    "OM9-L3-01-01-008": dict(
+    "LAMYNUS-L3-01-01-008": dict(
         mx={"mx-mod-builder-loader": "builder mounting into a panel slot",
             "mx-builder-base": "builder host contract",
             "mx-frm-master": "host timer that loads the builder panel"},
         focus="Slot builder nằm dưới Project Manager; liên kết tới hợp đồng builder, không nhân đôi builder implementation."),
 
     # ================= M01: L2-01-02 command engine =================
-    "OM9-L3-01-02-001": dict(
+    "LAMYNUS-L3-01-02-001": dict(
         rcore=["RCORE-04"],
         mx={"mx-mod-special-commands": "Matrix command entry points/names",
             "mx-mod-menu-controls": "menu/alias availability",
             "mx-main-command": "managed main-menu command"},
         focus="Registry lệnh/alias phải giữ tên lệnh Matrix first; danh sách tên chỉ được lấy từ identifier đã index."),
-    "OM9-L3-01-02-002": dict(
+    "LAMYNUS-L3-01-02-002": dict(
         rcore=["RCORE-04"],
         mx={"mx-mod-special-commands": "command descriptor surface",
             "mx-frm-dialog-options": "option dialog vocabulary (captions only)"},
         focus="Descriptor phải typed và có prompt/option; caption dialog chỉ dùng làm từ vựng, không suy default."),
-    "OM9-L3-01-02-003": dict(
+    "LAMYNUS-L3-01-02-003": dict(
         rcore=["RCORE-04", "RCORE-06"],
         mx={"mx-object-actions": "selection context used by the sidebar",
             "mx-clsminterface": "document/selection facade (SelectedObjects/CurrentLayer)"},
         focus="Context (selection/active viewport/document) phải typed; clsMInterface cho biết bề mặt thao tác VB6 cũ."),
-    "OM9-L3-01-02-004": dict(
+    "LAMYNUS-L3-01-02-004": dict(
         rcore=["RCORE-04"],
         mx={"mx-edittext": "point/value prompt surface",
             "mx-mod-windows-messaging": "host message loop controlling Enter/Escape phases"},
         focus="State machine phải xử lý Enter/Escape theo phase; đối chiếu RCORE-04 phase model, không suy từ VB6."),
-    "OM9-L3-01-02-005": dict(
+    "LAMYNUS-L3-01-02-005": dict(
         rcore=["RCORE-04"],
         mx={"mx-frm-dialog-options": "option token vocabulary",
             "mx-ctrl-inbox": "in-box option/input controls"},
         focus="Parser flag/số phải có lỗi typed; option token lấy từ tên lệnh/option thật, không bịa."),
-    "OM9-L3-01-02-006": dict(
+    "LAMYNUS-L3-01-02-006": dict(
         rcore=["RCORE-04", "RCORE-09"],
         mx={"mx-frm-menu-icon-history": "undo/redo journal surface"},
         focus="Một thao tác = một transaction; journal phải reversible và không phụ thuộc UI state."),
-    "OM9-L3-01-02-007": dict(
+    "LAMYNUS-L3-01-02-007": dict(
         rcore=["RCORE-04", "RCORE-09"],
         mx={"mx-frm-menu-icon-history": "cmdUndoSmall/cmdRedoSmall/CmdIconUndo/CmdIconRedo surface"},
         focus="Undo/Redo stack phải có test đối xứng; Icon History chỉ là bề mặt người dùng."),
-    "OM9-L3-01-02-008": dict(
+    "LAMYNUS-L3-01-02-008": dict(
         rcore=["RCORE-04"],
         mx={"mx-frm-menu-icon-history": "cancel/rollback visible state",
             "mx-frm-messages": "cancel reporting surface"},
         focus="Cancel phải rollback preview và không để lại object rác; ghi rõ khác biệt Undo document."),
-    "OM9-L3-01-02-009": dict(
+    "LAMYNUS-L3-01-02-009": dict(
         rcore=["RCORE-04"],
         mx={"mx-mod-vb-core": "command repeat/space behaviour precedent",
             "mx-mod-special-commands": "repeatable command surface"},
         focus="Repeat phải dựa trên command history; whitelist repeat không đóng toàn command engine."),
-    "OM9-L3-01-02-010": dict(
+    "LAMYNUS-L3-01-02-010": dict(
         rcore=["RCORE-04"],
         mx={"mx-frm-messages": "progress/warning/completion surface",
             "mx-object-actions": "selection observer API precedent"},
         focus="Event/observer API phải typed và không tạo vòng lặp cập nhật; UI chỉ subscribe."),
-    "OM9-L3-01-02-011": dict(
+    "LAMYNUS-L3-01-02-011": dict(
         rcore=["RCORE-04", "RCORE-06"],
         mx={"mx-mod-menu-controls": "availability/greyed state logic",
             "mx-main-command": "menu command gating"},
         focus="Action không khả dụng phải hiện disabled, không im lặng; precondition phải test được."),
 
     # ================= M01: L2-01-03 document/entities =================
-    "OM9-L3-01-03-001": dict(
+    "LAMYNUS-L3-01-03-001": dict(
         rcore=["RCORE-01", "RCORE-09"],
         mx={"mx-matrixdata-base": "identity/usage envelope precedent",
             "mx-mod-project-manager": "persisted identity precedent"},
         focus="EntityId/FeatureId phải ổn định qua save/load và rebuild; không dùng index UI làm ID."),
-    "OM9-L3-01-03-002": dict(
+    "LAMYNUS-L3-01-03-002": dict(
         rcore=["RCORE-01"],
         mx={"mx-matrixdata": "typed object envelope per Rhino-like type"},
         focus="Envelope entity phải typed (Point/Curve/Surface/BRep/Mesh/Instance) và không trộn display data."),
-    "OM9-L3-01-03-003": dict(
+    "LAMYNUS-L3-01-03-003": dict(
         rcore=["RCORE-01", "RCORE-12"],
         mx={"mx-matrixdata": "geometry + attribute carrier",
             "mx-config": "display attribute source"},
         focus="Handle + attribute phải tách geometry truth khỏi display/metadata."),
-    "OM9-L3-01-03-004": dict(
+    "LAMYNUS-L3-01-03-004": dict(
         rcore=["RCORE-06"],
         mx={"mx-frm-menu-layers": "layer record fields observed (name, show/hide, rename, lock, colour rows)",
             "mx-cmd-layers": "layers command"},
         focus="Layer record phải giữ ID/label/colour/visibility/lock; palette quan sát chỉ xác nhận bề mặt."),
-    "OM9-L3-01-03-005": dict(
+    "LAMYNUS-L3-01-03-005": dict(
         rcore=["RCORE-06"],
         mx={"mx-clsminterface": "objectlayer/CurrentLayer assignment facade",
             "mx-frm-menu-layers": "assignment UI surface"},
         focus="Gán object vào layer phải qua một owner; không tự tạo layer ngầm khi assign."),
-    "OM9-L3-01-03-006": dict(
+    "LAMYNUS-L3-01-03-006": dict(
         rcore=["RCORE-06", "RCORE-05"],
         mx={"mx-frm-menu-layers": "hide/lock controls (PicShow/PicHide, lock rows)",
             "mx-layer-render": "layer render presets"},
         focus="Hide/lock là input cho selection và display; locked-visible vẫn snap theo policy RCORE-05/06."),
-    "OM9-L3-01-03-007": dict(
+    "LAMYNUS-L3-01-03-007": dict(
         rcore=["RCORE-06"],
         mx={"mx-object-actions": "object action/selection UI precedent"},
         focus="Group membership không merge geometric identity; ghi rõ quan hệ với block."),
-    "OM9-L3-01-03-008": dict(
+    "LAMYNUS-L3-01-03-008": dict(
         rcore=["RCORE-06", "RCORE-10"],
         mx={"mx-ghidra": "native listing only if a block path must be checked (disassembly, not spec)"},
         focus="Definition/instance/nesting phải theo RCORE-06/10 và fixture 3DM; không suy từ Matrix block UI."),
-    "OM9-L3-01-03-009": dict(
+    "LAMYNUS-L3-01-03-009": dict(
         rcore=["RCORE-01"],
         mx={"mx-userdata": "jewelry userdata carriers",
             "mx-matrix-userdata": "userdata interface",
             "mx-gemblock": "gem block/instance model",
             "mx-gemmap": "gem map model"},
         focus="Metadata slot cho gem/rail/head/cutter phải typed và persist; không copy userdata của Matrix9."),
-    "OM9-L3-01-03-010": dict(
+    "LAMYNUS-L3-01-03-010": dict(
         rcore=["RCORE-06"],
         mx={"mx-object-actions": "selection observation precedent",
             "mx-clsminterface": "SelectedObjects/SelectObject surface"},
         focus="Selection contract phải typed + stable ID; document event payload không chứa handle tạm."),
-    "OM9-L3-01-03-011": dict(
+    "LAMYNUS-L3-01-03-011": dict(
         rcore=["RCORE-04", "RCORE-09"],
         mx={"mx-object-actions": "object change notification precedent"},
         focus="Notification phải observable và không churn; kiểm cả trường hợp no-op."),
-    "OM9-L3-01-03-012": dict(
+    "LAMYNUS-L3-01-03-012": dict(
         rcore=["RCORE-10", "RCORE-09"],
         mx={"mx-mod-project-manager": "project/jobbag snapshot backend precedent",
             "mx-wpf-project-manager": "job bag snapshot UI"},
         focus="Snapshot whole-scene vs selection phải khác nhau rõ; job bag chỉ là ví dụ bề mặt."),
-    "OM9-L3-01-03-013": dict(
+    "LAMYNUS-L3-01-03-013": dict(
         rcore=["RCORE-10"],
         mx={"mx-mod-file-system": "import/source path handling precedent"},
         focus="Ghi provenance nguồn .3dm (tên, ID, phần bỏ qua); không biến tên Matrix thành ID ổn định."),
 
     # ================= M01: L2-01-05 OCCT bridge =================
-    "OM9-L3-01-05-001": dict(rcore=["RCORE-01"], mx={"mx-mod-rhino-controls": "host-call lifetime boundary to replace with OCCT FFI ownership"},
+    "LAMYNUS-L3-01-05-001": dict(rcore=["RCORE-01"], mx={"mx-mod-rhino-controls": "host-call lifetime boundary to replace with OCCT FFI ownership"},
                              focus="RAII/ownership của handle OCCT phải có test tạo-hủy và leak."),
-    "OM9-L3-01-05-002": dict(rcore=["RCORE-01", "RCORE-08"],
+    "LAMYNUS-L3-01-05-002": dict(rcore=["RCORE-01", "RCORE-08"],
                              mx={"mx-matrixdata-base": "typed envelope with usage flags (EDataUsage) as adjacency"},
                              focus="Shape type/validity/null phải trả lỗi typed; đối chiếu RCORE-08 cho diagnostic."),
-    "OM9-L3-01-05-003": dict(rcore=["RCORE-07"], mx={"mx-matrixdata": "curve wrapper precedent (MatrixCurve)"},
+    "LAMYNUS-L3-01-05-003": dict(rcore=["RCORE-07"], mx={"mx-matrixdata": "curve wrapper precedent (MatrixCurve)"},
                              focus="Evaluation curve phải kèm derivative/tolerance và fixture knot/weight."),
-    "OM9-L3-01-05-004": dict(rcore=["RCORE-07"], mx={"mx-matrixdata": "surface wrapper precedent (MatrixSurface)"},
+    "LAMYNUS-L3-01-05-004": dict(rcore=["RCORE-07"], mx={"mx-matrixdata": "surface wrapper precedent (MatrixSurface)"},
                              focus="Evaluation surface phải ghi UV domain/seam/normal; periodic surface cần fixture riêng."),
-    "OM9-L3-01-05-005": dict(rcore=["RCORE-01", "RCORE-06"],
+    "LAMYNUS-L3-01-05-005": dict(rcore=["RCORE-01", "RCORE-06"],
                              mx={"mx-clsminterface": "object/selection facade that must not own topology"},
                              focus="Face/wire/edge topology phải truy cập được không qua chỉ số UI; sub-object selection dùng ID."),
-    "OM9-L3-01-05-006": dict(rcore=["RCORE-07"], mx={"mx-matrixdata": "Point wrapper used by Matrix transforms"},
+    "LAMYNUS-L3-01-05-006": dict(rcore=["RCORE-07"], mx={"mx-matrixdata": "Point wrapper used by Matrix transforms"},
                              focus="Transform BRep phải giữ validity và không mutate shape dùng chung."),
-    "OM9-L3-01-05-007": dict(rcore=["RCORE-07", "RCORE-05"], mx={"mx-gemmap": "2D clipping/intersection helper (Clipper) as adjacency only"},
+    "LAMYNUS-L3-01-05-007": dict(rcore=["RCORE-07", "RCORE-05"], mx={"mx-gemmap": "2D clipping/intersection helper (Clipper) as adjacency only"},
                              focus="Intersection phải phân biệt true/apparent và ghi tolerance (RCORE-05.T04)."),
-    "OM9-L3-01-05-008": dict(rcore=["RCORE-12", "RCORE-01"],
+    "LAMYNUS-L3-01-05-008": dict(rcore=["RCORE-12", "RCORE-01"],
                              mx={"mx-display-net": "display-mesh density precedent",
                                  "mx-layout-tools": "mesh/3DM XML info precedent (XML3DMInfo)"},
                              focus="Tessellation là display cache; BRep vẫn là source of truth."),
-    "OM9-L3-01-05-009": dict(rcore=["RCORE-08"], mx={"mx-frm-debuglog": "diagnostic reporting precedent"},
+    "LAMYNUS-L3-01-05-009": dict(rcore=["RCORE-08"], mx={"mx-frm-debuglog": "diagnostic reporting precedent"},
                              focus="Error contract phải nêu failed shape/tolerance/warning; không báo pass khi shape rỗng."),
-    "OM9-L3-01-05-010": dict(rcore=["RCORE-04"],
+    "LAMYNUS-L3-01-05-010": dict(rcore=["RCORE-04"],
                              mx={"mx-mod-rhino-controls": "host-call boundary to avoid reproducing",
                                  "mx-mod-windows-messaging": "message/thread handoff precedent"},
                              focus="FFI isolation/cancellation phải test được; không gọi OCCT từ UI thread tùy tiện."),
-    "OM9-L3-01-05-011": dict(rcore=["RCORE-01", "RCORE-02"],
+    "LAMYNUS-L3-01-05-011": dict(rcore=["RCORE-01", "RCORE-02"],
                              mx={"mx-matrixdata": "typed reference geometry wrappers for fixture comparison"},
                              focus="Fixture surface/closed-solid phải chốt đơn vị và tolerance trước khi đo."),
 
     # ================= M01: L2-01-06 GPU =================
-    "OM9-L3-01-06-001": dict(
+    "LAMYNUS-L3-01-06-001": dict(
         rcore=["RCORE-12"],
         mx={"mx-frm-dialog-vga": "adapter failure diagnostic surface",
             "mx-display-net": "display pipeline owner"},
         focus="Init backend + frame loop phải có fallback chẩn đoán; đối chiếu cách Matrix9 báo lỗi adapter."),
-    "OM9-L3-01-06-002": dict(rcore=["RCORE-12"],
+    "LAMYNUS-L3-01-06-002": dict(rcore=["RCORE-12"],
                              mx={"mx-display-net": "scene display resource owner",
                                  "mx-layer-render": "layer render/preset resource precedent"},
                              focus="GPU resource phải bind theo scene object/version và giải phóng khi object xoá."),
-    "OM9-L3-01-06-003": dict(rcore=["RCORE-12", "RCORE-07"],
+    "LAMYNUS-L3-01-06-003": dict(rcore=["RCORE-12", "RCORE-07"],
                              mx={"mx-display-net": "MeshDensityForm/MeshDensityEventWatcher density control"},
                              focus="Cache tessellation theo object/version; density change không đổi BRep."),
-    "OM9-L3-01-06-004": dict(rcore=["RCORE-07", "RCORE-12"],
+    "LAMYNUS-L3-01-06-004": dict(rcore=["RCORE-07", "RCORE-12"],
                              mx={"mx-display-net": "wireframe/isocurve pass predecessor",
                                  "mx-layer-render": "layer visibility/render preset interaction"},
                              focus="Wireframe/isocurve pass phải phân biệt edge thật và isocurve hiển thị."),
-    "OM9-L3-01-06-005": dict(rcore=["RCORE-12"],
+    "LAMYNUS-L3-01-06-005": dict(rcore=["RCORE-12"],
                              mx={"mx-display-net": "ShadeModeDisplayConduit precedent",
                                  "mx-frm-dialog-shade-select": "shade mode selector UI"},
                              focus="Shaded pass không được mutate model hoặc document dirty."),
-    "OM9-L3-01-06-006": dict(rcore=["RCORE-12", "RCORE-11"],
+    "LAMYNUS-L3-01-06-006": dict(rcore=["RCORE-12", "RCORE-11"],
                              mx={"mx-config": "grid/axis display configuration",
                                  "mx-layout-tools": "layout/print overlay precedent"},
                              focus="Depth/grid/axis overlay là display-only; grid finite theo viewport."),
-    "OM9-L3-01-06-007": dict(rcore=["RCORE-12", "RCORE-06"],
+    "LAMYNUS-L3-01-06-007": dict(rcore=["RCORE-12", "RCORE-06"],
                              mx={"mx-object-actions": "selection/hover visual precedent",
                                  "mx-seldup": "duplicate-selection highlight case"},
                              focus="Highlight pass đọc selection state, không sở hữu selection."),
-    "OM9-L3-01-06-008": dict(rcore=["RCORE-12"],
+    "LAMYNUS-L3-01-06-008": dict(rcore=["RCORE-12"],
                              mx={"mx-display-net": "invalidation watchers (ShadeModeEventWatcher)",
                                  "mx-frm-cmenu-display": "display section refresh precedent (UpdateHistory)"},
                              focus="Invalidate/redraw chỉ khi dirty; đo số frame redraw không cần thiết."),
-    "OM9-L3-01-06-009": dict(rcore=["RCORE-12"],
+    "LAMYNUS-L3-01-06-009": dict(rcore=["RCORE-12"],
                              mx={"mx-frm-dialog-vga": "device/problem diagnostic precedent"},
                              focus="Device loss phải có đường phục hồi hoặc chẩn đoán rõ, không thoát im lặng."),
 
     # ================= M01: L2-01-08 units =================
-    "OM9-L3-01-08-001": dict(rcore=["RCORE-02"], mx={"mx-matrixdata": "length wrapper precedent (MatrixDoubleLength)"},
+    "LAMYNUS-L3-01-08-001": dict(rcore=["RCORE-02"], mx={"mx-matrixdata": "length wrapper precedent (MatrixDoubleLength)"},
                              focus="Đơn vị nội bộ mm và chuyển đổi hiển thị phải test ở biên; không lấy default từ Matrix9."),
-    "OM9-L3-01-08-002": dict(rcore=["RCORE-02"], mx={"mx-matrixdata": "angle wrapper precedent (MatrixDoubleAngle)"},
+    "LAMYNUS-L3-01-08-002": dict(rcore=["RCORE-02"], mx={"mx-matrixdata": "angle wrapper precedent (MatrixDoubleAngle)"},
                              focus="Degree input/radian nội bộ phải round-trip trong tolerance."),
-    "OM9-L3-01-08-003": dict(rcore=["RCORE-02", "RCORE-08"],
+    "LAMYNUS-L3-01-08-003": dict(rcore=["RCORE-02", "RCORE-08"],
                              mx={"mx-frm-dialog-options": "mesh/tolerance option captions (evidence of UI vocabulary only)"},
                              focus="Absolute/relative tolerance phải là policy tài liệu hoá; giá trị solver ghi riêng khỏi Help default."),
-    "OM9-L3-01-08-004": dict(rcore=["RCORE-02"], mx={"mx-matrixdata": "typed numeric wrapper precedent"},
+    "LAMYNUS-L3-01-08-004": dict(rcore=["RCORE-02"], mx={"mx-matrixdata": "typed numeric wrapper precedent"},
                              focus="Typed parameter (length/angle/count/ratio) không được nhập nhằng khi serialize."),
-    "OM9-L3-01-08-005": dict(rcore=["RCORE-02", "RCORE-04"],
+    "LAMYNUS-L3-01-08-005": dict(rcore=["RCORE-02", "RCORE-04"],
                              mx={"mx-frm-dialog-options": "min/max/increment UI vocabulary",
                                  "mx-ctrl-inbox": "numeric input control precedent"},
                              focus="Range validation phải trả lỗi typed; increment hiển thị không phải ràng buộc dữ liệu."),
-    "OM9-L3-01-08-006": dict(rcore=["RCORE-02", "RCORE-10"],
+    "LAMYNUS-L3-01-08-006": dict(rcore=["RCORE-02", "RCORE-10"],
                              mx={"mx-matrixdata": "dimensional wrapper that must round-trip"},
                              focus="Serialize phải giữ dimensional semantics; test round-trip đơn vị."),
-    "OM9-L3-01-08-007": dict(rcore=["RCORE-03"],
+    "LAMYNUS-L3-01-08-007": dict(rcore=["RCORE-03"],
                              mx={"mx-ctrl-inbox": "coordinate input control precedent",
                                  "mx-matrixdata": "MatrixPoint local/world carrier"},
                              focus="Point local/world phải phân biệt rõ; parser theo RCORE-03 (CPlane-aware)."),
 
     # ================= M01: L2-01-12 project codec =================
-    "OM9-L3-01-12-001": dict(rcore=["RCORE-10"], mx={"mx-mod-file-system": "project container/IO precedent",
+    "LAMYNUS-L3-01-12-001": dict(rcore=["RCORE-10"], mx={"mx-mod-file-system": "project container/IO precedent",
                                                      "mx-frm-dialog-save": "save dialog surface"},
                              focus="Container versioned + manifest; không sao chép định dạng .mpj/FCStd."),
-    "OM9-L3-01-12-002": dict(rcore=["RCORE-10", "RCORE-06"], mx={"mx-clsminterface": "state surface to encode"},
+    "LAMYNUS-L3-01-12-002": dict(rcore=["RCORE-10", "RCORE-06"], mx={"mx-clsminterface": "state surface to encode"},
                              focus="Encode entity/layer/visibility/locked phải round-trip; test bằng fixture roundtrip."),
-    "OM9-L3-01-12-003": dict(rcore=["RCORE-10", "RCORE-01"], mx={"mx-gemblock": "gem instance record precedent"},
+    "LAMYNUS-L3-01-12-003": dict(rcore=["RCORE-10", "RCORE-01"], mx={"mx-gemblock": "gem instance record precedent"},
                              focus="BRep/mesh/instance record phải có schema tường minh; không lưu display mesh thay BRep."),
-    "OM9-L3-01-12-004": dict(rcore=["RCORE-09", "RCORE-10"], focus="Giữ chỗ feature association schema nhưng không tuyên bố history đã chạy."),
-    "OM9-L3-01-12-005": dict(rcore=["RCORE-10"], mx={"mx-frm-dialog-save": "write/failure surface"},
+    "LAMYNUS-L3-01-12-004": dict(rcore=["RCORE-09", "RCORE-10"], focus="Giữ chỗ feature association schema nhưng không tuyên bố history đã chạy."),
+    "LAMYNUS-L3-01-12-005": dict(rcore=["RCORE-10"], mx={"mx-frm-dialog-save": "write/failure surface"},
                              focus="Temp-write + validate + commit; test lỗi ghi giữa đường."),
-    "OM9-L3-01-12-006": dict(rcore=["RCORE-10"], focus="Kiểm format/version trước khi mutate scene; sai version phải từ chối rõ."),
-    "OM9-L3-01-12-007": dict(rcore=["RCORE-10", "RCORE-09"], focus="Reload phải tái tạo ID/quan hệ typed; so sánh trước-sau."),
-    "OM9-L3-01-12-008": dict(rcore=["RCORE-10", "RCORE-12"],
+    "LAMYNUS-L3-01-12-006": dict(rcore=["RCORE-10"], focus="Kiểm format/version trước khi mutate scene; sai version phải từ chối rõ."),
+    "LAMYNUS-L3-01-12-007": dict(rcore=["RCORE-10", "RCORE-09"], focus="Reload phải tái tạo ID/quan hệ typed; so sánh trước-sau."),
+    "LAMYNUS-L3-01-12-008": dict(rcore=["RCORE-10", "RCORE-12"],
                              mx={"mx-frm-dialog-options": "STL Options caption evidence"},
                              focus="STL qua tessellator chung; kiểm watertight/winding theo đơn vị mm."),
-    "OM9-L3-01-12-009": dict(rcore=["RCORE-10", "RCORE-02"], focus="Normals + mm unit policy cho STL phải đo, không suy từ caption 'STL Options'."),
-    "OM9-L3-01-12-010": dict(rcore=["RCORE-10"], focus="Fixture roundtrip phải so layer/ID/instance bằng giá trị, không chỉ mở được file."),
+    "LAMYNUS-L3-01-12-009": dict(rcore=["RCORE-10", "RCORE-02"], focus="Normals + mm unit policy cho STL phải đo, không suy từ caption 'STL Options'."),
+    "LAMYNUS-L3-01-12-010": dict(rcore=["RCORE-10"], focus="Fixture roundtrip phải so layer/ID/instance bằng giá trị, không chỉ mở được file."),
 
     # ================= M01: L2-02-01 Rhino object semantics =================
-    "OM9-L3-02-01-001": dict(rcore=["RCORE-01"], mx={"mx-matrixdata": "Point/Polyline wrapper precedent"},
+    "LAMYNUS-L3-02-01-001": dict(rcore=["RCORE-01"], mx={"mx-matrixdata": "Point/Polyline wrapper precedent"},
                              focus="Semantics Point/Polyline/Polycurve phải typed; không gộp polycurve thành line."),
-    "OM9-L3-02-01-002": dict(rcore=["RCORE-01", "RCORE-07"],
+    "LAMYNUS-L3-02-01-002": dict(rcore=["RCORE-01", "RCORE-07"],
                              mx={"mx-matrixdata": "curve wrapper precedent"},
                              focus="Degree/knot/weight phải đọc-ghi được; test locus sau edit knot."),
-    "OM9-L3-02-01-003": dict(rcore=["RCORE-01", "RCORE-07"],
+    "LAMYNUS-L3-02-01-003": dict(rcore=["RCORE-01", "RCORE-07"],
                              mx={"mx-matrixdata": "curve wrapper carrying closedness/planarity flags"},
                              focus="Open/closed/planar phải là thuộc tính đo được, không suy từ tên lệnh."),
-    "OM9-L3-02-01-004": dict(rcore=["RCORE-01"], mx={"mx-matrixdata": "surface wrapper carrying UV/trim data"},
+    "LAMYNUS-L3-02-01-004": dict(rcore=["RCORE-01"], mx={"mx-matrixdata": "surface wrapper carrying UV/trim data"},
                              focus="UV domain/seam/periodic phải có fixture riêng; ghi rõ chưa chứng minh nếu thiếu."),
-    "OM9-L3-02-01-005": dict(rcore=["RCORE-01"], mx={"mx-matrixdata": "surface/trim wrapper precedent"},
+    "LAMYNUS-L3-02-01-005": dict(rcore=["RCORE-01"], mx={"mx-matrixdata": "surface/trim wrapper precedent"},
                              focus="Trimmed vs underlying surface phải giữ cả hai; không thay mặt nền bằng trim."),
-    "OM9-L3-02-01-006": dict(rcore=["RCORE-01", "RCORE-12"], mx={"mx-display-net": "isocurve visibility toggle precedent"},
+    "LAMYNUS-L3-02-01-006": dict(rcore=["RCORE-01", "RCORE-12"], mx={"mx-display-net": "isocurve visibility toggle precedent"},
                              focus="Edge thật vs isocurve hiển thị phải phân biệt trong model, không chỉ trong display."),
-    "OM9-L3-02-01-007": dict(rcore=["RCORE-01", "RCORE-08"], focus="Polysurface closed = solid phải kiểm validity/closedness bằng OCCT."),
-    "OM9-L3-02-01-008": dict(rcore=["RCORE-01"], focus="Lightweight extrusion vs full BRep: ghi rõ ranh giới chuyển đổi và mất mát."),
-    "OM9-L3-02-01-009": dict(rcore=["RCORE-01", "RCORE-08"], focus="Mesh không được ngầm hiểu là NURBS chính xác; lỗi phải tường minh."),
-    "OM9-L3-02-01-010": dict(rcore=["RCORE-06"], mx={"mx-gemblock": "instance model precedent"},
+    "LAMYNUS-L3-02-01-007": dict(rcore=["RCORE-01", "RCORE-08"], focus="Polysurface closed = solid phải kiểm validity/closedness bằng OCCT."),
+    "LAMYNUS-L3-02-01-008": dict(rcore=["RCORE-01"], focus="Lightweight extrusion vs full BRep: ghi rõ ranh giới chuyển đổi và mất mát."),
+    "LAMYNUS-L3-02-01-009": dict(rcore=["RCORE-01", "RCORE-08"], focus="Mesh không được ngầm hiểu là NURBS chính xác; lỗi phải tường minh."),
+    "LAMYNUS-L3-02-01-010": dict(rcore=["RCORE-06"], mx={"mx-gemblock": "instance model precedent"},
                              focus="Definition identity vs instance identity phải tách; explode không đổi definition."),
 
     # ================= M01: L2-03-01 viewport layout =================
-    "OM9-L3-03-01-001": dict(
+    "LAMYNUS-L3-03-01-001": dict(
         rcore=["RCORE-12"],
         mx={"mx-frm-master": "one host window with four-view composition",
             "mx-gvpanel": "viewport panel command"},
         focus="Preset 4 view (Looking Down/Perspective/Side/Through Finger) phải có camera test; không suy từ ảnh chụp."),
-    "OM9-L3-03-01-002": dict(rcore=["RCORE-12"], focus="Camera preset phải xác định axis/perspective default và test được."),
-    "OM9-L3-03-01-003": dict(rcore=["RCORE-12"], mx={"mx-frm-master": "active window/title state precedent"},
+    "LAMYNUS-L3-03-01-002": dict(rcore=["RCORE-12"], focus="Camera preset phải xác định axis/perspective default và test được."),
+    "LAMYNUS-L3-03-01-003": dict(rcore=["RCORE-12"], mx={"mx-frm-master": "active window/title state precedent"},
                              focus="Active viewport indicator phải theo view identity, không gắn cứng một view."),
-    "OM9-L3-03-01-004": dict(rcore=["RCORE-03"], mx={"mx-frm-dialog-options": "origin/datum option vocabulary"},
+    "LAMYNUS-L3-03-01-004": dict(rcore=["RCORE-03"], mx={"mx-frm-dialog-options": "origin/datum option vocabulary"},
                              focus="F4/0,0,0 affordance là display + chèn điểm, không tạo geometry thật."),
-    "OM9-L3-03-01-005": dict(rcore=["RCORE-12", "RCORE-02"], mx={"mx-config": "grid/axis theme configuration"},
+    "LAMYNUS-L3-03-01-005": dict(rcore=["RCORE-12", "RCORE-02"], mx={"mx-config": "grid/axis theme configuration"},
                              focus="Grid mm/axis theme theo viewport; grid finite, không suy spacing default."),
-    "OM9-L3-03-01-006": dict(rcore=["RCORE-12"], focus="Maximize/restore phải giữ document state và không đổi mode view khác."),
-    "OM9-L3-03-01-007": dict(rcore=["RCORE-12"], focus="Tab switch khi maximized phải map đúng view id; reject stale view."),
+    "LAMYNUS-L3-03-01-006": dict(rcore=["RCORE-12"], focus="Maximize/restore phải giữ document state và không đổi mode view khác."),
+    "LAMYNUS-L3-03-01-007": dict(rcore=["RCORE-12"], focus="Tab switch khi maximized phải map đúng view id; reject stale view."),
 
     # ================= M01: L2-03-07 sidebar/main menu =================
-    "OM9-L3-03-07-001": dict(
+    "LAMYNUS-L3-03-07-001": dict(
         rcore=["RCORE-12"],
         mx={"mx-frm-menu-icon-history": "section 1: Icon History",
             "mx-frm-menu-tools": "section: Main Menu (Icon Menu)",
@@ -1813,368 +1813,368 @@ L3_ANCHORS = {
             "mx-frm-menu-layers": "section: Layers",
             "mx-frm-menu-projects": "section: Project Manager"},
         focus="Stack/order 7 section phải khớp danh sách form sidebar thật; mỗi section giữ đúng một owner."),
-    "OM9-L3-03-07-002": dict(
+    "LAMYNUS-L3-03-07-002": dict(
         rcore=["RCORE-04"],
         mx={"mx-frm-menu-tools": "icon category grid host",
             "mx-frm-menu-editor": "category/layout editor",
             "mx-mod-topmenu": "menu construction module",
             "mx-main-command": "managed main menu command"},
         focus="Category tabs lấy từ tên category quan sát được; không thêm/bớt category từ ảnh."),
-    "OM9-L3-03-07-003": dict(
+    "LAMYNUS-L3-03-07-003": dict(
         rcore=["RCORE-04"],
         mx={"mx-frm-menu-icon-history": "right-click slot per icon",
             "mx-frm-menu-tools": "CmdIcon handlers + ImageList icons"},
         focus="Tooltip/right-click slot phải có handler hoặc disabled rõ; glyph không đọc được thì không gán chức năng."),
-    "OM9-L3-03-07-004": dict(rcore=["RCORE-12"], mx={"mx-frm-menu-tools": "scrolling icon rows/ImageList"},
+    "LAMYNUS-L3-03-07-004": dict(rcore=["RCORE-12"], mx={"mx-frm-menu-tools": "scrolling icon rows/ImageList"},
                              focus="Scrolling/icon grid phải giữ identity slot khi scroll."),
-    "OM9-L3-03-07-005": dict(rcore=["RCORE-04"],
+    "LAMYNUS-L3-03-07-005": dict(rcore=["RCORE-04"],
                              mx={"mx-frm-menu-icon-history": "recent command surface + undo/redo small buttons",
                                  "mx-cmd-iconhistory": "managed Icon History command"},
                              focus="Recent-command list phải theo lịch sử thật, không trùng lệnh failed/cancel."),
-    "OM9-L3-03-07-006": dict(rcore=["RCORE-12"], mx={"mx-cmdbar": "float/dock command bar precedent",
+    "LAMYNUS-L3-03-07-006": dict(rcore=["RCORE-12"], mx={"mx-cmdbar": "float/dock command bar precedent",
                                                      "mx-frm-cpanel": "panel container"},
                              focus="Collapse/reorder/float phải tích hợp dock manager, không tạo hệ dock thứ hai."),
-    "OM9-L3-03-07-007": dict(rcore=["RCORE-12"], mx={"mx-frm-menu-editor": "layout reset/editor surface"},
+    "LAMYNUS-L3-03-07-007": dict(rcore=["RCORE-12"], mx={"mx-frm-menu-editor": "layout reset/editor surface"},
                              focus="Reset default layout phải tái lập được và có test trước/sau."),
-    "OM9-L3-03-07-008": dict(rcore=["RCORE-04"], mx={"mx-mod-menu-controls": "greyed/disabled availability logic"},
+    "LAMYNUS-L3-03-07-008": dict(rcore=["RCORE-04"], mx={"mx-mod-menu-controls": "greyed/disabled availability logic"},
                              focus="Lệnh chưa làm phải hiện disabled-visible; không ẩn và không giả PASS."),
 
     # ================= M01: L2-03-10 command line =================
-    "OM9-L3-03-10-001": dict(rcore=["RCORE-04"], mx={"mx-commandline-native": "VB6 command-line text handling"},
+    "LAMYNUS-L3-03-10-001": dict(rcore=["RCORE-04"], mx={"mx-commandline-native": "VB6 command-line text handling"},
                              focus="Nhập lệnh + Enter phải đi cùng một đường với menu/mouse command."),
-    "OM9-L3-03-10-002": dict(rcore=["RCORE-04"], mx={"mx-edittext": "prompt input form", "mx-frm-messages": "prompt/message surface"},
+    "LAMYNUS-L3-03-10-002": dict(rcore=["RCORE-04"], mx={"mx-edittext": "prompt input form", "mx-frm-messages": "prompt/message surface"},
                              focus="Prompt phải phản ánh phase thật của state machine; không hard-code prompt."),
-    "OM9-L3-03-10-003": dict(rcore=["RCORE-04"], mx={"mx-frm-dialog-options": "option vocabulary",
+    "LAMYNUS-L3-03-10-003": dict(rcore=["RCORE-04"], mx={"mx-frm-dialog-options": "option vocabulary",
                                                       "mx-ctrl-inbox": "in-box option controls"},
                              focus="Option token phải clickable và map đúng tên option đã khai báo."),
-    "OM9-L3-03-10-004": dict(rcore=["RCORE-03", "RCORE-02"],
+    "LAMYNUS-L3-03-10-004": dict(rcore=["RCORE-03", "RCORE-02"],
                              mx={"mx-matrixdata": "typed numeric wrapper"},
                              focus="Feedback số/đơn vị phải typed; test nhập distance/angle/coordinate."),
-    "OM9-L3-03-10-005": dict(rcore=["RCORE-04"], mx={"mx-frm-messages": "message/history surface"},
+    "LAMYNUS-L3-03-10-005": dict(rcore=["RCORE-04"], mx={"mx-frm-messages": "message/history surface"},
                              focus="History panel phải phân biệt event hợp lệ với callback trùng."),
-    "OM9-L3-03-10-006": dict(rcore=["RCORE-04"], mx={"mx-mod-vb-core": "Escape/repeat behaviour precedent"},
+    "LAMYNUS-L3-03-10-006": dict(rcore=["RCORE-04"], mx={"mx-mod-vb-core": "Escape/repeat behaviour precedent"},
                              focus="Escape abort theo phase; Enter/Space repeat chỉ khi idle và có whitelist."),
 
     # ================= M01: L2-03-14 layers/object info =================
-    "OM9-L3-03-14-001": dict(rcore=["RCORE-06"],
+    "LAMYNUS-L3-03-14-001": dict(rcore=["RCORE-06"],
                              mx={"mx-frm-menu-layers": "palette with categories + advanced block",
                                  "mx-cmd-layers": "layers command"},
                              focus="Category palette (Metals/Gems/User/Heads/Finger/Cutting/Creation) phải có danh sách layer thật, không bịa."),
-    "OM9-L3-03-14-002": dict(rcore=["RCORE-06"], mx={"mx-clsminterface": "CurrentLayer/assignment facade",
+    "LAMYNUS-L3-03-14-002": dict(rcore=["RCORE-06"], mx={"mx-clsminterface": "CurrentLayer/assignment facade",
                                                       "mx-frm-menu-layers": "current-layer UI"},
                              focus="Current layer + assign phải là một đường duy nhất qua document owner."),
-    "OM9-L3-03-14-003": dict(rcore=["RCORE-06"], mx={"mx-frm-menu-layers": "PicShow/PicHide/lock controls"},
+    "LAMYNUS-L3-03-14-003": dict(rcore=["RCORE-06"], mx={"mx-frm-menu-layers": "PicShow/PicHide/lock controls"},
                              focus="Visible/locked toggle phải đổi state document, không chỉ đổi màu UI."),
-    "OM9-L3-03-14-004": dict(rcore=["RCORE-06"], mx={"mx-clsminterface": "SelectAllObjects/SelectObjects surface"},
+    "LAMYNUS-L3-03-14-004": dict(rcore=["RCORE-06"], mx={"mx-clsminterface": "SelectAllObjects/SelectObjects surface"},
                              focus="Select-by-layer phải theo ID layer và tôn trọng hidden/locked policy."),
-    "OM9-L3-03-14-005": dict(rcore=["RCORE-01", "RCORE-08"],
+    "LAMYNUS-L3-03-14-005": dict(rcore=["RCORE-01", "RCORE-08"],
                              mx={"mx-frm-menu-info-settings": "object info refresh timer",
                                  "mx-info-settings-cmd": "info/settings command"},
                              focus="Object Info (type/validity/dimensions) phải đọc từ model; validity theo RCORE-08."),
-    "OM9-L3-03-14-006": dict(rcore=["RCORE-06", "RCORE-08"],
+    "LAMYNUS-L3-03-14-006": dict(rcore=["RCORE-06", "RCORE-08"],
                              mx={"mx-seldup": "SelDup managed command",
                                  "mx-object-actions": "object action family"},
                              focus="Super-select (bad/open/duplicate/gem) phải là truy vấn typed trên document."),
-    "OM9-L3-03-14-007": dict(rcore=["RCORE-06"], mx={"mx-object-actions": "property editor surface"},
+    "LAMYNUS-L3-03-14-007": dict(rcore=["RCORE-06"], mx={"mx-object-actions": "property editor surface"},
                              focus="Editor chỉ phơi bày attribute của document owner, không giữ bản sao state."),
-    "OM9-L3-03-14-008": dict(rcore=["RCORE-10", "RCORE-06"], mx={"mx-frm-menu-layers": "palette state to re-verify after reopen"},
+    "LAMYNUS-L3-03-14-008": dict(rcore=["RCORE-10", "RCORE-06"], mx={"mx-frm-menu-layers": "palette state to re-verify after reopen"},
                              focus="Reopen document rồi đối chiếu palette state; đây là visual check, không đóng logic."),
 
     # ================= M01: L2-03-15 file/project/jobbag =================
-    "OM9-L3-03-15-001": dict(
+    "LAMYNUS-L3-03-15-001": dict(
         rcore=["RCORE-10"],
         mx={"mx-frm-dialog-save": "save dialog", "mx-clsminterface": "Import/Export facade",
             "mx-mod-file-system": "file path handling", "mx-frm-master": "title/untitled state"},
         focus="File New/Open/Save dùng codec native; đối chiếu bề mặt dialog Matrix9 nhưng không copy định dạng."),
-    "OM9-L3-03-15-002": dict(rcore=["RCORE-10"],
+    "LAMYNUS-L3-03-15-002": dict(rcore=["RCORE-10"],
                              mx={"mx-clsminterface": "Import/Export entry surface",
                                  "mx-mod-file-system": "import/export path handling"},
                              focus="Một importer .3dm và một exporter STL dùng chung; không nhân bản trong menu/adapter."),
-    "OM9-L3-03-15-003": dict(rcore=["RCORE-10"],
+    "LAMYNUS-L3-03-15-003": dict(rcore=["RCORE-10"],
                              mx={"mx-frm-menu-projects": "project row list (ctrProjectList) + create/rename",
                                  "mx-wpf-project-manager": "managed project entity model",
                                  "mx-project-dialogs": "create/rename/load dialogs"},
                              focus="Project row CRUD phải có identity ổn định; không dùng index/offset làm ID."),
-    "OM9-L3-03-15-004": dict(rcore=["RCORE-10"],
+    "LAMYNUS-L3-03-15-004": dict(rcore=["RCORE-10"],
                              mx={"mx-frm-menu-projects": "job bag shelf rows/thumbnails",
                                  "mx-wpf-project-manager": "JobBag entity + JobBagType/Visibility"},
                              focus="Slot grid + thumbnail phải theo identity job bag; capacity không bị khoá ở 3/10."),
-    "OM9-L3-03-15-005": dict(rcore=["RCORE-10"], mx={"mx-frm-dialog-savegem": "capture-to-slot dialog precedent"},
+    "LAMYNUS-L3-03-15-005": dict(rcore=["RCORE-10"], mx={"mx-frm-dialog-savegem": "capture-to-slot dialog precedent"},
                              focus="Capture selection vào slot phải ghi rõ phần nào được lưu và phần nào bỏ qua."),
-    "OM9-L3-03-15-006": dict(rcore=["RCORE-10"], mx={"mx-frm-project-manager": "restore/insert surface"},
+    "LAMYNUS-L3-03-15-006": dict(rcore=["RCORE-10"], mx={"mx-frm-project-manager": "restore/insert surface"},
                              focus="Restore/insert phải tạo object mới với ID mới, không tái dùng handle cũ."),
-    "OM9-L3-03-15-007": dict(rcore=["RCORE-10", "RCORE-09"], mx={"mx-mod-project-manager": "master snapshot backend"},
+    "LAMYNUS-L3-03-15-007": dict(rcore=["RCORE-10", "RCORE-09"], mx={"mx-mod-project-manager": "master snapshot backend"},
                              focus="Master snapshot phải phân biệt với snapshot toàn document và có Save/Discard/Cancel."),
-    "OM9-L3-03-15-008": dict(rcore=["RCORE-10"], mx={"mx-frm-project-manager": "project notes/metadata surface"},
+    "LAMYNUS-L3-03-15-008": dict(rcore=["RCORE-10"], mx={"mx-frm-project-manager": "project notes/metadata surface"},
                              focus="Note/metadata phải persist và không ảnh hưởng geometry identity."),
-    "OM9-L3-03-15-009": dict(rcore=["RCORE-12"], mx={"mx-frm-cpanel": "panel container",
+    "LAMYNUS-L3-03-15-009": dict(rcore=["RCORE-12"], mx={"mx-frm-cpanel": "panel container",
                                                       "mx-frm-menu-projects": "Projects section placement"},
                              focus="Projects nằm trên Builder panel trong dock manager; không tạo container thứ hai."),
 
     # ================= M02: L2-01-07 picking/selection/handles =================
-    "OM9-L3-01-07-001": dict(
+    "LAMYNUS-L3-01-07-001": dict(
         rcore=["RCORE-05", "RCORE-06"],
         mx={"mx-mouse-callback": "pointer event routing",
             "mx-clsminterface": "pick/select facade used by the sidebar"},
         focus="Ray/hit test phải trả candidate typed + khoảng cách; aperture theo logical pixel (RCORE-05)."),
-    "OM9-L3-01-07-002": dict(rcore=["RCORE-06"], mx={"mx-clsminterface": "SelectObject(s)/UnSelectObject(s) facade",
+    "LAMYNUS-L3-01-07-002": dict(rcore=["RCORE-06"], mx={"mx-clsminterface": "SelectObject(s)/UnSelectObject(s) facade",
                                                       "mx-object-actions": "object action selection model"},
                              focus="Selection set theo persistent ID; add/remove/toggle phải test được."),
-    "OM9-L3-01-07-003": dict(rcore=["RCORE-06", "RCORE-01"],
+    "LAMYNUS-L3-01-07-003": dict(rcore=["RCORE-06", "RCORE-01"],
                              mx={"mx-ctrl-inbox": "sub-object input control precedent"},
                              focus="Sub-object pick phải có identity ổn định cho face/edge/vertex; không dùng index hiển thị."),
-    "OM9-L3-01-07-004": dict(rcore=["RCORE-06"], focus="Window/crossing phải theo RCORE-06, xử lý object cắt biên."),
-    "OM9-L3-01-07-005": dict(rcore=["RCORE-06", "RCORE-05"],
+    "LAMYNUS-L3-01-07-004": dict(rcore=["RCORE-06"], focus="Window/crossing phải theo RCORE-06, xử lý object cắt biên."),
+    "LAMYNUS-L3-01-07-005": dict(rcore=["RCORE-06", "RCORE-05"],
                              mx={"mx-mod-rightclick": "context/ambiguity routing precedent"},
                              focus="Disambiguation popup phải liệt kê candidate typed; không tự chọn ngầm."),
-    "OM9-L3-01-07-006": dict(rcore=["RCORE-12", "RCORE-06"],
+    "LAMYNUS-L3-01-07-006": dict(rcore=["RCORE-12", "RCORE-06"],
                              mx={"mx-display-net": "display conduit for highlight"},
                              focus="Hover/highlight là display-only; test không đổi document dirty."),
-    "OM9-L3-01-07-007": dict(rcore=["RCORE-05", "RCORE-07"],
+    "LAMYNUS-L3-01-07-007": dict(rcore=["RCORE-05", "RCORE-07"],
                              mx={"mx-tube-handles": "Matrix handle implementation precedent",
                                  "mx-msr": "smart-target handle precedent"},
                              focus="Handle placement/drag feedback tách khỏi phép biến đổi; không copy cơ chế handle Matrix."),
-    "OM9-L3-01-07-008": dict(rcore=["RCORE-04", "RCORE-06"],
+    "LAMYNUS-L3-01-07-008": dict(rcore=["RCORE-04", "RCORE-06"],
                              mx={"mx-frm-menu-icon-history": "undo entry per drag observed"},
                              focus="Drag preview + commit/cancel = một bước undo; test cancel không để lại geometry."),
 
     # ================= M02: L2-02-02 CPlane/coordinate =================
-    "OM9-L3-02-02-001": dict(rcore=["RCORE-03", "RCORE-12"],
+    "LAMYNUS-L3-02-02-001": dict(rcore=["RCORE-03", "RCORE-12"],
                              mx={"mx-frm-master": "per-view host precedent"},
                              focus="CPlane per viewport vs world phải rõ trong model; test đổi view giữa chừng."),
-    "OM9-L3-02-02-002": dict(rcore=["RCORE-03", "RCORE-12"], focus="Preset World/Top/Front/Right phải map đúng trục của từng view."),
-    "OM9-L3-02-02-003": dict(rcore=["RCORE-03"], focus="Đổi origin/orientation CPlane phải không mutate geometry đã tạo."),
-    "OM9-L3-02-02-004": dict(rcore=["RCORE-03"],
+    "LAMYNUS-L3-02-02-002": dict(rcore=["RCORE-03", "RCORE-12"], focus="Preset World/Top/Front/Right phải map đúng trục của từng view."),
+    "LAMYNUS-L3-02-02-003": dict(rcore=["RCORE-03"], focus="Đổi origin/orientation CPlane phải không mutate geometry đã tạo."),
+    "LAMYNUS-L3-02-02-004": dict(rcore=["RCORE-03"],
                              mx={"mx-ctrl-inbox": "coordinate input control", "mx-edittext": "text/number prompt"},
                              focus="Parser world/local/relative theo RCORE-03; test w/r/wr với previous point reset."),
-    "OM9-L3-02-02-005": dict(rcore=["RCORE-03", "RCORE-04"], mx={"mx-frm-dialog-options": "origin shortcut vocabulary"},
+    "LAMYNUS-L3-02-02-005": dict(rcore=["RCORE-03", "RCORE-04"], mx={"mx-frm-dialog-options": "origin shortcut vocabulary"},
                              focus="F4 chèn world origin vào prompt hiện hành, không tự tạo object."),
-    "OM9-L3-02-02-006": dict(rcore=["RCORE-05"], mx={"mx-frm-menu-snaps": "Ortho/Planar/Project toggles in snaps palette"},
+    "LAMYNUS-L3-02-02-006": dict(rcore=["RCORE-05"], mx={"mx-frm-menu-snaps": "Ortho/Planar/Project toggles in snaps palette"},
                              focus="Ortho/Planar/Project phải theo policy RCORE-05 và ghi setting của lần chạy."),
-    "OM9-L3-02-02-007": dict(rcore=["RCORE-03", "RCORE-12"], focus="Đổi viewport giữa chừng phải cho cùng điểm world; ghi frame/CPlane."),
+    "LAMYNUS-L3-02-02-007": dict(rcore=["RCORE-03", "RCORE-12"], focus="Đổi viewport giữa chừng phải cho cùng điểm world; ghi frame/CPlane."),
 
     # ================= M02: L2-02-03 osnaps/smarttrack =================
-    "OM9-L3-02-03-001": dict(rcore=["RCORE-05"], mx={"mx-frm-menu-snaps": "Osnap button strip (imgosnapbuttons)"},
+    "LAMYNUS-L3-02-03-001": dict(rcore=["RCORE-05"], mx={"mx-frm-menu-snaps": "Osnap button strip (imgosnapbuttons)"},
                              focus="End/Mid/Cen/Quad phải trả candidate + marker; test nhiều candidate cùng aperture."),
-    "OM9-L3-02-03-002": dict(rcore=["RCORE-05"], mx={"mx-frm-menu-snaps": "osnap inline strip"},
+    "LAMYNUS-L3-02-03-002": dict(rcore=["RCORE-05"], mx={"mx-frm-menu-snaps": "osnap inline strip"},
                              focus="Near/Point/Int phải phân biệt true/apparent intersection (RCORE-05.T04)."),
-    "OM9-L3-02-03-003": dict(rcore=["RCORE-05"], focus="Tan/Perp chỉ nhận điểm trên geometry hợp lệ; impossible case phải từ chối."),
-    "OM9-L3-02-03-004": dict(rcore=["RCORE-05"], mx={"mx-mod-rhino-controls": "host surface snap call path (disassembly stub)"},
+    "LAMYNUS-L3-02-03-003": dict(rcore=["RCORE-05"], focus="Tan/Perp chỉ nhận điểm trên geometry hợp lệ; impossible case phải từ chối."),
+    "LAMYNUS-L3-02-03-004": dict(rcore=["RCORE-05"], mx={"mx-mod-rhino-controls": "host surface snap call path (disassembly stub)"},
                              focus="Surface nearest point phải kiểm trim hole (RCORE-05.T03), không nhận điểm trên mặt nền."),
-    "OM9-L3-02-03-005": dict(rcore=["RCORE-05"], mx={"mx-frm-menu-snaps": "SetInitialSnaps/UpdateSnaps persistent vs one-shot state"},
+    "LAMYNUS-L3-02-03-005": dict(rcore=["RCORE-05"], mx={"mx-frm-menu-snaps": "SetInitialSnaps/UpdateSnaps persistent vs one-shot state"},
                              focus="Precedence/one-shot theo RCORE-05.T07/T11/T12; ghi rõ phần chưa có evidence."),
-    "OM9-L3-02-03-006": dict(rcore=["RCORE-05"], focus="SmartTrack inference phải transient: cancel không để lại object/undo entry."),
-    "OM9-L3-02-03-007": dict(rcore=["RCORE-05", "RCORE-12"], mx={"mx-frm-menu-snaps": "snap marker/tooltip feedback"},
+    "LAMYNUS-L3-02-03-006": dict(rcore=["RCORE-05"], focus="SmartTrack inference phải transient: cancel không để lại object/undo entry."),
+    "LAMYNUS-L3-02-03-007": dict(rcore=["RCORE-05", "RCORE-12"], mx={"mx-frm-menu-snaps": "snap marker/tooltip feedback"},
                              focus="Marker/tooltip phải khớp accepted point; log marker và điểm đo."),
 
     # ================= M02: L2-03-02 navigation =================
-    "OM9-L3-03-02-001": dict(rcore=["RCORE-12"], mx={"mx-mousewheel": "wheel/routing hook precedent"},
+    "LAMYNUS-L3-03-02-001": dict(rcore=["RCORE-12"], mx={"mx-mousewheel": "wheel/routing hook precedent"},
                              focus="Orbit perspective qua drag; camera per view, không đổi CPlane/geometry."),
-    "OM9-L3-03-02-002": dict(rcore=["RCORE-12"], focus="Pan orthographic giữ scale; đo camera trước/sau."),
-    "OM9-L3-03-02-003": dict(rcore=["RCORE-12"], focus="Wheel zoom quanh con trỏ; test DPR và logical pixel."),
-    "OM9-L3-03-02-004": dict(rcore=["RCORE-12"], focus="Shift+right drag pan perspective không orbit; kiểm camera target."),
-    "OM9-L3-03-02-005": dict(rcore=["RCORE-12", "RCORE-06"], focus="Zoom extents/selected phải tính theo bbox thật; selection rỗng có nhánh riêng."),
-    "OM9-L3-03-02-006": dict(rcore=["RCORE-12", "RCORE-03"], mx={"mx-frm-dialog-options": "view reset vocabulary"},
+    "LAMYNUS-L3-03-02-002": dict(rcore=["RCORE-12"], focus="Pan orthographic giữ scale; đo camera trước/sau."),
+    "LAMYNUS-L3-03-02-003": dict(rcore=["RCORE-12"], focus="Wheel zoom quanh con trỏ; test DPR và logical pixel."),
+    "LAMYNUS-L3-03-02-004": dict(rcore=["RCORE-12"], focus="Shift+right drag pan perspective không orbit; kiểm camera target."),
+    "LAMYNUS-L3-03-02-005": dict(rcore=["RCORE-12", "RCORE-06"], focus="Zoom extents/selected phải tính theo bbox thật; selection rỗng có nhánh riêng."),
+    "LAMYNUS-L3-03-02-006": dict(rcore=["RCORE-12", "RCORE-03"], mx={"mx-frm-dialog-options": "view reset vocabulary"},
                              focus="Reset/home phải là hành vi có thể tái lập; không suy từ ảnh chụp."),
-    "OM9-L3-03-02-007": dict(rcore=["RCORE-12"], mx={"mx-frm-master": "title bar/window host"},
+    "LAMYNUS-L3-03-02-007": dict(rcore=["RCORE-12"], mx={"mx-frm-master": "title bar/window host"},
                              focus="Double-click title/tab maximize phải giữ phần còn lại của layout."),
 
     # ================= M02: L2-03-03 selection/gumball =================
-    "OM9-L3-03-03-001": dict(rcore=["RCORE-06"],
+    "LAMYNUS-L3-03-03-001": dict(rcore=["RCORE-06"],
                              mx={"mx-clsminterface": "Select/Unselect facade",
                                  "mx-mod-menu-controls": "selection-driven availability"},
                              focus="Shift/Ctrl add/remove phải theo selection set typed; test toggle hai lần."),
-    "OM9-L3-03-03-002": dict(rcore=["RCORE-06"], focus="Rectangle trái/phải phải phân biệt contained vs crossing và vẽ đúng."),
-    "OM9-L3-03-03-003": dict(rcore=["RCORE-06"],
+    "LAMYNUS-L3-03-03-002": dict(rcore=["RCORE-06"], focus="Rectangle trái/phải phải phân biệt contained vs crossing và vẽ đúng."),
+    "LAMYNUS-L3-03-03-003": dict(rcore=["RCORE-06"],
                              mx={"mx-object-context-menu": "ObjectType/context menu model for disambiguation",
                                  "mx-mod-rightclick": "right-click routing"},
                              focus="Popup chọn theo object type/layer swatch; không tự chọn candidate đầu tiên."),
-    "OM9-L3-03-03-004": dict(rcore=["RCORE-07", "RCORE-06"],
+    "LAMYNUS-L3-03-03-004": dict(rcore=["RCORE-07", "RCORE-06"],
                              mx={"mx-tube-handles": "MatrixHandle axis implementation precedent",
                                  "mx-msr": "MSR handle precedent"},
                              focus="Axis drag phải áp transform một lần và commit một undo entry."),
-    "OM9-L3-03-03-005": dict(rcore=["RCORE-03", "RCORE-07"], focus="Alignment world/CPlane/object + relocate handle origin phải test được."),
-    "OM9-L3-03-03-006": dict(rcore=["RCORE-07", "RCORE-04"],
+    "LAMYNUS-L3-03-03-005": dict(rcore=["RCORE-03", "RCORE-07"], focus="Alignment world/CPlane/object + relocate handle origin phải test được."),
+    "LAMYNUS-L3-03-03-006": dict(rcore=["RCORE-07", "RCORE-04"],
                              mx={"mx-edittext": "numeric prompt for exact input"},
                              focus="Numeric edit phải cho kết quả bằng transform chính xác; log value + sai số."),
 
     # ================= M02: L2-03-04 snaps palette =================
-    "OM9-L3-03-04-001": dict(
+    "LAMYNUS-L3-03-04-001": dict(
         rcore=["RCORE-05"],
         mx={"mx-frm-menu-snaps": "always-visible Object Snap + Grid palette (imgosnapbuttons, imgGridButton, imgchksnaps)",
             "mx-snapscmd": "managed snaps command"},
         focus="Palette luôn hiện với Object Snap + Grid; trạng thái đọc từ document/session, không từ ảnh."),
-    "OM9-L3-03-04-002": dict(rcore=["RCORE-05"], mx={"mx-frm-menu-snaps": "PicSnap/picGridSnap toggles"},
+    "LAMYNUS-L3-03-04-002": dict(rcore=["RCORE-05"], mx={"mx-frm-menu-snaps": "PicSnap/picGridSnap toggles"},
                              focus="Ortho/Project/Planar toggle phải đổi policy snapping và ghi setting lần chạy."),
-    "OM9-L3-03-04-003": dict(rcore=["RCORE-05"], mx={"mx-frm-menu-snaps": "SetInitialSnaps vs UpdateSnaps (persistent/momentary)"},
+    "LAMYNUS-L3-03-04-003": dict(rcore=["RCORE-05"], mx={"mx-frm-menu-snaps": "SetInitialSnaps vs UpdateSnaps (persistent/momentary)"},
                              focus="Indicator phải khớp trạng thái persistent/momentary; test one-shot tiêu thụ đúng một lần."),
-    "OM9-L3-03-04-004": dict(rcore=["RCORE-05"], mx={"mx-frm-menu-snaps": "tmrSnaps_Timer + UpdateSnaps feedback loop"},
+    "LAMYNUS-L3-03-04-004": dict(rcore=["RCORE-05"], mx={"mx-frm-menu-snaps": "tmrSnaps_Timer + UpdateSnaps feedback loop"},
                              focus="SmartTrack toggle + cue phải transient; không thêm object/undo entry."),
-    "OM9-L3-03-04-005": dict(rcore=["RCORE-05"], mx={"mx-mod-vb-core": "shortcut handling precedent"},
+    "LAMYNUS-L3-03-04-005": dict(rcore=["RCORE-05"], mx={"mx-mod-vb-core": "shortcut handling precedent"},
                              focus="Shortcut đổi snap mode phải không đổi setting persistent ngoài ý muốn."),
 
     # ================= M02: L2-03-05 display/shading =================
-    "OM9-L3-03-05-001": dict(
+    "LAMYNUS-L3-03-05-001": dict(
         rcore=["RCORE-12"],
         mx={"mx-display-net": "ShadeModeForm/ShadeModeDisplayConduit",
             "mx-frm-dialog-shade-select": "Shade Select chooser",
             "mx-frm-cmenu-display": "Display sidebar section"},
         focus="Wireframe/Shaded per viewport; đổi mode không mutate model/dirty/undo journal."),
-    "OM9-L3-03-05-002": dict(rcore=["RCORE-12", "RCORE-01"],
+    "LAMYNUS-L3-03-05-002": dict(rcore=["RCORE-12", "RCORE-01"],
                              mx={"mx-gemblock": "gem display model", "mx-gemmap": "gem map colour cues"},
                              focus="Gem View là display cue cho modeling, không phải offline render; test không đổi material thật."),
-    "OM9-L3-03-05-003": dict(rcore=["RCORE-12"], mx={"mx-display-net": "curve/isocurve visibility toggles"},
+    "LAMYNUS-L3-03-05-003": dict(rcore=["RCORE-12"], mx={"mx-display-net": "curve/isocurve visibility toggles"},
                              focus="Preset ẩn/hiện helper chỉ đổi display state, không xoá object."),
-    "OM9-L3-03-05-004": dict(rcore=["RCORE-12", "RCORE-08"], mx={"mx-display-net": "backface/surface display cues"},
+    "LAMYNUS-L3-03-05-004": dict(rcore=["RCORE-12", "RCORE-08"], mx={"mx-display-net": "backface/surface display cues"},
                              focus="Backface cue là display; không tự chứng nhận surface hợp lệ (RCORE-08)."),
-    "OM9-L3-03-05-005": dict(rcore=["RCORE-12", "RCORE-06"], focus="Selected highlight override phải đọc selection state và không ghi vào model."),
-    "OM9-L3-03-05-006": dict(rcore=["RCORE-12"], mx={"mx-config": "persistent display configuration"},
+    "LAMYNUS-L3-03-05-005": dict(rcore=["RCORE-12", "RCORE-06"], focus="Selected highlight override phải đọc selection state và không ghi vào model."),
+    "LAMYNUS-L3-03-05-006": dict(rcore=["RCORE-12"], mx={"mx-config": "persistent display configuration"},
                              focus="Preset display lưu theo user/document; ghi rõ scope và không đổi geometry."),
 
     # ================= M02: L2-03-06 picture frame =================
-    "OM9-L3-03-06-001": dict(rcore=["RCORE-12", "RCORE-10"],
+    "LAMYNUS-L3-03-06-001": dict(rcore=["RCORE-12", "RCORE-10"],
                              mx={"mx-imageeditor": "image picker/editor controls",
                                  "mx-layout-tools": "image placement/layout precedent"},
                              focus="Import ảnh và chèn quad reference; ghi rõ định dạng và đường dẫn asset."),
-    "OM9-L3-03-06-002": dict(rcore=["RCORE-12"], mx={"mx-imageeditor": "image adjust surface"},
+    "LAMYNUS-L3-03-06-002": dict(rcore=["RCORE-12"], mx={"mx-imageeditor": "image adjust surface"},
                              focus="Move/scale ảnh theo viewport; test không đổi geometry khác."),
-    "OM9-L3-03-06-003": dict(rcore=["RCORE-12", "RCORE-06"], focus="Opacity/lock/select của ảnh phải tách khỏi layer lock của geometry."),
-    "OM9-L3-03-06-004": dict(rcore=["RCORE-02", "RCORE-03"], mx={"mx-imageeditor": "calibration by measured distance surface"},
+    "LAMYNUS-L3-03-06-003": dict(rcore=["RCORE-12", "RCORE-06"], focus="Opacity/lock/select của ảnh phải tách khỏi layer lock của geometry."),
+    "LAMYNUS-L3-03-06-004": dict(rcore=["RCORE-02", "RCORE-03"], mx={"mx-imageeditor": "calibration by measured distance surface"},
                              focus="Calibration phải ghi đơn vị mm và sai số; không lấy scale từ ảnh mẫu."),
-    "OM9-L3-03-06-005": dict(rcore=["RCORE-10", "RCORE-12"],
+    "LAMYNUS-L3-03-06-005": dict(rcore=["RCORE-10", "RCORE-12"],
                              mx={"mx-mod-file-system": "asset path handling precedent"},
                              focus="Asset reference phải survive save/reopen; test missing/relink như RCORE-12."),
 
     # ================= M02: L2-03-09 F6 context =================
-    "OM9-L3-03-09-001": dict(
+    "LAMYNUS-L3-03-09-001": dict(
         rcore=["RCORE-06", "RCORE-04"],
         mx={"mx-object-context-menu": "ObjectType/ObjectContextMenu model",
             "mx-mod-rightclick": "context routing",
             "mx-object-actions": "object action families"},
         focus="Dispatch F6 theo class đối tượng chọn; danh sách action phải đến từ registry, không hard-code."),
-    "OM9-L3-03-09-002": dict(rcore=["RCORE-04"],
+    "LAMYNUS-L3-03-09-002": dict(rcore=["RCORE-04"],
                              mx={"mx-object-context-menu": "general mode defaults",
                                  "mx-frm-menu-dialog": "dialog host for menu actions"},
                              focus="General mode khi selection rỗng phải có danh sách ổn định và test được."),
-    "OM9-L3-03-09-003": dict(rcore=["RCORE-04", "RCORE-07"], mx={"mx-object-context-menu": "curve/surface mode grouping"},
+    "LAMYNUS-L3-03-09-003": dict(rcore=["RCORE-04", "RCORE-07"], mx={"mx-object-context-menu": "curve/surface mode grouping"},
                              focus="Curve/surface mode chỉ hiện action khả dụng; action thiếu phải disabled."),
-    "OM9-L3-03-09-004": dict(rcore=["RCORE-04"], mx={"mx-gemmap": "gem map/report actions",
+    "LAMYNUS-L3-03-09-004": dict(rcore=["RCORE-04"], mx={"mx-gemmap": "gem map/report actions",
                                                       "mx-object-context-menu": "gem/report grouping"},
                              focus="Gem/report mode phải theo report data thật, không hiện action giả."),
-    "OM9-L3-03-09-005": dict(rcore=["RCORE-04"],
+    "LAMYNUS-L3-03-09-005": dict(rcore=["RCORE-04"],
                              mx={"mx-object-context-menu": "editor view for user menus",
                                  "mx-config-static": "user options model",
                                  "mx-frm-menu-editor": "legacy menu editor precedent"},
                              focus="Custom user mode lưu cấu hình action, không copy implementation; test import/export menu."),
-    "OM9-L3-03-09-006": dict(rcore=["RCORE-04"],
+    "LAMYNUS-L3-03-09-006": dict(rcore=["RCORE-04"],
                              mx={"mx-mod-builder-loader": "builder prefill/mount precedent",
                                  "mx-builder-base": "builder input contract"},
                              focus="Prefill builder input phải qua contract builder; không truyền handle UI."),
-    "OM9-L3-03-09-007": dict(rcore=["RCORE-12"], mx={"mx-object-context-menu": "floating window/position behaviour"},
+    "LAMYNUS-L3-03-09-007": dict(rcore=["RCORE-12"], mx={"mx-object-context-menu": "floating window/position behaviour"},
                              focus="Pin/position menu phải giữ được qua lần mở sau; không đổi selection."),
-    "OM9-L3-03-09-008": dict(rcore=["RCORE-04"], mx={"mx-mod-menu-controls": "disabled availability logic"},
+    "LAMYNUS-L3-03-09-008": dict(rcore=["RCORE-04"], mx={"mx-mod-menu-controls": "disabled availability logic"},
                              focus="Action chưa làm phải hiện disabled-visible và không tạo PASS giả."),
 
     # ================= M04: L2-01-04 associative rebuild =================
-    "OM9-L3-01-04-001": dict(
+    "LAMYNUS-L3-01-04-001": dict(
         rcore=["RCORE-09", "RCORE-01"],
         mx={"mx-history-commands": "matrix history command surface adjacent to the feature graph",
             "mx-manual-rhino-history": "Rhino History contract that the feature record must respect",
             "mx-manual-history": "Matrix history section: record/update/clear semantics",
             "mx-manual-builders-vs-commands": "what counts as a builder feature vs. a plain command"},
         focus="Feature node + typed IO phải theo RCORE-09/01; phân biệt builder feature với command thường theo sheet builders-vs-commands."),
-    "OM9-L3-01-04-002": dict(
+    "LAMYNUS-L3-01-04-002": dict(
         rcore=["RCORE-09", "RCORE-04"],
         mx={"mx-manual-history-record": "Matrix history-record command and its stated options",
             "mx-manual-history": "record/update/clear policy context",
             "mx-manual-builders-vs-commands": "command provenance for produced geometry"},
         focus="Provenance (command + user parameters) phải ghi được cho từng kết quả; đối chiếu History Record nhưng không suy default."),
-    "OM9-L3-01-04-003": dict(
+    "LAMYNUS-L3-01-04-003": dict(
         rcore=["RCORE-09"],
         mx={"mx-manual-history": "associative update behaviour in Matrix",
             "mx-manual-rhino-history": "Rhino HistoryUpdate contract",
             "mx-history-ui": "update toggle/status surface"},
         focus="Dirty propagation + topological order phải test bằng DAG thật; không suy từ UI toggle."),
-    "OM9-L3-01-04-004": dict(
+    "LAMYNUS-L3-01-04-004": dict(
         rcore=["RCORE-09", "RCORE-06"],
         mx={"mx-manual-history": "reference binding under recompute",
             "mx-manual-ring-rail": "rail/profile attachment case used by ring builders",
             "mx-builder-ring-forms": "rail/profile dialogs that create the references"},
         focus="Semantic reference (rail/profile/gem attachment) phải survive recompute; fixture rail→profile→sweep."),
-    "OM9-L3-01-04-005": dict(
+    "LAMYNUS-L3-01-04-005": dict(
         rcore=["RCORE-09"],
         mx={"mx-manual-history-update": "Matrix associative update on/off behaviour",
             "mx-history-commands": "history command implementations"},
         focus="Incremental recompute: chỉ tính lại phần bị ảnh hưởng; đo số node recompute, không chỉ kết quả cuối."),
-    "OM9-L3-01-04-006": dict(
+    "LAMYNUS-L3-01-04-006": dict(
         rcore=["RCORE-09", "RCORE-04"],
         mx={"mx-builder-base": "builder preview lifecycle contract",
             "mx-manual-builders-vs-commands": "builder vs command commit model"},
         focus="Preview graph phải bị huỷ mà không ảnh hưởng design đã lưu; test Escape không để lại node/undo entry."),
-    "OM9-L3-01-04-007": dict(
+    "LAMYNUS-L3-01-04-007": dict(
         rcore=["RCORE-09", "RCORE-04"],
         mx={"mx-manual-history": "recompute failure reporting policy",
             "mx-frm-debuglog": "diagnostic surface for failed features"},
         focus="Giữ kết quả hợp lệ cuối và báo feature lỗi; không ghi PASS khi recompute fail im lặng."),
-    "OM9-L3-01-04-008": dict(
+    "LAMYNUS-L3-01-04-008": dict(
         rcore=["RCORE-09", "RCORE-06"],
         mx={"mx-manual-history": "delete/clear history entry behaviour",
             "mx-manual-matrix-clear-history": "Matrix Clear Object History command"},
         focus="Chính sách khi parent bị xoá/đổi input topology; đối chiếu Clear Object History nhưng policy Lamynus ghi riêng."),
-    "OM9-L3-01-04-009": dict(
+    "LAMYNUS-L3-01-04-009": dict(
         rcore=["RCORE-09", "RCORE-01", "RCORE-08"],
         mx={"mx-manual-history": "reference regression cases",
             "mx-manual-join-history": "history-enabled edit case"},
         focus="Fixture rebuild ring/gem/settings phải so geometry + ID bằng giá trị; không chỉ so số đối tượng."),
 
     # ================= M04: L2-03-11 builder UI =================
-    "OM9-L3-03-11-001": dict(
+    "LAMYNUS-L3-03-11-001": dict(
         rcore=["RCORE-04", "RCORE-01"],
         mx={"mx-ctrl-inbox": "in-box typed input controls (CtrInBox/CtrInBoxImage)",
             "mx-matrixcontrols": "MTextBox/MTextBoxNumeric/MNumberBox input controls",
             "mx-manual-builders": "builder input-slot behaviour"},
         focus="Input box phải validate đúng slot type (curve/gem/surface); sai type phải bị từ chối typed."),
-    "OM9-L3-03-11-002": dict(
+    "LAMYNUS-L3-03-11-002": dict(
         rcore=["RCORE-04"],
         mx={"mx-matrixcontrols": "MTabBar/MTabControl mode tabs",
             "mx-builder-forms": "legacy builder panels with mode tabs",
             "mx-manual-builders": "builder mode/context behaviour"},
         focus="Mode tab đổi context typed; không giữ param của mode khác mà không báo."),
-    "OM9-L3-03-11-003": dict(
+    "LAMYNUS-L3-03-11-003": dict(
         rcore=["RCORE-02", "RCORE-04"],
         mx={"mx-matrixcontrols": "MSliderSimple/MSliderAdvanced/MNumberBox controls",
             "mx-ctrl-inbox": "MenuSlider/Slider parameter controls",
             "mx-manual-builders": "parameter control and units behaviour"},
         focus="Numeric/slider/step/đơn vị phải round-trip với model; test đơn vị mm và bước nhảy."),
-    "OM9-L3-03-11-004": dict(
+    "LAMYNUS-L3-03-11-004": dict(
         rcore=["RCORE-04", "RCORE-12"],
         mx={"mx-builder-base": "MatrixBuilderCore live preview + display conduit",
             "mx-manual-builders": "preview before commit behaviour"},
         focus="Preview throttle không commit; Escape trả state gốc; đo cả history/undo journal."),
-    "OM9-L3-03-11-005": dict(
+    "LAMYNUS-L3-03-11-005": dict(
         rcore=["RCORE-04", "RCORE-05"],
         mx={"mx-tube-handles": "MatrixHandle dimension/rotation handle implementation",
             "mx-builder-base": "MatrixGetPoint handle plumbing",
             "mx-manual-builders": "viewport handle behaviour in builders"},
         focus="Handle phải bind vào param (không giữ bản sao); drag = một bước undo."),
-    "OM9-L3-03-11-006": dict(
+    "LAMYNUS-L3-03-11-006": dict(
         rcore=["RCORE-04"],
         mx={"mx-builder-base": "one parameter source across panel and viewport",
             "mx-matrixcontrols": "panel control change notification",
             "mx-manual-builders": "panel/handle sync behaviour"},
         focus="Một nguồn sự thật cho param; test sửa panel → handle và ngược lại không lệch giá trị."),
-    "OM9-L3-03-11-007": dict(
+    "LAMYNUS-L3-03-11-007": dict(
         rcore=["RCORE-01", "RCORE-07"],
         mx={"mx-builder-profile": "profile placer/editor window",
             "mx-manual-profile-placer": "profile placer command, options and defaults",
             "mx-manual-profile": "profile selection/edit behaviour"},
         focus="Profile selector preview + entry sang profile edit; đối chiếu option thật trong sheet profile-placer."),
-    "OM9-L3-03-11-008": dict(
+    "LAMYNUS-L3-03-11-008": dict(
         rcore=["RCORE-04"],
         mx={"mx-builder-base": "builder accept/cancel/reset lifecycle",
             "mx-manual-builders": "Enter/Escape semantics for builders"},
         focus="Accept/Cancel/Reset/Undo phải đối xứng; test từng nhánh và trạng thái document sau đó."),
-    "OM9-L3-03-11-009": dict(
+    "LAMYNUS-L3-03-11-009": dict(
         rcore=["RCORE-04", "RCORE-06"],
         mx={"mx-object-context-menu": "F6/object context menu model",
             "mx-mod-builder-loader": "builder prefill/mount path",
@@ -2182,35 +2182,35 @@ L3_ANCHORS = {
         focus="Prefill từ F6/typed command phải qua builder input contract; không truyền handle UI."),
 
     # ================= M04: L2-03-12 builder styles =================
-    "OM9-L3-03-12-001": dict(
+    "LAMYNUS-L3-03-12-001": dict(
         rcore=["RCORE-10", "RCORE-02"],
         mx={"mx-matrix-style": "MatrixStyle preset model",
             "mx-manual-styles": "what a saved style contains",
             "mx-manual-save-styles": "save-style workflow and defaults"},
         focus="Snapshot schema typed + versioned; test round-trip theo đơn vị và mode."),
-    "OM9-L3-03-12-002": dict(
+    "LAMYNUS-L3-03-12-002": dict(
         rcore=["RCORE-12", "RCORE-10"],
         mx={"mx-matrix-style": "StylesLibraryBrowser (browse/thumbnail)",
             "mx-manual-styles": "style browser behaviour",
             "mx-library-browser": "library browser control panel/core separation"},
         focus="Browser/thumbnail chỉ đọc catalog; không tự apply khi chưa xác nhận."),
-    "OM9-L3-03-12-003": dict(
+    "LAMYNUS-L3-03-12-003": dict(
         rcore=["RCORE-04", "RCORE-09"],
         mx={"mx-matrix-style": "style apply path into active builder",
             "mx-manual-load-styles": "load-style workflow and options"},
         focus="Load → preview → apply phải giữ một transaction; không tạo node lịch sử thừa."),
-    "OM9-L3-03-12-004": dict(
+    "LAMYNUS-L3-03-12-004": dict(
         rcore=["RCORE-10"],
         mx={"mx-matrix-style": "user preset save path",
             "mx-manual-save-styles": "save-style naming/overwrite behaviour"},
         focus="Lưu preset người dùng không sửa default; test ghi đè và tên trùng."),
-    "OM9-L3-03-12-005": dict(
+    "LAMYNUS-L3-03-12-005": dict(
         rcore=["RCORE-12", "RCORE-06"],
         mx={"mx-matrix-style": "style mode/shape filtering",
             "mx-manual-styles": "style compatibility rules",
             "mx-manual-match-attributes": "attribute matching filter case"},
         focus="Lọc style theo hình học/gem/setting phải dựa trên thuộc tính thật, không theo tên."),
-    "OM9-L3-03-12-006": dict(
+    "LAMYNUS-L3-03-12-006": dict(
         rcore=["RCORE-06", "RCORE-01"],
         mx={"mx-matrix-style": "attribute reuse from selected entity",
             "mx-manual-match-attributes": "Match Attributes command and its options",
@@ -2218,35 +2218,35 @@ L3_ANCHORS = {
         focus="Match attributes chỉ copy thuộc tính tương thích; ghi rõ thuộc tính nào bị bỏ qua."),
 
     # ================= M04: L2-03-13 matrix history UI =================
-    "OM9-L3-03-13-001": dict(
+    "LAMYNUS-L3-03-13-001": dict(
         rcore=["RCORE-09", "RCORE-04"],
         mx={"mx-manual-history-record": "Matrix History Record command (record on/off)",
             "mx-manual-history": "record/update/clear family",
             "mx-history-ui": "history state surface"},
         focus="Record toggle phải đổi policy record thật; test chuỗi lệnh có/không ghi lịch sử."),
-    "OM9-L3-03-13-002": dict(
+    "LAMYNUS-L3-03-13-002": dict(
         rcore=["RCORE-09"],
         mx={"mx-manual-history-update": "Matrix History Update command",
             "mx-history-ui": "associative update display state"},
         focus="Update toggle bật/tắt recompute hiển thị; không được làm mất liên kết đã ghi."),
-    "OM9-L3-03-13-003": dict(
+    "LAMYNUS-L3-03-13-003": dict(
         rcore=["RCORE-09", "RCORE-08"],
         mx={"mx-manual-history": "broken/missing input reporting",
             "mx-frm-messages": "warning surface",
             "mx-manual-rhino-history": "Rhino broken-history reporting contract"},
         focus="Báo link hỏng/đổi input kèm danh sách cụ thể; không im lặng bỏ qua."),
-    "OM9-L3-03-13-004": dict(
+    "LAMYNUS-L3-03-13-004": dict(
         rcore=["RCORE-09"],
         mx={"mx-manual-matrix-clear-history": "Matrix Clear Object History command",
             "mx-history-commands": "history command implementations"},
         focus="Clear history cho một object không ảnh hưởng association của object khác; test chọn lẫn."),
-    "OM9-L3-03-13-005": dict(
+    "LAMYNUS-L3-03-13-005": dict(
         rcore=["RCORE-09", "RCORE-04"],
         mx={"mx-builder-base": "reopen builder with stored parameters",
             "mx-manual-history": "edit-by-history behaviour",
             "mx-mod-builder-loader": "builder mount/prefill path"},
         focus="Mở lại builder từ history phải nạp đúng param đã lưu; test param thiếu/đổi schema."),
-    "OM9-L3-03-13-006": dict(
+    "LAMYNUS-L3-03-13-006": dict(
         rcore=["RCORE-04"],
         mx={"mx-manual-command-history": "command history panel behaviour",
             "mx-frm-messages": "status/transcript surface",
@@ -2254,52 +2254,52 @@ L3_ANCHORS = {
         focus="Status khi rebuild phải phân biệt event hợp lệ với callback trùng; không dedupe toàn bộ transcript."),
 
     # ================= M04: L2-04-02 ring rail/profile =================
-    "OM9-L3-04-02-001": dict(
+    "LAMYNUS-L3-04-02-001": dict(
         rcore=["RCORE-02", "RCORE-01"],
         mx={"mx-builder-ring-forms": "frmBuilderRingsizes / ctrRingSize size reference UI",
             "mx-manual-ring-rail": "Ring Rail command, size standard and options",
             "mx-ring-resizer": "ring size pick/list controls"},
         focus="Chuẩn size ngón + đơn vị phải ghi rõ; rail tham chiếu là dữ liệu, không phải geometry đã chốt."),
-    "OM9-L3-04-02-002": dict(
+    "LAMYNUS-L3-04-02-002": dict(
         rcore=["RCORE-07"],
         mx={"mx-builder-ring-forms": "frmICBuilderOutsideRingRail (Outside Ring Rail)",
             "mx-manual-outside-ring-rail": "Outside Ring Rail command and offset behaviour"},
         focus="Offset rail ngoài phải test với rail gốc và tolerance; ghi rõ chiều offset."),
-    "OM9-L3-04-02-003": dict(
+    "LAMYNUS-L3-04-02-003": dict(
         rcore=["RCORE-07", "RCORE-01"],
         mx={"mx-builder-profile": "profile placer control set",
             "mx-manual-profile-placer": "Profile Placer command, options and defaults",
             "mx-manual-profile": "profile edit behaviour"},
         focus="Place/edit profile dọc rail phải giữ tham số hoá; đối chiếu option thật của Profile Placer."),
-    "OM9-L3-04-02-004": dict(
+    "LAMYNUS-L3-04-02-004": dict(
         rcore=["RCORE-07"],
         mx={"mx-builder-ring-forms": "frmBuilderCustomRail captions 'Ring Size/Width Reference'",
             "mx-manual-custom-rail": "Custom Rail and advanced rail options",
             "mx-manual-custom-rail-advanced": "advanced custom rail case"},
         focus="Rail tuỳ chọn/biến thể cục bộ phải tái lập được; ghi rõ option nào ảnh hưởng hình học."),
-    "OM9-L3-04-02-005": dict(
+    "LAMYNUS-L3-04-02-005": dict(
         rcore=["RCORE-07", "RCORE-01"],
         mx={"mx-matrixbuilder": "FourRailProfileBuilder/Command implementation",
             "mx-manual-four-rail-profile": "Four Rail Profile command and options"},
         focus="Dựng profile giữa bốn rail phải theo hợp đồng RCORE-07; test rail thiếu/không đồng phẳng."),
-    "OM9-L3-04-02-006": dict(
+    "LAMYNUS-L3-04-02-006": dict(
         rcore=["RCORE-07", "RCORE-01"],
         mx={"mx-builder-profile": "profile merge/endcap editing surface",
             "mx-manual-profile-merge": "profile merge behaviour",
             "mx-manual-profile-end-cap": "profile end cap behaviour"},
         focus="Edit/merge/endcap phải giữ validity; test seam và hướng cap."),
-    "OM9-L3-04-02-007": dict(
+    "LAMYNUS-L3-04-02-007": dict(
         rcore=["RCORE-07", "RCORE-09", "RCORE-02"],
         mx={"mx-ring-resizer": "Ring Resizer command, options, defaults and mesh settings",
             "mx-manual-ring-resizer": "Ring Resizer section: Symmetrical ON, Add Rings ON, Save to File, STL Options"},
         focus="Ring Resizer tạo mesh output từ rail hợp lệ; ghi rõ option/default thật (Symmetrical ON, Add Rings ON) và đơn vị size."),
-    "OM9-L3-04-02-008": dict(
+    "LAMYNUS-L3-04-02-008": dict(
         rcore=["RCORE-07", "RCORE-09"],
         mx={"mx-matrixbuilder": "sweep builder re-evaluation",
             "mx-manual-history": "associative re-evaluation after edit",
             "mx-builder-ring": "profile sweep builder family"},
         focus="Sweep phải re-evaluate sau khi sửa profile/ring size; so geometry + history ID trước/sau."),
-    "OM9-L3-04-02-009": dict(
+    "LAMYNUS-L3-04-02-009": dict(
         rcore=["RCORE-04", "RCORE-05"],
         mx={"mx-tube-handles": "MatrixHandle dimension handles",
             "mx-builder-base": "builder handle plumbing",
@@ -2307,41 +2307,41 @@ L3_ANCHORS = {
         focus="Handle width/height/position phải đồng bộ param và không tạo object thừa khi cancel."),
 
     # ================= M04: L2-04-03 ring builder family =================
-    "OM9-L3-04-03-001": dict(
+    "LAMYNUS-L3-04-03-001": dict(
         rcore=["RCORE-07", "RCORE-01"],
         mx={"mx-builder-ring-family": "frmICBuilderEternity + ctrGemSelectSmall",
             "mx-manual-eternity-band-builder": "Eternity Band Builder command, options and defaults",
             "mx-builder-base": "builder host contract"},
         focus="Bố trí đá lặp + tham số band phải tái lập; ghi rõ default thật từ sheet eternity-band-builder."),
-    "OM9-L3-04-03-002": dict(
+    "LAMYNUS-L3-04-03-002": dict(
         rcore=["RCORE-07", "RCORE-01"],
         mx={"mx-builder-ring-family": "frmICBuilderSignet (VB6)",
             "mx-matrixbuilder": "TSplineSignetBuilder/Command (managed)",
             "mx-manual-signet-builder": "Signet Builder command, options and defaults"},
         focus="Top face/shoulder/shank profile phải test riêng từng nhóm tham số; đối chiếu option thật của Signet Builder."),
-    "OM9-L3-04-03-003": dict(
+    "LAMYNUS-L3-04-03-003": dict(
         rcore=["RCORE-07"],
         mx={"mx-builder-ring-family": "frmBuilderRaisedBand + modICRaisedBand",
             "mx-manual-raised-band-builder": "Raised Band Builder command, options and defaults"},
         focus="Band nâng + rail profile phải có fixture riêng; ghi rõ default và mối quan hệ với profile placer."),
-    "OM9-L3-04-03-004": dict(
+    "LAMYNUS-L3-04-03-004": dict(
         rcore=["RCORE-07", "RCORE-01"],
         mx={"mx-builder-ring-family": "frmBuilderAwardRingBuilder (ctrInBox/ctrSliderMenu)",
             "mx-manual-award-ring-builder": "Award Ring Builder command, options and defaults"},
         focus="Cấu trúc top/shoulder kiểu signet phải tái lập; không nhân đôi thuật toán của Signet nếu khác contract."),
-    "OM9-L3-04-03-005": dict(
+    "LAMYNUS-L3-04-03-005": dict(
         rcore=["RCORE-10"],
         mx={"mx-matrix-style": "builder style presets",
             "mx-manual-styles": "style behaviour for ring builders",
             "mx-manual-save-styles": "save/load style workflow"},
         focus="Preset shape + tham số phải persist và không đè default; test round-trip theo builder mode."),
-    "OM9-L3-04-03-006": dict(
+    "LAMYNUS-L3-04-03-006": dict(
         rcore=["RCORE-09", "RCORE-07"],
         mx={"mx-manual-history": "history preservation on ring edit/resize",
             "mx-builder-ring-family": "builder family that owns the inputs",
             "mx-manual-ring-resizer": "resize path that is explicitly not history-related"},
         focus="Giữ input khi resize/edit; lưu ý Ring Resizer được tài liệu ghi là KHÔNG history-related - không gán nhầm."),
-    "OM9-L3-04-03-007": dict(
+    "LAMYNUS-L3-04-03-007": dict(
         rcore=["RCORE-01", "RCORE-08", "RCORE-02"],
         mx={"mx-ring-resizer": "mesh settings that gate ring output quality",
             "mx-manual-ring-resizer": "valid rail/closed-object precondition for mesh output",
@@ -2349,291 +2349,291 @@ L3_ANCHORS = {
         focus="Gate closed solid + wall thickness tối thiểu; đối chiếu precondition thật trong sheet ring-resizer."),
 
     # ================= M04: L2-04-19 metal weight =================
-    "OM9-L3-04-19-001": dict(
+    "LAMYNUS-L3-04-19-001": dict(
         rcore=["RCORE-01", "RCORE-02", "RCORE-08"],
         mx={"mx-metal-weight": "MetalWeights volume path",
             "mx-manual-metal-weights": "metal weight section volume/units discussion"},
         focus="Volume mm³ từ closed B-Rep; test open/shell phải bị từ chối chứ không trả số ước lượng."),
-    "OM9-L3-04-19-002": dict(
+    "LAMYNUS-L3-04-19-002": dict(
         rcore=["RCORE-02"],
         mx={"mx-metal-weight": "MetalWeights material list/density source",
             "mx-manual-metal-weights": "metal weight section material handling",
             "mx-manual-metal-weights-object-materials": "Object Materials note (applied VRay material only)"},
         focus="Registry density + đơn vị (g/cm³) có provenance; giá trị test-only phải gắn nhãn, không trộn với catalog thật."),
-    "OM9-L3-04-19-003": dict(
+    "LAMYNUS-L3-04-19-003": dict(
         rcore=["RCORE-02"],
         mx={"mx-metal-weight": "MetalObject mass calculation",
             "mx-manual-metal-weights": "estimated mass computation and reporting"},
         focus="Mass = volume × density với hệ số mm³→cm³ = 1/1000; test sai số theo tolerance đã khai báo."),
-    "OM9-L3-04-19-004": dict(
+    "LAMYNUS-L3-04-19-004": dict(
         rcore=["RCORE-02", "RCORE-06"],
         mx={"mx-metal-weight": "MetalMaterialObjectList/MetalWeightsMaterialView per-material breakdown",
             "mx-manual-metal-weights": "multi-material reporting behaviour",
             "mx-userdata": "userdata carriers for material assignment"},
         focus="Tổng theo từng loại kim loại + theo selection; test object nhiều material và object chưa gán."),
-    "OM9-L3-04-19-005": dict(
+    "LAMYNUS-L3-04-19-005": dict(
         rcore=["RCORE-08", "RCORE-02"],
         mx={"mx-metal-weight": "MetalWeights error/open-geometry policy surface",
             "mx-manual-metal-weights": "validity requirement stated for weight results",
             "mx-frm-messages": "uncertainty/warning reporting"},
         focus="Từ chối/đánh dấu không chắc chắn cho open B-Rep; không trả gram như thể đã xác nhận."),
     # ================= M05: gems and layout =================
-    "OM9-L3-04-09-001": dict(
+    "LAMYNUS-L3-04-09-001": dict(
         rcore=["RCORE-01", "RCORE-02"],
         mx={"mx-gem-util": "typed gem definition contrast",
             "mx-gem-data": "gem size/cut data and store",
             "mx-manual-gem-loader": "Gem Loader command and dimension fields",
             "mx-manual-placing-gems": "gem placement overview and stated defaults"},
         focus="Schema cut/shape/diameter/depth phải typed, đơn vị mm, validate biên; không suy default từ sheet."),
-    "OM9-L3-04-09-002": dict(
+    "LAMYNUS-L3-04-09-002": dict(
         rcore=["RCORE-01", "RCORE-10"],
         mx={"mx-gem-data": "gem instance definition/store",
             "mx-gem-util": "GemDefinition/GemBlock asset layer",
             "mx-manual-gem-loader": "reference asset expectations in the loader"},
         focus="Asset tham chiếu phải có identity/version; render mesh không thay B-Rep chuẩn."),
-    "OM9-L3-04-09-003": dict(
+    "LAMYNUS-L3-04-09-003": dict(
         rcore=["RCORE-01", "RCORE-04"],
         mx={"mx-gem-declared-builders": "frmICBuilderGemLoader legacy panel",
             "mx-manual-gem-loader": "Gem Loader: shape/cut/size picker and options",
             "mx-manual-placing-gems": "gem creation workflow"},
         focus="Tạo một gem theo shape/size đã chọn; picker không tạo solver thứ hai và sai input phải bị từ chối."),
-    "OM9-L3-04-09-004": dict(
+    "LAMYNUS-L3-04-09-004": dict(
         rcore=["RCORE-01", "RCORE-07"],
         mx={"mx-gem-declared-builders": "frmICBuilderCustomGem panel",
             "mx-manual-custom-gem-builder": "Custom Gem Builder: profile-based gem workflow",
             "mx-gem-data": "gem size data used by the custom shape"},
         focus="Gem từ profile người dùng phải giữ profile gốc và cho phép sửa lại; không hard-code tỷ lệ."),
-    "OM9-L3-04-09-005": dict(
+    "LAMYNUS-L3-04-09-005": dict(
         rcore=["RCORE-01"],
         mx={"mx-gem-declared-builders": "frmICBuilderEmerald / frmICBuilderBaguette",
             "mx-manual-emerald-builder": "Emerald Builder dimensions and options",
             "mx-manual-baguette-builder": "Baguette Builder dimensions and options"},
         focus="Emerald/baguette phải sửa được chiều theo đúng ràng buộc cut; sheet cho biết option, không chứng minh hình học."),
-    "OM9-L3-04-09-006": dict(
+    "LAMYNUS-L3-04-09-006": dict(
         rcore=["RCORE-07", "RCORE-06"],
         mx={"mx-gem-instance": "MatrixGemInstance records",
             "mx-gem-util": "GemInstance transform model",
             "mx-manual-placing-gems": "instance placement behaviour"},
         focus="Instance transform thay vì nhân bản mesh; test transform + ID ổn định khi copy."),
-    "OM9-L3-04-09-007": dict(
+    "LAMYNUS-L3-04-09-007": dict(
         rcore=["RCORE-06", "RCORE-10"],
         mx={"mx-gem-declared-builders": "gem defaults inside the legacy panels",
             "mx-mod-menu-controls": "layer/default routing surface",
             "mx-manual-placing-gems": "gem layer/default statements"},
         focus="Default gem/layer/attribute phải cấu hình được và persist; không trộn default của builder với setting người dùng."),
-    "OM9-L3-04-09-008": dict(
+    "LAMYNUS-L3-04-09-008": dict(
         rcore=["RCORE-01", "RCORE-07"],
         mx={"mx-gem-data": "gem geometry/size access used downstream",
             "mx-gem-util": "facet/girdle reference helpers",
             "mx-manual-emerald-builder": "gem dimension semantics referenced by cutters"},
         focus="API facet/outline/girdle là hợp đồng cho M06/M07; phải typed và ổn định, không phơi chi tiết nội bộ."),
 
-    "OM9-L3-04-10-001": dict(
+    "LAMYNUS-L3-04-10-001": dict(
         rcore=["RCORE-07", "RCORE-05"],
         mx={"mx-gem-on-curve-builders": "gem-on-curve builder family",
             "mx-manual-gem-on-curve": "Gem On Curve command, spacing/size options",
             "mx-manual-placing-gems": "placement overview"},
         focus="Đặt đá đều trên curve: đo khoảng cách thực và frame orientation; sheet cho đường lệnh/option."),
-    "OM9-L3-04-10-002": dict(
+    "LAMYNUS-L3-04-10-002": dict(
         rcore=["RCORE-07"],
         mx={"mx-gem-on-curve-builders": "GemOnCurveAdvancedBuilder",
             "mx-manual-gem-on-curve-advanced": "Gem On Curve Advanced: size/spacing/orientation rules",
             "mx-gem-data": "gem size lookup for variable sizes"},
         focus="Size/spacing/orientation thay đổi dọc curve phải tái lập được; đo từng frame, không chỉ tổng số đá."),
-    "OM9-L3-04-10-003": dict(
+    "LAMYNUS-L3-04-10-003": dict(
         rcore=["RCORE-07", "RCORE-02"],
         mx={"mx-gem-on-curve-builders": "GemCountOnCurveBuilder",
             "mx-manual-gem-count-on-curve": "Gem Count On Curve: length/spacing/count options"},
         focus="Đếm số đá vừa length+spacing phải khớp công thức và làm tròn đã ghi; test biên length/spacing."),
-    "OM9-L3-04-10-004": dict(
+    "LAMYNUS-L3-04-10-004": dict(
         rcore=["RCORE-07"],
         mx={"mx-gem-on-curve-builders": "GemListOnCurveBuilder",
             "mx-manual-gem-list-on-curve": "Gem List On Curve: heterogeneous list behaviour",
             "mx-gem-data": "per-gem size/cut data"},
         focus="Danh sách đá khác shape/size phải tiêu thụ đúng thứ tự và hết list phải báo rõ."),
-    "OM9-L3-04-10-005": dict(
+    "LAMYNUS-L3-04-10-005": dict(
         rcore=["RCORE-07"],
         mx={"mx-gem-on-curve-builders": "GemOnCurveMultiBuilder",
             "mx-manual-gem-on-curve-multi": "Gem On Curve Multi: multiple gem lines",
             "mx-manual-gem-on-curve-advanced": "multi-line option context"},
         focus="Nhiều dòng đá trên nhiều path: mỗi dòng giữ owner/param riêng, không nhân bản solver."),
-    "OM9-L3-04-10-006": dict(
+    "LAMYNUS-L3-04-10-006": dict(
         rcore=["RCORE-07", "RCORE-01"],
         mx={"mx-gem-util": "GemOnCurve rail/guide helpers",
             "mx-manual-gem-profile-curve": "Gem Profile Curve command",
             "mx-manual-gem-guides": "Gem Guides command and options"},
         focus="Rail/guide curve và gem reference curve phải là geometry thật có thể kiểm; sheet chỉ mô tả đường lệnh."),
-    "OM9-L3-04-10-007": dict(
+    "LAMYNUS-L3-04-10-007": dict(
         rcore=["RCORE-07", "RCORE-01"],
         mx={"mx-gem-declared-builders": "frmICBuilderGemOnSurface panel",
             "mx-manual-gem-on-surface": "Gem On Surface: UV/normal placement",
             "mx-gem-data": "gem frame data"},
         focus="Frame theo UV+normal phải đo được; trim/seam ảnh hưởng placement phải xử lý tường minh."),
-    "OM9-L3-04-10-008": dict(
+    "LAMYNUS-L3-04-10-008": dict(
         rcore=["RCORE-09", "RCORE-07"],
         mx={"mx-gem-declared-builders": "frmICBuilderGemFollow panel",
             "mx-manual-gem-follow": "Gem Follow behaviour when the base changes",
             "mx-manual-history": "associative update contract"},
         focus="Đá cập nhật khi curve/surface nền đổi: test ID và vị trí trước/sau, không chỉ đếm lại."),
-    "OM9-L3-04-10-009": dict(
+    "LAMYNUS-L3-04-10-009": dict(
         rcore=["RCORE-07"],
         mx={"mx-gem-declared-builders": "legacy gem flow entry",
             "mx-manual-gem-flow": "Gem Flow: base-to-target mapping options",
             "mx-object-helper": "transform helper used by flow"},
         focus="Flow base→target phải giữ hình dạng instance; test rigid vs deformed và sai số."),
-    "OM9-L3-04-10-010": dict(
+    "LAMYNUS-L3-04-10-010": dict(
         rcore=["RCORE-07"],
         mx={"mx-gem-declared-builders": "legacy gem splop entry",
             "mx-manual-gem-splop": "Gem Splop: surface placement with sphere reference",
             "mx-manual-pav-sphere": "sphere-reference placement case"},
         focus="Splop dùng sphere reference: đo orientation và vị trí tiếp xúc; không suy từ tên lệnh."),
-    "OM9-L3-04-10-011": dict(
+    "LAMYNUS-L3-04-10-011": dict(
         rcore=["RCORE-09", "RCORE-06"],
         mx={"mx-gem-instance": "gem instance identity records",
             "mx-gem-map": "gem map association",
             "mx-manual-gem-update": "Gem Update: refresh from stored attributes"},
         focus="Liên kết gem↔path/surface phải ổn định và có policy khi nguồn bị xoá; test broken link."),
 
-    "OM9-L3-04-11-001": dict(
+    "LAMYNUS-L3-04-11-001": dict(
         rcore=["RCORE-07"],
         mx={"mx-gem-declared-builders": "frmCHaloBuilder panel",
             "mx-manual-halo-builder": "Halo Builder options and placement rules",
             "mx-gem-data": "melee gem size lookup for the halo"},
         focus="Halo quanh đá chính: đường kính/number/offset phải đo; sheet cho option chứ không phải oracle."),
-    "OM9-L3-04-11-002": dict(
+    "LAMYNUS-L3-04-11-002": dict(
         rcore=["RCORE-07"],
         mx={"mx-gem-declared-builders": "frmBuilderClusterBuilderOld panel",
             "mx-manual-cluster-builder": "Cluster Builder layout options",
             "mx-stone-grouping": "cluster/stone grouping records"},
         focus="Cluster quanh tâm: phân bố không chồng lấn phải kiểm bằng đo, không chỉ bằng ảnh."),
-    "OM9-L3-04-11-003": dict(
+    "LAMYNUS-L3-04-11-003": dict(
         rcore=["RCORE-07"],
         mx={"mx-gem-declared-builders": "frmICBuilderChannel / frmICBuilderBaguette",
             "mx-manual-baguette-channel": "Baguette Channel command and options",
             "mx-gem-data": "baguette dimension data"},
         focus="Baguette trong channel/ring segment: ràng buộc bề rộng channel phải validate."),
-    "OM9-L3-04-11-004": dict(
+    "LAMYNUS-L3-04-11-004": dict(
         rcore=["RCORE-07"],
         mx={"mx-gem-declared-builders": "frmICBuilderTaperBagBetweenTwoCurves",
             "mx-manual-tapered-baguette-between-two-curves": "Tapered Baguette Between Two Curves",
             "mx-manual-baguette-builder": "tapered baguette dimension options"},
         focus="Baguette taper giữa hai guide: đo taper ratio và orientation từng viên."),
-    "OM9-L3-04-11-005": dict(
+    "LAMYNUS-L3-04-11-005": dict(
         rcore=["RCORE-07"],
         mx={"mx-gem-declared-builders": "frmICBuilderTaperBagChannel",
             "mx-manual-gems-between-2-curves": "Gems Between 2 Curves command",
             "mx-manual-baguette-channel": "channel context"},
         focus="Layout trong kênh giới hạn bởi hai curve: xử lý curve không song song và thiếu chỗ."),
-    "OM9-L3-04-11-006": dict(
+    "LAMYNUS-L3-04-11-006": dict(
         rcore=["RCORE-07", "RCORE-03"],
         mx={"mx-gem-declared-builders": "frmICBuilderOrientToGem panel",
             "mx-manual-orient-to-gem": "Orient To Gem command and options",
             "mx-object-helper": "orientation transform helper"},
         focus="Orient theo frame của đá: phải kiểm trục và dấu; test với gem đã xoay."),
-    "OM9-L3-04-11-007": dict(
+    "LAMYNUS-L3-04-11-007": dict(
         rcore=["RCORE-09", "RCORE-04"],
         mx={"mx-gem-declared-builders": "halo/cluster builder panels",
             "mx-builder-base": "builder host contract for parameter edits",
             "mx-manual-halo-builder": "builder reopen/edit behaviour"},
         focus="Sửa tham số sau khi tạo phải qua builder/history, không tạo đá trùng; test undo một bước."),
 
-    "OM9-L3-04-12-001": dict(
+    "LAMYNUS-L3-04-12-001": dict(
         rcore=["RCORE-07", "RCORE-12"],
         mx={"mx-gem-declared-builders": "frmICBuilderPave panel",
             "mx-manual-auto-pav-builder": "Auto Pave Builder options and defaults",
             "mx-gem-data": "pave stone size data"},
         focus="Auto pave sinh candidate trên vùng surface: mật độ/biên phải đo; candidate không phải commit."),
-    "OM9-L3-04-12-002": dict(
+    "LAMYNUS-L3-04-12-002": dict(
         rcore=["RCORE-04", "RCORE-07"],
         mx={"mx-gem-declared-builders": "frmICBuilderPave / PaveProng panels",
             "mx-manual-pav-builder": "Pav Builder manual placement options",
             "mx-manual-auto-pav-builder": "region/density control context"},
         focus="Pave thủ công: người dùng kiểm soát vị trí/khoảng; test thêm/xoá một viên không phá layout khác."),
-    "OM9-L3-04-12-003": dict(
+    "LAMYNUS-L3-04-12-003": dict(
         rcore=["RCORE-07"],
         mx={"mx-gem-declared-builders": "frmICBuilderPaveAzure panel",
             "mx-manual-pav-azure-builder": "Pav Azure Builder command and options"},
         focus="Azure phải chuẩn bị context đặt đá đúng như tài liệu; không tự sinh geometry ngoài phạm vi."),
-    "OM9-L3-04-12-004": dict(
+    "LAMYNUS-L3-04-12-004": dict(
         rcore=["RCORE-07", "RCORE-06"],
         mx={"mx-gem-declared-builders": "frmICBuilderPaveProng panel",
             "mx-manual-pav-prong-builder": "Pav Prong Builder command and options",
             "mx-manual-baguette-channel": "channel/prong context"},
         focus="Prong marker chia sẻ giữa các viên: đếm và vị trí phải khớp layout; prong vật lý thuộc M06."),
-    "OM9-L3-04-12-005": dict(
+    "LAMYNUS-L3-04-12-005": dict(
         rcore=["RCORE-07"],
         mx={"mx-gem-declared-builders": "legacy pave sphere entry",
             "mx-manual-pav-sphere": "Pav Sphere: spherical layout options",
             "mx-manual-gem-splop": "sphere-reference placement case"},
         focus="Layout trên cầu: đo phân bố và không chồng lấn; kiểm cả cực của sphere."),
-    "OM9-L3-04-12-006": dict(
+    "LAMYNUS-L3-04-12-006": dict(
         rcore=["RCORE-07", "RCORE-08"],
         mx={"mx-gem-declared-builders": "frmBuilderGemSprings panel",
             "mx-manual-gem-springs": "Gem Springs relaxation behaviour",
             "mx-gem-data": "gem size used by the relaxation"},
         focus="Relaxation/repel phải hội tụ và không đổi số đá; ghi ngưỡng dừng và sai số còn lại."),
-    "OM9-L3-04-12-007": dict(
+    "LAMYNUS-L3-04-12-007": dict(
         rcore=["RCORE-04", "RCORE-12"],
         mx={"mx-gem-declared-builders": "pave region controls in the legacy panels",
             "mx-manual-auto-pav-builder": "density/border options",
             "mx-manual-pav-builder": "region control behaviour"},
         focus="Density/border/gap sửa tương tác: preview phải ephemeral, Accept một transaction."),
-    "OM9-L3-04-12-008": dict(
+    "LAMYNUS-L3-04-12-008": dict(
         rcore=["RCORE-09", "RCORE-06"],
         mx={"mx-gem-instance": "gem ID preservation records",
             "mx-gem-map": "gem map refresh",
             "mx-manual-gem-update": "Gem Update behaviour"},
         focus="Sửa surface phải giữ gem ID/vị trí theo policy; test ID trước/sau và broken-link reporting."),
 
-    "OM9-L3-04-13-001": dict(
+    "LAMYNUS-L3-04-13-001": dict(
         rcore=["RCORE-04", "RCORE-05"],
         mx={"mx-gem-declared-builders": "gem positioner handle surface",
             "mx-manual-gem-positioner-msr": "Gem Positioner (MSR) handles and modes",
             "mx-msr": "MSR handle implementation precedent"},
         focus="Move/scale/rotate bằng handle: mỗi drag = một bước undo; đo transform thực thi."),
-    "OM9-L3-04-13-002": dict(
+    "LAMYNUS-L3-04-13-002": dict(
         rcore=["RCORE-09", "RCORE-01"],
         mx={"mx-gem-declared-builders": "frmICBuilderGemControl panel",
             "mx-manual-gem-control": "Gem Control attributes and size edits",
             "mx-gem-data": "gem dimension data"},
         focus="Sửa attribute/kích thước phải cập nhật geometry theo policy; test sai số và giới hạn size."),
-    "OM9-L3-04-13-003": dict(
+    "LAMYNUS-L3-04-13-003": dict(
         rcore=["RCORE-06"],
         mx={"mx-gem-declared-builders": "match-attribute entry",
             "mx-manual-match-attributes": "Match Attributes command and options",
             "mx-matrix-style": "attribute reuse model"},
         focus="Copy cut/shape/size giữa các viên: chỉ copy thuộc tính tương thích, ghi rõ phần bỏ qua."),
-    "OM9-L3-04-13-004": dict(
+    "LAMYNUS-L3-04-13-004": dict(
         rcore=["RCORE-10"],
         mx={"mx-gem-declared-builders": "gem style save entry",
             "mx-manual-save-styles": "Save Styles command and options",
             "mx-matrix-style": "style preset store"},
         focus="Lưu gem style vào preset chia sẻ: không sửa default, test ghi đè/tên trùng."),
-    "OM9-L3-04-13-005": dict(
+    "LAMYNUS-L3-04-13-005": dict(
         rcore=["RCORE-10"],
         mx={"mx-gem-declared-builders": "gem style load entry",
             "mx-manual-load-styles": "Load Styles command and options",
             "mx-matrix-style": "style preset store"},
         focus="Nạp gem style: áp đúng thuộc tính và báo khi style không tương thích."),
-    "OM9-L3-04-13-006": dict(
+    "LAMYNUS-L3-04-13-006": dict(
         rcore=["RCORE-09", "RCORE-01"],
         mx={"mx-gem-instance": "instance records refreshed by update",
             "mx-manual-gem-update": "Gem Update: regenerate from stored attributes",
             "mx-gem-data": "stored attribute lookup"},
         focus="Regenerate gem từ attribute đã lưu: geometry đổi, ID giữ; test attribute thiếu/đổi schema."),
-    "OM9-L3-04-13-007": dict(
+    "LAMYNUS-L3-04-13-007": dict(
         rcore=["RCORE-12"],
         mx={"mx-gem-map": "GemMap overlay",
             "mx-manual-gem-map": "Gem Map: numbers/positions/sizes overlay",
             "mx-gem-declared-builders": "legacy gem map surface"},
         focus="Overlay chỉ hiển thị vị trí/số/size: không mutate model và không tạo object."),
-    "OM9-L3-04-13-008": dict(
+    "LAMYNUS-L3-04-13-008": dict(
         rcore=["RCORE-02", "RCORE-08"],
         mx={"mx-gem-declared-builders": "frmICBuilderGemReporter panel",
             "mx-manual-gem-reporter": "Gem Reporter counts and weight reporting",
             "mx-metal-weight": "mass calculation reuse"},
         focus="Đếm và cân nặng theo shape/size: ghi đơn vị và tolerance; thiếu dữ liệu phải báo chứ không đoán."),
-    "OM9-L3-04-13-009": dict(
+    "LAMYNUS-L3-04-13-009": dict(
         rcore=["RCORE-09", "RCORE-06"],
         mx={"mx-gem-instance": "stable gem IDs",
             "mx-gem-map": "ID association in the map",
@@ -3040,116 +3040,116 @@ MANUAL.update(MANUAL_SHEETS)
 # M06 head / bezel / prong / bead settings
 # --------------------------------------------------------------------------
 M06_ANCHORS = {
-    "OM9-L3-04-14-001": dict(
+    "LAMYNUS-L3-04-14-001": dict(
         rcore=["RCORE-07", "RCORE-01"],
         mx={"mx-head-bezel-builders": "frmICBuilderHead basket mode",
             "mx-manual-head-builder": "Head Builder: basket mode options and defaults",
             "mx-manual-setting-menu": "Setting menu entry point"},
         focus="Basket head: seat/prong rail phải đo được và validate B-Rep; sheet cho option chứ không phải oracle."),
-    "OM9-L3-04-14-002": dict(
+    "LAMYNUS-L3-04-14-002": dict(
         rcore=["RCORE-07", "RCORE-01"],
         mx={"mx-head-bezel-builders": "frmICBuilderHead half-bezel mode",
             "mx-manual-head-builder": "Head Builder half-bezel mode",
             "mx-bezel-managed": "managed bezel builder contrast"},
         focus="Half bezel trong Head Builder: phân biệt với Bezel Builder đầy đủ; kiểm seat/girdle bằng đo."),
-    "OM9-L3-04-14-003": dict(
+    "LAMYNUS-L3-04-14-003": dict(
         rcore=["RCORE-07", "RCORE-04"],
         mx={"mx-head-bezel-builders": "prong rail level editing in the head panels",
             "mx-manual-head-builder": "prong rail level edit options",
             "mx-builder-base": "builder parameter edit contract"},
         focus="Sửa mức prong rail phải qua builder parameter, một bước undo; test giá trị biên."),
-    "OM9-L3-04-14-004": dict(
+    "LAMYNUS-L3-04-14-004": dict(
         rcore=["RCORE-07", "RCORE-01"],
         mx={"mx-bezel-managed": "CSBezel/TSplineBezelBuilder",
             "mx-head-bezel-builders": "frmICBuilderBezel panel",
             "mx-manual-bezel-builder": "Bezel Builder full mode options"},
         focus="Bezel đầy đủ: đo profile, seat và độ dày thành; không chấp nhận B-Rep hở khi claim solid."),
-    "OM9-L3-04-14-005": dict(
+    "LAMYNUS-L3-04-14-005": dict(
         rcore=["RCORE-07", "RCORE-01"],
         mx={"mx-bezel-managed": "TSplineUnderBezelBuilder / UnderGalleryBuilder",
             "mx-head-bezel-builders": "frmCUnderBezelTSplines panel",
             "mx-manual-bezel-builder": "under-bezel and gallery options"},
         focus="Under bezel + gallery: kiểm khoảng hở và gallery geometry; ghi rõ phần nào là display."),
-    "OM9-L3-04-14-006": dict(
+    "LAMYNUS-L3-04-14-006": dict(
         rcore=["RCORE-07"],
         mx={"mx-head-bezel-builders": "scallop bezel entry",
             "mx-manual-scallop-bezel": "Scallop Bezel builder and options",
             "mx-bezel-managed": "bezel builder family"},
         focus="Scallop bezel: số/độ sâu scallop phải đo; không suy từ tên lệnh."),
-    "OM9-L3-04-14-007": dict(
+    "LAMYNUS-L3-04-14-007": dict(
         rcore=["RCORE-10", "RCORE-12"],
         mx={"mx-head-bezel-builders": "profile browser inside the head/bezel panels",
             "mx-manual-head-builder": "profile selection behaviour",
             "mx-library-browser": "library browser core/panel split"},
         focus="Profile browser: chỉ đọc catalog profile, apply phải có xác nhận; thumbnail không phải bằng chứng."),
-    "OM9-L3-04-14-008": dict(
+    "LAMYNUS-L3-04-14-008": dict(
         rcore=["RCORE-01", "RCORE-07"],
         mx={"mx-bezel-managed": "girdle/seat attachment geometry",
             "mx-manual-head-builder": "girdle/seat attachment statements",
             "mx-gem-data": "gem dimension data used by the seat"},
         focus="Gắn seat vào girdle phải dùng dữ liệu gem thật (từ M05) và đo tiếp xúc; không hard-code tỷ lệ."),
-    "OM9-L3-04-14-009": dict(
+    "LAMYNUS-L3-04-14-009": dict(
         rcore=["RCORE-08", "RCORE-09"],
         mx={"mx-bezel-managed": "bezel validity/update path",
             "mx-manual-head-builder": "rebuild/update behaviour",
             "mx-manual-history": "associative update contract"},
         focus="Validity + update: kiểm closedness/thickness và test update sau khi sửa tham số; lỗi phải tường minh."),
 
-    "OM9-L3-04-15-001": dict(
+    "LAMYNUS-L3-04-15-001": dict(
         rcore=["RCORE-07"],
         mx={"mx-prong-builders": "frmICBuilderProngEditor / gem line",
             "mx-prong-placer": "CSUtilProngPlacer placement rules",
             "mx-manual-prong-builder": "Prong Builder gem line and spacing options"},
         focus="Prong theo gem line: đếm và khoảng cách phải khớp layout; test line thiếu/đổi hướng."),
-    "OM9-L3-04-15-002": dict(
+    "LAMYNUS-L3-04-15-002": dict(
         rcore=["RCORE-04", "RCORE-06"],
         mx={"mx-prong-builders": "frmICBuilderProngEditor selected-prong editing",
             "mx-manual-prong-editor": "Prong Editor behaviour and options",
             "mx-prong-placer": "prong placement/cache"},
         focus="Sửa prong đã chọn: chỉ đổi prong đó, giữ ID; test chọn nhiều prong."),
-    "OM9-L3-04-15-003": dict(
+    "LAMYNUS-L3-04-15-003": dict(
         rcore=["RCORE-07", "RCORE-05"],
         mx={"mx-prong-builders": "frmICBuilderProngOnSurface panel",
             "mx-manual-prong-on-surface": "Prong On Surface placement options",
             "mx-prong-placer": "surface placement rules"},
         focus="Prong on surface: frame theo UV/normal phải đo; xử lý trim hole và thiếu chỗ."),
-    "OM9-L3-04-15-004": dict(
+    "LAMYNUS-L3-04-15-004": dict(
         rcore=["RCORE-01", "RCORE-07"],
         mx={"mx-prong-builders": "frmICBuilderMetalPiece panel",
             "mx-manual-metal-from-gems": "Metal from Gems workflow and options",
             "mx-util-geometry": "geometry/validity helpers"},
         focus="Metal piece từ gems: dựng khối hợp lệ và đo thể tích; không dựa vào ảnh minh hoạ."),
-    "OM9-L3-04-15-005": dict(
+    "LAMYNUS-L3-04-15-005": dict(
         rcore=["RCORE-07", "RCORE-06"],
         mx={"mx-prong-builders": "frmICBuilderChannel / BrightCutChannel",
             "mx-manual-channel-border-curve": "Channel Border Curve command and options",
             "mx-prong-placer": "channel data records"},
         focus="Channel border curve: hai biên phải là geometry thật và khép kín theo policy; test biên hở."),
-    "OM9-L3-04-15-006": dict(
+    "LAMYNUS-L3-04-15-006": dict(
         rcore=["RCORE-07"],
         mx={"mx-bead-milgrain": "bead on curve entry",
             "mx-manual-bead-on-curve": "Bead On Curve / milgrain options",
             "mx-gem-data": "gem spacing data used by the bead line"},
         focus="Bead on curve/milgrain: kích thước và bước bead phải đo; test curve quá ngắn cho số bead yêu cầu."),
-    "OM9-L3-04-15-007": dict(
+    "LAMYNUS-L3-04-15-007": dict(
         rcore=["RCORE-07", "RCORE-01"],
         mx={"mx-bead-milgrain": "frmICBuilderBeadOnSurface panel",
             "mx-manual-bead-on-surface": "Bead On Surface options",
             "mx-util-geometry": "surface evaluation helper"},
         focus="Bead on surface: tiếp xúc surface phải đo; không nhận bead nằm trong trim hole."),
-    "OM9-L3-04-15-008": dict(
+    "LAMYNUS-L3-04-15-008": dict(
         rcore=["RCORE-07", "RCORE-09"],
         mx={"mx-prong-builders": "pull-to-rail entry",
             "mx-manual-pull-object-to-rail": "Pull Object to Rail command and options",
             "mx-object-helper": "transform helper used by the pull"},
         focus="Pull object lên rail setting: đo biến dạng và giữ liên kết; test undo/cancel."),
-    "OM9-L3-04-15-009": dict(
+    "LAMYNUS-L3-04-15-009": dict(
         rcore=["RCORE-07", "RCORE-02"],
         mx={"mx-prong-placer": "prong spacing rules",
             "mx-manual-prong-builder": "row end modes and spacing options",
             "mx-prong-builders": "legacy prong spacing UI"},
         focus="Row end mode + prong spacing: số prong và khoảng cuối hàng phải khớp policy; test biên."),
-    "OM9-L3-04-15-010": dict(
+    "LAMYNUS-L3-04-15-010": dict(
         rcore=["RCORE-09", "RCORE-02", "RCORE-08"],
         mx={"mx-prong-placer": "associative edit and mass data",
             "mx-manual-history": "associative update contract",
@@ -3164,125 +3164,125 @@ for _l3_id, _row in M06_ANCHORS.items():
 # M07 cutters and manufacturing validation
 # --------------------------------------------------------------------------
 M07_ANCHORS = {
-    "OM9-L3-01-12-008": dict(
+    "LAMYNUS-L3-01-12-008": dict(
         rcore=["RCORE-10", "RCORE-01", "RCORE-12"],
         mx={"mx-export-import": "STL/native export path",
             "mx-mesh-helper": "mesh generation/repair backend",
             "mx-gem-data": "gem/instance records that must survive export",
             "mx-manual-mesh-from-nurbs": "mesh-from-NURBS settings used for STL output"},
         focus="STL watertight qua tessellator chung: kiểm closedness/winding/đơn vị mm trước khi ghi file; lỗi hình học phải báo."),
-    "OM9-L3-04-16-001": dict(
+    "LAMYNUS-L3-04-16-001": dict(
         rcore=["RCORE-07", "RCORE-01"],
         mx={"mx-cutter-forms": "frmICBuilderCutter azure mode",
             "mx-cutter-library": "cutter profile and entry module",
             "mx-manual-gem-cutter": "Gem Cutter options for a single stone",
             "mx-manual-creating-cutters": "cutter creation concept"},
         focus="Azure cutter dưới một viên đá: đo độ sâu/khoảng hở và validity sau boolean; sheet cho option."),
-    "OM9-L3-04-16-002": dict(
+    "LAMYNUS-L3-04-16-002": dict(
         rcore=["RCORE-07", "RCORE-06"],
         mx={"mx-cutter-forms": "multi-stone cutter allocation",
             "mx-manual-gem-cutter": "Gem Cutter multiple-stones behaviour",
             "mx-gem-instance": "gem instance group that the cutter targets"},
         focus="Phân bổ cutter cho nhóm đá: mỗi viên giữ cutter riêng hoặc dùng chung theo policy đã ghi."),
-    "OM9-L3-04-16-003": dict(
+    "LAMYNUS-L3-04-16-003": dict(
         rcore=["RCORE-10", "RCORE-06"],
         mx={"mx-cutter-library": "modCutterLibrary / modGemCutterLibrary / modICFileCutters",
             "mx-manual-gem-cutter-library": "Gem Cutter Library: pick, resize, save profiles",
             "mx-library-browser": "library browser core/panel split"},
         focus="Chọn và resize preset profile: catalog phải versioned; ghi rõ profile nào bị sửa và không đè default."),
-    "OM9-L3-04-16-004": dict(
+    "LAMYNUS-L3-04-16-004": dict(
         rcore=["RCORE-07", "RCORE-01"],
         mx={"mx-cutter-forms": "frmICBuilderBezelCutter",
             "mx-manual-bezel-cutter-builder": "Bezel Cutter Builder options",
             "mx-bezel-managed": "bezel geometry from M06"},
         focus="Bezel cutter cắt seat quanh bezel+gem: phải dùng dữ liệu bezel/gem thật và đo kết quả boolean."),
-    "OM9-L3-04-16-005": dict(
+    "LAMYNUS-L3-04-16-005": dict(
         rcore=["RCORE-02", "RCORE-07"],
         mx={"mx-manual-gem-cutter": "pavilion clearance and depth options",
             "mx-cutter-forms": "legacy depth controls",
             "mx-gem-data": "gem depth data"},
         focus="Pavilion clearance/Z-offset/lower depth: ghi đơn vị và test biên âm/0; không hard-code tolerance."),
-    "OM9-L3-04-16-006": dict(
+    "LAMYNUS-L3-04-16-006": dict(
         rcore=["RCORE-01", "RCORE-08"],
         mx={"mx-boolean-builder": "MatrixBoolean + boolean panel",
             "mx-manual-boolean-builder": "interactive boolean workflow",
             "mx-util-geometry": "validity helpers"},
         focus="Boolean trừ cutter khỏi metal: preview phải ephemeral, kết quả phải valid; test thất bại không để lại shape rác."),
-    "OM9-L3-04-16-007": dict(
+    "LAMYNUS-L3-04-16-007": dict(
         rcore=["RCORE-04", "RCORE-09"],
         mx={"mx-boolean-builder": "preserve/remove option in the boolean workflow",
             "mx-manual-gem-cutter": "cutter body keep/delete statements",
             "mx-manual-history": "document state after the operation"},
         focus="Giữ hay xoá cutter object: một transaction, undo khôi phục đúng; không để cutter mồ côi."),
 
-    "OM9-L3-04-17-001": dict(
+    "LAMYNUS-L3-04-17-001": dict(
         rcore=["RCORE-07"],
         mx={"mx-cutter-forms": "channel builder cutter",
             "mx-prong-builders": "frmICBuilderChannel from M06",
             "mx-manual-channel-builder": "Channel Builder cutter through a gem line"},
         focus="Channel cutter qua dãy đá: profile và chiều sâu phải đo; test dãy đá cong."),
-    "OM9-L3-04-17-002": dict(
+    "LAMYNUS-L3-04-17-002": dict(
         rcore=["RCORE-07"],
         mx={"mx-cutter-forms": "frmICBuilderMicroProngCutter",
             "mx-manual-micro-prong-cutter": "Micro Prong Cutter options",
             "mx-prong-placer": "prong spacing rules from M06"},
         focus="Micro-prong relief dọc dãy đá: số/độ sâu scallop phải khớp spacing; không suy từ tên lệnh."),
-    "OM9-L3-04-17-003": dict(
+    "LAMYNUS-L3-04-17-003": dict(
         rcore=["RCORE-07"],
         mx={"mx-cutter-forms": "frmICBuilderBrightCutChannel",
             "mx-manual-bright-cut-channel-builder": "Bright Cut Channel Builder options",
             "mx-manual-channel-builder": "channel context"},
         focus="Bright-cut channel cho hàng đá: đo góc cắt và độ sâu; kiểm kết quả sau boolean."),
-    "OM9-L3-04-17-004": dict(
+    "LAMYNUS-L3-04-17-004": dict(
         rcore=["RCORE-07"],
         mx={"mx-cutter-forms": "frmICBuilderBrightCutter",
             "mx-manual-bright-cutter": "Bright Cutter around a single gem",
             "mx-gem-data": "gem outline used by the bright cut"},
         focus="Bright cutter quanh một viên: dùng outline gem thật; test gem xoay/không đối xứng."),
-    "OM9-L3-04-17-005": dict(
+    "LAMYNUS-L3-04-17-005": dict(
         rcore=["RCORE-07", "RCORE-02"],
         mx={"mx-manual-channel-builder": "profile, end mirror and spacing options",
             "mx-cutter-forms": "legacy channel profile controls",
             "mx-cutter-library": "stored channel profiles"},
         focus="Profile + end mirror + spacing + local depth: mỗi tham số phải test riêng; ghi rõ mirror ảnh hưởng gì."),
-    "OM9-L3-04-17-006": dict(
+    "LAMYNUS-L3-04-17-006": dict(
         rcore=["RCORE-01", "RCORE-04"],
         mx={"mx-boolean-builder": "transactional boolean on jewelry B-Rep",
             "mx-manual-boolean-builder": "multi-stone boolean workflow",
             "mx-util-geometry": "post-boolean validity"},
         focus="Boolean nhiều đá trong một transaction: hoặc thành công toàn bộ hoặc rollback; không để nửa vời."),
 
-    "OM9-L3-04-18-001": dict(
+    "LAMYNUS-L3-04-18-001": dict(
         rcore=["RCORE-07", "RCORE-01"],
         mx={"mx-cut-to-finger-rail": "ring resizer / finger rail tools",
             "mx-manual-cut-to-finger-rail": "Cut to Finger Rail behaviour and options",
             "mx-ring-resizer": "ring size/rail controls from M04"},
         focus="Trừ vùng cấm trong lòng ngón: đo thể tích bị cắt và giữ rail hợp lệ; test size biên."),
-    "OM9-L3-04-18-002": dict(
+    "LAMYNUS-L3-04-18-002": dict(
         rcore=["RCORE-01", "RCORE-07"],
         mx={"mx-quad-plane-cutters": "frmBuilderPlaneCutter / plane+cube cutters",
             "mx-manual-plane-cube-cutters": "Plane and Cube Cutters options",
             "mx-manual-cutting-plane": "Cutting Plane entry"},
         focus="Plane/cube cutter chuẩn: kích thước và hướng phải đo; không suy từ tên lệnh."),
-    "OM9-L3-04-18-003": dict(
+    "LAMYNUS-L3-04-18-003": dict(
         rcore=["RCORE-07", "RCORE-06"],
         mx={"mx-quad-plane-cutters": "frmBuilderQuadFlip",
             "mx-manual-quad-flip-routines": "Quad Flip routines",
             "mx-manual-history": "symmetry preservation contract"},
         focus="Mirror một quadrant sang pattern đối xứng: kiểm ID và tính đối xứng bằng đo, không bằng mắt."),
-    "OM9-L3-04-18-004": dict(
+    "LAMYNUS-L3-04-18-004": dict(
         rcore=["RCORE-01", "RCORE-04"],
         mx={"mx-boolean-builder": "union/difference/intersection workflow",
             "mx-manual-boolean-builder": "Boolean Builder operations",
             "mx-util-geometry": "validity helpers"},
         focus="Union/difference/intersection tương tác: mỗi phép phải validate và có nhánh lỗi tường minh."),
-    "OM9-L3-04-18-005": dict(
+    "LAMYNUS-L3-04-18-005": dict(
         rcore=["RCORE-09", "RCORE-10"],
         mx={"mx-manual-history": "history/symmetry state in the project",
             "mx-manual-quad-flip-routines": "symmetry routine that must be replayed",
             "mx-manual-boolean-builder": "boolean order that must persist"},
         focus="Giữ symmetry và thứ tự boolean trong project state: test save/reopen và replay đúng thứ tự."),
-    "OM9-L3-04-18-006": dict(
+    "LAMYNUS-L3-04-18-006": dict(
         rcore=["RCORE-01", "RCORE-08"],
         mx={"mx-export-import": "STL export gate",
             "mx-mesh-helper": "mesh/validity backend",
@@ -3311,142 +3311,142 @@ for _l3_id, _row in M04_ANCHORS.items():
 # --------------------------------------------------------------------------
 RHINO5_L3 = {
 
-    "OM9-L3-01-13-001": {
+    "LAMYNUS-L3-01-13-001": {
         "rh5-common-file3dm": "hợp đồng Read/ReadWithLog/ReadArchiveVersion để dò chữ ký và version",
         "rh5-on-binary-archive": "chunk archive: BeginRead3dmChunk/Archive3dmVersion/ArchiveStartOffset",
     },
-    "OM9-L3-01-13-002": {
+    "LAMYNUS-L3-01-13-002": {
         "rh5-common-unsafe-native": "bảng P/Invoke 1166 tên ON_* - C ABI mà bridge Rust phải khớp",
         "rh5-ghidra-opennurbs": "chữ ký hàm native openNURBS để đối chiếu bridge",
         "rh5-ghidra-rhcommon": "tầng rhcommon_c thực sự được gọi xuống",
     },
-    "OM9-L3-01-13-003": {
+    "LAMYNUS-L3-01-13-003": {
         "rh5-common-units": "enum UnitSystem là nguồn ánh xạ đơn vị",
         "rh5-common-file3dm": "File3dmSettings: đơn vị và dung sai của document",
     },
-    "OM9-L3-01-13-004": {
+    "LAMYNUS-L3-01-13-004": {
         "rh5-common-unsafe-native": "ON_Layer_GetLayerName / ON_3dmObjectAttributes_GetSetColor",
         "rh5-on-binary-archive": "bảng layer/group/attribute trong chunk 3dm",
     },
-    "OM9-L3-01-13-005": {
+    "LAMYNUS-L3-01-13-005": {
         "rh5-on-nurbs-curve": "dựng và đánh giá NURBS curve: knot, degree, control point",
         "rh5-on-curve": "curve cơ sở: domain, trim, join, closest point",
         "rh5-common-nurbs-curve": "hình dạng API managed phải khớp",
     },
-    "OM9-L3-01-13-006": {
+    "LAMYNUS-L3-01-13-006": {
         "rh5-on-brep": "B-rep có trim: AddTrimCurve/AddEdgeCurve/CloseTrimGap",
         "rh5-on-brep-parts": "face/edge/trim/loop/vertex - topology phải cập nhật khi import",
         "rh5-on-nurbs-surface": "NURBS surface: knot 2 chiều, seam, ruled/cone",
         "rh5-on-surface": "surface cơ sở: domain, iso, trim",
     },
-    "OM9-L3-01-13-007": {
+    "LAMYNUS-L3-01-13-007": {
         "rh5-on-mesh": "mesh: face/vertex/normal, quads<->triangles, khối lượng",
         "rh5-on-binary-archive": "EnableSave3dmRenderMeshes / Save3dmAnalysisMeshes",
         "rh5-common-unsafe-native": "ON_Mesh_BrepToMeshSimple / ON_InstanceDefinition_GetObjectIds",
     },
-    "OM9-L3-01-13-008": {
+    "LAMYNUS-L3-01-13-008": {
         "rh5-on-binary-archive": "chunk không nhận dạng được: đọc và bỏ qua an toàn",
         "rh5-common-file3dm": "ReadWithLog: log cảnh báo đối tượng không hỗ trợ",
     },
-    "OM9-L3-01-13-009": {
+    "LAMYNUS-L3-01-13-009": {
         "rh5-common-file3dm": "Read/ReadWithLog là ranh giới transaction khi import",
         "rh5-on-brep": "CreateMesh/DeleteFace/DeleteSurface: dựng toàn bộ rồi mới công bố",
     },
-    "OM9-L3-01-13-010": {
+    "LAMYNUS-L3-01-13-010": {
         "rh5-common-file3dm": "tuỳ chọn đọc (FileReadOptions) là bề mặt dialog",
         "rh5-common-units": "tuỳ chọn đơn vị đích",
     },
-    "OM9-L3-01-13-011": {
+    "LAMYNUS-L3-01-13-011": {
         "rh5-common-file3dm": "log/warning của ReadWithLog là nguồn nội dung cảnh báo",
     },
-    "OM9-L3-01-13-012": {
+    "LAMYNUS-L3-01-13-012": {
         "rh5-common-file3dm": "round-trip Read -> Write -> Read để đối chiếu golden fixture",
         "rh5-on-binary-archive": "chunk version và openNURBS version ghi ra file",
     },
-    "OM9-L3-01-10-001": {
+    "LAMYNUS-L3-01-10-001": {
         "rh5-rh-util": "RhinoBooleanUnion + RhinoMeshBooleanIntersection: hình dạng phép hợp",
         "rh5-on-brep": "B-rep sau boolean: trim/loop/edge phải nhất quán",
     },
-    "OM9-L3-01-10-002": {
+    "LAMYNUS-L3-01-10-002": {
         "rh5-rh-util": "RhinoBooleanDifference: hình dạng phép trừ",
         "rh5-on-brep": "B-rep sau phép trừ",
     },
-    "OM9-L3-01-10-003": {
+    "LAMYNUS-L3-01-10-003": {
         "rh5-rh-util": "RhinoBooleanIntersection / RhinoIntersectSurfaces / RhinoIntersectBreps",
         "rh5-on-util": "ON_MeshMeshIntersect / ON_LineTriangleIntersect predicate giao",
     },
-    "OM9-L3-01-10-004": {
+    "LAMYNUS-L3-01-10-004": {
         "rh5-rh-util": "RhinoBrepSplit / RhinoCurveBrepIntersect / RhinoCurveFaceIntersect",
         "rh5-on-util": "ON_TrimCurve / ON_JoinCurves / ON_SortCurves",
         "rh5-on-brep": "gán trim curve vào face: AddTrimCurve",
     },
-    "OM9-L3-01-10-005": {
+    "LAMYNUS-L3-01-10-005": {
         "rh5-rh-util": "RhinoBrepCapPlanarHoles - đậy lỗ phẳng",
         "rh5-on-brep": "SolidOrientation và CloseTrimGap sau khi cap",
     },
-    "OM9-L3-01-10-007": {
+    "LAMYNUS-L3-01-10-007": {
         "rh5-on-brep": "B-rep sau offset/thicken",
         "rh5-on-mass-properties": "Volume kiểm tra thể tích sau khi thicken",
     },
-    "OM9-L3-01-09-001": {
+    "LAMYNUS-L3-01-09-001": {
         "rh5-on-util": "ON_BrepBox / ON_BrepCylinder / ON_BrepCone - primitive dựng sẵn",
     },
-    "OM9-L3-01-09-002": {
+    "LAMYNUS-L3-01-09-002": {
         "rh5-on-util": "ON_BrepExtrude / ON_BrepExtrudeFace / ON_BrepExtrudeEdge",
     },
-    "OM9-L3-01-09-003": {
+    "LAMYNUS-L3-01-09-003": {
         "rh5-on-util": "ON_BrepRevSurface / ON_BrepCone: dựng surface tròn xoay",
         "rh5-on-nurbs-surface": "surface có seam - kiểm tra seam sau revolve",
     },
-    "OM9-L3-01-09-004": {
+    "LAMYNUS-L3-01-09-004": {
         "rh5-on-nurbs-surface": "CreateRuledSurface cho pipe/loft",
         "rh5-on-curve": "curve dẫn hướng: domain và chia",
     },
-    "OM9-L3-01-09-005": {
+    "LAMYNUS-L3-01-09-005": {
         "rh5-on-util": "ON_BrepTrimmedPlane / ON_BrepFromMesh",
     },
-    "OM9-L3-01-09-006": {
+    "LAMYNUS-L3-01-09-006": {
         "rh5-on-nurbs-surface": "CreateRuledSurface là dạng loft 2 tiết diện",
         "rh5-on-brep": "ghép mặt loft thành solid",
     },
-    "OM9-L3-01-09-007": {
+    "LAMYNUS-L3-01-09-007": {
         "rh5-on-nurbs-surface": "CreateRuledSurface giữa các rail",
         "rh5-rh-util": "RhinoCutUpSurface / RhinoExtendSurface / RhinoFitSurface",
         "rh5-on-util": "ON_ForceMatchCurveEnds cho khớp đầu rail",
     },
-    "OM9-L3-01-09-008": {
+    "LAMYNUS-L3-01-09-008": {
         "rh5-on-curve": "curve biên: join và trim trước khi dựng mặt",
         "rh5-rh-util": "RhinoCreateSurfaceFromCorners / RhinoJoinBrepNakedEdges",
     },
-    "OM9-L3-01-11-003": {
+    "LAMYNUS-L3-01-11-003": {
         "rh5-on-xform": "transform 4x4 và UnitScale cho scale không đồng nhất",
         "rh5-common-units": "hệ đơn vị đích khi scale",
     },
-    "OM9-L3-01-11-005": {
+    "LAMYNUS-L3-01-11-005": {
         "rh5-rh-util": "RhinoDivideCurve / RhinoDivideCurveEquidistant - chia đều theo cung",
         "rh5-on-xform": "đặt frame dọc curve",
     },
-    "OM9-L3-01-11-006": {
+    "LAMYNUS-L3-01-11-006": {
         "rh5-on-nurbs-surface": "đánh giá theo UV: knot/domain surface",
         "rh5-on-xform": "dựng frame từ normal của surface",
     },
-    "OM9-L3-04-02-001": {
+    "LAMYNUS-L3-04-02-001": {
         "rh5-rh-util": "RhinoDivideCurveEquidistant cho chia đều vành khuyên",
         "rh5-on-xform": "đặt và định hướng đá dọc vành",
     },
-    "OM9-L3-04-02-004": {
+    "LAMYNUS-L3-04-02-004": {
         "rh5-on-nurbs-curve": "profile tuỳ biến dựng bằng NURBS: knot và degree",
     },
-    "OM9-L3-04-02-007": {
+    "LAMYNUS-L3-04-02-007": {
         "rh5-on-mass-properties": "Volume/Area để tính lại khối lượng sau khi resizer",
         "rh5-on-xform": "UnitScale khi đổi cỡ vành",
     },
-    "OM9-M00-L3-04-01": {
+    "LAMYNUS-M00-L3-04-01": {
         "rh5-common-file3dm": "hợp đồng File3dm managed: Read/Write/ReadWithLog là bề mặt năng lực cần đạt",
         "rh5-ghidra-opennurbs": "liệt kê 730 tên ON_* để đo khoảng cách năng lực so với openNURBS",
         "rh5-common-unsafe-native": "1166 symbol ON_* là phạm vi C ABI phải bao phủ",
     },
-    "OM9-M00-L3-04-02": {
+    "LAMYNUS-M00-L3-04-02": {
         "rh5-on-nurbs-curve": "NURBS curve: knot, degree, control point - bằng chứng dạng dữ liệu cần khớp",
         "rh5-on-nurbs-surface": "NURBS surface và seam",
         "rh5-on-brep": "trimmed B-rep: AddTrimCurve/AddEdgeCurve/CloseTrimGap",
@@ -3454,7 +3454,7 @@ RHINO5_L3 = {
         "rh5-common-units": "enum UnitSystem cho ánh xạ đơn vị",
         "rh5-on-mass-properties": "Area/Volume để đối chiếu số liệu đo được",
     },
-    "OM9-M00-L3-04-03": {
+    "LAMYNUS-M00-L3-04-03": {
         "rh5-on-binary-archive": "chunk 3dm: BeginRead3dmChunk và version - nguồn cho kiểm tra an toàn khi import",
         "rh5-common-file3dm": "ReadWithLog là nơi phát cảnh báo đối tượng không hỗ trợ",
     },

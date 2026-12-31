@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Geometry creation operations (M03 `OM9-L2-01-09`): analytic primitives, extrusion, revolution,
+//! Geometry creation operations (M03 `LAMYNUS-L2-01-09`): analytic primitives, extrusion, revolution,
 //! pipe, planar boundary, loft, sweep and edge-curve surfaces, plus the general profile-to-B-Rep
 //! adapter.
 //!
@@ -1103,7 +1103,7 @@ pub fn revolve(
     .map_err(CreationError::from)
 }
 
-/// Sew planar quads into one closed solid (`OM9-L2-04-03`, `OM9-L3-04-03-007`).
+/// Sew planar quads into one closed solid (`LAMYNUS-L2-04-03`, `LAMYNUS-L3-04-03-007`).
 ///
 /// Rust owns the geometry: the caller passes validated section quads whose corners are shared
 /// by construction. The adapter builds one planar face per quad, sews them at `tolerance_mm`,

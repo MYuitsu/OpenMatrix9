@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `OM9-L2-02-02`: world/local/relative point entry, CPlane presets and cursor constraints.
+//! `LAMYNUS-L2-02-02`: world/local/relative point entry, CPlane presets and cursor constraints.
 use lamynus_app::session::{CmdPhase, Controller};
 use lamynus_core::{Error, budget::Limits, geometry::Geometry, model::Document};
 use lamynus_scene::camera::{CPlane, CPlanePreset};

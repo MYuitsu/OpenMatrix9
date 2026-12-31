@@ -10,7 +10,7 @@ The Boolean caller now uses that existing batch API, preserving selected input o
 
 The temporary captured-source vector is explicitly included in metadata admission. Its capacity remains conservatively reserved through handoff, as the former selected-ID capacity already was. If the existing batch API's source-count limit is below an otherwise valid command input count, the caller keeps the former per-object path rather than introducing a new command limit. No quota validation is disabled or replaced with an assumed constant.
 
-`OM9_BOOLEAN_REQUEST_BASELINE=1` restores per-object source capture on the same executable. `OM9_BOOLEAN_REQUEST_PROFILE=1` emits cumulative request phase timings and accumulated serial-capture time to stderr. These are diagnostic flags, not product preferences. The opt-in native audit records a `boolean_request_return` marker and the job's actual `(batched, operand_count)` witness; the analyzer checks the selected path and keeps exact request-call duration separate from callback gaps, complete Boolean wall wait and final UI receive/commit.
+`LAMYNUS_BOOLEAN_REQUEST_BASELINE=1` restores per-object source capture on the same executable. `LAMYNUS_BOOLEAN_REQUEST_PROFILE=1` emits cumulative request phase timings and accumulated serial-capture time to stderr. These are diagnostic flags, not product preferences. The opt-in native audit records a `boolean_request_return` marker and the job's actual `(batched, operand_count)` witness; the analyzer checks the selected path and keeps exact request-call duration separate from callback gaps, complete Boolean wall wait and final UI receive/commit.
 
 ## Preparation and diagnostic profiling
 
@@ -76,6 +76,6 @@ Artifacts:
 - `build/standalone-validation/ui-artifacts/boolean-request-64-20261115-ab/`: 8/8 passed, raw JSONL, frozen binary/source receipt and summary.
 - `build/standalone-validation/ui-artifacts/boolean-request-128-20261115-ab/`: 8/8 passed, raw JSONL, frozen binary/source receipt and summary.
 
-Focused validation command: `cargo test -p om9-app --target-dir L:/om9-target -j 2 --test boolean_request_capture --test boolean_publication --test viewport_detail --test coupled_viewport_control --test navigation_deadlines --test display_modes --test display_persistence` (20 passed, 1 ignored request-only diagnostic). Release build: `cargo build -p om9-app --bin om9 --release --target-dir L:/om9-target -j 2` passed. The benchmark Python module compiled successfully; public-source audit results are recorded in the companion JSON.
+Focused validation command: `cargo test -p lamynus-app --target-dir L:/lamynus-target -j 2 --test boolean_request_capture --test boolean_publication --test viewport_detail --test coupled_viewport_control --test navigation_deadlines --test display_modes --test display_persistence` (20 passed, 1 ignored request-only diagnostic). Release build: `cargo build -p lamynus-app --bin lamynus --release --target-dir L:/lamynus-target -j 2` passed. The benchmark Python module compiled successfully; public-source audit results are recorded in the companion JSON.
 
 [Machine-readable results, source witnesses and per-run measurements](2026-11-15-boolean-request-source-batch.json).

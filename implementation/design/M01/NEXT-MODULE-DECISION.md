@@ -1,4 +1,4 @@
-# M01 — chọn module backend kế tiếp (sau OM9-L2-01-03)
+# M01 — chọn module backend kế tiếp (sau LAMYNUS-L2-01-03)
 
 Ngày: 2026-10-17 · Người đề xuất: coding agent · Người quyết: project owner
 Trạng thái: **ĐỀ XUẤT — chưa chốt**. Tài liệu này chỉ ghi phân tích và khuyến nghị; không đổi cây kế hoạch.
@@ -7,22 +7,22 @@ Trạng thái: **ĐỀ XUẤT — chưa chốt**. Tài liệu này chỉ ghi ph�
 
 | Sự kiện | Bằng chứng |
 | --- | --- |
-| `OM9-L2-01-03` đã xong 13/13 L3 | `implementation/design/M01/OM9-L2-01-03/api.md` §7; verification `26/26 groups ok, 0 failed, 0 evidence gaps` (`implementation/evidence/M01/OM9-L2-01-03/AUTOMATED_VERIFICATION.log`) |
-| `OM9-L2-01-08` chưa có gì, nhưng **đã có thiết kế sẵn** | `implementation/design/M01/OM9-L2-01-08/{api.md,crosswalk.json,oracles.json}`; audit: 0 DONE / 6 PARTIAL / 1 MISSING; kế hoạch chi tiết 8.1–8.8 trong `implementation/design/M01/IMPLEMENTATION-CHECKLIST.md` §1 |
-| `OM9-L2-01-05` chưa có thiết kế, chưa có SDK | không có thư mục `implementation/design/M01/OM9-L2-01-05/`; không có OCCT header/lib/SDK trên máy (`Standard_Handle.hxx` không tồn tại), không có `CASROOT`/`OCCT*` trong môi trường |
+| `LAMYNUS-L2-01-03` đã xong 13/13 L3 | `implementation/design/M01/LAMYNUS-L2-01-03/api.md` §7; verification `26/26 groups ok, 0 failed, 0 evidence gaps` (`implementation/evidence/M01/LAMYNUS-L2-01-03/AUTOMATED_VERIFICATION.log`) |
+| `LAMYNUS-L2-01-08` chưa có gì, nhưng **đã có thiết kế sẵn** | `implementation/design/M01/LAMYNUS-L2-01-08/{api.md,crosswalk.json,oracles.json}`; audit: 0 DONE / 6 PARTIAL / 1 MISSING; kế hoạch chi tiết 8.1–8.8 trong `implementation/design/M01/IMPLEMENTATION-CHECKLIST.md` §1 |
+| `LAMYNUS-L2-01-05` chưa có thiết kế, chưa có SDK | không có thư mục `implementation/design/M01/LAMYNUS-L2-01-05/`; không có OCCT header/lib/SDK trên máy (`Standard_Handle.hxx` không tồn tại), không có `CASROOT`/`OCCT*` trong môi trường |
 | Native build hiện tại **cố ý loại OCCT** | `standalone/native/CMakeLists.txt`: "No legacy LamynusThreeDm, FreeCAD, Qt, OCCT, OCAF or Qym application target"; chỉ pin openNURBS (`eb92af3…`) |
-| Số L3 khai báo phụ thuộc `OM9-L2-01-08` | **34** (27 M01, 7 M02) |
-| Số L3 khai báo phụ thuộc `OM9-L2-01-05` | **148** (96 M03, 30 M01, 14 M04, 8 M08) |
-| Cổng duyệt | M00 mới duyệt QymCAD reuse; **OCCT chưa duyệt** (`implementation/design/M01/OM9-L2-01-08/api.md` cũng ghi cùng phạm vi) |
+| Số L3 khai báo phụ thuộc `LAMYNUS-L2-01-08` | **34** (27 M01, 7 M02) |
+| Số L3 khai báo phụ thuộc `LAMYNUS-L2-01-05` | **148** (96 M03, 30 M01, 14 M04, 8 M08) |
+| Cổng duyệt | M00 mới duyệt QymCAD reuse; **OCCT chưa duyệt** (`implementation/design/M01/LAMYNUS-L2-01-08/api.md` cũng ghi cùng phạm vi) |
 | M00 hiện trạng | 0/19 L3; riêng `M00-L2-02 OCCT` (3 L3) chưa bắt đầu |
 
 ## 1. Ba lựa chọn
 
-- **A. `OM9-L2-01-08` (units, tolerances, typed parameters) trước.**
-- **B. `OM9-L2-01-05` (OCCT B-Rep kernel bridge) trước.**
+- **A. `LAMYNUS-L2-01-08` (units, tolerances, typed parameters) trước.**
+- **B. `LAMYNUS-L2-01-05` (OCCT B-Rep kernel bridge) trước.**
 - **C. Làm A, và song song mở cổng M00-OCCT + spike mỏng 2 L3 của B** (`-001` FFI handle lifecycle, `-002` B-Rep shape type/validation).
 
-`OM9-L2-01-03` không còn là lựa chọn (đã hoàn tất).
+`LAMYNUS-L2-01-03` không còn là lựa chọn (đã hoàn tất).
 
 ## 2. So sánh theo tiêu chí
 
@@ -53,7 +53,7 @@ Lý do chính, theo thứ tự sức nặng:
 
 ## 4. Việc cụ thể cho từng lựa chọn
 
-**Nếu chọn A (khuyến nghị) — `OM9-L2-01-08`, 7 L3:**
+**Nếu chọn A (khuyến nghị) — `LAMYNUS-L2-01-08`, 7 L3:**
 1. `L3-001/002`: `LengthMm`, `AngleDeg`, `AngleRad`, `UnitError`, `Unit::parse/symbol` (+ đã có float round-trip).
 2. `L3-003`: `Tolerance` + `Document.tolerance` + `Mutation::Tolerance` (đây là chỗ mở lại ADR-03-6 và khoá `(Document,"tolerance")` trong archive).
 3. `L3-004/005`: `Value::{length,angle,count,ratio}`, `OptionDomain::{Number.step, validate}`.
@@ -61,7 +61,7 @@ Lý do chính, theo thứ tự sức nặng:
 5. `L3-007`: `WorldPoint/LocalPoint/LocalFrame` + `coords::parse_local/resolve` (thay chỗ parse trong `session.rs`).
 6. Chốt: `cargo test` xanh + fixture/oracle + evidence như L2-01-03 + một lệnh verify riêng.
 
-**Nếu chọn B — `OM9-L2-01-05`, 11 L3:** bắt buộc tiền đề (chưa có cái nào): quyết định M00-OCCT; OCCT SDK pin + licence review; target C-ABI mới trong `standalone/native` (đang bị cấm bởi CMake); design folder + crosswalk/oracle cho 11 L3. Sau đó mới tới `-001` handle lifecycle → `-002` B-Rep validate → …
+**Nếu chọn B — `LAMYNUS-L2-01-05`, 11 L3:** bắt buộc tiền đề (chưa có cái nào): quyết định M00-OCCT; OCCT SDK pin + licence review; target C-ABI mới trong `standalone/native` (đang bị cấm bởi CMake); design folder + crosswalk/oracle cho 11 L3. Sau đó mới tới `-001` handle lifecycle → `-002` B-Rep validate → …
 
 **Nếu chọn C:** chạy A như trên; song song xin quyết định M00-OCCT và chuẩn bị SDK/pin; chỉ mở `-001`/`-002` khi hai điều kiện đó xong.
 

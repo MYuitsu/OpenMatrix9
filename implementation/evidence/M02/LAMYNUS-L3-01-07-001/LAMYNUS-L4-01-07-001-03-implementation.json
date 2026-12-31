@@ -1,0 +1,20 @@
+{
+  "l4": "LAMYNUS-L4-01-07-001-03",
+  "role": "IMPLEMENT",
+  "l3": "LAMYNUS-L3-01-07-001",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "implementation": "Screen ray construction, depth-ordered point/curve/mesh hit tests and source validation.",
+  "source_paths": [
+    "crates/lamynus-scene/src/scene.rs",
+    "crates/lamynus-scene/src/picking.rs",
+    "crates/lamynus-scene/src/spatial.rs",
+    "crates/lamynus-app/src/ui.rs"
+  ],
+  "tests": [
+    "lamynus-scene acceptance_l2_01_07: 9 passed",
+    "lamynus-scene world_picking: 7 passed",
+    "lamynus-scene navigation_snapshot: 2 passed",
+    "lamynus-app brep_selection (gpu-sphere): 5 passed"
+  ]
+}

@@ -1,12 +1,12 @@
 {
   "level": "L2",
-  "id": "OM9-L2-03-15",
+  "id": "LAMYNUS-L2-03-15",
   "milestone": "M01",
   "title": "Febe Matrix File Project And Jobbags",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "File menu, native Open/Save, Import .3dm action, Job Bags/Project Manager",
   "definition": {
-    "module_id": "OM9-L2-03-15",
+    "module_id": "LAMYNUS-L2-03-15",
     "milestone_id": "M01",
     "tag": "febe",
     "delivery": "mainline",
@@ -40,9 +40,9 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-01-03",
-      "OM9-L2-01-12",
-      "OM9-L2-01-01"
+      "LAMYNUS-L2-01-03",
+      "LAMYNUS-L2-01-12",
+      "LAMYNUS-L2-01-01"
     ],
     "downstream_contracts": [
       "matrix-project-manager-jobbags",
@@ -58,39 +58,39 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-03-15-001",
+      "id": "LAMYNUS-L3-03-15-001",
       "file": "M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/L3-001 - Matrix File New Open Save Actions/l3.json"
     },
     {
-      "id": "OM9-L3-03-15-002",
+      "id": "LAMYNUS-L3-03-15-002",
       "file": "M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/L3-002 - Matrix File Import Export Entrypoints/l3.json"
     },
     {
-      "id": "OM9-L3-03-15-003",
+      "id": "LAMYNUS-L3-03-15-003",
       "file": "M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/L3-003 - Project Manager Project Row List/l3.json"
     },
     {
-      "id": "OM9-L3-03-15-004",
+      "id": "LAMYNUS-L3-03-15-004",
       "file": "M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/L3-004 - Jobbag Slot Grid And Thumbnail/l3.json"
     },
     {
-      "id": "OM9-L3-03-15-005",
+      "id": "LAMYNUS-L3-03-15-005",
       "file": "M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/L3-005 - Jobbag Capture Current Selection/l3.json"
     },
     {
-      "id": "OM9-L3-03-15-006",
+      "id": "LAMYNUS-L3-03-15-006",
       "file": "M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/L3-006 - Jobbag Restore And Insert/l3.json"
     },
     {
-      "id": "OM9-L3-03-15-007",
+      "id": "LAMYNUS-L3-03-15-007",
       "file": "M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/L3-007 - Master Jobbag Document Snapshot/l3.json"
     },
     {
-      "id": "OM9-L3-03-15-008",
+      "id": "LAMYNUS-L3-03-15-008",
       "file": "M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/L3-008 - Project Notes And Basic Metadata/l3.json"
     },
     {
-      "id": "OM9-L3-03-15-009",
+      "id": "LAMYNUS-L3-03-15-009",
       "file": "M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/L3-009 - Project Manager Dock Interaction/l3.json"
     }
   ],
@@ -98,7 +98,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-03-15",
+    "delivery_owner": "LAMYNUS-L2-03-15",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M01",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -119,15 +119,15 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-03-15-001",
-      "OM9-L3-03-15-002",
-      "OM9-L3-03-15-003",
-      "OM9-L3-03-15-004",
-      "OM9-L3-03-15-005",
-      "OM9-L3-03-15-006",
-      "OM9-L3-03-15-007",
-      "OM9-L3-03-15-008",
-      "OM9-L3-03-15-009"
+      "LAMYNUS-L3-03-15-001",
+      "LAMYNUS-L3-03-15-002",
+      "LAMYNUS-L3-03-15-003",
+      "LAMYNUS-L3-03-15-004",
+      "LAMYNUS-L3-03-15-005",
+      "LAMYNUS-L3-03-15-006",
+      "LAMYNUS-L3-03-15-007",
+      "LAMYNUS-L3-03-15-008",
+      "LAMYNUS-L3-03-15-009"
     ]
   },
   "runtime_implementation": {
@@ -222,7 +222,7 @@
     "target": "standalone Rust Lamynus",
     "scope": "File lifecycle and Project Manager/Job Bags. The 2026-10-22 last_verified record below is historical; see project_manager_p07_2026_11_17 for the current scoped evidence.",
     "evidence": [
-      "implementation/design/M01/OM9-L2-03-15/README.md",
+      "implementation/design/M01/LAMYNUS-L2-03-15/README.md",
       "implementation/evidence/M01/2026-10-22-l2-03-15-project-jobbags-checks.json",
       "crates/lamynus-app/src/project_manager.rs",
       "crates/lamynus-app/src/session/jobbag.rs",
@@ -248,7 +248,7 @@
       },
       "evidence": "implementation/evidence/M01/2026-10-22-l2-03-15-project-jobbags-checks.json",
       "logs": "build/standalone-validation/ui-artifacts/m01-l2-03-15-20261022/acceptance.log",
-      "note": "Job Bag state embedded as .om9 resource and restored on Open; Master restore live; manual M01-UI pending."
+      "note": "Job Bag state embedded as .lamx resource and restored on Open; Master restore live; manual M01-UI pending."
     },
     "project_manager_audit_2026_11_17": {
       "date": "2026-11-17",

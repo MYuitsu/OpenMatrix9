@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Gem tools (`OM9-L2-04-09`).
+//! Gem tools (`LAMYNUS-L2-04-09`).
 //!
 //! This module owns the Matrix gem command surface: the Loader (`gvLoader`, cut/shape/size),
 //! the Custom Gem builder (`gvCustomGem`), the Emerald and Baguette builders
@@ -35,17 +35,17 @@ use super::Controller;
 mod palette;
 pub(crate) use palette::{gem_wire_profile,GemWireStyle};
 
-/// `Builder Gem Loader` palette icon / `gvLoader` command (`OM9-GEM-001`).
-pub const LOADER: &str = "OM9-GEM-001";
-/// `Builder Emerald` palette icon / `gvEmerald` command (`OM9-GEM-013`).
-pub const EMERALD: &str = "OM9-GEM-013";
-/// `Builder Baguette` palette icon / `gvBaguette` command (`OM9-GEM-014`).
-pub const BAGUETTE: &str = "OM9-GEM-014";
-/// `Builder Gem Positioner` palette icon / `gvGemPositioner` command (`OM9-GEM-033`).
-pub const POSITIONER: &str = "OM9-GEM-033";
+/// `Builder Gem Loader` palette icon / `gvLoader` command (`LAMYNUS-GEM-001`).
+pub const LOADER: &str = "LAMYNUS-GEM-001";
+/// `Builder Emerald` palette icon / `gvEmerald` command (`LAMYNUS-GEM-013`).
+pub const EMERALD: &str = "LAMYNUS-GEM-013";
+/// `Builder Baguette` palette icon / `gvBaguette` command (`LAMYNUS-GEM-014`).
+pub const BAGUETTE: &str = "LAMYNUS-GEM-014";
+/// `Builder Gem Positioner` palette icon / `gvGemPositioner` command (`LAMYNUS-GEM-033`).
+pub const POSITIONER: &str = "LAMYNUS-GEM-033";
 /// `Builder Custom Gem` palette icon. The icon catalogued it without a feature id.
 pub const CUSTOM: &str = "BuilderCustomGem";
-/// The F6 Gem Properties action (`OM9-L3-04-09-007`).
+/// The F6 Gem Properties action (`LAMYNUS-L3-04-09-007`).
 pub const PROPERTIES: &str = "GemProperties";
 /// Palette label of the loader.
 pub const PALETTE_LOADER: &str = "BuilderGemLoader";

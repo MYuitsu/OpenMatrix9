@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-17-002",
+  "id": "LAMYNUS-L3-03-17-002",
   "milestone": "M03",
-  "parent_l2_id": "OM9-L2-03-17",
+  "parent_l2_id": "LAMYNUS-L2-03-17",
   "title": "Surface · Sweep 1 History — menu binding",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -57,7 +57,7 @@
         "script": "! _Sweep1",
         "alt_script": "! _Sweep1 _C",
         "alt_label": "Sweep 1 ChainEdges",
-        "covered_by_l3": "OM9-L3-03-17-001",
+        "covered_by_l3": "LAMYNUS-L3-03-17-001",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -87,7 +87,7 @@
         "script": "! _gvSweepHistory",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-17-002",
+        "covered_by_l3": "LAMYNUS-L3-03-17-002",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -117,7 +117,7 @@
         "script": "! _Sweep2",
         "alt_script": "! _Sweep2 _C",
         "alt_label": "Sweep 2 ChainEdges",
-        "covered_by_l3": "OM9-L3-03-17-003",
+        "covered_by_l3": "LAMYNUS-L3-03-17-003",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -147,7 +147,7 @@
         "script": "! _gvSweep2History",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-17-004",
+        "covered_by_l3": "LAMYNUS-L3-03-17-004",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -177,7 +177,7 @@
         "script": "! _gvfourSweep",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-17-030",
+        "covered_by_l3": "LAMYNUS-L3-03-17-030",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -207,7 +207,7 @@
         "script": "! _gvProfileSweep",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-17-005",
+        "covered_by_l3": "LAMYNUS-L3-03-17-005",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -236,7 +236,7 @@
     "missing": [
       "input:line rail length 10mm with aligned 2×3mm profile: type/default/range"
     ],
-    "implementation_l4": "OM9-L4-03-17-002-04"
+    "implementation_l4": "LAMYNUS-L4-03-17-002-04"
   },
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "target_implementation_milestone": "M03",
@@ -244,12 +244,12 @@
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/09-febe-matrix-surface-menu-workflows/002-febe-surface-command-sweep-1-history/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-03-17-002",
+    "l3_id": "LAMYNUS-L3-03-17-002",
     "capability_id": "cap.03-17.surface-command-sweep-1-history",
-    "stable_owner_key": "OM9-L2-03-17/surface-command-sweep-1-history",
+    "stable_owner_key": "LAMYNUS-L2-03-17/surface-command-sweep-1-history",
     "title": "Surface · Sweep 1 History — menu binding",
     "slug": "surface-command-sweep-1-history",
-    "module_id": "OM9-L2-03-17",
+    "module_id": "LAMYNUS-L2-03-17",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/09-febe-matrix-surface-menu-workflows/",
     "l3_path": "specs/03-ms03-curve-surface-solid-3dm/09-febe-matrix-surface-menu-workflows/002-febe-surface-command-sweep-1-history/",
     "tag": "febe",
@@ -264,13 +264,13 @@
     "parent_scope": "Surface menu, Sweep/Loft/Trim settings theo Matrix",
     "parent_exclusions": "Toán học surface dùng Rhino5 / OCCT.",
     "depends_on_module_ids": [
-      "OM9-L2-02-05",
-      "OM9-L2-03-07"
+      "LAMYNUS-L2-02-05",
+      "LAMYNUS-L2-03-07"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-02-05",
-      "OM9-L2-01-09",
-      "OM9-L2-01-10"
+      "LAMYNUS-L2-02-05",
+      "LAMYNUS-L2-01-09",
+      "LAMYNUS-L2-01-10"
     ],
     "downstream_consumers": [],
     "origin_manual_refs": [
@@ -332,49 +332,49 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-03-17-002-01",
+      "id": "LAMYNUS-L4-03-17-002-01",
       "title": "Dispatch Contract — Surface · Sweep 1 History — menu binding",
       "file": "M03 - Geometry 3DM/L2-03-17 - 09-febe/L3-002 - Surface · Sweep 1 History - menu binding/L4-01 - Command Dispatch Contract/l4.json",
       "role": "DISPATCH_CONTRACT",
       "depends_on_task_ids": []
     },
     {
-      "id": "OM9-L4-03-17-002-02",
+      "id": "LAMYNUS-L4-03-17-002-02",
       "title": "Wire Ui — Surface · Sweep 1 History — menu binding",
       "file": "M03 - Geometry 3DM/L2-03-17 - 09-febe/L3-002 - Surface · Sweep 1 History - menu binding/L4-02 - Menu and Command UI Integration/l4.json",
       "role": "WIRE_UI",
       "depends_on_task_ids": [
-        "OM9-L4-03-17-002-01",
-        "OM9-L4-01-09-007-03"
+        "LAMYNUS-L4-03-17-002-01",
+        "LAMYNUS-L4-01-09-007-03"
       ]
     },
     {
-      "id": "OM9-L4-03-17-002-03",
+      "id": "LAMYNUS-L4-03-17-002-03",
       "title": "Acceptance — Surface · Sweep 1 History — menu binding",
       "file": "M03 - Geometry 3DM/L2-03-17 - 09-febe/L3-002 - Surface · Sweep 1 History - menu binding/L4-03 - Acceptance and Evidence/l4.json",
       "role": "ACCEPTANCE",
       "depends_on_task_ids": [
-        "OM9-L4-03-17-002-02"
+        "LAMYNUS-L4-03-17-002-02"
       ]
     },
     {
-      "id": "OM9-L4-03-17-002-04",
+      "id": "LAMYNUS-L4-03-17-002-04",
       "title": "Parameter Implementation — Surface · Sweep 1 History — menu binding",
       "file": "M03 - Geometry 3DM/L2-03-17 - 09-febe/L3-002 - Surface · Sweep 1 History - menu binding/L4-04 - Parameter Implementation/l4.json",
       "role": "PARAMETER_IMPLEMENTATION",
       "depends_on_task_ids": [
-        "OM9-L4-03-17-002-01",
-        "OM9-L4-03-17-002-02",
-        "OM9-L4-03-17-002-03"
+        "LAMYNUS-L4-03-17-002-01",
+        "LAMYNUS-L4-03-17-002-02",
+        "LAMYNUS-L4-03-17-002-03"
       ]
     }
   ],
   "l4_status": "L4_ACCEPTED_ON_AUTOMATED_EVIDENCE_MANUAL_UI_PENDING",
   "task_ids": [
-    "OM9-L4-03-17-002-01",
-    "OM9-L4-03-17-002-02",
-    "OM9-L4-03-17-002-03",
-    "OM9-L4-03-17-002-04"
+    "LAMYNUS-L4-03-17-002-01",
+    "LAMYNUS-L4-03-17-002-02",
+    "LAMYNUS-L4-03-17-002-03",
+    "LAMYNUS-L4-03-17-002-04"
   ],
   "m03_luna_execution_contract": {
     "target_implementation_milestone": "M03",
@@ -404,17 +404,17 @@
     ],
     "source_reference_review_only": true,
     "api_owner_candidates": [
-      "OM9-L3-01-09-007"
+      "LAMYNUS-L3-01-09-007"
     ],
     "api_owner_resolution_status": "CANDIDATE_REQUIRES_LOCAL_TEST",
     "technical_decisions": [
       "Matrix menu item chỉ dispatch qua qymcad/src/command_catalog.rs / command bus; không tạo một kernel thao tác song song.",
       "Dùng cùng command descriptor, typed options và selection giữa menu, command line và toolbar; kiểm tra disable state khi backend vắng mặt.",
       "Nếu không có owner L3 xác minh được, trạng thái BLOCKED_OWNER, không coi một menu item render thành PASS.",
-      "Ứng viên owner L3: OM9-L3-01-09-007; phải kiểm chứng API và test trước khi bật menu."
+      "Ứng viên owner L3: LAMYNUS-L3-01-09-007; phải kiểm chứng API và test trước khi bật menu."
     ],
     "fixture_design": {
-      "case_id": "OM9-L3-03-17-002-GOLDEN",
+      "case_id": "LAMYNUS-L3-03-17-002-GOLDEN",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "input": {
         "command": "Surface · Sweep 1 History — menu binding",
@@ -443,10 +443,10 @@
       "manual_preview": true
     },
     "golden_test_design": {
-      "fixture_id": "OM9-L3-03-17-002-POSITIVE",
+      "fixture_id": "LAMYNUS-L3-03-17-002-POSITIVE",
       "input": "line rail length 10mm with aligned 2×3mm profile",
       "positive_assertions": "sweep solid/surface valid; cap/closure per command options",
-      "negative_fixture_id": "OM9-L3-03-17-002-NEGATIVE",
+      "negative_fixture_id": "LAMYNUS-L3-03-17-002-NEGATIVE",
       "negative_assertions": "no typed selection, invalid numerical option, locked layer, missing backend owner → visible refusal, no document change, no fake success",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "rust_test_name_to_create": "m03_03_17_002"
@@ -489,8 +489,8 @@
       "proposed_command_unrunnable_until_test_registered": "cargo test -p qymcad m03_03_17_002 -- --exact",
       "test_registration_state": "PLANNED_TEST_NOT_PRESENT",
       "register_test_in_existing_crate_first": true,
-      "expected_positive_fixture_ref": "OM9-L3-03-17-002-POSITIVE",
-      "expected_negative_fixture_ref": "OM9-L3-03-17-002-NEGATIVE",
+      "expected_positive_fixture_ref": "LAMYNUS-L3-03-17-002-POSITIVE",
+      "expected_negative_fixture_ref": "LAMYNUS-L3-03-17-002-NEGATIVE",
       "source_golden_input_from_parent": "line rail length 10mm with aligned 2×3mm profile",
       "parent_golden_positive_oracle": "sweep solid/surface valid; cap/closure per command options",
       "parent_golden_negative_oracle": "no typed selection, invalid numerical option, locked layer, missing backend owner → visible refusal, no document change, no fake success",
@@ -539,13 +539,13 @@
       "test": "crates/lamynus-app/tests/surface_menu.rs"
     },
     "evidence": [
-      "implementation/design/M03/OM9-L3-03-17-002/dispatch_contract.json",
-      "implementation/design/M03/OM9-L3-03-17-002/wire_ui.json",
-      "implementation/design/M03/OM9-L3-03-17-002/source_crosswalk.json",
-      "implementation/design/M03/OM9-L3-03-17-002/api.md",
-      "implementation/fixtures/M03/OM9-L3-03-17-002/positive.json",
-      "implementation/fixtures/M03/OM9-L3-03-17-002/negative.json",
-      "implementation/evidence/M03/OM9-L3-03-17-002/",
+      "implementation/design/M03/LAMYNUS-L3-03-17-002/dispatch_contract.json",
+      "implementation/design/M03/LAMYNUS-L3-03-17-002/wire_ui.json",
+      "implementation/design/M03/LAMYNUS-L3-03-17-002/source_crosswalk.json",
+      "implementation/design/M03/LAMYNUS-L3-03-17-002/api.md",
+      "implementation/fixtures/M03/LAMYNUS-L3-03-17-002/positive.json",
+      "implementation/fixtures/M03/LAMYNUS-L3-03-17-002/negative.json",
+      "implementation/evidence/M03/LAMYNUS-L3-03-17-002/",
       "implementation/evidence/M03/2026-10-26-l2-03-17-checks.json"
     ],
     "tests": [
@@ -554,9 +554,9 @@
       "menu and command line resolve to the same command id for all 38 rows"
     ],
     "l4_evidence": {
-      "OM9-L4-03-17-002-01": "1/1",
-      "OM9-L4-03-17-002-02": "1/1",
-      "OM9-L4-03-17-002-03": "1/1"
+      "LAMYNUS-L4-03-17-002-01": "1/1",
+      "LAMYNUS-L4-03-17-002-02": "1/1",
+      "LAMYNUS-L4-03-17-002-03": "1/1"
     },
     "human_approval": null,
     "manual_gate": "M03-UI",

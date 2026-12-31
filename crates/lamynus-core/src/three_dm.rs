@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Rhino 5 3DM exchange command policy (`OM9-FILE-012`).
+//! Rhino 5 3DM exchange command policy (`LAMYNUS-FILE-012`).
 //!
 //! Ported from the Phase2 Rust owner `rust/src/core_3dm.rs`. It is command metadata only: the
 //! import/export/copy work itself lives in `lamynus-exchange` and the native adapters.

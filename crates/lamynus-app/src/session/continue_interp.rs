@@ -1,10 +1,10 @@
-//! Continue Interpolated Curve (`ContinueinterpCrv`, OM9-CURVE-035).
+//! Continue Interpolated Curve (`ContinueinterpCrv`, LAMYNUS-CURVE-035).
 
 use lamynus_core::geometry::{Curve, Geometry, Point3};
 
 use super::{Controller, Error};
 
-pub const CONTINUE_INTERP: &str = "OM9-CURVE-035";
+pub const CONTINUE_INTERP: &str = "LAMYNUS-CURVE-035";
 
 #[derive(Debug, Clone)]
 pub struct ContinueInterpPending {

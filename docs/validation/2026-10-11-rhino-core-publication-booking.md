@@ -56,7 +56,7 @@ retirement still need additional witnesses. [Native boundary review](../reviews/
 
 FreeCAD owns these journals and signals, so C++ is the necessary native adapter;
 portable business logic remains Rust. Actual App source changes required only
-a target-only `FreeCADApp` update in the single shared SDK. The standalone OM9
+a target-only `FreeCADApp` update in the single shared SDK. The standalone LAMYNUS
 build reused its existing cache and14 workers. No root reconfiguration or
 independent FreeCAD runtime was created. Current native/producer/Rust and
 selected DLL/plugin fingerprints equal their matching captures.

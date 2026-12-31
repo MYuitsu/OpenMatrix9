@@ -34,54 +34,54 @@ def cutter(x=16):
     return face(f'M{x-5} 3 H{x+5} V11 H{x-5} Z',RED,.3)+path(f'M{x-2} 3 V11 M{x+2} 3 V11',WHITE,width=1.6)+face(f'M{x-2} 11 H{x+2} V19 L{x} 23 L{x-2} 19 Z',WHITE,.15,1.8)
 
 BUILDER_ICONS={
- 'BuilderEternity':('Eternity band','Create a channel-set eternity ring','OM9-BUILDER-001',
+ 'BuilderEternity':('Eternity band','Create a channel-set eternity ring','LAMYNUS-BUILDER-001',
     ellipse(16,16,11,13)+ellipse(16,16,7,9,LIGHT,width=1.8)
     +gem(16,4)+gem(8,8)+gem(5,16)+gem(8,24)+gem(16,28)
     +path('M22 7 Q28 16 22 25',WHITE,width=1.6)),
- 'BuilderSignet':('Signet ring','Create a signet ring with an editable top and shank','OM9-BUILDER-002',
+ 'BuilderSignet':('Signet ring','Create a signet ring with an editable top and shank','LAMYNUS-BUILDER-002',
     face('M5 10 L9 4 H23 L27 10 L23 14 H9 Z',LIGHT,.28)
     +face('M5 10 C2 32 30 32 27 10 L23 14 C24 27 8 27 9 14 Z')
     +path('M9 4 H23 M9 14 H23',WHITE,width=1.7)),
- 'ClayooCreationSignetRing':('Clayoo signet','Create a Clayoo signet ring','OM9-SUBD-018',
+ 'ClayooCreationSignetRing':('Clayoo signet','Create a Clayoo signet ring','LAMYNUS-SUBD-018',
     face('M5 12 Q4 5 10 4 H23 Q29 5 28 12 L24 16 H9 Z',BLUSH,.45)
     +face('M5 12 C2 33 31 33 28 12 L24 16 C24 27 9 27 9 16 Z',WHITE,.05)
     +path('M5 12 L9 16 H24 L28 12 M9 16 C9 27 24 27 24 16',RED,width=1.8)
     +path('M12 5 L10 13 M22 5 L24 13',BLUSH,width=1.5)),
- 'ClayooCreationRing':('Clayoo ring','Create a simple band from a Clayoo surface','OM9-SUBD-017',
+ 'ClayooCreationRing':('Clayoo ring','Create a simple band from a Clayoo surface','LAMYNUS-SUBD-017',
     '<g transform="rotate(-24 16 16)">'+ellipse(16,16,10,13,WHITE,width=3.2)
     +ellipse(16,16,7,10,BLUSH,width=2)
     +path('M6 16 Q6 29 16 29 Q26 29 26 16',RED,width=1.8)
     +path('M6 12 L9 13 M23 13 L26 12 M10 27 L12 24 M20 24 L22 27',BLUSH,width=1.5)+'</g>'),
- 'TextOnCurve':('Text on curve','Create 2D or 3D text along a curve','OM9-MATRIXTOOLS-004',
+ 'TextOnCurve':('Text on curve','Create 2D or 3D text along a curve','LAMYNUS-MATRIXTOOLS-004',
     path('M3 25 Q16 13 29 25',WHITE,width=2.2)
     +'<g transform="rotate(-18 9 16)">'+path('M5 18 L9 7 L13 18 M6.5 14 H11.5',TEXT,width=2.4)+'</g>'
     +'<g transform="rotate(18 23 16)">'+path('M19 18 V7 H24 Q29 7 25 12 Q30 16 25 18 Z M19 12 H25',TEXT,width=2.2)+'</g>'),
- 'BuilderRaised':('Raised band','Place raised or sunken lettering or closed planar designs on a band','OM9-BUILDER-004',
+ 'BuilderRaised':('Raised band','Place raised or sunken lettering or closed planar designs on a band','LAMYNUS-BUILDER-004',
     band()+path('M11 25 L16 16 L21 25 M13 22 H19',WHITE,width=2.6)
     +path('M11 28 L16 19',LIGHT,width=1.4)),
- 'BuilderAwardRingBuilder':('Award ring top','Create an award ring top in conjunction with a signet ring','OM9-BUILDER-005',
+ 'BuilderAwardRingBuilder':('Award ring top','Create an award ring top in conjunction with a signet ring','LAMYNUS-BUILDER-005',
     face('M8 3 H24 L29 8 V24 L24 29 H8 L3 24 V8 Z')
     +face('M10 8 H22 L24 10 V22 L22 24 H10 L8 22 V10 Z',WHITE,.08,2.2)
     +path('M8 3 L10 8 M24 3 L22 8 M29 8 L24 10 M29 24 L24 22 M24 29 L22 24 M8 29 L10 24 M3 24 L8 22 M3 8 L8 10',LIGHT,width=1.6)),
- 'Builder_Rope':('Rope','Create a braided rope around an input curve','OM9-MATRIXTOOLS-003',
+ 'Builder_Rope':('Rope','Create a braided rope around an input curve','LAMYNUS-MATRIXTOOLS-003',
     path('M7 28 C1 20 11 3 27 5',ROPE,width=4)
     +path('M4 25 Q13 25 10 18 Q7 12 18 12 Q25 13 25 4',LIGHT,width=2.8)
     +path('M5 19 Q13 18 16 9 M11 8 Q16 10 21 6',RED,width=2.6)),
- 'BuilderJump':('Jump ring','Sweep a jump ring using rail and section profiles','OM9-BUILDER-008',
+ 'BuilderJump':('Jump ring','Sweep a jump ring using rail and section profiles','LAMYNUS-BUILDER-008',
     path('M17 15 C22 7 13 0 8 6 C0 14 5 27 13 22 L17 18',RED,width=3)
     +path('M15 16 C10 24 17 33 24 26 C32 18 28 5 20 10 L16 14',LIGHT,width=3)
     +path('M7 9 Q4 13 6 18 M25 14 Q28 18 25 23',RED,width=1.5)),
- 'BuilderFreeFormKnot':('Freeform knot','Create custom freeform knot shapes','OM9-BUILDER-007',
+ 'BuilderFreeFormKnot':('Freeform knot','Create custom freeform knot shapes','LAMYNUS-BUILDER-007',
     path('M19 10 C10 -1 1 9 7 17 L22 27 C30 32 32 17 24 16 L10 15 C0 14 8 31 16 25 L24 9 C29 1 16 2 16 8',RED,width=3)
     +path('M9 18 L14 21 M19 9 L22 12 M18 22 L20 18',LIGHT,width=2.2)),
- 'BuilderKnot':('Celtic knot','Create a classic Celtic knot with a grid-based layout','OM9-BUILDER-006',
+ 'BuilderKnot':('Celtic knot','Create a classic Celtic knot with a grid-based layout','LAMYNUS-BUILDER-006',
     path('M14 8 C5 0 0 9 8 16 L16 24 C24 32 32 23 24 16 L16 8',RED,width=3)
     +path('M18 8 C27 0 32 9 24 16 M22 18 L16 24 C8 32 0 23 8 16 L16 8',LIGHT,width=3)
     +path('M8 16 L12 20 M16 8 L20 12 M20 20 L24 16',RED,width=3)),
- 'BuilderPatternBuilder':('Pattern Builder','Repeat patterns created from two input objects','OM9-BUILDER-009',
+ 'BuilderPatternBuilder':('Pattern Builder','Repeat patterns created from two input objects','LAMYNUS-BUILDER-009',
     ''.join(face(f'M{x} {y-2.5} L{x+2.5} {y} L{x} {y+2.5} L{x-2.5} {y} Z',RED,.2,1.8)
             +ellipse(x+7,y,2.2,2.2,LIGHT,width=1.8) for x,y in [(5,6),(5,16),(5,26),(21,6),(21,16),(21,26)])),
- 'BuilderNautilusBuilder':('Nautilus','Create a nautilus or spiral from a provided circle','OM9-BUILDER-010',
+ 'BuilderNautilusBuilder':('Nautilus','Create a nautilus or spiral from a provided circle','LAMYNUS-BUILDER-010',
     path('M29 27 V18 C29 0 3 -1 3 17 C3 32 25 33 25 18 C25 6 9 5 9 17 C9 26 21 27 21 18 C21 12 14 12 14 17 Q14 21 17 20',RED,width=3.2)
     +path('M27 13 C22 5 9 4 6 14',LIGHT,width=1.8)),
  'BuilderMillWork':('MillWork','Milling builder reference: vertical cutter and cutting path',None,

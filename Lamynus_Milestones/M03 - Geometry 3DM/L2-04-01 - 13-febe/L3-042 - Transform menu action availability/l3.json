@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-04-01-042",
+  "id": "LAMYNUS-L3-04-01-042",
   "milestone": "M03",
-  "parent_l2_id": "OM9-L2-04-01",
+  "parent_l2_id": "LAMYNUS-L2-04-01",
   "title": "Transform menu action availability",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -46,12 +46,12 @@
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/13-febe-matrix-transform-toolbar-bridges/042-febe-transform-menu-command-availability/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-01-042",
+    "l3_id": "LAMYNUS-L3-04-01-042",
     "capability_id": "cap.04-01.transform-menu-command-availability",
-    "stable_owner_key": "OM9-L2-04-01/transform-menu-command-availability",
+    "stable_owner_key": "LAMYNUS-L2-04-01/transform-menu-command-availability",
     "title": "Transform menu action availability",
     "slug": "transform-menu-command-availability",
-    "module_id": "OM9-L2-04-01",
+    "module_id": "LAMYNUS-L2-04-01",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/13-febe-matrix-transform-toolbar-bridges/",
     "l3_path": "specs/03-ms03-curve-surface-solid-3dm/13-febe-matrix-transform-toolbar-bridges/042-febe-transform-menu-command-availability/",
     "tag": "febe",
@@ -66,14 +66,14 @@
     "parent_scope": "Matrix Transform menu binds to Rhino/OCCT transforms",
     "parent_exclusions": "Không toán học transform trùng.",
     "depends_on_module_ids": [
-      "OM9-L2-02-06",
-      "OM9-L2-03-07"
+      "LAMYNUS-L2-02-06",
+      "LAMYNUS-L2-03-07"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-02-06",
-      "OM9-L2-01-11",
-      "OM9-L2-04-05",
-      "OM9-L2-04-08"
+      "LAMYNUS-L2-02-06",
+      "LAMYNUS-L2-01-11",
+      "LAMYNUS-L2-04-05",
+      "LAMYNUS-L2-04-08"
     ],
     "downstream_consumers": [],
     "origin_manual_refs": [
@@ -128,56 +128,56 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-04-01-042-01",
+      "id": "LAMYNUS-L4-04-01-042-01",
       "title": "Source Map — Transform menu action availability",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-042 - Transform menu action availability/L4-01 - Source Map/l4.json",
       "role": "SOURCE_MAP",
       "depends_on_task_ids": []
     },
     {
-      "id": "OM9-L4-04-01-042-02",
+      "id": "LAMYNUS-L4-04-01-042-02",
       "title": "Contract Fixture — Transform menu action availability",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-042 - Transform menu action availability/L4-02 - API Contract and Fixture/l4.json",
       "role": "CONTRACT_FIXTURE",
       "depends_on_task_ids": [
-        "OM9-L4-04-01-042-01"
+        "LAMYNUS-L4-04-01-042-01"
       ]
     },
     {
-      "id": "OM9-L4-04-01-042-03",
+      "id": "LAMYNUS-L4-04-01-042-03",
       "title": "Implement — Transform menu action availability",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-042 - Transform menu action availability/L4-03 - Geometry Implementation/l4.json",
       "role": "IMPLEMENT",
       "depends_on_task_ids": [
-        "OM9-L4-04-01-042-02"
+        "LAMYNUS-L4-04-01-042-02"
       ]
     },
     {
-      "id": "OM9-L4-04-01-042-04",
+      "id": "LAMYNUS-L4-04-01-042-04",
       "title": "Regression — Transform menu action availability",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-042 - Transform menu action availability/L4-04 - Geometry Regression/l4.json",
       "role": "REGRESSION",
       "depends_on_task_ids": [
-        "OM9-L4-04-01-042-03"
+        "LAMYNUS-L4-04-01-042-03"
       ]
     },
     {
-      "id": "OM9-L4-04-01-042-05",
+      "id": "LAMYNUS-L4-04-01-042-05",
       "title": "Acceptance — Transform menu action availability",
       "file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-042 - Transform menu action availability/L4-05 - Acceptance and Evidence/l4.json",
       "role": "ACCEPTANCE",
       "depends_on_task_ids": [
-        "OM9-L4-04-01-042-04"
+        "LAMYNUS-L4-04-01-042-04"
       ]
     }
   ],
   "l4_status": "PLANNED_EXECUTION_NOT_STARTED",
   "task_ids": [
-    "OM9-L4-04-01-042-01",
-    "OM9-L4-04-01-042-02",
-    "OM9-L4-04-01-042-03",
-    "OM9-L4-04-01-042-04",
-    "OM9-L4-04-01-042-05"
+    "LAMYNUS-L4-04-01-042-01",
+    "LAMYNUS-L4-04-01-042-02",
+    "LAMYNUS-L4-04-01-042-03",
+    "LAMYNUS-L4-04-01-042-04",
+    "LAMYNUS-L4-04-01-042-05"
   ],
   "m03_luna_execution_contract": {
     "target_implementation_milestone": "M03",
@@ -213,7 +213,7 @@
       "Undo/Redo và save/reopen phải bảo toàn document state, errors phải hữu hình và có test cụ thể."
     ],
     "fixture_design": {
-      "case_id": "OM9-L3-04-01-042-GOLDEN",
+      "case_id": "LAMYNUS-L3-04-01-042-GOLDEN",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "input": {
         "command": "Transform menu action availability",
@@ -260,10 +260,10 @@
       "manual_preview": true
     },
     "golden_test_design": {
-      "fixture_id": "OM9-L3-04-01-042-POSITIVE",
+      "fixture_id": "LAMYNUS-L3-04-01-042-POSITIVE",
       "input": "Controlled test project containing the object selection required for Transform menu action availability",
       "positive_assertions": "Check typed output, expected document delta, undo, save/reopen and user-visible result.",
-      "negative_fixture_id": "OM9-L3-04-01-042-NEGATIVE",
+      "negative_fixture_id": "LAMYNUS-L3-04-01-042-NEGATIVE",
       "negative_assertions": "Empty/locked selection and invalid numeric input do not report success.",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "rust_test_name_to_create": "m03_04_01_042"
@@ -299,8 +299,8 @@
       "proposed_command_unrunnable_until_test_registered": "cargo test -p qymcad m03_04_01_042 -- --exact",
       "test_registration_state": "PLANNED_TEST_NOT_PRESENT",
       "register_test_in_existing_crate_first": true,
-      "expected_positive_fixture_ref": "OM9-L3-04-01-042-POSITIVE",
-      "expected_negative_fixture_ref": "OM9-L3-04-01-042-NEGATIVE",
+      "expected_positive_fixture_ref": "LAMYNUS-L3-04-01-042-POSITIVE",
+      "expected_negative_fixture_ref": "LAMYNUS-L3-04-01-042-NEGATIVE",
       "source_golden_input_from_parent": "Controlled test project containing the object selection required for Transform menu action availability",
       "parent_golden_positive_oracle": "Check typed output, expected document delta, undo, save/reopen and user-visible result.",
       "parent_golden_negative_oracle": "Empty/locked selection and invalid numeric input do not report success.",
@@ -335,7 +335,7 @@
   "readiness_state": "SPEC_HARDENED_RUNTIME_UNVERIFIED",
   "acceptance_category": "UI_COMMAND",
   "runtime_implementation": {
-    "OM9-L3-04-01-042_2026_10_26": {
+    "LAMYNUS-L3-04-01-042_2026_10_26": {
       "date": "2026-10-26",
       "state": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
       "scope": "All 41 catalogued Transform rows answer Controller::availability from one table and carry the authored menu/icon key: 39 rows run a body, 2 stay visible and disabled with a recorded reason (Solid Points ON, Make Down Facing) because their own contracts say no owner service exists. The parity test reads the authored MainMenu.ini block, assets/features.json and icons.rs.",
@@ -346,9 +346,9 @@
         "core_cage": "4 passed; 0 failed"
       },
       "evidence": [
-        "implementation/design/M03/OM9-L3-04-01-042",
-        "implementation/fixtures/M03/OM9-L3-04-01-042",
-        "implementation/evidence/M03/OM9-L3-04-01-042"
+        "implementation/design/M03/LAMYNUS-L3-04-01-042",
+        "implementation/fixtures/M03/LAMYNUS-L3-04-01-042",
+        "implementation/evidence/M03/LAMYNUS-L3-04-01-042"
       ],
       "manual_gate": "M03-UI"
     },

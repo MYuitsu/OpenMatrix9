@@ -14,7 +14,7 @@ chạy test rõ ràng vẫn giữ scope đó. Lượt skill-only này không s�
 không tự chạy cả danh mục lệnh và không đóng các gate sản phẩm còn mở.
 
 Quy tắc chuẩn nằm tại
-[source-and-viewport-contract.md](../../skills/openmatrix9-workflow/references/source-and-viewport-contract.md).
+[source-and-viewport-contract.md](../../skills/lamynus-workflow/references/source-and-viewport-contract.md).
 Sáu entrypoint workflow, feature-port, UI, workspace-contract, build-validation
 và headless-testing dẫn vào cùng quy tắc; không nhân bản một hợp đồng đầy đủ
 ở sáu nơi. Bản nguồn `skills/` và bản cài Codex đã được đồng bộ đúng bảy file

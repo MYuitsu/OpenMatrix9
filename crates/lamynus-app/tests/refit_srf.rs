@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `RefitSrf` (OM9-SURFACE-142, Surface `Refit to Tolerance`): the command waits for a
+//! `RefitSrf` (LAMYNUS-SURFACE-142, Surface `Refit to Tolerance`): the command waits for a
 //! tolerance, refits the selected surface inside it and commits one transaction.
 use lamynus_app::command_options::{CommandOptionEffect, CommandOptionInterface};
 use lamynus_app::session::{Controller, InvocationOrigin};
@@ -52,7 +52,7 @@ fn max_deviation(first: &NurbsSurface, second: &NurbsSurface) -> f64 {
 fn refit_srf_waits_for_a_tolerance_and_commits_one_surface() {
     let (mut controller, source) = controller_with(cylinder());
     controller
-        .dispatch("OM9-SURFACE-142", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-142", InvocationOrigin::Menu)
         .expect("refit srf");
     assert!(controller.prompt().contains("Tolerance"));
     assert!(controller.is_running());
@@ -99,7 +99,7 @@ fn refit_srf_waits_for_a_tolerance_and_commits_one_surface() {
 fn refit_srf_refuses_a_non_positive_tolerance_and_keeps_the_prompt() {
     let (mut controller, _) = controller_with(cylinder());
     controller
-        .dispatch("OM9-SURFACE-142", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-142", InvocationOrigin::Menu)
         .unwrap();
     assert!(controller.submit("Tolerance=0").is_err());
     assert!(controller.submit("Tolerance=abc").is_err());
@@ -124,7 +124,7 @@ fn refit_srf_without_a_surface_selection_is_refused_without_a_transaction() {
         Controller::new(Document::new("refit refusal"), Limits::default()).unwrap();
     assert!(
         controller
-            .dispatch("OM9-SURFACE-142", InvocationOrigin::Menu)
+            .dispatch("LAMYNUS-SURFACE-142", InvocationOrigin::Menu)
             .is_err()
     );
     assert_eq!(controller.coordinator().undo_len(), 0);

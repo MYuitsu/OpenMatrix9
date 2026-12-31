@@ -1,9 +1,9 @@
 {
   "launch": {
     "pid": 49140,
-    "binary": "L:\\om9-target\\debug\\om9.exe",
+    "binary": "L:\\lamynus-target\\debug\\lamynus.exe",
     "sha256": "28915c56c1b2ab659624360939356c8a10dfcf8fafb0e96765ee5779cae76494",
-    "profile": "H:\\OpenMatrix9\\build\\standalone-validation\\ui-artifacts\\command-parameter-interface-debug-20261025"
+    "profile": "H:\\Lamynus\\build\\standalone-validation\\ui-artifacts\\command-parameter-interface-debug-20261025"
   },
   "window_id": 21171156,
   "observed": [

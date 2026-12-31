@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `OM9-L3-02-02-004`: world/local/relative coordinate entry.
+//! `LAMYNUS-L3-02-02-004`: world/local/relative coordinate entry.
 use lamynus_core::{
     Error,
     coords::{

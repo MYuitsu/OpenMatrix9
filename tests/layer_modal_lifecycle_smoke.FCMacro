@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-# OM9-LAYER-001: close/reopen identical FCStd during modal layer actions.
+# LAMYNUS-LAYER-001: close/reopen identical FCStd during modal layer actions.
 import json,os,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore,QtGui,QtWidgets,QtTest
 out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
-result={'feature_id':'OM9-LAYER-001','checks':[]}
+result={'feature_id':'LAMYNUS-LAYER-001','checks':[]}
 def check(name,ok):
     result['checks'].append({'name':name,'passed':bool(ok)})
     (out/'progress.json').write_text(json.dumps(result,indent=2),encoding='utf-8')

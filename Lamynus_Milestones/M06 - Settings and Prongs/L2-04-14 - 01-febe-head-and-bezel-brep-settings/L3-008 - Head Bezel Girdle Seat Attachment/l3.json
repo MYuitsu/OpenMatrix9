@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-04-14-008",
+  "id": "LAMYNUS-L3-04-14-008",
   "milestone": "M06",
-  "parent_l2_id": "OM9-L2-04-14",
+  "parent_l2_id": "LAMYNUS-L2-04-14",
   "title": "Head Bezel Girdle Seat Attachment",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -46,12 +46,12 @@
   "source_original_path": "specs/06-ms06-settings-and-prongs/01-febe-head-and-bezel-brep-settings/008-febe-head-bezel-girdle-seat-attachment/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-14-008",
+    "l3_id": "LAMYNUS-L3-04-14-008",
     "capability_id": "cap.04-14.head-bezel-girdle-seat-attachment",
-    "stable_owner_key": "OM9-L2-04-14/head-bezel-girdle-seat-attachment",
+    "stable_owner_key": "LAMYNUS-L2-04-14/head-bezel-girdle-seat-attachment",
     "title": "Head Bezel Girdle Seat Attachment",
     "slug": "head-bezel-girdle-seat-attachment",
-    "module_id": "OM9-L2-04-14",
+    "module_id": "LAMYNUS-L2-04-14",
     "module_path": "specs/06-ms06-settings-and-prongs/01-febe-head-and-bezel-brep-settings/",
     "l3_path": "specs/06-ms06-settings-and-prongs/01-febe-head-and-bezel-brep-settings/008-febe-head-bezel-girdle-seat-attachment/",
     "tag": "febe",
@@ -66,13 +66,13 @@
     "parent_scope": "Head Builder, Bezel Builder với NURBS/BRep",
     "parent_exclusions": "T-Spline Bezel & ClayBezel thuộc 09 After.",
     "depends_on_module_ids": [
-      "OM9-L2-04-09",
-      "OM9-L2-01-09",
-      "OM9-L2-03-11"
+      "LAMYNUS-L2-04-09",
+      "LAMYNUS-L2-01-09",
+      "LAMYNUS-L2-03-11"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-04-09",
-      "OM9-L2-01-10"
+      "LAMYNUS-L2-04-09",
+      "LAMYNUS-L2-01-10"
     ],
     "downstream_consumers": [
       "gem-settings-head-bezel"
@@ -128,46 +128,46 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-14-008-01",
+      "id": "LAMYNUS-L4-14-008-01",
       "file": "M06 - Settings and Prongs/L2-04-14 - 01-febe-head-and-bezel-brep-settings/L3-008 - Head Bezel Girdle Seat Attachment/L4-01 - Contract And Fixture/l4.json",
       "title": "Contract And Fixture — Head Bezel Girdle Seat Attachment",
       "role": "CONTRACT_FIXTURE",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-14-008-02",
+      "id": "LAMYNUS-L4-14-008-02",
       "file": "M06 - Settings and Prongs/L2-04-14 - 01-febe-head-and-bezel-brep-settings/L3-008 - Head Bezel Girdle Seat Attachment/L4-02 - Backend Implementation/l4.json",
       "title": "Backend Implementation — Head Bezel Girdle Seat Attachment",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-14-008-01"
+        "LAMYNUS-L4-14-008-01"
       ]
     },
     {
-      "id": "OM9-L4-14-008-03",
+      "id": "LAMYNUS-L4-14-008-03",
       "file": "M06 - Settings and Prongs/L2-04-14 - 01-febe-head-and-bezel-brep-settings/L3-008 - Head Bezel Girdle Seat Attachment/L4-03 - Frontend Integration/l4.json",
       "title": "Frontend Integration — Head Bezel Girdle Seat Attachment",
       "role": "WIRE_UI",
       "depends_on_l4_ids": [
-        "OM9-L4-14-008-02"
+        "LAMYNUS-L4-14-008-02"
       ]
     },
     {
-      "id": "OM9-L4-14-008-04",
+      "id": "LAMYNUS-L4-14-008-04",
       "file": "M06 - Settings and Prongs/L2-04-14 - 01-febe-head-and-bezel-brep-settings/L3-008 - Head Bezel Girdle Seat Attachment/L4-04 - Regression And Acceptance/l4.json",
       "title": "Regression And Acceptance — Head Bezel Girdle Seat Attachment",
       "role": "REGRESSION",
       "depends_on_l4_ids": [
-        "OM9-L4-14-008-03"
+        "LAMYNUS-L4-14-008-03"
       ]
     }
   ],
   "l4_status": "AUTOMATED_EVIDENCE_RECORDED_UI_REVIEW_PENDING",
   "task_ids": [
-    "OM9-L4-14-008-01",
-    "OM9-L4-14-008-02",
-    "OM9-L4-14-008-03",
-    "OM9-L4-14-008-04"
+    "LAMYNUS-L4-14-008-01",
+    "LAMYNUS-L4-14-008-02",
+    "LAMYNUS-L4-14-008-03",
+    "LAMYNUS-L4-14-008-04"
   ],
   "implementation": {
     "schema": "lamynus.l3_implementation.v1",
@@ -176,16 +176,16 @@
     "feature": null,
     "command_options": "Seats=/SeatAngle=/SeatDepth=: stable seat frames, and Enter cuts the seats into the gem body",
     "evidence": [
-      "implementation/design/M06/OM9-L3-04-14-008/source_crosswalk.json",
-      "implementation/design/M06/OM9-L3-04-14-008/api.md",
-      "implementation/fixtures/M06/OM9-L3-04-14-008/positive.json",
-      "implementation/fixtures/M06/OM9-L3-04-14-008/negative.json",
-      "implementation/evidence/M06/OM9-L3-04-14-008/OM9-L4-14-008-03.json",
-      "implementation/evidence/M06/OM9-L3-04-14-008/OM9-L4-14-008-04.json"
+      "implementation/design/M06/LAMYNUS-L3-04-14-008/source_crosswalk.json",
+      "implementation/design/M06/LAMYNUS-L3-04-14-008/api.md",
+      "implementation/fixtures/M06/LAMYNUS-L3-04-14-008/positive.json",
+      "implementation/fixtures/M06/LAMYNUS-L3-04-14-008/negative.json",
+      "implementation/evidence/M06/LAMYNUS-L3-04-14-008/LAMYNUS-L4-14-008-03.json",
+      "implementation/evidence/M06/LAMYNUS-L3-04-14-008/LAMYNUS-L4-14-008-04.json"
     ],
     "automated_tests": {
       "core": [
-        "cargo test -p lamynus-core --lib settings:: (OM9-L3-04-14-008)",
+        "cargo test -p lamynus-core --lib settings:: (LAMYNUS-L3-04-14-008)",
         "cargo test -p lamynus-core --lib"
       ],
       "app": [

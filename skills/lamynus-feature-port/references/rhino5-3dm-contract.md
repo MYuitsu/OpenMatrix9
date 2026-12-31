@@ -1,4 +1,4 @@
-# OM9-FILE-012 — quy tắc 3DM đã được duyệt
+# LAMYNUS-FILE-012 — quy tắc 3DM đã được duyệt
 
 ## Open và Import Rhino 5–9 · duyệt ngày 2026-12-24
 
@@ -32,7 +32,7 @@ Quy tắc này áp dụng cho Lamynus hiện tại và thay thế cách bung blo
 
 ## Lịch sử triển khai ngày 2026-10-06
 
-`OM9-FILE-012` là ID nội bộ legacy, không thuộc catalog607 và không có trang FILE-012 trong v2. Đọc RCORE-10 v2 và exact Import/Export IDs OM9-FILE-004/001; không yêu cầu router tìm một trang FILE-012 không tồn tại.
+`LAMYNUS-FILE-012` là ID nội bộ legacy, không thuộc catalog607 và không có trang FILE-012 trong v2. Đọc RCORE-10 v2 và exact Import/Export IDs LAMYNUS-FILE-004/001; không yêu cầu router tìm một trang FILE-012 không tồn tại.
 
 
 Người dùng đồng ý ghi quy tắc này vào skill ngày 2026-10-06, sau khi đã triển khai và kiểm chứng. Đây là quyết định nghiệp vụ Lamynus. Trước đây importer từ chối block; hành vi hiện tại bung block nhúng thành hình học CAD/mesh tương ứng.
@@ -59,7 +59,7 @@ Khi bảo trì hoặc kiểm tra, đọc `docs/validation/2026-10-09-modeling-ph
 
 ## Scope v2
 
-Các kết quả Phase1/FreeCAD và flatten-only limits kể trên là historical baseline. V2 RCORE-10/OM9-FILE-012 quyết định read/edit/retain/export và block instance representation mới; không giới hạn target bằng old importer chỉ để tái dùng code. Replay current-state 3DM, cold .lamx, clipboard và metadata semantics trên executable mới.
+Các kết quả Phase1/FreeCAD và flatten-only limits kể trên là historical baseline. V2 RCORE-10/LAMYNUS-FILE-012 quyết định read/edit/retain/export và block instance representation mới; không giới hạn target bằng old importer chỉ để tái dùng code. Replay current-state 3DM, cold .lamx, clipboard và metadata semantics trên executable mới.
 
 ## Int sau khi nhập 3DM
 

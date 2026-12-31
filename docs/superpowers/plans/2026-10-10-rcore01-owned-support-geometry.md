@@ -54,7 +54,7 @@ QByteArray owns exactly that many writable bytes. Native errors stay in C++.
 ## Task 3 — Native GREEN
 - [x] Read supports on GUI thread, gate counts, preserve trim restrictions,
   native locations and orientation separately; parse Rust JSON into owned Qt data.
-- [x] Build only OpenMatrix9Gui with shared SDK/cache and run real host controls.
+- [x] Build only LamynusGui with shared SDK/cache and run real host controls.
 
 ## Task 4 — Evidence
 - [x] Fresh code review at the implementation boundary; RED/GREEN findings.

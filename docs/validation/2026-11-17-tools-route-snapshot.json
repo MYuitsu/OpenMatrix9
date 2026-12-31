@@ -5,7 +5,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderRingRail",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderRingRail",
       "state": "enabled"
     },
@@ -13,7 +13,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderProfilePlacer",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderProfilePlacer",
       "state": "enabled"
     },
@@ -21,7 +21,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderOutsideRingRail",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderOutsideRingRail",
       "state": "enabled"
     },
@@ -29,7 +29,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderCustomRail",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderCustomRail",
       "state": "enabled"
     },
@@ -37,7 +37,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderFourProfile",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderFourProfile",
       "state": "enabled"
     },
@@ -45,7 +45,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderMetalWeights",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderMetalWeights",
       "state": "enabled"
     },
@@ -53,7 +53,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderResize",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderResize",
       "state": "enabled"
     },
@@ -61,7 +61,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderSurfacePullback",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderSurfacePullback",
       "state": "enabled"
     },
@@ -69,7 +69,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderBermarkLibrary",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderBermarkLibrary",
       "state": "enabled"
     },
@@ -77,7 +77,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderStullerFindingsLibrary",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderStullerFindingsLibrary",
       "state": "enabled"
     },
@@ -85,7 +85,7 @@
       "addon": true,
       "enabled": true,
       "icon": "gvSmartTarget",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "gvSmartTarget",
       "state": "enabled"
     },
@@ -93,7 +93,7 @@
       "addon": true,
       "enabled": true,
       "icon": "gvSmartTargetAdd",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "gvSmartTargetAdd",
       "state": "enabled"
     },
@@ -101,7 +101,7 @@
       "addon": true,
       "enabled": true,
       "icon": "gvSmartTargetOnCrvEnd",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "gvSmartTargetOnCrvEnd",
       "state": "enabled"
     },
@@ -109,7 +109,7 @@
       "addon": true,
       "enabled": true,
       "icon": "gvSmartBlend",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "gvSmartBlend",
       "state": "enabled"
     },
@@ -117,7 +117,7 @@
       "addon": true,
       "enabled": true,
       "icon": "gvSmartMSR",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "gvSmartMSR",
       "state": "enabled"
     },
@@ -125,7 +125,7 @@
       "addon": true,
       "enabled": false,
       "icon": "gvJoinHistory",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "gvJoinHistory",
       "state": "enabled"
     },
@@ -133,7 +133,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderImageTrace",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderImageTrace",
       "state": "enabled"
     },
@@ -141,7 +141,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderObjectChecker",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderObjectChecker",
       "state": "enabled"
     },
@@ -149,7 +149,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderMeshRepair",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderMeshRepair",
       "state": "enabled"
     },
@@ -157,7 +157,7 @@
       "addon": true,
       "enabled": true,
       "icon": "Builder3dPrinting",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "Builder3dPrinting",
       "state": "enabled"
     },
@@ -165,7 +165,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderProfile",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderProfile",
       "state": "enabled"
     },
@@ -173,7 +173,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderProfileMerge",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderProfileMerge",
       "state": "enabled"
     },
@@ -181,7 +181,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderProfileEndCap",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderProfileEndCap",
       "state": "enabled"
     },
@@ -189,7 +189,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderCustomRailAdvanced",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderCustomRailAdvanced",
       "state": "enabled"
     },
@@ -197,7 +197,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderObjectOnCrv",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderObjectOnCrv",
       "state": "enabled"
     },
@@ -205,7 +205,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderSurfaceInset",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderSurfaceInset",
       "state": "enabled"
     },
@@ -213,7 +213,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderMeshReducer",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderMeshReducer",
       "state": "enabled"
     },
@@ -221,7 +221,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderMesh",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderMesh",
       "state": "enabled"
     },
@@ -229,7 +229,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderCurveTransformTool",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderCurveTransformTool",
       "state": "enabled"
     },
@@ -237,7 +237,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderCenterLine",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": "BuilderCenterLine",
       "state": "enabled"
     },
@@ -245,207 +245,207 @@
       "addon": false,
       "enabled": false,
       "icon": "BuilderBooleanBuilder",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-041",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-041",
       "state": "enabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderRingRail",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-001",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-001",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": true,
       "icon": "BuilderProfilePlacer",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-002",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-002",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": true,
       "icon": "BuilderOutsideRingRail",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-003",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-003",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": true,
       "icon": "BuilderCustomRail",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-004",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-004",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": true,
       "icon": "BuilderFourProfile",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-032",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-032",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": true,
       "icon": "BuilderMetalWeights",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-006",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-006",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderResize",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-007",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-007",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderSurfacePullback",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-008",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-008",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderBermarkLibrary",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-009",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-009",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderStullerFindingsLibrary",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-010",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-010",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "gvSmartTarget",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-011",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-011",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "gvSmartTargetAdd",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-013",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-013",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "gvSmartTargetOnCrvEnd",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-011",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-011",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "gvSmartBlend",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-012",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-012",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "gvSmartMSR",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-015",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-015",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "gvJoinHistory",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-017",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-017",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderImageTrace",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-016",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-016",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderObjectChecker",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-018",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-018",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderMeshRepair",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-020",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-020",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "Builder3dPrinting",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-019",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-019",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderProfile",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-002",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-002",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": true,
       "icon": "BuilderProfileMerge",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-034",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-034",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": true,
       "icon": "BuilderProfileEndCap",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-033",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-033",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": true,
       "icon": "BuilderCustomRailAdvanced",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-035",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-035",
       "state": "disabled"
     },
     {
       "addon": null,
       "enabled": null,
       "icon": "BuilderObjectOnCrv",
-      "package": "om9_tools",
+      "package": "lamynus_tools",
       "route": null,
       "state": "disabled"
     },
@@ -453,55 +453,55 @@
       "addon": false,
       "enabled": false,
       "icon": "BuilderSurfaceInset",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-038",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-038",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderMeshReducer",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-037",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-037",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderMesh",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-020",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-020",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderCurveTransformTool",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-040",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-040",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderCenterLine",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-042",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-042",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderBooleanBuilder",
-      "package": "om9_tools",
-      "route": "OM9-TOOLS-041",
+      "package": "lamynus_tools",
+      "route": "LAMYNUS-TOOLS-041",
       "state": "disabled"
     },
     {
       "addon": true,
       "enabled": true,
       "icon": "BuilderRingRail",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderRingRail",
       "state": "enabled"
     },
@@ -509,7 +509,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderProfilePlacer",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderProfilePlacer",
       "state": "enabled"
     },
@@ -517,7 +517,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderOutsideRingRail",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderOutsideRingRail",
       "state": "enabled"
     },
@@ -525,7 +525,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderCustomRail",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderCustomRail",
       "state": "enabled"
     },
@@ -533,7 +533,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderFourProfile",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderFourProfile",
       "state": "enabled"
     },
@@ -541,7 +541,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderMetalWeights",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderMetalWeights",
       "state": "enabled"
     },
@@ -549,7 +549,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderResize",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderResize",
       "state": "enabled"
     },
@@ -557,7 +557,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderSurfacePullback",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderSurfacePullback",
       "state": "enabled"
     },
@@ -565,7 +565,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderBermarkLibrary",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderBermarkLibrary",
       "state": "enabled"
     },
@@ -573,7 +573,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderStullerFindingsLibrary",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderStullerFindingsLibrary",
       "state": "enabled"
     },
@@ -581,7 +581,7 @@
       "addon": true,
       "enabled": true,
       "icon": "gvSmartTarget",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "gvSmartTarget",
       "state": "enabled"
     },
@@ -589,7 +589,7 @@
       "addon": true,
       "enabled": true,
       "icon": "gvSmartTargetAdd",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "gvSmartTargetAdd",
       "state": "enabled"
     },
@@ -597,7 +597,7 @@
       "addon": true,
       "enabled": true,
       "icon": "gvSmartTargetOnCrvEnd",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "gvSmartTargetOnCrvEnd",
       "state": "enabled"
     },
@@ -605,7 +605,7 @@
       "addon": true,
       "enabled": true,
       "icon": "gvSmartBlend",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "gvSmartBlend",
       "state": "enabled"
     },
@@ -613,7 +613,7 @@
       "addon": true,
       "enabled": true,
       "icon": "gvSmartMSR",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "gvSmartMSR",
       "state": "enabled"
     },
@@ -621,7 +621,7 @@
       "addon": true,
       "enabled": false,
       "icon": "gvJoinHistory",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "gvJoinHistory",
       "state": "enabled"
     },
@@ -629,7 +629,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderImageTrace",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderImageTrace",
       "state": "enabled"
     },
@@ -637,7 +637,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderObjectChecker",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderObjectChecker",
       "state": "enabled"
     },
@@ -645,7 +645,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderMeshRepair",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderMeshRepair",
       "state": "enabled"
     },
@@ -653,7 +653,7 @@
       "addon": true,
       "enabled": true,
       "icon": "Builder3dPrinting",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "Builder3dPrinting",
       "state": "enabled"
     },
@@ -661,7 +661,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderProfile",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderProfile",
       "state": "enabled"
     },
@@ -669,7 +669,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderProfileMerge",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderProfileMerge",
       "state": "enabled"
     },
@@ -677,7 +677,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderProfileEndCap",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderProfileEndCap",
       "state": "enabled"
     },
@@ -685,7 +685,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderCustomRailAdvanced",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderCustomRailAdvanced",
       "state": "enabled"
     },
@@ -693,7 +693,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderObjectOnCrv",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderObjectOnCrv",
       "state": "enabled"
     },
@@ -701,7 +701,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderSurfaceInset",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderSurfaceInset",
       "state": "enabled"
     },
@@ -709,7 +709,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderMeshReducer",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderMeshReducer",
       "state": "enabled"
     },
@@ -717,7 +717,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderMesh",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderMesh",
       "state": "enabled"
     },
@@ -725,7 +725,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderCurveTransformTool",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderCurveTransformTool",
       "state": "enabled"
     },
@@ -733,7 +733,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderCenterLine",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderCenterLine",
       "state": "enabled"
     },
@@ -741,7 +741,7 @@
       "addon": true,
       "enabled": true,
       "icon": "BuilderBooleanBuilder",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": "BuilderBooleanBuilder",
       "state": "enabled"
     },
@@ -749,199 +749,199 @@
       "addon": false,
       "enabled": false,
       "icon": "BuilderRingRail",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-001",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-001",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": true,
       "icon": "BuilderProfilePlacer",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-002",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-002",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": true,
       "icon": "BuilderOutsideRingRail",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-003",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-003",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": true,
       "icon": "BuilderCustomRail",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-004",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-004",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": true,
       "icon": "BuilderFourProfile",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-032",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-032",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": true,
       "icon": "BuilderMetalWeights",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-006",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-006",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderResize",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-007",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-007",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderSurfacePullback",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-008",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-008",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderBermarkLibrary",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-009",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-009",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderStullerFindingsLibrary",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-010",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-010",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "gvSmartTarget",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-011",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-011",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "gvSmartTargetAdd",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-013",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-013",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "gvSmartTargetOnCrvEnd",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-011",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-011",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "gvSmartBlend",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-012",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-012",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "gvSmartMSR",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-015",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-015",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "gvJoinHistory",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-017",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-017",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderImageTrace",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-016",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-016",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderObjectChecker",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-018",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-018",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderMeshRepair",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-020",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-020",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "Builder3dPrinting",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-019",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-019",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderProfile",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-002",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-002",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": true,
       "icon": "BuilderProfileMerge",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-034",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-034",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": true,
       "icon": "BuilderProfileEndCap",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-033",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-033",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": true,
       "icon": "BuilderCustomRailAdvanced",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-035",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-035",
       "state": "disabled"
     },
     {
       "addon": null,
       "enabled": null,
       "icon": "BuilderObjectOnCrv",
-      "package": "om9_matrix",
+      "package": "lamynus_matrix",
       "route": null,
       "state": "disabled"
     },
@@ -949,48 +949,48 @@
       "addon": false,
       "enabled": false,
       "icon": "BuilderSurfaceInset",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-038",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-038",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderMeshReducer",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-037",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-037",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderMesh",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-020",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-020",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderCurveTransformTool",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-040",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-040",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderCenterLine",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-042",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-042",
       "state": "disabled"
     },
     {
       "addon": false,
       "enabled": false,
       "icon": "BuilderBooleanBuilder",
-      "package": "om9_matrix",
-      "route": "OM9-TOOLS-041",
+      "package": "lamynus_matrix",
+      "route": "LAMYNUS-TOOLS-041",
       "state": "disabled"
     }
   ],

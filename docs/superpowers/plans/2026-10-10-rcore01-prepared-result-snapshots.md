@@ -16,14 +16,14 @@ captures native geometry, exact frozen binding attributes and host context.
 **Tech stack:** Existing Rust bounded JSON parser/serializer patterns, OCCT
 BRepTools V3 ASCII without triangulation, FreeCAD Part/units and FCStd properties.
 
-**Spec:** `OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`,
+**Spec:** `Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`,
 GeometrySnapshot/ConversionReport/GeometryResult and adapter items1–6. Full original
 RCORE-01 remains the objective; upstream conversion and other operation families
 are not closed by assembling the required result fields.
 
 ## Global constraints
 
-- Shared SDK and existing standalone OpenMatrix9Gui cache/runtime only.
+- Shared SDK and existing standalone LamynusGui cache/runtime only.
 - No new solver/repair, mesh fallback or tolerance/default change.
 - Master encoding is explicitly native OCCT V3 with matching SDK provenance;
   it is not an openNURBS or cross-SDK preservation certificate.

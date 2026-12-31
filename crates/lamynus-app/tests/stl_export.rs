@@ -1,5 +1,5 @@
 #![cfg(feature = "occt-brep")]
-//! File ▸ Export Selected STL (`OM9-FILE-001`, codec `OM9-L3-01-12-008`).
+//! File ▸ Export Selected STL (`LAMYNUS-FILE-001`, codec `LAMYNUS-L3-01-12-008`).
 //! The binary writer's own policy is tested in `lamynus-exchange`; these tests prove the document
 //! route: menu/CMD, selection, B-Rep tessellation, vertex welding, millimetres and atomic write.
 use lamynus_app::session::{Controller, DispatchOutcome, InvocationOrigin};
@@ -1066,7 +1066,7 @@ fn menu_and_cmd_reach_the_same_stl_export() {
     let id = only(&c);
     c.select_objects(&[id]).unwrap();
     let menu = c
-        .dispatch_effect("OM9-FILE-001", InvocationOrigin::Menu)
+        .dispatch_effect("LAMYNUS-FILE-001", InvocationOrigin::Menu)
         .unwrap();
     assert!(matches!(menu, DispatchOutcome::StlExport));
     let typed = c.submit_effect("ExportSTL").unwrap();
@@ -1098,7 +1098,7 @@ fn empty_selection_is_an_explicit_error_and_writes_nothing() {
     let target = path("empty");
     assert!(c.export_stl_selected(&target).is_err());
     assert!(!target.exists());
-    assert!(matches!(Controller::availability("OM9-FILE-001"), Ok(())));
+    assert!(matches!(Controller::availability("LAMYNUS-FILE-001"), Ok(())));
 }
 
 #[test]

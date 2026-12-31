@@ -114,7 +114,7 @@ help: elide the lifetimes
 67 + fn query(s: &mut Store, h: u64) -> Result<&mut SnapQuery, String> {
    |
 
-warning: `openmatrix9_rust` (lib) generated 11 warnings (run `cargo clippy --fix --lib -p openmatrix9_rust -- ` to apply 8 suggestions)
+warning: `lamynus_rust` (lib) generated 11 warnings (run `cargo clippy --fix --lib -p lamynus_rust -- ` to apply 8 suggestions)
 warning: value assigned to `p` is never read
    --> tests\phase2_ffi_contract.rs:110:9
     |
@@ -150,7 +150,7 @@ warning: unnecessary use of `clone` to create a slice from a reference
     |
     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#cloned_ref_to_slice_refs
 
-warning: `openmatrix9_rust` (test "phase2_ffi_contract") generated 2 warnings (run `cargo clippy --fix --test "phase2_ffi_contract" -p openmatrix9_rust -- ` to apply 1 suggestion)
-warning: `openmatrix9_rust` (test "phase2_curve_core") generated 2 warnings (run `cargo clippy --fix --test "phase2_curve_core" -p openmatrix9_rust -- ` to apply 2 suggestions)
-warning: `openmatrix9_rust` (lib test) generated 11 warnings (11 duplicates)
+warning: `lamynus_rust` (test "phase2_ffi_contract") generated 2 warnings (run `cargo clippy --fix --test "phase2_ffi_contract" -p lamynus_rust -- ` to apply 1 suggestion)
+warning: `lamynus_rust` (test "phase2_curve_core") generated 2 warnings (run `cargo clippy --fix --test "phase2_curve_core" -p lamynus_rust -- ` to apply 2 suggestions)
+warning: `lamynus_rust` (lib test) generated 11 warnings (11 duplicates)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s

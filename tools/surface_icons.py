@@ -202,7 +202,7 @@ def write_asset(output_root, key, tooltip=None):
     record = {'symbol': key, 'label': label, 'meaning': meaning, 'style': STYLE,
               'mapping': metadata['mapping'], 'sha256': hashlib.sha256(raw).hexdigest(),
               'palette': [c for c in (GREEN, DARK, WHITE, GOLD) if c in raw.decode()],
-              'spec_id': f'OM9-SURFACE-{spec:03}' if spec else None,
+              'spec_id': f'LAMYNUS-SURFACE-{spec:03}' if spec else None,
               'semantic_source': 'local Surface spec; Shrink clarified by official Rhino docs' if spec==12 else ('local Surface spec' if spec else 'official Rhino command documentation'),
               'source_url': ('https://docs.mcneel.com/rhino/8/help/en-us/commands/shrinktrimmedsrf.htm' if spec==12 else
                              'https://docs.mcneel.com/rhino/9/help/en-us/commands/smash.htm' if key=='SurfaceSmash' else

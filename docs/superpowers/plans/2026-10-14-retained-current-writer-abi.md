@@ -7,13 +7,13 @@ openNURBS C++ adapters own only strict SDK reading, serialization and validation
 
 ## Request and private files
 
-`om9-exchange-native --write-retained request.json private.3dm` reads a closed
+`lamynus-exchange-native --write-retained request.json private.3dm` reads a closed
 JSON object with exactly these fields:
 
 | Field | Meaning |
 |---|---|
 | `schema_version` | Integer 4 |
-| `writer_policy` | `om9-retained-current-v1` |
+| `writer_policy` | `lamynus-retained-current-v1` |
 | `metadata_policy` | `primary_archive` when a primary Preserve namespace exists; otherwise `new_mm` |
 | `bounds_policy` | `cold_leaf_hull_v1` |
 | `primary_namespace` | Primary namespace UUID or null |
@@ -103,11 +103,11 @@ is context and is not turned into a fabricated declared unit.
 `archive_reference_index`:
 
 - `preserve_primary`: both values null, requires primary_archive. Rust chooses
-  this when the current OM9 host layer is None. Preserve original settings bytes.
+  this when the current LAMYNUS host layer is None. Preserve original settings bytes.
 - `explicit_output`: mapped live Layer UUID/reference. A mapped host current
   layer is preferred. For new_mm with host None, Rust chooses the generated
   native default, otherwise the first planned native Layer. This file policy
-  does not change OM9 host current layer. Native never chooses the first layer.
+  does not change LAMYNUS host current layer. Native never chooses the first layer.
 
 Initial primary writer may accept explicit_output only when it equals the
 original current Layer or a settings codec has been proven to update both V5
@@ -183,11 +183,11 @@ write, inspection and final caller cancellation stay joined; an unrepresentable
 token union refuses before process/publication. The inspector executable hash
 must equal the writer executable hash.
 
-Publication requires exact acknowledgement of `RetainedExportLosses`: OM9
+Publication requires exact acknowledgement of `RetainedExportLosses`: LAMYNUS
 state/ownership is not encoded by this selected 3DM export, and the report counts
-OM9 History recipes, results, resource containers and deliberately omitted native
+LAMYNUS History recipes, results, resource containers and deliberately omitted native
 records. Deleted records are current intent, not omissions. This does not claim
-lossless OM9 persistence or full 3DM export capability. Publication is restricted
+lossless LAMYNUS persistence or full 3DM export capability. Publication is restricted
 to the canonical staging parent, rechecks capture authority and source/request
 hashes, then changes from the CRT-compatible read guard to a final
 DELETE-capable `VerifiedFile` guard. That guard hashes the actual file again,

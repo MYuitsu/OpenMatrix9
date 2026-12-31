@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created_at_utc": "2026-10-23T12:51:21.288615+00:00",
-  "target": "Windows x64 safe Rust standalone om9-core",
+  "target": "Windows x64 safe Rust standalone lamynus-core",
   "status": "VALIDATED_BVH_SCALING_SLICE_NUMERICAL_LIMIT_RECORDED",
   "tests": {
     "core_regression": {
@@ -136,16 +136,16 @@
     "source_unchanged_regression": true
   },
   "source_sha256": {
-    "crates/om9-core/src/mesh_csg.rs": "30febbce50ac11f16cb8584ed58a0a4eb5da3dc08fe57c92b38a392b83f18c31",
-    "crates/om9-core/src/mesh_csg/spatial.rs": "97811123ec0f59eb045b3ca85e32de7fd5a657d25697babbc580ab8778f7b230",
-    "crates/om9-core/tests/mesh_csg.rs": "70e49875af31b40535d39e5f7b6dfcf2fc06a823544e15f8405cda9e3448cd47"
+    "crates/lamynus-core/src/mesh_csg.rs": "30febbce50ac11f16cb8584ed58a0a4eb5da3dc08fe57c92b38a392b83f18c31",
+    "crates/lamynus-core/src/mesh_csg/spatial.rs": "97811123ec0f59eb045b3ca85e32de7fd5a657d25697babbc580ab8778f7b230",
+    "crates/lamynus-core/tests/mesh_csg.rs": "70e49875af31b40535d39e5f7b6dfcf2fc06a823544e15f8405cda9e3448cd47"
   },
   "milestone_views": [
-    "OM9_Milestones/ZAFTER - Extensions/L1.json",
-    "OM9_Milestones/ZAFTER - Extensions/L2-10-02 - 02-febe-advanced-jewelry-mesh-repair/L2.json",
-    "OM9_Milestones/ZAFTER - Extensions/L2-10-02 - 02-febe-advanced-jewelry-mesh-repair/L3-002 - Mesh Manifold And Hole Repair/l3.json",
-    "OM9_Milestones/M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L2.json",
-    "OM9_Milestones/M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-006 - Mesh Reduce Basic/l3.json"
+    "LAMYNUS_Milestones/ZAFTER - Extensions/L1.json",
+    "LAMYNUS_Milestones/ZAFTER - Extensions/L2-10-02 - 02-febe-advanced-jewelry-mesh-repair/L2.json",
+    "LAMYNUS_Milestones/ZAFTER - Extensions/L2-10-02 - 02-febe-advanced-jewelry-mesh-repair/L3-002 - Mesh Manifold And Hole Repair/l3.json",
+    "LAMYNUS_Milestones/M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L2.json",
+    "LAMYNUS_Milestones/M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-006 - Mesh Reduce Basic/l3.json"
   ],
   "limitations": [
     "Closed oriented triangle input and f64/tolerance restrictions retained.",
@@ -154,7 +154,7 @@
     "No new UI/SDK command, exact predicates, open-hole repair, production fixture or macOS certification."
   ],
   "environment": {
-    "CARGO_TARGET_DIR": "L:/om9-target",
+    "CARGO_TARGET_DIR": "L:/lamynus-target",
     "jobs": 2,
     "release_test_threads": 1,
     "hardware": "hardware.json",
@@ -163,22 +163,22 @@
   },
   "commands": [
     {
-      "command": "cargo test -p om9-core -j 2",
+      "command": "cargo test -p lamynus-core -j 2",
       "exit_code": 0,
       "log": "core-regression.log"
     },
     {
-      "command": "cargo test -p om9-app -j 2 --test utilities",
+      "command": "cargo test -p lamynus-app -j 2 --test utilities",
       "exit_code": 0,
       "log": "app-utilities.log"
     },
     {
-      "command": "cargo test -p om9-core -j 2 --release --test mesh_csg scaling_measurement -- --ignored --nocapture --test-threads=1",
+      "command": "cargo test -p lamynus-core -j 2 --release --test mesh_csg scaling_measurement -- --ignored --nocapture --test-threads=1",
       "exit_code": 0,
       "log": "optimized.log"
     },
     {
-      "command": "cargo clippy -p om9-core -p om9-app -j 2 --lib --test mesh_csg --test utilities -- -D warnings",
+      "command": "cargo clippy -p lamynus-core -p lamynus-app -j 2 --lib --test mesh_csg --test utilities -- -D warnings",
       "exit_code": 0,
       "log": "clippy.log"
     },

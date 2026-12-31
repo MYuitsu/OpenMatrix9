@@ -1,9 +1,9 @@
 {
   "level": "L4",
-  "id": "OM9-L4-01-09-005-02",
+  "id": "LAMYNUS-L4-01-09-005-02",
   "milestone": "M03",
-  "parent_l3_id": "OM9-L3-01-09-005",
-  "owner_l2_id": "OM9-L2-01-09",
+  "parent_l3_id": "LAMYNUS-L3-01-09-005",
+  "owner_l2_id": "LAMYNUS-L2-01-09",
   "title": "Contract Fixture — Planar Boundary Surface Generator",
   "task_role": "CONTRACT_FIXTURE",
   "planning_state": "NOT_STARTED",
@@ -32,7 +32,7 @@
   "preconditions": {
     "milestone": "M00,M01,M02 approved and passing actual tests; previous M03 mini-gates approved",
     "required_l4_verified_ids": [
-      "OM9-L4-01-09-005-01"
+      "LAMYNUS-L4-01-09-005-01"
     ],
     "technical_environment": "Real Lamynus fork, pinned QymCAD audit checkout, Rust/OCCT toolchain, test fixtures",
     "owners": [],
@@ -95,15 +95,15 @@
     "fixture_schema_path": "m03_luna_execution_contract.golden_test_design"
   },
   "acceptance": {
-    "positive_fixture_id": "OM9-L3-01-09-005-POSITIVE",
-    "negative_fixture_id": "OM9-L3-01-09-005-NEGATIVE",
+    "positive_fixture_id": "LAMYNUS-L3-01-09-005-POSITIVE",
+    "negative_fixture_id": "LAMYNUS-L3-01-09-005-NEGATIVE",
     "required_receipts": [
       "api_contract",
       "fixture_spec",
       "test_registration_plan"
     ],
-    "required_artifact_after_execution": "implementation/M03/OM9-L3-01-09-005/02_contract_fixture.json",
-    "required_evidence_after_execution": "implementation/evidence/M03/OM9-L4-01-09-005-02.json",
+    "required_artifact_after_execution": "implementation/M03/LAMYNUS-L3-01-09-005/02_contract_fixture.json",
+    "required_evidence_after_execution": "implementation/evidence/M03/LAMYNUS-L4-01-09-005-02.json",
     "expected_observable": "Define typed API and executable positive/negative fixture",
     "negative_observable": "Explicit domain error; document IDs, BRep cache, selection and undo journal unchanged",
     "gate": "DOCUMENT_REVIEW_ONLY",
@@ -119,7 +119,7 @@
     "runtime_feature_success_required_for_this_role": false,
     "design_complete_does_not_mark_feature_implemented": true,
     "evidence_schema_at_execution": {
-      "task_id": "OM9-L4-01-09-005-02",
+      "task_id": "LAMYNUS-L4-01-09-005-02",
       "source_revision": "actual checkout sha",
       "artifact_paths": [
         "actual output path(s)"
@@ -211,8 +211,8 @@
       "license approval pending",
       "unverified previous-gate approval"
     ],
-    "output_location_after_execution": "implementation/M03/OM9-L3-01-09-005/02_contract_fixture.json",
-    "evidence_location_after_execution": "implementation/evidence/M03/OM9-L4-01-09-005-02.json",
+    "output_location_after_execution": "implementation/M03/LAMYNUS-L3-01-09-005/02_contract_fixture.json",
+    "evidence_location_after_execution": "implementation/evidence/M03/LAMYNUS-L4-01-09-005-02.json",
     "not_executed": true
   },
   "reference_supplements": {
@@ -316,7 +316,7 @@
         "path": "Matrix/MatrixBuilder",
         "root": "ref/matrix/decompiled-ui",
         "unit": "MatrixBuilder/* family",
-        "role_for_this_task": "M03 OM9-L2-01-09 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-01-09 reference source",
         "source_role": "managed builder family",
         "detail": "Managed builder family under Matrix/MatrixBuilder: CSHalo (HaloBuilder, StylePicker), CylinderBuilder, FourRailProfile (FourRailProfileBuilder/Command), GemCountOnCurve, GemListOnCurve, GemOnCurveAdvanced, GemOnCurveMulti, ImageTrace, Panelling (PanelBuilder), Rope (RopeBuilder), TextureCreator (TextureBuilder), TSplineBezel, TSplineSignet, TSplineTubeFromCurves, TSplineUnderBezel, UnderGallery - each with a matching *Command entry point.",
         "observed_identifiers": [
@@ -348,7 +348,7 @@
         "path": "Matrix/Utilities/UtilGeometry.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "UtilGeometry",
-        "role_for_this_task": "M03 OM9-L2-01-09 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-01-09 reference source",
         "source_role": "geometry/validation utility layer",
         "detail": "Shared geometry helpers: UtilGeometry (surface/curve evaluation, validity and measurement helpers), UtilMath, UtilGem, UtilGemOnCurve, UtilDisplay.",
         "observed_identifiers": [
@@ -543,7 +543,7 @@
     "role": "CONTRACT_TEST",
     "role_label_on_record": "CONTRACT_FIXTURE",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-01-09",
+    "owner_boundary": "LAMYNUS-L2-01-09",
     "goal": "Define typed API and executable positive/negative fixture",
     "algorithm_on_record": "None",
     "proposed_signature_on_record": "",
@@ -551,7 +551,7 @@
     "not_runtime_evidence": true,
     "must_not_be_reported_as_implemented": true,
     "reference_note": "the fixture is authored data; upstream code is read, never executed as proof",
-    "sketch": "// Contract Fixture — Planar Boundary Surface Generator\n// ROLE: CONTRACT_TEST - freeze the contract, then write a test that fails first.\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n// Owner: OM9-L2-01-09\n//\n// 1. Freeze the typed signature and the error enum in the owner crate.\n// 2. Write the fixture harness for the L3 fixture:\n//      input:  valid input from the fixture\n//      expect: measured positive oracle\n//      negative input: invalid, empty or degenerate input\n//      negative expect: typed error with unchanged state\n// 3. Run it: it must fail for the right reason (missing behaviour), not a compile accident.\n// 4. Only then hand the frozen type to the IMPLEMENT task of the same L3.\n\n#[test]\nfn lamynus_l4_01_09_005_02_contract_is_red_first() {\n    // Arrange: build the fixture input from authored data, not from the implementation.\n    // Act: call the frozen entry point.\n    // Assert: expected == actual for the positive fixture, and a typed error for the negative one.\n    // Record the failing output as the RED receipt for this task.\n    unimplemented!()\n}"
+    "sketch": "// Contract Fixture — Planar Boundary Surface Generator\n// ROLE: CONTRACT_TEST - freeze the contract, then write a test that fails first.\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n// Owner: LAMYNUS-L2-01-09\n//\n// 1. Freeze the typed signature and the error enum in the owner crate.\n// 2. Write the fixture harness for the L3 fixture:\n//      input:  valid input from the fixture\n//      expect: measured positive oracle\n//      negative input: invalid, empty or degenerate input\n//      negative expect: typed error with unchanged state\n// 3. Run it: it must fail for the right reason (missing behaviour), not a compile accident.\n// 4. Only then hand the frozen type to the IMPLEMENT task of the same L3.\n\n#[test]\nfn lamynus_l4_01_09_005_02_contract_is_red_first() {\n    // Arrange: build the fixture input from authored data, not from the implementation.\n    // Act: call the frozen entry point.\n    // Assert: expected == actual for the positive fixture, and a typed error for the negative one.\n    // Record the failing output as the RED receipt for this task.\n    unimplemented!()\n}"
   },
   "implementation_sample_guide": "## Code mẫu / thuật toán mẫu (sketch, không phải bằng chứng)\n\n**Trạng thái:** `author_skeleton_untrusted` — code mẫu để bắt đầu, KHÔNG phải bằng chứng và không được báo cáo là đã triển khai.\n\n**Vai trò được sinh mẫu:** `CONTRACT_TEST` x1.\n\n### Quy tắc dùng code mẫu\n\n- Mẫu chỉ nêu tên những thứ đã có trong chính bản ghi này (API đề xuất / `implementation_algorithm` / `source_paths`) hoặc thư viện chuẩn Rust — không có symbol bịa.\n- `unimplemented!()` là cố ý: mẫu là khung, không chạy được và không chứng minh hành vi nào.\n- Code tham chiếu từ QymCAD (revision đã khóa) và từ Matrix9 phải **đọc rồi ADAPT**, không copy nguyên văn; phạm vi license lấy từ M00.\n- Oracle dương/âm trong mẫu lấy từ bản ghi; điều kiện PASS vẫn là command receipt exit 0 cộng oracle đo được từ lần chạy thật.\n\n> Không thay placeholder bằng số liệu suy đoán. Không xóa cảnh báo này để biến mẫu thành bằng chứng.\n"
 }

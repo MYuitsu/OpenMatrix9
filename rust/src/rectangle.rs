@@ -1,4 +1,4 @@
-//! OM9-CURVE-004 geometry. Host choices: sharp corners, full Center dimensions,
+//! LAMYNUS-CURVE-004 geometry. Host choices: sharp corners, full Center dimensions,
 //! fixed construction axes after the first pick, 1e-7 mm minimum sides.
 #[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
 pub enum Mode {

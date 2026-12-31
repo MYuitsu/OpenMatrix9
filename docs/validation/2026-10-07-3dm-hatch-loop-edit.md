@@ -30,7 +30,7 @@ performance or hostile-input audit; extremes and other representations remain op
 `ThreeDmHatch.loops(obj)` returns a detached current payload;
 `update_loops(obj, payload)` runs native clone/topology preflight before any host
 property change. Call it inside a document transaction to group Undo/Redo.
-OM9HatchLoopFile is FileIncluded, with host schema and SHA256 checks for the
+LamynusHatchLoopFile is FileIncluded, with host schema and SHA256 checks for the
 current file and native baseline. A fresh temporary file is assigned on every
 accepted update. Old documents without a typed baseline retain their scalar
 adapter. A user-facing typed loop editor is still pending; this API is not a
@@ -93,7 +93,7 @@ The runtime FreeCADApp.dll was a pre-existing hardlink to the primary build and
 a private-preparation runtime backup. Rebuilding the core updated those linked
 binary paths. They cannot be treated as independent immutable binary snapshots;
 source checkpoints and recorded hashes are the reproducibility record. The public
-OpenMatrix9 checkout and SDK source have not been integrated or changed here.
+Lamynus checkout and SDK source have not been integrated or changed here.
 The original core source is saved as `build/PropertyFile-before-loop-copy.cpp`.
 
 ## Verified final state
@@ -157,6 +157,6 @@ the complete GUI run. Rust unchanged; no fresh Rust result is claimed.
 
 Checkpoint: `H:\FreeCAD-src\build\checkpoints\hatch-loop-edit-20261007-072651.zip` (SHA256 verified).
 
-OpenMatrix9Gui.pyd SHA256 `b035579b765cd885707f672327488fbcbe697ac3b28d21735c0a2eafc8f82c99`.
+LamynusGui.pyd SHA256 `b035579b765cd885707f672327488fbcbe697ac3b28d21735c0a2eafc8f82c99`.
 
 FreeCADApp.dll SHA256 `8089f152320305a5dd1ff068cfb57c32b9bf7aab00fdb6a171867eb28f05862a`.

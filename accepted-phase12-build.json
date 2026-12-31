@@ -1,5 +1,5 @@
 {
-  "source_root": "H:\\FreeCAD-src\\build\\om9-perf-dev",
+  "source_root": "H:\\FreeCAD-src\\build\\lamynus-perf-dev",
   "source_sha256": {
     "cmake/CurveOnSurfaceArchive.cmake": "dd3c26181f0bae2a755b93da92b0e56cf0f7d471b2493ff0a68c18eadfcf53b4",
     "cmake/freecad-integration.patch": "903b804378a2edb9fb99c893696c4b7fbaa11f26a329d7b35e0bce54e18b95d4",
@@ -9,7 +9,7 @@
     "cmake/RdkDocumentArchive.cmake": "503929ec4e9f933775dc6b50157606a3812d03e291b8e0fa769fd11478c0be0e",
     "cmake/StandaloneSDK.cmake": "8be47156799bfb37474def394bc86b92b1a0be423f5513e4c4ec0482d5c3b670",
     "CMakeLists.txt": "cb6d8a48b160993db532e314fc942585ec27e97190f8a2651bcdff7b013d5d1b",
-    "Gui/AppOpenMatrix9Gui.cpp": "c830eccd76bd6a929013ce6cf8eb7a8e52e5e9c2b5b7d5915e11e9d83464c525",
+    "Gui/AppLamynusGui.cpp": "c830eccd76bd6a929013ce6cf8eb7a8e52e5e9c2b5b7d5915e11e9d83464c525",
     "Gui/CadPresentation.cpp": "b69662f7f937ca0afec39865d8f4e9dbbb1ce3a97540d1c751ed3077a9bd35f7",
     "Gui/CadPresentation.h": "ea02b4557b83d5f91cd79c3e73711048b8bdbb4ca3948d94ca79aa25d52d7f5d",
     "Gui/CameraState.h": "5d48d926ccd35b81534a08d977c19c6baef7bdc8d052a363e0e9a036368bcf47",
@@ -666,22 +666,22 @@
     "ThreeDmUpgrade.py": "5fcf9e048f914175136dd489709e82e22adafc512d9369a6773aa701da3d25a6"
   },
   "migration": "phase12-performance",
-  "baseline_manifest": "H:/FreeCAD-src/build/om9-phase2-rust-sdk/phase2-build.json",
+  "baseline_manifest": "H:/FreeCAD-src/build/lamynus-phase2-rust-sdk/phase2-build.json",
   "runtime_sha256": {
-    "bin/OpenMatrix9Gui.pyd": "187f5c55baf2ca715409194464c76ea938c919d35ade6f3781da58cb43d3835a",
-    "bin/OM9ThreeDmImportWorker.exe": "9b806c00fb05defd8a144c11cdf7055c888535bff5f7cdede7c9a28282a7ae3c",
-    "Mod/OpenMatrix9/Init.py": "ee2c053b90358712f1164e4fb0702040d46bcba79b95e36b0d97cdb6fa950af7",
-    "Mod/OpenMatrix9/InitGui.py": "f7358610f4eacdba15be09588e00d3be40e7e9988be44cdc514f3a450b77b353",
-    "Mod/OpenMatrix9/ThreeDm.py": "d8514cdd02426bc972d8f04bcad0b8f222e5649a48c8e30a4782181b0d66a2e1",
-    "Mod/OpenMatrix9/ThreeDmArchiveState.py": "1588bf8639f69ed319017d34f4ee10947106da97a9113e8747f63c991c0a9c57",
-    "Mod/OpenMatrix9/ThreeDmClipboard.py": "0750ddeb846a268d890c5282fbbae9fcd7fbcc16c472d956a7af9d39d17fc086",
-    "Mod/OpenMatrix9/ThreeDmHatch.py": "6ab6266323688165607b4cbff7cde21da4097714e17d8fdb0c3ff6d0bd563d38",
-    "Mod/OpenMatrix9/ThreeDmMigration.py": "12925fc3739c35eaaa06ca77730c29dfcccf7cd026da262f82658950d3e7a713",
-    "Mod/OpenMatrix9/ThreeDmModeling.py": "0018e0c381a6a4ed1f7bc4e853edeefa82b3fcff948c2ca7556d24725e1c95b3",
-    "Mod/OpenMatrix9/ThreeDmNativeFields.py": "75df1f7720b1193b3582c9e5ee2180e9dfb2d0f537a80c29db2d01288b63a539",
-    "Mod/OpenMatrix9/ThreeDmPointCloud.py": "daa37635ab67b2d2ff38fdea15e9e553d27054b776a8f9b71de7b7a38b48cce6",
-    "Mod/OpenMatrix9/ThreeDmStorage.py": "3ce0c279f8dbca5d1e6d7b60c72607e0fc4016a5ef1a8c4d2617d9e84c8ebc28",
-    "Mod/OpenMatrix9/ThreeDmTextDot.py": "d345d8c5f4e58a7270e622f88fed28ce94f9856137d0c5b50c2b16575a544537",
-    "Mod/OpenMatrix9/ThreeDmUpgrade.py": "5fcf9e048f914175136dd489709e82e22adafc512d9369a6773aa701da3d25a6"
+    "bin/LamynusGui.pyd": "187f5c55baf2ca715409194464c76ea938c919d35ade6f3781da58cb43d3835a",
+    "bin/LamynusThreeDmImportWorker.exe": "9b806c00fb05defd8a144c11cdf7055c888535bff5f7cdede7c9a28282a7ae3c",
+    "Mod/Lamynus/Init.py": "ee2c053b90358712f1164e4fb0702040d46bcba79b95e36b0d97cdb6fa950af7",
+    "Mod/Lamynus/InitGui.py": "f7358610f4eacdba15be09588e00d3be40e7e9988be44cdc514f3a450b77b353",
+    "Mod/Lamynus/ThreeDm.py": "d8514cdd02426bc972d8f04bcad0b8f222e5649a48c8e30a4782181b0d66a2e1",
+    "Mod/Lamynus/ThreeDmArchiveState.py": "1588bf8639f69ed319017d34f4ee10947106da97a9113e8747f63c991c0a9c57",
+    "Mod/Lamynus/ThreeDmClipboard.py": "0750ddeb846a268d890c5282fbbae9fcd7fbcc16c472d956a7af9d39d17fc086",
+    "Mod/Lamynus/ThreeDmHatch.py": "6ab6266323688165607b4cbff7cde21da4097714e17d8fdb0c3ff6d0bd563d38",
+    "Mod/Lamynus/ThreeDmMigration.py": "12925fc3739c35eaaa06ca77730c29dfcccf7cd026da262f82658950d3e7a713",
+    "Mod/Lamynus/ThreeDmModeling.py": "0018e0c381a6a4ed1f7bc4e853edeefa82b3fcff948c2ca7556d24725e1c95b3",
+    "Mod/Lamynus/ThreeDmNativeFields.py": "75df1f7720b1193b3582c9e5ee2180e9dfb2d0f537a80c29db2d01288b63a539",
+    "Mod/Lamynus/ThreeDmPointCloud.py": "daa37635ab67b2d2ff38fdea15e9e553d27054b776a8f9b71de7b7a38b48cce6",
+    "Mod/Lamynus/ThreeDmStorage.py": "3ce0c279f8dbca5d1e6d7b60c72607e0fc4016a5ef1a8c4d2617d9e84c8ebc28",
+    "Mod/Lamynus/ThreeDmTextDot.py": "d345d8c5f4e58a7270e622f88fed28ce94f9856137d0c5b50c2b16575a544537",
+    "Mod/Lamynus/ThreeDmUpgrade.py": "5fcf9e048f914175136dd489709e82e22adafc512d9369a6773aa701da3d25a6"
   }
 }

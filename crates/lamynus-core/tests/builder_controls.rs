@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Builder parameter controls (`OM9-L3-03-11-003`, `-005`, `-006`): step quantisation, slider
+//! Builder parameter controls (`LAMYNUS-L3-03-11-003`, `-005`, `-006`): step quantisation, slider
 //! positions, stale panel events and locked inputs.
 //!
 //! These tests exercise the core session the panel and the viewport handles share: the field
@@ -220,7 +220,7 @@ fn a_typed_input_slot_refuses_the_wrong_geometry_kind_and_keeps_the_entity_id() 
 
 #[test]
 fn switching_tabs_keeps_each_modes_parameters_in_the_session_layer() {
-    // The retainer lives in the controller (`OM9-L3-03-11-002`); the core contract it relies
+    // The retainer lives in the controller (`LAMYNUS-L3-03-11-002`); the core contract it relies
     // on is that a fresh session starts at its own defaults while an existing one keeps its
     // edited fields, so a tab can restore the exact session it stored.
     let (document, rail, profile, _) = document_with_rail();

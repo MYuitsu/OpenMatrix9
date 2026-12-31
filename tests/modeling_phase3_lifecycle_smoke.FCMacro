@@ -68,7 +68,7 @@ def run():
             p=view.getPointOnScreen(row.Shape.CenterOfMass);QtTest.QTest.mouseClick(target,QtCore.Qt.LeftButton,pos=QtCore.QPoint(round(p[0]),target.height()-round(p[1])));settle()
         enter();d=dialog();check('real viewport picks reach shared Loft options',d is not None)
         d.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).click();settle()
-        result=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-SURFACE-009')
+        result=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-SURFACE-009')
         check('menu mouse and CMD produce analytic native plane',result.Shape.isValid() and abs(result.Shape.Area-40)<1e-6)
         for o in doc.Objects:
             if o.isDerivedFrom('Part::Feature'):o.ViewObject.Visibility=False
@@ -85,7 +85,7 @@ def run():
         click(App.Vector(2,0,10));enter();click(App.Vector(13,0,10));enter()
         d=next((d for d in window.findChildren(QtWidgets.QDialog,'LamynusEditOptions') if d.isVisible()),None);report['transcript']=window.findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript').toPlainText();check('real mouse Boolean selection uses shared options',d is not None)
         d.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).click();settle()
-        cut=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-SOLID-001');check('menu mouse CMD Difference actual material',cut.Shape.isValid() and abs(cut.Shape.Volume-500)<1e-6)
+        cut=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-SOLID-001');check('menu mouse CMD Difference actual material',cut.Shape.isValid() and abs(cut.Shape.Volume-500)<1e-6)
         report.update(ok=True,module=native.__file__,python_module=ThreeDm.__file__)
     except Exception:report.update(ok=False,error=traceback.format_exc())
     finally:

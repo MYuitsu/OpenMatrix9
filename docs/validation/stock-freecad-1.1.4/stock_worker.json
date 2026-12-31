@@ -23,5 +23,5 @@
   ],
   "worker_exit": 0,
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-stock-freecad-1.1\\runtime\\Mod\\OpenMatrix9\\bin\\OpenMatrix9Gui.pyd"
+  "module": "H:\\FreeCAD-src\\build\\lamynus-stock-freecad-1.1\\runtime\\Mod\\Lamynus\\bin\\LamynusGui.pyd"
 }

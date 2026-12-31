@@ -129,7 +129,7 @@ global allocation/metadata coverage is claimed by the host fixture.
 - [x] Independently review native ordering, wrappers and binding semantics.
   Fix actual storage vs overridden Python container length/iteration mismatch;
   observe safe container RED and final55-check GREEN.
-- [x] Build only OpenMatrix9Gui using the shared SDK; final plugin host controls
+- [x] Build only LamynusGui using the shared SDK; final plugin host controls
   pass55 gate +32 modeling +19 preservation. Focused Rust47 and six native
   CTests pass; public-source audit passes.
 - [x] Synchronize earned evidence/spec/README/manifest/ledger and retain the

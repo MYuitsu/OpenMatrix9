@@ -368,7 +368,7 @@ const PALETTE: &[Icon] = &[
     icon!(
         "Emboss Resources",
         "ClayEmbossResources",
-        "OM9-EMBOSS-014",
+        "LAMYNUS-EMBOSS-014",
         "toolbar-emboss/ToolbarEmbossResources.svg"
     ),
     icon!(
@@ -392,7 +392,7 @@ const PALETTE: &[Icon] = &[
     icon!(
         "Emboss Decimator",
         "ClayEmbossDecimator",
-        "OM9-EMBOSS-015",
+        "LAMYNUS-EMBOSS-015",
         "toolbar-emboss/ToolbarEmbossDecimator.svg"
     ),
     icon!(
@@ -452,61 +452,61 @@ const PALETTE: &[Icon] = &[
     icon!(
         "Line",
         "CurveLineSingleLine",
-        "OM9-CURVE-002",
+        "LAMYNUS-CURVE-002",
         "curve-minimal/CurveLineSingleLine.svg"
     ),
     icon!(
         "Point",
         "CurvePointObjectSinglePoint",
-        "OM9-CURVE-034",
+        "LAMYNUS-CURVE-034",
         "curve-minimal/CurvePointObjectSinglePoint.svg"
     ),
     icon!(
         "Circle",
         "CurveCircleCenterRadius",
-        "OM9-CURVE-005",
+        "LAMYNUS-CURVE-005",
         "curve-minimal/CurveCircleCenterRadius.svg"
     ),
     icon!(
         "Rectangle",
         "CurveRectangleCornertoCorner",
-        "OM9-CURVE-004",
+        "LAMYNUS-CURVE-004",
         "curve-minimal/CurveRectangleCornertoCorner.svg"
     ),
     icon!(
         "Polyline",
         "CurvePolylinePolyline",
-        "OM9-CURVE-001",
+        "LAMYNUS-CURVE-001",
         "curve-minimal/CurvePolylinePolyline.svg"
     ),
     icon!(
         "Interpolate",
         "CurveFreeFormInterpolatePoints",
-        "OM9-CURVE-003",
+        "LAMYNUS-CURVE-003",
         "curve-minimal/CurveFreeFormInterpolatePoints.svg"
     ),
     icon!(
         "Ellipse",
         "CurveEllipseFromCenter",
-        "OM9-CURVE-006",
+        "LAMYNUS-CURVE-006",
         "curve-minimal/CurveEllipseFromCenter.svg"
     ),
     icon!(
         "Offset",
         "CurveOffsetCurve",
-        "OM9-CURVE-018",
+        "LAMYNUS-CURVE-018",
         "curve-minimal/CurveOffsetCurve.svg"
     ),
     icon!(
         "ProjectCurve",
         "CurveCurveFromObjectsProject",
-        "OM9-CURVE-016",
+        "LAMYNUS-CURVE-016",
         "curve-minimal/CurveCurveFromObjectsProject.svg"
     ),
     icon!(
         "Box",
         "SolidBoxCornertoCornerHeight",
-        "OM9-SOLID-012",
+        "LAMYNUS-SOLID-012",
         "solid-minimal/SolidBoxCornertoCornerHeight.svg"
     ),
     icon!("SolidBoxDiagonal", "SolidBoxDiagonal", "SolidBoxDiagonal", "solid-minimal/SolidBoxDiagonal.svg"),
@@ -516,7 +516,7 @@ const PALETTE: &[Icon] = &[
     icon!(
         "Sphere",
         "SolidSphereCenterRadius",
-        "OM9-SOLID-014",
+        "LAMYNUS-SOLID-014",
         "solid-minimal/SolidSphereCenterRadius.svg"
     ),
     icon!("SolidSphere2Points","SolidSphere2Points","SolidSphere2Points","solid-minimal/SolidSphere2Points.svg"),
@@ -525,17 +525,17 @@ const PALETTE: &[Icon] = &[
     icon!("SolidSphereAroundCurve","SolidSphereAroundCurve","SolidSphereAroundCurve","solid-minimal/SolidSphereAroundCurve.svg"),
     icon!("SolidSphereTangenttoCurves","SolidSphereTangenttoCurves","SolidSphereTangenttoCurves","solid-minimal/SolidSphereTangenttoCurves.svg"),
     icon!("SolidSphereFitSpheretoPoints","SolidSphereFitSpheretoPoints","SolidSphereFitSpheretoPoints","solid-minimal/SolidSphereFitSpheretoPoints.svg"),
-    icon!("Union", "SolidUnion", "OM9-SOLID-003", "solid-minimal/SolidUnion.svg"),
+    icon!("Union", "SolidUnion", "LAMYNUS-SOLID-003", "solid-minimal/SolidUnion.svg"),
     icon!(
         "Difference",
         "SolidDifference",
-        "OM9-SOLID-001",
+        "LAMYNUS-SOLID-001",
         "solid-minimal/SolidDifference.svg"
     ),
     icon!(
         "Intersection",
         "SolidIntersection",
-        "OM9-SOLID-002",
+        "LAMYNUS-SOLID-002",
         "solid-minimal/SolidIntersection.svg"
     ),
     icon!(
@@ -548,79 +548,79 @@ const PALETTE: &[Icon] = &[
     icon!(
         "Revolve",
         "SurfaceRevolve",
-        "OM9-SURFACE-018",
+        "LAMYNUS-SURFACE-018",
         "surface-minimal/SurfaceRevolve.svg"
     ),
     icon!(
         "Move",
         "TopIconMove",
-        "OM9-TOP11-006",
+        "LAMYNUS-TOP11-006",
         "core-minimal/TopIconMove.svg"
     ),
     icon!(
         "Rotate",
         "TopIconRotate",
-        "OM9-TOP11-007",
+        "LAMYNUS-TOP11-007",
         "core-minimal/TopIconRotate.svg"
     ),
     icon!(
         "Scale",
         "TransformScaleScale3D",
-        "OM9-TRANSFORM-001",
+        "LAMYNUS-TRANSFORM-001",
         "transform-minimal/TransformScaleScale3D.svg"
     ),
     icon!(
         "Mirror",
         "TopIconMirror",
-        "OM9-TOP11-004",
+        "LAMYNUS-TOP11-004",
         "core-minimal/TopIconMirror.svg"
     ),
     icon!(
         "Join",
         "TopIconJoin",
-        "OM9-TOP11-008",
+        "LAMYNUS-TOP11-008",
         "core-minimal/TopIconJoin.svg"
     ),
     icon!(
         "Split",
         "TopIconSplit",
-        "OM9-TOP11-009",
+        "LAMYNUS-TOP11-009",
         "core-minimal/TopIconSplit.svg"
     ),
     icon!(
         "Trim",
         "TopIconTrim",
-        "OM9-TOP11-010",
+        "LAMYNUS-TOP11-010",
         "core-minimal/TopIconTrim.svg"
     ),
     icon!(
         "Duplicate",
         "TopIconDuplicate",
-        "OM9-TOP11-002",
+        "LAMYNUS-TOP11-002",
         "core-minimal/TopIconDuplicate.svg"
     ),
     icon!(
         "EditPoints",
         "TopIconEditPointsOn",
-        "OM9-TOP11-003",
+        "LAMYNUS-TOP11-003",
         "core-minimal/TopIconEditPointsOn.svg"
     ),
     icon!(
         "ControlPoints",
         "TopIconControlPointsOn",
-        "OM9-TOP11-001",
+        "LAMYNUS-TOP11-001",
         "core-minimal/TopIconControlPointsOn.svg"
     ),
     icon!(
         "Explode",
         "TopIconExplode",
-        "OM9-TOP11-005",
+        "LAMYNUS-TOP11-005",
         "core-minimal/TopIconExplode.svg"
     ),
     icon!(
         "RingRail",
         "TopIconRingRail",
-        "OM9-TOP11-011",
+        "LAMYNUS-TOP11-011",
         "core-minimal/TopIconRingRail.svg"
     ),
     icon!("Undo", "Undo", "", "core-minimal/Undo.svg"),
@@ -628,16 +628,16 @@ const PALETTE: &[Icon] = &[
     icon!(
         "Save",
         "FileSave",
-        "OM9-FILE-005",
+        "LAMYNUS-FILE-005",
         "core-minimal/FileSave.svg"
     ),
     icon!(
         "Open",
         "FileOpen",
-        "OM9-FILE-003",
+        "LAMYNUS-FILE-003",
         "core-minimal/FileOpen.svg"
     ),
-    icon!("New", "FileNew", "OM9-FILE-002", "core-minimal/FileNew.svg"),
+    icon!("New", "FileNew", "LAMYNUS-FILE-002", "core-minimal/FileNew.svg"),
     icon!(
         "Wireframe",
         "Dial_Wireframe",
@@ -647,38 +647,38 @@ const PALETTE: &[Icon] = &[
     icon!(
         "Shaded",
         "Dial_Shaded",
-        "OM9-DISPLAY-008",
+        "LAMYNUS-DISPLAY-008",
         "core-minimal/Dial_Shaded.svg"
     ),
     icon!(
         "SnapEnd",
         "ToolsObjectSnapEnd",
-        "OM9-SNAP-002",
+        "LAMYNUS-SNAP-002",
         "core-minimal/ToolsObjectSnapEnd.svg"
     ),
     icon!(
         "SnapMid",
         "ToolsObjectSnapMidpoint",
-        "OM9-SNAP-003",
+        "LAMYNUS-SNAP-003",
         "core-minimal/ToolsObjectSnapMidpoint.svg"
     ),
     icon!(
         "SnapCenter",
         "ToolsObjectSnapCenter",
-        "OM9-SNAP-001",
+        "LAMYNUS-SNAP-001",
         "core-minimal/ToolsObjectSnapCenter.svg"
     ),
     icon!(
         "SnapPoint",
         "ToolsObjectSnapPoint",
-        "OM9-SNAP-007",
+        "LAMYNUS-SNAP-007",
         "core-minimal/ToolsObjectSnapPoint.svg"
     ),
     icon!("Grid", "GridON", "", "core-minimal/GridON.svg"),
     icon!(
         "GridSnap",
         "GridSnapON",
-        "OM9-SNAP-013",
+        "LAMYNUS-SNAP-013",
         "core-minimal/GridSnapON.svg"
     ),
     icon!("Ortho", "OrthoSnapON", "", "core-minimal/OrthoSnapON.svg"),
@@ -703,7 +703,7 @@ const PALETTE: &[Icon] = &[
     icon!(
         "Layers",
         "LayerVisibility",
-        "OM9-LAYER-001",
+        "LAMYNUS-LAYER-001",
         "core-minimal/LayerVisibility.svg"
     ),
     icon!("LayerLock", "LayerLock", "", "core-minimal/LayerLock.svg"),
@@ -712,31 +712,31 @@ const PALETTE: &[Icon] = &[
     icon!(
         "Gem",
         "BuilderGemLoader",
-        "OM9-GEM-001",
+        "LAMYNUS-GEM-001",
         "gems-minimal/BuilderGemLoader.svg"
     ),
     icon!(
         "Emerald",
         "BuilderEmerald",
-        "OM9-GEM-013",
+        "LAMYNUS-GEM-013",
         "gems-minimal/BuilderEmerald.svg"
     ),
     icon!(
         "Builder",
         "BuilderEternity",
-        "OM9-BUILDER-001",
+        "LAMYNUS-BUILDER-001",
         "builder-minimal/BuilderEternity.svg"
     ),
     icon!(
         "RingRail",
         "BuilderRingRail",
-        "OM9-TOOLS-001",
+        "LAMYNUS-TOOLS-001",
         "tools-minimal/BuilderRingRail.svg"
     ),
     icon!(
         "Project",
         "ProjectManager",
-        "OM9-PROJECT-001",
+        "LAMYNUS-PROJECT-001",
         "core-minimal/ProjectManager.svg"
     ),
     icon!("ProjectIn", "ProjectIn", "", "core-minimal/ProjectIn.svg"),
@@ -774,31 +774,31 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "FileExportSelected",
         "FileExportSelected",
-        "OM9-FILE-001",
+        "LAMYNUS-FILE-001",
         "core-minimal/FileExportSelected.svg"
     ),
     icon!(
         "FileImport",
         "FileImport",
-        "OM9-FILE-004",
+        "LAMYNUS-FILE-004",
         "core-minimal/FileImport.svg"
     ),
     icon!(
         "FileSaveAs",
         "FileSaveAs",
-        "OM9-FILE-006",
+        "LAMYNUS-FILE-006",
         "core-minimal/FileSaveAs.svg"
     ),
     icon!(
         "FileSaveSmall",
         "FileSaveSmall",
-        "OM9-FILE-007",
+        "LAMYNUS-FILE-007",
         "core-minimal/FileSaveSmall.svg"
     ),
     icon!(
         "FileSaveSmallAs",
         "FileSaveSmallAs",
-        "OM9-FILE-010",
+        "LAMYNUS-FILE-010",
         "core-minimal/FileSaveSmallAs.svg"
     ),
     icon!(
@@ -816,55 +816,55 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "FileStullerSubmit",
         "FileStullerSubmit",
-        "OM9-FILE-011",
+        "LAMYNUS-FILE-011",
         "core-minimal/FileStullerSubmit.svg"
     ),
     icon!(
         "FileNotes",
         "FileNotes",
-        "OM9-FILE-008",
+        "LAMYNUS-FILE-008",
         "core-minimal/FileNotes.svg"
     ),
     icon!(
         "FilePrint",
         "FilePrint",
-        "OM9-FILE-009",
+        "LAMYNUS-FILE-009",
         "core-minimal/FilePrint.svg"
     ),
     icon!(
         "ViewBackgroundBitmapPictureFrame",
         "ViewBackgroundBitmapPictureFrame",
-        "OM9-VIEW-001",
+        "LAMYNUS-VIEW-001",
         "core-minimal/ViewBackgroundBitmapPictureFrame.svg"
     ),
     icon!(
         "ViewRestoreViewports",
         "ViewRestoreViewports",
-        "OM9-VIEW-002",
+        "LAMYNUS-VIEW-002",
         "core-minimal/ViewRestoreViewports.svg"
     ),
     icon!(
         "OthersViewSynchronizeViews",
         "OthersViewSynchronizeViews",
-        "OM9-VIEW-003",
+        "LAMYNUS-VIEW-003",
         "core-minimal/OthersViewSynchronizeViews.svg"
     ),
     icon!(
         "ViewZoomZoomDynamic",
         "ViewZoomZoomDynamic",
-        "OM9-VIEW-004",
+        "LAMYNUS-VIEW-004",
         "core-minimal/ViewZoomZoomDynamic.svg"
     ),
     icon!(
         "ViewZoomZoomSelected",
         "ViewZoomZoomSelected",
-        "OM9-VIEW-007",
+        "LAMYNUS-VIEW-007",
         "core-minimal/ViewZoomZoomSelected.svg"
     ),
     icon!(
         "ViewZoomZoomWindow",
         "ViewZoomZoomWindow",
-        "OM9-VIEW-008",
+        "LAMYNUS-VIEW-008",
         "core-minimal/ViewZoomZoomWindow.svg"
     ),
     icon!(
@@ -876,13 +876,13 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "ViewCaptureToFile",
         "ViewCaptureToFile",
-        "OM9-VIEW-005",
+        "LAMYNUS-VIEW-005",
         "core-minimal/ViewCaptureToFile.svg"
     ),
     icon!(
         "OthersSetCrosshairs",
         "OthersSetCrosshairs",
-        "OM9-VIEW-009",
+        "LAMYNUS-VIEW-009",
         "core-minimal/OthersSetCrosshairs.svg"
     ),
     icon!(
@@ -900,7 +900,7 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "ViewSetCameraCenterViewport",
         "ViewSetCameraCenterViewport",
-        "OM9-VIEW-012",
+        "LAMYNUS-VIEW-012",
         "core-minimal/ViewSetCameraCenterViewport.svg"
     ),
     icon!(
@@ -918,61 +918,61 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "AnalyzeDirection",
         "AnalyzeDirection",
-        "OM9-UTIL-001",
+        "LAMYNUS-UTIL-001",
         "core-minimal/AnalyzeDirection.svg"
     ),
     icon!(
         "AnalyzeDiagnosticsSelectBadObjects",
         "AnalyzeDiagnosticsSelectBadObjects",
-        "OM9-UTIL-003",
+        "LAMYNUS-UTIL-003",
         "core-minimal/AnalyzeDiagnosticsSelectBadObjects.svg"
     ),
     icon!(
         "AnalyzeDiagnosticsCheck",
         "AnalyzeDiagnosticsCheck",
-        "OM9-UTIL-002",
+        "LAMYNUS-UTIL-002",
         "core-minimal/AnalyzeDiagnosticsCheck.svg"
     ),
     icon!(
         "AnalyzeEdgeToolsShowEdges",
         "AnalyzeEdgeToolsShowEdges",
-        "OM9-UTIL-004",
+        "LAMYNUS-UTIL-004",
         "core-minimal/AnalyzeEdgeToolsShowEdges.svg"
     ),
     icon!(
         "AnalyzeEdgeToolsSplitEdge",
         "AnalyzeEdgeToolsSplitEdge",
-        "OM9-UTIL-006",
+        "LAMYNUS-UTIL-006",
         "core-minimal/AnalyzeEdgeToolsSplitEdge.svg"
     ),
     icon!(
         "AnalyzeEdgeToolsMergeEdge",
         "AnalyzeEdgeToolsMergeEdge",
-        "OM9-UTIL-005",
+        "LAMYNUS-UTIL-005",
         "core-minimal/AnalyzeEdgeToolsMergeEdge.svg"
     ),
     icon!(
         "AnalyzeEdgeToolsJoin2NakedEdges",
         "AnalyzeEdgeToolsJoin2NakedEdges",
-        "OM9-UTIL-007",
+        "LAMYNUS-UTIL-007",
         "core-minimal/AnalyzeEdgeToolsJoin2NakedEdges.svg"
     ),
     icon!(
         "AnalyzeEdgeToolsUnjoinEdge",
         "AnalyzeEdgeToolsUnjoinEdge",
-        "OM9-UTIL-009",
+        "LAMYNUS-UTIL-009",
         "core-minimal/AnalyzeEdgeToolsUnjoinEdge.svg"
     ),
     icon!(
         "DimensionMake2DDrawing",
         "DimensionMake2DDrawing",
-        "OM9-UTIL-008",
+        "LAMYNUS-UTIL-008",
         "core-minimal/DimensionMake2DDrawing.svg"
     ),
     icon!(
         "AnalyzeBoundingBox",
         "AnalyzeBoundingBox",
-        "OM9-UTIL-010",
+        "LAMYNUS-UTIL-010",
         "core-minimal/AnalyzeBoundingBox.svg"
     ),
     icon!(
@@ -984,49 +984,49 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "EditGroupsGroup",
         "EditGroupsGroup",
-        "OM9-UTIL-012",
+        "LAMYNUS-UTIL-012",
         "core-minimal/EditGroupsGroup.svg"
     ),
     icon!(
         "EditGroupsUnGroup",
         "EditGroupsUnGroup",
-        "OM9-UTIL-015",
+        "LAMYNUS-UTIL-015",
         "core-minimal/EditGroupsUnGroup.svg"
     ),
     icon!(
         "OthersExtractBadSurface",
         "OthersExtractBadSurface",
-        "OM9-UTIL-013",
+        "LAMYNUS-UTIL-013",
         "core-minimal/OthersExtractBadSurface.svg"
     ),
     icon!(
         "ViewShowZBuffer",
         "ViewShowZBuffer",
-        "OM9-UTIL-014",
+        "LAMYNUS-UTIL-014",
         "core-minimal/ViewShowZBuffer.svg"
     ),
     icon!(
         "MeshMeshRepairToolsFillHole",
         "MeshMeshRepairToolsFillHole",
-        "OM9-UTIL-017",
+        "LAMYNUS-UTIL-017",
         "core-minimal/MeshMeshRepairToolsFillHole.svg"
     ),
     icon!(
         "MeshMeshRepairToolsFillHoles",
         "MeshMeshRepairToolsFillHoles",
-        "OM9-UTIL-018",
+        "LAMYNUS-UTIL-018",
         "core-minimal/MeshMeshRepairToolsFillHoles.svg"
     ),
     icon!(
         "MeshMeshRepairToolsAlignMeshVertices",
         "MeshMeshRepairToolsAlignMeshVertices",
-        "OM9-UTIL-016",
+        "LAMYNUS-UTIL-016",
         "core-minimal/MeshMeshRepairToolsAlignMeshVertices.svg"
     ),
     icon!(
         "MeshFromNURBSObject",
         "MeshFromNURBSObject",
-        "OM9-UTIL-019",
+        "LAMYNUS-UTIL-019",
         "core-minimal/MeshFromNURBSObject.svg"
     ),
     icon!(
@@ -1038,488 +1038,488 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "MeshApplyMeshUVN",
         "MeshApplyMeshUVN",
-        "OM9-UTIL-020",
+        "LAMYNUS-UTIL-020",
         "core-minimal/MeshApplyMeshUVN.svg"
     ),
     icon!(
         "MeshMeshEditToolsExtractRenderMesh",
         "MeshMeshEditToolsExtractRenderMesh",
-        "OM9-UTIL-022",
+        "LAMYNUS-UTIL-022",
         "core-minimal/MeshMeshEditToolsExtractRenderMesh.svg"
     ),
     icon!(
         "AnalyzeAngle",
         "AnalyzeAngle",
-        "OM9-MEASURE-001",
+        "LAMYNUS-MEASURE-001",
         "core-minimal/AnalyzeAngle.svg"
     ),
     icon!(
         "AnalyzeDistance",
         "AnalyzeDistance",
-        "OM9-MEASURE-002",
+        "LAMYNUS-MEASURE-002",
         "core-minimal/AnalyzeDistance.svg"
     ),
     icon!(
         "AnalyzeLength",
         "AnalyzeLength",
-        "OM9-MEASURE-003",
+        "LAMYNUS-MEASURE-003",
         "core-minimal/AnalyzeLength.svg"
     ),
     icon!(
         "AnalyzeRadius",
         "AnalyzeRadius",
-        "OM9-MEASURE-005",
+        "LAMYNUS-MEASURE-005",
         "core-minimal/AnalyzeRadius.svg"
     ),
     icon!(
         "OthersMeasureDimHorizontal",
         "OthersMeasureDimHorizontal",
-        "OM9-MEASURE-004",
+        "LAMYNUS-MEASURE-004",
         "core-minimal/OthersMeasureDimHorizontal.svg"
     ),
     icon!(
         "OthersMeasureDimVertical",
         "OthersMeasureDimVertical",
-        "OM9-MEASURE-006",
+        "LAMYNUS-MEASURE-006",
         "core-minimal/OthersMeasureDimVertical.svg"
     ),
     icon!(
         "DimensionAngleDimension",
         "DimensionAngleDimension",
-        "OM9-MEASURE-007",
+        "LAMYNUS-MEASURE-007",
         "core-minimal/DimensionAngleDimension.svg"
     ),
     icon!(
         "DimensionRotatedDimension",
         "DimensionRotatedDimension",
-        "OM9-MEASURE-008",
+        "LAMYNUS-MEASURE-008",
         "core-minimal/DimensionRotatedDimension.svg"
     ),
     icon!(
         "DimensionAlignedDimension",
         "DimensionAlignedDimension",
-        "OM9-MEASURE-009",
+        "LAMYNUS-MEASURE-009",
         "core-minimal/DimensionAlignedDimension.svg"
     ),
     icon!(
         "DimensionDiameterDimension",
         "DimensionDiameterDimension",
-        "OM9-MEASURE-010",
+        "LAMYNUS-MEASURE-010",
         "core-minimal/DimensionDiameterDimension.svg"
     ),
     icon!(
         "DimensionRadialDimension",
         "DimensionRadialDimension",
-        "OM9-MEASURE-011",
+        "LAMYNUS-MEASURE-011",
         "core-minimal/DimensionRadialDimension.svg"
     ),
     icon!(
         "DimensionLeader",
         "DimensionLeader",
-        "OM9-MEASURE-012",
+        "LAMYNUS-MEASURE-012",
         "core-minimal/DimensionLeader.svg"
     ),
     icon!(
         "DimensionTextBlock",
         "DimensionTextBlock",
-        "OM9-MEASURE-013",
+        "LAMYNUS-MEASURE-013",
         "core-minimal/DimensionTextBlock.svg"
     ),
     icon!(
         "OthersMeasureEditText",
         "OthersMeasureEditText",
-        "OM9-MEASURE-015",
+        "LAMYNUS-MEASURE-015",
         "core-minimal/OthersMeasureEditText.svg"
     ),
     icon!(
         "OthersMeasureEditDim",
         "OthersMeasureEditDim",
-        "OM9-MEASURE-014",
+        "LAMYNUS-MEASURE-014",
         "core-minimal/OthersMeasureEditDim.svg"
     ),
     icon!(
         "DimensionRecenterDimensionText",
         "DimensionRecenterDimensionText",
-        "OM9-MEASURE-017",
+        "LAMYNUS-MEASURE-017",
         "core-minimal/DimensionRecenterDimensionText.svg"
     ),
     icon!(
         "OthersMeasureDimOptions",
         "OthersMeasureDimOptions",
-        "OM9-MEASURE-016",
+        "LAMYNUS-MEASURE-016",
         "core-minimal/OthersMeasureDimOptions.svg"
     ),
     icon!(
         "CurveArcCenterStartAngle",
         "CurveArcCenterStartAngle",
-        "OM9-CURVE-007",
+        "LAMYNUS-CURVE-007",
         "curve-minimal/CurveArcCenterStartAngle.svg"
     ),
     icon!(
         "CurveArcStartEndDirection",
         "CurveArcStartEndDirection",
-        "OM9-CURVE-008",
+        "LAMYNUS-CURVE-008",
         "curve-minimal/CurveArcStartEndDirection.svg"
     ),
     icon!(
         "OthersCurveRebuild",
         "OthersCurveRebuild",
-        "OM9-CURVE-009",
+        "LAMYNUS-CURVE-009",
         "curve-minimal/OthersCurveRebuild.svg"
     ),
     icon!(
         "CurveCurveEditToolsRefitToTolerance",
         "CurveCurveEditToolsRefitToTolerance",
-        "OM9-CURVE-010",
+        "LAMYNUS-CURVE-010",
         "curve-minimal/CurveCurveEditToolsRefitToTolerance.svg"
     ),
     icon!(
         "CurveBlendCurvesBlendCurves",
         "CurveBlendCurvesBlendCurves",
-        "OM9-CURVE-011",
+        "LAMYNUS-CURVE-011",
         "curve-minimal/CurveBlendCurvesBlendCurves.svg"
     ),
     icon!(
         "CurveBlendCurvesBlendCrv",
         "CurveBlendCurvesBlendCrv",
-        "OM9-CURVE-012",
+        "LAMYNUS-CURVE-012",
         "curve-minimal/CurveBlendCurvesBlendCrv.svg"
     ),
     icon!(
         "CurveCurveFrom2Views",
         "CurveCurveFrom2Views",
-        "OM9-CURVE-013",
+        "LAMYNUS-CURVE-013",
         "curve-minimal/CurveCurveFrom2Views.svg"
     ),
     icon!(
         "BuilderCrv2ViewHistory",
         "BuilderCrv2ViewHistory",
-        "OM9-CURVE-014",
+        "LAMYNUS-CURVE-014",
         "curve-minimal/BuilderCrv2ViewHistory.svg"
     ),
     icon!(
         "CurveCurveFromObjectsPullback",
         "CurveCurveFromObjectsPullback",
-        "OM9-CURVE-015",
+        "LAMYNUS-CURVE-015",
         "curve-minimal/CurveCurveFromObjectsPullback.svg"
     ),
     icon!(
         "CurveCurveFromObjectsIntersection",
         "CurveCurveFromObjectsIntersection",
-        "OM9-CURVE-017",
+        "LAMYNUS-CURVE-017",
         "curve-minimal/CurveCurveFromObjectsIntersection.svg"
     ),
     icon!(
         "CurveOffsetOffsetCrvOnSrf",
         "CurveOffsetOffsetCrvOnSrf",
-        "OM9-CURVE-020",
+        "LAMYNUS-CURVE-020",
         "curve-minimal/CurveOffsetOffsetCrvOnSrf.svg"
     ),
     icon!(
         "CurveCurveFromObjectsExtractIsocurve",
         "CurveCurveFromObjectsExtractIsocurve",
-        "OM9-CURVE-019",
+        "LAMYNUS-CURVE-019",
         "curve-minimal/CurveCurveFromObjectsExtractIsocurve.svg"
     ),
     icon!(
         "CurveFilletCurves",
         "CurveFilletCurves",
-        "OM9-CURVE-021",
+        "LAMYNUS-CURVE-021",
         "curve-minimal/CurveFilletCurves.svg"
     ),
     icon!(
         "CurveFilletCorners",
         "CurveFilletCorners",
-        "OM9-CURVE-023",
+        "LAMYNUS-CURVE-023",
         "curve-minimal/CurveFilletCorners.svg"
     ),
     icon!(
         "CurveChamferCurves",
         "CurveChamferCurves",
-        "OM9-CURVE-022",
+        "LAMYNUS-CURVE-022",
         "curve-minimal/CurveChamferCurves.svg"
     ),
     icon!(
         "CurveCurveFromObjectsCreateUVCurves",
         "CurveCurveFromObjectsCreateUVCurves",
-        "OM9-CURVE-025",
+        "LAMYNUS-CURVE-025",
         "curve-minimal/CurveCurveFromObjectsCreateUVCurves.svg"
     ),
     icon!(
         "CurveCurveFromObjectsApplyUVCurves",
         "CurveCurveFromObjectsApplyUVCurves",
-        "OM9-CURVE-024",
+        "LAMYNUS-CURVE-024",
         "curve-minimal/CurveCurveFromObjectsApplyUVCurves.svg"
     ),
     icon!(
         "CurveFreeFormThroughPoints",
         "CurveFreeFormThroughPoints",
-        "OM9-CURVE-026",
+        "LAMYNUS-CURVE-026",
         "curve-minimal/CurveFreeFormThroughPoints.svg"
     ),
     icon!(
         "CurveExtendCurveExtendCurve",
         "CurveExtendCurveExtendCurve",
-        "OM9-CURVE-027",
+        "LAMYNUS-CURVE-027",
         "curve-minimal/CurveExtendCurveExtendCurve.svg"
     ),
     icon!(
         "CurvePolygonCenterRadius",
         "CurvePolygonCenterRadius",
-        "OM9-CURVE-028",
+        "LAMYNUS-CURVE-028",
         "curve-minimal/CurvePolygonCenterRadius.svg"
     ),
     icon!(
         "CurveSpiral",
         "CurveSpiral",
-        "OM9-CURVE-029",
+        "LAMYNUS-CURVE-029",
         "curve-minimal/CurveSpiral.svg"
     ),
     icon!(
         "CurveHelix",
         "CurveHelix",
-        "OM9-CURVE-030",
+        "LAMYNUS-CURVE-030",
         "curve-minimal/CurveHelix.svg"
     ),
     icon!(
         "CurvePointObjectMarkCurveStart",
         "CurvePointObjectMarkCurveStart",
-        "OM9-CURVE-033",
+        "LAMYNUS-CURVE-033",
         "curve-minimal/CurvePointObjectMarkCurveStart.svg"
     ),
     icon!(
         "CurvePointObjectMarkCurveEnd",
         "CurvePointObjectMarkCurveEnd",
-        "OM9-CURVE-032",
+        "LAMYNUS-CURVE-032",
         "curve-minimal/CurvePointObjectMarkCurveEnd.svg"
     ),
     icon!(
         "CurveCurveEditToolsAdjustClosedCurveSeam",
         "CurveCurveEditToolsAdjustClosedCurveSeam",
-        "OM9-CURVE-031",
+        "LAMYNUS-CURVE-031",
         "curve-minimal/CurveCurveEditToolsAdjustClosedCurveSeam.svg"
     ),
     icon!(
         "CurveFreeFormContinueInterpCurve",
         "CurveFreeFormContinueInterpCurve",
-        "OM9-CURVE-035",
+        "LAMYNUS-CURVE-035",
         "curve-minimal/CurveFreeFormContinueInterpCurve.svg"
     ),
     icon!(
         "OthersCurveDivideCurve",
         "OthersCurveDivideCurve",
-        "OM9-CURVE-036",
+        "LAMYNUS-CURVE-036",
         "curve-minimal/OthersCurveDivideCurve.svg"
     ),
     icon!(
         "CurveCurveEditToolsCurveBoolean",
         "CurveCurveEditToolsCurveBoolean",
-        "OM9-CURVE-037",
+        "LAMYNUS-CURVE-037",
         "curve-minimal/CurveCurveEditToolsCurveBoolean.svg"
     ),
     icon!(
         "CurveTweenCurves",
         "CurveTweenCurves",
-        "OM9-CURVE-038",
+        "LAMYNUS-CURVE-038",
         "curve-minimal/CurveTweenCurves.svg"
     ),
     icon!(
         "CurveCurveFromObjectsDuplicateEdge",
         "CurveCurveFromObjectsDuplicateEdge",
-        "OM9-CURVE-040",
+        "LAMYNUS-CURVE-040",
         "curve-minimal/CurveCurveFromObjectsDuplicateEdge.svg"
     ),
     icon!(
         "CurveCurveFromObjectsDuplicateBorder",
         "CurveCurveFromObjectsDuplicateBorder",
-        "OM9-CURVE-039",
+        "LAMYNUS-CURVE-039",
         "curve-minimal/CurveCurveFromObjectsDuplicateBorder.svg"
     ),
     icon!(
         "CurveFreeFormControlPoints",
         "CurveFreeFormControlPoints",
-        "OM9-CURVE-042",
+        "LAMYNUS-CURVE-042",
         "curve-minimal/CurveFreeFormControlPoints.svg"
     ),
     icon!(
         "CurveFreeFormContinueCurve",
         "CurveFreeFormContinueCurve",
-        "OM9-CURVE-041",
+        "LAMYNUS-CURVE-041",
         "curve-minimal/CurveFreeFormContinueCurve.svg"
     ),
     icon!(
         "CurveGVExtractIsocurve",
         "CurveGVExtractIsocurve",
-        "OM9-CURVE-044",
+        "LAMYNUS-CURVE-044",
         "curve-minimal/CurveGVExtractIsocurve.svg"
     ),
     icon!(
         "CurveCrossSectionProfiles",
         "CurveCrossSectionProfiles",
-        "OM9-CURVE-043",
+        "LAMYNUS-CURVE-043",
         "curve-minimal/CurveCrossSectionProfiles.svg"
     ),
     icon!(
         "CurveFreeFormSketch",
         "CurveFreeFormSketch",
-        "OM9-CURVE-045",
+        "LAMYNUS-CURVE-045",
         "curve-minimal/CurveFreeFormSketch.svg"
     ),
     icon!(
         "CurveFreeFormSketchonSurface",
         "CurveFreeFormSketchonSurface",
-        "OM9-CURVE-046",
+        "LAMYNUS-CURVE-046",
         "curve-minimal/CurveFreeFormSketchonSurface.svg"
     ),
     icon!(
         "CurveFreeFormSketchonPolygonMesh",
         "CurveFreeFormSketchonPolygonMesh",
-        "OM9-CURVE-049",
+        "LAMYNUS-CURVE-049",
         "curve-minimal/CurveFreeFormSketchonPolygonMesh.svg"
     ),
     icon!(
         "BuilderPolylineOnSurface",
         "BuilderPolylineOnSurface",
-        "OM9-CURVE-048",
+        "LAMYNUS-CURVE-048",
         "curve-minimal/BuilderPolylineOnSurface.svg"
     ),
     icon!(
         "CurveFreeFormInterpolateonSurface",
         "CurveFreeFormInterpolateonSurface",
-        "OM9-CURVE-047",
+        "LAMYNUS-CURVE-047",
         "curve-minimal/CurveFreeFormInterpolateonSurface.svg"
     ),
     icon!(
         "CurveConvertCurveToLines",
         "CurveConvertCurveToLines",
-        "OM9-CURVE-050",
+        "LAMYNUS-CURVE-050",
         "curve-minimal/CurveConvertCurveToLines.svg"
     ),
     icon!(
         "CurveCurveFromObjectsSection",
         "CurveCurveFromObjectsSection",
-        "OM9-CURVE-051",
+        "LAMYNUS-CURVE-051",
         "curve-minimal/CurveCurveFromObjectsSection.svg"
     ),
     icon!(
         "CurveCurveEditToolsMatch",
         "CurveCurveEditToolsMatch",
-        "OM9-CURVE-052",
+        "LAMYNUS-CURVE-052",
         "curve-minimal/CurveCurveEditToolsMatch.svg"
     ),
     icon!(
         "CurveCurveFromObjectsSilhouette",
         "CurveCurveFromObjectsSilhouette",
-        "OM9-CURVE-053",
+        "LAMYNUS-CURVE-053",
         "curve-minimal/CurveCurveFromObjectsSilhouette.svg"
     ),
     icon!(
         "CurveCurveFromObjectsExtractWireframe",
         "CurveCurveFromObjectsExtractWireframe",
-        "OM9-CURVE-054",
+        "LAMYNUS-CURVE-054",
         "curve-minimal/CurveCurveFromObjectsExtractWireframe.svg"
     ),
     icon!(
         "CurveCurveEditToolsSoftEdit",
         "CurveCurveEditToolsSoftEdit",
-        "OM9-CURVE-055",
+        "LAMYNUS-CURVE-055",
         "curve-minimal/CurveCurveEditToolsSoftEdit.svg"
     ),
     icon!(
         "CurveOffsetOffsetCrvNormalToSurface",
         "CurveOffsetOffsetCrvNormalToSurface",
-        "OM9-CURVE-057",
+        "LAMYNUS-CURVE-057",
         "curve-minimal/CurveOffsetOffsetCrvNormalToSurface.svg"
     ),
     icon!(
         "CurveBlendCurvesArcBlend",
         "CurveBlendCurvesArcBlend",
-        "OM9-CURVE-056",
+        "LAMYNUS-CURVE-056",
         "curve-minimal/CurveBlendCurvesArcBlend.svg"
     ),
     icon!(
         "CurveCurveFromObjectsIntersectTwoSets",
         "CurveCurveFromObjectsIntersectTwoSets",
-        "OM9-CURVE-058",
+        "LAMYNUS-CURVE-058",
         "curve-minimal/CurveCurveFromObjectsIntersectTwoSets.svg"
     ),
     // Rhino MeanCrv: not a Matrix 9 command (an add-on command in the Curve group).
     icon!(
         "CurveMeanCurve",
         "CurveMeanCurve",
-        "OM9-CURVE-059",
+        "LAMYNUS-CURVE-059",
         "curve-minimal/CurveMeanCurve.svg"
     ),
     icon!(
         "SurfaceSweepSweep2Rails",
         "SurfaceSweepSweep2Rails",
-        "OM9-SURFACE-003",
+        "LAMYNUS-SURFACE-003",
         "surface-minimal/SurfaceSweepSweep2Rails.svg"
     ),
     icon!(
         "SurfaceSweepProfileSweep",
         "SurfaceSweepProfileSweep",
-        "OM9-SURFACE-005",
+        "LAMYNUS-SURFACE-005",
         "surface-minimal/SurfaceSweepProfileSweep.svg"
     ),
     icon!(
         "SurfacePlanarCurves",
         "SurfacePlanarCurves",
-        "OM9-SURFACE-013",
+        "LAMYNUS-SURFACE-013",
         "surface-minimal/SurfacePlanarCurves.svg"
     ),
     icon!(
         "SurfacePlaneCornertoCorner",
         "SurfacePlaneCornertoCorner",
-        "OM9-SURFACE-015",
+        "LAMYNUS-SURFACE-015",
         "surface-minimal/SurfacePlaneCornertoCorner.svg"
     ),
     icon!(
         "OthersSurfaceRebuild",
         "OthersSurfaceRebuild",
-        "OM9-SURFACE-006",
+        "LAMYNUS-SURFACE-006",
         "surface-minimal/OthersSurfaceRebuild.svg"
     ),
     icon!(
         "SurfaceBlendSurface",
         "SurfaceBlendSurface",
-        "OM9-SURFACE-007",
+        "LAMYNUS-SURFACE-007",
         "surface-minimal/SurfaceBlendSurface.svg"
     ),
     icon!(
         "SurfaceVariableFilletBlendChamferVariableBlendSurfaces",
         "SurfaceVariableFilletBlendChamferVariableBlendSurfaces",
-        "OM9-SURFACE-008",
+        "LAMYNUS-SURFACE-008",
         "surface-minimal/SurfaceVariableFilletBlendChamferVariableBlendSurfaces.svg"
     ),
     icon!(
         "SurfaceCurveNetwork",
         "SurfaceCurveNetwork",
-        "OM9-SURFACE-010",
+        "LAMYNUS-SURFACE-010",
         "surface-minimal/SurfaceCurveNetwork.svg"
     ),
     icon!(
         "SurfaceSurfaceEditToolsShrinkTrimmedSurface",
         "SurfaceSurfaceEditToolsShrinkTrimmedSurface",
-        "OM9-SURFACE-012",
+        "LAMYNUS-SURFACE-012",
         "surface-minimal/SurfaceSurfaceEditToolsShrinkTrimmedSurface.svg"
     ),
     icon!(
         "SurfacePatch",
         "SurfacePatch",
-        "OM9-SURFACE-011",
+        "LAMYNUS-SURFACE-011",
         "surface-minimal/SurfacePatch.svg"
     ),
     icon!(
         "SurfaceEdgeCurves",
         "SurfaceEdgeCurves",
-        "OM9-SURFACE-014",
+        "LAMYNUS-SURFACE-014",
         "surface-minimal/SurfaceEdgeCurves.svg"
     ),
     icon!(
         "SurfaceSurfaceEditToolsUntrim",
         "SurfaceSurfaceEditToolsUntrim",
-        "OM9-SURFACE-017",
+        "LAMYNUS-SURFACE-017",
         "surface-minimal/SurfaceSurfaceEditToolsUntrim.svg"
     ),
     icon!(
@@ -1531,61 +1531,61 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "SurfaceRailRevolve",
         "SurfaceRailRevolve",
-        "OM9-SURFACE-019",
+        "LAMYNUS-SURFACE-019",
         "surface-minimal/SurfaceRailRevolve.svg"
     ),
     icon!(
         "BuilderFourProfileSweep",
         "BuilderFourProfileSweep",
-        "OM9-SURFACE-005",
+        "LAMYNUS-SURFACE-005",
         "surface-minimal/BuilderFourProfileSweep.svg"
     ),
     icon!(
         "SurfaceSweepSweepMultiRail",
         "SurfaceSweepSweepMultiRail",
-        "OM9-SURFACE-032",
+        "LAMYNUS-SURFACE-032",
         "surface-minimal/SurfaceSweepSweepMultiRail.svg"
     ),
     icon!(
         "SurfaceTweenSurfaces",
         "SurfaceTweenSurfaces",
-        "OM9-SURFACE-027",
+        "LAMYNUS-SURFACE-027",
         "surface-minimal/SurfaceTweenSurfaces.svg"
     ),
     icon!(
         "SurfaceFilletSurfaces",
         "SurfaceFilletSurfaces",
-        "OM9-SURFACE-020",
+        "LAMYNUS-SURFACE-020",
         "surface-minimal/SurfaceFilletSurfaces.svg"
     ),
     icon!(
         "SurfaceVariableFilletBlendChamferVariableFilletSurfaces",
         "SurfaceVariableFilletBlendChamferVariableFilletSurfaces",
-        "OM9-SURFACE-022",
+        "LAMYNUS-SURFACE-022",
         "surface-minimal/SurfaceVariableFilletBlendChamferVariableFilletSurfaces.svg"
     ),
     icon!(
         "SurfaceChamferSurfaces",
         "SurfaceChamferSurfaces",
-        "OM9-SURFACE-023",
+        "LAMYNUS-SURFACE-023",
         "surface-minimal/SurfaceChamferSurfaces.svg"
     ),
     icon!(
         "SurfaceVariableFilletBlendChamferVariableChamferSurfaces",
         "SurfaceVariableFilletBlendChamferVariableChamferSurfaces",
-        "OM9-SURFACE-024",
+        "LAMYNUS-SURFACE-024",
         "surface-minimal/SurfaceVariableFilletBlendChamferVariableChamferSurfaces.svg"
     ),
     icon!(
         "SurfaceOffsetSurface",
         "SurfaceOffsetSurface",
-        "OM9-SURFACE-025",
+        "LAMYNUS-SURFACE-025",
         "surface-minimal/SurfaceOffsetSurface.svg"
     ),
     icon!(
         "SurfaceVariableOffsetSurface",
         "SurfaceVariableOffsetSurface",
-        "OM9-SURFACE-026",
+        "LAMYNUS-SURFACE-026",
         "surface-minimal/SurfaceVariableOffsetSurface.svg"
     ),
     icon!(
@@ -1603,25 +1603,25 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "SurfaceDrape",
         "SurfaceDrape",
-        "OM9-SURFACE-030",
+        "LAMYNUS-SURFACE-030",
         "surface-minimal/SurfaceDrape.svg"
     ),
     icon!(
         "SurfaceHeightfieldfromImage",
         "SurfaceHeightfieldfromImage",
-        "OM9-SURFACE-031",
+        "LAMYNUS-SURFACE-031",
         "surface-minimal/SurfaceHeightfieldfromImage.svg"
     ),
     icon!(
         "SurfaceSurfaceEditToolsSplitatIsocurve",
         "SurfaceSurfaceEditToolsSplitatIsocurve",
-        "OM9-SURFACE-034",
+        "LAMYNUS-SURFACE-034",
         "surface-minimal/SurfaceSurfaceEditToolsSplitatIsocurve.svg"
     ),
     icon!(
         "SurfaceExtendSurface",
         "SurfaceExtendSurface",
-        "OM9-SURFACE-033",
+        "LAMYNUS-SURFACE-033",
         "surface-minimal/SurfaceExtendSurface.svg"
     ),
     icon!(
@@ -1639,37 +1639,37 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "SurfaceSmash",
         "SurfaceSmash",
-        "OM9-SURFACE-141",
+        "LAMYNUS-SURFACE-141",
         "surface-minimal/SurfaceSmash.svg"
     ),
     icon!(
         "SurfaceSurfaceEditToolsSoftEdit",
         "SurfaceSurfaceEditToolsSoftEdit",
-        "OM9-SURFACE-037",
+        "LAMYNUS-SURFACE-037",
         "surface-minimal/SurfaceSurfaceEditToolsSoftEdit.svg"
     ),
     icon!(
         "SurfacePlaneCuttingPlane",
         "SurfacePlaneCuttingPlane",
-        "OM9-SURFACE-039",
+        "LAMYNUS-SURFACE-039",
         "surface-minimal/SurfacePlaneCuttingPlane.svg"
     ),
     icon!(
         "SurfaceSurfaceEditToolsAdjustClosedSurfaceSeam",
         "SurfaceSurfaceEditToolsAdjustClosedSurfaceSeam",
-        "OM9-SURFACE-038",
+        "LAMYNUS-SURFACE-038",
         "surface-minimal/SurfaceSurfaceEditToolsAdjustClosedSurfaceSeam.svg"
     ),
     icon!(
         "SurfaceSurfaceEditToolsSetSurfaceTangent",
         "SurfaceSurfaceEditToolsSetSurfaceTangent",
-        "OM9-SURFACE-040",
+        "LAMYNUS-SURFACE-040",
         "surface-minimal/SurfaceSurfaceEditToolsSetSurfaceTangent.svg"
     ),
     icon!(
         "SurfaceSurfaceEditToolsRefittoTolerance",
         "SurfaceSurfaceEditToolsRefittoTolerance",
-        "OM9-SURFACE-142",
+        "LAMYNUS-SURFACE-142",
         "surface-minimal/SurfaceSurfaceEditToolsRefittoTolerance.svg"
     ),
     icon!(
@@ -1687,49 +1687,49 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "SolidBooleanTwoObjects",
         "SolidBooleanTwoObjects",
-        "OM9-SOLID-004",
+        "LAMYNUS-SOLID-004",
         "solid-minimal/SolidBooleanTwoObjects.svg"
     ),
     icon!(
         "SolidCapPlanarHoles",
         "SolidCapPlanarHoles",
-        "OM9-SOLID-005",
+        "LAMYNUS-SOLID-005",
         "solid-minimal/SolidCapPlanarHoles.svg"
     ),
     icon!(
         "SolidExtractSurface",
         "SolidExtractSurface",
-        "OM9-SOLID-006",
+        "LAMYNUS-SOLID-006",
         "solid-minimal/SolidExtractSurface.svg"
     ),
     icon!(
         "SolidFilletEdgeFilletEdge",
         "SolidFilletEdgeFilletEdge",
-        "OM9-SOLID-007",
+        "LAMYNUS-SOLID-007",
         "solid-minimal/SolidFilletEdgeFilletEdge.svg"
     ),
     icon!(
         "SolidText",
         "SolidText",
-        "OM9-SOLID-008",
+        "LAMYNUS-SOLID-008",
         "solid-minimal/SolidText.svg"
     ),
     icon!(
         "SolidExtrudePlanarCurveStraight",
         "SolidExtrudePlanarCurveStraight",
-        "OM9-SOLID-009",
+        "LAMYNUS-SOLID-009",
         "solid-minimal/SolidExtrudePlanarCurveStraight.svg"
     ),
     icon!(
         "SolidGVDAllExtrude",
         "SolidGVDAllExtrude",
-        "OM9-SOLID-010",
+        "LAMYNUS-SOLID-010",
         "solid-minimal/SolidGVDAllExtrude.svg"
     ),
     icon!(
         "SolidPipe",
         "SolidPipe",
-        "OM9-SOLID-011",
+        "LAMYNUS-SOLID-011",
         "solid-minimal/SolidPipe.svg"
     ),
     icon!(
@@ -1741,176 +1741,176 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "SolidEllipsoidFromCenter",
         "SolidEllipsoidFromCenter",
-        "OM9-SOLID-013",
+        "LAMYNUS-SOLID-013",
         "solid-minimal/SolidEllipsoidFromCenter.svg"
     ),
     icon!(
         "SolidTorus",
         "SolidTorus",
-        "OM9-SOLID-015",
+        "LAMYNUS-SOLID-015",
         "solid-minimal/SolidTorus.svg"
     ),
     icon!(
         "SolidCylinder",
         "SolidCylinder",
-        "OM9-SOLID-016",
+        "LAMYNUS-SOLID-016",
         "solid-minimal/SolidCylinder.svg"
     ),
     icon!(
         "SolidTube",
         "SolidTube",
-        "OM9-SOLID-017",
+        "LAMYNUS-SOLID-017",
         "solid-minimal/SolidTube.svg"
     ),
     icon!(
         "SolidPyramid",
         "SolidPyramid",
-        "OM9-SOLID-018",
+        "LAMYNUS-SOLID-018",
         "solid-minimal/SolidPyramid.svg"
     ),
     icon!(
         "SolidCone",
         "SolidCone",
-        "OM9-SOLID-019",
+        "LAMYNUS-SOLID-019",
         "solid-minimal/SolidCone.svg"
     ),
     icon!(
         "SolidTruncatedCone",
         "SolidTruncatedCone",
-        "OM9-SOLID-020",
+        "LAMYNUS-SOLID-020",
         "solid-minimal/SolidTruncatedCone.svg"
     ),
     icon!(
         "SolidBoss",
         "SolidBoss",
-        "OM9-SOLID-021",
+        "LAMYNUS-SOLID-021",
         "solid-minimal/SolidBoss.svg"
     ),
     icon!(
         "SolidRib",
         "SolidRib",
-        "OM9-SOLID-022",
+        "LAMYNUS-SOLID-022",
         "solid-minimal/SolidRib.svg"
     ),
     icon!(
         "SolidSlab",
         "SolidSlab",
-        "OM9-SOLID-024",
+        "LAMYNUS-SOLID-024",
         "solid-minimal/SolidSlab.svg"
     ),
     icon!(
         "SolidSolidEditToolsHolesMakeHole",
         "SolidSolidEditToolsHolesMakeHole",
-        "OM9-SOLID-023",
+        "LAMYNUS-SOLID-023",
         "solid-minimal/SolidSolidEditToolsHolesMakeHole.svg"
     ),
     icon!(
         "SolidSolidEditToolsHolesArrayHole",
         "SolidSolidEditToolsHolesArrayHole",
-        "OM9-SOLID-025",
+        "LAMYNUS-SOLID-025",
         "solid-minimal/SolidSolidEditToolsHolesArrayHole.svg"
     ),
     icon!(
         "SolidSolidEditToolsHolesArrayHolePolar",
         "SolidSolidEditToolsHolesArrayHolePolar",
-        "OM9-SOLID-026",
+        "LAMYNUS-SOLID-026",
         "solid-minimal/SolidSolidEditToolsHolesArrayHolePolar.svg"
     ),
     icon!(
         "SolidSolidEditToolsHolesMoveHole",
         "SolidSolidEditToolsHolesMoveHole",
-        "OM9-SOLID-027",
+        "LAMYNUS-SOLID-027",
         "solid-minimal/SolidSolidEditToolsHolesMoveHole.svg"
     ),
     icon!(
         "SolidSolidEditToolsFacesMoveFace",
         "SolidSolidEditToolsFacesMoveFace",
-        "OM9-SOLID-028",
+        "LAMYNUS-SOLID-028",
         "solid-minimal/SolidSolidEditToolsFacesMoveFace.svg"
     ),
     icon!(
         "SolidShell",
         "SolidShell",
-        "OM9-SOLID-029",
+        "LAMYNUS-SOLID-029",
         "solid-minimal/SolidShell.svg"
     ),
-    icon!("SolidPtOn", "SolidPtOn", "OM9-TRANSFORM-019", "solid-minimal/SolidPtOn.svg"),
+    icon!("SolidPtOn", "SolidPtOn", "LAMYNUS-TRANSFORM-019", "solid-minimal/SolidPtOn.svg"),
     icon!(
         "TransformScaleScale2D",
         "TransformScaleScale2D",
-        "OM9-TRANSFORM-002",
+        "LAMYNUS-TRANSFORM-002",
         "transform-minimal/TransformScaleScale2D.svg"
     ),
     icon!(
         "TransformScaleScale1D",
         "TransformScaleScale1D",
-        "OM9-TRANSFORM-004",
+        "LAMYNUS-TRANSFORM-004",
         "transform-minimal/TransformScaleScale1D.svg"
     ),
     icon!(
         "TransformScaleNonUniformScale",
         "TransformScaleNonUniformScale",
-        "OM9-TRANSFORM-003",
+        "LAMYNUS-TRANSFORM-003",
         "transform-minimal/TransformScaleNonUniformScale.svg"
     ),
     icon!(
         "TransformOrient2Points",
         "TransformOrient2Points",
-        "OM9-TRANSFORM-005",
+        "LAMYNUS-TRANSFORM-005",
         "transform-minimal/TransformOrient2Points.svg"
     ),
     icon!(
         "TransformOrient3Points",
         "TransformOrient3Points",
-        "OM9-TRANSFORM-006",
+        "LAMYNUS-TRANSFORM-006",
         "transform-minimal/TransformOrient3Points.svg"
     ),
     icon!(
         "TransformRotate3D",
         "TransformRotate3D",
-        "OM9-TRANSFORM-008",
+        "LAMYNUS-TRANSFORM-008",
         "transform-minimal/TransformRotate3D.svg"
     ),
     icon!(
         "TransformBend",
         "TransformBend",
-        "OM9-TRANSFORM-007",
+        "LAMYNUS-TRANSFORM-007",
         "transform-minimal/TransformBend.svg"
     ),
     icon!(
         "TransformArrayPolar",
         "TransformArrayPolar",
-        "OM9-TRANSFORM-009",
+        "LAMYNUS-TRANSFORM-009",
         "transform-minimal/TransformArrayPolar.svg"
     ),
     icon!(
         "TransformProjecttoCPlane",
         "TransformProjecttoCPlane",
-        "OM9-TRANSFORM-010",
+        "LAMYNUS-TRANSFORM-010",
         "transform-minimal/TransformProjecttoCPlane.svg"
     ),
     icon!(
         "gvSmartFlow",
         "gvSmartFlow",
-        "OM9-TRANSFORM-011",
+        "LAMYNUS-TRANSFORM-011",
         "transform-minimal/gvSmartFlow.svg"
     ),
     icon!(
         "gvSmartFlowRigid",
         "gvSmartFlowRigid",
-        "OM9-TRANSFORM-012",
+        "LAMYNUS-TRANSFORM-012",
         "transform-minimal/gvSmartFlowRigid.svg"
     ),
     icon!(
         "gvSmartFlowBreak",
         "gvSmartFlowBreak",
-        "OM9-TRANSFORM-014",
+        "LAMYNUS-TRANSFORM-014",
         "transform-minimal/gvSmartFlowBreak.svg"
     ),
     icon!(
         "gvSmartFlowPullDownCurves",
         "gvSmartFlowPullDownCurves",
-        "OM9-TRANSFORM-015",
+        "LAMYNUS-TRANSFORM-015",
         "transform-minimal/gvSmartFlowPullDownCurves.svg"
     ),
     icon!(
@@ -1922,151 +1922,151 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "TransformOrientOnSurface",
         "TransformOrientOnSurface",
-        "OM9-TRANSFORM-013",
+        "LAMYNUS-TRANSFORM-013",
         "transform-minimal/TransformOrientOnSurface.svg"
     ),
     icon!(
         "TransformOrientPerpendiculartoCurve",
         "TransformOrientPerpendiculartoCurve",
-        "OM9-TRANSFORM-016",
+        "LAMYNUS-TRANSFORM-016",
         "transform-minimal/TransformOrientPerpendiculartoCurve.svg"
     ),
     icon!(
         "TransformSymmetry",
         "TransformSymmetry",
-        "OM9-TRANSFORM-018",
+        "LAMYNUS-TRANSFORM-018",
         "transform-minimal/TransformSymmetry.svg"
     ),
     icon!(
         "TransformSolidPtOn",
         "TransformSolidPtOn",
-        "OM9-TRANSFORM-019",
+        "LAMYNUS-TRANSFORM-019",
         "transform-minimal/TransformSolidPtOn.svg"
     ),
     icon!(
         "TransformCageEditingCageEdit",
         "TransformCageEditingCageEdit",
-        "OM9-TRANSFORM-020",
+        "LAMYNUS-TRANSFORM-020",
         "transform-minimal/TransformCageEditingCageEdit.svg"
     ),
     icon!(
         "TransformArrayAlongCurve",
         "TransformArrayAlongCurve",
-        "OM9-TRANSFORM-021",
+        "LAMYNUS-TRANSFORM-021",
         "transform-minimal/TransformArrayAlongCurve.svg"
     ),
     icon!(
         "TransformArrayArrayLinear",
         "TransformArrayArrayLinear",
-        "OM9-TRANSFORM-024",
+        "LAMYNUS-TRANSFORM-024",
         "transform-minimal/TransformArrayArrayLinear.svg"
     ),
     icon!(
         "TransformArrayAlongSurface",
         "TransformArrayAlongSurface",
-        "OM9-TRANSFORM-023",
+        "LAMYNUS-TRANSFORM-023",
         "transform-minimal/TransformArrayAlongSurface.svg"
     ),
     icon!(
         "TransformArrayAlongCurveonSurface",
         "TransformArrayAlongCurveonSurface",
-        "OM9-TRANSFORM-026",
+        "LAMYNUS-TRANSFORM-026",
         "transform-minimal/TransformArrayAlongCurveonSurface.svg"
     ),
     icon!(
         "TransformArrayRectangular",
         "TransformArrayRectangular",
-        "OM9-TRANSFORM-025",
+        "LAMYNUS-TRANSFORM-025",
         "transform-minimal/TransformArrayRectangular.svg"
     ),
     icon!(
         "TransformFlowAlongCurve",
         "TransformFlowAlongCurve",
-        "OM9-TRANSFORM-027",
+        "LAMYNUS-TRANSFORM-027",
         "transform-minimal/TransformFlowAlongCurve.svg"
     ),
     icon!(
         "TransformFlowAlongSurface",
         "TransformFlowAlongSurface",
-        "OM9-TRANSFORM-028",
+        "LAMYNUS-TRANSFORM-028",
         "transform-minimal/TransformFlowAlongSurface.svg"
     ),
     icon!(
         "TransformSplop",
         "TransformSplop",
-        "OM9-TRANSFORM-029",
+        "LAMYNUS-TRANSFORM-029",
         "transform-minimal/TransformSplop.svg"
     ),
     icon!(
         "TransformSetPoints",
         "TransformSetPoints",
-        "OM9-TRANSFORM-030",
+        "LAMYNUS-TRANSFORM-030",
         "transform-minimal/TransformSetPoints.svg"
     ),
     icon!(
         "TransformScaleScaleByPlane",
         "TransformScaleScaleByPlane",
-        "OM9-TRANSFORM-031",
+        "LAMYNUS-TRANSFORM-031",
         "transform-minimal/TransformScaleScaleByPlane.svg"
     ),
     icon!(
         "TransformStretch",
         "TransformStretch",
-        "OM9-TRANSFORM-032",
+        "LAMYNUS-TRANSFORM-032",
         "transform-minimal/TransformStretch.svg"
     ),
     icon!(
         "TransformTaper",
         "TransformTaper",
-        "OM9-TRANSFORM-033",
+        "LAMYNUS-TRANSFORM-033",
         "transform-minimal/TransformTaper.svg"
     ),
     icon!(
         "TransformShear",
         "TransformShear",
-        "OM9-TRANSFORM-034",
+        "LAMYNUS-TRANSFORM-034",
         "transform-minimal/TransformShear.svg"
     ),
     icon!(
         "TransformTwist",
         "TransformTwist",
-        "OM9-TRANSFORM-036",
+        "LAMYNUS-TRANSFORM-036",
         "transform-minimal/TransformTwist.svg"
     ),
     icon!(
         "TransformMaelstrom",
         "TransformMaelstrom",
-        "OM9-TRANSFORM-035",
+        "LAMYNUS-TRANSFORM-035",
         "transform-minimal/TransformMaelstrom.svg"
     ),
     icon!(
         "BuilderMakeDownFacing",
         "BuilderMakeDownFacing",
-        "OM9-TRANSFORM-037",
+        "LAMYNUS-TRANSFORM-037",
         "transform-minimal/BuilderMakeDownFacing.svg"
     ),
     icon!(
         "TransformOrientRemaptoCPlane",
         "TransformOrientRemaptoCPlane",
-        "OM9-TRANSFORM-038",
+        "LAMYNUS-TRANSFORM-038",
         "transform-minimal/TransformOrientRemaptoCPlane.svg"
     ),
     icon!(
         "TransformMoveUVN",
         "TransformMoveUVN",
-        "OM9-TRANSFORM-039",
+        "LAMYNUS-TRANSFORM-039",
         "transform-minimal/TransformMoveUVN.svg"
     ),
     icon!(
         "TransformSoftMove",
         "TransformSoftMove",
-        "OM9-TRANSFORM-040",
+        "LAMYNUS-TRANSFORM-040",
         "transform-minimal/TransformSoftMove.svg"
     ),
     icon!(
         "TransformCageEditingCreateCage",
         "TransformCageEditingCreateCage",
-        "OM9-TRANSFORM-041",
+        "LAMYNUS-TRANSFORM-041",
         "transform-minimal/TransformCageEditingCreateCage.svg"
     ),
     icon!(
@@ -2078,187 +2078,187 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "ClayooEditDivide",
         "ClayooEditDivide",
-        "OM9-TSPLINE-032",
+        "LAMYNUS-TSPLINE-032",
         "subd-minimal/ClayooEditDivide.svg"
     ),
     icon!(
         "ClayooEditSplitSides",
         "ClayooEditSplitSides",
-        "OM9-SUBD-009",
+        "LAMYNUS-SUBD-009",
         "subd-minimal/ClayooEditSplitSides.svg"
     ),
     icon!(
         "ClayooEditInset",
         "ClayooEditInset",
-        "OM9-SUBD-008",
+        "LAMYNUS-SUBD-008",
         "subd-minimal/ClayooEditInset.svg"
     ),
     icon!(
         "ClayooEditKnife",
         "ClayooEditKnife",
-        "OM9-SUBD-011",
+        "LAMYNUS-SUBD-011",
         "subd-minimal/ClayooEditKnife.svg"
     ),
     icon!(
         "ClayooEditOffset",
         "ClayooEditOffset",
-        "OM9-SUBD-013",
+        "LAMYNUS-SUBD-013",
         "subd-minimal/ClayooEditOffset.svg"
     ),
     icon!(
         "ClayooEditExtrude",
         "ClayooEditExtrude",
-        "OM9-TSPLINE-021",
+        "LAMYNUS-TSPLINE-021",
         "subd-minimal/ClayooEditExtrude.svg"
     ),
     icon!(
         "ClayooEditBridge",
         "ClayooEditBridge",
-        "OM9-TSPLINE-029",
+        "LAMYNUS-TSPLINE-029",
         "subd-minimal/ClayooEditBridge.svg"
     ),
     icon!(
         "ClayooCreationAppendFace",
         "ClayooCreationAppendFace",
-        "OM9-SUBD-014",
+        "LAMYNUS-SUBD-014",
         "subd-minimal/ClayooCreationAppendFace.svg"
     ),
     icon!(
         "ClayooCreationPipe",
         "ClayooCreationPipe",
-        "OM9-TSPLINE-030",
+        "LAMYNUS-TSPLINE-030",
         "subd-minimal/ClayooCreationPipe.svg"
     ),
     icon!(
         "ClayooCreationClayooBezel",
         "ClayooCreationClayooBezel",
-        "OM9-SUBD-016",
+        "LAMYNUS-SUBD-016",
         "subd-minimal/ClayooCreationClayooBezel.svg"
     ),
     icon!(
         "ClayooCreationRing",
         "ClayooCreationRing",
-        "OM9-SUBD-017",
+        "LAMYNUS-SUBD-017",
         "builder-minimal/ClayooCreationRing.svg"
     ),
     icon!(
         "ClayooCreationSignetRing",
         "ClayooCreationSignetRing",
-        "OM9-SUBD-018",
+        "LAMYNUS-SUBD-018",
         "builder-minimal/ClayooCreationSignetRing.svg"
     ),
     icon!(
         "ClayooEditCrease",
         "ClayooEditCrease",
-        "OM9-TSPLINE-033",
+        "LAMYNUS-TSPLINE-033",
         "subd-minimal/ClayooEditCrease.svg"
     ),
     icon!(
         "ClayooEditFlipNormals",
         "ClayooEditFlipNormals",
-        "OM9-TSPLINE-066",
+        "LAMYNUS-TSPLINE-066",
         "subd-minimal/ClayooEditFlipNormals.svg"
     ),
     icon!(
         "ClayooEditProjectToPlane",
         "ClayooEditProjectToPlane",
-        "OM9-SUBD-019",
+        "LAMYNUS-SUBD-019",
         "subd-minimal/ClayooEditProjectToPlane.svg"
     ),
     icon!(
         "ClayooEditCollapse",
         "ClayooEditCollapse",
-        "OM9-SUBD-022",
+        "LAMYNUS-SUBD-022",
         "subd-minimal/ClayooEditCollapse.svg"
     ),
     icon!(
         "ClayooEditMatch",
         "ClayooEditMatch",
-        "OM9-TSPLINE-056",
+        "LAMYNUS-TSPLINE-056",
         "subd-minimal/ClayooEditMatch.svg"
     ),
     icon!(
         "ClayooEditWeld",
         "ClayooEditWeld",
-        "OM9-TSPLINE-039",
+        "LAMYNUS-TSPLINE-039",
         "subd-minimal/ClayooEditWeld.svg"
     ),
     icon!(
         "ClayooEditSymmetry",
         "ClayooEditSymmetry",
-        "OM9-TSPLINE-006",
+        "LAMYNUS-TSPLINE-006",
         "subd-minimal/ClayooEditSymmetry.svg"
     ),
     icon!(
         "ClayooPrimitivesBox",
         "ClayooPrimitivesBox",
-        "OM9-SUBD-026",
+        "LAMYNUS-SUBD-026",
         "subd-minimal/ClayooPrimitivesBox.svg"
     ),
     icon!(
         "ClayooPrimitivesSphere",
         "ClayooPrimitivesSphere",
-        "OM9-TSPLINE-043",
+        "LAMYNUS-TSPLINE-043",
         "subd-minimal/ClayooPrimitivesSphere.svg"
     ),
     icon!(
         "ClayooPrimitivesCylinder",
         "ClayooPrimitivesCylinder",
-        "OM9-TSPLINE-045",
+        "LAMYNUS-TSPLINE-045",
         "subd-minimal/ClayooPrimitivesCylinder.svg"
     ),
     icon!(
         "ClayooPrimitivesCone",
         "ClayooPrimitivesCone",
-        "OM9-TSPLINE-046",
+        "LAMYNUS-TSPLINE-046",
         "subd-minimal/ClayooPrimitivesCone.svg"
     ),
     icon!(
         "ClayooPrimitivesTorus",
         "ClayooPrimitivesTorus",
-        "OM9-TSPLINE-047",
+        "LAMYNUS-TSPLINE-047",
         "subd-minimal/ClayooPrimitivesTorus.svg"
     ),
     icon!(
         "ClayooPrimitivesPlane",
         "ClayooPrimitivesPlane",
-        "OM9-TSPLINE-048",
+        "LAMYNUS-TSPLINE-048",
         "subd-minimal/ClayooPrimitivesPlane.svg"
     ),
     icon!(
         "ClayooCreationSweep1Rail",
         "ClayooCreationSweep1Rail",
-        "OM9-SUBD-031",
+        "LAMYNUS-SUBD-031",
         "subd-minimal/ClayooCreationSweep1Rail.svg"
     ),
     icon!(
         "ClayooCreationSweep2Rails",
         "ClayooCreationSweep2Rails",
-        "OM9-SUBD-032",
+        "LAMYNUS-SUBD-032",
         "subd-minimal/ClayooCreationSweep2Rails.svg"
     ),
     icon!(
         "ClayooCreationLoft",
         "ClayooCreationLoft",
-        "OM9-TSPLINE-054",
+        "LAMYNUS-TSPLINE-054",
         "subd-minimal/ClayooCreationLoft.svg"
     ),
     icon!(
         "ClayooEditWrap",
         "ClayooEditWrap",
-        "OM9-SUBD-034",
+        "LAMYNUS-SUBD-034",
         "subd-minimal/ClayooEditWrap.svg"
     ),
     icon!(
         "ClayooCreationRevolve",
         "ClayooCreationRevolve",
-        "OM9-SUBD-035",
+        "LAMYNUS-SUBD-035",
         "subd-minimal/ClayooCreationRevolve.svg"
     ),
     icon!(
         "ClayooCreationFromCurve",
         "ClayooCreationFromCurve",
-        "OM9-SUBD-036",
+        "LAMYNUS-SUBD-036",
         "subd-minimal/ClayooCreationFromCurve.svg"
     ),
     icon!(
@@ -2270,19 +2270,19 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "ClayooEditFill",
         "ClayooEditFill",
-        "OM9-TSPLINE-031",
+        "LAMYNUS-TSPLINE-031",
         "subd-minimal/ClayooEditFill.svg"
     ),
     icon!(
         "ClayooEditShell",
         "ClayooEditShell",
-        "OM9-SUBD-040",
+        "LAMYNUS-SUBD-040",
         "subd-minimal/ClayooEditShell.svg"
     ),
     icon!(
         "ClayooEditExtract",
         "ClayooEditExtract",
-        "OM9-SUBD-038",
+        "LAMYNUS-SUBD-038",
         "subd-minimal/ClayooEditExtract.svg"
     ),
     icon!(
@@ -2306,19 +2306,19 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "ClayooCreationToNurbs",
         "ClayooCreationToNurbs",
-        "OM9-SUBD-044",
+        "LAMYNUS-SUBD-044",
         "subd-minimal/ClayooCreationToNurbs.svg"
     ),
     icon!(
         "ClayooSelectionSelectionSets",
         "ClayooSelectionSelectionSets",
-        "OM9-TSPLINE-058",
+        "LAMYNUS-TSPLINE-058",
         "subd-minimal/ClayooSelectionSelectionSets.svg"
     ),
     icon!(
         "ClayooSelectionSelectRing",
         "ClayooSelectionSelectRing",
-        "OM9-TSPLINE-005",
+        "LAMYNUS-TSPLINE-005",
         "subd-minimal/ClayooSelectionSelectRing.svg"
     ),
     icon!(
@@ -2330,85 +2330,85 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "ClayooSelectUV",
         "ClayooSelectUV",
-        "OM9-SUBD-049",
+        "LAMYNUS-SUBD-049",
         "subd-minimal/ClayooSelectUV.svg"
     ),
     icon!(
         "ClayooSelectionSelectAll",
         "ClayooSelectionSelectAll",
-        "OM9-SUBD-052",
+        "LAMYNUS-SUBD-052",
         "subd-minimal/ClayooSelectionSelectAll.svg"
     ),
     icon!(
         "ClayooSelectionSelectNone",
         "ClayooSelectionSelectNone",
-        "OM9-SUBD-053",
+        "LAMYNUS-SUBD-053",
         "subd-minimal/ClayooSelectionSelectNone.svg"
     ),
     icon!(
         "ClayooSelectionPaintSelection",
         "ClayooSelectionPaintSelection",
-        "OM9-SUBD-051",
+        "LAMYNUS-SUBD-051",
         "subd-minimal/ClayooSelectionPaintSelection.svg"
     ),
     icon!(
         "ClayooSelectionGrowSelection",
         "ClayooSelectionGrowSelection",
-        "OM9-TSPLINE-074",
+        "LAMYNUS-TSPLINE-074",
         "subd-minimal/ClayooSelectionGrowSelection.svg"
     ),
     icon!(
         "ClayooSelectionShrink",
         "ClayooSelectionShrink",
-        "OM9-TSPLINE-075",
+        "LAMYNUS-TSPLINE-075",
         "subd-minimal/ClayooSelectionShrink.svg"
     ),
     icon!(
         "ClayooSelectionInvertSelection",
         "ClayooSelectionInvertSelection",
-        "OM9-SUBD-054",
+        "LAMYNUS-SUBD-054",
         "subd-minimal/ClayooSelectionInvertSelection.svg"
     ),
     icon!(
         "ClayooSelectionSelectCreased",
         "ClayooSelectionSelectCreased",
-        "OM9-TSPLINE-033",
+        "LAMYNUS-TSPLINE-033",
         "subd-minimal/ClayooSelectionSelectCreased.svg"
     ),
     icon!(
         "ClayooSelectionSelectNaked",
         "ClayooSelectionSelectNaked",
-        "OM9-SUBD-058",
+        "LAMYNUS-SUBD-058",
         "subd-minimal/ClayooSelectionSelectNaked.svg"
     ),
     icon!(
         "ClayooSelectionSelectCoplanar",
         "ClayooSelectionSelectCoplanar",
-        "OM9-SUBD-061",
+        "LAMYNUS-SUBD-061",
         "subd-minimal/ClayooSelectionSelectCoplanar.svg"
     ),
     icon!(
         "ClayooEditSubdivisionLevel",
         "ClayooEditSubdivisionLevel",
-        "OM9-SUBD-062",
+        "LAMYNUS-SUBD-062",
         "subd-minimal/ClayooEditSubdivisionLevel.svg"
     ),
     icon!(
         "ClayooEditRebuild",
         "ClayooEditRebuild",
-        "OM9-SUBD-060",
+        "LAMYNUS-SUBD-060",
         "subd-minimal/ClayooEditRebuild.svg"
     ),
     icon!(
         "ClayooSelectionSetPlane",
         "ClayooSelectionSetPlane",
-        "OM9-TSPLINE-048",
+        "LAMYNUS-TSPLINE-048",
         "subd-minimal/ClayooSelectionSetPlane.svg"
     ),
     icon!(
         "ClayooSelectionResetPlane",
         "ClayooSelectionResetPlane",
-        "OM9-TSPLINE-048",
+        "LAMYNUS-TSPLINE-048",
         "subd-minimal/ClayooSelectionResetPlane.svg"
     ),
     icon!(
@@ -2420,13 +2420,13 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "EmbossMatrixArt",
         "EmbossMatrixArt",
-        "OM9-ART-001",
+        "LAMYNUS-ART-001",
         "emboss-minimal/EmbossMatrixArt.svg"
     ),
     icon!(
         "EmbossHeightfieldImage",
         "EmbossHeightfieldImage",
-        "OM9-EMBOSS-013",
+        "LAMYNUS-EMBOSS-013",
         "emboss-minimal/EmbossHeightfieldImage.svg"
     ),
     icon!(
@@ -2450,73 +2450,73 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "EmbossDecimator",
         "EmbossDecimator",
-        "OM9-EMBOSS-015",
+        "LAMYNUS-EMBOSS-015",
         "emboss-minimal/EmbossDecimator.svg"
     ),
     icon!(
         "EmbossClayEmbossResources",
         "EmbossClayEmbossResources",
-        "OM9-EMBOSS-014",
+        "LAMYNUS-EMBOSS-014",
         "emboss-minimal/EmbossClayEmbossResources.svg"
     ),
     icon!(
         "BuilderSignet",
         "BuilderSignet",
-        "OM9-BUILDER-002",
+        "LAMYNUS-BUILDER-002",
         "builder-minimal/BuilderSignet.svg"
     ),
     icon!(
         "TextOnCurve",
         "TextOnCurve",
-        "OM9-MATRIXTOOLS-004",
+        "LAMYNUS-MATRIXTOOLS-004",
         "builder-minimal/TextOnCurve.svg"
     ),
     icon!(
         "BuilderRaised",
         "BuilderRaised",
-        "OM9-BUILDER-004",
+        "LAMYNUS-BUILDER-004",
         "builder-minimal/BuilderRaised.svg"
     ),
     icon!(
         "BuilderAwardRingBuilder",
         "BuilderAwardRingBuilder",
-        "OM9-BUILDER-005",
+        "LAMYNUS-BUILDER-005",
         "builder-minimal/BuilderAwardRingBuilder.svg"
     ),
     icon!(
         "Builder_Rope",
         "Builder_Rope",
-        "OM9-MATRIXTOOLS-003",
+        "LAMYNUS-MATRIXTOOLS-003",
         "builder-minimal/Builder_Rope.svg"
     ),
     icon!(
         "BuilderJump",
         "BuilderJump",
-        "OM9-BUILDER-008",
+        "LAMYNUS-BUILDER-008",
         "builder-minimal/BuilderJump.svg"
     ),
     icon!(
         "BuilderFreeFormKnot",
         "BuilderFreeFormKnot",
-        "OM9-BUILDER-007",
+        "LAMYNUS-BUILDER-007",
         "builder-minimal/BuilderFreeFormKnot.svg"
     ),
     icon!(
         "BuilderKnot",
         "BuilderKnot",
-        "OM9-BUILDER-006",
+        "LAMYNUS-BUILDER-006",
         "builder-minimal/BuilderKnot.svg"
     ),
     icon!(
         "BuilderPatternBuilder",
         "BuilderPatternBuilder",
-        "OM9-BUILDER-009",
+        "LAMYNUS-BUILDER-009",
         "builder-minimal/BuilderPatternBuilder.svg"
     ),
     icon!(
         "BuilderNautilusBuilder",
         "BuilderNautilusBuilder",
-        "OM9-BUILDER-010",
+        "LAMYNUS-BUILDER-010",
         "builder-minimal/BuilderNautilusBuilder.svg"
     ),
     icon!(
@@ -2540,139 +2540,139 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "BuilderProfilePlacer",
         "BuilderProfilePlacer",
-        "OM9-TOOLS-002",
+        "LAMYNUS-TOOLS-002",
         "tools-minimal/BuilderProfilePlacer.svg"
     ),
     icon!(
         "BuilderOutsideRingRail",
         "BuilderOutsideRingRail",
-        "OM9-TOOLS-003",
+        "LAMYNUS-TOOLS-003",
         "tools-minimal/BuilderOutsideRingRail.svg"
     ),
     icon!(
         "BuilderCustomRail",
         "BuilderCustomRail",
-        "OM9-TOOLS-004",
+        "LAMYNUS-TOOLS-004",
         "tools-minimal/BuilderCustomRail.svg"
     ),
     icon!(
         "BuilderFourProfile",
         "BuilderFourProfile",
-        "OM9-TOOLS-005",
+        "LAMYNUS-TOOLS-005",
         "tools-minimal/BuilderFourProfile.svg"
     ),
     icon!(
         "BuilderMetalWeights",
         "BuilderMetalWeights",
-        "OM9-TOOLS-006",
+        "LAMYNUS-TOOLS-006",
         "tools-minimal/BuilderMetalWeights.svg"
     ),
     icon!(
         "BuilderResize",
         "BuilderResize",
-        "OM9-TOOLS-007",
+        "LAMYNUS-TOOLS-007",
         "tools-minimal/BuilderResize.svg"
     ),
     icon!(
         "BuilderSurfacePullback",
         "BuilderSurfacePullback",
-        "OM9-TOOLS-008",
+        "LAMYNUS-TOOLS-008",
         "tools-minimal/BuilderSurfacePullback.svg"
     ),
     icon!(
         "BuilderBermarkLibrary",
         "BuilderBermarkLibrary",
-        "OM9-TOOLS-009",
+        "LAMYNUS-TOOLS-009",
         "tools-minimal/BuilderBermarkLibrary.svg"
     ),
     icon!(
         "BuilderStullerFindingsLibrary",
         "BuilderStullerFindingsLibrary",
-        "OM9-TOOLS-010",
+        "LAMYNUS-TOOLS-010",
         "tools-minimal/BuilderStullerFindingsLibrary.svg"
     ),
     icon!(
         "gvSmartTarget",
         "gvSmartTarget",
-        "OM9-TOOLS-011",
+        "LAMYNUS-TOOLS-011",
         "tools-minimal/gvSmartTarget.svg"
     ),
     icon!(
         "gvSmartTargetAdd",
         "gvSmartTargetAdd",
-        "OM9-TOOLS-013",
+        "LAMYNUS-TOOLS-013",
         "tools-minimal/gvSmartTargetAdd.svg"
     ),
     icon!(
         "gvSmartTargetOnCrvEnd",
         "gvSmartTargetOnCrvEnd",
-        "OM9-TOOLS-011",
+        "LAMYNUS-TOOLS-011",
         "tools-minimal/gvSmartTargetOnCrvEnd.svg"
     ),
     icon!(
         "gvSmartBlend",
         "gvSmartBlend",
-        "OM9-TOOLS-012",
+        "LAMYNUS-TOOLS-012",
         "tools-minimal/gvSmartBlend.svg"
     ),
     icon!(
         "gvSmartMSR",
         "gvSmartMSR",
-        "OM9-TOOLS-015",
+        "LAMYNUS-TOOLS-015",
         "tools-minimal/gvSmartMSR.svg"
     ),
     icon!(
         "gvJoinHistory",
         "gvJoinHistory",
-        "OM9-TOOLS-017",
+        "LAMYNUS-TOOLS-017",
         "tools-minimal/gvJoinHistory.svg"
     ),
     icon!(
         "BuilderImageTrace",
         "BuilderImageTrace",
-        "OM9-TOOLS-016",
+        "LAMYNUS-TOOLS-016",
         "tools-minimal/BuilderImageTrace.svg"
     ),
     icon!(
         "BuilderObjectChecker",
         "BuilderObjectChecker",
-        "OM9-TOOLS-018",
+        "LAMYNUS-TOOLS-018",
         "tools-minimal/BuilderObjectChecker.svg"
     ),
     icon!(
         "BuilderMeshRepair",
         "BuilderMeshRepair",
-        "OM9-TOOLS-020",
+        "LAMYNUS-TOOLS-020",
         "tools-minimal/BuilderMeshRepair.svg"
     ),
     icon!(
         "Builder3dPrinting",
         "Builder3dPrinting",
-        "OM9-TOOLS-019",
+        "LAMYNUS-TOOLS-019",
         "tools-minimal/Builder3dPrinting.svg"
     ),
     icon!(
         "BuilderProfile",
         "BuilderProfile",
-        "OM9-TOOLS-032",
+        "LAMYNUS-TOOLS-032",
         "tools-minimal/BuilderProfile.svg"
     ),
     icon!(
         "BuilderProfileMerge",
         "BuilderProfileMerge",
-        "OM9-TOOLS-034",
+        "LAMYNUS-TOOLS-034",
         "tools-minimal/BuilderProfileMerge.svg"
     ),
     icon!(
         "BuilderProfileEndCap",
         "BuilderProfileEndCap",
-        "OM9-TOOLS-033",
+        "LAMYNUS-TOOLS-033",
         "tools-minimal/BuilderProfileEndCap.svg"
     ),
     icon!(
         "BuilderCustomRailAdvanced",
         "BuilderCustomRailAdvanced",
-        "OM9-TOOLS-035",
+        "LAMYNUS-TOOLS-035",
         "tools-minimal/BuilderCustomRailAdvanced.svg"
     ),
     icon!(
@@ -2684,67 +2684,67 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "BuilderSurfaceInset",
         "BuilderSurfaceInset",
-        "OM9-TOOLS-038",
+        "LAMYNUS-TOOLS-038",
         "tools-minimal/BuilderSurfaceInset.svg"
     ),
     icon!(
         "BuilderMeshReducer",
         "BuilderMeshReducer",
-        "OM9-TOOLS-037",
+        "LAMYNUS-TOOLS-037",
         "tools-minimal/BuilderMeshReducer.svg"
     ),
     icon!(
         "BuilderMesh",
         "BuilderMesh",
-        "OM9-TOOLS-020",
+        "LAMYNUS-TOOLS-020",
         "tools-minimal/BuilderMesh.svg"
     ),
     icon!(
         "BuilderCurveTransformTool",
         "BuilderCurveTransformTool",
-        "OM9-TOOLS-040",
+        "LAMYNUS-TOOLS-040",
         "tools-minimal/BuilderCurveTransformTool.svg"
     ),
     icon!(
         "BuilderCenterLine",
         "BuilderCenterLine",
-        "OM9-TOOLS-042",
+        "LAMYNUS-TOOLS-042",
         "tools-minimal/BuilderCenterLine.svg"
     ),
     icon!(
         "BuilderBooleanBuilder",
         "BuilderBooleanBuilder",
-        "OM9-TOOLS-041",
+        "LAMYNUS-TOOLS-041",
         "tools-minimal/BuilderBooleanBuilder.svg"
     ),
     icon!(
         "BuilderGemOnCrv",
         "BuilderGemOnCrv",
-        "OM9-GEM-002",
+        "LAMYNUS-GEM-002",
         "gems-minimal/BuilderGemOnCrv.svg"
     ),
     icon!(
         "BuilderGemOnCrvAdvanced",
         "BuilderGemOnCrvAdvanced",
-        "OM9-GEM-003",
+        "LAMYNUS-GEM-003",
         "gems-minimal/BuilderGemOnCrvAdvanced.svg"
     ),
     icon!(
         "BuilderGemCountOnCrv",
         "BuilderGemCountOnCrv",
-        "OM9-GEM-004",
+        "LAMYNUS-GEM-004",
         "gems-minimal/BuilderGemCountOnCrv.svg"
     ),
     icon!(
         "BuilderGemListOnCrv",
         "BuilderGemListOnCrv",
-        "OM9-GEM-005",
+        "LAMYNUS-GEM-005",
         "gems-minimal/BuilderGemListOnCrv.svg"
     ),
     icon!(
         "BuilderGemOnCrvMulti",
         "BuilderGemOnCrvMulti",
-        "OM9-GEM-006",
+        "LAMYNUS-GEM-006",
         "gems-minimal/BuilderGemOnCrvMulti.svg"
     ),
     icon!(
@@ -2756,13 +2756,13 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "BuilderGemGuides",
         "BuilderGemGuides",
-        "OM9-GEM-008",
+        "LAMYNUS-GEM-008",
         "gems-minimal/BuilderGemGuides.svg"
     ),
     icon!(
         "BuilderOrientToGem",
         "BuilderOrientToGem",
-        "OM9-GEM-009",
+        "LAMYNUS-GEM-009",
         "gems-minimal/BuilderOrientToGem.svg"
     ),
     icon!(
@@ -2774,7 +2774,7 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "BuilderGemOnSurface",
         "BuilderGemOnSurface",
-        "OM9-GEM-011",
+        "LAMYNUS-GEM-011",
         "gems-minimal/BuilderGemOnSurface.svg"
     ),
     icon!(
@@ -2786,13 +2786,13 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "BuilderBaguette",
         "BuilderBaguette",
-        "OM9-GEM-014",
+        "LAMYNUS-GEM-014",
         "gems-minimal/BuilderBaguette.svg"
     ),
     icon!(
         "BuilderTaperBagChannel",
         "BuilderTaperBagChannel",
-        "OM9-GEM-015",
+        "LAMYNUS-GEM-015",
         "gems-minimal/BuilderTaperBagChannel.svg"
     ),
     icon!(
@@ -2822,7 +2822,7 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "BuilderGemMap",
         "BuilderGemMap",
-        "OM9-GEM-018",
+        "LAMYNUS-GEM-018",
         "gems-minimal/BuilderGemMap.svg"
     ),
     icon!(
@@ -2858,19 +2858,19 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "BuilderGemFollow",
         "BuilderGemFollow",
-        "OM9-GEM-024",
+        "LAMYNUS-GEM-024",
         "gems-minimal/BuilderGemFollow.svg"
     ),
     icon!(
         "BuilderGemControl",
         "BuilderGemControl",
-        "OM9-GEM-026",
+        "LAMYNUS-GEM-026",
         "gems-minimal/BuilderGemControl.svg"
     ),
     icon!(
         "OthersMatchAttributes",
         "OthersMatchAttributes",
-        "OM9-GEM-027",
+        "LAMYNUS-GEM-027",
         "gems-minimal/OthersMatchAttributes.svg"
     ),
     icon!(
@@ -2888,13 +2888,13 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "BuilderGVDGemFlow",
         "BuilderGVDGemFlow",
-        "OM9-GEM-029",
+        "LAMYNUS-GEM-029",
         "gems-minimal/BuilderGVDGemFlow.svg"
     ),
     icon!(
         "BuilderGVDGemSplop",
         "BuilderGVDGemSplop",
-        "OM9-GEM-031",
+        "LAMYNUS-GEM-031",
         "gems-minimal/BuilderGVDGemSplop.svg"
     ),
     icon!(
@@ -2912,109 +2912,109 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "BuilderGemPositioner",
         "BuilderGemPositioner",
-        "OM9-GEM-033",
+        "LAMYNUS-GEM-033",
         "gems-minimal/BuilderGemPositioner.svg"
     ),
     icon!(
         "BuilderHead",
         "BuilderHead",
-        "OM9-SETTING-001",
+        "LAMYNUS-SETTING-001",
         "settings-minimal/BuilderHead.svg"
     ),
     icon!(
         "BuilderBezel",
         "BuilderBezel",
-        "OM9-SETTING-002",
+        "LAMYNUS-SETTING-002",
         "settings-minimal/BuilderBezel.svg"
     ),
     icon!(
         "BuilderPullToRail",
         "BuilderPullToRail",
-        "OM9-SETTING-005",
+        "LAMYNUS-SETTING-005",
         "settings-minimal/BuilderPullToRail.svg"
     ),
     icon!(
         "BuilderBezelCutter",
         "BuilderBezelCutter",
-        "OM9-CUTTER-007",
+        "LAMYNUS-CUTTER-007",
         "settings-minimal/BuilderBezelCutter.svg"
     ),
     icon!(
         "BuilderProngAdder",
         "BuilderProngAdder",
-        "OM9-SETTING-007",
+        "LAMYNUS-SETTING-007",
         "settings-minimal/BuilderProngAdder.svg"
     ),
     icon!(
         "BuilderProngEditor",
         "BuilderProngEditor",
-        "OM9-SETTING-008",
+        "LAMYNUS-SETTING-008",
         "settings-minimal/BuilderProngEditor.svg"
     ),
     icon!(
         "BuilderProngOnSurface",
         "BuilderProngOnSurface",
-        "OM9-SETTING-009",
+        "LAMYNUS-SETTING-009",
         "settings-minimal/BuilderProngOnSurface.svg"
     ),
     icon!(
         "BuilderBeadOnSurface",
         "BuilderBeadOnSurface",
-        "OM9-SETTING-010",
+        "LAMYNUS-SETTING-010",
         "settings-minimal/BuilderBeadOnSurface.svg"
     ),
     icon!(
         "BuilderMetalPiece",
         "BuilderMetalPiece",
-        "OM9-SETTING-011",
+        "LAMYNUS-SETTING-011",
         "settings-minimal/BuilderMetalPiece.svg"
     ),
     icon!(
         "BuilderBeadOnCrv",
         "BuilderBeadOnCrv",
-        "OM9-SETTING-012",
+        "LAMYNUS-SETTING-012",
         "settings-minimal/BuilderBeadOnCrv.svg"
     ),
     icon!(
         "BuilderChannelBorderCurve",
         "BuilderChannelBorderCurve",
-        "OM9-SETTING-013",
+        "LAMYNUS-SETTING-013",
         "settings-minimal/BuilderChannelBorderCurve.svg"
     ),
     icon!(
         "BuilderGemCutterLibrary",
         "BuilderGemCutterLibrary",
-        "OM9-CUTTER-002",
+        "LAMYNUS-CUTTER-002",
         "cutters-minimal/BuilderGemCutterLibrary.svg"
     ),
     icon!(
         "BuilderChannelBuilder",
         "BuilderChannelBuilder",
-        "OM9-CUTTER-003",
+        "LAMYNUS-CUTTER-003",
         "cutters-minimal/BuilderChannelBuilder.svg"
     ),
     icon!(
         "BuilderMicroProngCutter",
         "BuilderMicroProngCutter",
-        "OM9-CUTTER-004",
+        "LAMYNUS-CUTTER-004",
         "cutters-minimal/BuilderMicroProngCutter.svg"
     ),
     icon!(
         "BuilderBrightCutChannel",
         "BuilderBrightCutChannel",
-        "OM9-CUTTER-005",
+        "LAMYNUS-CUTTER-005",
         "cutters-minimal/BuilderBrightCutChannel.svg"
     ),
     icon!(
         "BuilderBrightCutter",
         "BuilderBrightCutter",
-        "OM9-CUTTER-006",
+        "LAMYNUS-CUTTER-006",
         "cutters-minimal/BuilderBrightCutter.svg"
     ),
     icon!(
         "OthersCuttoFingerRail",
         "OthersCuttoFingerRail",
-        "OM9-CUTTER-008",
+        "LAMYNUS-CUTTER-008",
         "cutters-minimal/OthersCuttoFingerRail.svg"
     ),
     icon!(
@@ -3032,128 +3032,128 @@ const MENU_PALETTE: &[Icon] = &[
     icon!(
         "RenderCreateSpotlight",
         "RenderCreateSpotlight",
-        "OM9-RENDER-009",
+        "LAMYNUS-RENDER-009",
         "render-minimal/RenderCreateSpotlight.svg"
     ),
     icon!(
         "RenderCreatePointLight",
         "RenderCreatePointLight",
-        "OM9-RENDER-011",
+        "LAMYNUS-RENDER-011",
         "render-minimal/RenderCreatePointLight.svg"
     ),
     icon!(
         "RenderCreateDirectionalLight",
         "RenderCreateDirectionalLight",
-        "OM9-RENDER-010",
+        "LAMYNUS-RENDER-010",
         "render-minimal/RenderCreateDirectionalLight.svg"
     ),
     icon!(
         "RenderSetSpotLighttoView",
         "RenderSetSpotLighttoView",
-        "OM9-RENDER-013",
+        "LAMYNUS-RENDER-013",
         "render-minimal/RenderSetSpotLighttoView.svg"
     ),
     icon!(
         "RenderCreateRectangularLight",
         "RenderCreateRectangularLight",
-        "OM9-RENDER-012",
+        "LAMYNUS-RENDER-012",
         "render-minimal/RenderCreateRectangularLight.svg"
     ),
     icon!(
         "RenderCreateLinearLight",
         "RenderCreateLinearLight",
-        "OM9-RENDER-014",
+        "LAMYNUS-RENDER-014",
         "render-minimal/RenderCreateLinearLight.svg"
     ),
     icon!(
         "BuilderProps",
         "BuilderProps",
-        "OM9-RENDER-015",
+        "LAMYNUS-RENDER-015",
         "render-minimal/BuilderProps.svg"
     ),
     icon!(
         "RenderSetRenderer",
         "RenderSetRenderer",
-        "OM9-RENDER-016",
+        "LAMYNUS-RENDER-016",
         "render-minimal/RenderSetRenderer.svg"
     ),
     icon!(
         "AnalyzeSurfaceEnvironmentMap",
         "AnalyzeSurfaceEnvironmentMap",
-        "OM9-RENDER-018",
+        "LAMYNUS-RENDER-018",
         "render-minimal/AnalyzeSurfaceEnvironmentMap.svg"
     ),
     icon!(
         "RenderEffectsApplyEdgeSoftening",
         "RenderEffectsApplyEdgeSoftening",
-        "OM9-RENDER-017",
+        "LAMYNUS-RENDER-017",
         "render-minimal/RenderEffectsApplyEdgeSoftening.svg"
     ),
     icon!(
         "BuilderAnimationBuilder",
         "BuilderAnimationBuilder",
-        "OM9-RENDER-019",
+        "LAMYNUS-RENDER-019",
         "render-minimal/BuilderAnimationBuilder.svg"
     ),
     icon!(
         "BuilderAnimationBuilderAdvanced",
         "BuilderAnimationBuilderAdvanced",
-        "OM9-RENDER-020",
+        "LAMYNUS-RENDER-020",
         "render-minimal/BuilderAnimationBuilderAdvanced.svg"
     ),
     icon!(
         "MatrixMovieMaker",
         "MatrixMovieMaker",
-        "OM9-RENDER-021",
+        "LAMYNUS-RENDER-021",
         "render-minimal/MatrixMovieMaker.svg"
     ),
     icon!(
         "BuilderRenderEditor",
         "BuilderRenderEditor",
-        "OM9-RENDER-022",
+        "LAMYNUS-RENDER-022",
         "render-minimal/BuilderRenderEditor.svg"
     ),
     icon!(
         "BuilderBatchRender",
         "BuilderBatchRender",
-        "OM9-RENDER-023",
+        "LAMYNUS-RENDER-023",
         "render-minimal/BuilderBatchRender.svg"
     ),
     icon!(
         "BuilderLayoutTools",
         "BuilderLayoutTools",
-        "OM9-RENDER-024",
+        "LAMYNUS-RENDER-024",
         "render-minimal/BuilderLayoutTools.svg"
     ),
     icon!(
         "BuilderFourViewCapture",
         "BuilderFourViewCapture",
-        "OM9-RENDER-025",
+        "LAMYNUS-RENDER-025",
         "render-minimal/BuilderFourViewCapture.svg"
     ),
     icon!(
         "BuilderRenderScheduler",
         "BuilderRenderScheduler",
-        "OM9-RENDER-026",
+        "LAMYNUS-RENDER-026",
         "render-minimal/BuilderRenderScheduler.svg"
     ),
     icon!(
         "gvAlphaErase",
         "gvAlphaErase",
-        "OM9-RENDER-027",
+        "LAMYNUS-RENDER-027",
         "render-minimal/gvAlphaErase.svg"
     ),
     icon!(
         "RenderSaveRenderWindowAs",
         "RenderSaveRenderWindowAs",
-        "OM9-RENDER-029",
+        "LAMYNUS-RENDER-029",
         "render-minimal/RenderSaveRenderWindowAs.svg"
     ),
     icon!("WebViewer", "WebViewer", "", "render-minimal/WebViewer.svg"),
     icon!(
         "RenderEffectsApplyDisplacement",
         "RenderEffectsApplyDisplacement",
-        "OM9-RENDER-028",
+        "LAMYNUS-RENDER-028",
         "render-minimal/RenderEffectsApplyDisplacement.svg"
     ),
 ];
@@ -3167,7 +3167,7 @@ const SIDEBAR_PALETTE: &[Icon] = &[
     icon!(
         "PreviewShadeON",
         "PreviewShadeON",
-        "OM9-DISPLAY-001",
+        "LAMYNUS-DISPLAY-001",
         "core-minimal/PreviewShadeON.svg"
     ),
     icon!(
@@ -3179,7 +3179,7 @@ const SIDEBAR_PALETTE: &[Icon] = &[
     icon!(
         "GVGemView_1",
         "GVGemView_1",
-        "OM9-DISPLAY-005",
+        "LAMYNUS-DISPLAY-005",
         "core-minimal/GVGemView_1.svg"
     ),
     icon!(
@@ -3221,7 +3221,7 @@ const SIDEBAR_PALETTE: &[Icon] = &[
     icon!(
         "ToolsObjectSnapIntersection",
         "ToolsObjectSnapIntersection",
-        "OM9-SNAP-005",
+        "LAMYNUS-SNAP-005",
         "core-minimal/ToolsObjectSnapIntersection.svg"
     ),
     icon!(
@@ -3257,7 +3257,7 @@ const SIDEBAR_PALETTE: &[Icon] = &[
     icon!(
         "SnapBetween",
         "SnapBetween",
-        "OM9-SNAP-009",
+        "LAMYNUS-SNAP-009",
         "core-minimal/SnapBetween.svg"
     ),
     icon!(
@@ -3275,7 +3275,7 @@ const SIDEBAR_PALETTE: &[Icon] = &[
     icon!(
         "AllObjectInfo",
         "AllObjectInfo",
-        "OM9-INFO-003",
+        "LAMYNUS-INFO-003",
         "core-minimal/AllObjectInfo.svg"
     ),
     icon!(
@@ -3287,7 +3287,7 @@ const SIDEBAR_PALETTE: &[Icon] = &[
     icon!(
         "ProjectNotes",
         "ProjectNotes",
-        "OM9-INFO-006",
+        "LAMYNUS-INFO-006",
         "core-minimal/ProjectNotes.svg"
     ),
     icon!(
@@ -3299,7 +3299,7 @@ const SIDEBAR_PALETTE: &[Icon] = &[
     icon!(
         "RhinoHistoryON",
         "RhinoHistoryON",
-        "OM9-INFO-015",
+        "LAMYNUS-INFO-015",
         "core-minimal/RhinoHistoryON.svg"
     ),
     icon!(
@@ -3317,7 +3317,7 @@ const SIDEBAR_PALETTE: &[Icon] = &[
     icon!(
         "InfoSettingsGVClearHistory",
         "InfoSettingsGVClearHistory",
-        "OM9-INFO-016",
+        "LAMYNUS-INFO-016",
         "core-minimal/InfoSettingsGVClearHistory.svg"
     ),
     icon!(
@@ -3335,13 +3335,13 @@ const SIDEBAR_PALETTE: &[Icon] = &[
     icon!(
         "InfoSettingsBoxEdit",
         "InfoSettingsBoxEdit",
-        "OM9-INFO-009",
+        "LAMYNUS-INFO-009",
         "core-minimal/InfoSettingsBoxEdit.svg"
     ),
     icon!(
         "InfoSettingsLibraries",
         "InfoSettingsLibraries",
-        "OM9-INFO-011",
+        "LAMYNUS-INFO-011",
         "core-minimal/InfoSettingsLibraries.svg"
     ),
     icon!(
@@ -3359,7 +3359,7 @@ const SIDEBAR_PALETTE: &[Icon] = &[
     icon!(
         "InfoSettingsDesignReport",
         "InfoSettingsDesignReport",
-        "OM9-INFO-014",
+        "LAMYNUS-INFO-014",
         "core-minimal/InfoSettingsDesignReport.svg"
     ),
     icon!(
@@ -3371,7 +3371,7 @@ const SIDEBAR_PALETTE: &[Icon] = &[
     icon!(
         "InfoSettingsGumballAlignment",
         "InfoSettingsGumballAlignment",
-        "OM9-INFO-021",
+        "LAMYNUS-INFO-021",
         "core-minimal/InfoSettingsGumballAlignment.svg"
     ),
     icon!(
@@ -3383,7 +3383,7 @@ const SIDEBAR_PALETTE: &[Icon] = &[
     icon!(
         "InfoSettingsGumballON",
         "InfoSettingsGumballON",
-        "OM9-INFO-020",
+        "LAMYNUS-INFO-020",
         "core-minimal/InfoSettingsGumballON.svg"
     ),
 ];
@@ -3659,14 +3659,14 @@ mod tests {
         let mut output = context.run_ui(egui::RawInput::default(), |ui| {
             let rect = egui::Rect::from_min_size(ui.cursor().min, egui::vec2(24.0, 24.0));
             icons.paint(ui, rect, "Line");
-            icons.paint(ui, rect, "OM9-CURVE-002");
+            icons.paint(ui, rect, "LAMYNUS-CURVE-002");
             icons.paint(ui, rect, "CurveLineSingleLine");
             icons.paint(ui, rect, "not-an-icon");
         });
         output.textures_delta.clear(); // Headless fixture has no GPU texture consumer.
         assert_eq!(icons.textures.len(), 1);
         assert!(icons.textures["Line"].is_some());
-        assert_eq!(icon_name("OM9-GEM-013"), Some("Emerald"));
+        assert_eq!(icon_name("LAMYNUS-GEM-013"), Some("Emerald"));
         assert_eq!(icon_name("not-an-icon"), None);
     }
 

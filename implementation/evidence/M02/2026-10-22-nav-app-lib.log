@@ -1,6 +1,6 @@
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 14.00s
-     Running unittests src\lib.rs (L:/om9-target\debug\deps\om9_app-b418a9bda46e9e6a.exe)
+     Running unittests src\lib.rs (L:/lamynus-target\debug\deps\lamynus_app-b418a9bda46e9e6a.exe)
 
 running 148 tests
 test camera_rig::tests::zoom_is_multiplicative_and_clamped ... ok

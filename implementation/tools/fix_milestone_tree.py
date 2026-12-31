@@ -2,15 +2,15 @@
 """Fix the four planning-tree defects found by `audit_milestone_tree.py`.
 
 1. The M07 "L2-01-12" folder is a *placement shell*: its four L4 records belong to the canonical
-   `OM9-L2-01-12` (owner_module_id says so) and must stay in M07, but the copied `L2.json`/`l3.json`
+   `LAMYNUS-L2-01-12` (owner_module_id says so) and must stay in M07, but the copied `L2.json`/`l3.json`
    duplicate ids that M01 already owns. Move the four L4 folders under
-   `M07 - Cutters/placements/OM9-L3-01-12-008/` and delete the duplicated shells; record the
+   `M07 - Cutters/placements/LAMYNUS-L3-01-12-008/` and delete the duplicated shells; record the
    placement in M07's L1 the way M08 records cross-milestone placements.
 2. M03 hosts M08's 44 L4 records without saying so; record `hosted_l4_from`.
 3. M03..M08, M09 and AFTER declare no `depends_on_milestones`, so nothing in the tree prevents
    executing geometry before the OCCT bridge; add the real dependencies.
 4. Layer clipboard/exchange has no L3 owner (only one unrelated AFTER record matches); record the gap
-   on the nearest owner (`OM9-L2-03-14`) instead of inventing plan items.
+   on the nearest owner (`LAMYNUS-L2-03-14`) instead of inventing plan items.
 
     python implementation/tools/fix_milestone_tree.py            # dry run, prints the plan
     python implementation/tools/fix_milestone_tree.py --apply
@@ -31,7 +31,7 @@ M09 = TREE / "M09 - Acceptance and Release Gates"
 AFTER = TREE / "ZAFTER - Extensions"
 
 DUPLICATE = M07 / "L2-01-12 - Be Native Project Codec Stl Export"
-PLACEMENT = M07 / "placements" / "OM9-01-12-008"
+PLACEMENT = M07 / "placements" / "LAMYNUS-01-12-008"
 
 DEPENDENCIES = {
     "M03": ["M01"],
@@ -68,7 +68,7 @@ def main() -> int:
     print("milestone tree fix", "(apply)" if args.apply else "(dry run)")
 
     # ---------------------------------------------------------------- fix 1
-    print("\n[1] M07 placement shell -> placements/OM9-L3-01-12-008")
+    print("\n[1] M07 placement shell -> placements/LAMYNUS-L3-01-12-008")
     assert_intended(DUPLICATE, "M07 - Cutters", "L2-01-12")
     l2 = DUPLICATE / "L2.json"
     l3 = DUPLICATE / "L3-008 - STL Tessellation Export Codec"
@@ -91,7 +91,7 @@ def main() -> int:
             PLACEMENT / "placement.json",
             {
                 "schema": "lamynus.placement.v1",
-                "l3_id": "OM9-L3-01-12-008",
+                "l3_id": "LAMYNUS-L3-01-12-008",
                 "owner_milestone": "M01",
                 "owner_l2_id": duplicate_l2.get("id"),
                 "target_milestone": "M07",
@@ -103,12 +103,12 @@ def main() -> int:
         )
         m07_l1 = M07 / "L1.json"
         data = read(m07_l1)
-        data["l3_placed_by_milestone"] = {"OM9-L3-01-12-008": "M01"}
+        data["l3_placed_by_milestone"] = {"LAMYNUS-L3-01-12-008": "M01"}
         data["l4_placed_by_milestone"] = {"M01": len(l4_dirs)}
-        data["placement_records"] = ["placements/OM9-01-12-008"]
+        data["placement_records"] = ["placements/LAMYNUS-01-12-008"]
         data["cross_milestone_note"] = (
             "M01 owns L2-01-12/L3-008 and its ids; M07 hosts the delegated E12 execution queue as "
-            "four L4 placement records under placements/OM9-L3-01-12-008 (no duplicated L2/L3 ids)."
+            "four L4 placement records under placements/LAMYNUS-L3-01-12-008 (no duplicated L2/L3 ids)."
         )
         write(m07_l1, data)
         print(f"  deleted {DUPLICATE.relative_to(ROOT)} (duplicated ids removed)")

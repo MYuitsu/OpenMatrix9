@@ -1,4 +1,4 @@
-//! OM9-CURVE-005 analytic construction. Bounds/plane choices are Lamynus policy.
+//! LAMYNUS-CURVE-005 analytic construction. Bounds/plane choices are Lamynus policy.
 use std::f64::consts::{PI, TAU};
 #[path = "circle_fit.rs"]
 mod fit;

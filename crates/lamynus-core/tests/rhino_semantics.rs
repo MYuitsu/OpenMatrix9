@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `OM9-L2-02-01` — Rhino-like object semantics.
+//! `LAMYNUS-L2-02-01` — Rhino-like object semantics.
 //!
 //! Every expected value is structural (kind, count, domain, loop, class) or analytic (a 10x20x30
 //! box, a unit split), so a wrong classifier cannot pass by matching its own output.

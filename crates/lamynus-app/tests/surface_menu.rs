@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Menu-binding acceptance for `OM9-L2-03-17`: every documented Surface Tools row
+//! Menu-binding acceptance for `LAMYNUS-L2-03-17`: every documented Surface Tools row
 //! has one stable command id and an explicit visible disabled reason.
 use lamynus_app::{
     menu_catalog,
@@ -27,7 +27,7 @@ fn every_documented_surface_menu_row_has_one_stable_id_and_icon() {
     for (index, binding) in surface_menu::BINDINGS.iter().enumerate() {
         assert_eq!(
             binding.l3_id,
-            format!("OM9-L3-03-17-{:03}", index + 1),
+            format!("LAMYNUS-L3-03-17-{:03}", index + 1),
             "L3 order"
         );
         assert!(l3.insert(binding.l3_id), "duplicate L3 {}", binding.l3_id);
@@ -107,8 +107,8 @@ fn enabled_rows_dispatch_and_the_remaining_rows_stay_visible_disabled() {
 #[test]
 fn shared_history_icons_keep_distinct_command_ids() {
     // Sweep 1/History share the authored icon but not the command id.
-    let sweep = surface_menu::by_l3("OM9-L3-03-17-001").expect("sweep");
-    let history = surface_menu::by_l3("OM9-L3-03-17-002").expect("history");
+    let sweep = surface_menu::by_l3("LAMYNUS-L3-03-17-001").expect("sweep");
+    let history = surface_menu::by_l3("LAMYNUS-L3-03-17-002").expect("history");
     assert_eq!(sweep.icon, history.icon);
     assert_ne!(sweep.feature, history.feature);
     assert_eq!(
@@ -124,8 +124,8 @@ fn shared_history_icons_keep_distinct_command_ids() {
 #[test]
 fn the_surface_catalog_covers_every_l3_owner() {
     let ids: Vec<&str> = surface_menu::BINDINGS.iter().map(|row| row.l3_id).collect();
-    assert_eq!(ids.first(), Some(&"OM9-L3-03-17-001"));
-    assert_eq!(ids.last(), Some(&"OM9-L3-03-17-038"));
+    assert_eq!(ids.first(), Some(&"LAMYNUS-L3-03-17-001"));
+    assert_eq!(ids.last(), Some(&"LAMYNUS-L3-03-17-038"));
     let session_missing = surface_menu::BINDINGS
         .iter()
         .filter(|row| row.state == BindingState::SessionMissing)
@@ -142,7 +142,7 @@ fn the_surface_catalog_covers_every_l3_owner() {
     assert_eq!(session_missing + owner_missing + implemented, 38);
     for row in surface_menu::BINDINGS {
         assert!(
-            row.owner.starts_with("OM9-L3-") || row.owner == "OM9-L2-03-17",
+            row.owner.starts_with("LAMYNUS-L3-") || row.owner == "LAMYNUS-L2-03-17",
             "{} has no owner candidate",
             row.l3_id
         );
@@ -167,14 +167,14 @@ fn surface_edit_without_selection_or_with_a_curve_is_refused_without_a_transacti
     let mut controller = Controller::new(document, limits).unwrap();
     assert!(
         controller
-            .dispatch("OM9-SURFACE-006", InvocationOrigin::Menu)
+            .dispatch("LAMYNUS-SURFACE-006", InvocationOrigin::Menu)
             .is_err()
     );
     assert_eq!(controller.coordinator().undo_len(), 0);
     controller.select_objects(&[curve_id]).unwrap();
     assert!(
         controller
-            .dispatch("OM9-SURFACE-006", InvocationOrigin::Menu)
+            .dispatch("LAMYNUS-SURFACE-006", InvocationOrigin::Menu)
             .is_err()
     );
     assert_eq!(controller.coordinator().undo_len(), 0);
@@ -201,7 +201,7 @@ fn rebuild_and_unroll_run_from_a_selected_surface_and_commit_one_transaction() {
     controller.select_objects(&[source]).unwrap();
 
     controller
-        .dispatch("OM9-SURFACE-006", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-006", InvocationOrigin::Menu)
         .expect("rebuild");
     assert_eq!(controller.document().entities.len(), 2);
     assert_eq!(controller.coordinator().undo_len(), 1);
@@ -209,7 +209,7 @@ fn rebuild_and_unroll_run_from_a_selected_surface_and_commit_one_transaction() {
     assert_eq!(controller.document().entities.len(), 1);
 
     controller
-        .dispatch("OM9-SURFACE-134", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-134", InvocationOrigin::Menu)
         .expect("unroll");
     assert_eq!(controller.document().entities.len(), 2);
     let added = controller
@@ -242,7 +242,7 @@ fn offset_and_extrude_normal_wait_for_distance_and_commit_one_surface() {
     controller.select_objects(&[source]).unwrap();
 
     controller
-        .dispatch("OM9-SURFACE-025", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-025", InvocationOrigin::Menu)
         .unwrap();
     assert!(controller.prompt().contains("Offset distance"));
     controller.submit("2").unwrap();
@@ -251,7 +251,7 @@ fn offset_and_extrude_normal_wait_for_distance_and_commit_one_surface() {
     controller.undo().unwrap();
 
     controller
-        .dispatch("OM9-SURFACE-133", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-133", InvocationOrigin::Menu)
         .unwrap();
     assert!(controller.prompt().contains("Extrude distance"));
     controller.submit("1.5").unwrap();
@@ -278,7 +278,7 @@ fn a_zero_offset_is_refused_and_cancel_clears_the_prompt() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&[source]).unwrap();
     controller
-        .dispatch("OM9-SURFACE-025", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-025", InvocationOrigin::Menu)
         .unwrap();
     assert!(controller.submit("0").is_err());
     assert_eq!(controller.document().entities.len(), 1);
@@ -292,7 +292,7 @@ fn plane_from_corners_collects_three_points_and_refuses_collinear_input() {
     let mut controller =
         Controller::new(Document::new("plane corners"), Limits::default()).unwrap();
     controller
-        .dispatch("OM9-SURFACE-015", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-015", InvocationOrigin::Menu)
         .unwrap();
     assert!(controller.prompt().contains("First corner"));
     controller.submit("0,0,0").unwrap();
@@ -308,7 +308,7 @@ fn plane_from_corners_collects_three_points_and_refuses_collinear_input() {
     let mut collinear =
         Controller::new(Document::new("plane corners refusal"), Limits::default()).unwrap();
     collinear
-        .dispatch("OM9-SURFACE-015", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-015", InvocationOrigin::Menu)
         .unwrap();
     collinear.submit("0,0,0").unwrap();
     collinear.submit("1,0,0").unwrap();
@@ -347,7 +347,7 @@ fn blend_and_loft_combine_two_selected_curves_into_one_surface() {
     controller.select_objects(&[first_id, second_id]).unwrap();
 
     controller
-        .dispatch("OM9-SURFACE-007", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-007", InvocationOrigin::Menu)
         .expect("blend");
     assert_eq!(controller.document().entities.len(), 3);
 
@@ -362,7 +362,7 @@ fn blend_and_loft_combine_two_selected_curves_into_one_surface() {
     controller.undo().unwrap();
 
     controller
-        .dispatch("OM9-SURFACE-109", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-109", InvocationOrigin::Menu)
         .expect("loft");
     assert_eq!(controller.document().entities.len(), 3);
 
@@ -396,7 +396,7 @@ fn network_sweep1_and_sweep2_build_surfaces_from_ordered_curves() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-010", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-010", InvocationOrigin::Menu)
         .expect("network");
     assert_eq!(controller.document().entities.len(), 5);
     assert_eq!(controller.coordinator().undo_len(), 1);
@@ -411,7 +411,7 @@ fn network_sweep1_and_sweep2_build_surfaces_from_ordered_curves() {
     let mut controller = Controller::new(sweep1, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-101", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-101", InvocationOrigin::Menu)
         .expect("sweep 1");
     assert_eq!(controller.document().entities.len(), 3);
 
@@ -426,7 +426,7 @@ fn network_sweep1_and_sweep2_build_surfaces_from_ordered_curves() {
     let mut controller = Controller::new(sweep2, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-003", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-003", InvocationOrigin::Menu)
         .expect("sweep 2");
     assert_eq!(controller.document().entities.len(), 4);
 }
@@ -455,7 +455,7 @@ fn rail_revolve_waits_for_an_axis_and_commits_one_surface() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-019", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-019", InvocationOrigin::Menu)
         .unwrap();
     assert!(controller.prompt().contains("axis"));
     controller.submit("0,0,0,0,0,1").unwrap();
@@ -501,7 +501,7 @@ fn match_surfaces_waits_for_edge_names_and_commits_one_surface() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-128", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-128", InvocationOrigin::Menu)
         .unwrap();
     assert!(controller.prompt().contains("Match source edge"));
     controller.submit("U1,U0").unwrap();
@@ -543,7 +543,7 @@ fn adjust_surface_seam_waits_for_axis_and_tolerance() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&[source]).unwrap();
     controller
-        .dispatch("OM9-SURFACE-038", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-038", InvocationOrigin::Menu)
         .unwrap();
     assert!(controller.prompt().contains("Seam axis"));
     assert!(controller.submit("W,1").is_err(), "bad axis is refused");
@@ -579,7 +579,7 @@ fn soft_edit_moves_nearby_poles_and_commits_one_surface() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&[source]).unwrap();
     controller
-        .dispatch("OM9-SURFACE-037", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-037", InvocationOrigin::Menu)
         .unwrap();
     assert!(controller.prompt().contains("Soft edit"));
     assert!(
@@ -632,7 +632,7 @@ fn soft_edit_copy_no_edits_the_selected_surface_in_place() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&[source]).unwrap();
     controller
-        .dispatch("OM9-SURFACE-037", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-037", InvocationOrigin::Menu)
         .unwrap();
     controller.submit("U=0.5,V=0.5,Dx=0,Dy=0,Dz=2").unwrap();
     controller.submit("Copy=No").unwrap();
@@ -684,7 +684,7 @@ fn soft_edit_fix_edges_keeps_the_boundary_poles() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&[source]).unwrap();
     controller
-        .dispatch("OM9-SURFACE-037", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-037", InvocationOrigin::Menu)
         .unwrap();
     controller
         .submit("U=0.5,V=0.5,Dx=0,Dy=0,Dz=2,FixEdges=Yes")
@@ -729,7 +729,7 @@ fn soft_edit_direction_constraint_projects_the_move() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&[source]).unwrap();
     controller
-        .dispatch("OM9-SURFACE-037", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-037", InvocationOrigin::Menu)
         .unwrap();
     controller
         .submit("U=0.5,V=0.5,Dx=2,Dy=3,Dz=5,DirConstraint=SrfNormal")
@@ -778,7 +778,7 @@ fn soft_edit_rejects_an_unknown_option_and_keeps_running() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&[source]).unwrap();
     controller
-        .dispatch("OM9-SURFACE-037", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-037", InvocationOrigin::Menu)
         .unwrap();
     assert!(controller.submit("UDistance=0").is_err());
     assert!(controller.submit("Copy=maybe").is_err());
@@ -822,7 +822,7 @@ fn tween_surfaces_waits_for_a_fraction_and_commits_one_surface() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-027", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-027", InvocationOrigin::Menu)
         .unwrap();
     assert!(controller.prompt().contains("Tween fraction"));
     assert!(
@@ -862,7 +862,7 @@ fn extend_surface_waits_for_edge_and_distance() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&[source]).unwrap();
     controller
-        .dispatch("OM9-SURFACE-033", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-033", InvocationOrigin::Menu)
         .unwrap();
     assert!(controller.prompt().contains("Extend edge"));
     assert!(controller.submit("W1,5").is_err(), "bad edge is refused");
@@ -903,7 +903,7 @@ fn profile_sweep_uses_the_sweep1_service() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-005", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-005", InvocationOrigin::Menu)
         .expect("profile sweep");
     assert_eq!(controller.document().entities.len(), 3);
     assert_eq!(controller.coordinator().undo_len(), 1);
@@ -934,7 +934,7 @@ fn sweep_multi_creates_one_surface_per_profile_in_one_transaction() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-032", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-032", InvocationOrigin::Menu)
         .expect("sweep multi");
     assert_eq!(controller.document().entities.len(), 5);
     assert_eq!(controller.coordinator().undo_len(), 1);
@@ -977,7 +977,7 @@ fn merge_surfaces_joins_two_matching_boundaries() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-127", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-127", InvocationOrigin::Menu)
         .expect("merge");
     assert_eq!(controller.document().entities.len(), 3);
     assert_eq!(controller.coordinator().undo_len(), 1);
@@ -1016,7 +1016,7 @@ fn patch_builds_a_four_boundary_surface() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-011", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-011", InvocationOrigin::Menu)
         .expect("patch");
     assert_eq!(controller.document().entities.len(), 5);
     assert_eq!(controller.coordinator().undo_len(), 1);
@@ -1034,7 +1034,7 @@ fn cutting_plane_collects_three_points_and_commits_a_plane() {
     let mut controller =
         Controller::new(Document::new("cutting plane"), Limits::default()).unwrap();
     controller
-        .dispatch("OM9-SURFACE-039", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-039", InvocationOrigin::Menu)
         .unwrap();
     assert!(controller.prompt().contains("First corner"));
     controller.submit("0,0,0").unwrap();
@@ -1065,7 +1065,7 @@ fn split_at_isocurve_creates_two_surfaces_in_one_transaction() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&[source]).unwrap();
     controller
-        .dispatch("OM9-SURFACE-034", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-034", InvocationOrigin::Menu)
         .unwrap();
     assert!(controller.prompt().contains("Split axis"));
     assert!(
@@ -1103,7 +1103,7 @@ fn drape_builds_a_surface_over_selected_points() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-030", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-030", InvocationOrigin::Menu)
         .expect("drape");
     assert_eq!(controller.document().entities.len(), 5);
     assert_eq!(controller.coordinator().undo_len(), 1);
@@ -1135,7 +1135,7 @@ fn set_surface_tangent_waits_for_edge_and_direction() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&[source]).unwrap();
     controller
-        .dispatch("OM9-SURFACE-040", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-040", InvocationOrigin::Menu)
         .unwrap();
     assert!(controller.prompt().contains("Tangent edge"));
     assert!(
@@ -1179,7 +1179,7 @@ fn extrude_all_creates_one_surface_per_curve() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-117", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-117", InvocationOrigin::Menu)
         .unwrap();
     assert!(controller.prompt().contains("Extrude all height"));
     assert!(controller.submit("0").is_err(), "zero height is refused");
@@ -1222,7 +1222,7 @@ fn edge_curves_build_a_surface_from_two_or_four_edges() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-014", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-014", InvocationOrigin::Menu)
         .expect("edge curves");
     assert_eq!(controller.document().entities.len(), 5);
     assert_eq!(controller.coordinator().undo_len(), 1);
@@ -1254,7 +1254,7 @@ fn planar_curves_build_a_surface_from_coplanar_curves() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-013", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-013", InvocationOrigin::Menu)
         .expect("planar curves");
     assert_eq!(controller.document().entities.len(), 5);
     assert_eq!(controller.coordinator().undo_len(), 1);
@@ -1286,7 +1286,7 @@ fn variable_offset_waits_for_two_distances_and_an_axis() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&[source]).unwrap();
     controller
-        .dispatch("OM9-SURFACE-026", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-026", InvocationOrigin::Menu)
         .unwrap();
     assert!(controller.prompt().contains("Variable offset start"));
     assert!(controller.submit("1,5,W").is_err(), "bad axis is refused");
@@ -1322,7 +1322,7 @@ fn shrink_surface_waits_for_a_uv_subdomain() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&[source]).unwrap();
     controller
-        .dispatch("OM9-SURFACE-012", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-012", InvocationOrigin::Menu)
         .unwrap();
     assert!(controller.prompt().contains("Shrink u0"));
     assert!(
@@ -1366,7 +1366,7 @@ fn variable_blend_waits_for_tangent_scales() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-008", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-008", InvocationOrigin::Menu)
         .unwrap();
     assert!(controller.prompt().contains("Blend start scale"));
     assert!(controller.submit("1").is_err(), "one scale is refused");
@@ -1403,7 +1403,7 @@ fn reopened_trim_scene_survives_untrim_undo_redo_and_save() {
         assert!(vertices.iter().all(|p|(2.-1e-9..=8.+1e-9).contains(&p[0])&&(2.-1e-9..=8.+1e-9).contains(&p[1])));
     };
     check_source(&controller);
-    controller.select_objects(&[id]).unwrap();controller.dispatch("OM9-SURFACE-017",InvocationOrigin::Menu).unwrap();
+    controller.select_objects(&[id]).unwrap();controller.dispatch("LAMYNUS-SURFACE-017",InvocationOrigin::Menu).unwrap();
     assert_eq!(controller.scene().unwrap().objects.len(),2);check_source(&controller);
     controller.undo().unwrap();assert_eq!(controller.scene().unwrap().objects.len(),1);check_source(&controller);
     controller.redo().unwrap();assert_eq!(controller.scene().unwrap().objects.len(),2);check_source(&controller);
@@ -1438,7 +1438,7 @@ fn untrim_removes_a_trim_extension_and_refuses_an_untrimmed_surface() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&[id]).unwrap();
     controller
-        .dispatch("OM9-SURFACE-017", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-017", InvocationOrigin::Menu)
         .expect("untrim");
     assert_eq!(controller.document().entities.len(), 2);
     assert_eq!(controller.coordinator().undo_len(), 1);
@@ -1473,7 +1473,7 @@ fn untrim_removes_a_trim_extension_and_refuses_an_untrimmed_surface() {
     plain_controller.select_objects(&[plain_id]).unwrap();
     assert!(
         plain_controller
-            .dispatch("OM9-SURFACE-017", InvocationOrigin::Menu)
+            .dispatch("LAMYNUS-SURFACE-017", InvocationOrigin::Menu)
             .is_err()
     );
 }
@@ -1502,7 +1502,7 @@ fn chamfer_surfaces_waits_for_a_setback() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-023", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-023", InvocationOrigin::Menu)
         .unwrap();
     assert!(controller.prompt().contains("Chamfer setback"));
     assert!(controller.submit("0").is_err(), "zero setback is refused");
@@ -1547,7 +1547,7 @@ fn fillet_and_variable_chamfer_strips_commit_surfaces() {
 
     let (mut fillet, ids) = build();
     fillet
-        .dispatch("OM9-SURFACE-020", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-020", InvocationOrigin::Menu)
         .unwrap();
     assert!(fillet.prompt().contains("Fillet radius"));
     assert!(
@@ -1570,7 +1570,7 @@ fn fillet_and_variable_chamfer_strips_commit_surfaces() {
 
     let (mut variable, _ids) = build();
     variable
-        .dispatch("OM9-SURFACE-022", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-022", InvocationOrigin::Menu)
         .unwrap();
     variable.submit("5,7").unwrap();
     assert_eq!(variable.document().entities.len(), 3);
@@ -1578,7 +1578,7 @@ fn fillet_and_variable_chamfer_strips_commit_surfaces() {
 
     let (mut chamfer, _) = build();
     chamfer
-        .dispatch("OM9-SURFACE-024", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-024", InvocationOrigin::Menu)
         .unwrap();
     chamfer.submit("1,3").unwrap();
     assert_eq!(chamfer.document().entities.len(), 3);
@@ -1624,7 +1624,7 @@ fn sweep1_history_builds_a_multi_profile_brep_and_records_history() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-102", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-102", InvocationOrigin::Menu)
         .expect("sweep 1 history");
     assert!(controller.prompt().contains("Sweep options"));
     {
@@ -1684,7 +1684,7 @@ fn sweep2_history_builds_a_two_rail_brep_and_records_history() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-104", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-104", InvocationOrigin::Menu)
         .expect("sweep 2 history");
     assert!(controller.prompt().contains("Sweep options"));
     controller.submit("simple,flip").expect("sweep options");
@@ -1769,7 +1769,7 @@ fn sweep4_rectangles(reverse: bool) {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-119", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-119", InvocationOrigin::Menu)
         .expect("sweep 4");
     assert_eq!(controller.document().entities.len(), 7);
     assert_eq!(controller.coordinator().undo_len(), 1);
@@ -1876,7 +1876,7 @@ fn sweep4_resolves_rails_from_four_rail_profile_metadata() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&profile_ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-119", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-119", InvocationOrigin::Menu)
         .expect("sweep 4 metadata");
     assert_eq!(controller.document().entities.len(), 7);
     let added = controller
@@ -1910,7 +1910,7 @@ fn sweep2_slash_collects_two_alignment_points() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-104", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-104", InvocationOrigin::Menu)
         .expect("sweep 2 history");
     controller.submit("slash").expect("slash option");
     assert!(controller.prompt().contains("Slash point"));
@@ -1996,7 +1996,7 @@ fn four_rail_profile_command_tags_profiles_then_sweep4_uses_them() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&all).unwrap();
     controller
-        .dispatch("OM9-TOOLS-004", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-TOOLS-004", InvocationOrigin::Menu)
         .expect("four rail profile");
     for id in profile_ids {
         assert!(
@@ -2007,7 +2007,7 @@ fn four_rail_profile_command_tags_profiles_then_sweep4_uses_them() {
     }
     controller.select_objects(&profile_ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-119", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-119", InvocationOrigin::Menu)
         .expect("sweep 4 metadata");
     assert_eq!(controller.document().entities.len(), 7);
 }
@@ -2036,7 +2036,7 @@ fn extrude_all_height_uses_the_shared_option_entry() {
     let mut controller = Controller::new(document, Limits::default()).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-117", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-117", InvocationOrigin::Menu)
         .unwrap();
     let option = controller
         .command_options()
@@ -2076,7 +2076,7 @@ fn chamfer_setback_uses_the_shared_option_entry() {
     let mut controller = Controller::new(document, Limits::default()).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-023", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-023", InvocationOrigin::Menu)
         .unwrap();
     let option = controller
         .command_options()
@@ -2116,7 +2116,7 @@ fn fillet_radius_options_use_the_shared_entry() {
     let mut controller = Controller::new(document, Limits::default()).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-020", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-020", InvocationOrigin::Menu)
         .unwrap();
     let radius = controller
         .command_options()
@@ -2140,7 +2140,7 @@ fn fillet_radius_options_use_the_shared_entry() {
     let mut variable = Controller::new(document, Limits::default()).unwrap();
     variable.select_objects(&ids).unwrap();
     variable
-        .dispatch("OM9-SURFACE-022", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-022", InvocationOrigin::Menu)
         .unwrap();
     let start = variable
         .command_options()
@@ -2189,7 +2189,7 @@ fn variable_chamfer_options_stage_start_then_end() {
     let mut controller = Controller::new(document, Limits::default()).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-024", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-024", InvocationOrigin::Menu)
         .unwrap();
     let start = controller
         .command_options()
@@ -2240,7 +2240,7 @@ fn variable_blend_options_stage_start_then_end() {
     let mut controller = Controller::new(document, Limits::default()).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-008", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-008", InvocationOrigin::Menu)
         .unwrap();
     let start = controller
         .command_options()
@@ -2286,7 +2286,7 @@ fn variable_offset_options_stage_start_end_axis() {
     let mut controller = Controller::new(document, Limits::default()).unwrap();
     controller.select_objects(&[source]).unwrap();
     controller
-        .dispatch("OM9-SURFACE-026", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-026", InvocationOrigin::Menu)
         .unwrap();
     for (name, draft, value) in [
         ("Start", "Start=", "Start=1"),
@@ -2327,7 +2327,7 @@ fn soft_edit_options_stage_the_base_point_and_documented_options() {
     let mut controller = Controller::new(document, Limits::default()).unwrap();
     controller.select_objects(&[source]).unwrap();
     controller
-        .dispatch("OM9-SURFACE-037", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-037", InvocationOrigin::Menu)
         .unwrap();
     for (name, value) in [
         ("U", "U=0.5"),
@@ -2427,7 +2427,7 @@ fn every_surface_command_line_name_resolves_like_its_menu_row() {
             // registry keeps the curve command and a surface selection picks the surface row.
             assert_eq!(
                 Controller::resolve_alias(binding.command_line),
-                Some("OM9-CURVE-009")
+                Some("LAMYNUS-CURVE-009")
             );
             continue;
         }
@@ -2455,7 +2455,7 @@ fn every_surface_command_line_name_resolves_like_its_menu_row() {
     assert_eq!(resolved, 37);
     assert_eq!(
         Controller::resolve_alias("Soft Edit"),
-        Some("OM9-CURVE-055"),
+        Some("LAMYNUS-CURVE-055"),
         "the Curve row keeps the shared label without a surface selection"
     );
 }
@@ -2480,11 +2480,11 @@ fn typed_shared_labels_follow_the_selected_object() {
     controller.select_objects(&[source]).unwrap();
     assert_eq!(
         controller.resolve_typed_command("Soft Edit"),
-        Some("OM9-SURFACE-037")
+        Some("LAMYNUS-SURFACE-037")
     );
     assert_eq!(
         controller.resolve_typed_command("Rebuild"),
-        Some("OM9-SURFACE-006")
+        Some("LAMYNUS-SURFACE-006")
     );
     controller.submit("Soft Edit").expect("surface soft edit");
     assert!(controller.prompt().contains("Soft edit"));
@@ -2507,11 +2507,11 @@ fn typed_shared_labels_follow_the_selected_object() {
     curve_controller.select_objects(&[curve_id]).unwrap();
     assert_eq!(
         curve_controller.resolve_typed_command("Soft Edit"),
-        Some("OM9-CURVE-055")
+        Some("LAMYNUS-CURVE-055")
     );
     assert_eq!(
         curve_controller.resolve_typed_command("Rebuild"),
-        Some("OM9-CURVE-009")
+        Some("LAMYNUS-CURVE-009")
     );
 }
 
@@ -2598,7 +2598,7 @@ fn typed_offset_srf_runs_the_same_service_as_the_menu_row() {
     };
 
     let mut menu = build();
-    menu.dispatch("OM9-SURFACE-025", InvocationOrigin::Menu)
+    menu.dispatch("LAMYNUS-SURFACE-025", InvocationOrigin::Menu)
         .unwrap();
     menu.submit("2").unwrap();
     let mut typed = build();
@@ -2661,7 +2661,7 @@ fn sweep_history_offers_closed_only_for_a_closed_rail_and_two_profiles() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-102", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-102", InvocationOrigin::Menu)
         .expect("sweep 1 history");
     // Matrix p183: Closed=Yes is the default when the rail is closed and two profiles exist.
     assert!(
@@ -2741,7 +2741,7 @@ fn sweep_history_hides_closed_for_an_open_rail() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-102", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-102", InvocationOrigin::Menu)
         .expect("sweep 1 history");
     assert!(
         !controller.prompt().contains("Closed="),
@@ -2791,7 +2791,7 @@ fn match_surfaces_accepts_the_documented_continuity_option() {
     let mut controller = Controller::new(document, limits).unwrap();
     controller.select_objects(&ids).unwrap();
     controller
-        .dispatch("OM9-SURFACE-128", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-128", InvocationOrigin::Menu)
         .unwrap();
     assert!(controller.submit("Continuity=Sideways").is_err());
     assert!(controller.prompt().contains("Match source edge"));
@@ -2839,15 +2839,15 @@ fn every_authored_surface_menu_icon_maps_to_an_available_command() {
     // The four menu-only commands answer on the typed command line too.
     assert_eq!(
         Controller::resolve_alias("Revolve"),
-        Some("OM9-SURFACE-018")
+        Some("LAMYNUS-SURFACE-018")
     );
     assert_eq!(
         Controller::resolve_alias("Heightfield"),
-        Some("OM9-SURFACE-031")
+        Some("LAMYNUS-SURFACE-031")
     );
-    assert_eq!(Controller::resolve_alias("Smash"), Some("OM9-SURFACE-141"));
+    assert_eq!(Controller::resolve_alias("Smash"), Some("LAMYNUS-SURFACE-141"));
     assert_eq!(
         Controller::resolve_alias("RefitSrf"),
-        Some("OM9-SURFACE-142")
+        Some("LAMYNUS-SURFACE-142")
     );
 }

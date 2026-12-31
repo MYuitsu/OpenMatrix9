@@ -78,7 +78,7 @@ fn extract_wireframe_rejects_trimmed_surfaces_without_partial_output() {
             c.submit("Point").unwrap(); c.submit("1,2,3").unwrap(); c.undo().unwrap();
             c.select_objects(if multiple { &ids[..] } else { &ids[..1] }).unwrap();
             let before = c.document().clone();
-            let result = if menu { c.dispatch("OM9-CURVE-054", lamynus_app::session::InvocationOrigin::Menu) }
+            let result = if menu { c.dispatch("LAMYNUS-CURVE-054", lamynus_app::session::InvocationOrigin::Menu) }
                 else { c.submit("ExtractWireframe") };
             assert!(result.is_err(), "trimmed source must not yield untrimmed boundaries: multiple={multiple}, menu={menu}");
             assert_eq!(c.document(), &before);
@@ -125,7 +125,7 @@ fn extract_wireframe_trimmed_plane_preserves_loops_and_undo() {
                 assert_eq!(c.coordinator().redo_len(), 1);
                 drop(pressure);
             }
-            if menu { c.dispatch("OM9-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
+            if menu { c.dispatch("LAMYNUS-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
             else { c.submit("ExtractWireframe").unwrap(); }
             let outputs: Vec<_> = c.document().entities.values().filter(|e| e.label == "ExtractWire" && e.placement == Transform::translation([20.,30.,4.])).collect();
             assert_eq!(outputs.len(), 7);
@@ -191,8 +191,8 @@ fn trimmed_plane_commands_accept_subdivided_straight_boundaries() {
     let seed = Controller::new(doc, limits).unwrap();
     let world = |p: [f64;2]| [20. + 10.*p[0], 30. + 10.*p[1], 4.];
     let boundary: Vec<_> = [outer, inner].iter().flat_map(|polygon| (0..polygon.len()).map(move |i| [world(polygon[i]), world(polygon[(i+1)%polygon.len()])])).collect();
-    for (command, feature, label) in [("ExtractWireframe","OM9-CURVE-054","ExtractWire"),
-        ("DupBorder","OM9-CURVE-039","DupBorder"), ("ExtractIsocurve","OM9-CURVE-019","ExtractIsocurve")] {
+    for (command, feature, label) in [("ExtractWireframe","LAMYNUS-CURVE-054","ExtractWire"),
+        ("DupBorder","LAMYNUS-CURVE-039","DupBorder"), ("ExtractIsocurve","LAMYNUS-CURVE-019","ExtractIsocurve")] {
         for menu in [false, true] {
             for axis in if command == "ExtractIsocurve" { &['U','V'][..] } else { &['U'][..] } {
                 let mut c = reopen_controller(&seed, limits); c.select_objects(&[id]).unwrap(); let before = c.document().clone();
@@ -234,7 +234,7 @@ fn trimmed_bilinear_surface_diagonal_boundaries_preserve_source_geometry() {
     let plane=lamynus_core::surface_kernel::plane([0.,0.,0.],[1.,0.,0.],[0.,1.,0.],10.,10.,&limits).unwrap();
     let mut other=Entity::new("plane",Geometry::Surface(plane),None);other.placement=Transform::translation([40.,0.,0.]);let other_id=other.id;
     let mut doc=Document::new("bilinear trim");doc.entities.insert(id,entity);doc.entities.insert(other_id,other);let seed=Controller::new(doc,limits).unwrap();
-    for (command,feature,label) in [("ExtractWireframe","OM9-CURVE-054","ExtractWire"),("DupBorder","OM9-CURVE-039","DupBorder")] {for menu in [false,true] {for multiple in [false,true] {
+    for (command,feature,label) in [("ExtractWireframe","LAMYNUS-CURVE-054","ExtractWire"),("DupBorder","LAMYNUS-CURVE-039","DupBorder")] {for menu in [false,true] {for multiple in [false,true] {
         let mut c=reopen_controller(&seed,limits);c.submit("Point").unwrap();c.submit("1,2,3").unwrap();c.undo().unwrap();let selection=[id,other_id];c.select_objects(if multiple {&selection[..]}else{&selection[..1]}).unwrap();let before=c.document().clone();
         let pressure=c.coordinator().reserve_remaining_external_memory_with_held(lamynus_core::budget::memory::MemoryClass::Kernel,None,c.scene_cache_usage().unwrap()).unwrap();
         assert!(c.submit(command).is_err());assert_eq!(c.document(),&before);assert_eq!(c.coordinator().redo_len(),1);drop(pressure);
@@ -290,7 +290,7 @@ fn certified_full_seam_cylinder_produces_physical_borders() {
         inners:vec![vec![[0.3,0.4],[0.6,0.4],[0.6,0.6],[0.3,0.6]]],reversed:false};
     let mut entity=Entity::new("full cylinder",Geometry::Surface(surface),None);set_trimmed_surface(&mut entity,&trim,&limits).unwrap();entity.placement=Transform::translation([10.,20.,30.]);let id=entity.id;
     let mut doc=Document::new("full seam trim");doc.entities.insert(id,entity);let seed=Controller::new(doc,limits).unwrap();
-    for (command,feature,label,expected) in [("ExtractWireframe","OM9-CURVE-054","ExtractWire",7),("DupBorder","OM9-CURVE-039","DupBorder",6)] {
+    for (command,feature,label,expected) in [("ExtractWireframe","LAMYNUS-CURVE-054","ExtractWire",7),("DupBorder","LAMYNUS-CURVE-039","DupBorder",6)] {
         for menu in [false,true] {
             let mut c=reopen_controller(&seed,limits);c.submit("Point").unwrap();c.submit("1,2,3").unwrap();c.undo().unwrap();c.select_objects(&[id]).unwrap();let before=c.document().clone();
             let pressure=c.coordinator().reserve_remaining_external_memory_with_held(lamynus_core::budget::memory::MemoryClass::Kernel,None,c.scene_cache_usage().unwrap()).unwrap();
@@ -331,7 +331,7 @@ fn trimmed_cylinder_axis_boundaries_are_exact_after_reopen() {
     let plane=lamynus_core::surface_kernel::plane([0.,0.,0.],[1.,0.,0.],[0.,1.,0.],10.,10.,&limits).unwrap();
     let mut other=Entity::new("plane",Geometry::Surface(plane),None);other.placement=Transform::translation([40.,0.,0.]);let other_id=other.id;
     let mut doc=Document::new("trim cylinder");doc.entities.insert(id,entity);doc.entities.insert(other_id,other);let seed=Controller::new(doc,limits).unwrap();
-    for (command,feature,label) in [("ExtractWireframe","OM9-CURVE-054","ExtractWire"),("DupBorder","OM9-CURVE-039","DupBorder")] {
+    for (command,feature,label) in [("ExtractWireframe","LAMYNUS-CURVE-054","ExtractWire"),("DupBorder","LAMYNUS-CURVE-039","DupBorder")] {
         for menu in [false,true] {for multiple in [false,true] {
             let mut c=reopen_controller(&seed,limits);c.submit("Point").unwrap();c.submit("1,2,3").unwrap();c.undo().unwrap();
             let selection=[id,other_id];c.select_objects(if multiple {&selection[..]} else {&selection[..1]}).unwrap();let before=c.document().clone();
@@ -387,7 +387,7 @@ fn trimmed_plane_with_large_parameter_offset_preserves_source_boundaries() {
     let mut doc=Document::new("offset trim"); doc.entities.insert(id,entity); let seed=Controller::new(doc,limits).unwrap();
     let world=|p:[f64;2]| [20.+2.5*p[0],30.+2.5*p[1],4.];
     let expected:Vec<_>=[outer,inner].iter().flat_map(|poly| (0..poly.len()).map(move |i| [world(poly[i]),world(poly[(i+1)%poly.len()])])).collect();
-    for (command,feature,label) in [("ExtractWireframe","OM9-CURVE-054","ExtractWire"),("DupBorder","OM9-CURVE-039","DupBorder")] {
+    for (command,feature,label) in [("ExtractWireframe","LAMYNUS-CURVE-054","ExtractWire"),("DupBorder","LAMYNUS-CURVE-039","DupBorder")] {
         for menu in [false,true] {
             let mut c=reopen_controller(&seed,limits); c.select_objects(&[id]).unwrap(); let before=c.document().clone();
             if menu {c.dispatch(feature,lamynus_app::session::InvocationOrigin::Menu).unwrap()} else {c.submit(command).unwrap()}
@@ -421,8 +421,8 @@ fn trimmed_affine_plane_with_nonunit_restricted_domains_uses_source_parameters()
     let seed = Controller::new(doc, limits).unwrap();
     let world = |p: [f64;2]| [20. + (p[0]-10.), 30. + (p[1]-2.)*2.5, 4.];
     let boundary: Vec<_> = [outer, inner].iter().flat_map(|loop_| (0..loop_.len()).map(move |i| [world(loop_[i]), world(loop_[(i+1)%loop_.len()])])).collect();
-    for (command, feature, label) in [("ExtractWireframe","OM9-CURVE-054","ExtractWire"),
-        ("DupBorder","OM9-CURVE-039","DupBorder"), ("ExtractIsocurve","OM9-CURVE-019","ExtractIsocurve")] {
+    for (command, feature, label) in [("ExtractWireframe","LAMYNUS-CURVE-054","ExtractWire"),
+        ("DupBorder","LAMYNUS-CURVE-039","DupBorder"), ("ExtractIsocurve","LAMYNUS-CURVE-019","ExtractIsocurve")] {
         for menu in [false, true] {
             for axis in if command == "ExtractIsocurve" { &['U', 'V'][..] } else { &['U'][..] } {
             let mut c = reopen_controller(&seed, limits); c.select_objects(&[id]).unwrap(); let before = c.document().clone();
@@ -521,7 +521,7 @@ fn large_trim_boundary_commands_are_atomic_after_reopen() {
     let expected:Vec<_>=[outer,hole].iter().flat_map(|ring|(0..ring.len()).map(|i| {
         [ring[i],ring[(i+1)%ring.len()]].map(|p|placement.point([10.*p[0],10.*p[1],0.]).unwrap())
     })).collect();
-    for (command,label,menu_id) in [("ExtractWireframe","ExtractWire","OM9-CURVE-054"),("DupBorder","DupBorder","OM9-CURVE-039")] {
+    for (command,label,menu_id) in [("ExtractWireframe","ExtractWire","LAMYNUS-CURVE-054"),("DupBorder","DupBorder","LAMYNUS-CURVE-039")] {
         for menu in [false,true] {
             let mut c=reopen_controller(&seed,limits);
             c.submit("Point").unwrap();c.submit("100,100,100").unwrap();c.undo().unwrap();c.select_objects(&[id]).unwrap();
@@ -568,7 +568,7 @@ fn large_trim_boundary_commands_respect_topology_and_output_limits() {
                     let pressure=c.coordinator().reserve_remaining_external_memory_with_held(MemoryClass::Kernel,None,c.scene_cache_usage().unwrap()).unwrap();
                     assert!(c.submit(command).is_err());assert_eq!(c.document(),&before);assert_eq!(c.coordinator().redo_len(),1);drop(pressure);
                 }
-                if command=="DupBorder" {c.dispatch("OM9-CURVE-039",lamynus_app::session::InvocationOrigin::Menu).unwrap();}
+                if command=="DupBorder" {c.dispatch("LAMYNUS-CURVE-039",lamynus_app::session::InvocationOrigin::Menu).unwrap();}
                 else {c.submit(command).unwrap();}
                 let after=c.document().clone();assert_eq!(after.entities.len(),count+1);
                 let expected:Vec<_>=(0..count).map(|i|[trim.outer[i],trim.outer[(i+1)%count]]
@@ -714,7 +714,7 @@ fn dupborder_trimmed_plane_preserves_loops_and_undo() {
             assert!(c.submit("DupBorder").is_err()); assert_eq!(c.document(), &before); assert_eq!(c.coordinator().redo_len(), 1);
             drop(pressure);
         }
-        if menu { c.dispatch("OM9-CURVE-039", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
+        if menu { c.dispatch("LAMYNUS-CURVE-039", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
         else { c.submit("DupBorder").unwrap(); }
         let outputs: Vec<_> = c.document().entities.values().filter(|e| e.label == "DupBorder").collect();
         assert_eq!(outputs.len(), 7); let mut seen = [false;7];
@@ -754,7 +754,7 @@ fn extract_wireframe_mixed_reopened_sources_are_one_transaction() {
     let mut c = reopen_controller(&seed, limits);
     c.select_objects(&ids).unwrap();
     let before = c.document().clone();
-    if menu { c.dispatch("OM9-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
+    if menu { c.dispatch("LAMYNUS-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
     else { c.submit("ExtractWireframe").unwrap(); }
     let outputs: Vec<_> = c.document().entities.values().filter(|e| e.label == "ExtractWire").collect();
     assert_eq!(outputs.len(), 33);
@@ -1012,7 +1012,7 @@ fn surface_knot_wires_match_display_and_exact_extraction_after_reopen() {
         let RenderBuffers::Mesh { vertices, edges, .. } = obj.buffers.as_ref() else { panic!("surface display") };
         assert_eq!(edges.len(), 88);
         let displayed = vertices[144..].to_vec();
-        if menu { c.dispatch("OM9-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
+        if menu { c.dispatch("LAMYNUS-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
         else { c.submit("ExtractWireframe").unwrap(); }
         let outputs: Vec<_> = c.document().entities.values().filter(|e| e.label == "ExtractWire").collect();
         assert_eq!(outputs.len(), 7);
@@ -1095,7 +1095,7 @@ fn extract_wireframe_closed_cylinder_keeps_one_displayed_seam() {
         let mut document = Document::new("closed cylinder wire"); document.entities.insert(id, entity);
         let mut c = reopen_controller(&Controller::new(document, limits).unwrap(), limits);
         c.select_objects(&[id]).unwrap(); let before = c.document().clone();
-        if menu { c.dispatch("OM9-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
+        if menu { c.dispatch("LAMYNUS-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
         else { c.submit("ExtractWireframe").unwrap(); }
         let curves: Vec<_> = c.document().entities.values().filter(|e| e.label == "ExtractWire").collect();
         let Geometry::Surface(surface) = &c.document().entities[&id].geometry else { panic!("surface") };
@@ -1180,7 +1180,7 @@ fn extract_wireframe_conical_surface_omits_collapsed_apex_curve() {
     for menu in [false, true] {
     let mut c = reopen_controller(&seed, limits);
     c.select_objects(&[id]).unwrap(); let before = c.document().clone();
-    if menu { c.dispatch("OM9-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
+    if menu { c.dispatch("LAMYNUS-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
     else { c.submit("ExtractWireframe").unwrap(); }
     let curves: Vec<_> = c.document().entities.values().filter(|e| e.label == "ExtractWire").collect();
     let curves = without_interior_wires(curves, &surface, &limits);
@@ -1228,7 +1228,7 @@ fn extract_wireframe_mixed_conical_surfaces_keep_nonzero_boundary() {
             lamynus_core::budget::memory::MemoryClass::Kernel,None,c.scene_cache_usage().unwrap()).unwrap();
         assert!(c.submit("ExtractWireframe").is_err()); assert_eq!(c.document(),&before); assert_eq!(c.coordinator().redo_len(),1);
         drop(pressure);
-        if menu { c.dispatch("OM9-CURVE-054",lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
+        if menu { c.dispatch("LAMYNUS-CURVE-054",lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
         else { c.submit("ExtractWireframe").unwrap(); }
         let outputs: Vec<_> = c.document().entities.values().filter(|e| e.label == "ExtractWire").collect();
         assert_eq!(outputs.len(),13);
@@ -1483,7 +1483,7 @@ fn extract_wireframe_closed_curves_are_exact_for_both_display_profiles() {
         assert_eq!(count,3, "one seam and two closed boundary edges");
         c.select_objects(&[id]).unwrap();
         let before = c.coordinator().undo_len();
-        if menu { c.dispatch("OM9-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
+        if menu { c.dispatch("LAMYNUS-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
         else { c.submit("ExtractWireframe").unwrap(); }
         let mut closed = Vec::new();
         let mut seams = 0;
@@ -1523,7 +1523,7 @@ fn extract_wireframe_reopened_sphere_skips_poles_and_keeps_source_seam() {
         let (c, id) = attested_controller(sphere.source(),profile,Transform::translation([10., 0., 0.]),limits);
         let mut c = reopen_controller(&c, limits); c.select_objects(&[id]).unwrap();
         let before = c.document().entities.clone();
-        if menu { c.dispatch("OM9-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
+        if menu { c.dispatch("LAMYNUS-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
         else { c.submit("ExtractWireframe").unwrap(); }
         let curves = checked_boundaries(&c, 2);
         assert_eq!(curves.len(), 1, "one nondegenerate seam, not the two pole edges");
@@ -1693,7 +1693,7 @@ fn extract_wireframe_reopened_affine_box_keeps_source_placement_and_edges() {
         let (c, id) = attested_controller(seed.source(), profile, placement, limits);
         let mut c = reopen_controller(&c, limits); c.select_objects(&[id]).unwrap();
         let before = c.document().entities.clone();
-        if menu { c.dispatch("OM9-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
+        if menu { c.dispatch("LAMYNUS-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
         else { c.submit("ExtractWireframe").unwrap(); }
         let curves: Vec<_> = c.document().entities.values().filter(|e| e.label == "ExtractWire").collect();
         assert!(curves.iter().all(|e|e.placement == placement));
@@ -1767,7 +1767,7 @@ fn extract_wireframe_reopened_native_brep_uses_source_and_one_undo() {
         c.submit("Point").unwrap();c.submit("100,100,100").unwrap();c.undo().unwrap();c.select_objects(&[id]).unwrap();
         let before=c.document().clone();let pressure=c.coordinator().reserve_remaining_external_memory_with_held(lamynus_core::budget::memory::MemoryClass::Kernel,None,c.scene_cache_usage().unwrap()).unwrap();
         assert!(c.submit("ExtractWireframe").is_err());assert_eq!(c.document(),&before);assert_eq!(c.coordinator().redo_len(),1);drop(pressure);
-        if menu {c.dispatch("OM9-CURVE-054",lamynus_app::session::InvocationOrigin::Menu).unwrap();} else {c.submit("ExtractWireframe").unwrap();}
+        if menu {c.dispatch("LAMYNUS-CURVE-054",lamynus_app::session::InvocationOrigin::Menu).unwrap();} else {c.submit("ExtractWireframe").unwrap();}
         let outputs:Vec<_>=c.document().entities.values().filter(|e|e.label=="ExtractWire").collect();let outputs = paired::box_edges(&outputs, [4.,5.,6.], placement); assert_eq!(outputs.len(),12);
         let corners:Vec<_>=(0..8).map(|i|placement.point([if i&1==0 {0.}else{4.},if i&2==0 {0.}else{5.},if i&4==0 {0.}else{6.}]).unwrap()).collect();
         let expected:Vec<_>=(0..8).flat_map(|a|(a+1..8).filter(move |b|((a^b) as u32).count_ones()==1).map(move |b|(a,b))).collect();
@@ -2052,7 +2052,7 @@ fn extract_wireframe_reopened_multiple_boxes_is_one_transaction() {
         let layer = c.document().current_layer;
         c.select_objects(&ids).unwrap(); let before = c.document().entities.clone();
         let undo_before = c.coordinator().undo_len();
-        if menu { c.dispatch("OM9-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
+        if menu { c.dispatch("LAMYNUS-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
         else { c.submit("ExtractWireframe").unwrap(); }
         let curves: Vec<_> = c.document().entities.values().filter(|e| e.label == "ExtractWire").collect();
         assert_eq!(curves.len(), 48);
@@ -2114,7 +2114,7 @@ fn extract_wireframe_multiple_reopened_box_and_cylinder_shell_preserves_edges() 
         doc.entities.insert(a.id, a); doc.entities.insert(b.id, b);
         let seed = paired::controller(doc, limits).unwrap(); let mut c = reopen_controller(&seed, limits);
         c.select_objects(&ids).unwrap(); let before = c.document().entities.clone();
-        if menu { c.dispatch("OM9-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
+        if menu { c.dispatch("LAMYNUS-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
         else { c.submit("ExtractWireframe").unwrap(); }
         let curves = checked_boundaries(&c, 14);
         assert_eq!(curves.len(), 15);
@@ -2156,7 +2156,7 @@ fn extract_wireframe_multiple_affine_cylinder_and_box_match_world_geometry() {
         doc.entities.insert(a.id,a); doc.entities.insert(b.id,b);
         let seed = paired::controller(doc,limits).unwrap(); let mut c = reopen_controller(&seed,limits);
         c.select_objects(&ids).unwrap(); let before = c.document().entities.clone();
-        if menu { c.dispatch("OM9-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
+        if menu { c.dispatch("LAMYNUS-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
         else { c.submit("ExtractWireframe").unwrap(); }
         let mut box_count=0; let mut circular=0; let mut seam=0;
         for entity in checked_boundaries(&c, 14) {
@@ -2197,7 +2197,7 @@ fn extract_wireframe_reopened_affine_circle_extrudes_in_world_direction() {
             ((p[2]-4.).abs()<1e-8 && (q[2]-4.).abs()<1e-8 && (p[0]-q[0]).abs()>1.).then_some(entity.id)
         }).expect("lower extracted closed curve");
         reopened.select_objects(&[curve_id]).unwrap(); let before = reopened.document().entities.clone();
-        if menu { reopened.dispatch("OM9-SOLID-009",lamynus_app::session::InvocationOrigin::Menu).unwrap(); reopened.submit(&height.to_string()).unwrap(); }
+        if menu { reopened.dispatch("LAMYNUS-SOLID-009",lamynus_app::session::InvocationOrigin::Menu).unwrap(); reopened.submit(&height.to_string()).unwrap(); }
         else { reopened.submit(&format!("ExtrudeCrv {height}")).unwrap(); }
         let output = reopened.document().entities.iter().find(|(id,_)| !before.contains_key(id)).expect("extruded solid").1;
         let Geometry::Brep(body) = &output.geometry else { panic!("B-rep") };
@@ -2309,7 +2309,7 @@ fn dupedge_source_circle_menu_cmd_profiles_placement_and_one_undo() {
         assert_eq!(indices.len(), 2);
         select_edges(&mut c, id, &indices);
         let before = c.coordinator().undo_len();
-        if menu { c.dispatch("OM9-CURVE-040", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
+        if menu { c.dispatch("LAMYNUS-CURVE-040", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
         else { c.submit("DupEdge").unwrap(); }
         assert_eq!(c.coordinator().undo_len(), before + 1);
         let mut curves: Vec<_> = c.document().entities.values().filter_map(|e|
@@ -2802,7 +2802,7 @@ fn dupedge_invoke_then_pick_enter_and_cancel() {
     let refs = c.subselection().to_vec();
     c.clear_subselection();
     let before = c.coordinator().snapshot();
-    c.dispatch("OM9-CURVE-040", lamynus_app::session::InvocationOrigin::Menu).unwrap();
+    c.dispatch("LAMYNUS-CURVE-040", lamynus_app::session::InvocationOrigin::Menu).unwrap();
     assert!(c.dupedge_needs_pick());
     assert!(c.submit("").is_err());
     assert!(c.dupedge_needs_pick());
@@ -2969,7 +2969,7 @@ fn wireframe_capture_refusal_preserves_document_and_redo() {
     let pressure = controller.coordinator().reserve_remaining_external_memory_with_held(
         MemoryClass::Kernel, None, controller.scene_cache_usage().unwrap()).unwrap();
     assert!(controller.coordinator().capture_tracked_document(controller.document().id).is_err());
-    assert!(controller.dispatch_wireframe("OM9-CURVE-040").is_err());
+    assert!(controller.dispatch_wireframe("LAMYNUS-CURVE-040").is_err());
     assert_eq!(controller.coordinator().snapshot(), before);
     assert_eq!(controller.coordinator().redo_len(), redo);
     drop(pressure);
@@ -3003,7 +3003,7 @@ fn extract_wireframe_nested_blocks_reopened_instances_and_undo() {
     for menu in [false, true] {
         let mut c = reopen_controller(&seed, limits);
         c.select_objects(&ids).unwrap(); let before = c.document().clone();
-        if menu { c.dispatch("OM9-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
+        if menu { c.dispatch("LAMYNUS-CURVE-054", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
         else { c.submit("ExtractWireframe").unwrap(); }
         let outputs: Vec<_> = c.document().entities.values().filter(|e| e.label == "ExtractWire").collect();
         assert_eq!(outputs.len(), 54);

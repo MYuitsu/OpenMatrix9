@@ -20,7 +20,7 @@ Ba lỗi cần ngăn tận gốc:
 
 1. `AGENTS.md`, `C:/Users/nguye/.codex/RTK.md`, `docs/lamynus-progress.json`.
 2. `skills/lamynus-workflow/SKILL.md`; các reference Rust-first, milestone target, progress.
-3. `Lamynus_Milestones/M01 - CAD Shell, Viewport/L1.json`; owner `OM9-L2-03-10` và L3 `OM9-L3-03-10-003`; command-engine owner `OM9-L2-01-02` cho input/dispatch/session.
+3. `Lamynus_Milestones/M01 - CAD Shell, Viewport/L1.json`; owner `LAMYNUS-L2-03-10` và L3 `LAMYNUS-L3-03-10-003`; command-engine owner `LAMYNUS-L2-01-02` cho input/dispatch/session.
 4. `skills/lamynus-ui/SKILL.md`, `skills/lamynus-workspace-contract/SKILL.md`, reference Command/Curve, `skills/lamynus-build-validation/SKILL.md`.
 5. `crates/lamynus-app/src/command_options.rs`, `polyline_options.rs`, `session/command_options.rs`, `session/polyline.rs`, `ui/command.rs`, `transcript.rs`.
 6. `COMMAND-MATRIX.vi.md`, `OWNER-CARDS.vi.md`, `TASKS.vi.md`, `ACCEPTANCE.csv` trong thư mục này.

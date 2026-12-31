@@ -1,0 +1,14 @@
+{
+  "schema": "lamynus.m01.fixture.v1",
+  "l3": "LAMYNUS-L3-01-05-001",
+  "title": "OCCT FFI Safe Handle Lifecycle",
+  "case": "lamynus-l3-01-05-001-negative",
+  "negative_oracle": "Handle cũ sau khi xoá là stale (không alias object mới); xoá hai lần trả StaleHandle; store không rò slot.",
+  "refusals": [
+    "KernelError::StaleHandle -> Error::Stale(\"kernel handle\")",
+    "KernelError::Unavailable -> Error::Unsupported(\"occt kernel\")"
+  ],
+  "runtime_tests": [
+    "cargo test -p lamynus-core --test brep_kernel"
+  ]
+}

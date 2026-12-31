@@ -11,7 +11,7 @@ nodes/depth64. The FFI checks generation and buffer bounds before any write;
 query and copy retain no native pointer and caller allocation stays caller-side.
 
 The minimal C++ adapter captures bytes before native preparation/transaction and
-stores read-only OM9CurveConstruction with the direct output Shape in its existing
+stores read-only LamynusCurveConstruction with the direct output Shape in its existing
 transaction. Ellipse main output is included. This does not certify a checked
 callback-safe publication, native source snapshot or common GeometryResult.
 The value labels normalized session data explicitly; it does not claim complete
@@ -57,7 +57,7 @@ also remains separate. Offscreen QPA does not certify mouse/OpenGL/viewport beha
 - Global conversion/deviation bounds and complete parameter/topology maps remain unproven. Valid closed native Solid is not a certificate of these contracts.
 - Curve now persists owned normalized constructor state for all six direct commands. Complete original accepted input/quantity/batch history, native FitPoints/path/tangent/reference snapshots, common ConstructCurve GeometryResult, callback-safe checked publication, Ellipse foci, Circle History replay and Rebuild result pairing remain required.
 - Offscreen evidence covers native kernel, command, Qt keys, callbacks and scoped FCStd persistence only. Actual mouse, OpenGL rendering and viewport acceptance remain required; historical graphics cohorts are not current reruns.
-- The two cold hosts verify five named recipes and one indexed54-reference result, with OM9 imported by bootstrap. Unsignalled native root-frame mutations, actual Solid preview leases and complete original lifetime/cache invariants still require evidence.
+- The two cold hosts verify five named recipes and one indexed54-reference result, with LAMYNUS imported by bootstrap. Unsignalled native root-frame mutations, actual Solid preview leases and complete original lifetime/cache invariants still require evidence.
 - Production deployment/ABI acceptance remains pending. An isolated App19/camera-guard GUI host reuses the single shared SDK; no root FreeCAD build or full runtime copy was made.
 
 The [machine checkpoint](2026-10-11-rhino-core-curve-construction.json) records

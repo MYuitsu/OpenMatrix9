@@ -1,0 +1,38 @@
+    Checking lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
+    Checking lamynus-3dm v0.1.0 (H:\Lamynus\crates\lamynus-3dm)
+warning: unused variable: `gem`
+  --> crates\lamynus-app\tests\head_commands.rs:82:26
+   |
+82 |     let (mut controller, gem) = gem_controller(6.0);
+   |                          ^^^ help: if this is intentional, prefix it with an underscore: `_gem`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `gem`
+   --> crates\lamynus-app\tests\head_commands.rs:102:26
+    |
+102 |     let (mut controller, gem) = gem_controller(6.0);
+    |                          ^^^ help: if this is intentional, prefix it with an underscore: `_gem`
+
+warning: unused variable: `gem`
+   --> crates\lamynus-app\tests\head_commands.rs:129:30
+    |
+129 |         let (mut controller, gem) = gem_controller(6.0);
+    |                              ^^^ help: if this is intentional, prefix it with an underscore: `_gem`
+
+warning: unused variable: `gem`
+   --> crates\lamynus-app\tests\head_commands.rs:155:26
+    |
+155 |     let (mut controller, gem) = gem_controller(6.0);
+    |                          ^^^ help: if this is intentional, prefix it with an underscore: `_gem`
+
+warning: `lamynus-app` (test "head_commands") generated 4 warnings (run `cargo fix --test "head_commands" -p lamynus-app` to apply 4 suggestions)
+    Checking lamynus-plugin-host v0.1.0 (H:\Lamynus\crates\lamynus-plugin-host)
+    Checking lamynus-render v0.1.0 (H:\Lamynus\crates\lamynus-render)
+    Checking lamynus-exchange v0.1.0 (H:\Lamynus\crates\lamynus-exchange)
+    Checking lamynus-kernel v0.1.0 (H:\Lamynus\crates\lamynus-kernel)
+    Checking lamynus-archive v0.1.0 (H:\Lamynus\crates\lamynus-archive)
+    Checking lamynus-native-owner v0.1.0 (H:\Lamynus\crates\lamynus-native-owner)
+    Checking lamynus-scene v0.1.0 (H:\Lamynus\crates\lamynus-scene)
+    Checking lamynus-core v0.1.0 (H:\Lamynus\crates\lamynus-core)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 28.14s

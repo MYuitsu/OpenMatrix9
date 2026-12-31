@@ -29,7 +29,7 @@ Mesh/special Explode adapters and Qt controller/command APIs, shared plugin SDK.
   remain explicit. Do not invent a new solver, option or silent mesh fallback.
 - Native input-tree/mesh count/value/segment/byte gates precede geometry copies.
   Native closedness/type/homogeneous-set checks still apply before solve.
-- Reuse standalone OpenMatrix9Gui/shared SDK/cache; no root FreeCAD rebuild.
+- Reuse standalone LamynusGui/shared SDK/cache; no root FreeCAD rebuild.
 - Rust owns policy. C++ resolves native facts/errors and retains GUI ownership;
   no document/Python/kernel pointer escapes into the new scalar ABI.
 - Full chapter remains the objective; creation, Surface/Rebuild/cage and other

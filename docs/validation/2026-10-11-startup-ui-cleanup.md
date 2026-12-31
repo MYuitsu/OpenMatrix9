@@ -1,4 +1,4 @@
-# OpenMatrix9 startup UI cleanup — 2026-10-11
+# Lamynus startup UI cleanup — 2026-10-11
 
 User scope: remove the redundant Import/Export toolbar row and close the empty
 Tasks dock at startup. Standard text menus and the other host toolbars remain.
@@ -15,7 +15,7 @@ model logic, geometry or command state is added to Python or C++.
 - Official FreeCAD 1.1.4, existing packaged plugin: six checks passed, actual host
   exit 0, with a fresh isolated profile. Startup creates a document, hides 3DM and
   Tasks, and keeps the standard menu and Import3dm/Export3dm actions accessible.
-- `build/build-om9-plugin.ps1`: plugin-only compilation/linking succeeded against
+- `build/build-lamynus-plugin.ps1`: plugin-only compilation/linking succeeded against
   the shared SDK at `build/relWithDebInfo`, using the existing plugin cache.
 - Public source audit: 2,423 files, 511 icon bindings, 510 SVG files; zero errors.
 - The tested startup macro was installed in the user's existing launcher, with
@@ -24,17 +24,17 @@ model logic, geometry or command state is added to Python or C++.
 
 Evidence: [stock runtime report](2026-10-11-startup-ui-cleanup-stock.json).
 Runtime screenshot: `H:/FreeCAD-src/build/shared-host-tests/stock-startup-cleanup-fresh/stock-startup-clean.png`.
-Installed macro: `C:/Users/nguye/AppData/Roaming/FreeCAD/v1-1/OM9-launcher/Start-OM9.FCMacro`.
-Backup: `H:/FreeCAD-src/build/om9-startup-deployment-backup-20261011`.
+Installed macro: `C:/Users/nguye/AppData/Roaming/FreeCAD/v1-1/LAMYNUS-launcher/Start-LAMYNUS.FCMacro`.
+Backup: `H:/FreeCAD-src/build/lamynus-startup-deployment-backup-20261011`.
 
 The current user session stays open; the installed macro applies on its next
-OpenMatrix9 shortcut launch. No host build/runtime copy or public release upload
+Lamynus shortcut launch. No host build/runtime copy or public release upload
 was performed. Full interface/menu feature contracts remain partially implemented.
 The existing visible-but-disabled command catalog is unchanged.
 
 The user explicitly approved saving these defaults on 2026-10-11: "ghi vào quy tắt".
 The approved startup rules are recorded in
-[openmatrix9-workspace-contract](../../skills/openmatrix9-workspace-contract/SKILL.md),
+[lamynus-workspace-contract](../../skills/lamynus-workspace-contract/SKILL.md),
 with the UI skill routing to that contract. Repository, packaged-source and
 installed skill copies carry the same approved rule. This authorization does not
 change the runtime validation scope or the lifecycle limits below.

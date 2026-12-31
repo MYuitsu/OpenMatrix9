@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-10-03-004",
+  "id": "LAMYNUS-L3-10-03-004",
   "milestone": "AFTER",
-  "parent_l2_id": "OM9-L2-10-03",
+  "parent_l2_id": "LAMYNUS-L2-10-03",
   "title": "Blend Supports Between Surfaces",
   "runtime_implementation": {
     "tools_blend_supports_2026_12_29": {"status": "partial", "scope": "Blend Supports via gvRPSupport and 3D Printing. Point chain, shared start, quad mirrors and three continuity variants. Mesh output only. See Tools audit.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"}
@@ -13,12 +13,12 @@
   "source_original_path": "specs/90-after/05-jewelry-finishing-after/03-febe-jewelry-print-supports-and-sprues/004-febe-blend-supports-between-surfaces/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-10-03-004",
+    "l3_id": "LAMYNUS-L3-10-03-004",
     "capability_id": "cap.10-03.blend-supports-between-surfaces",
-    "stable_owner_key": "OM9-L2-10-03/blend-supports-between-surfaces",
+    "stable_owner_key": "LAMYNUS-L2-10-03/blend-supports-between-surfaces",
     "title": "Blend Supports Between Surfaces",
     "slug": "blend-supports-between-surfaces",
-    "module_id": "OM9-L2-10-03",
+    "module_id": "LAMYNUS-L2-10-03",
     "module_path": "specs/90-after/05-jewelry-finishing-after/03-febe-jewelry-print-supports-and-sprues/",
     "l3_path": "specs/90-after/05-jewelry-finishing-after/03-febe-jewelry-print-supports-and-sprues/004-febe-blend-supports-between-surfaces/",
     "tag": "febe",

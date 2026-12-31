@@ -3,11 +3,11 @@
     "artifact": "build\\standalone-validation\\ui-artifacts\\many-spheres-128-20261115-ab",
     "sha256": "19bd30c53cdd2a61f7ef914bb20916f8391f15a73006fcbd407e0faa62b72c4d",
     "source_sha256": {
-      "crates/om9-app/src/ui/sphere_boolean_audit.rs": "2e156ab9d86cec04d0b2dad3a4433f61d9cc766ea4eb8015665b49f0891ab292",
-      "crates/om9-app/src/ui.rs": "4bb824abbf5a7d4a8a47543a27b191546d53e2e950d76da2df0c0706b8ea24e1",
-      "crates/om9-app/src/display.rs": "743fea54199fb9c26858999a2d75b2b11e3ac322c2ebf5e4bd0c876f89b343aa",
-      "crates/om9-app/src/gpu_viewport.rs": "7b69b5ad559cb3376aaa5ba819f73a877fbd782e91e5da2fa64bae8fb5401893",
-      "crates/om9-app/src/session/boolean_union_worker.rs": "89b75c447e65579681f44a5ac7461f15ffc908548173898c581c056e5284c21d",
+      "crates/lamynus-app/src/ui/sphere_boolean_audit.rs": "2e156ab9d86cec04d0b2dad3a4433f61d9cc766ea4eb8015665b49f0891ab292",
+      "crates/lamynus-app/src/ui.rs": "4bb824abbf5a7d4a8a47543a27b191546d53e2e950d76da2df0c0706b8ea24e1",
+      "crates/lamynus-app/src/display.rs": "743fea54199fb9c26858999a2d75b2b11e3ac322c2ebf5e4bd0c876f89b343aa",
+      "crates/lamynus-app/src/gpu_viewport.rs": "7b69b5ad559cb3376aaa5ba819f73a877fbd782e91e5da2fa64bae8fb5401893",
+      "crates/lamynus-app/src/session/boolean_union_worker.rs": "89b75c447e65579681f44a5ac7461f15ffc908548173898c581c056e5284c21d",
       "tools/benchmark_sphere_viewport.py": "31b0fef6c99b4ebf0b561cfd3df9bec02f8e08cfb6d62bd479fdd89f9ecec863"
     },
     "analysis_sha256": "07f1c5cd0ee295aa04418d5eb10951c5295b59f3f7600ec9d9fad86e3e728425",
@@ -2253,11 +2253,11 @@
     "artifact": "build\\standalone-validation\\ui-artifacts\\many-spheres-64-20261115-ab",
     "sha256": "19bd30c53cdd2a61f7ef914bb20916f8391f15a73006fcbd407e0faa62b72c4d",
     "source_sha256": {
-      "crates/om9-app/src/ui/sphere_boolean_audit.rs": "2e156ab9d86cec04d0b2dad3a4433f61d9cc766ea4eb8015665b49f0891ab292",
-      "crates/om9-app/src/ui.rs": "4bb824abbf5a7d4a8a47543a27b191546d53e2e950d76da2df0c0706b8ea24e1",
-      "crates/om9-app/src/display.rs": "743fea54199fb9c26858999a2d75b2b11e3ac322c2ebf5e4bd0c876f89b343aa",
-      "crates/om9-app/src/gpu_viewport.rs": "7b69b5ad559cb3376aaa5ba819f73a877fbd782e91e5da2fa64bae8fb5401893",
-      "crates/om9-app/src/session/boolean_union_worker.rs": "89b75c447e65579681f44a5ac7461f15ffc908548173898c581c056e5284c21d",
+      "crates/lamynus-app/src/ui/sphere_boolean_audit.rs": "2e156ab9d86cec04d0b2dad3a4433f61d9cc766ea4eb8015665b49f0891ab292",
+      "crates/lamynus-app/src/ui.rs": "4bb824abbf5a7d4a8a47543a27b191546d53e2e950d76da2df0c0706b8ea24e1",
+      "crates/lamynus-app/src/display.rs": "743fea54199fb9c26858999a2d75b2b11e3ac322c2ebf5e4bd0c876f89b343aa",
+      "crates/lamynus-app/src/gpu_viewport.rs": "7b69b5ad559cb3376aaa5ba819f73a877fbd782e91e5da2fa64bae8fb5401893",
+      "crates/lamynus-app/src/session/boolean_union_worker.rs": "89b75c447e65579681f44a5ac7461f15ffc908548173898c581c056e5284c21d",
       "tools/benchmark_sphere_viewport.py": "31b0fef6c99b4ebf0b561cfd3df9bec02f8e08cfb6d62bd479fdd89f9ecec863"
     },
     "analysis_sha256": "07f1c5cd0ee295aa04418d5eb10951c5295b59f3f7600ec9d9fad86e3e728425",

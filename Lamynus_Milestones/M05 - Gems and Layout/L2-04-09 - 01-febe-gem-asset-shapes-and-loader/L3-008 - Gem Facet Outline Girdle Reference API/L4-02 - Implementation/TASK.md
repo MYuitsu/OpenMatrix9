@@ -1,6 +1,6 @@
-# OM9-M05-L4-09-008-02 — Gem Facet Outline Girdle Reference API
+# LAMYNUS-M05-L4-09-008-02 — Gem Facet Outline Girdle Reference API
 
-**Stage:** E10 (M05) | **Owner:** `OM9-L2-04-09` | **Parent:** `OM9-L3-04-09-008` | **Phase:** `DOMAIN_IMPLEMENTATION`.
+**Stage:** E10 (M05) | **Owner:** `LAMYNUS-L2-04-09` | **Parent:** `LAMYNUS-L3-04-09-008` | **Phase:** `DOMAIN_IMPLEMENTATION`.
 
 **Trạng thái:** `PLANNED_BLOCKED_G00_E09`. Đây là **kế hoạch**, không phải code hay test đã chạy.
 
@@ -39,7 +39,7 @@ geometry access used by downstream settings and cutters.
 
 ## Phụ thuộc task trong M05
 
-`OM9-M05-L4-09-008-01`, `OM9-M05-L4-09-002-02`
+`LAMYNUS-M05-L4-09-008-01`, `LAMYNUS-M05-L4-09-002-02`
 
 ## Hướng dẫn test tay
 

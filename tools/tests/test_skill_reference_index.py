@@ -26,7 +26,7 @@ class ReferenceIndexTests(unittest.TestCase):
         path.write_text(json.dumps({"id": identifier, "title": "Test", "level": "L2", "milestone": "M02"}), encoding="utf-8")
 
     def test_exact_feature_resolves_actual_m02_selection_contract(self):
-        data = self.call("feature", "OM9-L2-01-07")
+        data = self.call("feature", "LAMYNUS-L2-01-07")
         self.assertEqual(data["feature"]["domain"], "M02")
         self.assertEqual(Path(data["spec_file"]).name, "L2.json")
         self.assertIn("M02 - Viewport, Gumball", data["spec_file"])
@@ -34,7 +34,7 @@ class ReferenceIndexTests(unittest.TestCase):
 
     def test_search_filters_milestone_and_preserves_ids(self):
         data = self.call("search", "Subobject Face Edge Vertex", "--domain", "M02")
-        self.assertEqual(data["features"][0]["id"], "OM9-L3-01-07-003")
+        self.assertEqual(data["features"][0]["id"], "LAMYNUS-L3-01-07-003")
         self.assertTrue(all(x["domain"] == "M02" for x in data["features"]))
 
     def test_all_required_stage_documents_exist(self):
@@ -51,17 +51,17 @@ class ReferenceIndexTests(unittest.TestCase):
     def test_documented_feature_commands_resolve_current_milestones(self):
         identifiers = {entry["id"] for entry in router.catalog(ROOT)}
         for guide in (ROOT / "skills").glob("lamynus-*/**/*.md"):
-            for example in re.findall(r"`feature (OM9-[\w-]+)`", guide.read_text(encoding="utf-8")):
+            for example in re.findall(r"`feature (LAMYNUS-[\w-]+)`", guide.read_text(encoding="utf-8")):
                 with self.subTest(guide=guide, example=example):
                     self.assertIn(example, identifiers)
 
     def test_unknown_id_is_a_clear_error(self):
-        data = self.call("feature", "OM9-UNKNOWN-999", expected=2)
-        self.assertIn("OM9-UNKNOWN-999", data["error"])
+        data = self.call("feature", "LAMYNUS-UNKNOWN-999", expected=2)
+        self.assertIn("LAMYNUS-UNKNOWN-999", data["error"])
 
     def test_missing_package_does_not_fallback_to_another_project(self):
         with tempfile.TemporaryDirectory() as temporary:
-            data = self.call("feature", "OM9-L2-01-07", root=Path(temporary), expected=2)
+            data = self.call("feature", "LAMYNUS-L2-01-07", root=Path(temporary), expected=2)
             self.assertIn("Lamynus_Milestones", data["error"])
 
     def test_status_does_not_treat_plan_as_implementation(self):
@@ -83,16 +83,16 @@ class ReferenceIndexTests(unittest.TestCase):
     def test_duplicate_ids_fail_instead_of_picking_arbitrary_record(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            self.record(root, "M01/A/L2.json", "OM9-L2-01-07")
-            self.record(root, "M02/B/L2.json", "OM9-L2-01-07")
-            data = self.call("feature", "OM9-L2-01-07", root=root, expected=2)
+            self.record(root, "M01/A/L2.json", "LAMYNUS-L2-01-07")
+            self.record(root, "M02/B/L2.json", "LAMYNUS-L2-01-07")
+            data = self.call("feature", "LAMYNUS-L2-01-07", root=root, expected=2)
             self.assertIn("Duplicate milestone ID", data["error"])
 
     def test_reference_json_is_not_an_executable_feature_record(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            self.record(root, "M02/A/L2.json", "OM9-L2-01-07")
-            self.record(root, "M02/A/reference/source/l4.json", "OM9-L2-01-07")
+            self.record(root, "M02/A/L2.json", "LAMYNUS-L2-01-07")
+            self.record(root, "M02/A/reference/source/l4.json", "LAMYNUS-L2-01-07")
             self.assertEqual(len(router.catalog(root)), 1)
 
 

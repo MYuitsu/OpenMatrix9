@@ -1,6 +1,6 @@
-# Initial public OM9 plugin SDK — 2026-10-21
+# Initial public LAMYNUS plugin SDK — 2026-10-21
 
-Implemented an independent Rust SDK, versioned C ABI, native `.om9p` loader,
+Implemented an independent Rust SDK, versioned C ABI, native `.lamplugin` loader,
 package inspector/builder, standalone SDK ZIP and AI migration skill. The
 Windows development host executes a separately built DLL without Rhino.
 
@@ -12,7 +12,7 @@ FFI lifetime, publication and platform boundaries. Developer instructions are in
 
 ## Measured validation
 
-Builds use `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`, rustc 1.98.1, Windows x64.
+Builds use `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`, rustc 1.98.1, Windows x64.
 The app build for this SDK batch uses `--no-default-features`: it exercises the
 real standalone Controller/document/scene/archive path, without the selected
 OCCT BRep adapters. No FreeCAD or Rhino host is started.
@@ -21,21 +21,21 @@ OCCT BRep adapters. No FreeCAD or Rhino host is started.
 |---|---|---|
 | Core/scene/SDK/plugin-host regression | 509 passed, 73 suites | Existing portable components, SDK ABI/error handling, package/bundle validation, permissions, preparation budgets and exact polyline display/picking; includes both orthographic and perspective/near-plane cases. |
 | Controller plugin regressions | 4 passed | One batched publication/Undo, scene consistency, invalid/budget/parser refusal preserving state. |
-| Actual packaged DLL integration | 3 passed | Live CMD service loads a real `.om9p`; line/circle/polyline geometry, selection move/delete, one Undo/Redo unit, stable IDs, cold archive roundtrip and cancellation preserving old Redo. |
-| CLI cold replay | PASS, three objects | Pack/inspect, `--plugin-run`, fresh `--inspect`, equal canonical document hash; canceled/unknown commands leave the existing `.om9` file byte-identical. |
-| SDK outside repository | PASS | Extract SDK ZIP outside checkout, build its example offline with no OM9 core/app sources, package that DLL and execute it in OM9 to produce three objects. |
+| Actual packaged DLL integration | 3 passed | Live CMD service loads a real `.lamplugin`; line/circle/polyline geometry, selection move/delete, one Undo/Redo unit, stable IDs, cold archive roundtrip and cancellation preserving old Redo. |
+| CLI cold replay | PASS, three objects | Pack/inspect, `--plugin-run`, fresh `--inspect`, equal canonical document hash; canceled/unknown commands leave the existing `.lamx` file byte-identical. |
+| SDK outside repository | PASS | Extract SDK ZIP outside checkout, build its example offline with no LAMYNUS core/app sources, package that DLL and execute it in LAMYNUS to produce three objects. |
 | Source/style/skill checks | PASS | Focused cargo fmt, Git diff whitespace, source audit (0 errors), new skill validation and identical installed skill copy. |
 
 These batches overlap and are not additive completion metrics. The test source
 declares actual DLL tests ignored by default; this batch explicitly supplies
-`OM9_TEST_PLUGIN_PACKAGE` and executes them with `--ignored`.
+`LAMYNUS_TEST_PLUGIN_PACKAGE` and executes them with `--ignored`.
 
 Reproduce the runtime/developer distribution batch after building the three
 development packages:
 
 ```text
-cargo build -p om9-app -p om9-plugin-host -p om9-hello-plugin --no-default-features -j 2
-python tools/validate_plugin_sdk.py --target-dir L:/om9-target --output <new-run-directory>
+cargo build -p lamynus-app -p lamynus-plugin-host -p lamynus-hello-plugin --no-default-features -j 2
+python tools/validate_plugin_sdk.py --target-dir L:/lamynus-target --output <new-run-directory>
 ```
 
 `tools/validate_plugin_sdk.py` refuses an existing run directory and writes
@@ -47,7 +47,7 @@ results and artifact fingerprints outside ignored build storage.
 ## Broad regression exception
 
 The earlier five-package batch including all app integration tests stopped at
-`crates/om9-app/tests/dock_layout_default.rs`:
+`crates/lamynus-app/tests/dock_layout_default.rs`:
 
 - `d1_reset_after_every_placement_kind_recreates_the_baseline`;
 - `n1_to_n8_a_layout_that_cannot_be_honoured_resets_to_the_baseline`.
@@ -61,14 +61,14 @@ This checkpoint does not claim a fully green app/workspace regression suite.
 ## Deliverables and remaining scope
 
 The standalone SDK source ZIP is
-`build/sdk/openmatrix9-sdk-0.1.0.zip`; its Rust/manifests/header contents match
+`build/sdk/lamynus-sdk-0.1.0.zip`; its Rust/manifests/header contents match
 the ZIP used in the external build. The corresponding Windows package tool is
-`build/sdk/om9-plugin-windows-x64.exe`, and the independently built example is
-`build/sdk/hello-windows-x64.om9p`. Their measured hashes are in the JSON receipt.
+`build/sdk/lamynus-plugin-windows-x64.exe`, and the independently built example is
+`build/sdk/hello-windows-x64.lamplugin`. Their measured hashes are in the JSON receipt.
 No artifact has been published or uploaded.
 
-The new `openmatrix9-plugin-port` skill is available in the repository and
-installed under `C:/Users/nguye/.codex/skills/openmatrix9-plugin-port`. It maps
+The new `lamynus-plugin-port` skill is available in the repository and
+installed under `C:/Users/nguye/.codex/skills/lamynus-plugin-port`. It maps
 actual available APIs and reports missing capabilities; it does not promise
 automatic recovery or execution of every binary-only `.rhp`.
 
@@ -104,6 +104,6 @@ record stays readable.
 | Parameters | `validate_parameter`, `apply_parameters`, `declare_parameters` |
 
 Fresh batch `20261021-plugin-sdk-surface`: 10 commands PASS, 3 objects, cold `--inspect` hash
-equal, cancel/unknown command preserved the `.om9` bytes, SDK ZIP built offline, 32 native
+equal, cancel/unknown command preserved the `.lamx` bytes, SDK ZIP built offline, 32 native
 tests passed. Source total for this run: 32 native tests; workspace suites: 13 SDK + 61
 host + 403 core + 5 controller.

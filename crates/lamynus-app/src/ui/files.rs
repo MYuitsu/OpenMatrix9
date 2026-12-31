@@ -5,7 +5,7 @@ use crate::file_lifecycle::{FileKind, FileOutcome, FilePhase, FileToken, Unsaved
 // Book 1 PDF p.96. File selection, quotes and orders belong to the website.
 impl MatrixApp {
     pub(super) fn is_stuller_command(key: &str) -> bool {
-        ["FileStullerSubmit", "gvStullerSubmit", "StullerCAM", "OM9-FILE-011"]
+        ["FileStullerSubmit", "gvStullerSubmit", "StullerCAM", "LAMYNUS-FILE-011"]
             .iter().any(|id| key.trim().trim_start_matches('_').eq_ignore_ascii_case(id))
     }
     pub(super) fn open_stuller_services(&self) -> Result<()> {
@@ -335,7 +335,7 @@ mod tests {
         let ctx = egui::Context::default();
         let receipt = app.controller.export_stl_selected_with_profile(&baseline.0, STL_PROFILE).unwrap();
         assert!(receipt.watertight());
-        app.invoke("OM9-FILE-001", crate::session::InvocationOrigin::Menu);
+        app.invoke("LAMYNUS-FILE-001", crate::session::InvocationOrigin::Menu);
         let capture = app.stl_capture.take().unwrap();
         app.cancel_stl_export_options();
         app.launch_stl_export(&ctx, capture, target.0.clone(), STL_PROFILE).unwrap();

@@ -155,8 +155,8 @@ impl UnionJob {
         };
         let mut selected = controller.selected_ordered();
         let target_count = targets.len();
-        if feature == "OM9-SOLID-003" || feature == "OM9-SOLID-004" {
-            if feature == "OM9-SOLID-004" && selected.len() != 2 { return Err(Error::Missing("select exactly two B-Rep solids")); }
+        if feature == "LAMYNUS-SOLID-003" || feature == "LAMYNUS-SOLID-004" {
+            if feature == "LAMYNUS-SOLID-004" && selected.len() != 2 { return Err(Error::Missing("select exactly two B-Rep solids")); }
             if selected.len() < 2 { return Err(Error::Missing("select at least two B-Rep solids")); }
         } else {
             if targets.is_empty() || selected.is_empty() { return Err(Error::Missing("select the second Boolean set")); }
@@ -246,7 +246,7 @@ impl UnionJob {
         let permit = Permit(active);
         let cancel = Cancellation::default();
         let worker_cancel = cancel.clone();
-        let mesh_preview = if feature == "OM9-SOLID-003" {
+        let mesh_preview = if feature == "LAMYNUS-SOLID-003" {
             Some(mesh_preview::PreviewJob::start(controller, &stamps, cancel.clone())
                 .unwrap_or_else(mesh_preview::PreviewJob::failed))
         } else { None };
@@ -281,7 +281,7 @@ impl UnionJob {
                     };
                     match outcome { lamynus_kernel::editing::BooleanOutcome::Body(body) => Bodies::One(body),
                         lamynus_kernel::editing::BooleanOutcome::Empty => Bodies::Empty }
-                } else if feature == "OM9-SOLID-003" {
+                } else if feature == "LAMYNUS-SOLID-003" {
                     let source = lamynus_kernel::editing::boolean_union_captured_source_cancellable(
                         &inputs, &limits, &worker_cancel, &mut admit)?;
                     let outside = source.capacity() as u64;
@@ -296,7 +296,7 @@ impl UnionJob {
                 } else if feature == "SolidBooleanSplit" {
                     Bodies::Many(prepare_split(&inputs, target_count, deflection, &limits, &worker_cancel, &mut admit)?)
                 } else {
-                    let op = if feature == "OM9-SOLID-001" { lamynus_kernel::editing::BooleanOp::Difference }
+                    let op = if feature == "LAMYNUS-SOLID-001" { lamynus_kernel::editing::BooleanOp::Difference }
                         else { lamynus_kernel::editing::BooleanOp::Intersection };
                     match lamynus_kernel::editing::boolean_binary_captured_groups_cancellable(&inputs[..target_count],
                         &inputs[target_count..], op, deflection, &limits, &worker_cancel, &mut admit)? {
@@ -451,12 +451,12 @@ impl Controller {
     pub(crate) fn enable_background_boolean_union(&mut self) { self.background_boolean_union_enabled = true; }
     pub(super) fn request_boolean_union_worker(&mut self, delete_input: bool) -> Result<()> {
         if self.boolean_union_worker.is_some() { return Err(Error::Busy); }
-        self.boolean_union_worker = Some(UnionJob::start(self, "OM9-SOLID-003", &[], delete_input, None, None, Usage::default(), Arc::clone(&self.boolean_union_active))?);
+        self.boolean_union_worker = Some(UnionJob::start(self, "LAMYNUS-SOLID-003", &[], delete_input, None, None, Usage::default(), Arc::clone(&self.boolean_union_active))?);
         Ok(())
     }
     pub(super) fn request_boolean_binary_worker(&mut self, feature: &'static str, targets: &[SourceStamp], delete_input: bool) -> Result<()> {
         if self.boolean_union_worker.is_some() { return Err(Error::Busy); }
-        if !matches!(feature, "OM9-SOLID-001" | "OM9-SOLID-002") { return Err(Error::Invalid("Boolean operation")); }
+        if !matches!(feature, "LAMYNUS-SOLID-001" | "LAMYNUS-SOLID-002") { return Err(Error::Invalid("Boolean operation")); }
         self.boolean_union_worker = Some(UnionJob::start(self, feature, targets, delete_input, None, None, Usage::default(), Arc::clone(&self.boolean_union_active))?);
         Ok(())
     }
@@ -470,7 +470,7 @@ impl Controller {
         let previous_mode = pending.boolean_two_preview.as_ref().map(|preview| preview.mode);
         let old_unreserved = pending.boolean_two_preview.as_ref().filter(|p| !p.is_accounted())
             .map_or(Usage::default(), |p| p.usage);
-        self.boolean_union_worker = Some(UnionJob::start(self, "OM9-SOLID-004", &[], pending.difference_delete_input,
+        self.boolean_union_worker = Some(UnionJob::start(self, "LAMYNUS-SOLID-004", &[], pending.difference_delete_input,
             Some(mode), previous_mode, old_unreserved, Arc::clone(&self.boolean_union_active))?);
         Ok(())
     }
@@ -512,7 +512,7 @@ impl Controller {
                 }
                 let pending = self.solid_pending.take().ok_or(Error::Stale("Boolean command"))?;
                 let Output { bodies, proof, prepared, mut reservation } = output;
-                let name = match job.feature { "OM9-SOLID-001" => "Boolean Difference", "OM9-SOLID-002" => "Boolean Intersection", "SolidBooleanSplit" => "Boolean Split", _ => "Boolean Union" };
+                let name = match job.feature { "LAMYNUS-SOLID-001" => "Boolean Difference", "LAMYNUS-SOLID-002" => "Boolean Intersection", "SolidBooleanSplit" => "Boolean Split", _ => "Boolean Union" };
                 let profile = std::env::var_os("LAMYNUS_COMMIT_PROFILE").map(|_| std::time::Instant::now());
                 let result = (|| {
                     let output_count = match &bodies { Bodies::One(_) => 1, Bodies::Many(pieces) => pieces.len(), Bodies::Empty => return Err(Error::Invalid("Boolean output")) };
@@ -534,7 +534,7 @@ impl Controller {
                     let mut outputs = Vec::new();
                     outputs.try_reserve_exact(output_count).map_err(|_| Error::Budget("Boolean outputs"))?;
                     for (index, source) in job.stamps.iter().enumerate() {
-                        if (job.delete_input || (job.feature == "OM9-SOLID-001" && index < job.target_count))
+                        if (job.delete_input || (job.feature == "LAMYNUS-SOLID-001" && index < job.target_count))
                             && !job.stamps[..index].contains(source) {
                             mutations.push(Mutation::Delete { source: *source });
                         }

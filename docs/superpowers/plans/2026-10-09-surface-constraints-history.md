@@ -10,8 +10,8 @@ Architecture: Rust owns bounded fitting and paired rail parameter policy.
 C++/Qt owns typed OCCT constraints, geometric certificates, selection and native
 document dependency execution. History uses a native persistent Part feature.
 
-Spec: OM9-SURFACE-001/002/003/004/009 and OM9-HISTORY-001 in
-OpenMatrix9_Codex_Spec_v1. Source Book1 PDF180–186 and193–195.
+Spec: LAMYNUS-SURFACE-001/002/003/004/009 and LAMYNUS-HISTORY-001 in
+Lamynus_Codex_Spec_v1. Source Book1 PDF180–186 and193–195.
 
 ## Boundaries
 

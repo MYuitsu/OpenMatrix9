@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Floating windows of the gem tools (`OM9-L2-04-09`).
+//! Floating windows of the gem tools (`LAMYNUS-L2-04-09`).
 //!
 //! The window is a view of the session state only: every control edits the preview, and the
 //! single Apply button commits one transaction through `Controller::gem_apply`. Cancel drops

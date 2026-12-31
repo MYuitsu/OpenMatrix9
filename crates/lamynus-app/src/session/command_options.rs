@@ -467,50 +467,50 @@ impl Controller {
         use crate::command_options::CommandValue;
         match owner {
             "solid" if name == "MarkFoci" => self.solid_pending.as_ref()
-                .filter(|p| p.feature == "OM9-SOLID-013")
+                .filter(|p| p.feature == "LAMYNUS-SOLID-013")
                 .map_or(CommandValue::None, |p| CommandValue::Flag(p.ellipsoid_mark_foci)),
             "solid" if name == "Diameter" => self.solid_pending.as_ref()
                 .map_or(CommandValue::None, |p| match p.feature {
-                    "OM9-SOLID-011" => CommandValue::Flag(p.pipe_diameter),
-                    "OM9-SOLID-020" | "OM9-SOLID-016" | "OM9-SOLID-019" | "OM9-SOLID-017" => CommandValue::Flag(p.cone_diameter),
+                    "LAMYNUS-SOLID-011" => CommandValue::Flag(p.pipe_diameter),
+                    "LAMYNUS-SOLID-020" | "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-019" | "LAMYNUS-SOLID-017" => CommandValue::Flag(p.cone_diameter),
                     _ => CommandValue::None,
                 }),
             "solid" if name == "Area" => self.solid_pending.as_ref()
-                .filter(|p|matches!(p.feature,"OM9-SOLID-020" | "OM9-SOLID-017" | "OM9-SOLID-019"))
+                .filter(|p|matches!(p.feature,"LAMYNUS-SOLID-020" | "LAMYNUS-SOLID-017" | "LAMYNUS-SOLID-019"))
                 .map_or(CommandValue::None,|p|CommandValue::Flag(p.cone_area)),
             "solid" if name == "Solid" => self.solid_pending.as_ref()
-                .filter(|p|matches!(p.feature,"OM9-SOLID-020" | "OM9-SOLID-016" | "OM9-SOLID-019" | "OM9-SOLID-018"))
+                .filter(|p|matches!(p.feature,"LAMYNUS-SOLID-020" | "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-019" | "LAMYNUS-SOLID-018"))
                 .map_or(CommandValue::None,|p|CommandValue::Flag(p.cone_flags.solid())),
             "solid" if name == "BothSides" => self.solid_pending.as_ref()
-                .filter(|p|p.feature=="OM9-SOLID-017")
+                .filter(|p|p.feature=="LAMYNUS-SOLID-017")
                 .map_or(CommandValue::None,|p|CommandValue::Flag(p.cone_flags.both_sides())),
             "solid" if name == "Thick" => self.solid_pending.as_ref()
-                .filter(|p| p.feature == "OM9-SOLID-011")
+                .filter(|p| p.feature == "LAMYNUS-SOLID-011")
                 .map_or(CommandValue::None, |p| CommandValue::Flag(p.pipe_thick)),
             "solid" if name == "Cap" => self.solid_pending.as_ref()
-                .filter(|p| p.feature == "OM9-SOLID-011")
+                .filter(|p| p.feature == "LAMYNUS-SOLID-011")
                 .map_or(CommandValue::None, |p| CommandValue::Choice(if p.pipe_round { "Round" } else if p.pipe_capped { "Flat" } else { "None" })),
             "solid" if name == "ShapeBlending=Global" => self.solid_pending.as_ref()
-                .filter(|p| p.feature == "OM9-SOLID-011")
+                .filter(|p| p.feature == "LAMYNUS-SOLID-011")
                 .map_or(CommandValue::None, |p| CommandValue::Flag(p.pipe_global)),
             "solid" if name == "DeleteInput" => self.solid_pending.as_ref()
-                .filter(|p| matches!(p.feature, "OM9-SOLID-001" | "OM9-SOLID-002" | "OM9-SOLID-003" | "OM9-SOLID-004" | "SolidBooleanSplit" | "SolidCreateSolid"))
+                .filter(|p| matches!(p.feature, "LAMYNUS-SOLID-001" | "LAMYNUS-SOLID-002" | "LAMYNUS-SOLID-003" | "LAMYNUS-SOLID-004" | "SolidBooleanSplit" | "SolidCreateSolid"))
                 .map_or(CommandValue::None, |p| CommandValue::Flag(p.difference_delete_input)),
             "solid" if name == "Copy" => self.solid_pending.as_ref()
-                .filter(|p| p.feature == "OM9-SOLID-006")
+                .filter(|p| p.feature == "LAMYNUS-SOLID-006")
                 .map_or(CommandValue::None, |p| CommandValue::Flag(p.extract_copy)),
             "solid" if name == "NextRadius" => self.solid_pending.as_ref()
-                .filter(|p| p.feature == "OM9-SOLID-007")
+                .filter(|p| p.feature == "LAMYNUS-SOLID-007")
                 .map_or(CommandValue::None, |p| CommandValue::Number(p.fillet_radius.map(|v| v / self.document().page_unit.factor()))),
             "solid" if name == "CurrentRadius" => CommandValue::Number(self.solid_fillet_current_radius().map(|v| v / self.document().page_unit.factor())),
             "solid" if name == "Thickness" => self.solid_pending.as_ref()
-                .filter(|p| p.feature == "OM9-SOLID-029")
+                .filter(|p| p.feature == "LAMYNUS-SOLID-029")
                 .map_or(CommandValue::None, |p| CommandValue::Number(p.shell_thickness)),
             "solid" if name == "ShowRadius" => self.solid_pending.as_ref()
-                .filter(|p| p.feature == "OM9-SOLID-007")
+                .filter(|p| p.feature == "LAMYNUS-SOLID-007")
                 .map_or(CommandValue::None, |p| CommandValue::Flag(p.fillet_show_radius)),
             "solid" if name == "LinkHandles" => self.solid_pending.as_ref()
-                .filter(|p| p.feature == "OM9-SOLID-007")
+                .filter(|p| p.feature == "LAMYNUS-SOLID-007")
                 .map_or(CommandValue::None, |p| CommandValue::Flag(p.fillet_link_handles)),
             "annotation" => {
                 let Some(p) = &self.annotation_pending else {
@@ -1313,31 +1313,31 @@ impl Controller {
                         option.label = name.to_owned();
                     }
                     match name {
-                        "MarkFoci" if p.feature == "OM9-SOLID-013" => flag!(p.ellipsoid_mark_foci),
-                        "Diameter" if p.feature == "OM9-SOLID-011" => flag!(p.pipe_diameter),
-                        "Diameter" if matches!(p.feature, "OM9-SOLID-020" | "OM9-SOLID-016" | "OM9-SOLID-019" | "OM9-SOLID-017") => flag!(p.cone_diameter),
-                        "Area" if matches!(p.feature, "OM9-SOLID-020" | "OM9-SOLID-017" | "OM9-SOLID-019") => flag!(p.cone_area),
-                        "Solid" if matches!(p.feature, "OM9-SOLID-020" | "OM9-SOLID-016" | "OM9-SOLID-019" | "OM9-SOLID-018") => flag!(p.cone_flags.solid()),
-                        "BothSides" if p.feature == "OM9-SOLID-017" => flag!(p.cone_flags.both_sides()),
-                        "Thick" if p.feature == "OM9-SOLID-011" => flag!(p.pipe_thick),
-                        "ShapeBlending=Global" if p.feature == "OM9-SOLID-011" => {
+                        "MarkFoci" if p.feature == "LAMYNUS-SOLID-013" => flag!(p.ellipsoid_mark_foci),
+                        "Diameter" if p.feature == "LAMYNUS-SOLID-011" => flag!(p.pipe_diameter),
+                        "Diameter" if matches!(p.feature, "LAMYNUS-SOLID-020" | "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-019" | "LAMYNUS-SOLID-017") => flag!(p.cone_diameter),
+                        "Area" if matches!(p.feature, "LAMYNUS-SOLID-020" | "LAMYNUS-SOLID-017" | "LAMYNUS-SOLID-019") => flag!(p.cone_area),
+                        "Solid" if matches!(p.feature, "LAMYNUS-SOLID-020" | "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-019" | "LAMYNUS-SOLID-018") => flag!(p.cone_flags.solid()),
+                        "BothSides" if p.feature == "LAMYNUS-SOLID-017" => flag!(p.cone_flags.both_sides()),
+                        "Thick" if p.feature == "LAMYNUS-SOLID-011" => flag!(p.pipe_thick),
+                        "ShapeBlending=Global" if p.feature == "LAMYNUS-SOLID-011" => {
                             option.label = format!("ShapeBlending=Global ({})", yes_no(p.pipe_global));
                         }
-                        "Cap" if p.feature == "OM9-SOLID-011" => {
+                        "Cap" if p.feature == "LAMYNUS-SOLID-011" => {
                             option.kind = Kind::Choice;
                             option.label = format!("Cap={}", if p.pipe_round { "Round" } else if p.pipe_capped { "Flat" } else { "None" });
                         }
-                        "DeleteInput" if matches!(p.feature, "OM9-SOLID-001" | "OM9-SOLID-002" | "OM9-SOLID-003" | "OM9-SOLID-004" | "SolidBooleanSplit" | "SolidCreateSolid") => flag!(p.difference_delete_input),
-                        "Copy" if p.feature == "OM9-SOLID-006" => flag!(p.extract_copy),
-                        "NextRadius" if p.feature == "OM9-SOLID-007" => option.label = numeric_label(name, p.fillet_radius.map(|v| v / self.document().page_unit.factor())),
-                        "CurrentRadius" if p.feature == "OM9-SOLID-007" => option.label = numeric_label(name, self.solid_fillet_current_radius().map(|v| v / self.document().page_unit.factor())),
-                        "Thickness" if p.feature == "OM9-SOLID-029" => option.label = numeric_label(name, p.shell_thickness),
-                        "ShowRadius" if p.feature == "OM9-SOLID-007" => flag!(p.fillet_show_radius),
-                        "LinkHandles" if p.feature == "OM9-SOLID-007" => flag!(p.fillet_link_handles),
-                        "OutputLayer" if p.feature == "OM9-SOLID-006" => {
+                        "DeleteInput" if matches!(p.feature, "LAMYNUS-SOLID-001" | "LAMYNUS-SOLID-002" | "LAMYNUS-SOLID-003" | "LAMYNUS-SOLID-004" | "SolidBooleanSplit" | "SolidCreateSolid") => flag!(p.difference_delete_input),
+                        "Copy" if p.feature == "LAMYNUS-SOLID-006" => flag!(p.extract_copy),
+                        "NextRadius" if p.feature == "LAMYNUS-SOLID-007" => option.label = numeric_label(name, p.fillet_radius.map(|v| v / self.document().page_unit.factor())),
+                        "CurrentRadius" if p.feature == "LAMYNUS-SOLID-007" => option.label = numeric_label(name, self.solid_fillet_current_radius().map(|v| v / self.document().page_unit.factor())),
+                        "Thickness" if p.feature == "LAMYNUS-SOLID-029" => option.label = numeric_label(name, p.shell_thickness),
+                        "ShowRadius" if p.feature == "LAMYNUS-SOLID-007" => flag!(p.fillet_show_radius),
+                        "LinkHandles" if p.feature == "LAMYNUS-SOLID-007" => flag!(p.fillet_link_handles),
+                        "OutputLayer" if p.feature == "LAMYNUS-SOLID-006" => {
                             option.label = format!("OutputLayer={}", if p.extract_input_layer { "Input" } else { "Current" });
                         }
-                        "Union" | "Difference" | "ReverseDifference" | "Intersection" | "InversionIntersection" if p.feature == "OM9-SOLID-004" => {
+                        "Union" | "Difference" | "ReverseDifference" | "Intersection" | "InversionIntersection" if p.feature == "LAMYNUS-SOLID-004" => {
                             if let Some(active) = self.solid_boolean_two_preview_mode() {
                                 option.label = format!("{name} ({})", yes_no(name == active));
                             }

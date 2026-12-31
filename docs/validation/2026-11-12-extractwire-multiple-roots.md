@@ -6,6 +6,6 @@ The initial two-box regression failed with `ExtractWireframe requires one select
 
 A further mixed-source test opens a box and a translated cylindrical shell with two display profiles. In each, menu dispatcher or CMD produces 12 box edges, two circular boundary curves and one seam with sampled geometric checks. Undo/Redo restores the entity sets, and another save/reopen preserves each entity's geometry and placement. These are specific fixture results, not certification of all mixed shapes or seam representations.
 
-`cargo test -p om9-app --test wireframe --test curve_menu --test dup_border --target-dir L:/om9-target -j 2 -- --test-threads=1`: wireframe 40 passed, 3 ignored; curve menu 6 passed; DupBorder 9 passed. Existing unreachable-pattern and unused-method warnings remain. The user approved recording the two-box multi-root behavior in the feature guidance on 2026-11-12.
+`cargo test -p lamynus-app --test wireframe --test curve_menu --test dup_border --target-dir L:/lamynus-target -j 2 -- --test-threads=1`: wireframe 40 passed, 3 ignored; curve menu 6 passed; DupBorder 9 passed. Existing unreachable-pattern and unused-method warnings remain. The user approved recording the two-box multi-root behavior in the feature guidance on 2026-11-12.
 
 This change remains synchronous and has not been measured on desktop or for native process peak. It does not establish support for every topology, nested block, NativeBrep, non-rigid placement, isocurve, large selection, or every display profile. Source-only history and display eviction remain separate work.

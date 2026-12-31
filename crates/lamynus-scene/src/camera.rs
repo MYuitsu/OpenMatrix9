@@ -287,7 +287,7 @@ impl CPlane {
     }
 }
 
-/// A CPlane is the local frame for typed coordinate input (OM9-L3-01-08-007): a local
+/// A CPlane is the local frame for typed coordinate input (LAMYNUS-L3-01-08-007): a local
 /// point becomes world through `point`, and back through the frame axes.
 impl lamynus_core::coords::LocalFrame for CPlane {
     fn to_world(

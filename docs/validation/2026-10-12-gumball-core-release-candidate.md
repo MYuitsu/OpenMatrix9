@@ -2,7 +2,7 @@
 
 Historical pending draft, superseded after final native gates by [the completion evidence](2026-10-12-gumball-core-completion.md). The original pending statements below describe the draft stage only.
 
-OM9-INFO-020, OM9-INFO-021 and OM9-INFO-022 remain
+LAMYNUS-INFO-020, LAMYNUS-INFO-021 and LAMYNUS-INFO-022 remain
 `partially_implemented`. `validated_supported_slice` in the catalog refers to
 the [2026-10-11 four-view baseline](2026-10-11-gumball-four-view-completion.md).
 The current clean-source candidate is `awaiting_native_gates`: source/fixture
@@ -10,16 +10,16 @@ presence and this documentation review do not establish a passing build or
 native behavior. Release version and completion counters are unset here.
 
 The original Matrix 8 Book 1 PDF45–47/printed35–37 design and the approved
-Rhino5 four-view/color choices remain distinct from OM9 implementation notes.
+Rhino5 four-view/color choices remain distinct from LAMYNUS implementation notes.
 No private source/manual/artwork is added by this draft.
 
 ## Candidate behavior
 
 | ID | Candidate scope | Required native gates |
 |---|---|---|
-| OM9-INFO-020 | Native primitive dimensions/expressions; representable Link occurrence Scale; admitted standard FreeCAD Link/Scale/Compound affine result retaining definitions, supported dependencies/subelements, nested groups and Body/Tip trees; typed document Camera/Light transforms | Final clean build; primitive/owner/callback/reentrancy suites; associative graph warm and fresh-process cold FCStd; frame-object warm/cold |
-| OM9-INFO-021 | Shared World/Object/CPlane; actual Ctrl+Shift Mesh vertex/edge/planar facet identities from all source views including empty selection; typed document Camera/Light physical Object frames | Actual pointer suite; Mesh frame suite; typed property/view-provider/unchanged-source and warm/cold suites |
-| OM9-INFO-022 | Shared origin/X/optional-Y Relocate and Ctrl-start widget-only on admitted owners; captured CPlane/document units and `w` world; cancel/invalidation and approved process-local cache | Relocate pointer, four-view/lifecycle/DPI, expanded-owner and typed-frame unchanged-source replay |
+| LAMYNUS-INFO-020 | Native primitive dimensions/expressions; representable Link occurrence Scale; admitted standard FreeCAD Link/Scale/Compound affine result retaining definitions, supported dependencies/subelements, nested groups and Body/Tip trees; typed document Camera/Light transforms | Final clean build; primitive/owner/callback/reentrancy suites; associative graph warm and fresh-process cold FCStd; frame-object warm/cold |
+| LAMYNUS-INFO-021 | Shared World/Object/CPlane; actual Ctrl+Shift Mesh vertex/edge/planar facet identities from all source views including empty selection; typed document Camera/Light physical Object frames | Actual pointer suite; Mesh frame suite; typed property/view-provider/unchanged-source and warm/cold suites |
+| LAMYNUS-INFO-022 | Shared origin/X/optional-Y Relocate and Ctrl-start widget-only on admitted owners; captured CPlane/document units and `w` world; cancel/invalidation and approved process-local cache | Relocate pointer, four-view/lifecycle/DPI, expanded-owner and typed-frame unchanged-source replay |
 
 Primitive dimensions are admitted by representation: Box/Plane/Ellipsoid/Wedge
 by owner axes; Sphere/Torus uniform; Cylinder/Cone/Prism equal radial plus
@@ -37,7 +37,7 @@ retains the original and its consumers. Recompute, source edits, Undo/Redo,
 batch publication guards and fresh-process FCStd must prove these behaviors.
 This is native FreeCAD dependency preservation, not complete Matrix History.
 
-Camera/Light scope is explicit: typed document `OpenMatrix9Gui::GumballCamera`
+Camera/Light scope is explicit: typed document `LamynusGui::GumballCamera`
 and `GumballLight` store physical Placement and parameters. Camera source
 properties are FocalDistance (length), Height (length), HeightAngle (angle),
 Perspective (bool) and AspectRatio (scalar). Light has SizeU/SizeV/Reach
@@ -76,25 +76,25 @@ No native candidate result is recorded by this report.
 
 | Contract | Applies / evidence or N/A reason |
 |---|---|
-| OM9-CMD | Applies to all three: shared router, numeric prompts, modifier timing/cancel. Dated baseline evidence; final-source command replay pending. |
-| OM9-OBJECT | Applies: source identity/topology, native properties and FCStd. 021/022 are read-only. New primitive/graph/frame-object gates pending. |
-| OM9-SELECT | Applies: same-document editable source, canonical hierarchy, permission/stale identity and native component picks. Baseline ownership evidence; actual new Mesh pointer gate pending. |
-| OM9-VIEW | Applies: shared world frame/four cameras, first-click, DPI/focus/maximize, active/passive view cleanup. Baseline four-view/lifecycle evidence; final-source replay pending. |
-| OM9-DISPLAY | Applies to temporary overlays/preview and native frame-object providers. Baseline logical-pixel visual evidence; new symbol/visibility/pickability gates pending. N/A for a new render/shading mode. |
-| OM9-PICK | Applies: native component identity, source-view ray and supported Osnap. Baseline End/Mid/Point proof; actual Mesh Ctrl+Shift gate pending. No complete snap-combination claim. |
-| OM9-COORD | Applies: units, captured CPlane versus world and owner/group Placement; baseline parser/frame proof, new physical-source frame gates pending. |
-| OM9-SURFACE | N/A for rail/profile surface builders. Limited planar Extrude belongs to 020 and remains separately capability-gated with baseline geometry evidence. |
-| OM9-EDIT | N/A for join/split/trim/Boolean editing commands. Atomic transform publication/rollback remains required under 020. |
-| OM9-POINTS | N/A for control-point or Mesh vertex deformation. Mesh component selection/frame derivation is read-only and does not authorize grip editing. |
-| OM9-TRANSFORM | Applies to 020 native transform/result/Copy; final dimension/graph gates pending. N/A for geometry writes by 021/022 view-state frame changes. |
-| OM9-ANALYSIS | N/A for an analysis/measurement command: no independent diagnostic object or measurement output is created. Oracle values validate fixture geometry only. |
-| OM9-ORGANIZE | Applies to permission/layer/group/Link/Body ownership in 020; new graph warm/cold gates pending. 021/022 only read permission/hierarchy, with no organizational writes. |
-| OM9-ANNOTATE | N/A for document text/dimensions. Transient numeric editors use viewport logical pixels and are covered by baseline UI/DPI evidence. |
-| OM9-MAKE2D | N/A: no projected document curves, pages or layouts are created; screenshots are visual checks only. |
-| OM9-RENDER | Typed document Camera/Light physical data only. N/A for renderer/export/media/backend integration and live host modeling-camera widgets; those require separate specs and native gates. |
-| OM9-SOLID | Applies only to validity/volume of supported solid transform/Extrude results in 020; baseline geometry oracle, expanded primitive/graph gates pending. N/A for a new solid builder. |
-| OM9-PICTURE | N/A: no reference-picture object, relink or image-to-geometry workflow. |
-| OM9-FLOW | N/A: no UV mapping/deformation policy or solver. |
+| LAMYNUS-CMD | Applies to all three: shared router, numeric prompts, modifier timing/cancel. Dated baseline evidence; final-source command replay pending. |
+| LAMYNUS-OBJECT | Applies: source identity/topology, native properties and FCStd. 021/022 are read-only. New primitive/graph/frame-object gates pending. |
+| LAMYNUS-SELECT | Applies: same-document editable source, canonical hierarchy, permission/stale identity and native component picks. Baseline ownership evidence; actual new Mesh pointer gate pending. |
+| LAMYNUS-VIEW | Applies: shared world frame/four cameras, first-click, DPI/focus/maximize, active/passive view cleanup. Baseline four-view/lifecycle evidence; final-source replay pending. |
+| LAMYNUS-DISPLAY | Applies to temporary overlays/preview and native frame-object providers. Baseline logical-pixel visual evidence; new symbol/visibility/pickability gates pending. N/A for a new render/shading mode. |
+| LAMYNUS-PICK | Applies: native component identity, source-view ray and supported Osnap. Baseline End/Mid/Point proof; actual Mesh Ctrl+Shift gate pending. No complete snap-combination claim. |
+| LAMYNUS-COORD | Applies: units, captured CPlane versus world and owner/group Placement; baseline parser/frame proof, new physical-source frame gates pending. |
+| LAMYNUS-SURFACE | N/A for rail/profile surface builders. Limited planar Extrude belongs to 020 and remains separately capability-gated with baseline geometry evidence. |
+| LAMYNUS-EDIT | N/A for join/split/trim/Boolean editing commands. Atomic transform publication/rollback remains required under 020. |
+| LAMYNUS-POINTS | N/A for control-point or Mesh vertex deformation. Mesh component selection/frame derivation is read-only and does not authorize grip editing. |
+| LAMYNUS-TRANSFORM | Applies to 020 native transform/result/Copy; final dimension/graph gates pending. N/A for geometry writes by 021/022 view-state frame changes. |
+| LAMYNUS-ANALYSIS | N/A for an analysis/measurement command: no independent diagnostic object or measurement output is created. Oracle values validate fixture geometry only. |
+| LAMYNUS-ORGANIZE | Applies to permission/layer/group/Link/Body ownership in 020; new graph warm/cold gates pending. 021/022 only read permission/hierarchy, with no organizational writes. |
+| LAMYNUS-ANNOTATE | N/A for document text/dimensions. Transient numeric editors use viewport logical pixels and are covered by baseline UI/DPI evidence. |
+| LAMYNUS-MAKE2D | N/A: no projected document curves, pages or layouts are created; screenshots are visual checks only. |
+| LAMYNUS-RENDER | Typed document Camera/Light physical data only. N/A for renderer/export/media/backend integration and live host modeling-camera widgets; those require separate specs and native gates. |
+| LAMYNUS-SOLID | Applies only to validity/volume of supported solid transform/Extrude results in 020; baseline geometry oracle, expanded primitive/graph gates pending. N/A for a new solid builder. |
+| LAMYNUS-PICTURE | N/A: no reference-picture object, relink or image-to-geometry workflow. |
+| LAMYNUS-FLOW | N/A: no UV mapping/deformation policy or solver. |
 
 ## Approved limits and completion gate
 

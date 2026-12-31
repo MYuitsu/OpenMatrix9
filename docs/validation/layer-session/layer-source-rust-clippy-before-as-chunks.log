@@ -1,4 +1,4 @@
-    Checking openmatrix9_rust v0.1.0 (C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\Mod\OpenMatrix9\rust)
+    Checking lamynus_rust v0.1.0 (C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\Mod\Lamynus\rust)
 error: using `chunks_exact` with a constant chunk size
    --> src\layer_source_payload.rs:113:37
     |
@@ -9,6 +9,6 @@ error: using `chunks_exact` with a constant chunk size
     = note: `-D clippy::chunks-exact-to-as-chunks` implied by `-D warnings`
     = help: to override `-D warnings` add `#[allow(clippy::chunks_exact_to_as_chunks)]`
 
-error: could not compile `openmatrix9_rust` (lib) due to 1 previous error
+error: could not compile `lamynus_rust` (lib) due to 1 previous error
 warning: build failed, waiting for other jobs to finish...
-error: could not compile `openmatrix9_rust` (lib test) due to 1 previous error
+error: could not compile `lamynus_rust` (lib test) due to 1 previous error

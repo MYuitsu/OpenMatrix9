@@ -1,10 +1,10 @@
 # Native viewport titles and display menus — 2026-10-06
 
-User requested a small title/dropdown in each native viewport and title double-click to toggle the selected single viewport/4V. Reference: `codex-clipboard-45030a5a-57ad-4bdf-9ab8-3627aabeded7.png`. Local OM9-VIEWPORT-001, OM9-IFACE-001, RH5-VIEW and RH5-DISPLAY specs were read; no PDFs reread.
+User requested a small title/dropdown in each native viewport and title double-click to toggle the selected single viewport/4V. Reference: `codex-clipboard-45030a5a-57ad-4bdf-9ab8-3627aabeded7.png`. Local LAMYNUS-VIEWPORT-001, LAMYNUS-IFACE-001, RH5-VIEW and RH5-DISPLAY specs were read; no PDFs reread.
 
 ## Implementation
 
-Rust owns the original 27 display-mode names, supported-adapter mapping and single-view toggle decision. C++ hosts small title labels, separate dropdown buttons and menus over the native views. Active label is Matrix green; others gray. Native MDI chrome is suppressed only while OM9 is active and restored on exit. Labels are siblings of the native viewer, so existing point-picking handlers do not treat title clicks as geometry input.
+Rust owns the original 27 display-mode names, supported-adapter mapping and single-view toggle decision. C++ hosts small title labels, separate dropdown buttons and menus over the native views. Active label is Matrix green; others gray. Native MDI chrome is suppressed only while LAMYNUS is active and restored on exit. Labels are siblings of the native viewer, so existing point-picking handlers do not treat title clicks as geometry input.
 
 Label double-click and dropdown Maximize/Restore 4V share the toggle. Other quadrants are hidden during a single view. Native tab switching preserves maximization; resize, document changes, view replacement, task restrictions and reactivation are covered. `DontMaximizeSubWindowOnActivation` is temporarily enabled and restored, preventing Qt from maximizing a second quadrant while restoring 4V.
 
@@ -14,7 +14,7 @@ Rendering limits: Wireframe can show tessellation lines; Shaded retains CAD edge
 
 ## Verification
 
-Rust64 tests, fmt check, Clippy all-targets `-D warnings`, release and MSVC14.44/C++23 native compile/link passed. Incremental-cache hardlink warnings fell back to copying. `git diff --check` passed. Runtime `build/viewport-title-runtime/OpenMatrix9Gui.pyd`, SHA-256 `1ff0ac7c59c66d695057aea64c2bc8bbc3a994faa42554a88641200f69c12eaa`; matching host `build/host-camera-diagnostic/bin/FreeCAD.exe`.
+Rust64 tests, fmt check, Clippy all-targets `-D warnings`, release and MSVC14.44/C++23 native compile/link passed. Incremental-cache hardlink warnings fell back to copying. `git diff --check` passed. Runtime `build/viewport-title-runtime/LamynusGui.pyd`, SHA-256 `1ff0ac7c59c66d695057aea64c2bc8bbc3a994faa42554a88641200f69c12eaa`; matching host `build/host-camera-diagnostic/bin/FreeCAD.exe`.
 
 All following native fixtures used the final runtime, isolated profiles, sequential processes and clean exit0:
 
@@ -42,7 +42,7 @@ Raw QOpenGLWidget framebuffer grabs in hidden fixture windows were blank or corr
 
 ## Preview and skill persistence
 
-Visible preview is launched with Normal window style and a separate profile by `build/viewport-title-preview-final.FCMacro`, document `OpenMatrix9ViewportUI_Final`; verify the loaded module/four titles/dropdowns/compact Command in `build/viewport-title-preview-final-status.json`. Windows Computer Use window selection succeeded for the first preview, but activation failed twice with `failed to activate captured window`; no physical clicks were claimed successful. Native fixtures and preview initialization remain separate evidence.
+Visible preview is launched with Normal window style and a separate profile by `build/viewport-title-preview-final.FCMacro`, document `LamynusViewportUI_Final`; verify the loaded module/four titles/dropdowns/compact Command in `build/viewport-title-preview-final-status.json`. Windows Computer Use window selection succeeded for the first preview, but activation failed twice with `failed to activate captured window`; no physical clicks were claimed successful. Native fixtures and preview initialization remain separate evidence.
 
 Business skills remain unchanged pending consent. [Proposed viewport rules](2026-10-06-viewport-title-skill-proposal.md) link the earlier pending grid/Command proposals. Full130-core acceptance remains in progress, middle-button mapping deferred, and unrelated dirty work preserved. No commit/push was requested.
 

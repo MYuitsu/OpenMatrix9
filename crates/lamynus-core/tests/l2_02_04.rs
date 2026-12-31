@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Focused acceptance suite for M03 `OM9-L2-02-04` (04-febe-freeform-curve-modeling).
+//! Focused acceptance suite for M03 `LAMYNUS-L2-02-04` (04-febe-freeform-curve-modeling).
 //!
 //! One test per L3 owner (`m03_02_04_001` … `m03_02_04_012`). Each test asserts a
 //! measured positive oracle and at least one negative refusal through the same safe-Rust

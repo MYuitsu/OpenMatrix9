@@ -1,6 +1,6 @@
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 12.12s
-     Running tests\crv2view.rs (L:\om9-target\debug\deps\crv2view-d73246d95a11ccf9.exe)
+     Running tests\crv2view.rs (L:\lamynus-target\debug\deps\crv2view-d73246d95a11ccf9.exe)
 
 running 2 tests
 test crv2view_combines_two_projection_curves ... ok
@@ -8,14 +8,14 @@ test crv2view_history_records_one_replayable_recipe ... ok
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests\crv_ends.rs (L:\om9-target\debug\deps\crv_ends-42f961ff043c3bba.exe)
+     Running tests\crv_ends.rs (L:\lamynus-target\debug\deps\crv_ends-42f961ff043c3bba.exe)
 
 running 1 test
 test crv_start_and_end_create_points ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\curve_menu.rs (L:\om9-target\debug\deps\curve_menu-771ed5d423c291b2.exe)
+     Running tests\curve_menu.rs (L:\lamynus-target\debug\deps\curve_menu-771ed5d423c291b2.exe)
 
 running 5 tests
 test every_row_dispatches_to_its_session ... ok

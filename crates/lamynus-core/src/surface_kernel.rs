@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Surface kernel (OM9-L2-03 wave W3): evaluation, exact iso-curves, refit and the
+//! Surface kernel (LAMYNUS-L2-03 wave W3): evaluation, exact iso-curves, refit and the
 //! analytic builders that snapping needs.
 //!
 //! Ported from the legacy bridge (`rust/src/{support_snapshot,analytic_support,surface_refit,
@@ -1057,7 +1057,7 @@ fn grid_surface(rows: &[Vec<Point3>], degree: [usize; 2], limits: &Limits) -> Re
 
 /* ------------------------- sweep2 (two rails) ------------------------- */
 
-/// Sweep 2 options. Defaults follow `docs/features/OM9-SURFACE-003.md`: 65 arc-length rail
+/// Sweep 2 options. Defaults follow `docs/features/LAMYNUS-SURFACE-003.md`: 65 arc-length rail
 /// stations, degree at most three, and Maintain Height **OFF** (the host's initial choice).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Sweep2Options {
@@ -1167,7 +1167,7 @@ pub fn arc_length_stations(
 
 /// Sweep 2: transport the profile between two rails.
 ///
-/// Per `docs/features/OM9-SURFACE-003.md` (Matrix 8 Book 1 pp.174–176): the profile must
+/// Per `docs/features/LAMYNUS-SURFACE-003.md` (Matrix 8 Book 1 pp.174–176): the profile must
 /// span both rail starts, the frame uses the **rail separation** for `x` and the **primary
 /// rail tangent** for the sweep direction, the width scales with the separation, the normal
 /// (height) coordinate is preserved with Maintain Height ON and scaled with the width when

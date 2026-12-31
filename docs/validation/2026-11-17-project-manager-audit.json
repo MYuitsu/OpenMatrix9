@@ -4,7 +4,7 @@
   "client_date": "2026-11-17",
   "status": "AUDIT_AND_PLAN_ONLY_GAPS_OPEN",
   "scope": "PROJECTS panel from user image: Project Manager, ordinary and named Job Bags, Mngr; not the Tools 31-command menu",
-  "target": "Standalone Rust OM9; Windows; current dirty checkout preserved",
+  "target": "Standalone Rust LAMYNUS; Windows; current dirty checkout preserved",
   "source_commit": "fea59b67f4284d0a3d4545e7b90e7e5ecd7f64fd",
   "plan": "docs/plans/2026-11-17-project-manager-gap-plan.md",
   "local_private_native_analysis": "docs/analysis/matrix90/2026-11-17-project-manager.md",
@@ -19,23 +19,23 @@
     "policy": "Use existing normalized sections; do not relabel them Book2 or reread whole PDFs"
   },
   "owners": [
-    "OM9-L2-03-15",
-    "OM9-L2-01-03",
-    "OM9-L2-01-12",
-    "OM9-L2-01-02",
-    "OM9-L2-01-01",
-    "OM9-L2-03-07"
+    "LAMYNUS-L2-03-15",
+    "LAMYNUS-L2-01-03",
+    "LAMYNUS-L2-01-12",
+    "LAMYNUS-L2-01-02",
+    "LAMYNUS-L2-01-01",
+    "LAMYNUS-L2-03-07"
   ],
   "feature_ids": [
-    "OM9-L3-03-15-001",
-    "OM9-L3-03-15-002",
-    "OM9-L3-03-15-003",
-    "OM9-L3-03-15-004",
-    "OM9-L3-03-15-005",
-    "OM9-L3-03-15-006",
-    "OM9-L3-03-15-007",
-    "OM9-L3-03-15-008",
-    "OM9-L3-03-15-009"
+    "LAMYNUS-L3-03-15-001",
+    "LAMYNUS-L3-03-15-002",
+    "LAMYNUS-L3-03-15-003",
+    "LAMYNUS-L3-03-15-004",
+    "LAMYNUS-L3-03-15-005",
+    "LAMYNUS-L3-03-15-006",
+    "LAMYNUS-L3-03-15-007",
+    "LAMYNUS-L3-03-15-008",
+    "LAMYNUS-L3-03-15-009"
   ],
   "counts": {
     "gaps": 20,
@@ -46,9 +46,9 @@
   },
   "tests": {
     "integration_cargo": {
-      "command": "cargo test -p om9-app --test project_manager_ui --test project_manager_persistence -j 2",
+      "command": "cargo test -p lamynus-app --test project_manager_ui --test project_manager_persistence -j 2",
       "result": "BUILD_DID_NOT_COMPLETE",
-      "reason": "Could not replace debug/om9.exe: access denied; no user app was closed",
+      "reason": "Could not replace debug/lamynus.exe: access denied; no user app was closed",
       "log": "docs/validation/project-manager-audit-2026-11-17/project-manager-integration.log"
     },
     "integration_direct": {
@@ -56,14 +56,14 @@
       "scope": "Fresh test executables produced during the Cargo attempt; direct execution with target/debug DLL path; egui headless and authored point fixtures, not desktop",
       "binaries": [
         {
-          "binary": "L:\\om9-target\\debug\\deps\\project_manager_ui-70489292427dd478.exe",
+          "binary": "L:\\lamynus-target\\debug\\deps\\project_manager_ui-70489292427dd478.exe",
           "sha256": "24e54cd99d3b2869596ad52bdfac17ba1ebca6a15e77f2112223e501cea8d985",
           "binary_mtime": "2026-11-17T10:54:52.441956",
           "exit_code": 0,
           "log": "docs/validation/project-manager-audit-2026-11-17/project_manager_ui-direct.log"
         },
         {
-          "binary": "L:\\om9-target\\debug\\deps\\project_manager_persistence-1582fe4446d1a97d.exe",
+          "binary": "L:\\lamynus-target\\debug\\deps\\project_manager_persistence-1582fe4446d1a97d.exe",
           "sha256": "88599e084966a66f0dc91ebf13d0dff79c0251447824efb3ef42b05f55ffc9db",
           "binary_mtime": "2026-11-17T10:55:03.796246",
           "exit_code": 0,
@@ -72,14 +72,14 @@
       ]
     },
     "lib_model_cargo": {
-      "command": "cargo test -p om9-app --lib project_manager::tests -j 2",
+      "command": "cargo test -p lamynus-app --lib project_manager::tests -j 2",
       "result": "NOT_RUN_COMPILE_FAILURE",
       "reason": "318 errors across lib-test fixtures/API migration, including CanonicalBrep/Brep mismatches; not fixed in plan task",
       "log": "docs/validation/project-manager-audit-2026-11-17/project-manager-model.log"
     },
     "isolated_model_probe": {
       "command": "cargo run --manifest-path build/project-manager-audit-2026-11-17/model-probe/Cargo.toml -j 2 --offline",
-      "target_dir": "L:/om9-target",
+      "target_dir": "L:/lamynus-target",
       "result": "DIAGNOSTIC_EXECUTED_SIX_GAPS_OBSERVED",
       "observations": {
         "clear_notes_allowed": false,
@@ -114,47 +114,47 @@
   },
   "source_fingerprints": [
     {
-      "path": "crates/om9-app/src/project_manager.rs",
+      "path": "crates/lamynus-app/src/project_manager.rs",
       "bytes": 22533,
       "sha256": "8a0b4cb531572997d0d1f269243e92d2fe2aa2d749c72be2a2aec62cc61b2566"
     },
     {
-      "path": "crates/om9-app/src/session/jobbag.rs",
+      "path": "crates/lamynus-app/src/session/jobbag.rs",
       "bytes": 2335,
       "sha256": "62f3cba8c687146afd7475ad492c1e5fa91a564d3bdeb3f90c659cfa74b2198a"
     },
     {
-      "path": "crates/om9-app/src/session/project_state.rs",
+      "path": "crates/lamynus-app/src/session/project_state.rs",
       "bytes": 4956,
       "sha256": "639cf4be315b639d31399d3eaff74d64fa2330ea23a7e04ad6f6336d2619804d"
     },
     {
-      "path": "crates/om9-app/src/ui.rs",
+      "path": "crates/lamynus-app/src/ui.rs",
       "bytes": 580224,
       "sha256": "8839f48060780dd335a0489713123e264872e4928daa8ac86dcb2c741204c17c"
     },
     {
-      "path": "crates/om9-app/src/ui/chrome.rs",
+      "path": "crates/lamynus-app/src/ui/chrome.rs",
       "bytes": 277592,
       "sha256": "dc82703c4f4943ffc68d0bbdfdbfe534dbf501e4d2d7f0f8bf9d3f7869e2125b"
     },
     {
-      "path": "crates/om9-core/src/resource.rs",
+      "path": "crates/lamynus-core/src/resource.rs",
       "bytes": 4900,
       "sha256": "c094512acf7e18d1c56e3bc5c02c4675cbe12307b3028624817d07b84958d98a"
     },
     {
-      "path": "crates/om9-archive/src/container.rs",
+      "path": "crates/lamynus-archive/src/container.rs",
       "bytes": 21421,
       "sha256": "f72aca055c9ce1545fb65704a4f9b459d45a551192f16c30e5e8d765b9c89929"
     },
     {
-      "path": "crates/om9-app/tests/project_manager_ui.rs",
+      "path": "crates/lamynus-app/tests/project_manager_ui.rs",
       "bytes": 3428,
       "sha256": "8d62e72728971ee567aff70bdc0c60e0c536eb46f402920f9af2f7b35f8cf5d5"
     },
     {
-      "path": "crates/om9-app/tests/project_manager_persistence.rs",
+      "path": "crates/lamynus-app/tests/project_manager_persistence.rs",
       "bytes": 6428,
       "sha256": "dcae572b221b9638436795a8c8682e29b1adcc9584a1486480698acb3f690532"
     },
@@ -171,17 +171,17 @@
   ],
   "manual_extract_fingerprints": [
     {
-      "path": "OM9_Milestones/M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/reference/text/m8book1__p58-62__using-project-manager.md",
+      "path": "LAMYNUS_Milestones/M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/reference/text/m8book1__p58-62__using-project-manager.md",
       "bytes": 14340,
       "sha256": "c33e995ec3ac06c63d65beeb285917d6881049f095f29e45931f363ad53dad78"
     },
     {
-      "path": "OM9_Milestones/M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/reference/text/m8book1__p63-63__project-manager-database.md",
+      "path": "LAMYNUS_Milestones/M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/reference/text/m8book1__p63-63__project-manager-database.md",
       "bytes": 2337,
       "sha256": "2f8a1402f1bf1d56d30fc7bb9ffdfe821618bb309053c09dd450941c3dc57204"
     },
     {
-      "path": "OM9_Milestones/M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/reference/text/m8book1__p64-66__project-manager-database.md",
+      "path": "LAMYNUS_Milestones/M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/reference/text/m8book1__p64-66__project-manager-database.md",
       "bytes": 6822,
       "sha256": "e7b246ca8d943ff9cd825f46f800d96e28d5f5a364515d825a0ed13fe9b56f36"
     }
@@ -321,7 +321,7 @@
       "title": "G16 Chưa có Mngr và search/visibility",
       "owner": "`03-15-008` owner ứng viên, mở rộng task explicit",
       "current_evidence": "Không có cửa sổ/database catalog, search/filter, visible/hidden row hoặc Refresh/Import Folder/Change root.",
-      "next_work": "Rust catalog/index + egui Mngr, typed filters và import/export; dùng ID/relative paths, xử lý file thiếu/duplicate và hủy. Không mang SQL/COM runtime gốc vào OM9.",
+      "next_work": "Rust catalog/index + egui Mngr, typed filters và import/export; dùng ID/relative paths, xử lý file thiếu/duplicate và hủy. Không mang SQL/COM runtime gốc vào LAMYNUS.",
       "status": "OPEN"
     },
     {
@@ -344,7 +344,7 @@
       "id": "G19",
       "title": "G19 Giới hạn nguồn và dữ liệu nặng",
       "owner": "`03-15-005/007`, `01-12`, `01-03`",
-      "current_evidence": "Capture clone đồng bộ, MAX_CAPTURE=64, JSON 16 MiB, Master clone toàn Document; chưa có receipt budget cho toàn phần snapshot/thumbnail/serialization. `.om9` v5 đang từ chối BRep ở container encode.",
+      "current_evidence": "Capture clone đồng bộ, MAX_CAPTURE=64, JSON 16 MiB, Master clone toàn Document; chưa có receipt budget cho toàn phần snapshot/thumbnail/serialization. `.lamx` v5 đang từ chối BRep ở container encode.",
       "next_work": "Admission và worker/lazy asset theo nhu cầu, reuse immutable source; xử lý quota/cancel/stale và BRep codec blocker. Không bỏ guard hoặc dùng display mesh thay nguồn để save thành công.",
       "status": "OPEN"
     },
@@ -352,7 +352,7 @@
       "id": "G20",
       "title": "G20 Tiến độ cũ mô tả mâu thuẫn",
       "owner": "`03-15` và L3 liên quan",
-      "current_evidence": "Một số `remaining` nói chỉ in-session, trong khi source/test đã có point `.om9` embedding; Master scope cũ nói chỉ inspection nhưng đã có live restore.",
+      "current_evidence": "Một số `remaining` nói chỉ in-session, trong khi source/test đã có point `.lamx` embedding; Master scope cũ nói chỉ inspection nhưng đã có live restore.",
       "next_work": "Ghi audit mới phân biệt point/notes pass với resource/BRep/full document còn hở; giữ receipt lịch sử và manual gate pending. Không nâng toàn module thành hoàn tất.",
       "status": "OPEN"
     }

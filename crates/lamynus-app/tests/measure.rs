@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L2-03-20 measure read-outs: golden values, refusals and the Command-Line label.
+//! LAMYNUS-L2-03-20 measure read-outs: golden values, refusals and the Command-Line label.
 //!
 //! Every measurement is read-only: the document, its revision and the Undo journal
 //! must be identical before and after a read-out, which is asserted by the golden
-//! cases below (OM9-L3-03-20-001 … -005).
+//! cases below (LAMYNUS-L3-03-20-001 … -005).
 use lamynus_app::session::{Controller, InvocationOrigin, measure};
 use lamynus_core::{
     budget::Limits,

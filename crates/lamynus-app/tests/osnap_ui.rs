@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `OM9-L3-02-03-007`: the viewport marker/point path consumes the osnap candidate.
+//! `LAMYNUS-L3-02-03-007`: the viewport marker/point path consumes the osnap candidate.
 use eframe::egui::{self, Event, Modifiers, Pos2, Rect, Vec2};
 use lamynus_app::ui::MatrixApp;
 use lamynus_core::{

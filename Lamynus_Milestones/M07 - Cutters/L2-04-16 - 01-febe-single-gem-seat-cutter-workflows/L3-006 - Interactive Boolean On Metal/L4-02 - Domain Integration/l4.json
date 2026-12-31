@@ -1,8 +1,8 @@
 {
   "schema_version": "lamynus.m07.l4.v1",
-  "task_id": "OM9-L4-04-16-006-02",
-  "parent_l3_id": "OM9-L3-04-16-006",
-  "owner_module_id": "OM9-L2-04-16",
+  "task_id": "LAMYNUS-L4-04-16-006-02",
+  "parent_l3_id": "LAMYNUS-L3-04-16-006",
+  "owner_module_id": "LAMYNUS-L2-04-16",
   "parent_capability_id": "cap.04-16.interactive-boolean-on-metal",
   "milestone_id": "M07",
   "target_milestone": "M07",
@@ -34,7 +34,7 @@
       "precision": "verified_pdf_text_in_current_session"
     }
   ],
-  "purpose": "Gọi OCCT boolean owner (OM9-L2-01-10), thực hiện difference trên temporary document/snapshot; validate output trước commit, giữ metal original khi fail.",
+  "purpose": "Gọi OCCT boolean owner (LAMYNUS-L2-01-10), thực hiện difference trên temporary document/snapshot; validate output trước commit, giữ metal original khi fail.",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.ref.v1",
     "status": "IMPLEMENTED",
@@ -58,12 +58,12 @@
         "crates/lamynus-app/src/session/gem_cutters.rs"
       ],
       "evidence": [
-        "implementation/design/M07/OM9-L3-04-16-006/source_crosswalk.json",
-        "implementation/design/M07/OM9-L3-04-16-006/api.md",
-        "implementation/fixtures/M07/OM9-L3-04-16-006/positive.json",
-        "implementation/fixtures/M07/OM9-L3-04-16-006/negative.json",
-        "implementation/evidence/M07/OM9-L3-04-16-006/OM9-L4-04-16-006-03.json",
-        "implementation/evidence/M07/OM9-L3-04-16-006/OM9-L4-04-16-006-04.json"
+        "implementation/design/M07/LAMYNUS-L3-04-16-006/source_crosswalk.json",
+        "implementation/design/M07/LAMYNUS-L3-04-16-006/api.md",
+        "implementation/fixtures/M07/LAMYNUS-L3-04-16-006/positive.json",
+        "implementation/fixtures/M07/LAMYNUS-L3-04-16-006/negative.json",
+        "implementation/evidence/M07/LAMYNUS-L3-04-16-006/LAMYNUS-L4-04-16-006-03.json",
+        "implementation/evidence/M07/LAMYNUS-L3-04-16-006/LAMYNUS-L4-04-16-006-04.json"
       ]
     }
   },
@@ -81,14 +81,14 @@
   ],
   "expected_domain_inputs": "Cutter solids, metal target EntityId, Boolean preview policy Off/On/One, option Surface.",
   "outputs": [
-    "implementation/evidence/M07/OM9-L4-04-16-006-02/geometry-or-service-tests.json",
-    "implementation/evidence/M07/OM9-L4-04-16-006-02/source-diff-review.md"
+    "implementation/evidence/M07/LAMYNUS-L4-04-16-006-02/geometry-or-service-tests.json",
+    "implementation/evidence/M07/LAMYNUS-L4-04-16-006-02/source-diff-review.md"
   ],
   "api_contract_and_callers": [
-    "Caller capability: cap.04-16.interactive-boolean-on-metal; owner OM9-L2-04-16.",
-    "Related modules: OM9-L2-04-09, OM9-L2-01-10, OM9-L2-04-14.",
+    "Caller capability: cap.04-16.interactive-boolean-on-metal; owner LAMYNUS-L2-04-16.",
+    "Related modules: LAMYNUS-L2-04-09, LAMYNUS-L2-01-10, LAMYNUS-L2-04-14.",
     "Final source-level function names must be pinned from local checkout before code; candidates are NOT claims.",
-    "Canonical geometry owner is OM9-L2-01-10; F6/menu/builder must call shared service not implement BRep/Boolean themselves."
+    "Canonical geometry owner is LAMYNUS-L2-01-10; F6/menu/builder must call shared service not implement BRep/Boolean themselves."
   ],
   "steps": [
     "Đọc contract PASS của phase 01, kiểm code owner khác có thật ở pinned working copy.",
@@ -104,14 +104,14 @@
     "M07 source/legal and numeric tolerances approved before implementation"
   ],
   "depends_on_task_ids": [
-    "OM9-L4-04-16-001-02",
-    "OM9-L4-04-16-006-01",
-    "OM9-L4-04-18-004-02"
+    "LAMYNUS-L4-04-16-001-02",
+    "LAMYNUS-L4-04-16-006-01",
+    "LAMYNUS-L4-04-18-004-02"
   ],
   "depends_on_module_ids": [
-    "OM9-L2-04-09",
-    "OM9-L2-01-10",
-    "OM9-L2-04-14"
+    "LAMYNUS-L2-04-09",
+    "LAMYNUS-L2-01-10",
+    "LAMYNUS-L2-04-14"
   ],
   "geometry_invariants": [
     "BRep truth stays in OCCT, never GPU/render mesh.",
@@ -134,7 +134,7 @@
     "specs/07-ms07-cutters-manufacturing-check/01-febe-single-gem-seat-cutter-workflows/module.json (READ ONLY for ownership/contract check)",
     "specs/07-ms07-cutters-manufacturing-check/01-febe-single-gem-seat-cutter-workflows/006-febe-interactive-boolean-on-metal/l3.json (READ ONLY; canonical requirement)",
     "VERIFIED_SOURCE_PATHS_TO_BE_FILLED_AFTER_LOCAL_AUDIT (no invented crate/file paths)",
-    "implementation/evidence/M07/OM9-L4-04-16-006-02/*",
+    "implementation/evidence/M07/LAMYNUS-L4-04-16-006-02/*",
     "tests/fixtures/m07/* (self-authored; proposed destination, create only after repo layout audit)"
   ],
   "automated_tests": [
@@ -181,16 +181,16 @@
   "task_relpath": "planning/M07/04-16-006/02-02-domain-integration/l4.json",
   "manual_command_verified_in_pdf": null,
   "manual_command_verification_status": "MANUAL_UI_LABEL_ONLY_NOT_AN_EXECUTABLE_ALIAS",
-  "id": "OM9-L4-04-16-006-02",
+  "id": "LAMYNUS-L4-04-16-006-02",
   "level": "L4",
   "task_role": "IMPLEMENT",
-  "overlay_task_id": "OM9-L4-04-16-006-02",
+  "overlay_task_id": "LAMYNUS-L4-04-16-006-02",
   "overlay_work_kind": "OWNER_INTEGRATION",
-  "owner_l2_id": "OM9-L2-04-16",
+  "owner_l2_id": "LAMYNUS-L2-04-16",
   "depends_on_l4_ids": [
-    "OM9-L4-04-16-001-02",
-    "OM9-L4-04-16-006-01",
-    "OM9-L4-04-18-004-02"
+    "LAMYNUS-L4-04-16-001-02",
+    "LAMYNUS-L4-04-16-006-01",
+    "LAMYNUS-L4-04-18-004-02"
   ],
   "reference_policy": "Planning-only record: no build, runtime or geometry evidence is claimed. Anchor supplements are added by tools/apply_matrix_ref_supplements.py.",
   "reference_supplements": {
@@ -404,15 +404,15 @@
     "role": "IMPLEMENT",
     "role_label_on_record": "IMPLEMENT",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-04-16",
-    "goal": "Gọi OCCT boolean owner (OM9-L2-01-10), thực hiện difference trên temporary document/snapshot; validate output trước commit, giữ metal original khi fail.",
+    "owner_boundary": "LAMYNUS-L2-04-16",
+    "goal": "Gọi OCCT boolean owner (LAMYNUS-L2-01-10), thực hiện difference trên temporary document/snapshot; validate output trước commit, giữ metal original khi fail.",
     "algorithm_on_record": "BRep truth stays in OCCT, never GPU/render mesh. Document EntityId/FeatureId/LayerId/InstanceId stability, world units mm at manufacturing export. No unapproved geometry tweak (move/scale) to force Boolean; warn and block instead. Preview/cancel cannot mutate canonical document. One commit = one undoable transaction. Unexpected naked edges/non-manifold/crossing surfaces fail pre-export validation. Missing/locked metal, tangential contact, malformed cutters, backend exception, batch preview, same geometry after cancel. None",
     "proposed_signature_on_record": "",
     "sketch_is_untested": true,
     "not_runtime_evidence": true,
     "must_not_be_reported_as_implemented": true,
     "reference_note": "adapt the pinned algorithm, do not copy it; licence scope comes from M00",
-    "sketch": "// Interactive Boolean On Metal — Nối dịch vụ/thuật toán owner hiện hữu và geometry safety\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n///\n/// Owner: OM9-L2-04-16\n/// Positive fixture: Missing/locked metal, tangential contact, malformed cutters, backend exception, batch preview, same geometry after cancel.\n/// Negative fixture: invalid, empty or degenerate input\n///\n/// Algorithm notes carried from the planning record:\n//   1. BRep truth stays in OCCT, never GPU/render mesh. Document EntityId/FeatureId/LayerId/InstanceId stability, world units mm at manufacturing export. No unapproved geometry tweak (move/scale) to force Boolean\n//   2. warn and block instead. Preview/cancel cannot mutate canonical document. One commit = one undoable transaction. Unexpected naked edges/non-manifold/crossing surfaces fail pre-export validation. Missing/locked metal, tangential contact, malformed cutters, backend exception, batch preview, same geometry after cancel. None\n//   3. --- bước thuật toán domain đã trích (phải đo lại hằng số trước khi dùng) ---\n//   4. D1. Làm sạch: sau khi dựng, kiểm tra naked edges, clean brep, sửa hướng solid; nếu không sạch thì không được coi là khối kín.\n//   5. D2. Cắt/giao: trim curve theo surface, giao surface-surface, split profile, offset.\npub fn lamynus_l4_04_16_006_02(/* typed inputs from the contract */) -> Result</* Output */, Error> {\n    // TODO(OM9-L4-04-16-006-02): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"OM9-L4-04-16-006-02 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: Missing/locked metal, tangential contact, malformed cutters, backend exception, batch preview, same geometry after cancel.\n    #[test]\n    fn positive_om9_l4_04_16_006_02() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: Missing/locked metal, tangential contact, malformed cutters, backend exception, batch preview, same geometry after cancel.\n        unimplemented!()\n    }\n\n    // Negative: invalid, empty or degenerate input\n    #[test]\n    fn negative_om9_l4_04_16_006_02() {\n        // Oracle: No geometry / empty selection\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}",
+    "sketch": "// Interactive Boolean On Metal — Nối dịch vụ/thuật toán owner hiện hữu và geometry safety\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n///\n/// Owner: LAMYNUS-L2-04-16\n/// Positive fixture: Missing/locked metal, tangential contact, malformed cutters, backend exception, batch preview, same geometry after cancel.\n/// Negative fixture: invalid, empty or degenerate input\n///\n/// Algorithm notes carried from the planning record:\n//   1. BRep truth stays in OCCT, never GPU/render mesh. Document EntityId/FeatureId/LayerId/InstanceId stability, world units mm at manufacturing export. No unapproved geometry tweak (move/scale) to force Boolean\n//   2. warn and block instead. Preview/cancel cannot mutate canonical document. One commit = one undoable transaction. Unexpected naked edges/non-manifold/crossing surfaces fail pre-export validation. Missing/locked metal, tangential contact, malformed cutters, backend exception, batch preview, same geometry after cancel. None\n//   3. --- bước thuật toán domain đã trích (phải đo lại hằng số trước khi dùng) ---\n//   4. D1. Làm sạch: sau khi dựng, kiểm tra naked edges, clean brep, sửa hướng solid; nếu không sạch thì không được coi là khối kín.\n//   5. D2. Cắt/giao: trim curve theo surface, giao surface-surface, split profile, offset.\npub fn lamynus_l4_04_16_006_02(/* typed inputs from the contract */) -> Result</* Output */, Error> {\n    // TODO(LAMYNUS-L4-04-16-006-02): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"LAMYNUS-L4-04-16-006-02 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: Missing/locked metal, tangential contact, malformed cutters, backend exception, batch preview, same geometry after cancel.\n    #[test]\n    fn positive_lamynus_l4_04_16_006_02() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: Missing/locked metal, tangential contact, malformed cutters, backend exception, batch preview, same geometry after cancel.\n        unimplemented!()\n    }\n\n    // Negative: invalid, empty or degenerate input\n    #[test]\n    fn negative_lamynus_l4_04_16_006_02() {\n        // Oracle: No geometry / empty selection\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}",
     "domain_algorithm_reference": {
       "note_id": "algo.geometry.kernel-calls",
       "stage": "Dùng chung cho bước 1, 2, 8 (thân, vành, cutter)",

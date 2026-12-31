@@ -119,7 +119,7 @@ Nonlinear/reversed/disconnected polycurves retain explicit diagnostics.
   or `null`. `AttributesDemo` edits one object's colour/lock and renames another
   in one transaction. `LayerDemo` creates a current layer, adds a point into it, assigns an object to it and
   reads the staged layer list back in the same command. `ParameterDemo` declares length/count/choice parameters, applies their typed defaults and validates supplied values through the document option domain. `FeedbackDemo` reports progress and a warning and can fail on request, so the test covers both the committed and refused event sequences. `SelectionDemo` sets or extends the selection, including a refused unknown root. `CurveDemo` reads a curve's domain, definition, closedness/planarity and samples a line, circle and refused polycurve; `CurveBuildDemo` creates an arc, an interpolated spline and a control-point NURBS in one command; `MeasureDemo` returns a 5 mm distance and a 90° angle; `CurveShapeDemo` creates an ellipse, a rectangle and a polygon; `ProjectDemo` reads project state and can request a save.
-- The units adapter is scoped to M01 `OM9-L2-01-08` L3-001/002/003/007. Tolerance
+- The units adapter is scoped to M01 `LAMYNUS-L2-01-08` L3-001/002/003/007. Tolerance
   is read, not written; builder parameter values/range/serialization
   (L3-004/005/006), CPlane frame resolution and interactive numeric input remain
   host-owned or open.

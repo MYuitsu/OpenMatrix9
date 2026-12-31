@@ -29,7 +29,7 @@ The full run finishes129 suite summaries with no-fail-fast. Remaining failures:
 - `history_native_source_tangent_points_must_correspond_to_owned_curve`
 - `history_native_source_tangent_plan_must_bind_selected_source_geometry`
 
-Standalone OpenMatrix9Gui build exits0 with the single existing SDK/cache. Matching
+Standalone LamynusGui build exits0 with the single existing SDK/cache. Matching
 Runtime70 unchanged all-mode fixture109/109 plus independent cold reload62/62
 pass in two fresh isolated native hosts, both actual exits0. Twenty stored results
 retain exact bytes and independently reconstructed CAD on cold reopen, then remain

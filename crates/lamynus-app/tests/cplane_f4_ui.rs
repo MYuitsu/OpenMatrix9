@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `OM9-L3-02-02-005`: F4 is an origin shortcut only while a point is requested.
+//! `LAMYNUS-L3-02-02-005`: F4 is an origin shortcut only while a point is requested.
 use eframe::egui::{self, Event, Key, Modifiers, Pos2, Rect, Vec2};
 use lamynus_app::ui::MatrixApp;
 use lamynus_core::{geometry::Geometry, model::Document};

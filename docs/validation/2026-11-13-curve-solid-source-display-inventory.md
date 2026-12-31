@@ -1,6 +1,6 @@
 # Curve/Solid commands affected by source/display separation
 
-Date: 2026-11-13. Read-only command inventory and static caller review; no geometry tests or behavior changes in this batch. Menu membership comes from `docs/analysis/matrix-command-layers.json`, the previously recovered Matrix menu bindings. Membership is not evidence that a command is enabled or fully implemented in standalone OM9. Command families below are a review queue, not a new implementation commitment or a completion percentage.
+Date: 2026-11-13. Read-only command inventory and static caller review; no geometry tests or behavior changes in this batch. Menu membership comes from `docs/analysis/matrix-command-layers.json`, the previously recovered Matrix menu bindings. Membership is not evidence that a command is enabled or fully implemented in standalone LAMYNUS. Command families below are a review queue, not a new implementation commitment or a completion percentage.
 
 The separation concerns canonical Curve/NURBS/B-rep geometry, derived viewport data and the binding between a displayed pick and its source. Calculation may still be approximate when it starts from source. For user-authored/imported mesh, the mesh itself can be canonical geometry; do not replace it with an invented NURBS surface.
 

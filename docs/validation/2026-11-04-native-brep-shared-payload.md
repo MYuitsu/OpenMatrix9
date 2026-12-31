@@ -4,11 +4,11 @@
 
 On the external E: target with `-j 2`, core library, atomic transaction and undo-memory tests passed (269, 24 and 8 respectively). New tests check allocation identity through a move, Undo and Redo using a placeholder payload, and check chunked serde. Five document snapshot tests include a 70,000-byte synthetic payload round trip; seven project codec acceptance tests also passed. Scene osnap and surface broad-phase tests passed. Selection overlay and B-rep picking suites passed 12 and 19 tests respectively. A real retained OCCT sphere fixture produced identical STL for full and partial display meshes. Workspace test targets typechecked; there was an existing unused-mut warning.
 
-The independent kernel 3DM test requires `OM9_BREP_3DM_PAYLOAD` and was ignored without it. An initial invocation also failed to link without the required `3dm-brep` feature; the corrected feature-enabled invocation linked. The synthetic snapshot is not evidence of geometric 3DM reimport, nor does the STL comparison certify global error.
+The independent kernel 3DM test requires `LAMYNUS_BREP_3DM_PAYLOAD` and was ignored without it. An initial invocation also failed to link without the required `3dm-brep` feature; the corrected feature-enabled invocation linked. The synthetic snapshot is not evidence of geometric 3DM reimport, nor does the STL comparison certify global error.
 
 ## Native geometry snapshot round trip
 
-An additional app integration test generated an OCCT sphere of radius 5 mm, converted it to a native ON_Brep payload, stored and restored that payload through the document snapshot JSON, and reconstructed it using the OCCT 3DM adapter. The payload bytes and entity ID survived, the reimported volume was within 1e-5 mm³ of the analytic sphere, and the reconstructed topology reported one solid and one shell. The test passed using OCCT 8.0.1 and the external E: target. This is one generated sphere and the snapshot path, not a full .om9 file migration, a complete 3DM export/reimport test, a general topology oracle or a global deviation proof.
+An additional app integration test generated an OCCT sphere of radius 5 mm, converted it to a native ON_Brep payload, stored and restored that payload through the document snapshot JSON, and reconstructed it using the OCCT 3DM adapter. The payload bytes and entity ID survived, the reimported volume was within 1e-5 mm³ of the analytic sphere, and the reconstructed topology reported one solid and one shell. The test passed using OCCT 8.0.1 and the external E: target. This is one generated sphere and the snapshot path, not a full .lamx file migration, a complete 3DM export/reimport test, a general topology oracle or a global deviation proof.
 
 ## Undo inventory follow-up
 

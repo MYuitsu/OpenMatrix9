@@ -1,0 +1,89 @@
+{
+  "schema": "lamynus.m05.l4.receipt.v1",
+  "l3_id": "LAMYNUS-L3-04-09-005",
+  "l4_id": "LAMYNUS-L4-09-005-03",
+  "title": "Gem Emerald And Baguette Builders",
+  "generated_at_utc": "2026-10-27T09:23:29Z",
+  "source_revision": "71852257e59f4117c3b3bfca73f047ac546f76c2",
+  "checkout_dirty": true,
+  "manual_gate": "OPEN",
+  "signature": null,
+  "not_claimed": [
+    "manual review of the gem window at the M05-UI gate",
+    "a reviewer signature"
+  ],
+  "fixture_manifest_sha256": "5a2950cb7d9e2cf59fe9a970acaf734e639e5ff2529de017c99a04e00242c289",
+  "document_snapshot": {
+    "source": "asserted by the registered tests",
+    "positive": "emerald and baguette commit the requested length/width/corner/depth/girdle",
+    "negative": "a degenerate girdle and an oversized corner are refused"
+  },
+  "role": "WIRE_UI",
+  "kind": "ui",
+  "status": "READY_FOR_REVIEW",
+  "changed_files": [
+    "crates/lamynus-core/src/gem.rs",
+    "crates/lamynus-core/src/lib.rs",
+    "crates/lamynus-core/src/transaction.rs",
+    "crates/lamynus-core/tests/gem_assets.rs",
+    "crates/lamynus-kernel/src/brep.rs",
+    "crates/lamynus-kernel/src/gem.rs",
+    "crates/lamynus-kernel/src/lib.rs",
+    "crates/lamynus-kernel/src/brep_bridge.cpp",
+    "crates/lamynus-kernel/Cargo.toml",
+    "crates/lamynus-kernel/tests/gem_brep.rs",
+    "crates/lamynus-app/src/session/gem.rs",
+    "crates/lamynus-app/src/session.rs",
+    "crates/lamynus-app/src/ui/gem.rs",
+    "crates/lamynus-app/src/ui.rs",
+    "crates/lamynus-app/src/f6.rs",
+    "crates/lamynus-app/src/icons.rs",
+    "crates/lamynus-app/tests/gem_panel.rs",
+    "tools/record_m05_l2_04_09_gem_assets.py"
+  ],
+  "commands": [
+    {
+      "command_argv": [
+        "cargo",
+        "test",
+        "-p",
+        "lamynus-app",
+        "--test",
+        "gem_panel",
+        "-j",
+        "2",
+        "the_emerald_builder_commits_the_requested_dimensions"
+      ],
+      "exit_code": 0,
+      "stdout_stderr_sha256": "f5d1c539119e75d9ab9d0abec4774479f7382c7ad7e3f4b2df986e0effda7c4f",
+      "summary": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.12s"
+      ],
+      "test": "the_emerald_builder_commits_the_requested_dimensions",
+      "package": "lamynus-app",
+      "binary": "gem_panel"
+    },
+    {
+      "command_argv": [
+        "cargo",
+        "test",
+        "-p",
+        "lamynus-app",
+        "--test",
+        "gem_panel",
+        "-j",
+        "2",
+        "the_baguette_builder_refuses_a_degenerate_girdle_and_an_oversized_corner"
+      ],
+      "exit_code": 0,
+      "stdout_stderr_sha256": "a59714d3396a2734917701204c0fe465f4f16fa49c9335e9ca15c0725fff1572",
+      "summary": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.08s"
+      ],
+      "test": "the_baguette_builder_refuses_a_degenerate_girdle_and_an_oversized_corner",
+      "package": "lamynus-app",
+      "binary": "gem_panel"
+    }
+  ],
+  "manual_gate_note": "Automated evidence only; the M05-UI manual gate remains open."
+}

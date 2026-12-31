@@ -14,7 +14,7 @@ def run():
     for p in profiles:Gui.Selection.addSelection(doc.Name,p.Name)
     Gui.runCommand('LAMYNUS_SurfaceLoft');settle();command()
     d=next(x for x in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'LamynusSurfaceOptions') if x.isVisible())
-    check('exact Loft command identity',field().property('lamynusOptionFeatureId')=='OM9-SURFACE-009')
+    check('exact Loft command identity',field().property('lamynusOptionFeatureId')=='LAMYNUS-SURFACE-009')
     command('Style');check('Builder CMD opens native Style options','Straight Sections' in prompt() and 'Loose' in prompt())
     command('Straight Sections');style=control(d,QtWidgets.QComboBox,'LamynusLoftStyle');check('CMD choice updates control',style.currentIndex()==1)
     style.setCurrentIndex(0);settle();check('control choice updates CMD','Style=Normal' in prompt())

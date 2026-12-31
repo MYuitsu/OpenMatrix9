@@ -1,4 +1,4 @@
-# OM9-IFACE-001: pinned command, separator and named-command suggestions.
+# LAMYNUS-IFACE-001: pinned command, separator and named-command suggestions.
 import os,json,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui

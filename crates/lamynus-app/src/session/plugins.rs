@@ -643,7 +643,7 @@ impl Controller {
             self.sdk_snap_workers.get_mut().issued_end_directions.clear();
             let run = run.map_err(plugin_error)?;
             // The plugin reports progress/warnings through the same bounded event log
-            // the Command line and its observers read (OM9-L3-01-02-010).
+            // the Command line and its observers read (LAMYNUS-L3-01-02-010).
             for message in &run.messages {
                 self.events.emit(
                     match message.level {

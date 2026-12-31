@@ -1,4 +1,4 @@
-# OM9-FILE-012 — coupled CurveOnSurface native transforms
+# LAMYNUS-FILE-012 — coupled CurveOnSurface native transforms
 
 The real native transform dispatcher now stages complete owned geometry and
 transforms the surface and optional approximation together. Parameter-space UV

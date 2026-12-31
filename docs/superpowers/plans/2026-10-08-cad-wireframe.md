@@ -1,8 +1,8 @@
 # CAD Wireframe implementation plan
 
-**Goal:** Render Rhino-style CAD boundaries and trimmed surface isocurves in OM9, without tessellation diagonals on BReps.
+**Goal:** Render Rhino-style CAD boundaries and trimmed surface isocurves in LAMYNUS, without tessellation diagonals on BReps.
 **Architecture:** A view-local Coin state selects Wireframe/Shaded; transient provider wrappers suppress CAD faces only in Wireframe. Native CAD edge/vertex nodes retain picking. Surface isocurves are display-only, trimmed in UV against face boundaries; source archives and CAD shapes are unchanged. Meshes retain polygon wire display.
-**Spec:** OM9-VIEWPORT-001; user screenshots and request dated 2026-10-08; existing workspace contract.
+**Spec:** LAMYNUS-VIEWPORT-001; user screenshots and request dated 2026-10-08; existing workspace contract.
 **Tech:** C++/Coin/OCCT, Python import attributes, Qt/FreeCAD runtime.
 
 Constraints: Development checkout only; pinned openNURBS unchanged; serial builds/tests; separate preview runtime; no commit, push or main integration; do not terminate user applications.

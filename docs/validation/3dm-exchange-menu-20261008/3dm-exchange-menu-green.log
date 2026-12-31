@@ -1,7 +1,7 @@
 {
     "checks":  [
                    {
-                       "name":  "import and export visible directly at top of OpenMatrix9 menu",
+                       "name":  "import and export visible directly at top of Lamynus menu",
                        "passed":  true
                    },
                    {
@@ -89,7 +89,7 @@
                              "Render"
                          ],
     "ok":  true,
-    "module":  "H:\\FreeCAD-src\\build\\om9-ui-3dm-sdk\\bin\\OpenMatrix9Gui.pyd",
-    "exported_file":  "H:\\FreeCAD-src\\build\\om9-dev\\build\\three_dm_exchange_menu_smoke-1\\252669dbe797425b861430b71251e7cb\\menu-export.3dm"
+    "module":  "H:\\FreeCAD-src\\build\\lamynus-ui-3dm-sdk\\bin\\LamynusGui.pyd",
+    "exported_file":  "H:\\FreeCAD-src\\build\\lamynus-dev\\build\\three_dm_exchange_menu_smoke-1\\252669dbe797425b861430b71251e7cb\\menu-export.3dm"
 }
-Artifacts: H:\FreeCAD-src\build\om9-dev\build\three_dm_exchange_menu_smoke-1\252669dbe797425b861430b71251e7cb
+Artifacts: H:\FreeCAD-src\build\lamynus-dev\build\three_dm_exchange_menu_smoke-1\252669dbe797425b861430b71251e7cb

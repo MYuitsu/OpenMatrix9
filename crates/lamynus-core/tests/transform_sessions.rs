@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Focused tests for `OM9-L2-02-06` interactive transform sessions.
+//! Focused tests for `LAMYNUS-L2-02-06` interactive transform sessions.
 //!
 //! The oracles are analytic: a move by a reference vector, a 90-degree rotation about Z, a
 //! 1D/2D/3D scale factor, and a SetPt/align projection. The session itself is pure, so the

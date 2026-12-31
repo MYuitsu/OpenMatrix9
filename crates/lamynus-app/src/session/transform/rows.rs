@@ -12,39 +12,39 @@
 use super::*;
 use lamynus_core::{curve_surface_ops, geometry::NurbsSurface, surface_kernel};
 
-/// Matrix `Transform > Orient on Surface` (OM9-TRANSFORM-013, the row is `L3-04-01-015`).
-pub const ORIENT_SURFACE: &str = "OM9-TRANSFORM-013";
-/// Matrix `Transform > Orient on Curve` (OM9-TRANSFORM-017): the object's X axis follows
+/// Matrix `Transform > Orient on Surface` (LAMYNUS-TRANSFORM-013, the row is `L3-04-01-015`).
+pub const ORIENT_SURFACE: &str = "LAMYNUS-TRANSFORM-013";
+/// Matrix `Transform > Orient on Curve` (LAMYNUS-TRANSFORM-017): the object's X axis follows
 /// the path tangent, where `OrientPerp` stands its normal on the tangent.
-pub const ORIENT_ON_CURVE: &str = "OM9-TRANSFORM-017";
-/// Matrix `Transform > Symmetry` (OM9-TRANSFORM-018).
-pub const SYMMETRY: &str = "OM9-TRANSFORM-018";
-/// Matrix `Transform > Array Along Surface` (OM9-TRANSFORM-023, the row is `L3-04-01-024`).
-pub const ARRAY_SURFACE: &str = "OM9-TRANSFORM-023";
-/// Matrix `Transform > Array Curve on Surface` (OM9-TRANSFORM-026, `L3-04-01-025`).
-pub const ARRAY_CURVE_SURFACE: &str = "OM9-TRANSFORM-026";
-/// Matrix `Transform > Stretch` (OM9-TRANSFORM-032).
-pub const STRETCH: &str = "OM9-TRANSFORM-032";
-/// Matrix `Transform > Bend` (OM9-TRANSFORM-007, the row is `L3-04-01-008`).
-pub const BEND: &str = "OM9-TRANSFORM-007";
-/// Matrix `Transform > Taper` (OM9-TRANSFORM-033).
-pub const TAPER: &str = "OM9-TRANSFORM-033";
-/// Matrix `Transform > Shear` (OM9-TRANSFORM-034).
-pub const SHEAR: &str = "OM9-TRANSFORM-034";
-/// Matrix `Transform > Maelstrom` (OM9-TRANSFORM-035, the row is `L3-04-01-036`).
-pub const MAELSTROM: &str = "OM9-TRANSFORM-035";
-/// Matrix `Transform > Twist` (OM9-TRANSFORM-036, the row is `L3-04-01-035`).
-pub const TWIST: &str = "OM9-TRANSFORM-036";
-/// Matrix `Transform > Soft Move` (OM9-TRANSFORM-040).
-pub const SOFT_MOVE: &str = "OM9-TRANSFORM-040";
-/// Matrix `Transform > Flow Along Curve` (OM9-TRANSFORM-027).
-pub const FLOW_CURVE: &str = "OM9-TRANSFORM-027";
-/// Matrix `Transform > Flow Along Surface` (OM9-TRANSFORM-028).
-pub const FLOW_SURFACE: &str = "OM9-TRANSFORM-028";
-/// Matrix `Transform > Splop` (OM9-TRANSFORM-029).
-pub const SPLOP: &str = "OM9-TRANSFORM-029";
-/// Matrix `Transform > MoveUVN` (OM9-TRANSFORM-039).
-pub const MOVE_UVN: &str = "OM9-TRANSFORM-039";
+pub const ORIENT_ON_CURVE: &str = "LAMYNUS-TRANSFORM-017";
+/// Matrix `Transform > Symmetry` (LAMYNUS-TRANSFORM-018).
+pub const SYMMETRY: &str = "LAMYNUS-TRANSFORM-018";
+/// Matrix `Transform > Array Along Surface` (LAMYNUS-TRANSFORM-023, the row is `L3-04-01-024`).
+pub const ARRAY_SURFACE: &str = "LAMYNUS-TRANSFORM-023";
+/// Matrix `Transform > Array Curve on Surface` (LAMYNUS-TRANSFORM-026, `L3-04-01-025`).
+pub const ARRAY_CURVE_SURFACE: &str = "LAMYNUS-TRANSFORM-026";
+/// Matrix `Transform > Stretch` (LAMYNUS-TRANSFORM-032).
+pub const STRETCH: &str = "LAMYNUS-TRANSFORM-032";
+/// Matrix `Transform > Bend` (LAMYNUS-TRANSFORM-007, the row is `L3-04-01-008`).
+pub const BEND: &str = "LAMYNUS-TRANSFORM-007";
+/// Matrix `Transform > Taper` (LAMYNUS-TRANSFORM-033).
+pub const TAPER: &str = "LAMYNUS-TRANSFORM-033";
+/// Matrix `Transform > Shear` (LAMYNUS-TRANSFORM-034).
+pub const SHEAR: &str = "LAMYNUS-TRANSFORM-034";
+/// Matrix `Transform > Maelstrom` (LAMYNUS-TRANSFORM-035, the row is `L3-04-01-036`).
+pub const MAELSTROM: &str = "LAMYNUS-TRANSFORM-035";
+/// Matrix `Transform > Twist` (LAMYNUS-TRANSFORM-036, the row is `L3-04-01-035`).
+pub const TWIST: &str = "LAMYNUS-TRANSFORM-036";
+/// Matrix `Transform > Soft Move` (LAMYNUS-TRANSFORM-040).
+pub const SOFT_MOVE: &str = "LAMYNUS-TRANSFORM-040";
+/// Matrix `Transform > Flow Along Curve` (LAMYNUS-TRANSFORM-027).
+pub const FLOW_CURVE: &str = "LAMYNUS-TRANSFORM-027";
+/// Matrix `Transform > Flow Along Surface` (LAMYNUS-TRANSFORM-028).
+pub const FLOW_SURFACE: &str = "LAMYNUS-TRANSFORM-028";
+/// Matrix `Transform > Splop` (LAMYNUS-TRANSFORM-029).
+pub const SPLOP: &str = "LAMYNUS-TRANSFORM-029";
+/// Matrix `Transform > MoveUVN` (LAMYNUS-TRANSFORM-039).
+pub const MOVE_UVN: &str = "LAMYNUS-TRANSFORM-039";
 
 /// The rows this module runs, in menu order.
 pub const FEATURES: [&str; 23] = [

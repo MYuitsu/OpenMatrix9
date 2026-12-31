@@ -38,16 +38,16 @@ impl Controller {
             if p.feature == "SolidRibDevelopment" {
                 return p.slab_source.is_none();
             }
-            if p.feature == "OM9-SOLID-021" {
+            if p.feature == "LAMYNUS-SOLID-021" {
                 return p.difference_targets.is_none();
             }
             if ((matches!(
                 p.feature,
-                "OM9-SOLID-020" | "OM9-SOLID-016" | "OM9-SOLID-019" | "OM9-SOLID-017"
+                "LAMYNUS-SOLID-020" | "LAMYNUS-SOLID-016" | "LAMYNUS-SOLID-019" | "LAMYNUS-SOLID-017"
             ) && matches!(p.cone_base_points, 5 | 6))
-                || (p.feature == "OM9-SOLID-018" && p.pyramid_around)
-                || (p.feature == "OM9-SOLID-013" && p.ellipsoid_around)
-                || (p.feature == "OM9-SOLID-015" && p.torus_around))
+                || (p.feature == "LAMYNUS-SOLID-018" && p.pyramid_around)
+                || (p.feature == "LAMYNUS-SOLID-013" && p.ellipsoid_around)
+                || (p.feature == "LAMYNUS-SOLID-015" && p.torus_around))
                 && p.points.is_empty()
             {
                 return !(self.selection.len() == 1
@@ -58,12 +58,12 @@ impl Controller {
                         )
                     }));
             }
-            if matches!(p.feature, "OM9-SOLID-009" | "OM9-SOLID-010") {
+            if matches!(p.feature, "LAMYNUS-SOLID-009" | "LAMYNUS-SOLID-010") {
                 // Both extrusions accept a height immediately after picking.
                 // Extrude All can collect additional profiles until then.
-                return p.feature == "OM9-SOLID-010" || self.selection.is_empty();
+                return p.feature == "LAMYNUS-SOLID-010" || self.selection.is_empty();
             }
-            if p.feature != "OM9-SOLID-011" {
+            if p.feature != "LAMYNUS-SOLID-011" {
                 return false;
             }
             if p.pipe_multiple_selecting {
@@ -103,7 +103,7 @@ impl Controller {
         if self
             .solid_pending
             .as_ref()
-            .is_some_and(|p| matches!(p.feature, "OM9-SOLID-010" | "OM9-SOLID-021" | "SolidRibDevelopment"))
+            .is_some_and(|p| matches!(p.feature, "LAMYNUS-SOLID-010" | "LAMYNUS-SOLID-021" | "SolidRibDevelopment"))
         {
             return self.add_objects(&[id]);
         }
@@ -139,7 +139,7 @@ impl Controller {
 
     pub fn solid_pipe_chain_selecting(&self) -> bool {
         self.solid_pending.as_ref().is_some_and(|p| {
-            p.feature == "OM9-SOLID-011" && p.pipe_chain && p.pipe_multiple_selecting
+            p.feature == "LAMYNUS-SOLID-011" && p.pipe_chain && p.pipe_multiple_selecting
         })
     }
 
@@ -236,7 +236,7 @@ impl Controller {
         let pending = self
             .solid_pending
             .as_ref()
-            .filter(|p| p.feature == "OM9-SOLID-011")
+            .filter(|p| p.feature == "LAMYNUS-SOLID-011")
             .ok_or(Error::Missing("Pipe session"))?;
         let count = if pending.pipe_thick { 4 } else { 2 };
         let station_stage = pending.values.len() >= count;

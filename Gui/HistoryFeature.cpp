@@ -79,7 +79,7 @@ HistoryJoin::HistoryJoin(){
     ADD_PROPERTY_TYPE(PlacementSources,(nullptr),"Lamynus",App::Prop_Hidden,"Native parent frame dependencies without container cycles");
     ADD_PROPERTY(Tolerance,(1e-7));ADD_PROPERTY(Recorded,(false));
     ADD_PROPERTY_TYPE(HistoryDirty,(false),"Lamynus",App::Prop_ReadOnly,"Output is stale or failed and must be recomputed from its History parents");
-    ADD_PROPERTY(LamynusFeatureId,("OM9-TOOLS-017"));LamynusFeatureId.setReadOnly(true);
+    ADD_PROPERTY(LamynusFeatureId,("LAMYNUS-TOOLS-017"));LamynusFeatureId.setReadOnly(true);
     Parents.setReadOnly(true);Recorded.setReadOnly(true);
 }
 HistoryJoin::~HistoryJoin(){changedConnection.disconnect();}

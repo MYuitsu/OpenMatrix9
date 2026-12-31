@@ -91,13 +91,13 @@ def rejected(name, d, witness, call):
 def create_case():
     d, source, seed, witness = baseline('Create')
     rejected('Create solved output', d, witness,
-             lambda: OM.createBuilderRecord(source, 'OM9-SETTING-001', recipe(1e9), [seed]))
+             lambda: OM.createBuilderRecord(source, 'LAMYNUS-SETTING-001', recipe(1e9), [seed]))
     App.closeDocument(d.Name)
 
 
 def restore_case():
     d, source, seed, witness = baseline('Restore')
-    record = OM.createBuilderRecord(source, 'OM9-SETTING-001', recipe(), [seed])
+    record = OM.createBuilderRecord(source, 'LAMYNUS-SETTING-001', recipe(), [seed])
     check('Restore working recipe produces valid native output',
           d.getObject(record.OutputNames[0]).Shape.isValid())
     d.openTransaction('Persist failing recipe without its output')
@@ -118,7 +118,7 @@ def restore_case():
 
 def match_case():
     d, source, seed, witness = baseline('Match')
-    record = OM.createBuilderRecord(source, 'OM9-SETTING-001', recipe(), [seed], True)
+    record = OM.createBuilderRecord(source, 'LAMYNUS-SETTING-001', recipe(), [seed], True)
     d.openTransaction('Match targets')
     good = gem(d, 'FirstTarget', 2)
     bad = gem(d, 'LastTarget', 1e9)
@@ -170,7 +170,7 @@ def occupied_case():
     d, source, seed, witness = baseline('Occupied')
     second = d.addObject('Part::Feature', 'SecondSeed')
     second.Shape = Part.makeBox(1, 1, 1)
-    record = OM.createBuilderRecord(source, 'OM9-SETTING-001', recipe(), [seed, second])
+    record = OM.createBuilderRecord(source, 'LAMYNUS-SETTING-001', recipe(), [seed, second])
     first, slot = record.OutputNames
     d.openTransaction('Replace output with unrelated object')
     d.removeObject(first)

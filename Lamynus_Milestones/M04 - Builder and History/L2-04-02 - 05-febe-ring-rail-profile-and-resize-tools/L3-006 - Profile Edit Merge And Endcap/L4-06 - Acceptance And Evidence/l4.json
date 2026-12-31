@@ -1,10 +1,10 @@
 {
   "schema": "lamynus.m04.luna.execution_hardened.l4.v1",
   "level": "L4",
-  "id": "OM9-L4-04-02-006-06",
+  "id": "LAMYNUS-L4-04-02-006-06",
   "milestone": "M04",
-  "parent_l3_id": "OM9-L3-04-02-006",
-  "parent_l2_id": "OM9-L2-04-02",
+  "parent_l3_id": "LAMYNUS-L3-04-02-006",
+  "parent_l2_id": "LAMYNUS-L2-04-02",
   "title": "Acceptance And Evidence — Profile Edit Merge And Endcap",
   "task_role": "ACCEPT",
   "gate": "G04-B",
@@ -14,8 +14,8 @@
   "owner_boundary": "Lamynus ring-rail/profile geometry service above OCCT kernel; UI merely dispatches",
   "scope_goal": "edit profile, merge sections and cap ends",
   "role_dependencies_verified_ids": [
-    "OM9-L4-04-02-006-07",
-    "OM9-L4-04-02-003-06"
+    "LAMYNUS-L4-04-02-006-07",
+    "LAMYNUS-L4-04-02-003-06"
   ],
   "prerequisites": {
     "prior_milestones": [
@@ -26,8 +26,8 @@
     ],
     "gate_policy": "Must check actual approvals: M04 gate preceding this task, and cross-L3 required receipts; local task SOURCE_MAP audit can begin after sources available, but cannot mark M04 gate PASS.",
     "required_l4_ids": [
-      "OM9-L4-04-02-006-07",
-      "OM9-L4-04-02-003-06"
+      "LAMYNUS-L4-04-02-006-07",
+      "LAMYNUS-L4-04-02-003-06"
     ],
     "exception": "Partial source audit allowed without upstream gate approval; cannot claim implementation accepted."
   },
@@ -152,8 +152,8 @@
   "handoff": {
     "read_l3_file_first": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-006 - Profile Edit Merge And Endcap/l3.json",
     "one_task_per_run": true,
-    "execution_path_pattern": "implementation/M04/OM9-L3-04-02-006/06_accept.json",
-    "evidence_path_pattern": "implementation/evidence/M04/OM9-L4-04-02-006-06.json",
+    "execution_path_pattern": "implementation/M04/LAMYNUS-L3-04-02-006/06_accept.json",
+    "evidence_path_pattern": "implementation/evidence/M04/LAMYNUS-L4-04-02-006-06.json",
     "do_not_edit_planning_to_mark_runtime_pass": true,
     "no_runtime_receipts_bundled": true
   },

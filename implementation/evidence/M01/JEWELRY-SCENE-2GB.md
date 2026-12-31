@@ -1,8 +1,8 @@
 # Jewelry scene — 3,15 GiB, 102 000 mesh, 4 view
 
 Ngày: 2026-10-18. Máy: RTX 3060 (Vulkan), 64 GiB RAM (50 GiB trống), release, 960×540/view.
-Test: `crates/om9-3dm/tests/jewelry_scene.rs` với `OM9_JEWELRY_RINGS=90000 OM9_JEWELRY_STONES=12000
-OM9_JEWELRY_U=48 OM9_JEWELRY_V=16 OM9_JEWELRY_FRAMES=4`.
+Test: `crates/lamynus-3dm/tests/jewelry_scene.rs` với `LAMYNUS_JEWELRY_RINGS=90000 LAMYNUS_JEWELRY_STONES=12000
+LAMYNUS_JEWELRY_U=48 LAMYNUS_JEWELRY_V=16 LAMYNUS_JEWELRY_FRAMES=4`.
 
 ## Kích thước và thời gian
 

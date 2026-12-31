@@ -1868,7 +1868,7 @@ impl Controller {
             }
             return Some(result);
         }
-        if pending.feature == "OM9-SOLID-003" {
+        if pending.feature == "LAMYNUS-SOLID-003" {
             #[cfg(feature = "occt-brep")]
             if self.background_boolean_union_enabled {
                 let result = self.request_boolean_union_worker(pending.difference_delete_input);
@@ -1911,7 +1911,7 @@ impl Controller {
             return Some(result);
         }
         #[cfg(feature = "occt-brep")]
-        if self.background_boolean_union_enabled && matches!(pending.feature, "OM9-SOLID-001" | "OM9-SOLID-002") {
+        if self.background_boolean_union_enabled && matches!(pending.feature, "LAMYNUS-SOLID-001" | "LAMYNUS-SOLID-002") {
             let result = self.request_boolean_binary_worker(pending.feature,
                 pending.difference_targets.as_deref().expect("target stage"), pending.difference_delete_input);
             self.solid_pending = Some(pending);
@@ -3392,7 +3392,7 @@ impl Controller {
                     return Some(Err(Error::Invalid("solid dimension")));
                 }
             };
-            if pending.feature == "OM9-SOLID-018"
+            if pending.feature == "LAMYNUS-SOLID-018"
                 && previous_len + submitted.len() == 0
                 && (value < 3.0 || value.fract() != 0.0 || value > i32::MAX as f64)
             {

@@ -25,7 +25,7 @@ or released as appropriate. Existing scene snapshot tests checked old snapshots
 and picking across repeated remesh. The app topology group passed 40 with 2
 ignored before adding the separate private-scene cancellation fixture, which
 also passed. Core B-rep tests passed 5; one GPU offscreen remesh/picking test
-passed. Builds used `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`.
+passed. Builds used `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`.
 
 This separates the published remesh display from its temporary duplicate source;
 it does not remove the original display from the document or Undo, provide a

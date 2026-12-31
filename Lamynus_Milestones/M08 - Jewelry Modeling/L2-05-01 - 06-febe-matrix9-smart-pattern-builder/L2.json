@@ -1,13 +1,13 @@
 {
   "level": "L2",
-  "id": "OM9-L2-05-01",
+  "id": "LAMYNUS-L2-05-01",
   "milestone": "M08",
   "title": "06-febe-matrix9-smart-pattern-builder",
   "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
   "scope": "Smart Pattern trên surface: phân phối chi tiết trang sức, group/mesh, attraction và preview.",
   "source_original_path": "specs/08-ms08-advanced-jewelry-modeling/06-febe-matrix9-smart-pattern-builder/module.json",
   "definition": {
-    "module_id": "OM9-L2-05-01",
+    "module_id": "LAMYNUS-L2-05-01",
     "milestone_id": "M08",
     "module_path": "specs/08-ms08-advanced-jewelry-modeling/06-febe-matrix9-smart-pattern-builder/",
     "tag": "febe",
@@ -31,8 +31,8 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-02-05",
-      "OM9-L2-03-11"
+      "LAMYNUS-L2-02-05",
+      "LAMYNUS-L2-03-11"
     ],
     "downstream_contracts": [],
     "early_slices": [],
@@ -46,27 +46,27 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-05-01-001",
+      "id": "LAMYNUS-L3-05-01-001",
       "file": "M08 - Jewelry Modeling/L2-05-01 - 06-febe-matrix9-smart-pattern-builder/L3-001 - Smartpattern Source Pattern Choice/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-05-01-002",
+      "id": "LAMYNUS-L3-05-01-002",
       "file": "M08 - Jewelry Modeling/L2-05-01 - 06-febe-matrix9-smart-pattern-builder/L3-002 - Smartpattern UV Distribution/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-05-01-003",
+      "id": "LAMYNUS-L3-05-01-003",
       "file": "M08 - Jewelry Modeling/L2-05-01 - 06-febe-matrix9-smart-pattern-builder/L3-003 - Smartpattern Group And Segment Controls/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-05-01-004",
+      "id": "LAMYNUS-L3-05-01-004",
       "file": "M08 - Jewelry Modeling/L2-05-01 - 06-febe-matrix9-smart-pattern-builder/L3-004 - Smartpattern Attractor Region Controls/l3.json",
       "target_implementation_milestone": "M08"
     },
     {
-      "id": "OM9-L3-05-01-005",
+      "id": "LAMYNUS-L3-05-01-005",
       "file": "M08 - Jewelry Modeling/L2-05-01 - 06-febe-matrix9-smart-pattern-builder/L3-005 - Smartpattern History And Viewport Preview/l3.json",
       "target_implementation_milestone": "M08"
     }
@@ -77,7 +77,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-05-01",
+    "delivery_owner": "LAMYNUS-L2-05-01",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M08",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -98,11 +98,11 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-05-01-001",
-      "OM9-L3-05-01-002",
-      "OM9-L3-05-01-003",
-      "OM9-L3-05-01-004",
-      "OM9-L3-05-01-005"
+      "LAMYNUS-L3-05-01-001",
+      "LAMYNUS-L3-05-01-002",
+      "LAMYNUS-L3-05-01-003",
+      "LAMYNUS-L3-05-01-004",
+      "LAMYNUS-L3-05-01-005"
     ]
   }
 }

@@ -1,5 +1,5 @@
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
-     Running tests\display_persistence.rs (L:/om9-target\debug\deps\display_persistence-20f554b3b43bee19.exe)
+     Running tests\display_persistence.rs (L:/lamynus-target\debug\deps\display_persistence-20f554b3b43bee19.exe)
 
 running 2 tests
 test a_corrupt_display_preset_falls_back_without_losing_the_project ... ok

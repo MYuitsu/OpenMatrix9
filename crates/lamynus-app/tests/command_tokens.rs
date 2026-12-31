@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Option tokens and shortcut keys in the command line (OM9-L3-03-10-003 and -006).
+//! Option tokens and shortcut keys in the command line (LAMYNUS-L3-03-10-003 and -006).
 use eframe::egui::{self, Event, Modifiers, Pos2, Rect, Vec2};
 use lamynus_app::session::CmdPhase;
 use lamynus_app::ui::MatrixApp;

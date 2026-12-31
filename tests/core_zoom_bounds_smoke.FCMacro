@@ -1,4 +1,4 @@
-# OM9-VIEW-006/007: original names, active-view framing and model invariants.
+# LAMYNUS-VIEW-006/007: original names, active-view framing and model invariants.
 import os, json, traceback
 from pathlib import Path
 import sys
@@ -41,19 +41,19 @@ def run():
         area.setActiveSubWindow(sub);settle();view=Gui.activeDocument().activeView()
         field=command_input(window)
         extents=window.findChild(QtGui.QAction,'Zoom_Extents');selected=window.findChild(QtGui.QAction,'Zoom_Selected')
-        check('OM9-VIEW-006/007 original actions registered',extents is not None and selected is not None)
+        check('LAMYNUS-VIEW-006/007 original actions registered',extents is not None and selected is not None)
         a=doc.addObject('Part::Box','Near');a.Length=a.Width=a.Height=2
         b=doc.addObject('Part::Box','Far');b.Length=b.Width=b.Height=2;b.Placement.Base=App.Vector(100,0,0);doc.recompute();settle()
         Gui.Selection.clearSelection();settle();check('empty selection disables Zoom_Selected',not selected.isEnabled())
         before=view.getCamera();command('Zoom_Selected');check('empty selection CMD preserves camera',view.getCamera()==before)
         others=[v for v in Gui.activeDocument().mdiViewsOfType('Gui::View3DInventor') if v!=view];cameras=[v.getCamera() for v in others]
         undo=doc.UndoCount;rotation=view.getCameraOrientation();extents.trigger();settle()
-        full_height=view.getCameraNode().height.getValue();check('OM9-VIEW-006 menu centers all model bounds',abs(focus()[0]-51)<0.01 and abs(focus()[1]-1)<0.01)
+        full_height=view.getCameraNode().height.getValue();check('LAMYNUS-VIEW-006 menu centers all model bounds',abs(focus()[0]-51)<0.01 and abs(focus()[1]-1)<0.01)
         check('all model corners project inside active viewport',contains([a,b],sub))
         check('extents changes only active view',[v.getCamera() for v in others]==cameras)
         Gui.Selection.addSelection(a);settle();check('selected geometry enables action',selected.isEnabled())
         command('Zoom_Selected');small_height=view.getCameraNode().height.getValue()
-        check('OM9-VIEW-007 CMD frames selected object',abs(focus()[0]-1)<0.01 and small_height<full_height/10)
+        check('LAMYNUS-VIEW-007 CMD frames selected object',abs(focus()[0]-1)<0.01 and small_height<full_height/10)
         command('Zoom_Extents');check('extents CMD matches menu framing',abs(view.getCameraNode().height.getValue()-full_height)<0.001 and abs(focus()[0]-51)<0.01)
         selected.trigger();settle();check('selected menu matches CMD framing',abs(view.getCameraNode().height.getValue()-small_height)<0.001 and abs(focus()[0]-1)<0.01)
         Gui.Selection.addSelection(b);settle()

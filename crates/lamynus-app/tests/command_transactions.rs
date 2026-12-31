@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Contract tests for OM9-L3-01-02-006 (Atomic Command Transactions),
-//! OM9-L3-01-02-007 (Undo Redo Journal) and OM9-L3-01-02-008 (Command Cancel
+//! Contract tests for LAMYNUS-L3-01-02-006 (Atomic Command Transactions),
+//! LAMYNUS-L3-01-02-007 (Undo Redo Journal) and LAMYNUS-L3-01-02-008 (Command Cancel
 //! Rollback), driven by their fixtures.
 use lamynus_app::session::{CmdPhase, Controller, InvocationOrigin, LINE, POINT};
 use lamynus_core::budget::Limits;
@@ -36,7 +36,7 @@ fn counts(controller: &Controller) -> (usize, usize, usize) {
 
 #[test]
 fn t1_to_t3_one_action_is_one_journal_entry() {
-    let document = fixture("OM9-L3-01-02-006", "positive.json");
+    let document = fixture("LAMYNUS-L3-01-02-006", "positive.json");
     let case = |prefix: &str| {
         document["cases"]
             .as_array()
@@ -74,7 +74,7 @@ fn t1_to_t3_one_action_is_one_journal_entry() {
 
 #[test]
 fn u1_to_u4_a_failure_writes_nothing() {
-    let document = fixture("OM9-L3-01-02-006", "negative.json");
+    let document = fixture("LAMYNUS-L3-01-02-006", "negative.json");
     let _ = document;
 
     // U1: a zero-length line is refused and the command stays open.
@@ -118,8 +118,8 @@ fn u1_to_u4_a_failure_writes_nothing() {
 
 #[test]
 fn v1_to_v2_and_w1_to_w4_the_journal_walks_back_and_forward() {
-    let positive = fixture("OM9-L3-01-02-007", "positive.json");
-    let negative = fixture("OM9-L3-01-02-007", "negative.json");
+    let positive = fixture("LAMYNUS-L3-01-02-007", "positive.json");
+    let negative = fixture("LAMYNUS-L3-01-02-007", "negative.json");
 
     // V1: undo removes, redo restores the same id and layer.
     let v1 = &positive["cases"][0];
@@ -223,8 +223,8 @@ fn v1_to_v2_and_w1_to_w4_the_journal_walks_back_and_forward() {
 
 #[test]
 fn x1_to_x3_and_y1_to_y4_a_cancel_leaves_no_orphan() {
-    let positive = fixture("OM9-L3-01-02-008", "positive.json");
-    let negative = fixture("OM9-L3-01-02-008", "negative.json");
+    let positive = fixture("LAMYNUS-L3-01-02-008", "positive.json");
+    let negative = fixture("LAMYNUS-L3-01-02-008", "negative.json");
 
     // X1/X2/X3: the preview lives only while the command does.
     let x1 = &positive["cases"][0];
@@ -279,7 +279,7 @@ fn x1_to_x3_and_y1_to_y4_a_cancel_leaves_no_orphan() {
 
 #[test]
 fn fixture_design_pairs_are_present() {
-    for l3 in ["OM9-L3-01-02-006", "OM9-L3-01-02-007", "OM9-L3-01-02-008"] {
+    for l3 in ["LAMYNUS-L3-01-02-006", "LAMYNUS-L3-01-02-007", "LAMYNUS-L3-01-02-008"] {
         for name in ["positive.json", "negative.json"] {
             let _ = fixture(l3, name);
         }

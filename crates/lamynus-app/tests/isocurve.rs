@@ -339,7 +339,7 @@ fn native_brep_isocurve_preserves_trim_and_history_after_reopen() {
         if !menu {let pressure=c.coordinator().reserve_remaining_external_memory_with_held(
             lamynus_core::budget::memory::MemoryClass::Kernel,None,c.scene_cache_usage().unwrap()).unwrap();
             assert!(matches!(c.submit("ExtractIsocurve"),Err(lamynus_core::Error::Budget(_))));assert_eq!(c.document(),&before);assert_eq!(c.coordinator().redo_len(),1);drop(pressure);}
-        if menu {c.dispatch("OM9-CURVE-019",lamynus_app::session::InvocationOrigin::Menu).unwrap();} else {c.submit("ExtractIsocurve").unwrap();}
+        if menu {c.dispatch("LAMYNUS-CURVE-019",lamynus_app::session::InvocationOrigin::Menu).unwrap();} else {c.submit("ExtractIsocurve").unwrap();}
         c.submit(option).unwrap();
         if !menu {let pressure=c.coordinator().reserve_remaining_external_memory_with_held(
             lamynus_core::budget::memory::MemoryClass::Kernel,None,c.scene_cache_usage().unwrap()).unwrap();
@@ -447,7 +447,7 @@ fn native_multiface_viewport_pick_extracts_correct_face_and_history() {
             assert!(matches!(c.submit("ExtractIsocurve"),Err(lamynus_core::Error::Budget(_))));
             assert_eq!(c.document(),&before);assert_eq!(c.coordinator().redo_len(),1);drop(pressure);
             c.submit("ExtractIsocurve").unwrap();
-        } else {c.dispatch("OM9-CURVE-019",lamynus_app::session::InvocationOrigin::Menu).unwrap();}
+        } else {c.dispatch("LAMYNUS-CURVE-019",lamynus_app::session::InvocationOrigin::Menu).unwrap();}
         if index==0 {
             let pressure=c.coordinator().reserve_remaining_external_memory_with_held(lamynus_core::budget::memory::MemoryClass::Kernel,None,c.scene_cache_usage().unwrap()).unwrap();
             assert!(matches!(c.submit(""),Err(lamynus_core::Error::Budget(_))));assert_eq!(c.document(),&before);
@@ -703,7 +703,7 @@ fn selected_drilled_face_worker_recovers_exact_remesh_and_extracts_isocurve() {
     for menu in [false,true] {
     c.select_objects(&[id]).unwrap();c.select_subobject(id,Subelement::BrepFace(face)).unwrap();
     let before=c.document().clone();
-    if menu {c.dispatch("OM9-CURVE-019",lamynus_app::session::InvocationOrigin::Menu).unwrap();}
+    if menu {c.dispatch("LAMYNUS-CURVE-019",lamynus_app::session::InvocationOrigin::Menu).unwrap();}
     else {c.submit("ExtractIsocurve").unwrap();}
     assert!(c.isocurve_face_verification_pending());
     let deadline=std::time::Instant::now()+std::time::Duration::from_secs(30);
@@ -1022,7 +1022,7 @@ fn selected_box_face_isocurve_follows_selected_source_face() {
         let tri=display.triangles.iter().find(|t|t[3] as usize==face).unwrap();
         let p=[display.points[tri[0] as usize],display.points[tri[1] as usize],display.points[tri[2] as usize]];
         let axis=(0..3).find(|&a|(p[0][a]-p[1][a]).abs()<1e-8 && (p[0][a]-p[2][a]).abs()<1e-8).unwrap();
-        if face==0 {c.submit("ExtractIsocurve").unwrap();} else {c.dispatch("OM9-CURVE-019",lamynus_app::session::InvocationOrigin::Menu).unwrap();}
+        if face==0 {c.submit("ExtractIsocurve").unwrap();} else {c.dispatch("LAMYNUS-CURVE-019",lamynus_app::session::InvocationOrigin::Menu).unwrap();}
         finish_face_verification(&mut c).unwrap();
         if face==0 {let pressure=c.coordinator().reserve_remaining_external_memory_with_held(
             lamynus_core::budget::memory::MemoryClass::Kernel,None,c.scene_cache_usage().unwrap()).unwrap();
@@ -1091,7 +1091,7 @@ fn selected_reordered_cylinder_face_isocurves_keep_affine_placement() {
     c.submit("Point").unwrap();c.submit("100,100,100").unwrap();c.undo().unwrap();let before=c.document().clone();
     for (option,circle,menu) in [("U=2.5",true,false),("V=0.5",false,true)] {
         c.select_objects(&[id]).unwrap();c.select_subobject(id,Subelement::BrepFace(face_key)).unwrap();
-        if menu {c.dispatch("OM9-CURVE-019",lamynus_app::session::InvocationOrigin::Menu).unwrap();} else {c.submit("ExtractIsocurve").unwrap();}
+        if menu {c.dispatch("LAMYNUS-CURVE-019",lamynus_app::session::InvocationOrigin::Menu).unwrap();} else {c.submit("ExtractIsocurve").unwrap();}
         finish_face_verification(&mut c).unwrap();
         c.submit(option).unwrap();c.submit("").unwrap();
         let curves:Vec<_>=c.document().entities.values().filter(|e|e.label=="ExtractIsocurve").collect();assert_eq!(curves.len(),1);
@@ -1295,7 +1295,7 @@ fn many_edge_trim_isocurve_clips_hole_after_reopen() {
     for menu in [false,true] {
         let mut c=Controller::new(reopened.clone(),limits).unwrap();c.submit("Point").unwrap();c.submit("100,100,100").unwrap();c.undo().unwrap();
         c.select_objects(&[id]).unwrap();let before=c.document().clone();
-        if menu {c.dispatch("OM9-CURVE-019",lamynus_app::session::InvocationOrigin::Menu).unwrap();}else{c.submit("ExtractIsocurve").unwrap();}
+        if menu {c.dispatch("LAMYNUS-CURVE-019",lamynus_app::session::InvocationOrigin::Menu).unwrap();}else{c.submit("ExtractIsocurve").unwrap();}
         c.submit("U=0.53").unwrap();let pressure=c.coordinator().reserve_remaining_external_memory_with_held(MemoryClass::Kernel,None,c.scene_cache_usage().unwrap()).unwrap();
         assert!(c.submit("").is_err());assert_eq!(c.document(),&before);assert_eq!(c.coordinator().redo_len(),1);drop(pressure);
         c.submit("").unwrap();let outputs:Vec<_>=c.document().entities.values().filter(|e|e.label=="ExtractIsocurve").collect();assert_eq!(outputs.len(),2);
@@ -1369,7 +1369,7 @@ fn certified_full_seam_cylinder_isocurves_after_reopen() {
     let path=std::env::temp_dir().join(format!("lamynus-full-seam-iso-{}.lamx",uuid::Uuid::new_v4()));lamynus_archive::Archive::save(&path,&doc,&limits,&lamynus_core::transaction::Cancellation::default()).unwrap();
     for (option,expected) in [("U=0.3",1),("U=0.5",2),("V=0.5",2)] {for menu in [false,true] {
         let mut c=Controller::from_file(&path,limits).unwrap();c.submit("Point").unwrap();c.submit("1,2,3").unwrap();c.undo().unwrap();c.select_objects(&[id]).unwrap();let before=c.document().clone();
-        if menu {c.dispatch("OM9-CURVE-019",lamynus_app::session::InvocationOrigin::Menu).unwrap();}else{c.submit("ExtractIsocurve").unwrap();}c.submit(option).unwrap();
+        if menu {c.dispatch("LAMYNUS-CURVE-019",lamynus_app::session::InvocationOrigin::Menu).unwrap();}else{c.submit("ExtractIsocurve").unwrap();}c.submit(option).unwrap();
         let pressure=c.coordinator().reserve_remaining_external_memory_with_held(lamynus_core::budget::memory::MemoryClass::Kernel,None,c.scene_cache_usage().unwrap()).unwrap();
         assert!(c.submit("").is_err());assert_eq!(c.document(),&before);assert_eq!(c.coordinator().redo_len(),1);drop(pressure);c.submit("").unwrap();
         let outputs:Vec<_>=c.document().entities.values().filter(|e|e.label=="ExtractIsocurve").collect();assert_eq!(outputs.len(),expected);
@@ -1440,7 +1440,7 @@ fn trimmed_cylinder_isocurves_clip_to_outer_and_hole_after_reopen() {
         lamynus_archive::Archive::save(&path,&doc,&limits,&lamynus_core::transaction::Cancellation::default()).unwrap();
         for menu in [false,true] {for axis in ['U','V'] {
             let mut c=Controller::from_file(&path,limits).unwrap();c.submit("Point").unwrap();c.submit("1,2,3").unwrap();c.undo().unwrap();c.select_objects(&[id]).unwrap();let before=c.document().clone();
-            if menu {c.dispatch("OM9-CURVE-019",lamynus_app::session::InvocationOrigin::Menu).unwrap();}else{c.submit("ExtractIsocurve").unwrap();}
+            if menu {c.dispatch("LAMYNUS-CURVE-019",lamynus_app::session::InvocationOrigin::Menu).unwrap();}else{c.submit("ExtractIsocurve").unwrap();}
             c.submit(&format!("{axis}=0.5")).unwrap();
             let pressure=c.coordinator().reserve_remaining_external_memory_with_held(lamynus_core::budget::memory::MemoryClass::Kernel,None,c.scene_cache_usage().unwrap()).unwrap();
             assert!(c.submit("").is_err());assert_eq!(c.document(),&before);assert_eq!(c.coordinator().redo_len(),1);assert!(!c.isocurve_option_tokens().is_empty());drop(pressure);c.submit("").unwrap();
@@ -1485,7 +1485,7 @@ fn surface_curve_commands_refuse_ambiguous_multiple_selection() {
     doc.entities.insert(a_id,a); doc.entities.insert(b_id,b); doc.entities.insert(p_id,point);
     let path=std::env::temp_dir().join(format!("lamynus-multiple-surface-{}.lamx",uuid::Uuid::new_v4()));
     lamynus_archive::Archive::save(&path,&doc,&limits,&lamynus_core::transaction::Cancellation::default()).unwrap();
-    for (command,feature) in [("DupBorder","OM9-CURVE-039"),("ExtractIsocurve","OM9-CURVE-019")] {
+    for (command,feature) in [("DupBorder","LAMYNUS-CURVE-039"),("ExtractIsocurve","LAMYNUS-CURVE-019")] {
         let selections: &[[_;2]] = if command=="DupBorder" {&[[a_id,p_id]]} else {&[[a_id,b_id],[a_id,p_id]]};
         for &selection in selections { for menu in [false,true] {
             let mut c=Controller::from_file(&path,limits).unwrap();
@@ -1522,7 +1522,7 @@ fn trimmed_plane_isocurve_splits_at_hole_after_reopen() {
     for menu in [false, true] { for axis in ["U", "V"] {
         let mut c = Controller::from_file(&path, limits).unwrap(); c.select_objects(&[id]).unwrap();
         let before = c.document().clone();
-        if menu { c.dispatch("OM9-CURVE-019", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
+        if menu { c.dispatch("LAMYNUS-CURVE-019", lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
         else { c.submit("ExtractIsocurve").unwrap(); }
         c.submit(&format!("{axis}=0.5")).unwrap(); c.submit("").unwrap();
         let outputs: Vec<_> = c.document().entities.values().filter(|e| e.label == "ExtractIsocurve").collect();

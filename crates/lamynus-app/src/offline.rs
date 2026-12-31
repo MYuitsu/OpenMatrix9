@@ -34,7 +34,7 @@ pub(crate) fn command(s: &str) -> Option<&'static str> {
         .chain(LIGHTS.map(|x| x.0))
         .find(|id| {
             id.eq_ignore_ascii_case(s)
-                || (s.starts_with("OM9-RENDER-") && crate::icons::feature_for(id) == Some(s))
+                || (s.starts_with("LAMYNUS-RENDER-") && crate::icons::feature_for(id) == Some(s))
         })
 }
 #[derive(Clone)]

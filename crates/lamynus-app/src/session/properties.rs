@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! The Object Property Editor adapter (OM9-L3-03-14-007).
+//! The Object Property Editor adapter (LAMYNUS-L3-03-14-007).
 //!
 //! Matrix8 book 1, pages 32-34: Object Properties show what the model knows about
 //! a selected object. The plan's rule is that an edit is ONE document command and

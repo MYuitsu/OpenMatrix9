@@ -5,7 +5,7 @@ use lamynus_scene::camera::CPlane;
 
 use super::{Controller, Error};
 
-pub const RECTANGLE: &str = "OM9-CURVE-004";
+pub const RECTANGLE: &str = "LAMYNUS-CURVE-004";
 
 #[cfg(test)]
 mod numeric_tests {

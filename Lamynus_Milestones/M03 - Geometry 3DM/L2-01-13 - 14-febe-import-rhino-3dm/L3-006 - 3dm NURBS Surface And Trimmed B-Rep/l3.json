@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-01-13-006",
+  "id": "LAMYNUS-L3-01-13-006",
   "milestone": "M03",
-  "parent_l2_id": "OM9-L2-01-13",
+  "parent_l2_id": "LAMYNUS-L2-01-13",
   "title": ".3dm NURBS Surface And Trimmed B-Rep",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -29,7 +29,7 @@
     "missing": [
       "domain inputs: type/default/range/unit/prompt"
     ],
-    "implementation_l4": "OM9-L4-01-13-006-07"
+    "implementation_l4": "LAMYNUS-L4-01-13-006-07"
   },
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "target_implementation_milestone": "M03",
@@ -37,12 +37,12 @@
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/14-febe-import-rhino-3dm/006-be-3dm-nurbs-surface-and-trimmed-brep/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-01-13-006",
+    "l3_id": "LAMYNUS-L3-01-13-006",
     "capability_id": "cap.01-13.3dm-nurbs-surface-and-trimmed-brep",
-    "stable_owner_key": "OM9-L2-01-13/3dm-nurbs-surface-and-trimmed-brep",
+    "stable_owner_key": "LAMYNUS-L2-01-13/3dm-nurbs-surface-and-trimmed-brep",
     "title": ".3dm NURBS Surface And Trimmed B-Rep",
     "slug": "3dm-nurbs-surface-and-trimmed-brep",
-    "module_id": "OM9-L2-01-13",
+    "module_id": "LAMYNUS-L2-01-13",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/14-febe-import-rhino-3dm/",
     "l3_path": "specs/03-ms03-curve-surface-solid-3dm/14-febe-import-rhino-3dm/006-be-3dm-nurbs-surface-and-trimmed-brep/",
     "tag": "be",
@@ -57,10 +57,10 @@
     "parent_scope": "Đọc file Rhino .3dm (NURBS/trimmed BRep, layers, units, blocks, meshes), chuyển sang scene OCCT, giao dịch atomic; lệnh Import được gắn qua File Menu Matrix.",
     "parent_exclusions": "Không tự xây menu File thứ hai; không cam kết khôi phục userdata proprietary của Matrix/Clayoo.",
     "depends_on_module_ids": [
-      "OM9-L2-01-03",
-      "OM9-L2-01-05",
-      "OM9-L2-01-07",
-      "OM9-L2-02-01"
+      "LAMYNUS-L2-01-03",
+      "LAMYNUS-L2-01-05",
+      "LAMYNUS-L2-01-07",
+      "LAMYNUS-L2-02-01"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [
@@ -128,81 +128,81 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-01-13-006-01",
+      "id": "LAMYNUS-L4-01-13-006-01",
       "title": "Source Map — .3dm NURBS Surface And Trimmed B-Rep",
       "file": "M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-006 - 3dm NURBS Surface And Trimmed B-Rep/L4-01 - Source Map/l4.json",
       "role": "SOURCE_MAP",
       "depends_on_task_ids": []
     },
     {
-      "id": "OM9-L4-01-13-006-02",
+      "id": "LAMYNUS-L4-01-13-006-02",
       "title": "Contract Fixture — .3dm NURBS Surface And Trimmed B-Rep",
       "file": "M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-006 - 3dm NURBS Surface And Trimmed B-Rep/L4-02 - API Contract and Fixture/l4.json",
       "role": "CONTRACT_FIXTURE",
       "depends_on_task_ids": [
-        "OM9-L4-01-13-006-01"
+        "LAMYNUS-L4-01-13-006-01"
       ]
     },
     {
-      "id": "OM9-L4-01-13-006-03",
+      "id": "LAMYNUS-L4-01-13-006-03",
       "title": "Implement — .3dm NURBS Surface And Trimmed B-Rep",
       "file": "M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-006 - 3dm NURBS Surface And Trimmed B-Rep/L4-03 - Geometry Implementation/l4.json",
       "role": "IMPLEMENT",
       "depends_on_task_ids": [
-        "OM9-L4-01-13-006-02"
+        "LAMYNUS-L4-01-13-006-02"
       ]
     },
     {
-      "id": "OM9-L4-01-13-006-04",
+      "id": "LAMYNUS-L4-01-13-006-04",
       "title": "Regression — .3dm NURBS Surface And Trimmed B-Rep",
       "file": "M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-006 - 3dm NURBS Surface And Trimmed B-Rep/L4-04 - Geometry Regression/l4.json",
       "role": "REGRESSION",
       "depends_on_task_ids": [
-        "OM9-L4-01-13-006-03"
+        "LAMYNUS-L4-01-13-006-03"
       ]
     },
     {
-      "id": "OM9-L4-01-13-006-05",
+      "id": "LAMYNUS-L4-01-13-006-05",
       "title": "Integration Stress — .3dm NURBS Surface And Trimmed B-Rep",
       "file": "M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-006 - 3dm NURBS Surface And Trimmed B-Rep/L4-05 - Integration and Stress/l4.json",
       "role": "INTEGRATION_STRESS",
       "depends_on_task_ids": [
-        "OM9-L4-01-13-006-04"
+        "LAMYNUS-L4-01-13-006-04"
       ]
     },
     {
-      "id": "OM9-L4-01-13-006-06",
+      "id": "LAMYNUS-L4-01-13-006-06",
       "title": "Acceptance — .3dm NURBS Surface And Trimmed B-Rep",
       "file": "M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-006 - 3dm NURBS Surface And Trimmed B-Rep/L4-06 - Acceptance and Evidence/l4.json",
       "role": "ACCEPTANCE",
       "depends_on_task_ids": [
-        "OM9-L4-01-13-006-05"
+        "LAMYNUS-L4-01-13-006-05"
       ]
     },
     {
-      "id": "OM9-L4-01-13-006-07",
+      "id": "LAMYNUS-L4-01-13-006-07",
       "title": "Parameter Implementation — .3dm NURBS Surface And Trimmed B-Rep",
       "file": "M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L3-006 - 3dm NURBS Surface And Trimmed B-Rep/L4-07 - Parameter Implementation/l4.json",
       "role": "PARAMETER_IMPLEMENTATION",
       "depends_on_task_ids": [
-        "OM9-L4-01-13-006-01",
-        "OM9-L4-01-13-006-02",
-        "OM9-L4-01-13-006-03",
-        "OM9-L4-01-13-006-04",
-        "OM9-L4-01-13-006-05",
-        "OM9-L4-01-13-006-06"
+        "LAMYNUS-L4-01-13-006-01",
+        "LAMYNUS-L4-01-13-006-02",
+        "LAMYNUS-L4-01-13-006-03",
+        "LAMYNUS-L4-01-13-006-04",
+        "LAMYNUS-L4-01-13-006-05",
+        "LAMYNUS-L4-01-13-006-06"
       ]
     }
   ],
   "l4_status": "L4_ACCEPTED_ON_AUTOMATED_EVIDENCE",
   "task_ids": [
-    "OM9-L4-01-13-006-01",
-    "OM9-L4-01-13-006-02",
-    "OM9-L4-01-13-006-03",
-    "OM9-L4-01-13-006-04",
-    "OM9-L4-01-13-006-05",
-    "OM9-L4-01-13-006-06",
-    "OM9-L4-01-13-006-07"
+    "LAMYNUS-L4-01-13-006-01",
+    "LAMYNUS-L4-01-13-006-02",
+    "LAMYNUS-L4-01-13-006-03",
+    "LAMYNUS-L4-01-13-006-04",
+    "LAMYNUS-L4-01-13-006-05",
+    "LAMYNUS-L4-01-13-006-06",
+    "LAMYNUS-L4-01-13-006-07"
   ],
   "m03_luna_execution_contract": {
     "target_implementation_milestone": "M03",
@@ -257,7 +257,7 @@
       "Ghi báo cáo lossless/lossy rõ ràng: seam, trims, boundaries, units/tolerance, closedness và đối chiếu diện tích/thể tích."
     ],
     "fixture_design": {
-      "case_id": "OM9-L3-01-13-006-GOLDEN",
+      "case_id": "LAMYNUS-L3-01-13-006-GOLDEN",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "input": {
         "command": ".3dm NURBS Surface And Trimmed B-Rep",
@@ -284,10 +284,10 @@
       "manual_preview": false
     },
     "golden_test_design": {
-      "fixture_id": "OM9-L3-01-13-006-POSITIVE",
+      "fixture_id": "LAMYNUS-L3-01-13-006-POSITIVE",
       "input": "real trimmed single face with inner hole and outer loop",
       "positive_assertions": "valid OCCT Face with p-curves and trimmed loop orientation; area/holes checked",
-      "negative_fixture_id": "OM9-L3-01-13-006-NEGATIVE",
+      "negative_fixture_id": "LAMYNUS-L3-01-13-006-NEGATIVE",
       "negative_assertions": "reversed trim edge, seam mismatch, missing surface or loop",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "rust_test_name_to_create": "m03_01_13_006"
@@ -336,8 +336,8 @@
       "proposed_command_unrunnable_until_test_registered": "cargo test -p qymcad-io m03_01_13_006 -- --exact",
       "test_registration_state": "PLANNED_TEST_NOT_PRESENT",
       "register_test_in_existing_crate_first": true,
-      "expected_positive_fixture_ref": "OM9-L3-01-13-006-POSITIVE",
-      "expected_negative_fixture_ref": "OM9-L3-01-13-006-NEGATIVE",
+      "expected_positive_fixture_ref": "LAMYNUS-L3-01-13-006-POSITIVE",
+      "expected_negative_fixture_ref": "LAMYNUS-L3-01-13-006-NEGATIVE",
       "source_golden_input_from_parent": "real trimmed single face with inner hole and outer loop",
       "parent_golden_positive_oracle": "valid OCCT Face with p-curves and trimmed loop orientation; area/holes checked",
       "parent_golden_negative_oracle": "reversed trim edge, seam mismatch, missing surface or loop",
@@ -605,21 +605,21 @@
       "test": "crates/lamynus-app/tests/l2_01_13.rs"
     },
     "evidence": [
-      "implementation/design/M03/OM9-L3-01-13-006/api.md",
-      "implementation/design/M03/OM9-L3-01-13-006/source_crosswalk.json",
-      "implementation/fixtures/M03/OM9-L3-01-13-006/positive.json",
-      "implementation/fixtures/M03/OM9-L3-01-13-006/negative.json",
-      "implementation/evidence/M03/OM9-L3-01-13-006/",
-      "implementation/evidence/M03/OM9-L3-01-13-006/OM9-L4-01-13-006-01.source-map.json",
-      "implementation/evidence/M03/OM9-L3-01-13-006/OM9-L4-01-13-006-02.contract-fixture.json",
-      "implementation/evidence/M03/OM9-L3-01-13-006/OM9-L4-01-13-006-03.implementation.json",
-      "implementation/evidence/M03/OM9-L3-01-13-006/OM9-L4-01-13-006-03.focused-test.log",
-      "implementation/evidence/M03/OM9-L3-01-13-006/OM9-L4-01-13-006-04.regression.json",
-      "implementation/evidence/M03/OM9-L3-01-13-006/OM9-L4-01-13-006-04.regression.log",
-      "implementation/evidence/M03/OM9-L3-01-13-006/OM9-L4-01-13-006-05.integration-stress.json",
-      "implementation/evidence/M03/OM9-L3-01-13-006/OM9-L4-01-13-006-05.stress.log",
-      "implementation/evidence/M03/OM9-L3-01-13-006/OM9-L4-01-13-006-06.acceptance.md",
-      "implementation/evidence/M03/OM9-L3-01-13-006/OM9-L4-01-13-006-06.ui-review.json",
+      "implementation/design/M03/LAMYNUS-L3-01-13-006/api.md",
+      "implementation/design/M03/LAMYNUS-L3-01-13-006/source_crosswalk.json",
+      "implementation/fixtures/M03/LAMYNUS-L3-01-13-006/positive.json",
+      "implementation/fixtures/M03/LAMYNUS-L3-01-13-006/negative.json",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-006/",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-006/LAMYNUS-L4-01-13-006-01.source-map.json",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-006/LAMYNUS-L4-01-13-006-02.contract-fixture.json",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-006/LAMYNUS-L4-01-13-006-03.implementation.json",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-006/LAMYNUS-L4-01-13-006-03.focused-test.log",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-006/LAMYNUS-L4-01-13-006-04.regression.json",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-006/LAMYNUS-L4-01-13-006-04.regression.log",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-006/LAMYNUS-L4-01-13-006-05.integration-stress.json",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-006/LAMYNUS-L4-01-13-006-05.stress.log",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-006/LAMYNUS-L4-01-13-006-06.acceptance.md",
+      "implementation/evidence/M03/LAMYNUS-L3-01-13-006/LAMYNUS-L4-01-13-006-06.ui-review.json",
       "implementation/evidence/M03/2026-10-23-r5a-display.log",
       "implementation/evidence/M03/2026-10-23-r5a-proxy.log"
     ],
@@ -630,12 +630,12 @@
       "r5a_display (no OCCT): 2 passed"
     ],
     "l4_evidence": {
-      "OM9-L4-01-13-006-01": "1/1",
-      "OM9-L4-01-13-006-02": "1/1",
-      "OM9-L4-01-13-006-03": "1/1",
-      "OM9-L4-01-13-006-04": "1/1",
-      "OM9-L4-01-13-006-05": "1/1",
-      "OM9-L4-01-13-006-06": "1/1"
+      "LAMYNUS-L4-01-13-006-01": "1/1",
+      "LAMYNUS-L4-01-13-006-02": "1/1",
+      "LAMYNUS-L4-01-13-006-03": "1/1",
+      "LAMYNUS-L4-01-13-006-04": "1/1",
+      "LAMYNUS-L4-01-13-006-05": "1/1",
+      "LAMYNUS-L4-01-13-006-06": "1/1"
     },
     "human_approval": null,
     "manual_gate": "AUTO_ONLY",

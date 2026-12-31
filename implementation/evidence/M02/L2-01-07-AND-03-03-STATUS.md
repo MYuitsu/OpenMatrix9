@@ -2,15 +2,15 @@
 
 > Correction 2026-10-19: the L2-01-07 completion claims below are historical and too broad. Native BRep and external acceptance remain open. Current measured scope: [video/implementation checkpoint](2026-10-19-selection-video-review.md).
 
-# M02 — trạng thái `OM9-L2-01-07` và `OM9-L2-03-03`
+# M02 — trạng thái `LAMYNUS-L2-01-07` và `LAMYNUS-L2-03-03`
 
 Ngày: 2026-10-18. Bảng này đối chiếu từng L3 với code và test đang có.
 
-## `OM9-L2-01-07` — Picking, Selection, Generic Handles
+## `LAMYNUS-L2-01-07` — Picking, Selection, Generic Handles
 
 | L3 | Nội dung | Trạng thái | Bằng chứng |
 | --- | --- | --- | --- |
-| -001 | Screen ray và hit test | **xong** | `Camera::ray`, `Scene::pick`, `crates/om9-scene/tests/world_picking.rs` |
+| -001 | Screen ray và hit test | **xong** | `Camera::ray`, `Scene::pick`, `crates/lamynus-scene/tests/world_picking.rs` |
 | -002 | Selection set core | **xong** | `SelectionState`, `Controller::{select_root, select_objects, toggle_selection}`, test `gumball_interaction`, `selection_overlay` |
 | -003 | Subobject face/edge/vertex | **xong** | `PickKind::{Object,Vertex,Edge,Face}` + `Scene::pick_kind`; `Subelement::{MeshVertex, MeshEdge, MeshFace}`; test `subobject_pick` 4/4 |
 | -004 | Selection window và crossing | **xong** | kéo trái→phải = window (toàn bộ nằm trong), phải→trái = crossing (chạm là lấy); test `the_band_is_a_window_left_to_right_and_crossing_right_to_left` |
@@ -19,7 +19,7 @@ Ngày: 2026-10-18. Bảng này đối chiếu từng L3 với code và test đan
 | -007 | Generic translate/rotate/scale handles | **xong** | gumball 3 nhóm cùng lúc, hit-test chọn gần nhất; `gumball_view` 8 test + `gumball_viewport` 3 test |
 | -008 | Drag transaction, commit, cancel | **xong** | commit 1 transaction; Esc huỷ không ghi gì; test `escape_cancels_a_gumball_drag_without_committing` |
 
-## `OM9-L2-03-03` — Viewport Object Selection And Gumball
+## `LAMYNUS-L2-03-03` — Viewport Object Selection And Gumball
 
 | L3 | Nội dung | Trạng thái | Bằng chứng |
 | --- | --- | --- | --- |
@@ -43,13 +43,13 @@ Ngày: 2026-10-18. Bảng này đối chiếu từng L3 với code và test đan
 
 ## Test
 
-`crates/om9-app/tests/selection_overlay.rs`: **6 test pass** (frame, gumball, clear, ctrl toggle, window/crossing, Esc).
+`crates/lamynus-app/tests/selection_overlay.rs`: **6 test pass** (frame, gumball, clear, ctrl toggle, window/crossing, Esc).
 
 
 ## Vòng 3 (2026-10-18)
 
 - **`Scene::pick_all`**: mọi object dưới con trỏ, gần trước; `pick` cũ refactor thành wrapper để hành vi không đổi
-  (19 test `om9-scene` xanh).
+  (19 test `lamynus-scene` xanh).
 - **Popup chọn mơ hồ**: click chỗ có ≥2 object (và không Shift/Ctrl) → hiện `Select object` với từng dòng;
   chọn dòng nào thì `select_objects` đúng object đó. Test: 2 object chồng nhau → 2 ứng viên, gần trước; chọn
   index 1 → object xa được chọn; click 1 object → không popup.

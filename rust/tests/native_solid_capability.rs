@@ -10,8 +10,8 @@ fn cap(input:RepresentationKind,r:Request)->Result<OperationCapability,Capabilit
 fn output(kind:Kind)->[f64;15]{let mut b=[0.;15];b[3]=1.;b[7]=1.;b[11]=1.;b[12]=2.;if kind==Kind::Box{b[13]=3.;b[14]=4.;}b}
 #[test]
 fn existing_modes_preserve_options_and_feature_identity(){
-    for (kind,modes,id) in [(Kind::Box,vec![Mode::Corners,Mode::Diagonal,Mode::ThreePoint,Mode::Vertical,Mode::Center,Mode::Cube],"OM9-SOLID-012"),
-        (Kind::Sphere,vec![Mode::Center,Mode::Vertical,Mode::TwoPoint,Mode::ThreePoint,Mode::FourPoint,Mode::FitPoints,Mode::AroundCurve,Mode::Tangent],"OM9-SOLID-014")]{
+    for (kind,modes,id) in [(Kind::Box,vec![Mode::Corners,Mode::Diagonal,Mode::ThreePoint,Mode::Vertical,Mode::Center,Mode::Cube],"LAMYNUS-SOLID-012"),
+        (Kind::Sphere,vec![Mode::Center,Mode::Vertical,Mode::TwoPoint,Mode::ThreePoint,Mode::FourPoint,Mode::FitPoints,Mode::AroundCurve,Mode::Tangent],"LAMYNUS-SOLID-014")]{
         for mode in modes{let r=request(kind,mode);let c=cap(RepresentationKind::Point,r.clone()).unwrap();
             assert_eq!(c.backend,Backend::OcctEdit);assert_eq!(c.evidence_id,id);assert_eq!(c.options,OperationOptions::NativeSolid(r));
             assert!(c.constraints.contains(&OperationConstraint::ValidateNativeInput));}

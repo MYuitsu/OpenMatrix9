@@ -1,7 +1,7 @@
     Blocking waiting for file lock on build directory
-   Compiling om9-core v0.1.0 (H:\OpenMatrix9\crates\om9-core)
+   Compiling lamynus-core v0.1.0 (H:\Lamynus\crates\lamynus-core)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 5.19s
-     Running tests\mesh_csg.rs (L:/om9-target\debug\deps\mesh_csg-954de4fbad8a5c93.exe)
+     Running tests\mesh_csg.rs (L:/lamynus-target\debug\deps\mesh_csg-954de4fbad8a5c93.exe)
 
 running 16 tests
 test mesh_csg_curved_scaling_measurement ... ignored, explicit release-mode curved mesh scaling measurement
@@ -28,7 +28,7 @@ test mismatched_dense_coplanar_triangulations_rebuild_without_seam_holes ... ok
 
 test result: ok. 14 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.42s
 
-     Running tests\utilities.rs (L:/om9-target\debug\deps\utilities-3e6d44531666489f.exe)
+     Running tests\utilities.rs (L:/lamynus-target\debug\deps\utilities-3e6d44531666489f.exe)
 
 running 6 tests
 test bounds_and_surface_mesh_are_available ... ok

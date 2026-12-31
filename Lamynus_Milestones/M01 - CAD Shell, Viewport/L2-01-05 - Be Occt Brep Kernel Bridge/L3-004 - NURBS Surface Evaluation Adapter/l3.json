@@ -1,17 +1,17 @@
 {
   "level": "L3",
-  "id": "OM9-L3-01-05-004",
+  "id": "LAMYNUS-L3-01-05-004",
   "milestone": "M01",
-  "parent_l2_id": "OM9-L2-01-05",
+  "parent_l2_id": "LAMYNUS-L2-01-05",
   "title": "NURBS Surface Evaluation Adapter",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-01-05-004",
+    "l3_id": "LAMYNUS-L3-01-05-004",
     "capability_id": "cap.01-05.nurbs-surface-evaluation-adapter",
-    "stable_owner_key": "OM9-L2-01-05/nurbs-surface-evaluation-adapter",
+    "stable_owner_key": "LAMYNUS-L2-01-05/nurbs-surface-evaluation-adapter",
     "title": "NURBS Surface Evaluation Adapter",
     "slug": "nurbs-surface-evaluation-adapter",
-    "module_id": "OM9-L2-01-05",
+    "module_id": "LAMYNUS-L2-01-05",
     "tag": "be",
     "implementation_role": "backend_framework",
     "milestone_id": "M01",
@@ -84,9 +84,9 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-01-05-004",
-    "module_id": "OM9-L2-01-05",
-    "owner_key": "OM9-L2-01-05/nurbs-surface-evaluation-adapter",
+    "l3_id": "LAMYNUS-L3-01-05-004",
+    "module_id": "LAMYNUS-L2-01-05",
+    "owner_key": "LAMYNUS-L2-01-05/nurbs-surface-evaluation-adapter",
     "title": "NURBS Surface Evaluation Adapter",
     "goal_from_canonical": "Surface UV position, derivatives and normal contract",
     "execution_stage": "E01",
@@ -159,11 +159,11 @@
     "reuse_approval_condition": "Audit local checkout at pinned SHA, compile/tests, M00 human legal approval; do not infer ready from static GitHub read.",
     "implementation_owner_policy": "One owning L2, UI modules dispatch only. No source code changes in vendor-research/ unless approved fork.",
     "l4_task_ids": [
-      "OM9-L4-01-05-004-01",
-      "OM9-L4-01-05-004-02",
-      "OM9-L4-01-05-004-03",
-      "OM9-L4-01-05-004-04",
-      "OM9-L4-01-05-004-05"
+      "LAMYNUS-L4-01-05-004-01",
+      "LAMYNUS-L4-01-05-004-02",
+      "LAMYNUS-L4-01-05-004-03",
+      "LAMYNUS-L4-01-05-004-04",
+      "LAMYNUS-L4-01-05-004-05"
     ],
     "objectives": [
       "Define typed seam + explicitly testable oracle",
@@ -173,31 +173,31 @@
     ]
   },
   "task_ids": [
-    "OM9-L4-01-05-004-01",
-    "OM9-L4-01-05-004-02",
-    "OM9-L4-01-05-004-03",
-    "OM9-L4-01-05-004-04",
-    "OM9-L4-01-05-004-05"
+    "LAMYNUS-L4-01-05-004-01",
+    "LAMYNUS-L4-01-05-004-02",
+    "LAMYNUS-L4-01-05-004-03",
+    "LAMYNUS-L4-01-05-004-04",
+    "LAMYNUS-L4-01-05-004-05"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-01-05-004-01",
+      "id": "LAMYNUS-L4-01-05-004-01",
       "file": "M01 - CAD Shell, Viewport/L2-01-05 - Be Occt Brep Kernel Bridge/L3-004 - NURBS Surface Evaluation Adapter/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-01-05-004-02",
+      "id": "LAMYNUS-L4-01-05-004-02",
       "file": "M01 - CAD Shell, Viewport/L2-01-05 - Be Occt Brep Kernel Bridge/L3-004 - NURBS Surface Evaluation Adapter/L4-02 - API Contract and Test Design/l4.json"
     },
     {
-      "id": "OM9-L4-01-05-004-03",
+      "id": "LAMYNUS-L4-01-05-004-03",
       "file": "M01 - CAD Shell, Viewport/L2-01-05 - Be Occt Brep Kernel Bridge/L3-004 - NURBS Surface Evaluation Adapter/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-01-05-004-04",
+      "id": "LAMYNUS-L4-01-05-004-04",
       "file": "M01 - CAD Shell, Viewport/L2-01-05 - Be Occt Brep Kernel Bridge/L3-004 - NURBS Surface Evaluation Adapter/L4-04 - Integration/l4.json"
     },
     {
-      "id": "OM9-L4-01-05-004-05",
+      "id": "LAMYNUS-L4-01-05-004-05",
       "file": "M01 - CAD Shell, Viewport/L2-01-05 - Be Occt Brep Kernel Bridge/L3-004 - NURBS Surface Evaluation Adapter/L4-05 - Acceptance Test/l4.json"
     }
   ]

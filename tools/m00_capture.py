@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Capture one real command as M00 evidence.
 
-    python tools/m00_capture.py --task OM9-M00-L4-01-01-02 --cwd QymCAD --label head -- git rev-parse HEAD
+    python tools/m00_capture.py --task LAMYNUS-M00-L4-01-01-02 --cwd QymCAD --label head -- git rev-parse HEAD
 
 Writes `<stdout>.log` / `<stderr>.log` under `implementation/evidence/M00/<gate>/capture/` and prints the
 command, exit code and the sha256 of both files, so an evidence record can quote real digests.

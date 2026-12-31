@@ -8,12 +8,12 @@ The regression creates an attested radius-2, height-5 cylinder with document def
 
 ## Validation
 
-Default features, OCCT SDK runtime on PATH, `CARGO_TARGET_DIR=L:\om9-target`, `-j 2`:
+Default features, OCCT SDK runtime on PATH, `CARGO_TARGET_DIR=L:\lamynus-target`, `-j 2`:
 
-- `cargo test -p om9-app -j 2 --lib fillet_uses_published_witness_profile_after_remesh -- --nocapture`: 1 passed (four profile/invocation combinations).
-- `cargo test -p om9-app -j 2 --lib fillet_ -- --nocapture`: 12 passed, including the fixture above and existing reordered-edge, recovery and command regressions.
-- `cargo test -p om9-app -j 2 --test solid fillet -- --nocapture`: 1 passed.
-- `cargo check -p om9-app -j 2 --no-default-features`: passed, 21 warnings. Public source audit: 15,990 source files, 594 bindings, 593 SVGs, no errors. `git diff --check` passed with CRLF notices. Artifact pruning removed zero runs and retained 169 cited older runs.
+- `cargo test -p lamynus-app -j 2 --lib fillet_uses_published_witness_profile_after_remesh -- --nocapture`: 1 passed (four profile/invocation combinations).
+- `cargo test -p lamynus-app -j 2 --lib fillet_ -- --nocapture`: 12 passed, including the fixture above and existing reordered-edge, recovery and command regressions.
+- `cargo test -p lamynus-app -j 2 --test solid fillet -- --nocapture`: 1 passed.
+- `cargo check -p lamynus-app -j 2 --no-default-features`: passed, 21 warnings. Public source audit: 15,990 source files, 594 bindings, 593 SVGs, no errors. `git diff --check` passed with CRLF notices. Artifact pruning removed zero runs and retained 169 cited older runs.
 
 Physical desktop/GPU, non-circular edges under mismatched profiles, shared-endpoint and point-projection profile changes, native peak and physical OOM have not been independently established by this fixture. Source-only canonical ownership/history, eviction, v5, ordinary scene and remaining background paths remain open. Next: continue C0 consumer disposition and C1 representation ownership with native topology proof and accounting, then cold restore and codec migration as specified in the source/display plan.
 

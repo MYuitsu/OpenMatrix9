@@ -8,10 +8,10 @@ The first reuse attempt exposed an existing structural-accounting mismatch: `dup
 
 Default features, OCCT 8.0.1 runtime, E: debug target, `-j 2`, serial execution:
 
-- `cargo test -p om9-app --test top11 -j 2 -- --test-threads=1`: 152 passed, including duplicate failure/retry and scene-budget refusal preserving document, scene and Undo. Build 21.56 s; tests 10.36 s.
-- `cargo test -p om9-app --lib full_candidate_scene_reconciles_actual_capacity_before_commit -j 2 -- --test-threads=1`: one passed. It injects physical-memory pressure after construction, checks shared reservation visibility, preserves document/scene/Redo on refusal, then succeeds on retry. This tests the common helper, not an injected pressure point through Top11 itself.
-- `cargo test -p om9-app --test top11_brep --test layer_visible_locked --test gesture_regressions -j 2 -- --test-threads=1`: 86 B-rep Top11, three layer and 11 gesture tests passed.
-- Follow-up after the earlier GPU run was interrupted: `cargo test -p om9-app --lib ui::gumball_gpu_tests -j 2 -- --test-threads=1` passed all 27 offscreen GPU/egui fixtures without skips in 52.99 s. `cargo test -p om9-app --lib ui::top11::tests -j 2 -- --test-threads=1` passed five tests, including grip hit detection, selecting and deleting grips, and Undo. These fixtures simulate input and do not prove actual desktop mouse behavior or display presentation.
+- `cargo test -p lamynus-app --test top11 -j 2 -- --test-threads=1`: 152 passed, including duplicate failure/retry and scene-budget refusal preserving document, scene and Undo. Build 21.56 s; tests 10.36 s.
+- `cargo test -p lamynus-app --lib full_candidate_scene_reconciles_actual_capacity_before_commit -j 2 -- --test-threads=1`: one passed. It injects physical-memory pressure after construction, checks shared reservation visibility, preserves document/scene/Redo on refusal, then succeeds on retry. This tests the common helper, not an injected pressure point through Top11 itself.
+- `cargo test -p lamynus-app --test top11_brep --test layer_visible_locked --test gesture_regressions -j 2 -- --test-threads=1`: 86 B-rep Top11, three layer and 11 gesture tests passed.
+- Follow-up after the earlier GPU run was interrupted: `cargo test -p lamynus-app --lib ui::gumball_gpu_tests -j 2 -- --test-threads=1` passed all 27 offscreen GPU/egui fixtures without skips in 52.99 s. `cargo test -p lamynus-app --lib ui::top11::tests -j 2 -- --test-threads=1` passed five tests, including grip hit detection, selecting and deleting grips, and Undo. These fixtures simulate input and do not prove actual desktop mouse behavior or display presentation.
 
 ## Limits
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-// M03 OM9-L2-01-09 geometry creation adapters.
+// M03 LAMYNUS-L2-01-09 geometry creation adapters.
 //
 // Each entry point is one complete operation: typed scalar/point arrays in, one owned exact B-Rep
 // snapshot out. Validation that belongs to the domain (winding, planarity, profile simplicity,
@@ -957,7 +957,7 @@ extern "C" int lamynus_occt_pipe_miter(const double* path, size_t count, double 
  }
 }
 
-// Ring builder family (`OM9-L2-04-03`, `OM9-L3-04-03-007`): sew planar quads into one
+// Ring builder family (`LAMYNUS-L2-04-03`, `LAMYNUS-L3-04-03-007`): sew planar quads into one
 // closed solid. Rust has already validated the sections and their winding; this adapter
 // refuses anything that does not sew into exactly one closed shell with a positive volume,
 // so the OCCT body and the mesh body describe the same ring.

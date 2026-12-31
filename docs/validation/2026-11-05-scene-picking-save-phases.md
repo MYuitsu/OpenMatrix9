@@ -1,6 +1,6 @@
 # Scene/picking owners và cấp RAM theo giai đoạn cho Save — 2026-11-05
 
-Phạm vi bàn giao: metadata scene chính, cache picking có owner, kiểm chứng cuối code đang sửa, và đường Save không còn chiếm toàn ngân sách trống. Đây là một phần R1/R2a; chưa hoàn tất plan viewport/export. Giữ nguyên phiên OM9 đang mở; không launch, đóng hoặc sửa bản vẽ người dùng.
+Phạm vi bàn giao: metadata scene chính, cache picking có owner, kiểm chứng cuối code đang sửa, và đường Save không còn chiếm toàn ngân sách trống. Đây là một phần R1/R2a; chưa hoàn tất plan viewport/export. Giữ nguyên phiên LAMYNUS đang mở; không launch, đóng hoặc sửa bản vẽ người dùng.
 
 ## Thay đổi và điều được chứng minh
 
@@ -20,7 +20,7 @@ Callback preflight từng JSON token dùng cửa sổ tăng trưởng tối thi�
 
 ## Kiểm chứng
 
-Môi trường: Windows x64; workspace root; Cargo default features; `CARGO_TARGET_DIR=E:\om9-surface-snap-validation`, `-j 2`, dev debug=0, incremental=0. PATH có OCCT 8.0.1 SDK, TBB và jemalloc runtime của checkout. Không đổi backend hoặc profile dung sai.
+Môi trường: Windows x64; workspace root; Cargo default features; `CARGO_TARGET_DIR=E:\lamynus-surface-snap-validation`, `-j 2`, dev debug=0, incremental=0. PATH có OCCT 8.0.1 SDK, TBB và jemalloc runtime của checkout. Không đổi backend hoặc profile dung sai.
 
 Batch `build/standalone-validation/ui-artifacts/commit-metadata-20261105-025516`, chạy bằng `build/standalone-validation/run-r1-commit-metadata-20261105.ps1` trước sửa Save:
 
@@ -58,25 +58,25 @@ Kiểm tra cuối: source fingerprint còn khớp 22 file; đối chiếu termin
 
 Source fingerprint SHA-256: `96a3e41eb44555d0e33f7383c0333596ad1a3383063eca1df070dd75a3b76ab0`. Thuật toán: lần lượt nối UTF-8 đường dẫn repo, byte NUL, rồi bytes file gốc theo đúng thứ tự dưới đây; không phải Git commit hoặc hash toàn checkout đang có thay đổi khác.
 
-- `crates/om9-core/src/transaction.rs`
-- `crates/om9-scene/src/scene.rs`
-- `crates/om9-scene/src/scene/picking_cache.rs`
-- `crates/om9-scene/src/spatial.rs`
-- `crates/om9-scene/src/picking.rs`
-- `crates/om9-scene/src/osnap.rs`
-- `crates/om9-scene/tests/managed_picking_cache.rs`
-- `crates/om9-scene/tests/instance_admission.rs`
-- `crates/om9-scene/tests/shared_instances.rs`
-- `crates/om9-scene/tests/surface_broad_phase.rs`
-- `crates/om9-app/src/session.rs`
-- `crates/om9-app/src/session/files.rs`
-- `crates/om9-app/src/session/stl.rs`
-- `crates/om9-app/src/gpu_viewport.rs`
-- `crates/om9-app/src/ui.rs`
-- `crates/om9-app/tests/brep_picking_precision.rs`
-- `crates/om9-app/tests/preview_picking_bench.rs`
-- `crates/om9-app/tests/selection_overlay.rs`
-- `crates/om9-archive/src/lib.rs`
-- `crates/om9-archive/src/container.rs`
-- `crates/om9-archive/src/atomic_file.rs`
-- `crates/om9-archive/tests/atomic_save.rs`
+- `crates/lamynus-core/src/transaction.rs`
+- `crates/lamynus-scene/src/scene.rs`
+- `crates/lamynus-scene/src/scene/picking_cache.rs`
+- `crates/lamynus-scene/src/spatial.rs`
+- `crates/lamynus-scene/src/picking.rs`
+- `crates/lamynus-scene/src/osnap.rs`
+- `crates/lamynus-scene/tests/managed_picking_cache.rs`
+- `crates/lamynus-scene/tests/instance_admission.rs`
+- `crates/lamynus-scene/tests/shared_instances.rs`
+- `crates/lamynus-scene/tests/surface_broad_phase.rs`
+- `crates/lamynus-app/src/session.rs`
+- `crates/lamynus-app/src/session/files.rs`
+- `crates/lamynus-app/src/session/stl.rs`
+- `crates/lamynus-app/src/gpu_viewport.rs`
+- `crates/lamynus-app/src/ui.rs`
+- `crates/lamynus-app/tests/brep_picking_precision.rs`
+- `crates/lamynus-app/tests/preview_picking_bench.rs`
+- `crates/lamynus-app/tests/selection_overlay.rs`
+- `crates/lamynus-archive/src/lib.rs`
+- `crates/lamynus-archive/src/container.rs`
+- `crates/lamynus-archive/src/atomic_file.rs`
+- `crates/lamynus-archive/tests/atomic_save.rs`

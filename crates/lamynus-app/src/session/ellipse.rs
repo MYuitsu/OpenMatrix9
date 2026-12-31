@@ -4,7 +4,7 @@ use lamynus_core::geometry::{Curve, Geometry, Point3};
 
 use super::{Controller, Error};
 
-pub const ELLIPSE: &str = "OM9-CURVE-006";
+pub const ELLIPSE: &str = "LAMYNUS-CURVE-006";
 
 #[derive(Debug, Clone)]
 pub struct EllipsePending {

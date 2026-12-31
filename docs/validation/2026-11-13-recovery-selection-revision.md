@@ -4,7 +4,7 @@ The ExtractWireframe/DupBorder and ExtractIsocurve-start recovery targets previo
 
 Both recovery targets now retain and compare the existing root-selection revision before retrying or pruning Undo. ExtractIsocurve's asynchronous face-verification recovery context also checks that revision. In a planar-surface fixture, changing the selection away and back causes both tested retry paths to stop before pruning; document, Undo and an existing Redo remain unchanged. The focused test passed for both cases. The 77-test recovery UI group passed before the final test-only explicit Redo assertion was added; the strengthened focused test then passed. The asynchronous worker was exercised separately below.
 
-The no-default-feature cargo check and debug application build succeeded with existing warnings, using `L:/om9-target-surface` and `-j 2`. This is a simulated managed-memory/controller test, not a physical RAM exhaustion or desktop interaction test. The first-target application window was not replaced.
+The no-default-feature cargo check and debug application build succeeded with existing warnings, using `L:/lamynus-target-surface` and `-j 2`. This is a simulated managed-memory/controller test, not a physical RAM exhaustion or desktop interaction test. The first-target application window was not replaced.
 
 ## Worker follow-up
 

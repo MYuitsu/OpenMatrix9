@@ -1,0 +1,12 @@
+{
+  "l4": "LAMYNUS-L4-03-09-005-03",
+  "role": "IMPLEMENT",
+  "l3": "LAMYNUS-L3-03-09-005",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "detail": "CustomMenu stores command IDs only, deduplicates on load while preserving order, and resolves unknown IDs as disabled. The record is embedded as lamynus.f6.v1.",
+  "tests": [
+    "lamynus-app f6 unit: 7 passed",
+    "lamynus-app f6_context: 2 passed"
+  ]
+}

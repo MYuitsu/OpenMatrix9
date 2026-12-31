@@ -6,47 +6,47 @@
   "updated_at": "2026-10-12T05:29:03+07:00",
   "sources": [
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/lib.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/lib.rs",
       "bytes": 2589,
       "sha256": "3bd2084e1c335351e059d0bcafc98df354e138837fe83dd9679287fb09f32a9e"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/circle_history_sources.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/circle_history_sources.rs",
       "bytes": 5404,
       "sha256": "25508c4b48906d73c4051d26dfc66d5f8bbebec1532905a06246219d55366caa"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/circle_history_selection.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/circle_history_selection.rs",
       "bytes": 9436,
       "sha256": "55619c1332003cc496cfe2190672a7e5aaf9caa5bab27e8f85388379ac5d28b9"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/circle_history_result.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/circle_history_result.rs",
       "bytes": 19009,
       "sha256": "cf05b7c7d6a8c9b791a2dd307288f97a09f8569b556b0ddc06b0e2f52f49f2e3"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/curve_native_input.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/curve_native_input.rs",
       "bytes": 12413,
       "sha256": "0756fbbf5b9956d00a80907cd64903068507bb9b03c697888ec1dc6b7675f68f"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/curve_native_input_tests.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/curve_native_input_tests.rs",
       "bytes": 20924,
       "sha256": "a01a2fe15788c37dcb27ecb352acb08a69970c2e142462a38c23f9a426e70587"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/curve_native_selection_tests.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/curve_native_selection_tests.rs",
       "bytes": 6283,
       "sha256": "882636d6cff2a58fa280cee5d4916f7f3c9819e950fc1909779aa33ee4ed5273"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/tests/curve_native_input_ffi.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/tests/curve_native_input_ffi.rs",
       "bytes": 5241,
       "sha256": "123a8adf9f1668ef81650286e9a4c7f911bc20c42f993696425673df0ef14873"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/tests/rhino_core_curve_local_world_bounds_smoke.FCMacro",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/tests/rhino_core_curve_local_world_bounds_smoke.FCMacro",
       "bytes": 3232,
       "sha256": "954905833917f76e9a01256a865f9e20b2d3fbfa17d7328ea0609e1c51993162"
     }
@@ -152,7 +152,7 @@
     "resolution": "Six unit/setup cases and the ABI point fixture omitted native vertices or used impossible Edge1 fit selection. Complete literal vertex/compound geometry now supplies the same independently specified points. Existing native captures are immutable. Raw D3 remains RED."
   },
   "plugin": {
-    "path": "H:/FreeCAD-src/build/initial-selection-runtime106-20261012/bin/OpenMatrix9Gui.pyd",
+    "path": "H:/FreeCAD-src/build/initial-selection-runtime106-20261012/bin/LamynusGui.pyd",
     "bytes": 16958976,
     "sha256": "100b15065f3e61cb29c035655d05e35d35e8cbbd4ad81bbe7aea3a074a69ea96"
   },
@@ -167,12 +167,12 @@
     "sha256": "8819fc482151dfef1964d7d3071ebd67ab3137a5a9d660b99a708ce13c395677"
   },
   "host_executable": {
-    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
     "bytes": 743424,
     "sha256": "edacc467a1bbf247b7339496ea3e7a6fd81d73dd0dca1e33647aa3a6abd351da"
   },
   "probe": {
-    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/OM9PublicationFault.pyd",
+    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/LamynusPublicationFault.pyd",
     "bytes": 50688,
     "sha256": "9ddd7dea35932a00ea8fecbc96e0d5bd4f71b114589eac1520205ad638aa1530"
   },
@@ -199,7 +199,7 @@
     }
   ],
   "unchanged_history_solver": {
-    "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/circle_history.rs",
+    "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/circle_history.rs",
     "bytes": 17935,
     "sha256": "5cbe67ef0016d65b0f206df6f651e904877b041b8e2496ce5f2386736aea6740"
   },
@@ -212,17 +212,17 @@
       "Curve History respects local versus world limits"
     ],
     "launch": {
-      "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+      "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
       "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-      "plugin": "H:\\FreeCAD-src\\build\\history-fit-runtime102-20261012\\bin\\OpenMatrix9Gui.pyd",
+      "plugin": "H:\\FreeCAD-src\\build\\history-fit-runtime102-20261012\\bin\\LamynusGui.pyd",
       "plugin_sha256": "A8882CAAF846DB92189699F657F4619D067EB1DD793D37EC57200B1031C02A85",
       "pid": 60512,
-      "module_root": "H:\\FreeCAD-src\\build\\history-fit-runtime102-20261012\\Mod\\OpenMatrix9",
+      "module_root": "H:\\FreeCAD-src\\build\\history-fit-runtime102-20261012\\Mod\\Lamynus",
       "output": "H:/FreeCAD-src/build/solid-regression-initial-selection-local-red105-offscreen-20261011",
       "exit_code": 0
     },
     "plugin": {
-      "path": "H:/FreeCAD-src/build/history-fit-runtime102-20261012/bin/OpenMatrix9Gui.pyd",
+      "path": "H:/FreeCAD-src/build/history-fit-runtime102-20261012/bin/LamynusGui.pyd",
       "bytes": 16956416,
       "sha256": "a8882caaf846db92189699f657f4619d067eb1dd793d37ec57200b1031c02a85"
     },
@@ -283,17 +283,17 @@
       "passed": 4,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "100B15065F3E61CB29C035655D05E35D35E8CBBD4AD81BBE7AEA3A074A69EA96",
         "pid": 77932,
-        "module_root": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-initial-selection-local-green106-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/initial-selection-runtime106-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/initial-selection-runtime106-20261012/bin/LamynusGui.pyd",
         "bytes": 16958976,
         "sha256": "100b15065f3e61cb29c035655d05e35d35e8cbbd4ad81bbe7aea3a074a69ea96"
       },
@@ -353,17 +353,17 @@
       "passed": 70,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "100B15065F3E61CB29C035655D05E35D35E8CBBD4AD81BBE7AEA3A074A69EA96",
         "pid": 3592,
-        "module_root": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-initial-selection-fit106-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/initial-selection-runtime106-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/initial-selection-runtime106-20261012/bin/LamynusGui.pyd",
         "bytes": 16958976,
         "sha256": "100b15065f3e61cb29c035655d05e35d35e8cbbd4ad81bbe7aea3a074a69ea96"
       },
@@ -423,17 +423,17 @@
       "passed": 50,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "100B15065F3E61CB29C035655D05E35D35E8CBBD4AD81BBE7AEA3A074A69EA96",
         "pid": 5832,
-        "module_root": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-initial-selection-fitcold106-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/initial-selection-runtime106-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/initial-selection-runtime106-20261012/bin/LamynusGui.pyd",
         "bytes": 16958976,
         "sha256": "100b15065f3e61cb29c035655d05e35d35e8cbbd4ad81bbe7aea3a074a69ea96"
       },
@@ -493,17 +493,17 @@
       "passed": 109,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "100B15065F3E61CB29C035655D05E35D35E8CBBD4AD81BBE7AEA3A074A69EA96",
         "pid": 60740,
-        "module_root": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-initial-selection-modes106-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/initial-selection-runtime106-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/initial-selection-runtime106-20261012/bin/LamynusGui.pyd",
         "bytes": 16958976,
         "sha256": "100b15065f3e61cb29c035655d05e35d35e8cbbd4ad81bbe7aea3a074a69ea96"
       },
@@ -563,17 +563,17 @@
       "passed": 62,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "100B15065F3E61CB29C035655D05E35D35E8CBBD4AD81BBE7AEA3A074A69EA96",
         "pid": 43956,
-        "module_root": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-initial-selection-modescold106-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/initial-selection-runtime106-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/initial-selection-runtime106-20261012/bin/LamynusGui.pyd",
         "bytes": 16958976,
         "sha256": "100b15065f3e61cb29c035655d05e35d35e8cbbd4ad81bbe7aea3a074a69ea96"
       },
@@ -633,17 +633,17 @@
       "passed": 65,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\bin\\LamynusGui.pyd",
         "plugin_sha256": "100B15065F3E61CB29C035655D05E35D35E8CBBD4AD81BBE7AEA3A074A69EA96",
         "pid": 29284,
-        "module_root": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\initial-selection-runtime106-20261012\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-initial-selection-spatial106-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/initial-selection-runtime106-20261012/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/initial-selection-runtime106-20261012/bin/LamynusGui.pyd",
         "bytes": 16958976,
         "sha256": "100b15065f3e61cb29c035655d05e35d35e8cbbd4ad81bbe7aea3a074a69ea96"
       },
@@ -711,7 +711,7 @@
       "sha256": "75876e0e3f497cad271143ba85bd4f36569cd81195509043f860dab14265b716"
     },
     "exit_code": 0,
-    "target": "OpenMatrix9Gui",
+    "target": "LamynusGui",
     "sdk": "H:/FreeCAD-src/build/relWithDebInfo"
   },
   "prebuild_inventory": {
@@ -764,7 +764,7 @@
   "next_action": "Complete initial native AroundCurve/Tangent parameter, probe/normal and solved-contact provenance against owned sources, first reproduce wrong native source point/normal/fraction admitted by the real input/publication API. Preserve source roles, original parameter text, branch Undo and every existing family. Extend generic CAD edge/face snap provenance and independent cold spatial coverage. Keep raw native D3 RED and pending native savepoint review; continue all original RCORE-01 adapters1–7/C01–C12/T01–T11, consumers, conversions/maps, aggregate budgets, read/edit/retain/export, persistence and lifecycle.",
   "native_design_review": "Pending; no new native journal/lifetime interface implemented",
   "prior_checkpoint": {
-    "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/validation/2026-10-12-rhino-core-circle-history-owned-fit-geometry.json",
+    "path": "H:/FreeCAD-src/Mod/Lamynus/docs/validation/2026-10-12-rhino-core-circle-history-owned-fit-geometry.json",
     "bytes": 43368,
     "sha256": "aa5659486ee8d7a4de08f7aee8e22a2bad379653aaaa0ead1a6f1014bb8f7e19"
   }

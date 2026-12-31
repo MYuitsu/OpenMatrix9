@@ -26,12 +26,12 @@
     "evidence": "Task terminal session 76116; 36.562 seconds; output not saved as a separate log."
   },
   "native_build": {
-    "target": "OpenMatrix9Gui",
+    "target": "LamynusGui",
     "process_exit": 0,
     "terminal_session": 70335,
     "sdk": "H:/FreeCAD-src/build/relWithDebInfo",
     "dependencies": "H:/FreeCAD-src/.pixi/envs/default/Library",
-    "module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+    "module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
     "sha256": "53aa3d7bb14be52a473310442466a9184121ecb5ac5bb1abea4f385b02a32938"
   },
   "native_kernel_suites": [
@@ -98,7 +98,7 @@
         "module_proof": {
           "macro": "modeling_exchange_smoke.FCMacro",
           "macro_sha256": "53c8e706e1bf648f24d4a809b8364e310124d1a2ef5c77a7ef4e6f050d7bef68",
-          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "native_sha256": "ac3a9a0f2d75c05afa9d8c6c04bb115ff284003fe97f547f7234d01f53a83bb6"
         }
       },
@@ -112,7 +112,7 @@
         "module_proof": {
           "macro": "rhino_core_units_smoke.FCMacro",
           "macro_sha256": "f5b4a914e2df9a1955bcaf38b5a05887b621364effbb2bbcc3ba81149292723c",
-          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "native_sha256": "ac3a9a0f2d75c05afa9d8c6c04bb115ff284003fe97f547f7234d01f53a83bb6"
         }
       },
@@ -126,7 +126,7 @@
         "module_proof": {
           "macro": "core_coordinates_smoke.FCMacro",
           "macro_sha256": "2b7cadc881da18e6a433f50c8e1f8b1d2fc8259dd90235913bc4e1b7d192a8ec",
-          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "native_sha256": "ac3a9a0f2d75c05afa9d8c6c04bb115ff284003fe97f547f7234d01f53a83bb6"
         }
       },
@@ -140,7 +140,7 @@
         "module_proof": {
           "macro": "core_snap_lifecycle_smoke.FCMacro",
           "macro_sha256": "9cca8748e057786212b433f52c368764e807f3c82cfd536c9449b2313371cdc0",
-          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "native_sha256": "ac3a9a0f2d75c05afa9d8c6c04bb115ff284003fe97f547f7234d01f53a83bb6"
         }
       },
@@ -154,7 +154,7 @@
         "module_proof": {
           "macro": "solid_commands_smoke.FCMacro",
           "macro_sha256": "273902531613dcb19b5b14258525cc87819675b44bfdcd2fac68a318bd1fed1b",
-          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "native_sha256": "ac3a9a0f2d75c05afa9d8c6c04bb115ff284003fe97f547f7234d01f53a83bb6"
         }
       },
@@ -168,7 +168,7 @@
         "module_proof": {
           "macro": "surface_commands_smoke.FCMacro",
           "macro_sha256": "386e0ac64e5a8dc96a1ecb2517ba00c4f3b5b29f5a5904eaea18d897a837533a",
-          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "native_sha256": "ac3a9a0f2d75c05afa9d8c6c04bb115ff284003fe97f547f7234d01f53a83bb6"
         }
       },
@@ -182,7 +182,7 @@
         "module_proof": {
           "macro": "history_smoke.FCMacro",
           "macro_sha256": "fbe0de2b3fd041563c892b8408ea5bc46e9d4bdadf78e42b3d13f898a6b65c6f",
-          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "native_sha256": "ac3a9a0f2d75c05afa9d8c6c04bb115ff284003fe97f547f7234d01f53a83bb6"
         }
       },
@@ -196,7 +196,7 @@
         "module_proof": {
           "macro": "rhino_core_history_io_smoke.FCMacro",
           "macro_sha256": "5472b0b88396931160fcd2304917de228ee1e6c471ac979adf830454d5aee448",
-          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "native_sha256": "ac3a9a0f2d75c05afa9d8c6c04bb115ff284003fe97f547f7234d01f53a83bb6"
         }
       },
@@ -210,7 +210,7 @@
         "module_proof": {
           "macro": "edit_3dm_special_smoke.FCMacro",
           "macro_sha256": "627789d22f97011ae590bef3af8ef792cdaea8a8bf7f730538ae1a8d1741cca9",
-          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "native_sha256": "0adc3d438ee7f689526bdb2c86df69104cc42943c80717ec3134a4020c42d9d7"
         }
       },
@@ -224,7 +224,7 @@
         "module_proof": {
           "macro": "three_dm_cloud_geometry_smoke.FCMacro",
           "macro_sha256": "94d8c96dbfb7316f6ffb3c1dbb90d6674b00b45bea5cfad25d731b005f0364df",
-          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "native_sha256": "53aa3d7bb14be52a473310442466a9184121ecb5ac5bb1abea4f385b02a32938"
         }
       },
@@ -238,7 +238,7 @@
         "module_proof": {
           "macro": "three_dm_shared_export_routes_smoke.FCMacro",
           "macro_sha256": "1af46aeeba876298ea4bf4bd7723df50985996853cb08b23a9634d9e7c461925",
-          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "native_sha256": "53aa3d7bb14be52a473310442466a9184121ecb5ac5bb1abea4f385b02a32938"
         }
       },
@@ -252,7 +252,7 @@
         "module_proof": {
           "macro": "rhino_core_geometry_smoke.FCMacro",
           "macro_sha256": "e116ad295b255a1b34d99f3021f488459f4eaca1b4daddfa9afeba21184d6f96",
-          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "native_sha256": "53aa3d7bb14be52a473310442466a9184121ecb5ac5bb1abea4f385b02a32938"
         }
       },
@@ -266,7 +266,7 @@
         "module_proof": {
           "macro": "edit_commands_smoke.FCMacro",
           "macro_sha256": "4ab90521116651e7b879bf33df5804f8d7ebf49a8e66b012038c653beefe800b",
-          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "native_sha256": "53aa3d7bb14be52a473310442466a9184121ecb5ac5bb1abea4f385b02a32938"
         }
       },
@@ -280,7 +280,7 @@
         "module_proof": {
           "macro": "curve_spline_smoke.FCMacro",
           "macro_sha256": "b74c0e86b4133aee06854e3f88206e87632dea2b94cf68c55344e8d1326b6c66",
-          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "native_sha256": "53aa3d7bb14be52a473310442466a9184121ecb5ac5bb1abea4f385b02a32938"
         }
       },
@@ -294,7 +294,7 @@
         "module_proof": {
           "macro": "rhino_core_geometry_smoke.FCMacro",
           "macro_sha256": "e116ad295b255a1b34d99f3021f488459f4eaca1b4daddfa9afeba21184d6f96",
-          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+          "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
           "native_sha256": "53aa3d7bb14be52a473310442466a9184121ecb5ac5bb1abea4f385b02a32938"
         }
       }
@@ -307,7 +307,7 @@
     "note": "Hashes reflect LF files after integrating main .gitattributes."
   },
   "source_sha256": {
-    "Gui/AppOpenMatrix9Gui.cpp": "42de19017d7bdb2d9c4f919939cd1d27daa90e1c9c79a4c6034f637d44796835",
+    "Gui/AppLamynusGui.cpp": "42de19017d7bdb2d9c4f919939cd1d27daa90e1c9c79a4c6034f637d44796835",
     "Gui/CMakeLists.txt": "22b5e3c051c182a2ad3dc49c4cecfeadf917e173cca4bd6a2971e2771c94936c",
     "Gui/Command.cpp": "17694427f5ac73a7f741dbc084e9232a4951529c63c9013f1ba61cc811bda35f",
     "Gui/RustBridge.h": "a0e3fc4c44e878d759648c6ae127b5cf961d9789fe966c67f019568006a51d95",

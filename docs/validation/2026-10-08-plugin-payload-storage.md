@@ -1,6 +1,6 @@
 # Plugin-owned 3DM payload storage
 
-OM9 stores the immutable source 3DM archive and editable Hatch loop bytes in
+LAMYNUS stores the immutable source 3DM archive and editable Hatch loop bytes in
 FCStd without a FreeCAD PropertyFileIncluded core patch. The FreeCAD source tree
 at 21d36cfa1eb110a1d0667050ff31706298805bbd equals the original baseline
 0205a6b3b5eb9546760a2aa39391354504f20194. FreeCADBase/FreeCADApp were freshly

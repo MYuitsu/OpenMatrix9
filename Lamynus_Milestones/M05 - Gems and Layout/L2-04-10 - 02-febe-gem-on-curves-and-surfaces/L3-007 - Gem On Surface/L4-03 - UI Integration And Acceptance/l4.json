@@ -1,9 +1,9 @@
 {
   "schema_version": "lamynus.m05.l4.v1",
-  "task_id": "OM9-L4-10-007-03",
-  "parent_l3_id": "OM9-L3-04-10-007",
+  "task_id": "LAMYNUS-L4-10-007-03",
+  "parent_l3_id": "LAMYNUS-L3-04-10-007",
   "capability_id": "cap.04-10.gem-on-surface",
-  "owner_module_id": "OM9-L2-04-10",
+  "owner_module_id": "LAMYNUS-L2-04-10",
   "l3_path": "specs/05-ms05-gems-and-layout/02-febe-gem-on-curves-and-surfaces/007-febe-gem-on-surface/",
   "milestone_id": "M05",
   "execution_stage": "E10",
@@ -77,11 +77,11 @@
     "No dependencies on specs/90-after and no duplicate M06 settings or M07 cutters"
   ],
   "api_contract_and_callers": [
-    "Owner: OM9-L2-04-10; capability cap.04-10.gem-on-surface",
-    "Module dependency: OM9-L2-04-09",
-    "Module dependency: OM9-L2-02-04",
-    "Module dependency: OM9-L2-02-05",
-    "Module dependency: OM9-L2-01-04",
+    "Owner: LAMYNUS-L2-04-10; capability cap.04-10.gem-on-surface",
+    "Module dependency: LAMYNUS-L2-04-09",
+    "Module dependency: LAMYNUS-L2-02-04",
+    "Module dependency: LAMYNUS-L2-02-05",
+    "Module dependency: LAMYNUS-L2-01-04",
     "Downstream/caller: gem-placement-curves-surfaces"
   ],
   "files_expected_to_touch": [
@@ -91,17 +91,17 @@
     "implementation/evidence/M05/10-007/03/"
   ],
   "depends_on_task_ids": [
-    "OM9-M05-L4-10-007-02",
-    "OM9-M05-L4-09-006-03",
-    "OM9-M05-L4-09-008-02"
+    "LAMYNUS-M05-L4-10-007-02",
+    "LAMYNUS-M05-L4-09-006-03",
+    "LAMYNUS-M05-L4-09-008-02"
   ],
   "depends_on_stage_gates": [
     "G00",
     "E09"
   ],
   "depends_on_parent_l3_ids": [
-    "OM9-L3-04-09-006",
-    "OM9-L3-04-09-008"
+    "LAMYNUS-L3-04-09-006",
+    "LAMYNUS-L3-04-09-008"
   ],
   "work_instructions": [
     "Expose command through real menu/F6/selection context; use existing command dispatch and semantic state, not dummy buttons",
@@ -222,16 +222,16 @@
     "forbid_fabricated_results": true,
     "human_signoff_required": true
   },
-  "id": "OM9-L4-10-007-03",
+  "id": "LAMYNUS-L4-10-007-03",
   "level": "L4",
   "task_role": "WIRE_UI",
-  "overlay_task_id": "OM9-M05-L4-10-007-03",
+  "overlay_task_id": "LAMYNUS-M05-L4-10-007-03",
   "overlay_phase": "UI_INTEGRATION_AND_ACCEPTANCE",
-  "owner_l2_id": "OM9-L2-04-10",
+  "owner_l2_id": "LAMYNUS-L2-04-10",
   "depends_on_l4_ids": [
-    "OM9-L4-10-007-02",
-    "OM9-L4-09-006-03",
-    "OM9-L4-09-008-02"
+    "LAMYNUS-L4-10-007-02",
+    "LAMYNUS-L4-09-006-03",
+    "LAMYNUS-L4-09-008-02"
   ],
   "evidence_path": "implementation/evidence/M05/10-007/03",
   "manual_signoff_required": true,
@@ -467,7 +467,7 @@
     "role": "INTEGRATE",
     "role_label_on_record": "WIRE_UI",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-04-10",
+    "owner_boundary": "LAMYNUS-L2-04-10",
     "goal": "map gem frames via surface UV and normal",
     "algorithm_on_record": "Use document mm and document tolerance; never hard-code arbitrary tolerance as PASS threshold. Gem cut/size metadata and rigid instance transform remain coherent. No naked/invalid BRep when closed geometry is claimed; OCCT validity check if shape is generated. Preview must be ephemeral; Accept is atomic transaction; Undo/Redo reverts exactly. Stable EntityId/GemId/FeatureId/LayerId when mapping is unambiguous; otherwise explicit conflict. Source dependency and style provenance survive save/open without silent detach. No dependencies on specs/90-after and no duplicate M06 settings or M07 cutters. Proposed fixture identifiers; user-independent procedural geometry only; register exact files, SHA, inputs, oracle and tolerances when source/toolchain available. Manual references inherited from canonical L3; if parent_l2_range only, do not present as command-level proof. Reinspect relevant PDF pages before asserting behavior. Expose command through real menu/F6/selection context; use existing command dispatch and semantic state, not dummy buttons. Implement preview/cancel/confirm with no phantom document objects; ensure control values use mm/deg and invalid controls are disabled. Run guided UI scenario: Select curved trimmed surface; click valid target, reject hole, preview and confirm. Check viewport response, Undo/Redo, save/open and source-edit history with screenshots/log. Mark READY_FOR_MANUAL_TEST only after runtime UI and BE tests; DONE only after human sign-off",
     "proposed_signature_on_record": "input: trim-aware surface id, UV domain/normal and GemSpec; output: gem local frames and instances on valid surface region; error_type: Result<T, DomainError> (illustrative Rust convention; must align with checked-out workspace)",

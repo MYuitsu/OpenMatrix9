@@ -1,0 +1,18 @@
+{
+  "l4": "LAMYNUS-L4-02-02-006-03",
+  "role": "IMPLEMENT",
+  "l3": "LAMYNUS-L3-02-02-006",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "implementation": "Controller::constrain_point projects to the active plane first, then snaps the dominant local X/Y direction from the previous point; typed coordinates bypass both modes.",
+  "source_paths": [
+    "crates/lamynus-app/src/session.rs",
+    "crates/lamynus-app/src/ui.rs",
+    "crates/lamynus-app/src/ui/chrome.rs",
+    "crates/lamynus-app/src/ui/sidebar_palettes.rs"
+  ],
+  "tests": [
+    "lamynus-app cplane_coordinate_input: 10 passed",
+    "lamynus-app chrome_actions: 13 passed"
+  ]
+}

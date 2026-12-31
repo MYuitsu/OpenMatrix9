@@ -4,10 +4,10 @@ Top11 Isocurve Shrink was unavailable on BReps because an earlier OCCT face-divi
 
 Shrink=Yes is now offered on eligible single-face, nonperiodic BReps in the Isocurve point stage. Eligibility is checked once when the option stage starts; periodic BReps do not advertise Shrink. The results retain the target's placement and attributes and are committed in one transaction. This is a capability-scoped native exception for BRep geometry and pcurve reassociation; OCCT is not certified memory-safe by its Rust caller.
 
-Windows x64, OCCT 8.0.1, `CARGO_TARGET_DIR=L:\om9-target`, `-j 2`:
+Windows x64, OCCT 8.0.1, `CARGO_TARGET_DIR=L:\lamynus-target`, `-j 2`:
 
 - A four-region planar fixture confirms the actual underlying UV bounds shrink, rather than merely checking unchanged area, and checks option activation and Undo/Redo. The earlier face-divide prototype did not satisfy this bounds check.
-- A face with a circular trim hole preserves the hole (distance from its center remains 2 mm), area, `.om9` save/open and Undo/Redo. A nonuniformly placed face preserves placement, expected region areas and sampled geometry. A rational B-spline BRep fixture confirms reduced underlying bounds, preserved area and evaluated surface position. A periodic cylinder does not advertise Shrink.
+- A face with a circular trim hole preserves the hole (distance from its center remains 2 mm), area, `.lamx` save/open and Undo/Redo. A nonuniformly placed face preserves placement, expected region areas and sampled geometry. A rational B-spline BRep fixture confirms reduced underlying bounds, preserved area and evaluated surface position. A periodic cylinder does not advertise Shrink.
 - Three simulated egui Isocurve viewport tests pass, including BRep Shrink=Yes. Top11/options/BRep/snapshot suites passed 130 tests before the final added point-distance assertions; the strengthened nonuniform-placement fixture then passed separately. No-default Top11/options/snapshot: 68 passed; kernel `--features 3dm-brep --test l2_01_10`: 69 passed.
 
 Limits: periodic and seam-bearing surfaces, complex pcurves, degenerate geometry, general affine/trim topology, object-cutter Split Shrink, aggregate transient budget and performance remain unverified. Analytic faces use an exact bounded-surface wrapper rather than changing an analytic primitive's mathematical support; B-spline faces are segmented. No 3DM interchange, external SDK plugin parity, physical desktop input or human M03-UI acceptance is claimed. The OCCT distance checks above are not openNURBS measurement attempts.

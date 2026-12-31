@@ -50,7 +50,7 @@ def main():
 [Source-bound receipt](2026-10-14-owned-layer-modals.json) verifies the
 Task3 dialog continuation in [the Layers plan](../superpowers/plans/2026-10-14-owned-layers.md).
 This supersedes the earlier unavailable-dialog limitation for the implemented
-owned-root slice. Full OM9-LAYER-001, M9IMG-04 and RCORE M01–M12 remain open.
+owned-root slice. Full LAMYNUS-LAYER-001, M9IMG-04 and RCORE M01–M12 remain open.
 
 Safe Rust owns a Rename/Color/Show draft and opaque dialog token. The token
 binds coordinator authority/context, document identity/session/epoch/generation/
@@ -73,7 +73,7 @@ and membership. By-layer scene color updates reuse immutable geometry buffers.
 Accepted no-op Rename/Color/empty Show closes without allocating action buffers,
 changing Undo or erasing Redo, including a tight-budget fixture.
 
-Right Show owns an unchecked list of captured OM9-Hidden roots. Choosing entries
+Right Show owns an unchecked list of captured LAMYNUS-Hidden roots. Choosing entries
 and OK clears only those roots' Hidden flag; Cancel writes nothing. Explicit
 visibility/selectability, layer Off/Lock, unrelated Hidden roots, canvas selection
 and current remain independent. Each row routes through captured SourceStamp and
@@ -141,7 +141,7 @@ feature, capability or migration gate is promoted by this checkpoint.
     for filename in ["FEATURES.json", "FEATURE_LOOKUP.json"]:
         path = PACKAGE / filename
         data = json.loads(path.read_text(encoding="utf-8"))
-        feature = next(row for row in data if row["id"] == "OM9-LAYER-001") if isinstance(data, list) else data["OM9-LAYER-001"]
+        feature = next(row for row in data if row["id"] == "LAMYNUS-LAYER-001") if isinstance(data, list) else data["LAMYNUS-LAYER-001"]
         assert feature["implementation_status"] == "not_implemented_on_standalone_lamynus"
         feature["standalone_layers_modals_evidence"] = meta
         write(path, data)
@@ -152,7 +152,7 @@ feature, capability or migration gate is promoted by this checkpoint.
             "The earlier unavailable-dialog limitation is historical for this owned-root slice. Token/session/stale guards, Cancel/no-op/Undo/Redo, "
             "bounded RGB and snapshot storage, fixed single-line rows and reusable UI owners are verified. "
             "Full Layer output families, interactive Save/Open, OS IME/DPI, async capture/global budgets and complete Layers/M9IMG/RCORE gates remain open.")
-    for name in ["specs/01-core/om9-layer-001-layer-management.md", "specs/00-rhino-core/MATRIX9_SCREENSHOT_DETAILS_2026-10-14.md",
+    for name in ["specs/01-core/lamynus-layer-001-layer-management.md", "specs/00-rhino-core/MATRIX9_SCREENSHOT_DETAILS_2026-10-14.md",
                  "specs/00-rhino-core/00-qymcad-foundation-migration.md", "specs/00-rhino-core/UI_DETAILS.md"]:
         append_once(PACKAGE / name, text)
     note = text.replace("../../../" + REPORT, "../" + REPORT)

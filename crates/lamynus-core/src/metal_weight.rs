@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Jewelry metal volume, density and weight estimates (`OM9-L2-04-19`).
+//! Jewelry metal volume, density and weight estimates (`LAMYNUS-L2-04-19`).
 //!
 //! The owner contract is deliberately narrow: the kernel measures a closed B-Rep, then this
 //! module owns the unit, density and mass arithmetic. Every density is stored in

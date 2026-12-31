@@ -2,7 +2,7 @@
 //! Typed panel operations for the Matrix menu column: move, collapse, dock and
 //! float, with off-screen recovery.
 //!
-//! Owner: plan module `OM9-L2-01-01` L3-003 ("Reorder Collapse And Float
+//! Owner: plan module `LAMYNUS-L2-01-01` L3-003 ("Reorder Collapse And Float
 //! Panels"). The module is pure: no egui, no IO, no document access. The UI has
 //! no other mutation path for menu placement, which is what makes the recovery
 //! and "layout unchanged on error" rules checkable.
@@ -14,8 +14,8 @@
 //! docks it in the mirror column; **Reset Menus** and **Reload Menus** put the
 //! menus back. A menu that ends up outside the window must be recoverable.
 //!
-//! Design: `implementation/design/M01/OM9-L3-01-01-003/api.md` (§3 API, §4 rules)
-//! and the fixtures `implementation/fixtures/M01/OM9-L3-01-01-003/`.
+//! Design: `implementation/design/M01/LAMYNUS-L3-01-01-003/api.md` (§3 API, §4 rules)
+//! and the fixtures `implementation/fixtures/M01/LAMYNUS-L3-01-01-003/`.
 use crate::dock_layout::{self, DockLayout, DockSide, FloatRect, SectionId};
 use crate::workbench_regions::RegionRect;
 use lamynus_core::Error;

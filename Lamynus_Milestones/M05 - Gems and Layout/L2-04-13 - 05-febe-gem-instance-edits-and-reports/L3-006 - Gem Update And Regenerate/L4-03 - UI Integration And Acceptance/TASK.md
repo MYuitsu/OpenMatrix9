@@ -1,6 +1,6 @@
-# OM9-M05-L4-13-006-03 — Gem Update And Regenerate
+# LAMYNUS-M05-L4-13-006-03 — Gem Update And Regenerate
 
-**Stage:** E10 (M05) | **Owner:** `OM9-L2-04-13` | **Parent:** `OM9-L3-04-13-006` | **Phase:** `UI_INTEGRATION_AND_ACCEPTANCE`.
+**Stage:** E10 (M05) | **Owner:** `LAMYNUS-L2-04-13` | **Parent:** `LAMYNUS-L3-04-13-006` | **Phase:** `UI_INTEGRATION_AND_ACCEPTANCE`.
 
 **Trạng thái:** `PLANNED_BLOCKED_G00_E09`. Đây là **kế hoạch**, không phải code hay test đã chạy.
 
@@ -39,7 +39,7 @@ refresh gem geometry from stored attributes.
 
 ## Phụ thuộc task trong M05
 
-`OM9-M05-L4-13-006-02`, `OM9-M05-L4-13-002-03`
+`LAMYNUS-M05-L4-13-006-02`, `LAMYNUS-M05-L4-13-002-03`
 
 ## Hướng dẫn test tay
 

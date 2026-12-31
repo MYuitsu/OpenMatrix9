@@ -1,0 +1,46 @@
+{
+  "schema": "lamynus.m03.l2-02-04.l4.receipt.v1",
+  "l4": "LAMYNUS-L4-02-04-012-03",
+  "role": "IMPLEMENT",
+  "l3": "LAMYNUS-L3-02-04-012",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "target": "standalone Rust LAMYNUS, Windows x64",
+  "owner": {
+    "crate": "lamynus-core",
+    "files": [
+      "crates/lamynus-core/src/curve_surface_ops.rs"
+    ],
+    "test": "crates/lamynus-core/tests/l2_02_04.rs"
+  },
+  "commands": [
+    {
+      "argv": "cargo test -p lamynus-core --test l2_02_04 m03_02_04_012_sketch_on_surface_mesh_and_two_views -- --exact --nocapture",
+      "cwd": "H:\\Lamynus",
+      "exit_code": 0,
+      "stdout_log": "implementation/evidence/M03/LAMYNUS-L3-02-04-012/LAMYNUS-L4-02-04-012-03.focused-test.log",
+      "stdout_log_sha256": "b887ce0aa419a885e032d6635f853b90ced188559c56e78536e722ede7cdbc2a"
+    }
+  ],
+  "observed": {
+    "surface_sketch_start": "[1.0, 2.0, 0.0]",
+    "two_view_point": "[0.0, 0.0, 0.0]"
+  },
+  "expected": {
+    "surface_sketch_start": "[1.0, 2.0, 0.0]",
+    "two_view_point": "[0.0, 0.0, 0.0]"
+  },
+  "effective_tolerance": {
+    "surface_sketch_start": "1e-9",
+    "two_view_point": "1e-9"
+  },
+  "input_validation": [
+    "finite points/parameters",
+    "record admission through Limits",
+    "typed refusal before publication"
+  ],
+  "error_type": "lamynus_core::Error (Invalid/Unsupported/Budget/Overflow)",
+  "rollback_behavior": "inputs are immutable values; a refused operation returns before a curve record exists",
+  "compile_receipt": "the lamynus-core crate and the focused test compile (exit 0)",
+  "worktree_state": "The recorded revision is HEAD; L2-02-04 changes were measured before commit."
+}

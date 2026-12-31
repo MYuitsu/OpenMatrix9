@@ -1,6 +1,6 @@
-# OM9-M05-L4-13-004-03 — Gem Style Save
+# LAMYNUS-M05-L4-13-004-03 — Gem Style Save
 
-**Stage:** E10 (M05) | **Owner:** `OM9-L2-04-13` | **Parent:** `OM9-L3-04-13-004` | **Phase:** `UI_INTEGRATION_AND_ACCEPTANCE`.
+**Stage:** E10 (M05) | **Owner:** `LAMYNUS-L2-04-13` | **Parent:** `LAMYNUS-L3-04-13-004` | **Phase:** `UI_INTEGRATION_AND_ACCEPTANCE`.
 
 **Trạng thái:** `PLANNED_BLOCKED_G00_E09`. Đây là **kế hoạch**, không phải code hay test đã chạy.
 
@@ -39,7 +39,7 @@ save gem attributes to shared builder preset store.
 
 ## Phụ thuộc task trong M05
 
-`OM9-M05-L4-13-004-02`, `OM9-M05-L4-13-003-03`
+`LAMYNUS-M05-L4-13-004-02`, `LAMYNUS-M05-L4-13-003-03`
 
 ## Hướng dẫn test tay
 

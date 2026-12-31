@@ -6,7 +6,7 @@
 
 **Architecture:** Rust owns drag state, validation, scale math, crosshair toggle and original command mapping. C++ owns native camera operations, Qt rubber-band/crosshair painting and document/view lifecycle.
 
-**Spec:** `docs/superpowers/specs/2026-10-05-core-design.md`, OM9-VIEW-003/004/008/009 in local 01-core.
+**Spec:** `docs/superpowers/specs/2026-10-05-core-design.md`, LAMYNUS-VIEW-003/004/008/009 in local 01-core.
 
 1. RED tests: Perspective-source sync; ordered/reversed window drag; tiny rectangle; dynamic incremental scaling; invalid input/cancel.
 2. Implement Rust controls and ABI, preserving public names SynchronizeViews, Zoom_Dynamic, Zoom_Window, Crosshairs.

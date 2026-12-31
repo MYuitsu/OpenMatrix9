@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Pavé stone layout, azure, prong markers, sphere layout and relaxation (`OM9-L2-04-12`).
+//! Pavé stone layout, azure, prong markers, sphere layout and relaxation (`LAMYNUS-L2-04-12`).
 //!
 //! Every entry point is a pure plan: it reads a surface and/or already placed gems and returns
 //! [`GemInstance`]s, azure polylines or prong markers. Nothing here mutates a document or writes a
@@ -7,7 +7,7 @@
 //!
 //! Owner split:
 //!
-//! * [`pave_surface`] — Auto/Manual Pavé stone layout over one surface (`OM9-L3-04-12-001/002`).
+//! * [`pave_surface`] — Auto/Manual Pavé stone layout over one surface (`LAMYNUS-L3-04-12-001/002`).
 //! * [`pave_azures`] — top/through-hole/bottom/seat azure profiles per placed stone (`-003`).
 //! * [`pave_prongs`] — unshared/shared/centre prong markers from the contact graph (`-004`).
 //! * [`pave_sphere`] — stone layout on a sphere without a surface (`-005`).
@@ -281,7 +281,7 @@ fn spring_scaled(spec: &GemSpec, factor: f64, min_mm: f64, max_mm: f64) -> Resul
 
 /* -------------------------------- parameters ------------------------------ */
 
-/// Auto Pavé lattice patterns (`OM9-L3-04-12-001`).
+/// Auto Pavé lattice patterns (`LAMYNUS-L3-04-12-001`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PavePattern {
@@ -306,7 +306,7 @@ impl PavePattern {
     }
 }
 
-/// What the first station follows (`OM9-L3-04-12-001`).
+/// What the first station follows (`LAMYNUS-L3-04-12-001`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PaveStart {
@@ -316,7 +316,7 @@ pub enum PaveStart {
     SeedGems,
 }
 
-/// Pre/post sizing correction (`OM9-L3-04-12-001`).
+/// Pre/post sizing correction (`LAMYNUS-L3-04-12-001`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PaveCorrection {
@@ -337,7 +337,7 @@ impl PaveCorrection {
     }
 }
 
-/// Typed Auto/Manual Pavé parameters (`OM9-L3-04-12-001`, `-002`, `-007`).
+/// Typed Auto/Manual Pavé parameters (`LAMYNUS-L3-04-12-001`, `-002`, `-007`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PaveParams {
@@ -355,7 +355,7 @@ pub struct PaveParams {
     pub max_size_mm: f64,
     /// Inset from the surface domain before the first stone, in mm.
     pub margin_mm: f64,
-    /// Inset from the region border for sizing, in mm (`OM9-L3-04-12-007`).
+    /// Inset from the region border for sizing, in mm (`LAMYNUS-L3-04-12-007`).
     pub border_mm: f64,
     /// Lattice rotation around the start point, in degrees.
     pub angle_deg: f64,
@@ -675,7 +675,7 @@ fn jitter(index: usize) -> f64 {
     value - value.floor()
 }
 
-/// Build a pavé stone plan on one surface (`OM9-L3-04-12-001`, `-002`, `-007`).
+/// Build a pavé stone plan on one surface (`LAMYNUS-L3-04-12-001`, `-002`, `-007`).
 ///
 /// The lattice is generated in the surface's UV parameter plane with the local metric at the start
 /// point, so a millimetre spacing is exact on an isometric surface and bounded elsewhere. Every
@@ -900,7 +900,7 @@ pub fn pave_surface(
 
 /* ---------------------------------- azure --------------------------------- */
 
-/// Azure profile parameters (`OM9-L3-04-12-003`).
+/// Azure profile parameters (`LAMYNUS-L3-04-12-003`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AzureParams {
@@ -993,7 +993,7 @@ fn hex_points(center: Point3, x: Point3, y: Point3, radius: f64) -> Vec<Point3> 
 }
 
 /// Build top/through-hole/bottom/seat azure profiles for every placed stone
-/// (`OM9-L3-04-12-003`). The profiles are polylines; the host turns each into a closed curve.
+/// (`LAMYNUS-L3-04-12-003`). The profiles are polylines; the host turns each into a closed curve.
 pub fn pave_azures(gems: &[GemInstance], params: &AzureParams) -> Result<AzurePlan> {
     params.validate()?;
     if gems.is_empty() {
@@ -1133,7 +1133,7 @@ pub fn pave_azure_body(profile: &AzureProfile, gem: &GemInstance) -> Result<crat
 
 /* ---------------------------------- prongs -------------------------------- */
 
-/// Prong family (`OM9-L3-04-12-004`).
+/// Prong family (`LAMYNUS-L3-04-12-004`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ProngKind {
@@ -1145,7 +1145,7 @@ pub enum ProngKind {
     Center,
 }
 
-/// Typed pavé prong parameters (`OM9-L3-04-12-004`).
+/// Typed pavé prong parameters (`LAMYNUS-L3-04-12-004`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ProngParams {
@@ -1531,7 +1531,7 @@ fn pave_shared_normal(gems: &[GemInstance], indices: &[usize]) -> Result<Point3>
 }
 
 /// Build the contact graph and place unshared/shared/center prong markers
-/// (`OM9-L3-04-12-004`). The marker is a typed plan; metal meshes remain an M06/M07 concern.
+/// (`LAMYNUS-L3-04-12-004`). The marker is a typed plan; metal meshes remain an M06/M07 concern.
 pub fn pave_prongs(gems: &[GemInstance], params: &ProngParams) -> Result<ProngPlan> {
     let ids: Vec<_> = gems.iter().map(|_| GemId::new()).collect();
     pave_prongs_for_sources(gems, &ids, params)
@@ -1677,7 +1677,7 @@ pub enum RemovalPattern {
     PatternB,
 }
 
-/// Pavé sphere parameters (`OM9-L3-04-12-005`).
+/// Pavé sphere parameters (`LAMYNUS-L3-04-12-005`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SphereParams {
@@ -1736,7 +1736,7 @@ impl SphereParams {
     }
 }
 
-/// Stone layout on a sphere (`OM9-L3-04-12-005`). No surface is required.
+/// Stone layout on a sphere (`LAMYNUS-L3-04-12-005`). No surface is required.
 pub fn pave_sphere(params: &SphereParams) -> Result<Vec<GemInstance>> {
     params.validate()?;
     let count = params
@@ -1804,7 +1804,7 @@ pub fn pave_sphere(params: &SphereParams) -> Result<Vec<GemInstance>> {
 
 /* --------------------------------- springs -------------------------------- */
 
-/// Gem Springs relaxation parameters (`OM9-L3-04-12-006`).
+/// Gem Springs relaxation parameters (`LAMYNUS-L3-04-12-006`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SpringParams {
@@ -1847,7 +1847,7 @@ impl SpringParams {
     }
 }
 
-/// Relax already placed stones on one surface (`OM9-L3-04-12-006`).
+/// Relax already placed stones on one surface (`LAMYNUS-L3-04-12-006`).
 ///
 /// The solver moves each stone in the surface tangent plane, projects the moved point back through
 /// `curve_surface_ops::closest_point_on_surface`, and keeps the stone's own table axis. Positions
@@ -1930,7 +1930,7 @@ pub fn spring_relax_with_locks(
 
 /* --------------------------------- preview -------------------------------- */
 
-/// What a pavé builder paints (`OM9-L3-04-12-007`).
+/// What a pavé builder paints (`LAMYNUS-L3-04-12-007`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PavePreview {
@@ -2028,7 +2028,7 @@ impl PaveGemFrame {
     }
 }
 
-/// The persisted pavé record (`OM9-L3-04-12-008`).
+/// The persisted pavé record (`LAMYNUS-L3-04-12-008`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PaveFeature {
@@ -2140,7 +2140,7 @@ pub struct PaveRefresh {
 }
 
 /// Re-evaluate every persisted station after the host surface changed
-/// (`OM9-L3-04-12-008`). Existing ids are preserved by position; a station outside the new domain
+/// (`LAMYNUS-L3-04-12-008`). Existing ids are preserved by position; a station outside the new domain
 /// becomes an explicit conflict.
 pub fn refresh_pave_layout(
     surface: &NurbsSurface,

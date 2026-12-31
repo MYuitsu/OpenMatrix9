@@ -534,7 +534,7 @@
         "coordinates": "document_world_mm",
         "ellipse": null,
         "ellipse_approx_deviation": 0,
-        "feature_id": "OM9-CURVE-005",
+        "feature_id": "LAMYNUS-CURVE-005",
         "frame_axes": [
           [
             1,
@@ -1507,7 +1507,7 @@
         ],
         "spline": null
       },
-      "feature_id": "OM9-CURVE-005",
+      "feature_id": "LAMYNUS-CURVE-005",
       "operation": "ConstructCurve",
       "output_parent_to_world": [
         1,
@@ -2663,7 +2663,7 @@
         "coordinates": "document_world_mm",
         "ellipse": null,
         "ellipse_approx_deviation": 0,
-        "feature_id": "OM9-CURVE-005",
+        "feature_id": "LAMYNUS-CURVE-005",
         "frame_axes": [
           [
             1,
@@ -3792,7 +3792,7 @@
         ],
         "spline": null
       },
-      "feature_id": "OM9-CURVE-005",
+      "feature_id": "LAMYNUS-CURVE-005",
       "operation": "ConstructCurve",
       "output_parent_to_world": [
         1,

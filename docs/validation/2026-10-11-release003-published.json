@@ -1,15 +1,15 @@
 {
   "ok": true,
-  "release": "https://github.com/MYuitsu/OpenMatrix9/releases/tag/v0.0.3",
+  "release": "https://github.com/MYuitsu/Lamynus/releases/tag/v0.0.3",
   "source_commit": "2330e20af4aa5b050eaa928f7728766c02a3924d",
   "assets": [
     {
-      "name": "OpenMatrix9-0.0.3-FreeCAD-1.1.4-Windows-x64.zip",
+      "name": "Lamynus-0.0.3-FreeCAD-1.1.4-Windows-x64.zip",
       "sha256": "882b4c4bc505a11fc009c23f113428b3e2c37cf6b5eae698af3bf007df9ff2de",
       "bytes": 12338226
     },
     {
-      "name": "OpenMatrix9-0.0.3-SetupLauncher-Windows-x64.zip",
+      "name": "Lamynus-0.0.3-SetupLauncher-Windows-x64.zip",
       "sha256": "c30ece976e08d2678a4ba77f3e6fead7607cb18e5fc1d43773f6883b53ebd466",
       "bytes": 12492071
     },
@@ -21,7 +21,7 @@
   ],
   "identical_plugin_payload_files": 541,
   "validation": {
-    "build_url": "https://github.com/MYuitsu/OpenMatrix9/actions/runs/38096298917",
+    "build_url": "https://github.com/MYuitsu/Lamynus/actions/runs/38096298917",
     "native_reports": [
       {
         "checks": 14,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Record M04 OM9-L2-03-13 L3/L4 automated evidence.
+"""Record M04 LAMYNUS-L2-03-13 L3/L4 automated evidence.
 
 Runs the registered controller tests, hashes their output, and writes the L4 receipt
 packages the milestone dashboard reads. Manual M04-UI review stays open: no signature is
@@ -22,7 +22,7 @@ CARGO = ["cargo", "test", "-p", "lamynus-app", "--test", "history_updates", "-j"
 
 L3S = [
     {
-        "id": "OM9-L3-03-13-001",
+        "id": "LAMYNUS-L3-03-13-001",
         "title": "Matrix History Record Toggle",
         "goal": "turn history recording on/off for a selected command sequence",
         "l4_count": 6,
@@ -50,7 +50,7 @@ L3S = [
         ],
     },
     {
-        "id": "OM9-L3-03-13-002",
+        "id": "LAMYNUS-L3-03-13-002",
         "title": "Matrix History Update Toggle",
         "goal": "enable/disable associative recompute display",
         "l4_count": 7,
@@ -83,7 +83,7 @@ L3S = [
         ],
     },
     {
-        "id": "OM9-L3-03-13-003",
+        "id": "LAMYNUS-L3-03-13-003",
         "title": "Matrix History Broken Link Report",
         "goal": "show missing/changed history inputs and warnings",
         "l4_count": 7,
@@ -111,7 +111,7 @@ L3S = [
         ],
     },
     {
-        "id": "OM9-L3-03-13-004",
+        "id": "LAMYNUS-L3-03-13-004",
         "title": "Matrix Clear Single Object History",
         "goal": "detach a specific object while leaving other associations",
         "l4_count": 7,
@@ -139,7 +139,7 @@ L3S = [
         ],
     },
     {
-        "id": "OM9-L3-03-13-005",
+        "id": "LAMYNUS-L3-03-13-005",
         "title": "Edit Existing Builder By History",
         "goal": "reopen builder with parameters from selected object",
         "l4_count": 7,
@@ -167,7 +167,7 @@ L3S = [
         ],
     },
     {
-        "id": "OM9-L3-03-13-006",
+        "id": "LAMYNUS-L3-03-13-006",
         "title": "History Commandline And Preview Status",
         "goal": "informative status when rebuild happens",
         "l4_count": 6,
@@ -379,7 +379,7 @@ def main() -> int:
                     "positive": spec["positive"],
                     "negative": spec["negative"],
                 },
-                "l4_id": f"OM9-L4-03-13-{spec['id'].rsplit('-', 1)[1]}-{suffix}",
+                "l4_id": f"LAMYNUS-L4-03-13-{spec['id'].rsplit('-', 1)[1]}-{suffix}",
                 "role": role,
                 "kind": kind,
                 "status": "READY_FOR_REVIEW",
@@ -387,7 +387,7 @@ def main() -> int:
                 "commands": commands,
                 "manual_gate_note": "M04-UI manual review remains open; no signature is included.",
             }
-            path = folder / f"OM9-L4-03-13-{spec['id'].rsplit('-', 1)[1]}-{suffix}.json"
+            path = folder / f"LAMYNUS-L4-03-13-{spec['id'].rsplit('-', 1)[1]}-{suffix}.json"
             path.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
         readme = f"""# {spec['id']} — {spec['title']}
@@ -401,7 +401,7 @@ gate.
 - `source_crosswalk.json` — sources inspected in this checkout
 - `api.md` — the contract the tests exercise
 - `positive.json` / `negative.json` — fixtures
-- `OM9-L4-…-03/04/05/06.json` (+ `-07` where the plan adds an adversarial task) —
+- `LAMYNUS-L4-…-03/04/05/06.json` (+ `-07` where the plan adds an adversarial task) —
   implementation, integration, regression, acceptance and adversarial receipts
 
 ## Tests

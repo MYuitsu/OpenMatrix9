@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Rhino 5 3DM import/export/copy policy (`OM9-FILE-012`).
+//! Rhino 5 3DM import/export/copy policy (`LAMYNUS-FILE-012`).
 //!
 //! Ported from the Phase2 Rust owner `rust/src/core_3dm_archive.rs` and the layer snapshot
 //! validation in `rust/src/layer_state.rs`. The native openNURBS bridge and the FreeCAD host

@@ -1,5 +1,5 @@
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
-     Running tests\l2_02_05.rs (L:\om9-target\debug\deps\l2_02_05-283783f86a2d9267.exe)
+     Running tests\l2_02_05.rs (L:\lamynus-target\debug\deps\l2_02_05-283783f86a2d9267.exe)
 
 running 6 tests
 test m03_02_05_offset_fillet_and_chamfer_use_the_shared_kernel ... ok

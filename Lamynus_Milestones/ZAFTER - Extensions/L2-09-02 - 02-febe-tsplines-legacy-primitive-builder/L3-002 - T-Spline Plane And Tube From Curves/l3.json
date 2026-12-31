@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-09-02-002",
+  "id": "LAMYNUS-L3-09-02-002",
   "milestone": "AFTER",
-  "parent_l2_id": "OM9-L2-09-02",
+  "parent_l2_id": "LAMYNUS-L2-09-02",
   "title": "T-Spline Plane And Tube From Curves",
   "runtime_implementation": {
     "status": "PARTIAL_RUNTIME",
@@ -15,12 +15,12 @@
   "source_original_path": "specs/90-after/04-organic-clayoo-tsplines-after/02-febe-tsplines-legacy-primitive-builder-compat/002-febe-tspline-plane-and-tube-from-curves/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-09-02-002",
+    "l3_id": "LAMYNUS-L3-09-02-002",
     "capability_id": "cap.09-02.tspline-plane-and-tube-from-curves",
-    "stable_owner_key": "OM9-L2-09-02/tspline-plane-and-tube-from-curves",
+    "stable_owner_key": "LAMYNUS-L2-09-02/tspline-plane-and-tube-from-curves",
     "title": "T-Spline Plane And Tube From Curves",
     "slug": "tspline-plane-and-tube-from-curves",
-    "module_id": "OM9-L2-09-02",
+    "module_id": "LAMYNUS-L2-09-02",
     "module_path": "specs/90-after/04-organic-clayoo-tsplines-after/02-febe-tsplines-legacy-primitive-builder-compat/",
     "l3_path": "specs/90-after/04-organic-clayoo-tsplines-after/02-febe-tsplines-legacy-primitive-builder-compat/002-febe-tspline-plane-and-tube-from-curves/",
     "tag": "febe",

@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-10-03-003",
+  "id": "LAMYNUS-L3-10-03-003",
   "milestone": "AFTER",
-  "parent_l2_id": "OM9-L2-10-03",
+  "parent_l2_id": "LAMYNUS-L2-10-03",
   "title": "Cylinder And Tapered Support Generators",
   "runtime_implementation": {
     "tools_boolean_f6_2026_12_28": {"status": "partial", "scope": "Undo the current Cylinder dimension stage or Tapered endpoint group before publishing supports.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
@@ -20,12 +20,12 @@
   "source_original_path": "specs/90-after/05-jewelry-finishing-after/03-febe-jewelry-print-supports-and-sprues/003-febe-cylinder-and-tapered-support-generators/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-10-03-003",
+    "l3_id": "LAMYNUS-L3-10-03-003",
     "capability_id": "cap.10-03.cylinder-and-tapered-support-generators",
-    "stable_owner_key": "OM9-L2-10-03/cylinder-and-tapered-support-generators",
+    "stable_owner_key": "LAMYNUS-L2-10-03/cylinder-and-tapered-support-generators",
     "title": "Cylinder And Tapered Support Generators",
     "slug": "cylinder-and-tapered-support-generators",
-    "module_id": "OM9-L2-10-03",
+    "module_id": "LAMYNUS-L2-10-03",
     "module_path": "specs/90-after/05-jewelry-finishing-after/03-febe-jewelry-print-supports-and-sprues/",
     "l3_path": "specs/90-after/05-jewelry-finishing-after/03-febe-jewelry-print-supports-and-sprues/003-febe-cylinder-and-tapered-support-generators/",
     "tag": "febe",

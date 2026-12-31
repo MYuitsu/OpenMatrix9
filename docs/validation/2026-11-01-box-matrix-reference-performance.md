@@ -25,11 +25,11 @@ Measurements are diagnostic, not a claim of Matrix9 parity:
   publication fence. After, seven samples were 13.03, 11.14, 12.20, 10.50,
   11.05, 10.81 and 10.88 ms. These are small uncontrolled samples, not p95 or OS present.
 - The GPU publication suite passed seven tests in a temporary lib-test harness
-  because a separately running OM9 locked the normal debug executable. This
+  because a separately running LAMYNUS locked the normal debug executable. This
   covered scene replacement, selected and unselected box/sphere publication,
   mixed object colours and preview visibility. The temporary harness was removed.
-- `cargo build -j 2 --release -p om9-app --bin om9` succeeded. The resulting
-  `L:/om9-target/release/om9.exe` SHA-256 is
+- `cargo build -j 2 --release -p lamynus-app --bin lamynus` succeeded. The resulting
+  `L:/lamynus-target/release/lamynus.exe` SHA-256 is
   `f445b79118195cd5a4e69dbbc47132a138551c692f38d84aec1b10b46855f597`.
   The user's separately running debug window was not closed or modified.
 

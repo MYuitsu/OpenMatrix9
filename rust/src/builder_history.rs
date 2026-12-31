@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-HISTORY-001 durable recipes. No native pointers, evaluation, or implicit solver.
+//! LAMYNUS-HISTORY-001 durable recipes. No native pointers, evaluation, or implicit solver.
 use std::collections::BTreeMap;
 use std::ffi::{CStr, c_char};
 const LIMIT: usize = 1_048_576;
@@ -50,7 +50,7 @@ pub extern "C" fn lamynus_builder_replay_budget(
 }
 /// Exact syntactic feature identity, not a promise of registered builder capability.
 pub fn valid_feature_id(id: &str) -> bool {
-    let Some(rest) = id.strip_prefix("OM9-") else {
+    let Some(rest) = id.strip_prefix("LAMYNUS-") else {
         return false;
     };
     let Some((domain, number)) = rest.split_once('-') else {

@@ -9,10 +9,10 @@ vertex coordinates. These are source-derived numerical OCCT properties, not a
 proof of exact arithmetic. Rust admits the result allocation, checks finite
 signatures, and polls cancellation before parsing and between subshapes.
 
-2026-11-14, OCCT 8 SDK, debug Windows, `CARGO_TARGET_DIR=L:\om9-target`, `-j 2`:
+2026-11-14, OCCT 8 SDK, debug Windows, `CARGO_TARGET_DIR=L:\lamynus-target`, `-j 2`:
 
-- `cargo check -p om9-kernel --features 3dm-brep -j 2`: passed.
-- `cargo test -p om9-kernel --features 3dm-brep -j 2 --lib source_signatures::tests -- --test-threads=1`: 3 passed. A 2×3×4 Box has six faces, twelve edges and eight vertices, total face area 52 and edge length 36, and unchanged source signatures after a remesh. A radius-5 Sphere measured source face area `100π` after dropping the B-rep display. Admission refusal, cancellation after work starts, and malformed-source refusal were exercised. OCCT prints a diagnostic for the deliberately malformed source.
+- `cargo check -p lamynus-kernel --features 3dm-brep -j 2`: passed.
+- `cargo test -p lamynus-kernel --features 3dm-brep -j 2 --lib source_signatures::tests -- --test-threads=1`: 3 passed. A 2×3×4 Box has six faces, twelve edges and eight vertices, total face area 52 and edge length 36, and unchanged source signatures after a remesh. A radius-5 Sphere measured source face area `100π` after dropping the B-rep display. Admission refusal, cancellation after work starts, and malformed-source refusal were exercised. OCCT prints a diagnostic for the deliberately malformed source.
 - `python tools/public_source_audit.py`: no errors; artifact pruning removed no runs and retained 169 older cited runs.
 
 This is an adapter foundation, **not History integration**: indices are local
@@ -40,7 +40,7 @@ snapshot after meshing; the cause of the descriptor difference is not yet
 established. Source-only capture must therefore not guess those IDs. Foreign
 source/IDs, injected admission refusal and cancellation also refused safely.
 
-`cargo test -p om9-kernel --features 3dm-brep -j 2 --lib source_signatures -- --test-threads=1`:
+`cargo test -p lamynus-kernel --features 3dm-brep -j 2 --lib source_signatures -- --test-threads=1`:
 5 passed, including the synthetic and refusal cases. The existing topology
 capture suite passed 12 tests with 3 explicitly ignored probes. No real
 successful old-ID binding or History integration is claimed. Investigate the

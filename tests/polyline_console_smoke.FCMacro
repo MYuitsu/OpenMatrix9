@@ -1,4 +1,4 @@
-# OM9-CURVE-001 / Command console: picked chain, live preview, Enter and copy.
+# LAMYNUS-CURVE-001 / Command console: picked chain, live preview, Enter and copy.
 import os,json,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui

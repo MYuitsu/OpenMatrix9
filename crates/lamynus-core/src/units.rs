@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Typed lengths and angles (OM9-L3-01-08-001/002/006).
+//! Typed lengths and angles (LAMYNUS-L3-01-08-001/002/006).
 //!
 //! Canonical internal length is millimetres and canonical angle storage is degrees;
 //! radians exist only as an explicit conversion result. A bare `f64` never crosses a

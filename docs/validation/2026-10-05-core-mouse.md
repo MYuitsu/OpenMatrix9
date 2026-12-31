@@ -4,7 +4,7 @@ This slice implements viewport navigation, native object/subelement selection, r
 
 ## Implementation and source decisions
 
-Local `OM9-VIEW-004` takes priority for Ctrl-left drag zoom. General navigation and selection follow the official Rhino 5 HTML shortcuts and Mouse Options linked in the behavior document. No PDFs were reread. Middle-button defaults remain an explicit configurable OM9 choice pending the user's own Matrix configuration; Recent is mode 0, Pan 1, Orbit 2, Host 3.
+Local `LAMYNUS-VIEW-004` takes priority for Ctrl-left drag zoom. General navigation and selection follow the official Rhino 5 HTML shortcuts and Mouse Options linked in the behavior document. No PDFs were reread. Middle-button defaults remain an explicit configurable LAMYNUS choice pending the user's own Matrix configuration; Recent is mode 0, Pan 1, Orbit 2, Host 3.
 
 Rust `core_mouse` owns button/modifier mapping, finite movement thresholds and rectangle containment, exposed through three C ABI functions. `Gui/CoreMouse` handles native camera, picks and geometry crossing. Window selection filters native center-based results with projected bounding boxes per selected subelement, while retaining previous Shift selection. Bounding-box containment can be conservative for complex geometry.
 
@@ -14,9 +14,9 @@ Press/release ownership uses a release tombstone after Esc, held-right popup or 
 
 ## Build and verification
 
-Built against matching MSVC14.44 / C++23, Qt6.11.2, Python3.13, Coin4 and FreeCAD SDK. Current module: `build/mouse-runtime/OpenMatrix9Gui.pyd`. Runtime host: clean patched `build/host-camera-diagnostic/bin/FreeCAD.exe`. Each native fixture uses an isolated GUID profile, sequential execution, and requires both `ok=true` and exit code 0.
+Built against matching MSVC14.44 / C++23, Qt6.11.2, Python3.13, Coin4 and FreeCAD SDK. Current module: `build/mouse-runtime/LamynusGui.pyd`. Runtime host: clean patched `build/host-camera-diagnostic/bin/FreeCAD.exe`. Each native fixture uses an isolated GUID profile, sequential execution, and requires both `ok=true` and exit code 0.
 
-Local manual incremental builds used `build/core-mouse-compile.cmd`, `build/mouse-view-controls-compile.cmd`, `build/view-tabs-compile.cmd`, `build/core-distance-compile.cmd`, `build/picture-frame-compile.cmd`, and `build/mouse-link.cmd`. These ignored scripts and ABI-specific binaries are local evidence, not portable build instructions. The normal CMake source list includes CoreMouse. Set `CARGO_TARGET_DIR=D:/FreeCAD-src/build/openmatrix9/Gui/rust-target` on this machine to link the newly built Rust archive.
+Local manual incremental builds used `build/core-mouse-compile.cmd`, `build/mouse-view-controls-compile.cmd`, `build/view-tabs-compile.cmd`, `build/core-distance-compile.cmd`, `build/picture-frame-compile.cmd`, and `build/mouse-link.cmd`. These ignored scripts and ABI-specific binaries are local evidence, not portable build instructions. The normal CMake source list includes CoreMouse. Set `CARGO_TARGET_DIR=D:/FreeCAD-src/build/lamynus/Gui/rust-target` on this machine to link the newly built Rust archive.
 
 All 57 Rust tests, formatting, Clippy all-targets with `-D warnings`, and release build passed; test log `build/mouse-rust-tests.log`. The two mouse tests observed a missing-module failure before implementation. Native compilation and final relink passed after the capture-loss repair.
 
@@ -39,7 +39,7 @@ Final-module native regressions at 100%, all checks passed with exit 0:
 | Curve | 26 | `build/mouse-curve_smoke-1/0addf3980e3144669ba342f56d57cb10/results.json` |
 | PictureFrame | 43 | `build/mouse-core_picture_frame_smoke-1/33964fc25d664db8a5890e86a0460894/results.json` |
 
-Interactive launcher `build/workspace-mouse-preview.FCMacro` opens `OpenMatrix9MousePreview` with two sample boxes. `build/workspace-mouse-preview-status.json` records the actual module, PID and four visible native views; `build/workspace-mouse-preview.png` captures the native workspace. Older previews keep their previously loaded modules.
+Interactive launcher `build/workspace-mouse-preview.FCMacro` opens `LamynusMousePreview` with two sample boxes. `build/workspace-mouse-preview-status.json` records the actual module, PID and four visible native views; `build/workspace-mouse-preview.png` captures the native workspace. Older previews keep their previously loaded modules.
 
 Desktop verification found the initial KeepOpen launcher still used Hidden window style. The local runner now uses Normal for KeepOpen and Hidden for automated fixtures. The new visible preview loaded mouse-runtime (PID22228); computer-use window selection and capture confirmed four rendered native views. Injected desktop wheel zoom visibly enlarged the LookingDown grid and objects. Selection-drag verification was interrupted by user input and is not counted as passing desktop coverage. On the user's latest instruction, the proposed middle-default Pan change is deferred for direct Matrix9 comparison; the visible preview remains on mouse-runtime. An ignored experimental mouse-pan-runtime build was tested but is not the active deliverable.
 

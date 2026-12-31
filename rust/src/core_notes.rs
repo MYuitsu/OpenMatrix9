@@ -1,4 +1,4 @@
-//! OM9-FILE-008 / OM9-INFO-006 project note commit decisions.
+//! LAMYNUS-FILE-008 / LAMYNUS-INFO-006 project note commit decisions.
 use std::slice;
 
 pub const MAX_BYTES: usize = 1_048_576;

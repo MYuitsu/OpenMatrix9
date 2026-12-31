@@ -21,17 +21,17 @@
       "FitBranch full parent geometry and source attributes owned rather than selected samples only"
     ],
     "launch": {
-      "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+      "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
       "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-      "plugin": "H:\\FreeCAD-src\\build\\curve-accepted-runtime45-20261011\\bin\\OpenMatrix9Gui.pyd",
+      "plugin": "H:\\FreeCAD-src\\build\\curve-accepted-runtime45-20261011\\bin\\LamynusGui.pyd",
       "plugin_sha256": "421EE9C3E5FD42CF35A18572A2167E9BBDAA1EBAD6D1A119235494D12CC9E02C",
       "pid": 27092,
-      "module_root": "H:\\FreeCAD-src\\build\\curve-accepted-runtime45-20261011\\Mod\\OpenMatrix9",
+      "module_root": "H:\\FreeCAD-src\\build\\curve-accepted-runtime45-20261011\\Mod\\Lamynus",
       "output": "H:/FreeCAD-src/build/solid-regression-curve-native-source-red45-offscreen-20261011",
       "exit_code": 0
     },
     "plugin": {
-      "path": "H:/FreeCAD-src/build/curve-accepted-runtime45-20261011/bin/OpenMatrix9Gui.pyd",
+      "path": "H:/FreeCAD-src/build/curve-accepted-runtime45-20261011/bin/LamynusGui.pyd",
       "bytes": 16050688,
       "sha256": "421ee9c3e5fd42cf35a18572a2167e9bbdaa1ebad6d1a119235494d12cc9e02c"
     },
@@ -112,17 +112,17 @@
     "sha256": "8819fc482151dfef1964d7d3071ebd67ab3137a5a9d660b99a708ce13c395677"
   },
   "host_executable": {
-    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
     "bytes": 743424,
     "sha256": "edacc467a1bbf247b7339496ea3e7a6fd81d73dd0dca1e33647aa3a6abd351da"
   },
   "probe": {
-    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/OM9PublicationFault.pyd",
+    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/LamynusPublicationFault.pyd",
     "bytes": 50688,
     "sha256": "9ddd7dea35932a00ea8fecbc96e0d5bd4f71b114589eac1520205ad638aa1530"
   },
   "plugin": {
-    "path": "H:/FreeCAD-src/build/curve-accepted-runtime45-20261011/bin/OpenMatrix9Gui.pyd",
+    "path": "H:/FreeCAD-src/build/curve-accepted-runtime45-20261011/bin/LamynusGui.pyd",
     "bytes": 16050688,
     "sha256": "421ee9c3e5fd42cf35a18572a2167e9bbdaa1ebad6d1a119235494d12cc9e02c"
   },
@@ -149,7 +149,7 @@
     }
   ],
   "historical_green_checkpoint": {
-    "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/validation/2026-10-11-rhino-core-curve-accepted-input.json",
+    "path": "H:/FreeCAD-src/Mod/Lamynus/docs/validation/2026-10-11-rhino-core-curve-accepted-input.json",
     "bytes": 153451,
     "sha256": "e386d47bdc6a78d49044c9c9cd35d75e8f3adadabbb3116bf2a47f4c491241c3"
   },
@@ -164,7 +164,7 @@
     "Global conversion/deviation bounds and complete parameter/topology maps remain unproven. Valid closed native Solid is not a certificate of these contracts.",
     "Curve retains owned pre-normalization values at Rust entrypoints: exact text/units/frame/previous/pending options, original mouse points, native reference values and whole FitPoints batches with Circle branch Undo. Full native source identity/revision/attributes/snapshots, GUI-native parameter text such as OnCurve fractions, common ConstructCurve GeometryResult, checked publication, Ellipse foci, Circle History and Rebuild result pairing remain required.",
     "Offscreen evidence covers native kernel, command, Qt keys, callbacks and scoped FCStd persistence only. Actual mouse, OpenGL rendering and viewport acceptance remain required; historical graphics cohorts are not current reruns.",
-    "The two cold hosts verify five named recipes and one indexed54-reference result, with OM9 imported by bootstrap. Unsignalled native root-frame mutations, actual Solid preview leases and complete original lifetime/cache invariants still require evidence.",
+    "The two cold hosts verify five named recipes and one indexed54-reference result, with LAMYNUS imported by bootstrap. Unsignalled native root-frame mutations, actual Solid preview leases and complete original lifetime/cache invariants still require evidence.",
     "Production deployment/ABI acceptance remains pending. An isolated App19/camera-guard GUI host reuses the single shared SDK; no root FreeCAD build or full runtime copy was made.",
     "Runtime45 native source witness is RED9/18: raw native token, immutable identity/revision/frame/ranges, and full parent native source snapshots/attributes are absent for Circle path, Ellipse path and Circle FitPoints after whole-batch Undo. Implement these without replacing existing solvers.",
     "All non-Gumball/non-lib.rs frozen inputs match. Gumball and Rust module-root files changed in the parallel gumball chat; complete current checkout/build correspondence is unproven. The 448 rows are a pre-build inventory, not an exact compiled-input certificate."

@@ -14,7 +14,7 @@ fn fixture(detail: ViewportDetail) -> MatrixApp {
 }
 
 fn start(app: &mut MatrixApp, menu: bool) {
-    if menu { app.controller.dispatch("OM9-SOLID-003", InvocationOrigin::Menu).unwrap(); }
+    if menu { app.controller.dispatch("LAMYNUS-SOLID-003", InvocationOrigin::Menu).unwrap(); }
     else { app.controller.submit("BooleanUnion").unwrap(); }
     app.controller.submit("DeleteInput=Yes").unwrap();
     app.controller.submit("").unwrap();

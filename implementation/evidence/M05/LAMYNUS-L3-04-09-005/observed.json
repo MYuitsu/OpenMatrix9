@@ -1,0 +1,22 @@
+{
+  "schema": "lamynus.m05.l3_gem_evidence.v1",
+  "l3_id": "LAMYNUS-L3-04-09-005",
+  "title": "Gem Emerald And Baguette Builders",
+  "scope": "`Controller::dispatch(LAMYNUS-GEM-013)` / `gvEmerald`; `Controller::dispatch(LAMYNUS-GEM-014)` / `gvBaguette`; builder fields; `GemSpec::{emerald,baguette}` / `set_girdle_mm` / `set_depth_mm`",
+  "target": "Standalone Rust LAMYNUS; Windows x64; CARGO_TARGET_DIR=L:/lamynus-target; -j 2",
+  "positive": "emerald and baguette commit the requested length/width/corner/depth/girdle",
+  "negative": "a degenerate girdle and an oversized corner are refused",
+  "manual_gate": "OPEN",
+  "reviewer": null,
+  "statement": "Automated evidence only; the M05-UI manual review remains open and no reviewer signature is claimed.",
+  "l4": {
+    "l4_receipts": [
+      "LAMYNUS-L4-09-005-03"
+    ],
+    "fixture_manifest_sha256": "5a2950cb7d9e2cf59fe9a970acaf734e639e5ff2529de017c99a04e00242c289"
+  },
+  "tests": [
+    "the_emerald_builder_commits_the_requested_dimensions",
+    "the_baguette_builder_refuses_a_degenerate_girdle_and_an_oversized_corner"
+  ]
+}

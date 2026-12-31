@@ -1,8 +1,8 @@
-# Thiết kế menu Matrix9 cho OpenMatrix9
+# Thiết kế menu Matrix9 cho Lamynus
 
 ## Mục tiêu và quyết định đã thống nhất
 
-Người dùng muốn FreeCAD khi vào OpenMatrix9 có giao diện giống ảnh Matrix9 đã cung cấp. Người dùng yêu cầu tiếp tục dùng Rust và quy trình Superpowers. Rust quản lý dữ liệu menu, trạng thái nhóm đang chọn và lịch sử thao tác; C++/Qt tích hợp widget vào FreeCAD và thực thi những lệnh FreeCAD đã được ánh xạ.
+Người dùng muốn FreeCAD khi vào Lamynus có giao diện giống ảnh Matrix9 đã cung cấp. Người dùng yêu cầu tiếp tục dùng Rust và quy trình Superpowers. Rust quản lý dữ liệu menu, trạng thái nhóm đang chọn và lịch sử thao tác; C++/Qt tích hợp widget vào FreeCAD và thực thi những lệnh FreeCAD đã được ánh xạ.
 
 Đặc tả này triển khai phần menu trước. Bố cục bốn viewport, lưới, vùng Command màu xanh và hệ thống tạo trang sức sẽ là các phần tiếp theo của giao diện đã thống nhất. Giai đoạn này không được nhận là hoàn thành toàn bộ màn hình Matrix9.
 
@@ -20,7 +20,7 @@ Các file decompile là nguồn dữ liệu tham khảo. Không đưa mã assemb
 
 ## Phạm vi phần menu
 
-1. Một sidebar OpenMatrix9 bên trái, rộng mặc định 300 pixel logic Qt, có thể điều chỉnh và cuộn khi cửa sổ thấp.
+1. Một sidebar Lamynus bên trái, rộng mặc định 300 pixel logic Qt, có thể điều chỉnh và cuộn khi cửa sổ thấp.
 2. Bảy khối theo thứ tự: ICON HISTORY, MAIN MENU, DISPLAY, SNAPS, INFO & SETTINGS, LAYERS, PROJECTS.
 3. MAIN MENU là khối tương tác đầy đủ trong giai đoạn này: chọn nhóm, hiển thị lưới nút của nhóm, tooltip, 11 nút nhanh và Reset.
 4. ICON HISTORY hiển thị tối đa 20 lần thực thi lệnh thành công trong phiên, lần mới nhất trước; nút Undo/Redo ánh xạ tới FreeCAD và phản ánh trạng thái có thể thực thi.
@@ -36,13 +36,13 @@ Các file decompile là nguồn dữ liệu tham khảo. Không đưa mã assemb
 - Nhóm được chọn có dấu hiệu nổi bật và lưới icon bên dưới. Reset trở về nhóm đầu và trạng thái thu gọn mặc định; không xóa tài liệu hoặc dữ liệu FreeCAD.
 - Tiêu đề khối có thể thu gọn; nút đóng ẩn khối trong phiên, thao tác Reset khôi phục các khối.
 - Icon thiếu có ký hiệu thay thế nhất quán và tooltip chứa tên lệnh, không gây lỗi tải workbench.
-- Lệnh chưa hỗ trợ có trạng thái vô hiệu hóa và tooltip nêu rõ chưa được triển khai trong OpenMatrix9; bố cục vẫn giữ vị trí để so sánh với nguồn.
+- Lệnh chưa hỗ trợ có trạng thái vô hiệu hóa và tooltip nêu rõ chưa được triển khai trong Lamynus; bố cục vẫn giữ vị trí để so sánh với nguồn.
 
 ## Kiến trúc
 
 ### Rust
 
-Giữ crate `openmatrix9_rust`, edition 2024, loại `staticlib`. Sửa `lib.rs` và `commands.rs` để thực sự biên dịch Rust và cung cấp đủ các symbol trong `Gui/RustBridge.h`.
+Giữ crate `lamynus_rust`, edition 2024, loại `staticlib`. Sửa `lib.rs` và `commands.rs` để thực sự biên dịch Rust và cung cấp đủ các symbol trong `Gui/RustBridge.h`.
 
 Tách bộ đọc INI, danh mục menu, ánh xạ lệnh và trạng thái giao diện. Bộ đọc không phụ thuộc Qt hoặc FreeCAD. Đầu vào là văn bản UTF-8 của INI; đầu ra giữ ID nhóm, tên, loại, màu, danh sách icon và 11 nút nhanh. Kiểm tra cấu trúc, số lượng được khai báo, khóa trùng và mục thiếu trước khi cung cấp dữ liệu cho UI.
 
@@ -60,7 +60,7 @@ Giữ ABI C hiện có để tích hợp workbench; mở rộng bằng các gett
 
 Mọi chỉ số ngoài phạm vi trả về null/0/trạng thái lỗi. Rust không được unwind qua ABI. Việc gọi API trạng thái được giới hạn trên GUI thread; không tạo singleton có thể bị ghi đồng thời.
 
-Khi kích hoạt OpenMatrix9, sidebar hiện ra. Khi rời workbench, sidebar ẩn và những dock FreeCAD mà OpenMatrix9 đã thay đổi được khôi phục đúng trạng thái trước đó. Bật/tắt nhiều lần không tạo widget, kết nối signal hoặc lệnh trùng.
+Khi kích hoạt Lamynus, sidebar hiện ra. Khi rời workbench, sidebar ẩn và những dock FreeCAD mà Lamynus đã thay đổi được khôi phục đúng trạng thái trước đó. Bật/tắt nhiều lần không tạo widget, kết nối signal hoặc lệnh trùng.
 
 ## Tài nguyên và phân phối
 
@@ -81,8 +81,8 @@ Lỗi dữ liệu menu phải có thông báo chỉ ra nhóm/khóa bị lỗi; k
 1. `cargo test`, `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` và build release crate đều thành công.
 2. Kiểm thử bộ đọc bằng dữ liệu tham chiếu thực tế, UTF-8/BOM/CRLF, khóa trùng, số lượng sai, mục thiếu và chỉ số ngoài phạm vi.
 3. Kiểm thử trạng thái chọn nhóm, thu gọn, Reset; lịch sử giới hạn 20 và loại trừ lệnh thất bại.
-4. Build/link target OpenMatrix9Gui với ABI đủ symbol và phân phối đủ tài nguyên.
-5. Mở FreeCAD, kích hoạt OpenMatrix9: bảy khối hiện đúng thứ tự; MAIN MENU hiển thị 18 nhóm và 11 nút nhanh; tên và thứ tự icon khớp INI.
+4. Build/link target LamynusGui với ABI đủ symbol và phân phối đủ tài nguyên.
+5. Mở FreeCAD, kích hoạt Lamynus: bảy khối hiện đúng thứ tự; MAIN MENU hiển thị 18 nhóm và 11 nút nhanh; tên và thứ tự icon khớp INI.
 6. New/Open/Save và lệnh xem được hỗ trợ thực thi qua FreeCAD. Lệnh chưa hỗ trợ hiện rõ trạng thái vô hiệu hóa.
 7. Chuyển workbench qua lại ít nhất ba lần; không tạo sidebar trùng và khôi phục dock đúng. Kiểm tra khi chưa có tài liệu và khi đã mở tài liệu.
 8. Chụp sidebar và đối chiếu ảnh Matrix9; kiểm tra cửa sổ thấp và DPI 100%, 150%, 200%. Báo rõ trường hợp DPI chưa kiểm tra được trên máy.
@@ -94,6 +94,6 @@ Lỗi dữ liệu menu phải có thông báo chỉ ra nhóm/khóa bị lỗi; k
 
 Yêu cầu mới nhất sau khi đổi màu: workspace sử dụng PNG Matrix90 RGB +5. Ưu tiên bộ derivative đã xác minh, không cộng màu lần nữa; ảnh vẽ lại và SVG là fallback. Bố cục, Rust state/ABI và nguyên tắc disabled giữ nguyên. Bằng chứng hiện tại: `docs/validation/2026-10-04-rgb-workspace.md`. Quy định ưu tiên ảnh vẽ lại dưới đây là lịch sử trước yêu cầu mới này.
 
-Ưu tiên ảnh người dùng vẽ lại trong `OpenMatrix9_named_icon_crops`, giữ byte/nguồn manifest. Bốn ảnh MAIN MENU, DISPLAY/SNAPS, INFO/LAYERS và PROJECTS gửi sau đó là chuẩn bố cục và màu; không yêu cầu dùng artwork gốc. Thiếu icon riêng thì dùng SVG tự viết có nhãn fallback trong manifest. Icon disabled giữ màu, lệnh vẫn bị chặn. Các bảng phụ dựng đủ control trình bày theo ảnh nhưng chưa port hành vi. Xem `docs/validation/2026-10-04-modern-sidebar.md` cho bằng chứng hiện tại; hướng dẫn ưu tiên kho gốc trước đây được thay thế.
+Ưu tiên ảnh người dùng vẽ lại trong `Lamynus_named_icon_crops`, giữ byte/nguồn manifest. Bốn ảnh MAIN MENU, DISPLAY/SNAPS, INFO/LAYERS và PROJECTS gửi sau đó là chuẩn bố cục và màu; không yêu cầu dùng artwork gốc. Thiếu icon riêng thì dùng SVG tự viết có nhãn fallback trong manifest. Icon disabled giữ màu, lệnh vẫn bị chặn. Các bảng phụ dựng đủ control trình bày theo ảnh nhưng chưa port hành vi. Xem `docs/validation/2026-10-04-modern-sidebar.md` cho bằng chứng hiện tại; hướng dẫn ưu tiên kho gốc trước đây được thay thế.
 
 Sau khi người dùng duyệt đặc tả này, lập kế hoạch thực hiện theo task, kiểm thử và các interface cụ thể. Sau khi kế hoạch được duyệt, triển khai menu rồi tiếp tục phần viewport/vùng lệnh của màn hình khởi động.

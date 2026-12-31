@@ -1,6 +1,6 @@
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 26.18s
-     Running tests\brep_selection.rs (L:/om9-target\debug\deps\brep_selection-4f9b7fd38faaf8d3.exe)
+     Running tests\brep_selection.rs (L:/lamynus-target\debug\deps\brep_selection-4f9b7fd38faaf8d3.exe)
 
 running 5 tests
 test source_binding_corrupt_cache_invalid_native_source_and_budgets_are_rejected ... ok

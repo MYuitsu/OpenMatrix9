@@ -10,12 +10,12 @@ A worker fixture selected one and two faces of a box, dropped the controller and
 
 ## Validation
 
-OCCT SDK runtime on PATH, `CARGO_TARGET_DIR=L:\om9-target`, `-j 2`:
+OCCT SDK runtime on PATH, `CARGO_TARGET_DIR=L:\lamynus-target`, `-j 2`:
 
-- `cargo test -p om9-app -j 2 --lib shell -- --nocapture`: 17 passed, including the one/two-face lifetime fixture. `--lib shell_worker`: 4 passed. `--lib face_verification_`: 3 passed; `--lib isocurve_worker_`: 3 passed.
-- `cargo test -p om9-app -j 2 --test solid shell -- --nocapture`: 1 passed.
-- `cargo test -p om9-kernel -j 2 --features 3dm-brep --test l2_01_10 shell -- --nocapture`: 5 passed. An initial run without the `3dm-brep` feature failed to link 3DM conversion symbols; the feature-enabled run is the result above.
-- `cargo check -p om9-app -j 2 --no-default-features`: passed with 21 warnings. Public source audit: 15,993 source files, 594 icon bindings, 593 SVGs, no errors. `git diff --check` passed with CRLF notices; artifact pruning removed zero runs and retained 169 cited older runs.
+- `cargo test -p lamynus-app -j 2 --lib shell -- --nocapture`: 17 passed, including the one/two-face lifetime fixture. `--lib shell_worker`: 4 passed. `--lib face_verification_`: 3 passed; `--lib isocurve_worker_`: 3 passed.
+- `cargo test -p lamynus-app -j 2 --test solid shell -- --nocapture`: 1 passed.
+- `cargo test -p lamynus-kernel -j 2 --features 3dm-brep --test l2_01_10 shell -- --nocapture`: 5 passed. An initial run without the `3dm-brep` feature failed to link 3DM conversion symbols; the feature-enabled run is the result above.
+- `cargo check -p lamynus-app -j 2 --no-default-features`: passed with 21 warnings. Public source audit: 15,993 source files, 594 icon bindings, 593 SVGs, no errors. `git diff --check` passed with CRLF notices; artifact pruning removed zero runs and retained 169 cited older runs.
 
 Extract Surface construction still uses a document capture; NativeBrep, instances, full ordinary-scene and broad topology coverage, physical desktop/GPU, physical OOM and native peak remain unproved. C0–C5, source-only canonical document/history, general eviction, cold restore and v5 are not complete. Next: transition Extract Surface construction and its grouped source validation to independently accounted source/display leases, then continue the canonical ownership and restore migration.
 

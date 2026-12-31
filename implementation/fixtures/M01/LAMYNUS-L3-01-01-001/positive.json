@@ -1,0 +1,37 @@
+{
+  "schema": "lamynus.m01.fixture.v1",
+  "l3": "LAMYNUS-L3-01-01-001",
+  "l4": "LAMYNUS-L4-01-01-001-02",
+  "case": "startup-main-window",
+  "source": "authored for the Lamynus standalone shell; values are the documented Matrix9 start state",
+  "status": "RUNTIME_DRIVEN_BY_TEST",
+  "config": {
+    "app_title": "Lamynus",
+    "document_name": "Untitled",
+    "window": [1600, 1000],
+    "min_window": [720, 480],
+    "maximized": false,
+    "startup_dialog": false
+  },
+  "expect": {
+    "window_title": "Lamynus — Untitled",
+    "window_title_prefix": "Lamynus",
+    "window_count": 1,
+    "document_name": "Untitled",
+    "document_entities": 0,
+    "document_dirty": false,
+    "viewports": 4,
+    "left_sections": [
+      "main-menu",
+      "icon-history",
+      "display",
+      "snaps",
+      "info-settings",
+      "layers",
+      "projects",
+      "builder-slot"
+    ],
+    "status_kind": "Ready",
+    "command_line_present": true
+  }
+}

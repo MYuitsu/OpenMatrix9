@@ -232,7 +232,7 @@
         "sha256": "d0717e0acecc7e7f73db15148e5bcdfbfb41780454c95ce3dddc6323e550fe55"
       },
       {
-        "path": "H:/FreeCAD-src/Mod/OpenMatrix9/tests/native/rhino_core_atomic_publication_close.cpp",
+        "path": "H:/FreeCAD-src/Mod/Lamynus/tests/native/rhino_core_atomic_publication_close.cpp",
         "bytes": 23224,
         "sha256": "1c696e28e13d98abbd32daa4d9bc5b23792556f00e21af65025ffb187034052e"
       }
@@ -248,7 +248,7 @@
   },
   "remaining": [
     "API13 native candidate has object compilation only; no linked SDK DLL or matching runtime verification. Shared FreeCAD Gumball demo uses API12 DLL (observed PID75944); do not replace DLL while live.",
-    "Rebuild FreeCADApp target only after shared host closes, run the current16-case global unit, root Document/App regressions and matching selected OM9 plugin callers. Resolve every failure.",
+    "Rebuild FreeCADApp target only after shared host closes, run the current16-case global unit, root Document/App regressions and matching selected LAMYNUS plugin callers. Resolve every failure.",
     "Nested callback/notification and automatic admission fixes need genuine native acceptance; arbitrary worker/custom callbacks and aggregate allocation/traversal/cancellation budgets remain open.",
     "Caller operation/source typed commit errors and Python result reference ownership require witnesses and fixes; generic native commit failure is not full diagnostic acceptance.",
     "All original RCORE-01 families, enabled consumers, GeometryResult/source attributes, measured global conversion deviation and parameter/topology maps, representation/export, persistence, ownership/cache/lifecycle, eight typed errors, adapters1–7, C01–C12 and T01–T11 remain required."
@@ -256,7 +256,7 @@
   "limitations": [
     "The three global cohorts use successive source revisions and separate executables; these are not one combined16-case run.",
     "Root App uses fresh Document/bootstrap units and cached other App dependencies; it excludes the isolated global unit and is not the full FreeCAD project suite.",
-    "Runtime21/API11 caller checks and Rust808 remain historical evidence; no matching API12/API13 OM9 host run is claimed.",
+    "Runtime21/API11 caller checks and Rust808 remain historical evidence; no matching API12/API13 LAMYNUS host run is claimed.",
     "close-red4/red5 mixed cases had incorrect setup; close-red6 is the corrected executed witness. red7 caught SEH after calling absent Redo; red8 asserts availability before replay and is the refined nested witness."
   ]
 }

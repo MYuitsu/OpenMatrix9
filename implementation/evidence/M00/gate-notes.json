@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m00.gate_notes.v1",
+  "schema": "lamynus.m00.gate_notes.v1",
   "note": "curated by a human; the generator merges these into the computed registry",
   "gates": {
     "G00-01": {
@@ -12,8 +12,8 @@
         "the ten dependent L4 stay blocked until those two are signed"
       ],
       "human_approval_required": [
-        "OM9-M00-L4-01-01-01",
-        "OM9-M00-L4-01-03-03"
+        "LAMYNUS-M00-L4-01-01-01",
+        "LAMYNUS-M00-L4-01-03-03"
       ],
       "next": "the owner signs the two approval L4, or authorises the three missing protocol tools"
     },
@@ -24,7 +24,7 @@
         "accuracy defect measured on the stock kernel: offset D2 error 41.7% and D3 99.96% (ellipse), 71.8%/100.1% (non-uniform spline); the patched TKG3d passes at <= 1.6e-05",
         "lifetime: refcount 1 -> 2 -> 1; 9/9 invalid inputs rejected with a message; 10 000 create/destroy cycles grew the working set by 0.398 MiB; 1000 serialized calls from 4 threads produced no wrong result",
         "numeric: box 400/360, sphere and cylinder exact to 1e-13, fillet 399.141592653590, inward offset 128.0, degenerate cases reported, sphere mesh closed with 2 non-manifold pole edges",
-        "offset derivatives are owned by Rust (crates/om9-core/src/offset_curve.rs, 12 tests), so the TKG3d patch is a backstop rather than a dependency"
+        "offset derivatives are owned by Rust (crates/lamynus-core/src/offset_curve.rs, 12 tests), so the TKG3d patch is a backstop rather than a dependency"
       ],
       "blockers": [],
       "closed_at_utc": "2026-10-17T16:40:00Z",
@@ -61,7 +61,7 @@
     "G00-05": {
       "verified_facts": [
         "QymCAD naming.rs documents four deterministic rules (split pieces after the parent face, seams after a neighbour, unnamed by position, edges by the face pair) with a per-document NameMint",
-        "QymCAD refs.rs defines Ref/RefError and drivers.rs DriverRef; OM9 MVP uses explicit ObjectId/EntityId instead of query-based refs",
+        "QymCAD refs.rs defines Ref/RefError and drivers.rs DriverRef; LAMYNUS MVP uses explicit ObjectId/EntityId instead of query-based refs",
         "history_ops and history_replay pass (run during this closeout)"
       ],
       "blockers": [
@@ -88,7 +88,7 @@
       "verified_facts": [
         "toolchain: MSVC 14.44.35207, CMake 4.x, VS2022 x64; OCCT pin 8.0.1 (the L4 text still says 7.8.1, superseded by the pin)",
         "fetch_occt.py --verify-only confirms every upstream digest; audit_milestone_tree.py reports 0 findings",
-        "test matrix: cargo test -p om9-core (44 suites, 374 tests) and the native harness (12 tests) pass with -j 2",
+        "test matrix: cargo test -p lamynus-core (44 suites, 374 tests) and the native harness (12 tests) pass with -j 2",
         "fallback renderer measured: Microsoft Basic Render Driver (WARP) renders at 6.9 ms per 640x360 frame",
         "the five M00 protocol tools exist and were run: validate_m00_v013 (PASS), next_m00_task (blocked on the approval L4), validate_m00_execution (12 records, 0 invalid; self-test 6/6), m00_capture and m00_init_evidence"
       ],

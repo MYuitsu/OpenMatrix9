@@ -1,6 +1,6 @@
-   Compiling om9-core v0.1.0 (H:\OpenMatrix9\crates\om9-core)
+   Compiling lamynus-core v0.1.0 (H:\Lamynus\crates\lamynus-core)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 6.07s
-     Running tests\mesh_csg.rs (L:/om9-target\debug\deps\mesh_csg-954de4fbad8a5c93.exe)
+     Running tests\mesh_csg.rs (L:/lamynus-target\debug\deps\mesh_csg-954de4fbad8a5c93.exe)
 
 running 1 test
 CSG probe diagnostic source=3192 center=[0.06189469512490915, -0.24103943921394494, 0.023789793795686097] normal=[0.469686035165928, -0.8723570509411301, 0.13560311221872878] eps=2.581481256071081e-9 delta=4.079947600231992e-9 corners=[[0.06176874989257548, -0.24103031581308956, 0.024284720341172496], [0.06176906686455795, -0.2410304551089447, 0.02428272633800648], [0.06214626861759403, -0.24105754671980062, 0.022801934707879324]]

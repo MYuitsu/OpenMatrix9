@@ -18,6 +18,6 @@
     }
   ],
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-perf-sdk\\bin\\OpenMatrix9Gui.pyd"
+  "module": "H:\\FreeCAD-src\\build\\lamynus-perf-sdk\\bin\\LamynusGui.pyd"
 }
-Artifacts: H:\FreeCAD-src\build\om9-perf-dev\build\modeling_rust_snap_ownership_smoke-1\af2a2c978bda42debb9c0b3e69d85c24
+Artifacts: H:\FreeCAD-src\build\lamynus-perf-dev\build\modeling_rust_snap_ownership_smoke-1\af2a2c978bda42debb9c0b3e69d85c24

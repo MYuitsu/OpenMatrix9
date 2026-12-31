@@ -9,7 +9,7 @@ Stable output identities are verified for fixed namespace/native UUID/internal h
 ## Verification
 
 - Actual shared point family: three roots, two definition-member proxies share one copied canonical point. Editing its local geometry and placement produces analytic world points(17,29,11),(-34,27,44),(37,9,11). Original roots keep(11,22,3),(-22,6,12),(31,2,3). Combined export has one canonical ON_Point record per namespace. Sharing and namespace survive FCStd, with immutable external/included source bytes.
-- Added native fixture `om9-shared-mixed-shear-block.3dm`: two definitions share the same ON_Brep and ON_Mesh; one root is sheared, the other reflected/nonuniformly scaled. The native fixture writer verifies four expanded members, preserving two CAD and two mesh types.
+- Added native fixture `lamynus-shared-mixed-shear-block.3dm`: two definitions share the same ON_Brep and ON_Mesh; one root is sheared, the other reflected/nonuniformly scaled. The native fixture writer verifies four expanded members, preserving two CAD and two mesh types.
 - Actual recursive mixed copy has two copied canonical payloads and four copied proxies. Current CAD/mesh edits and one proxy branch's placement/scale combine with immutable native matrices and root placement delta. Independent analytic CAD volumes are24/576 for original branches and720/2880 for edited copies. Twelve mesh world vertices match an independently calculated affine composition; the native graph retains BRep/Mesh records and complete definitions.
 - Missing proxy metadata baselines restore without splitting shared payloads. Undo restores legacy metadata/namespace while preserving edited geometry. Redo and FCStd restore the same namespace, four proxy uses, native graph and output UUIDs. A current edited mixed cache remains guarded unless rebuilding is explicit.
 - RED after correct fixture branch selection: native output UUIDs changed across FCStd export even though namespace, source IDs, geometry, host Names and all four proxy pointers were unchanged. Two copied record UUIDs were random. GREEN after the identity fix: repeated export and FCStd IDs are stable.
@@ -17,11 +17,11 @@ Stable output identities are verified for fixed namespace/native UUID/internal h
 - Two proxies of one independently copied canonical CAD payload emit distinct stable member IDs and analytic volumes48/192, leaving the original copied canonical CAD unchanged. A direct copied member coexists with both proxy branches, adding volume6 and its own stable UUID. Native counts and repeated output sets validate both identity paths.
 - Rational NURBS family: two namespaces each retain one ON_NurbsCurve record shared across their definitions. Both native geometry CRCs exactly match the original rational two-dimensional curve; namespace migration avoids a host geometry rewrite. External source and included archive hashes stay immutable.
 - New FreeCAD acceptance24/24. Full fresh isolated FreeCAD564/564 across32 suites; all owned final processes exit0. All previous540 checks ran with the final source/scripts/binary, and source/install/hash stability is checked before/after every suite.
-- Fresh native CTest8/8,28.32s, final process exit0, includes both immutable user ring fixtures and the new native shared mixed fixture. Native ThreeDmBlockTests rebuilt successfully; cached isolated OpenMatrix9Scripts install exit0. Production native binary is unchanged in this Python-only production fix. Rust source/tests remain byte-identical to the ledger; prior74/18/fmt evidence retained.
+- Fresh native CTest8/8,28.32s, final process exit0, includes both immutable user ring fixtures and the new native shared mixed fixture. Native ThreeDmBlockTests rebuilt successfully; cached isolated LamynusScripts install exit0. Production native binary is unchanged in this Python-only production fix. Rust source/tests remain byte-identical to the ledger; prior74/18/fmt evidence retained.
 
 ```text
 rtk proxy cmd /c H:/FreeCAD-src/build/3dm-preservation-tests.cmd ThreeDmBlockTests
-rtk proxy H:/FreeCAD-src/.pixi/envs/default/Library/bin/cmake.exe --build H:/FreeCAD-src/build/openmatrix9-preservation --target OpenMatrix9Scripts --parallel 20
+rtk proxy H:/FreeCAD-src/.pixi/envs/default/Library/bin/cmake.exe --build H:/FreeCAD-src/build/lamynus-preservation --target LamynusScripts --parallel 20
 rtk proxy cmd /c H:/FreeCAD-src/build/3dm-preservation-regressions.cmd
 rtk proxy H:/FreeCAD-src/.pixi/envs/default/python.exe H:/FreeCAD-src/build/run-recursive-shared-regressions.py
 ```
@@ -67,11 +67,11 @@ The GUI runner invokes the owned hidden run_menu_smoke.ps1 process and waits for
 
 Full openNURBS remains in progress. These fixtures establish supported recursive shared point, CAD/mesh and rational NURBS layouts; they do not establish arbitrary retained/plugin proxies, missing historical membership provenance or representation upgrades. Linked/external resources, complete appearance/annotation/settings/history/plugin references, arrays/subelements, class/reference/version coverage and large graphs remain pending. No matrix cell is promoted from aggregate test counts alone.
 
-Different-source document policy, shared standard/menu/CMD preservation routing, final whole-package review/public integration and actual Rhino5 application acceptance remain pending. Advanced source stays in `H:/FreeCAD-src/build/om9-dev`, runtime in `H:/FreeCAD-src/build/3dm-preservation-sdk`. The Git registration remains unavailable; fingerprints and the SHA256-verified checkpoint identify this local package. This slice does not publish or integrate concurrent public checkout work.
+Different-source document policy, shared standard/menu/CMD preservation routing, final whole-package review/public integration and actual Rhino5 application acceptance remain pending. Advanced source stays in `H:/FreeCAD-src/build/lamynus-dev`, runtime in `H:/FreeCAD-src/build/3dm-preservation-sdk`. The Git registration remains unavailable; fingerprints and the SHA256-verified checkpoint identify this local package. This slice does not publish or integrate concurrent public checkout work.
 
 ## Technical status synchronization
 
-OM9-FILE-012 Spec v1 implementation notes/checklists, API/support docs, README, approved plan and ledger record this scope. Source behavior/catalog metadata is preserved and the extension MANIFEST entry refreshed. No extension FEATURES catalog row or IMPLEMENTATION_STATUS.md exists in this package. No reusable skill business rule is changed.
+LAMYNUS-FILE-012 Spec v1 implementation notes/checklists, API/support docs, README, approved plan and ledger record this scope. Source behavior/catalog metadata is preserved and the extension MANIFEST entry refreshed. No extension FEATURES catalog row or IMPLEMENTATION_STATUS.md exists in this package. No reusable skill business rule is changed.
 
 ## Fingerprints
 
@@ -79,11 +79,11 @@ OM9-FILE-012 Spec v1 implementation notes/checklists, API/support docs, README, 
 - `tests/native/three_dm_blocks.cpp` SHA256 `0b43e296e55bbdf9ea0afc7730f39550b88426ecbaeba5e8682499b96b95f9c3`
 - `tests/three_dm_recursive_shared_migration_smoke.FCMacro` SHA256 `dc810d018be202a7edb1790513e733fe0e9e6c3e66c42b6bc1333cca03940a67`
 - `docs/development/3dm-structural-blocks.md` SHA256 `16d758f91a2178c48273aa47e298b3338794fd5cc7a3d7972077dd12fdadd6c7`
-- `docs/features/OM9-FILE-012.md` SHA256 `f65318e42c262270285ebac82166e372ce606952cce061064ac7c2dce34141e4`
+- `docs/features/LAMYNUS-FILE-012.md` SHA256 `f65318e42c262270285ebac82166e372ce606952cce061064ac7c2dce34141e4`
 - `docs/features/3dm-support-matrix.md` SHA256 `179ee5a45275ca8be77157ae53065a77f101b352bed08e30c0348fdcc028cf8e`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-file-012-rhino5-3dm-exchange.md` SHA256 `d1c6a880cfb76af942abc39fe18c1483992264da7d3b825efb7dad2ddace667c`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/MANIFEST.json` SHA256 `94673d3503eb7adfb5875cf37668b63efd2f00681785fe39c34984ab54f4f5c3`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/specs/01-core/lamynus-file-012-rhino5-3dm-exchange.md` SHA256 `d1c6a880cfb76af942abc39fe18c1483992264da7d3b825efb7dad2ddace667c`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/MANIFEST.json` SHA256 `94673d3503eb7adfb5875cf37668b63efd2f00681785fe39c34984ab54f4f5c3`
 - `docs/superpowers/specs/2026-10-06-full-opennurbs-design.md` SHA256 `f3c017d7c7d93b68edfcb427e670141d8ad8a1715377cfbbc0a9f1dee9611cc5`
 - `docs/superpowers/plans/2026-10-06-3dm-merge-blocks.md` SHA256 `df5149e2429037defb49185aeffe14877d763d426d65b25c627f6251ec979cfc`
 - `README.md` SHA256 `8ca1aa1f29961d80edf52db21a3e26e3bf240fca4ae9ba2d91a8ff187b43faaa`
-- Isolated `OpenMatrix9Gui.pyd` SHA256 `5f58083c0fffe8d86ada1c9a49d2abedd1fdcea89b8f692f9b700a3495121c46`
+- Isolated `LamynusGui.pyd` SHA256 `5f58083c0fffe8d86ada1c9a49d2abedd1fdcea89b8f692f9b700a3495121c46`

@@ -35,5 +35,5 @@ class SettingsExportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             metadata,record=write_asset(tmp,key)
             self.assertEqual(metadata['image'],'icons/subd-minimal/'+key+'.svg')
-            self.assertEqual(record['spec_id'],'OM9-SUBD-016')
+            self.assertEqual(record['spec_id'],'LAMYNUS-SUBD-016')
             self.assertEqual((Path(tmp)/metadata['image']).read_text(encoding='utf-8'),svg(key))

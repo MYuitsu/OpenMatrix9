@@ -23,7 +23,7 @@ def run():
   Gui.runCommand('LAMYNUS_SurfaceLoft');events();enter(console)
   dialog=next(d for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'LamynusSurfaceOptions') if d.isVisible())
   dialog.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).click();events()
-  h=next(o for o in d.Objects if getattr(o,'LamynusFeatureId','')=='OM9-SURFACE-009');value=json.loads(h.LamynusGeometryResult)
+  h=next(o for o in d.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-SURFACE-009');value=json.loads(h.LamynusGeometryResult)
   check('collision creates valid independent native output',h.Name=='Loft001' and h.TypeId=='Part::Feature' and h.isValid() and abs(h.Shape.Area-30)<1e-6)
   check('result identifies actual committed unique name',value['input_identity']['name']==h.Name and value['input_identity']['document_name']==d.Name)
   check('unrecorded output retains real Surface result',value['operation']=='EditSurface' and len(value['input_snapshots'])==2 and json.loads(value['operation_context']['recipe'])['history']==False)

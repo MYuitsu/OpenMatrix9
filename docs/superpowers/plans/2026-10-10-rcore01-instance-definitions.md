@@ -18,7 +18,7 @@ definition identities across separate instance occurrences remain distinct.
 **Tech:** Safe Rust model + initialized-buffer C ABI; minimal native C++ reader;
 Python only real FreeCAD fixture/bootstrap. Shared SDK/plugin cache only.
 
-**Spec:** OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md,
+**Spec:** Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md,
 especially representation/schema/ownership C01/C06/T06/T11. Existing full audit
 remains authoritative for every original requirement not covered here.
 
@@ -78,7 +78,7 @@ handling or a declared unsupported diagnostic, never wrong whole-object data.
 
 ## Task 3: integrated verification and synchronization
 
-- [x] Full Rust tests and only OpenMatrix9Gui plugin build; new host fixture plus
+- [x] Full Rust tests and only LamynusGui plugin build; new host fixture plus
   previous current-plugin world/support/topology/descriptor/import regressions.
 - [x] Fresh read-only review; reproduce/fix substantive findings with RED→GREEN.
 - [x] Source/runtime/log/report fingerprints, actual process outcomes, original

@@ -11,7 +11,7 @@ from PySide6 import QtCore, QtWidgets
 sys.path.insert(0, str(Path(__file__).parent))
 from gumball_fixture import GumballUI
 out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
-report={'checks':[], 'feature_ids':['OM9-INFO-020']}
+report={'checks':[], 'feature_ids':['LAMYNUS-INFO-020']}
 COMPOUND_TYPE='LamynusGui::GumballScaleCompound'
 COMPOUND_PROVIDER='PartGui::ViewProviderPartExt'
 def checkpoint(stage):

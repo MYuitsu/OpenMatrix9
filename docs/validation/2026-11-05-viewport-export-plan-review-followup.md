@@ -1,6 +1,6 @@
 # Rà soát plan viewport/export và RAM, lần hai — 2026-11-05
 
-Yêu cầu: bỏ việc đã xong khỏi kế hoạch còn lại, bổ sung phần RAM chưa hợp lý. Lần này chỉ sửa plan, alias và ledger; không sửa runtime, không chạy thêm Rust/GPU/release, không thao tác phiên OM9 đang mở. Không nâng trạng thái tính năng hoặc milestone.
+Yêu cầu: bỏ việc đã xong khỏi kế hoạch còn lại, bổ sung phần RAM chưa hợp lý. Lần này chỉ sửa plan, alias và ledger; không sửa runtime, không chạy thêm Rust/GPU/release, không thao tác phiên LAMYNUS đang mở. Không nâng trạng thái tính năng hoặc milestone.
 
 Follow-up triển khai sau lần rà soát: [scene/picking và Save theo phase](2026-11-05-scene-picking-save-phases.md) đã chốt focused regressions còn mở bên dưới và thay cơ chế giữ toàn headroom của Save. Các đoạn bên dưới giữ trạng thái tại thời điểm rà soát; checklist hiện hành theo PLAN.md và báo cáo mới.
 
@@ -14,10 +14,10 @@ Các kiểm tra STL và chia sẻ nguồn/display đã có vẫn là ràng buộ
 
 Đọc trực tiếp các tệp:
 
-- `crates/om9-scene/src/scene/picking_cache.rs`: quota metadata + arena, transfer/reserve, phase thực cấp phát, kiểm lại pending trước cold allocation, preview giữ storage, eviction và re-admission.
-- `crates/om9-scene/src/spatial.rs`: capacity index và workspace sắp xếp được tính riêng.
-- `crates/om9-app/src/session.rs`, `session/files.rs`, `gpu_viewport.rs`, `ui.rs`: các đường nhận/chuyển allowance cho scene và snapshot.
-- `crates/om9-core/src/transaction.rs`, `crates/om9-native-owner/src/system_memory.rs`: phase và probe physical/commit.
+- `crates/lamynus-scene/src/scene/picking_cache.rs`: quota metadata + arena, transfer/reserve, phase thực cấp phát, kiểm lại pending trước cold allocation, preview giữ storage, eviction và re-admission.
+- `crates/lamynus-scene/src/spatial.rs`: capacity index và workspace sắp xếp được tính riêng.
+- `crates/lamynus-app/src/session.rs`, `session/files.rs`, `gpu_viewport.rs`, `ui.rs`: các đường nhận/chuyển allowance cho scene và snapshot.
+- `crates/lamynus-core/src/transaction.rs`, `crates/lamynus-native-owner/src/system_memory.rs`: phase và probe physical/commit.
 
 Không còn giao việc “viết owner metadata scene chính/lazy BVH từ đầu”. Tuy nhiên chưa bỏ cổng kiểm chứng cuối: log focused có thất bại lịch sử và source tiếp tục được sửa sau đó. Cần lưu kết quả cuối đúng source; source/test tồn tại không tự chứng minh pass.
 
@@ -45,7 +45,7 @@ Không dùng số test làm phần trăm hoàn thành hoặc ước lượng s�
 3. **Save/STL giữ toàn headroom:** production `session/files.rs::save_archive_for_batch_guard` và hai đường captured/detached STL trong `session/stl.rs` vẫn dùng `reserve_remaining_external_memory_with_held`. Ưu tiên R2a chuyển từng đường sang reservation theo phase có căn cứ; đo old/new/scratch/native overlap, không thay bằng hằng số hoặc hệ số tùy ý.
 4. **Không chặn sửa thực dụng bằng kiểm toán quá rộng:** chốt focused regressions scene/picking rồi làm R2a, đồng thời giữ audit query scratch/auxiliary/high-water/native ở các bàn giao hữu hạn. Các phép đo Boolean/fillet/loft thuộc R2b, không là điều kiện tiên quyết cho sửa reservation Save/STL.
 5. **Ba giới hạn khác nhau:** managed 60% RAM tổng, Available physical sau dự phòng, commit headroom Windows. Không cộng Available với commit, không tính lại allocation đã sống như request pending. Không hứa trần RSS/OOM tuyệt đối.
-6. **Undo không cấp sẵn:** 1024 MiB là quota lịch sử bên trong tổng 60%, không là RAM đã dùng hay hạn mức toàn OM9. Giữ minimum Undo count và từ chối an toàn khi giao dịch không vừa; không phá Redo/Undo để cứu giao dịch thất bại.
+6. **Undo không cấp sẵn:** 1024 MiB là quota lịch sử bên trong tổng 60%, không là RAM đã dùng hay hạn mức toàn LAMYNUS. Giữ minimum Undo count và từ chối an toàn khi giao dịch không vừa; không phá Redo/Undo để cứu giao dịch thất bại.
 7. **Chẩn đoán và gate:** thêm owner, live/pending, tuổi mẫu physical/commit, phần chưa đo; low/unknown probe, concurrent requests, nhiều snapshot, cold/warm/evicted cache và failure/cancel. Thông báo thường vẫn ngắn. Giữ các guard cấu trúc/overflow và codec theo đúng mục đích.
 
 ## Kiểm tra tài liệu

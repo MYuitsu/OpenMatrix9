@@ -22,11 +22,11 @@ def feature(doc,name,start,end):
 def join(doc,objects):
     Gui.Selection.clearSelection()
     for o in objects:Gui.Selection.addSelection(o)
-    count=len([o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-TOOLS-017'])
+    count=len([o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOOLS-017'])
     enter('gvJoinHistory');enter()
     check('JoinHistory native options',any(d.isVisible() for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'LamynusJoinHistoryOptions')))
     enter('OK')
-    joined=[o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-TOOLS-017']
+    joined=[o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOOLS-017']
     check('JoinHistory creates one child',len(joined)==count+1)
     return joined[-1]
 def policy(**options):

@@ -7,9 +7,9 @@ L3 đã ký: 0/3 · L4 có bằng chứng nghiệm thu: 2/12 · L4 có artefact:
 
 | L3 | Trạng thái | L4 | Ký bởi |
 | --- | --- | ---: | --- |
-| `OM9-M00-L3-01-01` Repository provenance & pinned checkout | TODO | 0 | — |
-| `OM9-M00-L3-01-02` Workspace map and dependency audit | TODO | 0 | — |
-| `OM9-M00-L3-01-03` REUSE ADAPT ADD architecture decision | TODO | 0 | — |
+| `LAMYNUS-M00-L3-01-01` Repository provenance & pinned checkout | TODO | 0 | — |
+| `LAMYNUS-M00-L3-01-02` Workspace map and dependency audit | TODO | 0 | — |
+| `LAMYNUS-M00-L3-01-03` REUSE ADAPT ADD architecture decision | TODO | 0 | — |
 
 ## Sự thật đã kiểm
 

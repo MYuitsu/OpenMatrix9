@@ -50,7 +50,7 @@ scope, not the original uniform all-family stale/lock/cache contract.
   operation, evidence and ownership remain distinct from Builder output.
 - Matching196 checks/seven actual host exits0 on plugin SHA256
   `1ef0c24c42c9983bffd3ce1439804ea1882924b88cfc3df979154a6e744ab6fb`; actual loaded module paths are verified.
-- Full Rust744 tests/108 suites, actual exit0. Standalone OpenMatrix9Gui build
+- Full Rust744 tests/108 suites, actual exit0. Standalone LamynusGui build
   exit0, reusing the shared FreeCAD SDK. No FreeCAD root build or runtime clone.
 - Earlier candidate runs passed but the shared plugin output changed checksum
   between runs. They are excluded from the matching total. A subsequent relink

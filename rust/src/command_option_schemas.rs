@@ -419,18 +419,18 @@ pub fn schema(family: u32) -> Option<(Vec<OptionSpec>, BTreeMap<String, OptionVa
 }
 pub fn feature_id(family: u32) -> &'static str {
     match family {
-        1 => "OM9-CURVE-001",
-        2 => "OM9-CURVE-002",
-        3 => "OM9-CURVE-003",
-        4 => "OM9-CURVE-004",
-        5 => "OM9-CURVE-005",
-        6 => "OM9-CURVE-006",
-        7 => "OM9-CURVE-009",
-        11 => "OM9-SURFACE-001",
-        12 => "OM9-SURFACE-003",
-        13 => "OM9-SURFACE-009",
-        14 => "OM9-SOLID-012",
-        15 => "OM9-SOLID-014",
+        1 => "LAMYNUS-CURVE-001",
+        2 => "LAMYNUS-CURVE-002",
+        3 => "LAMYNUS-CURVE-003",
+        4 => "LAMYNUS-CURVE-004",
+        5 => "LAMYNUS-CURVE-005",
+        6 => "LAMYNUS-CURVE-006",
+        7 => "LAMYNUS-CURVE-009",
+        11 => "LAMYNUS-SURFACE-001",
+        12 => "LAMYNUS-SURFACE-003",
+        13 => "LAMYNUS-SURFACE-009",
+        14 => "LAMYNUS-SOLID-012",
+        15 => "LAMYNUS-SOLID-014",
         _ => "",
     }
 }

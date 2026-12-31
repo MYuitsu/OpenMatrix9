@@ -34,7 +34,7 @@
     }
   ],
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-perf-sdk\\bin\\OpenMatrix9Gui.pyd",
+  "module": "H:\\FreeCAD-src\\build\\lamynus-perf-sdk\\bin\\LamynusGui.pyd",
   "ownership": {
     "curve": "rust",
     "session": "rust",
@@ -43,4 +43,4 @@
     "native_bridge": "FreeCAD/Qt/OCCT/openNURBS"
   }
 }
-Artifacts: H:\FreeCAD-src\build\om9-perf-dev\build\modeling_rust_ownership_smoke-1\7ad9ba6826e14582bd3722411a2d1709
+Artifacts: H:\FreeCAD-src\build\lamynus-perf-dev\build\modeling_rust_ownership_smoke-1\7ad9ba6826e14582bd3722411a2d1709

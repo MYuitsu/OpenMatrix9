@@ -14,7 +14,7 @@ fn main() {
         return;
     };
     let sdk = env::var_os("OPTIX_ROOT").map(PathBuf::from).or_else(|| {
-        env::var_os("LOCALAPPDATA").map(|p| PathBuf::from(p).join("OM9-SDKs/optix-dev-9.0.0"))
+        env::var_os("LOCALAPPDATA").map(|p| PathBuf::from(p).join("LAMYNUS-SDKs/optix-dev-9.0.0"))
     });
     let Some(include) = sdk
         .map(|p| p.join("include"))

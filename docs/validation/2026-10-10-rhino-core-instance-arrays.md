@@ -31,7 +31,7 @@ native/Qt/process peak allocations or initialized FFI pointer lifetimes.
 **635 full Rust tests and 2556 FreeCAD checks passed**, all14
 matching host exits0:609 array checks,10 boundary checks and1937 previous
 edge/discrete/cold/instance/world/support/topology/descriptor/import regressions.
-Only OpenMatrix9Gui was built using the existing shared SDK/cache,14 workers;
+Only LamynusGui was built using the existing shared SDK/cache,14 workers;
 the FreeCAD host stayed unchanged. Plugin SHA256:`898d6863cb232fee686d8dcc2d287daeac19ee0000a315150f0712203f163163`.
 [Machine evidence](2026-10-10-rhino-core-instance-arrays.json) records source,
 native dependency, harness, log, report and runtime fingerprints.

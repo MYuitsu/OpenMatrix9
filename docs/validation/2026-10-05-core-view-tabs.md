@@ -2,7 +2,7 @@
 
 Scope remains all 130 local 01-core specs. This evidence covers only ViewportTabs and related lifecycle behavior.
 
-The original `ViewportTabs` command dispatches menu and CMD to one native handler and Rust state. Alignment and visibility use global user preferences; visible Bottom is an OpenMatrix9 default, not a recovered Matrix default. Four tab targets resolve live native views for the active document. Maximized switching and task permission deferral have native Qt event coverage.
+The original `ViewportTabs` command dispatches menu and CMD to one native handler and Rust state. Alignment and visibility use global user preferences; visible Bottom is an Lamynus default, not a recovered Matrix default. Four tab targets resolve live native views for the active document. Maximized switching and task permission deferral have native Qt event coverage.
 
 ## Evidence
 
@@ -10,7 +10,7 @@ The original `ViewportTabs` command dispatches menu and CMD to one native handle
 - `build/view-tabs-isolated-1/0f0f3da41f4e4d5d8d568d72301ea9de/results.json`: 29 UI assertions pass, including a new process reading explicitly serialized hidden Right preferences. This does not prove clean-exit persistence.
 - The runner formerly checked only the JSON report. `tests/run_menu_smoke.ps1` now also requires process exit code zero.
 - Native host baseline closes successfully: `build/host-lifecycle-baseline-1/efc36cd2e8514157ad48677230969e96/results.json`, exit zero.
-- Before event-filter shutdown guards, the minimal OM9 workspace exited with access violation: `build/workspace-lifecycle-minimal-1/51fe5c1e8d8a46fbab4d580e2c478a54/startup.log`. The log identifies a QWidget event after leaving the event loop.
+- Before event-filter shutdown guards, the minimal LAMYNUS workspace exited with access violation: `build/workspace-lifecycle-minimal-1/51fe5c1e8d8a46fbab4d580e2c478a54/startup.log`. The log identifies a QWidget event after leaving the event loop.
 - CoreWorkspace now skips window lookup for unrelated events and skips layout/reconstruction during application/document closure. After compiling and linking a separate module, `tests/core_workspace_lifecycle_smoke.FCMacro` passes both assertions and exits zero: `build/core-workspace-lifecycle-isolated-1/7b8c4ef9a698460e81e64ecc26d6d6a4/results.json`.
 - Full tab regression still fails process exit despite 28 assertions: `build/view-tabs-lifecycle-isolated-1/46fe0e94ef314791953ad5b9958afe8d/results.json`, exit -1073740791. Its log reports missing native camera. This is an unresolved distinct lifecycle failure, not a completed feature gate.
 

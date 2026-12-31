@@ -10,12 +10,12 @@ the same fixture passes and computes its expected centre from the newly
 published scene buffers. This preserves the existing displayed-mesh pivot
 semantics; it is not a claim that the pivot is the exact analytic centre.
 
-With `CARGO_TARGET_DIR=L:\om9-target` and `-j 2`:
+With `CARGO_TARGET_DIR=L:\lamynus-target` and `-j 2`:
 
-- `cargo test -p om9-app --lib topology_remesh -j 2`: 24 passed, one ignored
+- `cargo test -p lamynus-app --lib topology_remesh -j 2`: 24 passed, one ignored
   (3DM exchange); includes the red/green Sphere fixture, stale results,
   admission, worker cancellation, scene replacement and Undo tests.
-- `cargo test -p om9-app --test gumball_interaction --test sphere_gumball_source -j 2`:
+- `cargo test -p lamynus-app --test gumball_interaction --test sphere_gumball_source -j 2`:
   seven plus one passed. The Sphere test exercises the real Sphere command,
   CPU picking, source-refined snap, STL and Gumball/Undo; it does not request
   the experimental remesh.

@@ -1,17 +1,17 @@
 {
   "level": "L3",
-  "id": "OM9-L3-01-06-008",
+  "id": "LAMYNUS-L3-01-06-008",
   "milestone": "M01",
-  "parent_l2_id": "OM9-L2-01-06",
+  "parent_l2_id": "LAMYNUS-L2-01-06",
   "title": "Viewport Invalidation And Redraw",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-01-06-008",
+    "l3_id": "LAMYNUS-L3-01-06-008",
     "capability_id": "cap.01-06.viewport-invalidation-and-redraw",
-    "stable_owner_key": "OM9-L2-01-06/viewport-invalidation-and-redraw",
+    "stable_owner_key": "LAMYNUS-L2-01-06/viewport-invalidation-and-redraw",
     "title": "Viewport Invalidation And Redraw",
     "slug": "viewport-invalidation-and-redraw",
-    "module_id": "OM9-L2-01-06",
+    "module_id": "LAMYNUS-L2-01-06",
     "tag": "febe",
     "implementation_role": "interactive_feature",
     "milestone_id": "M01",
@@ -23,8 +23,8 @@
     "parent_scope": "GPU viewport wireframe/shaded, gem display, camera draw, overlays và mesh tessellation.",
     "parent_exclusions": "Không bao gồm offline render/V-Ray studio.",
     "depends_on_module_ids": [
-      "OM9-L2-01-01",
-      "OM9-L2-01-05"
+      "LAMYNUS-L2-01-01",
+      "LAMYNUS-L2-01-05"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [
@@ -90,9 +90,9 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-01-06-008",
-    "module_id": "OM9-L2-01-06",
-    "owner_key": "OM9-L2-01-06/viewport-invalidation-and-redraw",
+    "l3_id": "LAMYNUS-L3-01-06-008",
+    "module_id": "LAMYNUS-L2-01-06",
+    "owner_key": "LAMYNUS-L2-01-06/viewport-invalidation-and-redraw",
     "title": "Viewport Invalidation And Redraw",
     "goal_from_canonical": "redraw dirty viewports without changing geometry",
     "execution_stage": "E02",
@@ -165,11 +165,11 @@
     "reuse_approval_condition": "Audit local checkout at pinned SHA, compile/tests, M00 human legal approval; do not infer ready from static GitHub read.",
     "implementation_owner_policy": "One owning L2, UI modules dispatch only. No source code changes in vendor-research/ unless approved fork.",
     "l4_task_ids": [
-      "OM9-L4-01-06-008-01",
-      "OM9-L4-01-06-008-02",
-      "OM9-L4-01-06-008-03",
-      "OM9-L4-01-06-008-04",
-      "OM9-L4-01-06-008-05"
+      "LAMYNUS-L4-01-06-008-01",
+      "LAMYNUS-L4-01-06-008-02",
+      "LAMYNUS-L4-01-06-008-03",
+      "LAMYNUS-L4-01-06-008-04",
+      "LAMYNUS-L4-01-06-008-05"
     ],
     "objectives": [
       "Define typed seam + explicitly testable oracle",
@@ -179,39 +179,39 @@
     ]
   },
   "task_ids": [
-    "OM9-L4-01-06-008-01",
-    "OM9-L4-01-06-008-02",
-    "OM9-L4-01-06-008-03",
-    "OM9-L4-01-06-008-04",
-    "OM9-L4-01-06-008-05"
+    "LAMYNUS-L4-01-06-008-01",
+    "LAMYNUS-L4-01-06-008-02",
+    "LAMYNUS-L4-01-06-008-03",
+    "LAMYNUS-L4-01-06-008-04",
+    "LAMYNUS-L4-01-06-008-05"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-01-06-008-01",
+      "id": "LAMYNUS-L4-01-06-008-01",
       "file": "M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-008 - Viewport Invalidation And Redraw/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-01-06-008-02",
+      "id": "LAMYNUS-L4-01-06-008-02",
       "file": "M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-008 - Viewport Invalidation And Redraw/L4-02 - API Contract and Test Design/l4.json"
     },
     {
-      "id": "OM9-L4-01-06-008-03",
+      "id": "LAMYNUS-L4-01-06-008-03",
       "file": "M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-008 - Viewport Invalidation And Redraw/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-01-06-008-04",
+      "id": "LAMYNUS-L4-01-06-008-04",
       "file": "M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-008 - Viewport Invalidation And Redraw/L4-04 - Integration/l4.json"
     },
     {
-      "id": "OM9-L4-01-06-008-05",
+      "id": "LAMYNUS-L4-01-06-008-05",
       "file": "M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-008 - Viewport Invalidation And Redraw/L4-05 - Acceptance Test/l4.json"
     }
   ],
   "execution_evidence": {
     "crate": "crates/lamynus-render",
     "state": "automated slice done; manual test pending",
-    "api": "implementation/design/M01/OM9-L3-01-06-008/api.md",
-    "evidence": "implementation/evidence/M01/OM9-L3-01-06-008/",
+    "api": "implementation/design/M01/LAMYNUS-L3-01-06-008/api.md",
+    "evidence": "implementation/evidence/M01/LAMYNUS-L3-01-06-008/",
     "manual_pending": "the window must stay idle at 0 redraws when nothing changes"
   },
   "runtime_implementation": {
@@ -235,8 +235,8 @@
         "implementation/evidence/M01/2026-10-21-navigation-implementation.md"
       ],
       "ledger_key": "viewport-navigation-runtime-2026-10-21",
-      "navigation_owner": "OM9-L2-03-02",
-      "render_owner": "OM9-L2-01-06",
+      "navigation_owner": "LAMYNUS-L2-03-02",
+      "render_owner": "LAMYNUS-L2-01-06",
       "manual_gate_promoted": false,
       "preview_mesh_policy": "LOD0 for all occurrences; resolution/MSAA adapt; certified decimation not integrated",
       "presentation_acceptance": "NOT_PROVED"
@@ -264,8 +264,8 @@
     "retained_owner_freeze_2026_11_15": {
       "stage": "build-validation",
       "feature_ids": [
-        "OM9-L3-01-02-006",
-        "OM9-L3-01-10-001"
+        "LAMYNUS-L3-01-02-006",
+        "LAMYNUS-L3-01-10-001"
       ],
       "status": "SCOPED_512_LIGHT_STALL_REDUCED_SOURCE_AND_UNDO_VERIFIED",
       "scope": "One release run/profile at 64 with stricter object cap 3000, one Light 512 at cap 200000 matching the prior fixture. Byte/point/Undo/tolerance and exact kernel remain unchanged; default-cap 512 acceptance is not claimed.",

@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Record the M05 ``OM9-L2-04-13`` gem instance edits and reports capability from real runs.
+"""Record the M05 ``LAMYNUS-L2-04-13`` gem instance edits and reports capability from real runs.
 
 Scope: all nine L3 of ``05-febe-gem-instance-edits-and-reports``:
 
-* ``OM9-L3-04-13-001`` Gem Positioner (reused from the ``OM9-L2-04-09`` owner, regression-tested);
-* ``OM9-L3-04-13-002`` Gem Control and size edits;
-* ``OM9-L3-04-13-003`` Match Attributes;
-* ``OM9-L3-04-13-004`` Save gem style;
-* ``OM9-L3-04-13-005`` Load gem style;
-* ``OM9-L3-04-13-006`` Gem Update and regenerate;
-* ``OM9-L3-04-13-007`` Gem Map viewport overlay rows;
-* ``OM9-L3-04-13-008`` Gem Reporter count and weight;
-* ``OM9-L3-04-13-009`` Gem attribute history and ID preservation.
+* ``LAMYNUS-L3-04-13-001`` Gem Positioner (reused from the ``LAMYNUS-L2-04-09`` owner, regression-tested);
+* ``LAMYNUS-L3-04-13-002`` Gem Control and size edits;
+* ``LAMYNUS-L3-04-13-003`` Match Attributes;
+* ``LAMYNUS-L3-04-13-004`` Save gem style;
+* ``LAMYNUS-L3-04-13-005`` Load gem style;
+* ``LAMYNUS-L3-04-13-006`` Gem Update and regenerate;
+* ``LAMYNUS-L3-04-13-007`` Gem Map viewport overlay rows;
+* ``LAMYNUS-L3-04-13-008`` Gem Reporter count and weight;
+* ``LAMYNUS-L3-04-13-009`` Gem attribute history and ID preservation.
 
 Every L3 in this module is a command with a human-facing M05-UI gate
 (``requires_manual_test: true``), so no reviewer signature is claimed and no
@@ -19,7 +19,7 @@ Every L3 in this module is a command with a human-facing M05-UI gate
 never DONE.
 
 Each L3 directory receives ``source_crosswalk.json`` (L4-01), ``api.md`` +
-``positive.json`` + ``negative.json`` (L4-02), one ``OM9-L4-13-0xx-03`` receipt + log
+``positive.json`` + ``negative.json`` (L4-02), one ``LAMYNUS-L4-13-0xx-03`` receipt + log
 (L4-03) and ``observed.json``.
 
 Usage::
@@ -40,7 +40,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 KEY = "m05-l2-04-13-gem-instance-edits-2026-10-28"
 MILESTONE_KEY = "M05"
-BATCH = ROOT / "implementation" / "evidence" / MILESTONE_KEY / "OM9-L2-04-13"
+BATCH = ROOT / "implementation" / "evidence" / MILESTONE_KEY / "LAMYNUS-L2-04-13"
 L3_ROOT = (
     ROOT
     / "Lamynus_Milestones"
@@ -168,7 +168,7 @@ CHANGED = [
 MANUAL = "M05-UI"
 
 L3_PACKAGES = {
-    "OM9-L3-04-13-001": {
+    "LAMYNUS-L3-04-13-001": {
         "title": "Gem Positioner",
         "folder": "L3-001 - Gem Positioner MSR",
         "command": "BuilderGemPositioner / gvGemPositioner",
@@ -209,7 +209,7 @@ L3_PACKAGES = {
             "the_positioner_refuses_a_non_gem",
         ],
     },
-    "OM9-L3-04-13-002": {
+    "LAMYNUS-L3-04-13-002": {
         "title": "Gem Control And Size Edits",
         "folder": "L3-002 - Gem Control And Size Edits",
         "command": "BuilderGemControl / gvGemControl",
@@ -254,7 +254,7 @@ L3_PACKAGES = {
         "positive_note": "one-transaction multi-stone edit with stable identities and Undo/Redo",
         "negative_note": "wrong selection and unused options are typed refusals",
     },
-    "OM9-L3-04-13-003": {
+    "LAMYNUS-L3-04-13-003": {
         "title": "Gem Match Attributes",
         "folder": "L3-003 - Gem Match Attributes",
         "command": "OthersMatchAttributes / gvMatchAttributes",
@@ -294,7 +294,7 @@ L3_PACKAGES = {
         "positive_note": "masked copy from the first selected stone with target identity kept",
         "negative_note": "an empty or unknown mask and a single selection are refusals",
     },
-    "OM9-L3-04-13-004": {
+    "LAMYNUS-L3-04-13-004": {
         "title": "Gem Style Save",
         "folder": "L3-004 - Gem Style Save",
         "command": "OthersSaveStyle / gvSaveStyle",
@@ -340,7 +340,7 @@ L3_PACKAGES = {
         "negative_note": "invalid style names are typed refusals",
         "extra_tests": ["save_style_refuses_a_name_the_shared_store_would_reject"],
     },
-    "OM9-L3-04-13-005": {
+    "LAMYNUS-L3-04-13-005": {
         "title": "Gem Style Load",
         "folder": "L3-005 - Gem Style Load",
         "command": "OthersLoadStyle / gvLoadStyle",
@@ -377,7 +377,7 @@ L3_PACKAGES = {
         "positive_note": "named style applied to every selected stone with identity kept",
         "negative_note": "an absent name or a malformed store is a typed refusal",
     },
-    "OM9-L3-04-13-006": {
+    "LAMYNUS-L3-04-13-006": {
         "title": "Gem Update And Regenerate",
         "folder": "L3-006 - Gem Update And Regenerate",
         "command": "BuilderGemUpdate / gvGemUpdate",
@@ -415,7 +415,7 @@ L3_PACKAGES = {
         "positive_note": "geometry regenerated from the stored record, identity and record kept",
         "negative_note": "a spec that cannot rebuild a closed mesh is refused",
     },
-    "OM9-L3-04-13-007": {
+    "LAMYNUS-L3-04-13-007": {
         "title": "Gem Map Viewport Overlay",
         "folder": "L3-007 - Gem Map Viewport Overlay",
         "command": "BuilderGemMap / gvGemMap",
@@ -472,7 +472,7 @@ L3_PACKAGES = {
             "omitted from the overlay instead of being mis-pinned"
         ),
     },
-    "OM9-L3-04-13-008": {
+    "LAMYNUS-L3-04-13-008": {
         "title": "Gem Reporter Count And Weight",
         "folder": "L3-008 - Gem Reporter Count And Weight",
         "command": "BuilderGemReporter / gvGemReport",
@@ -537,7 +537,7 @@ L3_PACKAGES = {
             "an assumption instead of a silent diamond basis"
         ),
     },
-    "OM9-L3-04-13-009": {
+    "LAMYNUS-L3-04-13-009": {
         "title": "Gem Attribute History And ID Preservation",
         "folder": "L3-009 - Gem Attribute History And ID Preservation",
         "command": "GemAttributeHistory / gvGemHistory",
@@ -711,7 +711,7 @@ def main() -> int:
             ],
             "planning_tree_touched": False,
             "notes": [
-                "The gem body stays the mesh/record owner of OM9-L2-04-09; this module edits the "
+                "The gem body stays the mesh/record owner of LAMYNUS-L2-04-09; this module edits the "
                 "record and regenerates the body through the same build_mesh.",
                 "The Matrix command names of the family are preserved and dispatch to one session.",
                 "An edit is pure data: no core function mutates the document, the session commits "
@@ -926,7 +926,7 @@ def main() -> int:
         BATCH / "observed.json",
         {
             "schema": "lamynus.m05.l2_gem_edits_evidence.v1",
-            "l2_id": "OM9-L2-04-13",
+            "l2_id": "LAMYNUS-L2-04-13",
             "title": "Gem Instance Edits And Reports",
             "date": "2026-10-28",
             "target": TARGET,
@@ -971,7 +971,7 @@ def main() -> int:
         },
     )
     (BATCH / "README.md").write_text(
-        f"""# OM9-L2-04-13 Gem Instance Edits And Reports — evidence
+        f"""# LAMYNUS-L2-04-13 Gem Instance Edits And Reports — evidence
 
 Automated run on 2026-10-28 (`{TARGET}`), source revision `{head}`
 ({'dirty' if dirty else 'clean'} checkout).
@@ -1016,9 +1016,9 @@ All nine L3 are commands with a human-facing M05-UI gate, so none is marked DONE
         "stage": "feature-port",
         "status": "gem_instance_edits_automated_verified_manual_gates_open",
         "target": TARGET,
-        "feature_ids": ["OM9-L2-04-13"],
+        "feature_ids": ["LAMYNUS-L2-04-13"],
         "scope": (
-            "M05 OM9-L2-04-13 gem instance edits and reports: typed edit/match/style/report owner "
+            "M05 LAMYNUS-L2-04-13 gem instance edits and reports: typed edit/match/style/report owner "
             "in lamynus-core::gem_edits plus the lamynus-app session for BuilderGemControl, "
             "OthersMatchAttributes, OthersSaveStyle, OthersLoadStyle, BuilderGemUpdate, "
             "BuilderGemMap, BuilderGemReporter and GemAttributeHistory; every mutating apply is "
@@ -1039,9 +1039,9 @@ All nine L3 are commands with a human-facing M05-UI gate, so none is marked DONE
         ),
         "outputs": CHANGED,
         "evidence": [
-            "implementation/evidence/M05/OM9-L2-04-13/observed.json",
-            "implementation/evidence/M05/OM9-L2-04-13/README.md",
-            *[f"implementation/evidence/M05/OM9-L2-04-13/{item['artifact']}" for item in results],
+            "implementation/evidence/M05/LAMYNUS-L2-04-13/observed.json",
+            "implementation/evidence/M05/LAMYNUS-L2-04-13/README.md",
+            *[f"implementation/evidence/M05/LAMYNUS-L2-04-13/{item['artifact']}" for item in results],
             *[
                 f"implementation/evidence/M05/{l3}/observed.json"
                 for l3 in L3_PACKAGES
@@ -1103,11 +1103,11 @@ All nine L3 are commands with a human-facing M05-UI gate, so none is marked DONE
             ],
         },
         "evidence": [
-            "implementation/evidence/M05/OM9-L2-04-13/observed.json",
-            "implementation/evidence/M05/OM9-L2-04-13/README.md",
-            "implementation/evidence/M05/OM9-L2-04-13/core-gem-edits.log",
-            "implementation/evidence/M05/OM9-L2-04-13/app-gem-edits.log",
-            "implementation/evidence/M05/OM9-L2-04-13/workspace-check.log",
+            "implementation/evidence/M05/LAMYNUS-L2-04-13/observed.json",
+            "implementation/evidence/M05/LAMYNUS-L2-04-13/README.md",
+            "implementation/evidence/M05/LAMYNUS-L2-04-13/core-gem-edits.log",
+            "implementation/evidence/M05/LAMYNUS-L2-04-13/app-gem-edits.log",
+            "implementation/evidence/M05/LAMYNUS-L2-04-13/workspace-check.log",
         ],
         "notes": (
             "Sửa gem là dữ liệu thuần rồi commit một transaction; GemId, object id và link "

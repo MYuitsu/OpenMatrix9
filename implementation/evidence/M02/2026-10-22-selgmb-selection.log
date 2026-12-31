@@ -1,6 +1,6 @@
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 6.48s
-     Running tests\matrix_selection_sequence.rs (L:/om9-target\debug\deps\matrix_selection_sequence-2cb8b92df7f2cb57.exe)
+     Running tests\matrix_selection_sequence.rs (L:/lamynus-target\debug\deps\matrix_selection_sequence-2cb8b92df7f2cb57.exe)
 
 running 2 tests
 test the_overlap_popup_names_the_type_and_layer_swatch ... ok

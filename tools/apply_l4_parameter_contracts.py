@@ -328,7 +328,7 @@ def clean_input(value: str) -> str | None:
     low = text.lower()
     if any(marker in low for marker in BAD_INPUT_MARKERS):
         return None
-    if low.startswith(("om9-", "m03.", "m05_", "m06_", "m07_", "invoke ", "no ", "typed command", "line length=")):
+    if low.startswith(("lamynus-", "m03.", "m05_", "m06_", "m07_", "invoke ", "no ", "typed command", "line length=")):
         return None
     if any(marker in low for marker in ("fixture_id", "case_id", "command_id", "test_name", "assertions", "setup", "-golden", "-positive", "-negative")):
         return None
@@ -462,7 +462,7 @@ def next_l4(host: dict[str, Any], menu: str, command: str) -> tuple[int, str, st
             sequences.append(int(match.group(1)))
     seq = max(sequences, default=0) + 1
     host_l3_id = host["l3"]["id"]
-    l4_id = "OM9-L4-" + host_l3_id[len("OM9-L3-") :] + f"-{seq:02d}"
+    l4_id = "LAMYNUS-L4-" + host_l3_id[len("LAMYNUS-L3-") :] + f"-{seq:02d}"
     folder = host["l3_path"].parent / f"L4-{seq:02d} - Parameter Implementation"
     return seq, l4_id, folder.name, folder
 

@@ -4,7 +4,7 @@
 
 The user's Rhino 5 Ghidra export was inspected read-only around `CRhinoDoc::DeleteObjectHelper` and `ReplaceObject`. The observed path records a deleted object's runtime serial in an active Undo record, places the deleted object on a retained list, and replacement invokes delete and add; the matching Undo dispatcher can undelete by runtime serial. This is bounded static pseudocode, without native disassembly or runtime corroboration. It does not establish the complete B-Rep storage/copy algorithm. No reference source was copied.
 
-Blender's [MemFile structures](https://github.com/blender/blender/blob/main/source/blender/blenloader/BLO_undofile.hh) explicitly allow shared unchanged chunks; its [Undo architecture notes](https://developer.blender.org/docs/features/core/undo/) describe both stateful and differential steps. OM9 does not implement Blender's chunk system or Rhino's journal in this change. The common idea applied here is reuse of evidence for unchanged, retained data.
+Blender's [MemFile structures](https://github.com/blender/blender/blob/main/source/blender/blenloader/BLO_undofile.hh) explicitly allow shared unchanged chunks; its [Undo architecture notes](https://developer.blender.org/docs/features/core/undo/) describe both stateful and differential steps. LAMYNUS does not implement Blender's chunk system or Rhino's journal in this change. The common idea applied here is reuse of evidence for unchanged, retained data.
 
 ## Diagnosis and implementation
 
@@ -14,7 +14,7 @@ On a four-cavity debug probe with temporary timing instrumentation, 386 B-Rep va
 
 ## Benchmark
 
-Windows x64, default unoptimized debug build, `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`. Same 20 mm cube, 21 sphere cuts, face order, MCP controller and start-to-save boundary as `2026-11-02-undo-brep-inventory-optimization.md`. Undo depth checked after each cut, 43 at save; post-timing Undo/Redo returned to 43/0 and the same object ID and B-Rep source digest. The final executable used in the primary run SHA-256 is `dc68a2a4c732aff789fa07b737b6cc1ac6a2af363a72760b93a3a53bbcd03fd1`.
+Windows x64, default unoptimized debug build, `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`. Same 20 mm cube, 21 sphere cuts, face order, MCP controller and start-to-save boundary as `2026-11-02-undo-brep-inventory-optimization.md`. Undo depth checked after each cut, 43 at save; post-timing Undo/Redo returned to 43/0 and the same object ID and B-Rep source digest. The final executable used in the primary run SHA-256 is `dc68a2a4c732aff789fa07b737b6cc1ac6a2af363a72760b93a3a53bbcd03fd1`.
 
 | Single run | Undo | Total through save | Last cavity |
 |---|---:|---:|---:|
@@ -29,6 +29,6 @@ Final, previous baseline and after-Redo native B-Rep source SHA-256 all equal `2
 
 ## Checks and limitations
 
-`cargo test -p om9-core -j 2`: 995 passed, 2 ignored. New focused test covers a matching retained Arc, narrower still-valid memory limit, too-small name limit, corrupted copy-on-write clone and preservation of `Send + Sync`; focused `atomic_transactions` and `transaction_scopes`: 26 passed. Application `mcp_stdio`: 3 passed; `solid_workflows`: 113 passed, 1 ignored; `stl_export`: 10 passed. A first application link attempt failed LNK1318 when drive L had approximately 202 MiB free. Only the two PDBs from that failed link and an earlier task-created obsolete MCP test PDB were removed; sequential focused tests then passed. Final public source audit and artifact pruning are recorded in the live ledger.
+`cargo test -p lamynus-core -j 2`: 995 passed, 2 ignored. New focused test covers a matching retained Arc, narrower still-valid memory limit, too-small name limit, corrupted copy-on-write clone and preservation of `Send + Sync`; focused `atomic_transactions` and `transaction_scopes`: 26 passed. Application `mcp_stdio`: 3 passed; `solid_workflows`: 113 passed, 1 ignored; `stl_export`: 10 passed. A first application link attempt failed LNK1318 when drive L had approximately 202 MiB free. Only the two PDBs from that failed link and an earlier task-created obsolete MCP test PDB were removed; sequential focused tests then passed. Final public source audit and artifact pruning are recorded in the live ledger.
 
-Raw receipts: `2026-11-02-dice-validation-cache-timing.jsonl` (final) and `2026-11-02-dice-validation-cache-prior-timing.jsonl`. The reproducible fixture script is `tools/dice_21_undo_validation_cache_benchmark.py`. Output project: `build/dice-21-validation-cache-verified-2026-11-02/dice.om9`. Remaining work: repeated release and desktop measurements, comprehensive UI acceptance, and profiling other geometry and large multi-document histories. The fixed two proof slots are an optimization only; misses still validate normally.
+Raw receipts: `2026-11-02-dice-validation-cache-timing.jsonl` (final) and `2026-11-02-dice-validation-cache-prior-timing.jsonl`. The reproducible fixture script is `tools/dice_21_undo_validation_cache_benchmark.py`. Output project: `build/dice-21-validation-cache-verified-2026-11-02/dice.lamx`. Remaining work: repeated release and desktop measurements, comprehensive UI acceptance, and profiling other geometry and large multi-document histories. The fixed two proof slots are an optimization only; misses still validate normally.

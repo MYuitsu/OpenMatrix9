@@ -55,7 +55,7 @@ def run():
         for z in [0,5]:
             p=view.getPointOnScreen(App.Vector(2,0,z));QtTest.QTest.mouseClick(target,QtCore.Qt.LeftButton,pos=QtCore.QPoint(round(p[0]),target.height()-round(p[1])));settle()
         enter();d=dialog('LamynusSurfaceOptions');require(d is not None,'real polycurve clicks reach native options');enter('OK')
-        result=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-SURFACE-009')
+        result=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-SURFACE-009')
         report['observations']['polycurve']={'faces':len(result.Shape.Faces),'area':result.Shape.Area}
         require(result.Shape.isValid() and len(result.Shape.Faces)==4 and abs(result.Shape.Area-70)<1e-6,'mouse must retain whole closed polycurve; analytic area70')
     def trim_all():
@@ -88,7 +88,7 @@ def run():
         selected(rows);enter('Join');enter();d=dialog('LamynusEditOptions');require(d is not None,'Join tolerance options available')
         enter('Tolerance=0.01');require(not d.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).isEnabled() and snapshot(doc)==before,'gap above tolerance must reject without mutation')
         enter('Tolerance=0.1');require(d.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).isEnabled(),'larger explicit tolerance must reach native sewing')
-        enter('OK');result=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-TOP11-008')
+        enter('OK');result=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOP11-008')
         report['observations']['join']={'type':result.Shape.ShapeType,'faces':len(result.Shape.Faces),'edges':len(result.Shape.Edges),'tolerance':result.JoinTolerance}
         require(result.Shape.isValid() and result.Shape.ShapeType=='Shell' and len(result.Shape.Faces)==2 and len(result.Shape.Edges)==7 and abs(result.JoinTolerance-0.1)<1e-10,'native sewn connected shell uses chosen tolerance')
     def protected_batch(surface=False):

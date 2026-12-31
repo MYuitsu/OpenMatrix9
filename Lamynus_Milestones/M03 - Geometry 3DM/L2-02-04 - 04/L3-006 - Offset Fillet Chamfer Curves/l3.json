@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-02-04-006",
+  "id": "LAMYNUS-L3-02-04-006",
   "milestone": "M03",
-  "parent_l2_id": "OM9-L2-02-04",
+  "parent_l2_id": "LAMYNUS-L2-02-04",
   "title": "Offset Fillet Chamfer Curves",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -46,12 +46,12 @@
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/04-febe-freeform-curve-modeling/006-febe-offset-fillet-chamfer-curves/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-02-04-006",
+    "l3_id": "LAMYNUS-L3-02-04-006",
     "capability_id": "cap.02-04.offset-fillet-chamfer-curves",
-    "stable_owner_key": "OM9-L2-02-04/offset-fillet-chamfer-curves",
+    "stable_owner_key": "LAMYNUS-L2-02-04/offset-fillet-chamfer-curves",
     "title": "Offset Fillet Chamfer Curves",
     "slug": "offset-fillet-chamfer-curves",
-    "module_id": "OM9-L2-02-04",
+    "module_id": "LAMYNUS-L2-02-04",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/04-febe-freeform-curve-modeling/",
     "l3_path": "specs/03-ms03-curve-surface-solid-3dm/04-febe-freeform-curve-modeling/006-febe-offset-fillet-chamfer-curves/",
     "tag": "febe",
@@ -66,9 +66,9 @@
     "parent_scope": "Line/Polyline/InterpCurve/Circle/Arc/Offset/Fillet/Blend/Rebuild/Match và point edit, G0/G1/G2 theo scope Curve cần cho Matrix.",
     "parent_exclusions": "OCCT xử lý hình học, 03 chỉ đưa icon/menu.",
     "depends_on_module_ids": [
-      "OM9-L2-01-09",
-      "OM9-L2-01-07",
-      "OM9-L2-02-02"
+      "LAMYNUS-L2-01-09",
+      "LAMYNUS-L2-01-07",
+      "LAMYNUS-L2-02-02"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [
@@ -139,66 +139,66 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-02-04-006-01",
+      "id": "LAMYNUS-L4-02-04-006-01",
       "title": "Source Map — Offset Fillet Chamfer Curves",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-006 - Offset Fillet Chamfer Curves/L4-01 - Source Map/l4.json",
       "role": "SOURCE_MAP",
       "depends_on_task_ids": []
     },
     {
-      "id": "OM9-L4-02-04-006-02",
+      "id": "LAMYNUS-L4-02-04-006-02",
       "title": "Contract Fixture — Offset Fillet Chamfer Curves",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-006 - Offset Fillet Chamfer Curves/L4-02 - API Contract and Fixture/l4.json",
       "role": "CONTRACT_FIXTURE",
       "depends_on_task_ids": [
-        "OM9-L4-02-04-006-01"
+        "LAMYNUS-L4-02-04-006-01"
       ]
     },
     {
-      "id": "OM9-L4-02-04-006-03",
+      "id": "LAMYNUS-L4-02-04-006-03",
       "title": "Implement — Offset Fillet Chamfer Curves",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-006 - Offset Fillet Chamfer Curves/L4-03 - Geometry Implementation/l4.json",
       "role": "IMPLEMENT",
       "depends_on_task_ids": [
-        "OM9-L4-02-04-006-02"
+        "LAMYNUS-L4-02-04-006-02"
       ]
     },
     {
-      "id": "OM9-L4-02-04-006-04",
+      "id": "LAMYNUS-L4-02-04-006-04",
       "title": "Regression — Offset Fillet Chamfer Curves",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-006 - Offset Fillet Chamfer Curves/L4-04 - Geometry Regression/l4.json",
       "role": "REGRESSION",
       "depends_on_task_ids": [
-        "OM9-L4-02-04-006-03"
+        "LAMYNUS-L4-02-04-006-03"
       ]
     },
     {
-      "id": "OM9-L4-02-04-006-05",
+      "id": "LAMYNUS-L4-02-04-006-05",
       "title": "Integration Stress — Offset Fillet Chamfer Curves",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-006 - Offset Fillet Chamfer Curves/L4-05 - Integration and Stress/l4.json",
       "role": "INTEGRATION_STRESS",
       "depends_on_task_ids": [
-        "OM9-L4-02-04-006-04"
+        "LAMYNUS-L4-02-04-006-04"
       ]
     },
     {
-      "id": "OM9-L4-02-04-006-06",
+      "id": "LAMYNUS-L4-02-04-006-06",
       "title": "Acceptance — Offset Fillet Chamfer Curves",
       "file": "M03 - Geometry 3DM/L2-02-04 - 04/L3-006 - Offset Fillet Chamfer Curves/L4-06 - Acceptance and Evidence/l4.json",
       "role": "ACCEPTANCE",
       "depends_on_task_ids": [
-        "OM9-L4-02-04-006-05"
+        "LAMYNUS-L4-02-04-006-05"
       ]
     }
   ],
   "l4_status": "PLANNED_EXECUTION_NOT_STARTED",
   "task_ids": [
-    "OM9-L4-02-04-006-01",
-    "OM9-L4-02-04-006-02",
-    "OM9-L4-02-04-006-03",
-    "OM9-L4-02-04-006-04",
-    "OM9-L4-02-04-006-05",
-    "OM9-L4-02-04-006-06"
+    "LAMYNUS-L4-02-04-006-01",
+    "LAMYNUS-L4-02-04-006-02",
+    "LAMYNUS-L4-02-04-006-03",
+    "LAMYNUS-L4-02-04-006-04",
+    "LAMYNUS-L4-02-04-006-05",
+    "LAMYNUS-L4-02-04-006-06"
   ],
   "m03_luna_execution_contract": {
     "target_implementation_milestone": "M03",
@@ -235,7 +235,7 @@
       "Test endpoints/tangents, projection/intersection/tolerance, serialization và undo; không claim G2 nếu chỉ G1 trên viewport."
     ],
     "fixture_design": {
-      "case_id": "OM9-L3-02-04-006-GOLDEN",
+      "case_id": "LAMYNUS-L3-02-04-006-GOLDEN",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "input": {
         "command": "Offset Fillet Chamfer Curves",
@@ -262,10 +262,10 @@
       "manual_preview": true
     },
     "golden_test_design": {
-      "fixture_id": "OM9-L3-02-04-006-POSITIVE",
+      "fixture_id": "LAMYNUS-L3-02-04-006-POSITIVE",
       "input": "two orthogonal line segments meeting at origin, fillet radius=1 mm",
       "positive_assertions": "fillet tangent to both; tangent continuity within angle tolerance",
-      "negative_fixture_id": "OM9-L3-02-04-006-NEGATIVE",
+      "negative_fixture_id": "LAMYNUS-L3-02-04-006-NEGATIVE",
       "negative_assertions": "radius too large for segment lengths or curve self-intersection",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "rust_test_name_to_create": "m03_02_04_006"
@@ -314,8 +314,8 @@
       "proposed_command_unrunnable_until_test_registered": "cargo test -p qymcad m03_02_04_006 -- --exact",
       "test_registration_state": "PLANNED_TEST_NOT_PRESENT",
       "register_test_in_existing_crate_first": true,
-      "expected_positive_fixture_ref": "OM9-L3-02-04-006-POSITIVE",
-      "expected_negative_fixture_ref": "OM9-L3-02-04-006-NEGATIVE",
+      "expected_positive_fixture_ref": "LAMYNUS-L3-02-04-006-POSITIVE",
+      "expected_negative_fixture_ref": "LAMYNUS-L3-02-04-006-NEGATIVE",
       "source_golden_input_from_parent": "two orthogonal line segments meeting at origin, fillet radius=1 mm",
       "parent_golden_positive_oracle": "fillet tangent to both; tangent continuity within angle tolerance",
       "parent_golden_negative_oracle": "radius too large for segment lengths or curve self-intersection",
@@ -372,16 +372,16 @@
       "test": "crates/lamynus-core/tests/l2_02_04.rs"
     },
     "evidence": [
-      "implementation/design/M03/OM9-L3-02-04-006/api.md",
-      "implementation/design/M03/OM9-L3-02-04-006/source_crosswalk.json",
-      "implementation/fixtures/M03/OM9-L3-02-04-006/positive.json",
-      "implementation/fixtures/M03/OM9-L3-02-04-006/negative.json",
-      "implementation/evidence/M03/OM9-L3-02-04-006/OM9-L4-02-04-006-03.focused-test.log",
-      "implementation/evidence/M03/OM9-L3-02-04-006/OM9-L4-02-04-006-04.regression.log",
-      "implementation/evidence/M03/OM9-L3-02-04-006/OM9-L4-02-04-006-06.ui-review.json",
-      "implementation/evidence/M03/OM9-L3-02-04-006/OM9-L4-02-04-006-06.acceptance.md",
-      "implementation/evidence/M03/OM9-L3-02-04-006/OM9-L4-02-04-006-05.integration-stress.log",
-      "implementation/evidence/M03/OM9-L3-02-04-006/OM9-L4-02-04-006-05.integration-stress.json"
+      "implementation/design/M03/LAMYNUS-L3-02-04-006/api.md",
+      "implementation/design/M03/LAMYNUS-L3-02-04-006/source_crosswalk.json",
+      "implementation/fixtures/M03/LAMYNUS-L3-02-04-006/positive.json",
+      "implementation/fixtures/M03/LAMYNUS-L3-02-04-006/negative.json",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-006/LAMYNUS-L4-02-04-006-03.focused-test.log",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-006/LAMYNUS-L4-02-04-006-04.regression.log",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-006/LAMYNUS-L4-02-04-006-06.ui-review.json",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-006/LAMYNUS-L4-02-04-006-06.acceptance.md",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-006/LAMYNUS-L4-02-04-006-05.integration-stress.log",
+      "implementation/evidence/M03/LAMYNUS-L3-02-04-006/LAMYNUS-L4-02-04-006-05.integration-stress.json"
     ],
     "tests": [
       "m03_02_04_006: passed",
@@ -403,10 +403,10 @@
       "date": "2026-10-22",
       "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
       "manual_gate": "M03-UI",
-      "design": "implementation/design/M03/OM9-L3-02-04-006/api.md",
+      "design": "implementation/design/M03/LAMYNUS-L3-02-04-006/api.md",
       "fixtures": [
-        "implementation/fixtures/M03/OM9-L3-02-04-006/positive.json",
-        "implementation/fixtures/M03/OM9-L3-02-04-006/negative.json"
+        "implementation/fixtures/M03/LAMYNUS-L3-02-04-006/positive.json",
+        "implementation/fixtures/M03/LAMYNUS-L3-02-04-006/negative.json"
       ],
       "measured": {
         "fillet_arc_length_mm": 3.14159265359,
@@ -416,12 +416,12 @@
       }
     },
     "l4_evidence": {
-      "OM9-L4-02-04-006-01": "1/1",
-      "OM9-L4-02-04-006-02": "1/1",
-      "OM9-L4-02-04-006-03": "1/1",
-      "OM9-L4-02-04-006-04": "1/1",
-      "OM9-L4-02-04-006-05": "1/1",
-      "OM9-L4-02-04-006-06": "1/1"
+      "LAMYNUS-L4-02-04-006-01": "1/1",
+      "LAMYNUS-L4-02-04-006-02": "1/1",
+      "LAMYNUS-L4-02-04-006-03": "1/1",
+      "LAMYNUS-L4-02-04-006-04": "1/1",
+      "LAMYNUS-L4-02-04-006-05": "1/1",
+      "LAMYNUS-L4-02-04-006-06": "1/1"
     }
   }
 }

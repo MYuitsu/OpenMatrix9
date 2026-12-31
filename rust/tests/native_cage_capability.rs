@@ -8,7 +8,7 @@ fn complete(kind:Kind)->Request{Request{phase:Phase::Ready,input_count:1,
 #[test]
 fn existing_cage_services_keep_defaults_types_and_feature_identity(){
     use RepresentationKind::*;
-    for (kind,id) in [(Kind::Create,"OM9-TRANSFORM-041"),(Kind::Capture,"OM9-TRANSFORM-020"),(Kind::Release,"OM9-TRANSFORM-022")]{
+    for (kind,id) in [(Kind::Create,"LAMYNUS-TRANSFORM-041"),(Kind::Capture,"LAMYNUS-TRANSFORM-020"),(Kind::Release,"LAMYNUS-TRANSFORM-022")]{
         let r=complete(kind);assert_eq!(r.counts,[2;3]);assert_eq!(r.degrees,[1;3]);assert!(!r.local);assert_eq!(r.falloff,0.);
         for input in [Point,Curve,Polycurve,TrimmedFace,Shell,Solid,Brep,Mesh]{
             let c=cap(input,r).unwrap();assert_eq!(c.evidence_id,id);assert_eq!(c.backend,Backend::NativeCageAdapters);

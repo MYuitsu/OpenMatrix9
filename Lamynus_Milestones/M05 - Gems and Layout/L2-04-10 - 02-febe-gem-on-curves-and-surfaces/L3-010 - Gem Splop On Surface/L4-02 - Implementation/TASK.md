@@ -1,6 +1,6 @@
-# OM9-M05-L4-10-010-02 — Gem Splop On Surface
+# LAMYNUS-M05-L4-10-010-02 — Gem Splop On Surface
 
-**Stage:** E10 (M05) | **Owner:** `OM9-L2-04-10` | **Parent:** `OM9-L3-04-10-010` | **Phase:** `DOMAIN_IMPLEMENTATION`.
+**Stage:** E10 (M05) | **Owner:** `LAMYNUS-L2-04-10` | **Parent:** `LAMYNUS-L3-04-10-010` | **Phase:** `DOMAIN_IMPLEMENTATION`.
 
 **Trạng thái:** `PLANNED_BLOCKED_G00_E09`. Đây là **kế hoạch**, không phải code hay test đã chạy.
 
@@ -39,7 +39,7 @@ place gem instances on target surface with sphere-reference orientation.
 
 ## Phụ thuộc task trong M05
 
-`OM9-M05-L4-10-010-01`, `OM9-M05-L4-10-007-02`, `OM9-M05-L4-09-006-02`
+`LAMYNUS-M05-L4-10-010-01`, `LAMYNUS-M05-L4-10-007-02`, `LAMYNUS-M05-L4-09-006-02`
 
 ## Hướng dẫn test tay
 

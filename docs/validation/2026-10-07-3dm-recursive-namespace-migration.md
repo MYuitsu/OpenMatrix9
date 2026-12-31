@@ -1,6 +1,6 @@
 # Recursive archive namespace migration
 
-The isolated development runtime supports `ThreeDm.migrate_archive(owner, rebuild_previews=False, origins=None, targets=None, fork_namespace=False)`. Explicit `fork_namespace=True` separates the selected archive owner and its supported owned source/definition graph from another recursive copy. It creates a persistent namespace and records `OM9NamespaceOrigin` plus `OM9NamespaceHostID`. Native source/definition UUIDs, records, matrices and the included archive remain provenance. Current CAD/mesh edits, physical links and placements remain the caller's graph.
+The isolated development runtime supports `ThreeDm.migrate_archive(owner, rebuild_previews=False, origins=None, targets=None, fork_namespace=False)`. Explicit `fork_namespace=True` separates the selected archive owner and its supported owned source/definition graph from another recursive copy. It creates a persistent namespace and records `LamynusNamespaceOrigin` plus `LamynusNamespaceHostID`. Native source/definition UUIDs, records, matrices and the included archive remain provenance. Current CAD/mesh edits, physical links and placements remain the caller's graph.
 
 Repeated migration on the same verified fork host keeps its namespace. Recursively copying an already forked archive owner changes its host witness and allocates another namespace whose origin is the parent scope. Default migration still rejects conflicting owners. Preservation export now rejects distinct archive owners sharing a namespace before replacing the destination; it cannot silently alias their current dependency edits.
 
@@ -72,11 +72,11 @@ This acceptance fixture covers a supported nested point/physical-reference/affin
 
 Full openNURBS remains in progress: linked/external resources, complete appearance/annotation/settings/history/plugin reference semantics, arrays/subelements, class/reference/version compatibility and large graphs still need implementation and evidence. Different-source document merge policy, shared standard/menu/CMD preservation routing, final whole-package review/public integration and actual Rhino5 application acceptance remain pending.
 
-The authoritative advanced source is `H:/FreeCAD-src/build/om9-dev`; the isolated runtime is `H:/FreeCAD-src/build/3dm-preservation-sdk`. Concurrent public checkout work is separate. This checkpoint does not publish or integrate the package. Native copied-data limits remain per namespace rather than total process RSS guarantees; display fingerprints retain the existing12-significant-digit policy.
+The authoritative advanced source is `H:/FreeCAD-src/build/lamynus-dev`; the isolated runtime is `H:/FreeCAD-src/build/3dm-preservation-sdk`. Concurrent public checkout work is separate. This checkpoint does not publish or integrate the package. Native copied-data limits remain per namespace rather than total process RSS guarantees; display fingerprints retain the existing12-significant-digit policy.
 
 ## Technical status synchronization
 
-OM9-FILE-012 Spec v1 implementation notes/checklists, feature/support docs, README, plan and ledger record this exact scope. The extension has no FEATURES catalog row or IMPLEMENTATION_STATUS.md in this package. Source behavior/catalog metadata is preserved; the extension MANIFEST entry is refreshed.
+LAMYNUS-FILE-012 Spec v1 implementation notes/checklists, feature/support docs, README, plan and ledger record this exact scope. The extension has no FEATURES catalog row or IMPLEMENTATION_STATUS.md in this package. Source behavior/catalog metadata is preserved; the extension MANIFEST entry is refreshed.
 
 ## Fingerprints
 
@@ -88,11 +88,11 @@ OM9-FILE-012 Spec v1 implementation notes/checklists, feature/support docs, READ
 - `tests/three_dm_recursive_namespace_migration_smoke.FCMacro` SHA256 `7bd1303302c3b3526aa486246ecade8adbb6ba278468080723a77c93e02a3cb6`
 - `tests/three_dm_recursive_copy_probe.FCMacro` SHA256 `f04c30a85dfa619ab6fb562c3c21d1442c78558165995911cacb365c7db80688`
 - `docs/development/3dm-structural-blocks.md` SHA256 `1e5878fa394b86fe8d8a9de5d2150e448c9b76a42fdc54ee4b92521eabf61c97`
-- `docs/features/OM9-FILE-012.md` SHA256 `b78748f1cbe57d8aa21d9dc92c3582e12f572f9f48218f7194f8d933fc812b8c`
+- `docs/features/LAMYNUS-FILE-012.md` SHA256 `b78748f1cbe57d8aa21d9dc92c3582e12f572f9f48218f7194f8d933fc812b8c`
 - `docs/features/3dm-support-matrix.md` SHA256 `264b49e68a06d8768635934fb783e5908256f9139519ee614175a5e6332ad232`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-file-012-rhino5-3dm-exchange.md` SHA256 `138d5f38d0b3c7a45ea545b594df8bd1bc1011ada0ab00928940bc7769f86873`
-- `ref/matrix9/OpenMatrix9_Codex_Spec_v1/MANIFEST.json` SHA256 `82ff4d152ea5e77fafc018cd1c3fda47b82778a0e2ca70a61c975ed3c1defc29`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/specs/01-core/lamynus-file-012-rhino5-3dm-exchange.md` SHA256 `138d5f38d0b3c7a45ea545b594df8bd1bc1011ada0ab00928940bc7769f86873`
+- `ref/matrix9/Lamynus_Codex_Spec_v1/MANIFEST.json` SHA256 `82ff4d152ea5e77fafc018cd1c3fda47b82778a0e2ca70a61c975ed3c1defc29`
 - `docs/superpowers/specs/2026-10-06-full-opennurbs-design.md` SHA256 `3b902035f8745ec2a8b84ab940884b63335f79995f4b90c7be313f0c7b164734`
 - `docs/superpowers/plans/2026-10-06-3dm-merge-blocks.md` SHA256 `a23ffa0419bc9dd92c2f2b18324506b1e623cb1574353a288004bf500cac570c`
 - `README.md` SHA256 `97d8fdadc584777987947d57d5951eae67517c18fac893702605fab91336f1ca`
-- Isolated `OpenMatrix9Gui.pyd` SHA256 `5f58083c0fffe8d86ada1c9a49d2abedd1fdcea89b8f692f9b700a3495121c46`
+- Isolated `LamynusGui.pyd` SHA256 `5f58083c0fffe8d86ada1c9a49d2abedd1fdcea89b8f692f9b700a3495121c46`

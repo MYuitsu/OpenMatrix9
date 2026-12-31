@@ -1,6 +1,6 @@
 # RAM snapshot viewport: allocation sống qua Weak — 2026-11-05
 
-Phạm vi R1: presentation snapshot/cache trong `gpu_viewport.rs`. Không đổi geometry, mesher/export profile, native adapter, input/Gumball hay phiên OM9 người dùng. [Plan](../../implementation/design/M01/viewport-export-separation-20261102/PLAN.md); [RAM diagnostics](2026-11-05-on-demand-memory-diagnostics.md).
+Phạm vi R1: presentation snapshot/cache trong `gpu_viewport.rs`. Không đổi geometry, mesher/export profile, native adapter, input/Gumball hay phiên LAMYNUS người dùng. [Plan](../../implementation/design/M01/viewport-export-separation-20261102/PLAN.md); [RAM diagnostics](2026-11-05-on-demand-memory-diagnostics.md).
 
 ## Audit và lỗi tái hiện
 
@@ -22,7 +22,7 @@ Cache tuple giữ Weak trước allocation owner: khi entry retired, Weak đư�
 
 ## Oracle và kiểm thử
 
-Windows x64, default Cargo features, target riêng `E:\om9-surface-snap-validation`, `-j 2`, dev debug=0/incremental=0; OCCT 8.0.1 SDK/TBB/jemalloc như trước. Không tạo cửa sổ desktop mới.
+Windows x64, default Cargo features, target riêng `E:\lamynus-surface-snap-validation`, `-j 2`, dev debug=0/incremental=0; OCCT 8.0.1 SDK/TBB/jemalloc như trước. Không tạo cửa sổ desktop mới.
 
 Ba regression mới dùng ba document rỗng có template tolerance:
 
@@ -46,7 +46,7 @@ Batch cuối `build/standalone-validation/ui-artifacts/presentation-allocation-2
 
 Một overlay responsiveness measurement vẫn ignored theo cấu hình có sẵn. Không chạy lại toàn core/native STL accuracy matrix vì production diff chỉ ở presentation ownership. Pixel readback, process RSS và desktop latency chưa đo; GPU publication/counter tests không thay các gate đó.
 
-Source scope: raw file bytes SHA-256 của `crates/om9-app/src/gpu_viewport.rs` là `71addf54291e6601ebf92d6c91f726442cfe217256ec7d995ccf676c84016a42`; không phải Git commit hoặc fingerprint toàn workspace. Plan/alias, README, live ledger và runtime owner M01 L2-01-02/03/06 đã đồng bộ phạm vi. Audit/JSON/links và prune chốt bên dưới. Không suy tốc độ desktop hay độ chính xác STL từ lifetime test metadata.
+Source scope: raw file bytes SHA-256 của `crates/lamynus-app/src/gpu_viewport.rs` là `71addf54291e6601ebf92d6c91f726442cfe217256ec7d995ccf676c84016a42`; không phải Git commit hoặc fingerprint toàn workspace. Plan/alias, README, live ledger và runtime owner M01 L2-01-02/03/06 đã đồng bộ phạm vi. Audit/JSON/links và prune chốt bên dưới. Không suy tốc độ desktop hay độ chính xác STL từ lifetime test metadata.
 
 `tools/public_source_audit.py` exit 0: 15.187 source files, 594 icon bindings, 593 SVG, errors rỗng. JSON, fingerprint, terminal receipts và 55 local Markdown links đã kiểm tra. `git diff --check` không lỗi whitespace trong scope, chỉ cảnh báo CRLF/LF sẵn có. Prune qua `tools/prune_build_artifacts.py --apply` sau xác minh đích trong checkout, giữ 10 mới nhất mỗi root cùng các run được hồ sơ dẫn; không xóa target ngoài checkout. Không chạy lại Rust sau thay đổi chỉ ở hồ sơ.
 

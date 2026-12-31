@@ -32,9 +32,9 @@ Chênh **~3 900 lần**; click chọn trong cảnh 8 000 object không còn kh�
 
 - `selection_overlay`: 6/6 (khung chọn, gumball hiện khi chọn, clear, Ctrl toggle, window/crossing, Esc huỷ).
 - `gumball_viewport` 3/3, `gumball_interaction` 5/5.
-- clippy sạch cho `om9-render` + `om9-app` (cả `--features gpu-sphere`).
+- clippy sạch cho `lamynus-render` + `lamynus-app` (cả `--features gpu-sphere`).
 
 ## Còn mở
 
-- Các L3 còn thiếu của `OM9-L2-01-07` (-003 edge/vertex, -005 popup, -006 hover) và `OM9-L2-03-03`
+- Các L3 còn thiếu của `LAMYNUS-L2-01-07` (-003 edge/vertex, -005 popup, -006 hover) và `LAMYNUS-L2-03-03`
   (-003 popup, -005 align/relocate, -006 numeric edit).

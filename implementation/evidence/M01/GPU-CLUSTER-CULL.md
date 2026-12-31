@@ -1,7 +1,7 @@
 # GPU cluster culling — đo thật
 
 Ngày: 2026-10-18. RTX 3060 (Vulkan), release, 480×270.
-Test: `crates/om9-render/tests/scene_bench.rs::gpu_cluster_culling_matches_the_cpu_rule`.
+Test: `crates/lamynus-render/tests/scene_bench.rs::gpu_cluster_culling_matches_the_cpu_rule`.
 
 ## Kiến trúc
 
@@ -60,5 +60,5 @@ CPU.
 
 ## Nối vào app
 
-`OM9_GPU_STRESS=2000 OM9_GPU_CLUSTER=1` → viewport Perspective vẽ 2 000 box qua `ClusterRenderer`.
+`LAMYNUS_GPU_STRESS=2000 LAMYNUS_GPU_CLUSTER=1` → viewport Perspective vẽ 2 000 box qua `ClusterRenderer`.
 Ảnh: `GPU-CLUSTER-APP.png` (chụp bởi chính app, chế độ audit).

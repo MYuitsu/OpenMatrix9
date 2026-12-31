@@ -5,7 +5,7 @@
   "chapter_complete": false,
   "shared_sdk_version": "API12",
   "isolated_native_version": "API19",
-  "matching_om9_gui_runtime_verified": false,
+  "matching_lamynus_gui_runtime_verified": false,
   "selected_native_app": {
     "path": "H:/FreeCAD-src/build/atomic-host-app-api19-test-20261011/FreeCADApp.dll",
     "bytes": 9882624,
@@ -94,7 +94,7 @@
       "sha256": "b40694aba9dffa66f93fe150e9a4368db1a0ecf5baa7097e4419afe8cb079f59"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/tests/native/rhino_core_atomic_publication_close.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/tests/native/rhino_core_atomic_publication_close.cpp",
       "bytes": 43387,
       "sha256": "16abcae74487caac2c3166023de51e814f5d000092759e0fb38dc4f9f448f413"
     }
@@ -449,16 +449,16 @@
   ],
   "remaining": [
     "Shared SDK still loads API12; observed FreeCAD PID75944 is live. Do not replace its DLL while the user demo is open. Only native test executables select isolated API19.",
-    "After shared host closes, build FreeCADApp target only, then standalone OpenMatrix9Gui with the shared SDK and run matching existing OM9 callers. No matching API19 GUI/plugin acceptance is claimed.",
+    "After shared host closes, build FreeCADApp target only, then standalone LamynusGui with the shared SDK and run matching existing LAMYNUS callers. No matching API19 GUI/plugin acceptance is claimed.",
     "Native callback coverage is limited to exercised synchronous lifecycle/property/transaction signals. Worker-to-GUI dispatch, arbitrary virtual/custom callbacks, full source/lock/owner checks, cache and aggregate allocation/traversal/cancellation budgets remain open.",
-    "Actual OM9 operation/source typed commit diagnostics and Python result reference ownership after commit exceptions remain open; generic native RuntimeError is not full caller acceptance.",
+    "Actual LAMYNUS operation/source typed commit diagnostics and Python result reference ownership after commit exceptions remain open; generic native RuntimeError is not full caller acceptance.",
     "Retain the complete original GeometryRef/snapshot/schema/units/world-once/representation contract, every enabled consumer and geometry family, rational/periodic basis, trims/pcurves/seam occurrences, full GeometryResult/source attributes, measured global conversion deviation and parameter/topology maps, solid validity and truthful read/edit/retain/export/persistence/ownership; eight typed errors, adapters1–7, C01–C12, T01–T11 still require full-scope evidence."
   ],
   "limitations": [
     "Each RED is an independent historical executable/source/DLL cohort, not one combined baseline run. RED12 move executes two orders, one already passes.",
     "Final28 global cases use a fresh fixture/bootstrap. Root App uses fresh Document/bootstrap plus cached other test units; global cases are additional and not included in App604. This is not the whole FreeCAD project test suite.",
     "Actual loaded App module path and SHA are reported by each selected test process and verified by the runner. Only one App DLL is selected next to each test exe; shared host/resources/dependencies are reused.",
-    "FreeCADApp native journal/signals/property ownership necessitate these C++ adapters. No portable OM9 business logic or existing solver is replaced; Rust source is unchanged and prior Rust808/Runtime21 caller evidence remains historical.",
+    "FreeCADApp native journal/signals/property ownership necessitate these C++ adapters. No portable LAMYNUS business logic or existing solver is replaced; Rust source is unchanged and prior Rust808/Runtime21 caller evidence remains historical.",
     "Failed preparations are retained: red9 wrong signal connection type; API14 first trial missing response file; API14b bootstrap Windows macro conflict; red11 first shell lacks Get-FileHash. These are preparation errors, not runtime RED proofs."
   ]
 }

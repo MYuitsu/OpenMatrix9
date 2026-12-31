@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Builder panel and command frame for the M04 ring chain (`OM9-L2-03-11`, `OM9-L2-04-02`).
+//! Builder panel and command frame for the M04 ring chain (`LAMYNUS-L2-03-11`, `LAMYNUS-L2-04-02`).
 //!
 //! These are controller-level tests: the same `submit` path the panel buttons and the command
 //! line use, the same one-transaction Apply, and the recompute journal.
@@ -296,7 +296,7 @@ fn tabs_keep_each_mode_parameters_and_switch_safely() {
         Some(20.0)
     );
     let tabs = controller.builder_tabs();
-    // The ring family (`OM9-L2-04-03`) added its four modes to the tab strip.
+    // The ring family (`LAMYNUS-L2-04-03`) added its four modes to the tab strip.
     assert_eq!(tabs.len(), BuilderKind::ALL.len());
     assert_eq!(tabs.len(), 9);
     assert_eq!(tabs.iter().filter(|(_, active)| *active).count(), 1);

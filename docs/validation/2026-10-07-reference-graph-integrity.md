@@ -1,4 +1,4 @@
-# OM9-FILE-012 — shared native reference graph integrity
+# LAMYNUS-FILE-012 — shared native reference graph integrity
 
 The detached source-model resolver now shares validated native owner copies across
 root graphs, retains only each root's required transitive owner closure, and

@@ -1,19 +1,19 @@
-    Checking om9-core v0.1.0 (H:\OpenMatrix9\crates\om9-core)
-    Checking om9-sdk v0.1.0 (H:\OpenMatrix9\crates\om9-sdk)
-   Compiling om9-kernel v0.1.0 (H:\OpenMatrix9\crates\om9-kernel)
-    Checking om9-render v0.1.0 (H:\OpenMatrix9\crates\om9-render)
-    Checking om9-native-owner v0.1.0 (H:\OpenMatrix9\crates\om9-native-owner)
-    Checking om9-scene v0.1.0 (H:\OpenMatrix9\crates\om9-scene)
-    Checking om9-plugin-host v0.1.0 (H:\OpenMatrix9\crates\om9-plugin-host)
-    Checking om9-archive v0.1.0 (H:\OpenMatrix9\crates\om9-archive)
-    Checking om9-exchange v0.1.0 (H:\OpenMatrix9\crates\om9-exchange)
-    Checking om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
-       Fixed crates\om9-app\src\ui\chrome.rs (4 fixes)
-       Fixed crates\om9-app\src\navigation.rs (2 fixes)
-       Fixed crates\om9-app\src\ui.rs (11 fixes)
-       Fixed crates\om9-app\src\gpu_viewport.rs (12 fixes)
+    Checking lamynus-core v0.1.0 (H:\Lamynus\crates\lamynus-core)
+    Checking lamynus-sdk v0.1.0 (H:\Lamynus\crates\lamynus-sdk)
+   Compiling lamynus-kernel v0.1.0 (H:\Lamynus\crates\lamynus-kernel)
+    Checking lamynus-render v0.1.0 (H:\Lamynus\crates\lamynus-render)
+    Checking lamynus-native-owner v0.1.0 (H:\Lamynus\crates\lamynus-native-owner)
+    Checking lamynus-scene v0.1.0 (H:\Lamynus\crates\lamynus-scene)
+    Checking lamynus-plugin-host v0.1.0 (H:\Lamynus\crates\lamynus-plugin-host)
+    Checking lamynus-archive v0.1.0 (H:\Lamynus\crates\lamynus-archive)
+    Checking lamynus-exchange v0.1.0 (H:\Lamynus\crates\lamynus-exchange)
+    Checking lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
+       Fixed crates\lamynus-app\src\ui\chrome.rs (4 fixes)
+       Fixed crates\lamynus-app\src\navigation.rs (2 fixes)
+       Fixed crates\lamynus-app\src\ui.rs (11 fixes)
+       Fixed crates\lamynus-app\src\gpu_viewport.rs (12 fixes)
 warning: empty lines after doc comment
-   --> crates\om9-app\src\gpu_viewport.rs:211:1
+   --> crates\lamynus-app\src\gpu_viewport.rs:211:1
     |
 211 | / /// one per object, at the cost of one colour for the merged group.
 212 | |
@@ -32,7 +32,7 @@ warning: empty lines after doc comment
     = help: if the empty lines are unintentional, remove them
 
 warning: very complex type used. Consider factoring parts into `type` definitions
-   --> crates\om9-app\src\ui\chrome.rs:988:20
+   --> crates\lamynus-app\src\ui\chrome.rs:988:20
     |
 988 |         let slots: Vec<(usize, Option<(String, usize, String, u64)>, bool)> = (0..3)
     |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -43,22 +43,22 @@ warning: very complex type used. Consider factoring parts into `type` definition
     = note: the `clippy::type_complexity` lint ignores `-D warnings`
 
 warning: very complex type used. Consider factoring parts into `type` definitions
-   --> crates\om9-app\src\ui.rs:246:16
+   --> crates\lamynus-app\src\ui.rs:246:16
     |
 246 |       hover_job: Option<(
     |  ________________^
-247 | |         om9_core::identity::DocumentId,
-248 | |         om9_scene::camera::Camera,
+247 | |         lamynus_core::identity::DocumentId,
+248 | |         lamynus_scene::camera::Camera,
 249 | |         u64,
 ...   |
-252 | |         std::sync::mpsc::Receiver<Option<om9_core::identity::ObjectId>>,
+252 | |         std::sync::mpsc::Receiver<Option<lamynus_core::identity::ObjectId>>,
 253 | |     )>,
     | |______^
     |
     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#type_complexity
 
 warning: clamp-like pattern without using clamp function
-    --> crates\om9-app\src\ui.rs:2345:59
+    --> crates\lamynus-app\src\ui.rs:2345:59
      |
 2345 |             origin.1 + std::time::Duration::from_secs_f64((input_time - origin.0).max(0.).min(1e9))
      |                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace with clamp: `(input_time - origin.0).clamp(0., 1e9)`
@@ -71,7 +71,7 @@ warning: clamp-like pattern without using clamp function
      = note: the `clippy::manual_clamp` lint ignores `-D warnings`
 
 warning: method `mul` can be confused for the standard trait method `std::ops::Mul::mul`
-   --> crates\om9-app\src\camera_rig.rs:103:5
+   --> crates\lamynus-app\src\camera_rig.rs:103:5
     |
 103 | /     pub fn mul(self, other: Self) -> Self {
 104 | |         Self {
@@ -89,7 +89,7 @@ warning: method `mul` can be confused for the standard trait method `std::ops::M
     = note: the `clippy::should_implement_trait` lint ignores `-D warnings`
 
 warning: the loop variable `axis` is used to index `delta`
-   --> crates\om9-app\src\camera_rig.rs:281:21
+   --> crates\lamynus-app\src\camera_rig.rs:281:21
     |
 281 |         for axis in 0..3 {
     |                     ^^^^
@@ -105,7 +105,7 @@ help: consider using an iterator and enumerate()
     |
 
 warning: the loop variable `axis` is used to index `cursor`
-   --> crates\om9-app\src\camera_rig.rs:305:21
+   --> crates\lamynus-app\src\camera_rig.rs:305:21
     |
 305 |         for axis in 0..3 {
     |                     ^^^^
@@ -118,7 +118,7 @@ help: consider using an iterator and enumerate()
     |
 
 warning: this function has too many arguments (8/7)
-   --> crates\om9-app\src\navigation.rs:232:5
+   --> crates\lamynus-app\src\navigation.rs:232:5
     |
 232 | /     pub fn wheel(
 233 | |         &mut self,
@@ -135,7 +135,7 @@ warning: this function has too many arguments (8/7)
     = note: the `clippy::too_many_arguments` lint ignores `-D warnings`
 
 warning: this function has too many arguments (9/7)
-   --> crates\om9-app\src\navigation.rs:244:5
+   --> crates\lamynus-app\src\navigation.rs:244:5
     |
 244 | /     pub fn wheel_displayed(
 245 | |         &mut self,
@@ -148,18 +148,18 @@ warning: this function has too many arguments (9/7)
     |
     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#too_many_arguments
 
-warning: `om9-app` (lib) generated 9 warnings
-       Fixed crates\om9-app\src\ui\sidebar_palettes.rs (1 fix)
-       Fixed crates\om9-app\src\project_manager.rs (1 fix)
-       Fixed crates\om9-app\src\gpu_viewport.rs (1 fix)
+warning: `lamynus-app` (lib) generated 9 warnings
+       Fixed crates\lamynus-app\src\ui\sidebar_palettes.rs (1 fix)
+       Fixed crates\lamynus-app\src\project_manager.rs (1 fix)
+       Fixed crates\lamynus-app\src\gpu_viewport.rs (1 fix)
 warning: field assignment outside of initializer for an instance created with Default::default()
-   --> crates\om9-app\src\display.rs:387:9
+   --> crates\lamynus-app\src\display.rs:387:9
     |
 387 |         preset.wireframe = false;
     |         ^^^^^^^^^^^^^^^^^^^^^^^^^
     |
 note: consider initializing the variable with `display::DisplayPreferences { wireframe: false, show_edges: false, hide_cutters: true, ..Default::default() }` and removing relevant reassignments
-   --> crates\om9-app\src\display.rs:386:9
+   --> crates\lamynus-app\src\display.rs:386:9
     |
 386 |         let mut preset = DisplayPreferences::default();
     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -169,7 +169,7 @@ note: consider initializing the variable with `display::DisplayPreferences { wir
     = note: the `clippy::field_reassign_with_default` lint ignores `-D warnings`
 
 warning: the loop variable `index` is used to index `tabs`
-   --> crates\om9-app\src\ui\icon_size_audit.rs:263:26
+   --> crates\lamynus-app\src\ui\icon_size_audit.rs:263:26
     |
 263 |             for index in 0..tabs.len() {
     |                          ^^^^^^^^^^^^^
@@ -185,7 +185,7 @@ help: consider using an iterator and enumerate()
     |
 
 warning: the loop variable `axis` is used to index `delta`
-   --> crates\om9-app\src\camera_rig.rs:281:21
+   --> crates\lamynus-app\src\camera_rig.rs:281:21
     |
 281 |         for axis in 0..3 {
     |                     ^^^^
@@ -197,15 +197,15 @@ help: consider using an iterator and enumerate()
 281 +         for (axis, <item>) in delta.iter().enumerate() {
     |
 
-warning: `om9-app` (lib test) generated 11 warnings (8 duplicates)
+warning: `lamynus-app` (lib test) generated 11 warnings (8 duplicates)
 warning: field assignment outside of initializer for an instance created with Default::default()
-  --> crates\om9-app\tests\display_persistence.rs:10:5
+  --> crates\lamynus-app\tests\display_persistence.rs:10:5
    |
 10 |     preset.wireframe = false;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-note: consider initializing the variable with `om9_app::display::DisplayPreferences { wireframe: false, show_edges: false, hide_cutters: true, ..Default::default() }` and removing relevant reassignments
-  --> crates\om9-app\tests\display_persistence.rs:9:5
+note: consider initializing the variable with `lamynus_app::display::DisplayPreferences { wireframe: false, show_edges: false, hide_cutters: true, ..Default::default() }` and removing relevant reassignments
+  --> crates\lamynus-app\tests\display_persistence.rs:9:5
    |
  9 |     let mut preset = DisplayPreferences::default();
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -214,16 +214,16 @@ note: consider initializing the variable with `om9_app::display::DisplayPreferen
    = help: to override `-D warnings` add `#[allow(clippy::field_reassign_with_default)]`
    = note: the `clippy::field_reassign_with_default` lint ignores `-D warnings`
 
-warning: `om9-app` (test "display_persistence") generated 1 warning
-       Fixed crates\om9-app\tests\accuracy_fixture.rs (1 fix)
+warning: `lamynus-app` (test "display_persistence") generated 1 warning
+       Fixed crates\lamynus-app\tests\accuracy_fixture.rs (1 fix)
 warning: using `chunks_exact` with a constant chunk size
-   --> crates\om9-app\tests\accuracy_fixture.rs:146:32
+   --> crates\lamynus-app\tests\accuracy_fixture.rs:146:32
     |
 146 |             .zip(coarse.pixels.chunks_exact(4))
     |                                ^^^^^^^^^^^^^^^
     |
 help: consider using `as_chunks::<4>()` instead
-   --> crates\om9-app\tests\accuracy_fixture.rs:146:32
+   --> crates\lamynus-app\tests\accuracy_fixture.rs:146:32
     |
 146 |             .zip(coarse.pixels.chunks_exact(4))
     |                                ^^^^^^^^^^^^^^^
@@ -232,15 +232,15 @@ help: consider using `as_chunks::<4>()` instead
     = help: to override `-D warnings` add `#[allow(clippy::chunks_exact_to_as_chunks)]`
     = note: the `clippy::chunks_exact_to_as_chunks` lint ignores `-D warnings`
 
-warning: `om9-app` (test "accuracy_fixture") generated 1 warning
+warning: `lamynus-app` (test "accuracy_fixture") generated 1 warning
 warning: field assignment outside of initializer for an instance created with Default::default()
-  --> crates\om9-app\tests\display_modes.rs:98:5
+  --> crates\lamynus-app\tests\display_modes.rs:98:5
    |
 98 |     preset.wireframe = false;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-note: consider initializing the variable with `om9_app::display::DisplayPreferences { wireframe: false, show_edges: false, ..Default::default() }` and removing relevant reassignments
-  --> crates\om9-app\tests\display_modes.rs:97:5
+note: consider initializing the variable with `lamynus_app::display::DisplayPreferences { wireframe: false, show_edges: false, ..Default::default() }` and removing relevant reassignments
+  --> crates\lamynus-app\tests\display_modes.rs:97:5
    |
 97 |     let mut preset = DisplayPreferences::default();
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -249,5 +249,5 @@ note: consider initializing the variable with `om9_app::display::DisplayPreferen
    = help: to override `-D warnings` add `#[allow(clippy::field_reassign_with_default)]`
    = note: the `clippy::field_reassign_with_default` lint ignores `-D warnings`
 
-warning: `om9-app` (test "display_modes") generated 1 warning
+warning: `lamynus-app` (test "display_modes") generated 1 warning
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 47.30s

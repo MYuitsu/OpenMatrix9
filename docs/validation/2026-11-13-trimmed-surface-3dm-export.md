@@ -91,7 +91,7 @@ over 16 KiB or over 128 edges. Direct geometry-only packet and
 retained merge input remain guarded. Other trims are not certified by the
 fixtures. The existing debug native exchange executable rejects the packet
 schema (`missing/unknown record fields`); this batch instead used
-`L:/om9-target/p1-native-exchange/Release/om9-exchange-native.exe`.
+`L:/lamynus-target/p1-native-exchange/Release/lamynus-exchange-native.exe`.
 Default desktop packaging must be reconciled and tested before claiming the
 installed application can use this export.
 
@@ -107,7 +107,7 @@ projection defect; the test did not write or measure an incorrect native 3DM.
 The 3DM packet and staged export paths now explicitly refuse a captured
 standalone trim extension, including in a block definition. The retained
 merge-input preparation is guarded as well. An unrelated selected point remains
-exportable in the packet fixture, and the separate OM9 clipboard projection
+exportable in the packet fixture, and the separate LAMYNUS clipboard projection
 is not changed. An existing native-adapter test confirms that the explicit
 refusal leaves a pre-existing destination, document snapshot and one Redo
 entry unchanged; no output file or staging residue was created. This is an

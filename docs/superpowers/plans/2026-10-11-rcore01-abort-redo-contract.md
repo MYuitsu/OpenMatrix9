@@ -40,7 +40,7 @@ history. No plugin-only claim may substitute source restoration for Redo recover
   select the smallest additive public API consistent with the host's ownership.
 - [ ] Add native host tests for abort/commit, empty transactions, history clearing,
   document close and multi-document behavior using real executable Redo.
-- [ ] Implement the opt-in mode and use it in the OM9 publication bridge.
+- [ ] Implement the opt-in mode and use it in the LAMYNUS publication bridge.
 - [ ] Rebuild the matching shared SDK only because actual FreeCAD core source/API
   changes require it. Explain that concrete reason before rebuilding. Reuse the
   existing SDK; do not configure another root or copy a complete host runtime.
@@ -105,7 +105,7 @@ an earlier pending transaction; it must not retrofit preservation onto an alread
 materialized transaction whose Redo was deleted. Store the selected ID and held
 native history in `DocumentP`, with no public Document layout change and no
 native history/pointers crossing into Rust. Host transaction ownership cannot be
-implemented in portable Rust; OM9's existing Rust admission stays unchanged.
+implemented in portable Rust; LAMYNUS's existing Rust admission stays unchanged.
 
 On first materialization, move the native Redo list/map to host-owned hidden
 storage without deleting or copying Transaction records. Resolve the policy for
@@ -133,7 +133,7 @@ native tests, not assumptions:
    call a void apply and infer success from its return. Preserve existing caller
    semantics while providing an additive checked path for atomic publication.
 
-The unchanged original OM9 publication fixture, real host lifecycle tests,
+The unchanged original LAMYNUS publication fixture, real host lifecycle tests,
 multi-document exact-ID tests and matching SDK/plugin regressions are mandatory
 before claiming the Redo repair. No host production code or SDK rebuild is made
 by this design addition.
@@ -195,7 +195,7 @@ process. Structural/activation observers, nested receiver-first property moves,
 independent checked rollback verdicts, interleaved same-ID failures and default
 nested apply now have executed RED → GREEN evidence. Shared SDK remains API12;
 its DLL/import-library/PDB are unchanged while the user's host stays live.
-Matching OM9 GUI/plugin callers, caller diagnostics/result ownership,
+Matching LAMYNUS GUI/plugin callers, caller diagnostics/result ownership,
 worker/custom callback and aggregate contracts remain required, together with
 every original RCORE-01 family/consumer/adapters/C/T item. This checkpoint does
 not complete the chapter. [Evidence](../../validation/2026-10-11-rhino-core-isolated-publication.md).

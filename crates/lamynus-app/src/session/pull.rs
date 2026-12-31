@@ -1,10 +1,10 @@
-//! Pullback (`Pull`, OM9-CURVE-015) through the core curve/surface owner.
+//! Pullback (`Pull`, LAMYNUS-CURVE-015) through the core curve/surface owner.
 
 use lamynus_core::geometry::{Curve, Geometry, NurbsSurface};
 
 use super::{Controller, Error};
 
-pub const PULL: &str = "OM9-CURVE-015";
+pub const PULL: &str = "LAMYNUS-CURVE-015";
 
 #[derive(Debug, Clone)]
 pub struct PullPending {

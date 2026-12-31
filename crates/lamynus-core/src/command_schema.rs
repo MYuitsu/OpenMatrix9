@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Typed command option schemas and completion (M01 `OM9-L2-01-02`, wave W6).
+//! Typed command option schemas and completion (M01 `LAMYNUS-L2-01-02`, wave W6).
 //!
 //! Ported from the legacy bridge (`rust/src/{command_option_schemas,command_completion,
 //! command_options}.rs`). The legacy hard-coded numeric families and the C option layer stay

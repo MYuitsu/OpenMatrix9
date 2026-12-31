@@ -1,5 +1,5 @@
-//! Curve from 2 Views (`Crv2View`, OM9-CURVE-013) and the Matrix builder variant
-//! `Curve 2 Views with History` (`Crv2ViewHistory`, OM9-CURVE-014).
+//! Curve from 2 Views (`Crv2View`, LAMYNUS-CURVE-013) and the Matrix builder variant
+//! `Curve 2 Views with History` (`Crv2ViewHistory`, LAMYNUS-CURVE-014).
 //!
 //! The preselected, non-viewport adapter keeps the legacy Enter step. Use
 //! the same source bindings and projection evaluator as associative replay.
@@ -9,9 +9,9 @@ use lamynus_core::request::{Selection, SourceBinding};
 
 use super::{Controller, Error};
 
-pub const CRV2VIEW: &str = "OM9-CURVE-013";
+pub const CRV2VIEW: &str = "LAMYNUS-CURVE-013";
 /// `Curve 2 Views with History` — the builder row of the same two-view construction.
-pub const CRV2VIEW_HISTORY: &str = "OM9-CURVE-014";
+pub const CRV2VIEW_HISTORY: &str = "LAMYNUS-CURVE-014";
 
 #[derive(Debug, Clone)]
 pub struct Crv2ViewPending {

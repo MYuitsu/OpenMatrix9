@@ -23,9 +23,9 @@ retried. New's earlier failing test is no longer ignored. Open uses an actual
 temporary native archive. Tests use a synthetic budget and do not measure RSS.
 
 Validation on 2026-11-03: both targeted app tests passed, all 20 app
-`file_lifecycle` tests passed, all 247 `om9-core` library tests passed, and
+`file_lifecycle` tests passed, all 247 `lamynus-core` library tests passed, and
 `tools/public_source_audit.py` reported no errors. Tests used the external
-`E:/om9-surface-snap-validation` target with `-j 2`; this is not a release or
+`E:/lamynus-surface-snap-validation` target with `-j 2`; this is not a release or
 desktop run. The artifact pruner retained cited runs and removed none.
 
 ## Limits

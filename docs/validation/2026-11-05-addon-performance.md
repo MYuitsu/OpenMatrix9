@@ -4,7 +4,7 @@ Branch `codex/curves-next` (base: main `dc2d4dfd`). Linux x86-64 cloud container
 build, headless controller, in-process add-on through the same JSON session boundary as the
 DLL. Medians of 40 samples per case, built-in and add-on runs interleaved; every sample
 checks one new object and exactly one Undo entry, then undoes it (not timed). Harness:
-`cargo test --release -p om9-app --no-default-features --features eframe/x11 --test addon_bench -- --ignored --nocapture`.
+`cargo test --release -p lamynus-app --no-default-features --features eframe/x11 --test addon_bench -- --ignored --nocapture`.
 The document is pre-filled with `n` lines when opened. Absolute times differ from the
 admin's Windows figures (0.308 / 2.371 ms); compare ratios.
 
@@ -25,15 +25,15 @@ after, independent of the document size.
 ## Causes found and fixed
 
 1. Every session step resolved and copied the whole settings table of the package (453 specs
-   in OM9 Matrix) and then kept the command's own few: ~0.38 of the 0.41 ms per step.
+   in LAMYNUS Matrix) and then kept the command's own few: ~0.38 of the 0.41 ms per step.
    `Host::command_settings(id, command)` and `command_info` now look only at the specs that
    apply to the command (same resolution: stored value if valid, else default).
 2. `session_selection` and `transformed_selection_lines` walked every scene object even with
    an empty selection or no transform preview; they return at once now.
 3. A result with one new object was committed by rebuilding the candidate scene of the whole
-   document; it now uses `commit_incremental_scene`, as OM9's own Line/Circle do.
+   document; it now uses `commit_incremental_scene`, as LAMYNUS's own Line/Circle do.
 
-## Object snaps (per pointer move, `crates/om9-scene/tests/osnap_bench.rs`)
+## Object snaps (per pointer move, `crates/lamynus-scene/tests/osnap_bench.rs`)
 
 | Scene | Before | After |
 |---|---|---|
@@ -58,7 +58,7 @@ broad phase.
 
 ## Linux RAM probe
 
-`om9_native_owner::physical_memory` returned `None` off Windows, so `Controller::new` failed
+`lamynus_native_owner::physical_memory` returned `None` off Windows, so `Controller::new` failed
 on Linux (every app test). It now reads `MemTotal`/`MemAvailable` from `/proc/meminfo`.
 
 ## Remaining (core, shared by every command)
@@ -70,11 +70,11 @@ objects, built-in and add-on alike. Measured split of that commit: `register_pre
 
 ## Tests run
 
-om9-app: add-on command/session/smoke, `addon_bench` (2 + ignored bench), `grip_selection`,
+lamynus-app: add-on command/session/smoke, `addon_bench` (2 + ignored bench), `grip_selection`,
 library 381 passed / 5 failing as on main without these changes (LOCALAPPDATA, no OCCT on
-Linux, typed-command catalog). om9-scene all, om9-addons all (new
-`command_settings_match_the_full_table`), om9-native-owner, om9-addon-curves 41,
-om9-addon-matrix, `tools/public_source_audit.py` 0 errors.
+Linux, typed-command catalog). lamynus-scene all, lamynus-addons all (new
+`command_settings_match_the_full_table`), lamynus-native-owner, lamynus-addon-curves 41,
+lamynus-addon-matrix, `tools/public_source_audit.py` 0 errors.
 
 ## Follow-up: per-command settings index and picked-object lookup
 

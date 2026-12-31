@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-// OM9-CURVE-006: GUI-thread FreeCAD/Part adapter. Rust owns geometry and session state.
+// LAMYNUS-CURVE-006: GUI-thread FreeCAD/Part adapter. Rust owns geometry and session state.
 #include "CurveEllipse.h"
 #include "CoreUnits.h"
 #include "SolidReferences.h"
@@ -153,7 +153,7 @@ void commitEllipse(App::Document& doc){
     const auto units=unitContextSnapshot(doc);const auto outputName=doc.getUniqueObjectName("Ellipse");
     const auto result=curveGeometryResult(doc,shape.value,construction,units,outputName);verifyEllipseReferences(doc);
     const bool deformable=lamynus_ellipse_deformable();const double deviationValue=lamynus_ellipse_deviation();
-    QJsonObject metadata{{"LamynusFeatureId","OM9-CURVE-006"},{"LamynusRole","Ellipse"},{"EllipseDeformable",deformable},{"EllipseApproxDeviation",deviationValue},
+    QJsonObject metadata{{"LamynusFeatureId","LAMYNUS-CURVE-006"},{"LamynusRole","Ellipse"},{"EllipseDeformable",deformable},{"EllipseApproxDeviation",deviationValue},
         {"LamynusCurveConstruction",QString::fromStdString(construction)},{"LamynusGeometryResult",QString::fromStdString(result)}};
     if(!units.empty())metadata["LamynusUnitContext"]=QString::fromStdString(units);
     CurvePublication publication(doc,"Ellipse",construction,units,layer);publication.prepare(shape.value,outputName,metadata);
@@ -162,7 +162,7 @@ void commitEllipse(App::Document& doc){
     for(std::size_t i=0;i<foci.size();++i){
         const auto name=doc.getUniqueObjectName(i==0?"EllipseFocus1":"EllipseFocus2");focusNames.push_back(name);
         focusResults.push_back(curveGeometryResult(doc,foci[i].value,construction,units,name,i==0?"ellipse_focus1":"ellipse_focus2"));
-        QJsonObject properties{{"LamynusFeatureId","OM9-CURVE-006"},{"LamynusRole",i==0?"Focus1":"Focus2"},
+        QJsonObject properties{{"LamynusFeatureId","LAMYNUS-CURVE-006"},{"LamynusRole",i==0?"Focus1":"Focus2"},
             {"LamynusCurveConstruction",QString::fromStdString(construction)},{"LamynusGeometryResult",QString::fromStdString(focusResults.back())}};
         if(!units.empty())properties["LamynusUnitContext"]=QString::fromStdString(units);
         publication.prepare(foci[i].value,name,properties);
@@ -171,7 +171,7 @@ void commitEllipse(App::Document& doc){
     try {
         auto object=createCurveFeature(doc,shape.value,outputName.c_str());
         publication.check();
-        stringProperty(object.value,"LamynusFeatureId","OM9-CURVE-006");stringProperty(object.value,"LamynusRole","Ellipse");
+        stringProperty(object.value,"LamynusFeatureId","LAMYNUS-CURVE-006");stringProperty(object.value,"LamynusRole","Ellipse");
         Ref kind(PyObject_CallMethod(object.value,"addProperty","sss","App::PropertyBool","EllipseDeformable","Lamynus"));
         if(PyObject_SetAttrString(object.value,"EllipseDeformable",deformable?Py_True:Py_False)<0)throw std::runtime_error("Cannot persist Ellipse output kind");
         Ref deviationProperty(PyObject_CallMethod(object.value,"addProperty","sss","App::PropertyLength","EllipseApproxDeviation","Lamynus")),deviation(PyFloat_FromDouble(deviationValue));
@@ -183,7 +183,7 @@ void commitEllipse(App::Document& doc){
         publication.watch(object.value,outputName);
         for(std::size_t i=0;i<foci.size();++i){
             publication.check();auto focusObject=createCurveFeature(doc,foci[i].value,focusNames[i].c_str());publication.check();
-            stringProperty(focusObject.value,"LamynusFeatureId","OM9-CURVE-006");stringProperty(focusObject.value,"LamynusRole",i==0?"Focus1":"Focus2");
+            stringProperty(focusObject.value,"LamynusFeatureId","LAMYNUS-CURVE-006");stringProperty(focusObject.value,"LamynusRole",i==0?"Focus1":"Focus2");
             Ref view(PyObject_GetAttrString(focusObject.value,"ViewObject")),color(Py_BuildValue("(ddd)",layer.color[0],layer.color[1],layer.color[2])),size(PyFloat_FromDouble(5.));
             if(PyObject_SetAttrString(view.value,"PointColor",color.value)<0||PyObject_SetAttrString(view.value,"PointSize",size.value)<0)throw std::runtime_error("Cannot style Ellipse focus");
             applyLayer(doc,focusObject.value,layer);

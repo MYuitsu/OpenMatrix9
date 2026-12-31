@@ -11,74 +11,74 @@
   ],
   "source_fingerprints": [
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/SurfaceHistory.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/SurfaceHistory.cpp",
       "bytes": 17497,
       "sha256": "7d857d9a7327eb8f88bdccf0075bc31d85e2b21792f329dd2af455cfa405b76c"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/SurfaceHistory.h",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/SurfaceHistory.h",
       "bytes": 2209,
       "sha256": "586c68b2d79a8acc0bbe68dc7919ac6902a0c94a955d6cdd00a6ea44dd466fd4"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/NativeSurfaceHistoryRequest.h",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/NativeSurfaceHistoryRequest.h",
       "bytes": 1201,
       "sha256": "200aff078d1086dda9e8619b6c42363cd8b4636fdda2450e9b0d358cb552dbdf"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CMakeLists.txt",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CMakeLists.txt",
       "bytes": 8612,
       "sha256": "1088635a562cc138312307ce519589e29a5d3ae29b26c5d3c684eb97ee40adbd"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/SurfaceGeometry.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/SurfaceGeometry.cpp",
       "bytes": 25090,
       "sha256": "7741ab2fa184a9726aacaebba007b2abb9ad6c80ac7fce920cee5cdd9d34e8a2"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/SurfaceGeometry.h",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/SurfaceGeometry.h",
       "bytes": 1540,
       "sha256": "f2851b8ca438874810ae8ee73b206c65a0ffd1be23748ee761cf64c5ee5cc2ae"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/NativeSurfaceRequest.h",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/NativeSurfaceRequest.h",
       "bytes": 1074,
       "sha256": "415d24352d1b66e0a5edae124b2c02205ac07f1a66db99af60f1765f975b26d6"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/surface_history.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/surface_history.rs",
       "bytes": 7904,
       "sha256": "1f51a89cff3b65e0cdceeb3681aff7a775e53529a7f71666990f4a0c28a4e201"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/native_surface_capability.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/native_surface_capability.rs",
       "bytes": 7877,
       "sha256": "44e973805fd6b9fc7e2a07aa6a78e78180d207b492e486c29365ef0c4f4e4c13"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/builder_history.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/builder_history.rs",
       "bytes": 15975,
       "sha256": "3929d2440613a0e26ef062b03bb1b9707c83598105b0f2600acbed776f545a35"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/lib.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/lib.rs",
       "bytes": 2246,
       "sha256": "2948064a400f5f6ec1e01143c3b6167fcebddc5eb02c8ceb2084cc6205294196"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/tests/surface_history.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/tests/surface_history.rs",
       "bytes": 7494,
       "sha256": "972afbb4223babf0631fbd8c89ecedd0da1269c83325d562937fd6f93d51ed9d"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/tests/rhino_core_surface_history_admission_smoke.FCMacro",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/tests/rhino_core_surface_history_admission_smoke.FCMacro",
       "bytes": 7238,
       "sha256": "ac505266a2c21215e261e36e38bca6c78484f5081a0db032dcdcf6f12559a894"
     }
   ],
   "runtime": {
     "plugin": {
-      "path": "H:/FreeCAD-src/build/surface-history-admission-runtime1-20261011/bin/OpenMatrix9Gui.pyd",
+      "path": "H:/FreeCAD-src/build/surface-history-admission-runtime1-20261011/bin/LamynusGui.pyd",
       "bytes": 15286272,
       "sha256": "6534bf47b9336fbfff10538ddbaf2fbcef557b134c4bf4fe46ebfc69c2416d98"
     },
@@ -88,7 +88,7 @@
       "sha256": "98eef899354a8aa84cfa2934e6e1a3c8558c7e6fff3b89c347c06731f06018a8"
     },
     "worker": {
-      "path": "H:/FreeCAD-src/build/surface-history-admission-runtime1-20261011/bin/OM9ThreeDmImportWorker.exe",
+      "path": "H:/FreeCAD-src/build/surface-history-admission-runtime1-20261011/bin/LamynusThreeDmImportWorker.exe",
       "bytes": 10267136,
       "sha256": "3c5077eecfd56ad636388d4abf72fce8d953238fe6b5381804da6a709e6d2961"
     }
@@ -169,22 +169,22 @@
             "sha256": "fc4bc305d441179db15c8dfdcd1721e6ae7ffd4679667fd9664310a763ae7dbf"
           },
           {
-            "path": "H:/FreeCAD-src/build/surface-history-admission-commands1-r4-20261011/OM9-SURFACE-001.FCStd",
+            "path": "H:/FreeCAD-src/build/surface-history-admission-commands1-r4-20261011/LAMYNUS-SURFACE-001.FCStd",
             "bytes": 19142,
             "sha256": "e4831318fd105b19ef76dba69eeb05423f000fb5b8cf0d3949ec8b692eb5fcec"
           },
           {
-            "path": "H:/FreeCAD-src/build/surface-history-admission-commands1-r4-20261011/OM9-SURFACE-003.FCStd",
+            "path": "H:/FreeCAD-src/build/surface-history-admission-commands1-r4-20261011/LAMYNUS-SURFACE-003.FCStd",
             "bytes": 20193,
             "sha256": "6e9483b3c85a1da3a1c18af2a50e60090a25c43b0978c345042d58dca52b1b5a"
           },
           {
-            "path": "H:/FreeCAD-src/build/surface-history-admission-commands1-r4-20261011/OM9-SURFACE-009.20261011-070943.FCBak",
+            "path": "H:/FreeCAD-src/build/surface-history-admission-commands1-r4-20261011/LAMYNUS-SURFACE-009.20261011-070943.FCBak",
             "bytes": 22525,
             "sha256": "ad008373f82ecfda5ffa040283da4b0ff0e0101576e9db731a2664e3ee07d79e"
           },
           {
-            "path": "H:/FreeCAD-src/build/surface-history-admission-commands1-r4-20261011/OM9-SURFACE-009.FCStd",
+            "path": "H:/FreeCAD-src/build/surface-history-admission-commands1-r4-20261011/LAMYNUS-SURFACE-009.FCStd",
             "bytes": 16359,
             "sha256": "55f48f1e954f05630c4ef33e03b50ef5e853330a513e8046724c8adff64fe111"
           },
@@ -1088,139 +1088,139 @@
       "sha256": "744e84e2310dc73067914c4a5417fde368668e3b53cdc240d9a23838e1bdd3b1"
     },
     {
-      "path": "H:/FreeCAD-src/build/build-om9-plugin.ps1",
+      "path": "H:/FreeCAD-src/build/build-lamynus-plugin.ps1",
       "bytes": 4337,
       "sha256": "736e748838818017ca216de22b389ac358fec6620e3bce1608bca8557d0ad742"
     },
     {
-      "path": "H:/FreeCAD-src/build/run-om9-plugin.ps1",
+      "path": "H:/FreeCAD-src/build/run-lamynus-plugin.ps1",
       "bytes": 5632,
       "sha256": "32c9fcd34f6beb2770b4440f0bf3766fd51af49b817b21434c858d4b4a6ab020"
     }
   ],
   "documentation_fingerprints": [
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/README.md",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/README.md",
       "bytes": 106742,
       "sha256": "b3af24d8d9cb377f427e1127df8b742a4cb74761d8387b4c704aa2ff612c9669"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/OpenMatrix9_Codex_Spec_v1/IMPLEMENTATION_STATUS.md",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Lamynus_Codex_Spec_v1/IMPLEMENTATION_STATUS.md",
       "bytes": 47707,
       "sha256": "3280ed113a6b61bfb55d385026c5d9776a60135c02d45cb5fc26895ff8a66445"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/README.md",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Lamynus_Codex_Spec_v1/specs/00-rhino-core/README.md",
       "bytes": 50152,
       "sha256": "cabe386467aa945d2cdc68b420dd75ac5c3c4a6086e90626e791471775a32fbb"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md",
       "bytes": 57335,
       "sha256": "ec49ac432fc7e2dfead898ecb4b06a0fe6bf8520f71b34bbc2a7bc5bee91f40c"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/09-history-dependencies.md",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Lamynus_Codex_Spec_v1/specs/00-rhino-core/09-history-dependencies.md",
       "bytes": 24365,
       "sha256": "9aaf4028d013c893a5ebe07f30cccb346bb76b54b3aa44213bac8135e3a19a08"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/features/RCORE-01.md",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/docs/features/RCORE-01.md",
       "bytes": 20903,
       "sha256": "a1f51a4fccfa5485d25eebf713c710d4dc62cc20dd0c94d9cc6106cd411aeca7"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/OpenMatrix9_Codex_Spec_v1/specs/03-surface/README.md",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Lamynus_Codex_Spec_v1/specs/03-surface/README.md",
       "bytes": 5955,
       "sha256": "189fcbdb4861f567a59e7aa334b5908e940c0d2440202490b794db2284d5ae56"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/features/OM9-SURFACE-001.md",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/docs/features/LAMYNUS-SURFACE-001.md",
       "bytes": 5316,
       "sha256": "9a45476755a51d5180720c390a41877c4058097e0c1b462e96eef681dbecd9a5"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/features/OM9-SURFACE-002.md",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/docs/features/LAMYNUS-SURFACE-002.md",
       "bytes": 1895,
       "sha256": "f312bd5bc08cee4c516d7a4a62fe4310716a704e8b8b070b530e17f622000fd1"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/features/OM9-SURFACE-003.md",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/docs/features/LAMYNUS-SURFACE-003.md",
       "bytes": 4298,
       "sha256": "02d9df426e2bf497929baa1515fb00a676667f87b4afea5dda2d538b8b5f2ed3"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/features/OM9-SURFACE-004.md",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/docs/features/LAMYNUS-SURFACE-004.md",
       "bytes": 1856,
       "sha256": "93a133be63f08b7031f268cc8a5a30bb6c328a3dc6b4fbeba0723b19aaabdd9b"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/features/OM9-SURFACE-009.md",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/docs/features/LAMYNUS-SURFACE-009.md",
       "bytes": 4409,
       "sha256": "bdd3bc60c4781f4debae1c317bdede651fc607c52397259c1f20588140500b2d"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/OpenMatrix9_Codex_Spec_v1/specs/03-surface/om9-surface-001-sweep-1.md",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Lamynus_Codex_Spec_v1/specs/03-surface/lamynus-surface-001-sweep-1.md",
       "bytes": 17602,
       "sha256": "438a2902c563fd8bd8f15447e86085a0a76db6594d1847dcd4ed44452ec0bb0f"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/OpenMatrix9_Codex_Spec_v1/specs/03-surface/om9-surface-002-sweep-1-history.md",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Lamynus_Codex_Spec_v1/specs/03-surface/lamynus-surface-002-sweep-1-history.md",
       "bytes": 9455,
       "sha256": "c2a2985154cee026798a9a89d2be2ea78a46a046dc4a1e75879ce6b186fa3f12"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/OpenMatrix9_Codex_Spec_v1/specs/03-surface/om9-surface-003-sweep-2.md",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Lamynus_Codex_Spec_v1/specs/03-surface/lamynus-surface-003-sweep-2.md",
       "bytes": 16915,
       "sha256": "9bb97854cb74201d0ceb6353da01325d2f8de17e1a1f16b59d9f66a966819517"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/OpenMatrix9_Codex_Spec_v1/specs/03-surface/om9-surface-004-sweep-2-history.md",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Lamynus_Codex_Spec_v1/specs/03-surface/lamynus-surface-004-sweep-2-history.md",
       "bytes": 9605,
       "sha256": "5e6ae056b0722a065a00957d9b7b462b484eab66d85911e9d99285d557462ec5"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/OpenMatrix9_Codex_Spec_v1/specs/03-surface/om9-surface-009-loft.md",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Lamynus_Codex_Spec_v1/specs/03-surface/lamynus-surface-009-loft.md",
       "bytes": 15844,
       "sha256": "39689a8e6ff12a9ad9994ae9720a05f0f919e88b50bbab91ca24539fe43aa082"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/validation/2026-10-11-rhino-core-surface-history-admission.md",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/docs/validation/2026-10-11-rhino-core-surface-history-admission.md",
       "bytes": 4754,
       "sha256": "d0fd8cec207d151d726defe7989f85746f1dc1d45a23ff555a2dfe1b36ea7f04"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/superpowers/plans/2026-10-10-rcore01-native-construction-capabilities.md",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/docs/superpowers/plans/2026-10-10-rcore01-native-construction-capabilities.md",
       "bytes": 44580,
       "sha256": "cd1b21f2c4a6bbfef07395318007132d640209679757ad0074b3cd55e2d94c68"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/reviews/2026-10-11-surface-history-admission-review.md",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/docs/reviews/2026-10-11-surface-history-admission-review.md",
       "bytes": 1298,
       "sha256": "a8cbc01733a40c07731d6860c95f9f307b24f30b1c77492e418d373bba65f43d"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/openmatrix9-progress.json",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/docs/lamynus-progress.json",
       "bytes": 260678,
       "sha256": "472b245d429f49888357a0e21956c733773c8a6c7fb6511d33323fbb4e1cd1fc"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Lamynus_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
       "bytes": 100829,
       "sha256": "df7be10ac96e4997486943a6358b36a74129b7d3284f630a4cbe58aa01881aea"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/OpenMatrix9_Codex_Spec_v1/FEATURES.json",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Lamynus_Codex_Spec_v1/FEATURES.json",
       "bytes": 1872102,
       "sha256": "b749624401c478aa046cfc97c2783e5e00a11b47339a1678990130f5e30bb73a"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/OpenMatrix9_Codex_Spec_v1/FEATURES.yaml",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Lamynus_Codex_Spec_v1/FEATURES.yaml",
       "bytes": 1498020,
       "sha256": "195d76d6dc370633cf341e0af0b7025e08f76b9d82ac9bea0b04f07793018663"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/OpenMatrix9_Codex_Spec_v1/MANIFEST.json",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Lamynus_Codex_Spec_v1/MANIFEST.json",
       "bytes": 116505,
       "sha256": "feec11bcd9e91a2194660074ddb7de600b8dfbcc9463e2025f07fd4fa69a5ec2"
     }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! File ▸ Export Selected as binary STL (`OM9-L3-01-12-008`, target M07).
+//! File ▸ Export Selected as binary STL (`LAMYNUS-L3-01-12-008`, target M07).
 //!
 //! The document stores millimetres and editable OCCT B-Reps. Export re-tessellates each selected
 //! solid through the shared kernel snapshot at the document's export tolerance, applies the entity
@@ -17,7 +17,7 @@ use std::{
 };
 
 /// Feature id of the File menu `FileExportSelected` row.
-pub const STL_EXPORT: &str = "OM9-FILE-001";
+pub const STL_EXPORT: &str = "LAMYNUS-FILE-001";
 type StlAdmission<'a> = dyn FnMut(u64, u64) -> Result<()> + 'a;
 type StlLease = lamynus_core::transaction::ExternalMemoryReservation;
 

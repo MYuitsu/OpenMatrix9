@@ -1,9 +1,9 @@
 {
   "level": "L4",
-  "id": "OM9-L4-04-01-038-02",
+  "id": "LAMYNUS-L4-04-01-038-02",
   "milestone": "M03",
-  "parent_l3_id": "OM9-L3-04-01-038",
-  "owner_l2_id": "OM9-L2-04-01",
+  "parent_l3_id": "LAMYNUS-L3-04-01-038",
+  "owner_l2_id": "LAMYNUS-L2-04-01",
   "title": "Wire Ui — Transform · Remap to C-Plane — menu binding",
   "task_role": "WIRE_UI",
   "planning_state": "NOT_STARTED",
@@ -29,18 +29,18 @@
     "option_count": 7,
     "missing_option_count": 1,
     "domain_input_count": 1,
-    "implementation_l4": "OM9-L4-04-01-038-04"
+    "implementation_l4": "LAMYNUS-L4-04-01-038-04"
   },
   "parent_l3_file": "M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-038 - Transform · Remap to C-Plane - menu binding/l3.json",
   "preconditions": {
     "milestone": "M00,M01,M02 approved and passing actual tests; previous M03 mini-gates approved",
     "required_l4_verified_ids": [
-      "OM9-L4-04-01-038-01",
-      "OM9-L4-01-11-001-03"
+      "LAMYNUS-L4-04-01-038-01",
+      "LAMYNUS-L4-01-11-001-03"
     ],
     "technical_environment": "Real Lamynus fork, pinned QymCAD audit checkout, Rust/OCCT toolchain, test fixtures",
     "owners": [
-      "OM9-L3-01-11-001"
+      "LAMYNUS-L3-01-11-001"
     ],
     "unresolved_owner_policy": "Verify owner function signatures and tests before integration"
   },
@@ -93,7 +93,7 @@
       "Matrix menu item chỉ dispatch qua qymcad/src/command_catalog.rs / command bus; không tạo một kernel thao tác song song.",
       "Dùng cùng command descriptor, typed options và selection giữa menu, command line và toolbar; kiểm tra disable state khi backend vắng mặt.",
       "Nếu không có owner L3 xác minh được, trạng thái BLOCKED_OWNER, không coi một menu item render thành PASS.",
-      "Ứng viên owner L3: OM9-L3-01-11-001; phải kiểm chứng API và test trước khi bật menu."
+      "Ứng viên owner L3: LAMYNUS-L3-01-11-001; phải kiểm chứng API và test trước khi bật menu."
     ],
     "suggested_commands": [
       "cargo check -p qymcad",
@@ -104,16 +104,16 @@
     "focused_test_command_status": "PLANNED_NOT_REGISTERED_NOT_RUN"
   },
   "acceptance": {
-    "positive_fixture_id": "OM9-L3-04-01-038-POSITIVE",
-    "negative_fixture_id": "OM9-L3-04-01-038-NEGATIVE",
+    "positive_fixture_id": "LAMYNUS-L3-04-01-038-POSITIVE",
+    "negative_fixture_id": "LAMYNUS-L3-04-01-038-NEGATIVE",
     "required_receipts": [
       "ui_patch",
       "command_smoke",
       "disabled_fallback",
       "human_review_if_applicable"
     ],
-    "required_artifact_after_execution": "implementation/M03/OM9-L3-04-01-038/02_wire_ui.json",
-    "required_evidence_after_execution": "implementation/evidence/M03/OM9-L4-04-01-038-02.json",
+    "required_artifact_after_execution": "implementation/M03/LAMYNUS-L3-04-01-038/02_wire_ui.json",
+    "required_evidence_after_execution": "implementation/evidence/M03/LAMYNUS-L4-04-01-038-02.json",
     "expected_observable": "Menu and command line resolve to one stable command ID; the owner service executes `Remap to C-Plane` exactly once, with correct document delta and undo. No local geometry kernel inside UI adapter.",
     "negative_observable": "User-visible error/disabled reason, no successful no-op, no document mutation; does not pass simply because menu renders.",
     "gate": "HUMAN_REVIEW_REQUIRED",
@@ -128,7 +128,7 @@
     "runtime_feature_success_required_for_this_role": true,
     "design_complete_does_not_mark_feature_implemented": true,
     "evidence_schema_at_execution": {
-      "task_id": "OM9-L4-04-01-038-02",
+      "task_id": "LAMYNUS-L4-04-01-038-02",
       "source_revision": "actual checkout sha",
       "artifact_paths": [
         "actual output path(s)"
@@ -224,8 +224,8 @@
       "license approval pending",
       "unverified previous-gate approval"
     ],
-    "output_location_after_execution": "implementation/M03/OM9-L3-04-01-038/02_wire_ui.json",
-    "evidence_location_after_execution": "implementation/evidence/M03/OM9-L4-04-01-038-02.json",
+    "output_location_after_execution": "implementation/M03/LAMYNUS-L3-04-01-038/02_wire_ui.json",
+    "evidence_location_after_execution": "implementation/evidence/M03/LAMYNUS-L4-04-01-038-02.json",
     "not_executed": true,
     "ui_owner_policy": {
       "enabled_only_with_verified_backend": true,
@@ -336,7 +336,7 @@
         "path": "Matrix/Utilities/Helpers/DocumentObjectHelper.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "DocumentObjectHelper / MatrixObjectHelper",
-        "role_for_this_task": "M03 OM9-L2-04-01 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-04-01 reference source",
         "source_role": "object transform and grouping",
         "detail": "Object-level helpers used by the transform and utility commands: DocumentObjectHelper, MatrixObjectHelper, GroupHelper, ViewportPreviewImageHelper.",
         "observed_identifiers": [
@@ -355,7 +355,7 @@
         "path": "Matrix/Utilities/RhinoToolbarHelper.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "RhinoToolbarHelper",
-        "role_for_this_task": "M03 OM9-L2-04-01 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-04-01 reference source",
         "source_role": "toolbar/menu availability",
         "detail": "Toolbar helper behind the Matrix top-11 and transform toolbar buttons; availability is driven with modMenuControls.bas on the VB6 side.",
         "observed_identifiers": [
@@ -463,7 +463,7 @@
     "role": "INTEGRATE",
     "role_label_on_record": "WIRE_UI",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-04-01",
+    "owner_boundary": "LAMYNUS-L2-04-01",
     "goal": "Wire both menu and commandline to owned command",
     "algorithm_on_record": "None",
     "proposed_signature_on_record": "",

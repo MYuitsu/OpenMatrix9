@@ -17,8 +17,7 @@ LAMYNUS_BRANDING={
     'Resources/branding/Lamynus-Gold-Icon.png': '17ecbf4ed101ffa6914433fd02eaeaa7e210f8aa77426d56f502d1711e56f5bd',
     'Resources/branding/Lamynus-Gold-Icon.svg': '243889dde7935f8d9599af297aae1c651272d615f902ebc381e99fff588132f1',
 }
-ALLOWED_RASTERS={'Resources/branding/introduction.png','Resources/branding/workbench.png',
-                 'docs/images/donate/momo-qr.png','lamynus-window.png'}
+ALLOWED_RASTERS={'docs/images/donate/momo-qr.png','lamynus-window.png'}
 # External reference checkouts are not Lamynus public source. Historical milestone
 # reference extracts are private manual material; the strict walk still reports
 # them, while the publish scope skips them until they are moved to the archive.

@@ -15,8 +15,8 @@ The shortcut handler consumes E and its paired text before the idle CMD handoff,
 
 ## Verification
 
-- Windows debug build using the existing L:/om9-target, with Cargo at -j 2 and both pinned BRep workers. The running OM9 window held debug/om9.exe open. Cargo linked the integration binaries under debug/deps, which were run directly with the SDK runtime on PATH.
+- Windows debug build using the existing L:/lamynus-target, with Cargo at -j 2 and both pinned BRep workers. The running LAMYNUS window held debug/lamynus.exe open. Cargo linked the integration binaries under debug/deps, which were run directly with the SDK runtime on PATH.
 - ui_events 37/37, including the six scenarios above. f6_context 39/39. pinned_command 7/7, command_inline_options 9/9 and snap_panel_modes 48 passed with two ignored. The IME and long Unicode paste fixtures activate CMD before replaying editor events.
 - The supplemental workbench_regions_sizes run passed 9/10. Its 911 × 480 layout at the 460-point rail clips Layers by 7.5 points. The test reproduces with no keyboard events. The requested 1280 × 800 idle layout passed.
-- The user approved recording viewport keyboard ownership in openmatrix9-ui and openmatrix9-workspace-contract. Both repository and installed copies were updated.
+- The user approved recording viewport keyboard ownership in lamynus-ui and lamynus-workspace-contract. Both repository and installed copies were updated.
 - The change affects command input and history publication timing. Point and Line are checked through their existing geometry producers. The F6 replay covers preview, point picking and final placement. Physical Windows keyboard routing and desktop layout were outside this validation run.

@@ -1,4 +1,4 @@
-# OM9-SOLID-012 / OM9-SOLID-014 — native validation, 2026-10-06
+# LAMYNUS-SOLID-012 / LAMYNUS-SOLID-014 — native validation, 2026-10-06
 
 Box corner-to-corner/height, typed dimensions with Enter defaults, 3Point and
 Sphere center/radius have validated native implementations. Both features remain
@@ -11,24 +11,24 @@ Matrix 8 Book 1 printed pp.222–223 / PDF pp.232–233 were extracted and visua
 checked for Box; printed p.223 / PDF p.233 for Sphere. Box continues onto the next
 page and ends before Sphere; Sphere ends at Ellipsoid on the same page. The local
 captured source sections are preserved. Host units, limits, transaction model,
-scene preview, metadata and standalone ownership are documented as OpenMatrix9
+scene preview, metadata and standalone ownership are documented as Lamynus
 decisions, separately from the manuals.
 
 ## Native build and runtime
 
-- Source: `H:/FreeCAD-src/Mod/OpenMatrix9`.
+- Source: `H:/FreeCAD-src/Mod/Lamynus`.
 - Matching FreeCAD SDK: `H:/FreeCAD-src/build/relWithDebInfo`.
 - Dependency prefix: `H:/FreeCAD-src/.pixi/envs/default/Library`.
 - MSVC 2022 x64, CMake/Ninja, Qt 6, `RelWithDebInfo`; build tree
-  `H:/FreeCAD-src/build/openmatrix9-final`.
-- Target: `OpenMatrix9Gui`; the full FreeCAD tree was not rebuilt.
+  `H:/FreeCAD-src/build/lamynus-final`.
+- Target: `LamynusGui`; the full FreeCAD tree was not rebuilt.
 - First validated isolated output:
-  `H:/FreeCAD-src/Mod/OpenMatrix9/build/solid-runtime/OpenMatrix9Gui.pyd`.
+  `H:/FreeCAD-src/Mod/Lamynus/build/solid-runtime/LamynusGui.pyd`.
 - Final standard SDK output built successfully:
-  `H:/FreeCAD-src/build/relWithDebInfo/bin/OpenMatrix9Gui.pyd`.
+  `H:/FreeCAD-src/build/relWithDebInfo/bin/LamynusGui.pyd`.
 
 The configure command selects the existing SDK/dependencies and optionally sets
-`-DOPENMATRIX9_RUNTIME_OUTPUT_DIR=H:/FreeCAD-src/Mod/OpenMatrix9/build/solid-runtime`.
+`-DLAMYNUS_RUNTIME_OUTPUT_DIR=H:/FreeCAD-src/Mod/Lamynus/build/solid-runtime`.
 The final standard build clears this option. Both build helpers initialize the
 MSVC x64 environment before invoking CMake. Nonblocking Vulkan header discovery
 warnings did not prevent compilation or linking.
@@ -40,7 +40,7 @@ rtk proxy powershell -NoProfile -File tests/run_menu_smoke.ps1 -FreeCADExe H:/Fr
 ```
 
 For isolated validation add `-NativeModuleDirectory
-H:/FreeCAD-src/Mod/OpenMatrix9/build/solid-runtime`. The runner isolates settings
+H:/FreeCAD-src/Mod/Lamynus/build/solid-runtime`. The runner isolates settings
 and restores environment variables. Its native-module override is optional.
 
 ## Passed evidence
@@ -107,7 +107,7 @@ The global checks below are not passing and must not be presented as clean:
   no global Git configuration is changed.
 
 An earlier Rust run transiently failed the unrelated
-`edit_session::om9_solid_004_exactly_two_and_five_modes` while concurrent Edit
+`edit_session::lamynus_solid_004_exactly_two_and_five_modes` while concurrent Edit
 implementation was changing; later full runs passed all 100 tests. A transient
 native Edit adapter signature mismatch also disappeared after the corresponding
 source update. A locked SDK output initially required isolated native linking;

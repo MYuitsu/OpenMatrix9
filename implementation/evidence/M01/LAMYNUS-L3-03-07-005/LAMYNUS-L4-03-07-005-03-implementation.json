@@ -1,0 +1,15 @@
+{
+  "l4": "LAMYNUS-L4-03-07-005-03",
+  "l3": "LAMYNUS-L3-03-07-005",
+  "date": "2026-10-22",
+  "status": "IMPLEMENTED_AND_TESTED",
+  "source_paths": [
+    "crates/lamynus-app/src/ui.rs",
+    "crates/lamynus-app/src/ui/chrome.rs"
+  ],
+  "tests": {
+    "command_sessions": "6 passed",
+    "command_options_and_repeat": "6 passed"
+  },
+  "oracle": "completed commands enter history once, newest first, capped at nine"
+}

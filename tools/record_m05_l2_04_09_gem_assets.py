@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Record the M05 ``OM9-L2-04-09`` gem asset/loader capability from real runs.
+"""Record the M05 ``LAMYNUS-L2-04-09`` gem asset/loader capability from real runs.
 
 Scope: all eight L3 of ``01-febe-gem-asset-shapes-and-loader``:
 
-* ``OM9-L3-04-09-001`` cut/shape/dimension schema (backend, AUTO_ONLY);
-* ``OM9-L3-04-09-002`` reference mesh assets and the canonical library (backend, AUTO_ONLY);
-* ``OM9-L3-04-09-003`` loader cut/shape/size picker (UI gate);
-* ``OM9-L3-04-09-004`` custom shape from a closed planar profile (UI gate);
-* ``OM9-L3-04-09-005`` emerald and baguette builders (UI gate);
-* ``OM9-L3-04-09-006`` instance create/rotate/position and duplication (UI gate);
-* ``OM9-L3-04-09-007`` properties and gem layer defaults (UI gate);
-* ``OM9-L3-04-09-008`` girdle/table/facet reference API (backend, AUTO_ONLY).
+* ``LAMYNUS-L3-04-09-001`` cut/shape/dimension schema (backend, AUTO_ONLY);
+* ``LAMYNUS-L3-04-09-002`` reference mesh assets and the canonical library (backend, AUTO_ONLY);
+* ``LAMYNUS-L3-04-09-003`` loader cut/shape/size picker (UI gate);
+* ``LAMYNUS-L3-04-09-004`` custom shape from a closed planar profile (UI gate);
+* ``LAMYNUS-L3-04-09-005`` emerald and baguette builders (UI gate);
+* ``LAMYNUS-L3-04-09-006`` instance create/rotate/position and duplication (UI gate);
+* ``LAMYNUS-L3-04-09-007`` properties and gem layer defaults (UI gate);
+* ``LAMYNUS-L3-04-09-008`` girdle/table/facet reference API (backend, AUTO_ONLY).
 
 The three backend L3 have no human-facing gate in their own record, so they are
 recorded as ``AUTOMATED_EVIDENCE_ONLY``/``AUTO_ONLY`` and the dashboard may count them as
@@ -38,7 +38,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 KEY = "m05-l2-04-09-gem-assets-2026-10-27"
 MILESTONE_KEY = "M05"
-BATCH = ROOT / "implementation" / "evidence" / MILESTONE_KEY / "OM9-L2-04-09"
+BATCH = ROOT / "implementation" / "evidence" / MILESTONE_KEY / "LAMYNUS-L2-04-09"
 L3_ROOT = (
     ROOT
     / "Lamynus_Milestones"
@@ -136,7 +136,7 @@ MANUAL = "OPEN"
 AUTO = "AUTO_ONLY"
 
 L3_PACKAGES = {
-    "OM9-L3-04-09-001": {
+    "LAMYNUS-L3-04-09-001": {
         "title": "Gem Shape Cut Dimension Schema",
         "folder": "L3-001 - Gem Shape Cut Dimension Schema",
         "gate": AUTO,
@@ -186,7 +186,7 @@ L3_PACKAGES = {
         "positive_note": "every cut x shape validates and JSON round-trips; dimensions are exact",
         "negative_note": "every malformed spec is a typed refusal, never a clamp",
     },
-    "OM9-L3-04-09-002": {
+    "LAMYNUS-L3-04-09-002": {
         "title": "Gem Reference Mesh And B-Rep Assets",
         "folder": "L3-002 - Gem Reference Mesh And B-Rep Assets",
         "gate": AUTO,
@@ -319,12 +319,12 @@ L3_PACKAGES = {
             "silently"
         ),
     },
-    "OM9-L3-04-09-003": {
+    "LAMYNUS-L3-04-09-003": {
         "title": "Gem Loader Shape Cut Size Picker",
         "folder": "L3-003 - Gem Loader Shape Cut Size Picker",
         "gate": MANUAL,
         "api": [
-            ("`Controller::dispatch(OM9-GEM-001)` / `gvLoader`", "opens the loader preview"),
+            ("`Controller::dispatch(LAMYNUS-GEM-001)` / `gvLoader`", "opens the loader preview"),
             (
                 "`GemSession` loader fields",
                 "`cut`, `shape`, `size_index`, `size_page`, `keep_original`, `dimensions`, "
@@ -371,7 +371,7 @@ L3_PACKAGES = {
         "positive_note": "one gemstone with the selected shape, cut and size in one Undo step; its preview is painted in the viewport and the committed body is an editable B-Rep",
         "negative_note": "invalid sizes/options and a locked layer never mutate the document",
     },
-    "OM9-L3-04-09-004": {
+    "LAMYNUS-L3-04-09-004": {
         "title": "Gem Custom Shape From Profile",
         "folder": "L3-004 - Gem Custom Shape From Profile",
         "gate": MANUAL,
@@ -412,13 +412,13 @@ L3_PACKAGES = {
         "positive_note": "closed planar profile -> centred custom gem with the profile stored",
         "negative_note": "open, non-planar, self-intersecting and zero-area profiles are refused",
     },
-    "OM9-L3-04-09-005": {
+    "LAMYNUS-L3-04-09-005": {
         "title": "Gem Emerald And Baguette Builders",
         "folder": "L3-005 - Gem Emerald And Baguette Builders",
         "gate": MANUAL,
         "api": [
-            ("`Controller::dispatch(OM9-GEM-013)` / `gvEmerald`", "emerald builder"),
-            ("`Controller::dispatch(OM9-GEM-014)` / `gvBaguette`", "baguette builder"),
+            ("`Controller::dispatch(LAMYNUS-GEM-013)` / `gvEmerald`", "emerald builder"),
+            ("`Controller::dispatch(LAMYNUS-GEM-014)` / `gvBaguette`", "baguette builder"),
             (
                 "builder fields",
                 "`Length=`, `Width=`, `Corner=`, `Depth=`, `Girdle=`",
@@ -448,12 +448,12 @@ L3_PACKAGES = {
         "positive_note": "emerald and baguette commit the requested length/width/corner/depth/girdle",
         "negative_note": "a degenerate girdle and an oversized corner are refused",
     },
-    "OM9-L3-04-09-006": {
+    "LAMYNUS-L3-04-09-006": {
         "title": "Gem Instance Create Rotate And Position",
         "folder": "L3-006 - Gem Instance Create Rotate And Position",
         "gate": MANUAL,
         "api": [
-            ("`Controller::dispatch(OM9-GEM-033)` / `gvGemPositioner`", "positioner"),
+            ("`Controller::dispatch(LAMYNUS-GEM-033)` / `gvGemPositioner`", "positioner"),
             (
                 "`GemSession` positioner fields",
                 "`target`, `moved`, `rotation_deg`, `scale`, `duplicate`",
@@ -492,7 +492,7 @@ L3_PACKAGES = {
         "positive_note": "move/rotate keeps identity; a duplicate shares one definition and undoes as one step",
         "negative_note": "a non-gem and a definition-owned instance cannot be edited in place",
     },
-    "OM9-L3-04-09-007": {
+    "LAMYNUS-L3-04-09-007": {
         "title": "Gem Asset Properties And Layer Defaults",
         "folder": "L3-007 - Gem Asset Properties And Layer Defaults",
         "gate": MANUAL,
@@ -538,7 +538,7 @@ L3_PACKAGES = {
         "positive_note": "one property transaction, Gem layer routing, no scene-wide recolour",
         "negative_note": "shared definitions and locked layers refuse edits",
     },
-    "OM9-L3-04-09-008": {
+    "LAMYNUS-L3-04-09-008": {
         "title": "Gem Facet Outline Girdle Reference API",
         "folder": "L3-008 - Gem Facet Outline Girdle Reference API",
         "gate": AUTO,
@@ -909,7 +909,7 @@ def main() -> int:
         BATCH / "observed.json",
         {
             "schema": "lamynus.m05.l2_gem_evidence.v1",
-            "l2_id": "OM9-L2-04-09",
+            "l2_id": "LAMYNUS-L2-04-09",
             "title": "Gem Asset Shapes And Loader",
             "date": "2026-10-27",
             "target": TARGET,
@@ -929,7 +929,7 @@ def main() -> int:
         },
     )
     (BATCH / "README.md").write_text(
-        f"""# OM9-L2-04-09 Gem Asset Shapes And Loader — evidence
+        f"""# LAMYNUS-L2-04-09 Gem Asset Shapes And Loader — evidence
 
 Automated run on 2026-10-27 (`{TARGET}`), source revision `{head}`
 ({'dirty' if dirty else 'clean'} checkout).
@@ -968,9 +968,9 @@ M05-UI manual gate **open**.
         "stage": "feature-port",
         "status": "gem_assets_loader_brep_preview_automated_verified_manual_gates_open",
         "target": TARGET,
-        "feature_ids": ["OM9-L2-04-09"],
+        "feature_ids": ["LAMYNUS-L2-04-09"],
         "scope": (
-            "M05 OM9-L2-04-09 gem assets and loader: typed GemSpec cut/shape/dimension schema, "
+            "M05 LAMYNUS-L2-04-09 gem assets and loader: typed GemSpec cut/shape/dimension schema, "
             "procedural closed meshes + canonical size library, gvLoader/gvEmerald/gvBaguette/"
             "gvGemPositioner command surface, custom gem from a closed planar profile, shared-"
             "definition duplication, F6 Gem Properties, Gem 01 layer routing, the viewport preview "
@@ -987,9 +987,9 @@ M05-UI manual gate **open**.
         ),
         "outputs": CHANGED,
         "evidence": [
-            "implementation/evidence/M05/OM9-L2-04-09/observed.json",
-            "implementation/evidence/M05/OM9-L2-04-09/README.md",
-            *[f"implementation/evidence/M05/OM9-L2-04-09/{item['artifact']}" for item in results],
+            "implementation/evidence/M05/LAMYNUS-L2-04-09/observed.json",
+            "implementation/evidence/M05/LAMYNUS-L2-04-09/README.md",
+            *[f"implementation/evidence/M05/LAMYNUS-L2-04-09/{item['artifact']}" for item in results],
             *[f"implementation/evidence/M05/{l3}/observed.json" for l3 in L3_PACKAGES],
         ],
         "tests": {
@@ -1040,12 +1040,12 @@ M05-UI manual gate **open**.
             ],
         },
         "evidence": [
-            "implementation/evidence/M05/OM9-L2-04-09/observed.json",
-            "implementation/evidence/M05/OM9-L2-04-09/README.md",
-            "implementation/evidence/M05/OM9-L2-04-09/core-gem-assets.log",
-            "implementation/evidence/M05/OM9-L2-04-09/app-gem-panel.log",
-            "implementation/evidence/M05/OM9-L2-04-09/kernel-gem-brep.log",
-            "implementation/evidence/M05/OM9-L2-04-09/workspace-check.log",
+            "implementation/evidence/M05/LAMYNUS-L2-04-09/observed.json",
+            "implementation/evidence/M05/LAMYNUS-L2-04-09/README.md",
+            "implementation/evidence/M05/LAMYNUS-L2-04-09/core-gem-assets.log",
+            "implementation/evidence/M05/LAMYNUS-L2-04-09/app-gem-panel.log",
+            "implementation/evidence/M05/LAMYNUS-L2-04-09/kernel-gem-brep.log",
+            "implementation/evidence/M05/LAMYNUS-L2-04-09/workspace-check.log",
         ],
         "notes": (
             "Gem body là mesh kín do entity sở hữu, có oracle closed/volume của ring_builder; "

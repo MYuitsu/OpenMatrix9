@@ -50,7 +50,7 @@ Khi kiểm tra hoặc sửa lệnh CAD, kể cả tối ưu mesh, áp dụng [h�
 
 Khi ổ workspace hoặc target thiếu chỗ, dùng [quy trình xử lý ổ đầy](../lamynus-build-validation/SKILL.md#xử-lý-ổ-đầy).
 
-Read `read_now` in order; read conditional files only for the stated task. Feature lookup: `search "Picking Selection" --domain M02`, then `feature OM9-L2-01-07`. Load one spec, not the complete catalog or Ghidra export.
+Read `read_now` in order; read conditional files only for the stated task. Feature lookup: `search "Picking Selection" --domain M02`, then `feature LAMYNUS-L2-01-07`. Load one spec, not the complete catalog or Ghidra export.
 
 Reconcile `docs/lamynus-progress.json` with code and tests. Record completed evidence, uncertainty, next document and next action using [progress.md](references/progress.md). After implementation and checks, follow its required milestone/checklist and README synchronization before reporting completion. Plan checkboxes, source presence and catalog `implementation_status` cannot establish completion.
 

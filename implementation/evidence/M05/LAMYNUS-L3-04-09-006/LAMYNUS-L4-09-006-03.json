@@ -1,0 +1,89 @@
+{
+  "schema": "lamynus.m05.l4.receipt.v1",
+  "l3_id": "LAMYNUS-L3-04-09-006",
+  "l4_id": "LAMYNUS-L4-09-006-03",
+  "title": "Gem Instance Create Rotate And Position",
+  "generated_at_utc": "2026-10-27T09:23:48Z",
+  "source_revision": "71852257e59f4117c3b3bfca73f047ac546f76c2",
+  "checkout_dirty": true,
+  "manual_gate": "OPEN",
+  "signature": null,
+  "not_claimed": [
+    "manual review of the gem window at the M05-UI gate",
+    "a reviewer signature"
+  ],
+  "fixture_manifest_sha256": "223a7a95902092d7fcc4e043b4aabb93b5e21250e77d0a664643d8690eeaaf31",
+  "document_snapshot": {
+    "source": "asserted by the registered tests",
+    "positive": "move/rotate keeps identity; a duplicate shares one definition and undoes as one step",
+    "negative": "a non-gem and a definition-owned instance cannot be edited in place"
+  },
+  "role": "WIRE_UI",
+  "kind": "ui",
+  "status": "READY_FOR_REVIEW",
+  "changed_files": [
+    "crates/lamynus-core/src/gem.rs",
+    "crates/lamynus-core/src/lib.rs",
+    "crates/lamynus-core/src/transaction.rs",
+    "crates/lamynus-core/tests/gem_assets.rs",
+    "crates/lamynus-kernel/src/brep.rs",
+    "crates/lamynus-kernel/src/gem.rs",
+    "crates/lamynus-kernel/src/lib.rs",
+    "crates/lamynus-kernel/src/brep_bridge.cpp",
+    "crates/lamynus-kernel/Cargo.toml",
+    "crates/lamynus-kernel/tests/gem_brep.rs",
+    "crates/lamynus-app/src/session/gem.rs",
+    "crates/lamynus-app/src/session.rs",
+    "crates/lamynus-app/src/ui/gem.rs",
+    "crates/lamynus-app/src/ui.rs",
+    "crates/lamynus-app/src/f6.rs",
+    "crates/lamynus-app/src/icons.rs",
+    "crates/lamynus-app/tests/gem_panel.rs",
+    "tools/record_m05_l2_04_09_gem_assets.py"
+  ],
+  "commands": [
+    {
+      "command_argv": [
+        "cargo",
+        "test",
+        "-p",
+        "lamynus-app",
+        "--test",
+        "gem_panel",
+        "-j",
+        "2",
+        "the_positioner_moves_and_rotates_the_instance_in_place"
+      ],
+      "exit_code": 0,
+      "stdout_stderr_sha256": "927dc59c292c3972cd65f36b5daef445af4648894ff900224a6ea746af18bb9d",
+      "summary": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.59s"
+      ],
+      "test": "the_positioner_moves_and_rotates_the_instance_in_place",
+      "package": "lamynus-app",
+      "binary": "gem_panel"
+    },
+    {
+      "command_argv": [
+        "cargo",
+        "test",
+        "-p",
+        "lamynus-app",
+        "--test",
+        "gem_panel",
+        "-j",
+        "2",
+        "the_positioner_duplicates_with_one_shared_definition"
+      ],
+      "exit_code": 0,
+      "stdout_stderr_sha256": "5ebc793d7e23e9460030c54201bf477b4792795477351adda515f62ef775805c",
+      "summary": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.63s"
+      ],
+      "test": "the_positioner_duplicates_with_one_shared_definition",
+      "package": "lamynus-app",
+      "binary": "gem_panel"
+    }
+  ],
+  "manual_gate_note": "Automated evidence only; the M05-UI manual gate remains open."
+}

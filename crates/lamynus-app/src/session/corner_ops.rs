@@ -1,11 +1,11 @@
-//! Curve Fillet/Chamfer (`Fillet`, `Chamfer`, OM9-CURVE-021/022) for straight lines.
+//! Curve Fillet/Chamfer (`Fillet`, `Chamfer`, LAMYNUS-CURVE-021/022) for straight lines.
 
 use lamynus_core::geometry::{Curve, Geometry};
 
 use super::{Controller, Error};
 
-pub const FILLET: &str = "OM9-CURVE-021";
-pub const CHAMFER: &str = "OM9-CURVE-022";
+pub const FILLET: &str = "LAMYNUS-CURVE-021";
+pub const CHAMFER: &str = "LAMYNUS-CURVE-022";
 
 #[derive(Debug, Clone)]
 pub struct CornerPending {

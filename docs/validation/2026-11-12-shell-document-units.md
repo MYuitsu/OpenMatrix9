@@ -8,4 +8,4 @@ The reopened-box regression checks direct CMD, menu dispatch with direct numbers
 
 Validation: 15 Shell-filtered library tests passed; 98 Solid input regression tests passed; the Solid integration Shell test passed; the egui Solid interaction group passed 160 tests with three ignored. This covers the specified fixtures and background paths, not all shapes, physical desktop clicks, suffix input, asynchronous failures in every allocation or peak native memory.
 
-The debug executable built successfully in the existing `L:/om9-target` directory with `-j 2`; the public source audit reported no errors. No physical desktop action was performed for this change.
+The debug executable built successfully in the existing `L:/lamynus-target` directory with `-j 2`; the public source audit reported no errors. No physical desktop action was performed for this change.

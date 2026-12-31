@@ -1,0 +1,12 @@
+{
+  "l4": "LAMYNUS-L4-03-09-005-04",
+  "role": "INTEGRATE",
+  "l3": "LAMYNUS-L3-03-09-005",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "detail": "stage_project_state/reload_project_state round-trip the custom menu; the F6 popup renders its entries in saved order.",
+  "tests": [
+    "lamynus-app f6 unit: 7 passed",
+    "lamynus-app f6_context: 2 passed"
+  ]
+}

@@ -1,0 +1,16 @@
+   Compiling lamynus-core v0.1.0 (H:\Lamynus\crates\lamynus-core)
+   Compiling lamynus-native-owner v0.1.0 (H:\Lamynus\crates\lamynus-native-owner)
+   Compiling lamynus-scene v0.1.0 (H:\Lamynus\crates\lamynus-scene)
+   Compiling lamynus-kernel v0.1.0 (H:\Lamynus\crates\lamynus-kernel)
+   Compiling lamynus-plugin-host v0.1.0 (H:\Lamynus\crates\lamynus-plugin-host)
+   Compiling lamynus-archive v0.1.0 (H:\Lamynus\crates\lamynus-archive)
+   Compiling lamynus-exchange v0.1.0 (H:\Lamynus\crates\lamynus-exchange)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.45s
+     Running tests\l2_01_13.rs (L:\lamynus-target\debug\deps\l2_01_13-3c2a3bc9043a6e16.exe)
+
+running 1 test
+test m03_01_13_001 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 1.20s
+

@@ -1,4 +1,4 @@
-# OM9-FILE-012 — CurveOnSurface SDK child archive prerequisite
+# LAMYNUS-FILE-012 — CurveOnSurface SDK child archive prerequisite
 
 Read-only SDK investigation and isolated diagnostic executables establish a
 serialization prerequisite for the next adapter. This does not implement or

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Ordered document change batches (OM9-L3-01-03-011).
+//! Ordered document change batches (LAMYNUS-L3-01-03-011).
 //!
 //! One accepted publication produces at most one batch, with a deterministic
 //! order: the current layer, the layer order, layer records, entities, groups,

@@ -305,7 +305,7 @@ fn ui_startup_from_file_keeps_active_path_and_missing_module_diagnostics() {
     d.entities.insert(id, e);
     let recipe = Recipe::new(
         d.id,
-        "OM9-MISSING",
+        "LAMYNUS-MISSING",
         vec![],
         vec![id],
         ReplayEnvironment {

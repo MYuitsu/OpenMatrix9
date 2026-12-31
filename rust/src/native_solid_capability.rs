@@ -61,7 +61,7 @@ pub(crate) fn policy(operation:OperationId,input:RepresentationKind,r:&Request)
     }
     if r.output.as_ref().is_some_and(|b|!crate::solid::native_output_valid(r.kind,b)){return unsupported();}
     if r.stage==Stage::Construct&&(r.phase!=6||r.output.is_none()){return unsupported();}
-    let id=if r.kind==Kind::Box{"OM9-SOLID-012"}else{"OM9-SOLID-014"};
+    let id=if r.kind==Kind::Box{"LAMYNUS-SOLID-012"}else{"LAMYNUS-SOLID-014"};
     Ok((Backend::OcctEdit,&[OperationConstraint::ValidateSourceStamp,OperationConstraint::ValidateNativeInput,
         OperationConstraint::PrivateOwnedInput,OperationConstraint::ReportConversionFacts],id))
 }

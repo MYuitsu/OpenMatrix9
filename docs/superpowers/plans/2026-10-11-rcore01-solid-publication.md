@@ -11,14 +11,14 @@ solver and captured SolidCurveReference/EditInput snapshots. C++ changes are
 limited to necessary GUI-thread native transaction, reference and error adapters.
 Python/pivy and the existing native fault probe are test infrastructure only.
 
-**Spec:** [01-object-model-kernel.md](../../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md).
+**Spec:** [01-object-model-kernel.md](../../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md).
 
 ## Constraints
 
 - Preserve all original geometry families, consumers, errors, adapters1–7,
   C01–C12 and T01–T11. Full GeometryResult/conversion/maps and remaining lifecycle
   requirements stay required regardless of this task's test results.
-- Reuse the single SDK and standalone OpenMatrix9Gui build/cache. Use the
+- Reuse the single SDK and standalone LamynusGui build/cache. Use the
   separately pinned App19/camera-guard GUI test launcher; do not replace SDK DLLs.
 - Retain independent historical evidence and create fresh artifact directories.
 - GUI/native tests run serially. Do not close the user's FreeCAD application.

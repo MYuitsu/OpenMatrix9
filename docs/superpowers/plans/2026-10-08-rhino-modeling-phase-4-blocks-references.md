@@ -14,7 +14,7 @@
 
 ## Global Constraints
 
-- Source thực hiện: H:/FreeCAD-src/build/om9-dev; H:/FreeCAD-src/Mod/OpenMatrix9 chỉ là nguồn tích hợp có đối chiếu, không ghi đè nguyên checkout.
+- Source thực hiện: H:/FreeCAD-src/build/lamynus-dev; H:/FreeCAD-src/Mod/Lamynus chỉ là nguồn tích hợp có đối chiếu, không ghi đè nguyên checkout.
 - openNURBS pin: eb92af3ba1806b0a34a99aba0d3bda83e3d46083; Rhino5/V5 là target baseline hiện tại.
 - Phase 1 ưu tiên Import/Export Selected qua file 3DM; Ctrl+C/Ctrl+V trực tiếp để sau và không chặn nghiệm thu năm phase này.
 - History Rhino/Matrix, materials, textures, lights, rendering và layouts không thuộc workflow dựng tiếp; Undo/Redo FreeCAD, chọn cạnh/mặt và Wireframe/Shaded thuộc phạm vi.
@@ -42,7 +42,7 @@ Bắt đầu sau gate Phase3; API của phases trước định nghĩa trong spe
 ## Task file map và bước thực hiện
 
 Các file ghi Create là đề xuất mới, chưa tồn tại. API ghi ở Interfaces là thiết kế mới trừ khi chỉ rõ reuse.
-Tất cả relative paths lấy H:/FreeCAD-src/build/om9-dev làm root; file tích hợp từ checkout chính được ghi absolute path riêng.
+Tất cả relative paths lấy H:/FreeCAD-src/build/lamynus-dev làm root; file tích hợp từ checkout chính được ghi absolute path riêng.
 
 ### Task P4.1: Materialize block và explicit copy semantics
 
@@ -53,7 +53,7 @@ Tất cả relative paths lấy H:/FreeCAD-src/build/om9-dev làm root; file tí
 - [ ] **Step 1 — Viết regression cho P4.1.** Các assertions bắt buộc: modeling_block_copy_is_independent: nested rigid/nonuniform/reflected/sheared CAD+quad mesh+cloud controls; exact world bounds and attributes; modify copy leaves original current digest unchanged. Missing external-only member/cycle fails before transaction.
 - [ ] **Step 2 — Chạy targeted check trước thay đổi.** Run: `rtk proxy cmake --build H:/FreeCAD-src/build/3dm-modeling-native --target ThreeDmModelingBlockTests --parallel 4`. RED phải gắn với named behavioral assertion hoặc API mới đang thiếu, không phải sai SDK/path. Nếu existing implementation đã đáp ứng, record baseline và reuse; không tạo giả RED.
 - [ ] **Step 3 — Implement tối thiểu theo Interfaces.** Reuse current native graph resolver and affine transforms; place CAD with native transformations when Placement cannot encode full matrix. Preserve native mesh as mesh; promote editable member with independent identity instead of editing shared graph implicitly.
-- [ ] **Step 4 — Chạy lại build, rồi chạy native test.** Sau command Step2 chạy `rtk proxy ctest --test-dir H:/FreeCAD-src/build/3dm-modeling-native -R "OM9-MODELING.Blocks" --output-on-failure`. Đăng ký đúng test name trong tests/native/CMakeLists.txt. PASS = named assertions đạt và exit0; compile/link không thay thế behavioral test. Sau native PASS chạy macro phase bằng runner để chứng minh host lifecycle.
+- [ ] **Step 4 — Chạy lại build, rồi chạy native test.** Sau command Step2 chạy `rtk proxy ctest --test-dir H:/FreeCAD-src/build/3dm-modeling-native -R "LAMYNUS-MODELING.Blocks" --output-on-failure`. Đăng ký đúng test name trong tests/native/CMakeLists.txt. PASS = named assertions đạt và exit0; compile/link không thay thế behavioral test. Sau native PASS chạy macro phase bằng runner để chứng minh host lifecycle.
 - [ ] **Step 5 — Review, evidence và scoped integration.** Record task requirement/proof/limits vào docs/validation/modeling-phase-4/requirements.json. Review diff và unresolved cases; chỉ commit files của task nếu execution context cho phép, không stage unrelated changes. Không push.
 
 ### Task P4.2: Normalize reference curve thành owning geometry
@@ -65,7 +65,7 @@ Tất cả relative paths lấy H:/FreeCAD-src/build/om9-dev làm root; file tí
 - [ ] **Step 1 — Viết regression cho P4.2.** Các assertions bắt buộc: reference_normalization_checks_full_geometry: reversed/domain-reparameterized PolyEdge and supported CurveOnSurface compare full basis or certified mapped-locus proof; independent failure control matches endpoints but wrong interior. Unknown mapping/unsafe userdata affecting geometry returns unsupported, no output pretending editable.
 - [ ] **Step 2 — Chạy targeted check trước thay đổi.** Run: `rtk proxy cmake --build H:/FreeCAD-src/build/3dm-modeling-native --target ThreeDmModelingReferenceTests --parallel 4`. RED phải gắn với named behavioral assertion hoặc API mới đang thiếu, không phải sai SDK/path. Nếu existing implementation đã đáp ứng, record baseline và reuse; không tạo giả RED.
 - [ ] **Step 3 — Implement tối thiểu theo Interfaces.** Resolve referenced owner before extracting underlying curve/edge3D and exact domain/reversal. Type-specific CurveOnSurface maps admitted only when exact native/analytic conversion available; don't sample polyline and label NURBS exact.
-- [ ] **Step 4 — Chạy lại build, rồi chạy native test.** Sau command Step2 chạy `rtk proxy ctest --test-dir H:/FreeCAD-src/build/3dm-modeling-native -R "OM9-MODELING.References" --output-on-failure`. Đăng ký đúng test name trong tests/native/CMakeLists.txt. PASS = named assertions đạt và exit0; compile/link không thay thế behavioral test. Sau native PASS chạy macro phase bằng runner để chứng minh host lifecycle.
+- [ ] **Step 4 — Chạy lại build, rồi chạy native test.** Sau command Step2 chạy `rtk proxy ctest --test-dir H:/FreeCAD-src/build/3dm-modeling-native -R "LAMYNUS-MODELING.References" --output-on-failure`. Đăng ký đúng test name trong tests/native/CMakeLists.txt. PASS = named assertions đạt và exit0; compile/link không thay thế behavioral test. Sau native PASS chạy macro phase bằng runner để chứng minh host lifecycle.
 - [ ] **Step 5 — Review, evidence và scoped integration.** Record task requirement/proof/limits vào docs/validation/modeling-phase-4/requirements.json. Review diff và unresolved cases; chỉ commit files của task nếu execution context cho phép, không stage unrelated changes. Không push.
 
 ### Task P4.3: Member editing và current export lifecycle
@@ -75,7 +75,7 @@ Tất cả relative paths lấy H:/FreeCAD-src/build/om9-dev làm root; file tí
 **Interfaces:** Consumes independent member map/materialized graph và modeling selection writer. Current geometry change emits invalidate for Phase2 snap index; preservation_request remains untouched for strict archival callers.
 
 - [ ] **Step 1 — Viết regression cho P4.3.** Các assertions bắt buộc: block_edit_copy_delete_reopen: import twice with colliding native UUIDs; modify independent copied CAD member, delete other member, export selected; no extra roots/no resurrection. Source-deleted FCStd and Undo/Redo restore correct world geometry, identities and snap classification.
-- [ ] **Step 2 — Chạy targeted check trước thay đổi.** Run: `rtk proxy pwsh -NoProfile -File tests/run_modeling_phase.ps1 -Phase 4 -FreeCADExe H:/FreeCAD-src/build/om9-modeling-sdk/bin/FreeCAD.exe -DependencyPrefix H:/FreeCAD-src/.pixi/envs/default/Library`. RED phải gắn với named behavioral assertion hoặc API mới đang thiếu, không phải sai SDK/path. Nếu existing implementation đã đáp ứng, record baseline và reuse; không tạo giả RED.
+- [ ] **Step 2 — Chạy targeted check trước thay đổi.** Run: `rtk proxy pwsh -NoProfile -File tests/run_modeling_phase.ps1 -Phase 4 -FreeCADExe H:/FreeCAD-src/build/lamynus-modeling-sdk/bin/FreeCAD.exe -DependencyPrefix H:/FreeCAD-src/.pixi/envs/default/Library`. RED phải gắn với named behavioral assertion hoặc API mới đang thiếu, không phải sai SDK/path. Nếu existing implementation đã đáp ứng, record baseline và reuse; không tạo giả RED.
 - [ ] **Step 3 — Implement tối thiểu theo Interfaces.** Normalize/materialize explicitly before commands so old retained owners don't block independent CAD. Keep provenance read-only; current selection controls output membership. Report rejected incompatible raw preservation separately from successful modeling conversion.
 - [ ] **Step 4 — Chạy lại targeted check và relevant runtime.** Run cùng command ở Step2; PASS = tất cả named assertions đạt, process exit0; runtime có results.json ok=true và source/module hashes matching. Native target phải chạy executable/ctest sau build; compile-only chưa là PASS hành vi.
 - [ ] **Step 5 — Review, evidence và scoped integration.** Record task requirement/proof/limits vào docs/validation/modeling-phase-4/requirements.json. Review diff và unresolved cases; chỉ commit files của task nếu execution context cho phép, không stage unrelated changes. Không push.
@@ -91,7 +91,7 @@ Blocks/member/reference operations trong capability matrix có exact geometry pr
 - [ ] Review Focus cases được exercised bởi regression trong các task trên.
 - [ ] Báo phạm vi đạt, phạm vi chưa đạt và next action; không chuyển task count thành coverage percentage.
 
-- [ ] **APP-GATE-P4:** FreeCAD/OpenMatrix9 + actual Rhino target ứng dụng đều đạt trên runtime của phase; Rhino SaveAs output được FreeCAD reimport; evidence theo [ma trận ứng dụng](../../validation/modeling-application-gates.md).
+- [ ] **APP-GATE-P4:** FreeCAD/Lamynus + actual Rhino target ứng dụng đều đạt trên runtime của phase; Rhino SaveAs output được FreeCAD reimport; evidence theo [ma trận ứng dụng](../../validation/modeling-application-gates.md).
 
 ## Handoff
 

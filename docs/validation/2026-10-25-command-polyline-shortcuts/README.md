@@ -1,6 +1,6 @@
 # Polyline Command shortcut correction — 2026-10-25
 
-Target: Windows x64 standalone Rust OM9. Owners: OM9-L3-03-10-003, OM9-L3-02-04-001 and OM9-L3-03-16-001. User request: Command option initials such as M must change their parameter values.
+Target: Windows x64 standalone Rust LAMYNUS. Owners: LAMYNUS-L3-03-10-003, LAMYNUS-L3-02-04-001 and LAMYNUS-L3-03-16-001. User request: Command option initials such as M must change their parameter values.
 
 ## Cause and correction
 
@@ -30,7 +30,7 @@ Scoped rustfmt and the final public source audit pass. The first final-audit att
 
 ## Real Windows replay
 
-The corrected debug window passed menu start, viewport line/arc picks, M in both directions at three points, Close, and typed document Undo/Redo. The final release window separately passed menu start, line/arc viewport picks, M in both directions and Close. The release binary is `L:/om9-target/release/om9.exe`, SHA-256 `924b96be04efca0cc03d969b6d7eba48d1a2761b80bd0aee5b0596904e6c7461`.
+The corrected debug window passed menu start, viewport line/arc picks, M in both directions at three points, Close, and typed document Undo/Redo. The final release window separately passed menu start, line/arc viewport picks, M in both directions and Close. The release binary is `L:/lamynus-target/release/lamynus.exe`, SHA-256 `924b96be04efca0cc03d969b6d7eba48d1a2761b80bd0aee5b0596904e6c7461`.
 
 Receipts: [debug replay](native-debug-replay.json), [release replay](native-release-replay.json), [source fingerprints](source.json). Screenshots: [release Arc prompt](../../../implementation/evidence/M03/command-polyline-shortcuts-20261025/native-release-mode-arc.png), [Line after Arc](../../../implementation/evidence/M03/command-polyline-shortcuts-20261025/native-release-line-after-arc.png), [committed mixed curve](../../../implementation/evidence/M03/command-polyline-shortcuts-20261025/native-release-closed.png), [debug document Undo](../../../implementation/evidence/M03/command-polyline-shortcuts-20261025/native-debug-undo.png), [debug document Redo](../../../implementation/evidence/M03/command-polyline-shortcuts-20261025/native-debug-redo.png). The earlier `native-mode-arc.png` belongs to the first, superseded release and is not final acceptance evidence.
 

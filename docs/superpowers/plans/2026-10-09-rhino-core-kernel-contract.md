@@ -10,7 +10,7 @@ conversion facts. C++ extracts native data and calls existing OCCT/openNURBS
 converters. Existing object identity guards and transactions are reused.
 **Tech stack:** Safe Rust, bounded borrowed C ABI, existing FreeCAD/OCCT/openNURBS,
 Python application fixtures and existing CMake targets.
-**Spec:** `OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`.
+**Spec:** `Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`.
 **Baseline:** `fcdb0ac`; all P0 remains in progress.
 
 ## Constraints and reuse

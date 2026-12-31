@@ -13,11 +13,11 @@
       "passed": true
     },
     {
-      "name": "OM9 workbench activated",
+      "name": "LAMYNUS workbench activated",
       "passed": true
     },
     {
-      "name": "OM9 sidebar present",
+      "name": "LAMYNUS sidebar present",
       "passed": true
     },
     {
@@ -50,7 +50,7 @@
     }
   ],
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-stock-freecad-1.1\\runtime\\Mod\\OpenMatrix9\\bin\\OpenMatrix9Gui.pyd",
+  "module": "H:\\FreeCAD-src\\build\\lamynus-stock-freecad-1.1\\runtime\\Mod\\Lamynus\\bin\\LamynusGui.pyd",
   "version": [
     "1",
     "1",
@@ -62,11 +62,11 @@
     "4fd3bf320d9566a27e60069fc8387448aaa3a094"
   ],
   "python": "3.11.14 | packaged by conda-forge | (main, Oct 13 2025, 14:00:26) [MSC v.1944 64 bit (AMD64)]",
-  "user_data": "H:\\FreeCAD-src\\build\\om9-stock-freecad-1.1\\verification\\stock_smoke-558dff5d284a4bc0958f535178ab08e8\\profile\\",
+  "user_data": "H:\\FreeCAD-src\\build\\lamynus-stock-freecad-1.1\\verification\\stock_smoke-558dff5d284a4bc0958f535178ab08e8\\profile\\",
   "user_addons": "",
   "module_search": [
-    "H:\\FreeCAD-src\\build\\om9-stock-freecad-1.1\\runtime\\Mod\\OpenMatrix9\\bin",
-    "H:\\FreeCAD-src\\build\\om9-stock-freecad-1.1\\runtime\\Mod\\OpenMatrix9",
+    "H:\\FreeCAD-src\\build\\lamynus-stock-freecad-1.1\\runtime\\Mod\\Lamynus\\bin",
+    "H:\\FreeCAD-src\\build\\lamynus-stock-freecad-1.1\\runtime\\Mod\\Lamynus",
     "C:\\Program Files\\FreeCAD 1.1\\Mod\\Web",
     "C:\\Program Files\\FreeCAD 1.1\\Mod\\Tux",
     "C:\\Program Files\\FreeCAD 1.1\\Mod\\Test",
@@ -106,8 +106,8 @@
     "C:\\Program Files\\FreeCAD 1.1\\bin\\Lib",
     "C:\\Program Files\\FreeCAD 1.1\\bin",
     "C:\\Program Files\\FreeCAD 1.1\\bin\\Lib\\site-packages",
-    "H:\\FreeCAD-src\\build\\om9-stock-freecad-1.1\\verification\\stock_smoke-558dff5d284a4bc0958f535178ab08e8\\profile\\",
-    "H:\\FreeCAD-src\\build\\om9-stock-freecad-1.1\\verification\\stock_smoke-558dff5d284a4bc0958f535178ab08e8\\profile\\",
+    "H:\\FreeCAD-src\\build\\lamynus-stock-freecad-1.1\\verification\\stock_smoke-558dff5d284a4bc0958f535178ab08e8\\profile\\",
+    "H:\\FreeCAD-src\\build\\lamynus-stock-freecad-1.1\\verification\\stock_smoke-558dff5d284a4bc0958f535178ab08e8\\profile\\",
     "C:\\Program Files\\FreeCAD 1.1\\Macro"
   ]
 }

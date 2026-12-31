@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Object snaps and SmartTrack inference (`OM9-L2-02-03`).
+//! Object snaps and SmartTrack inference (`LAMYNUS-L2-02-03`).
 //!
 //! The module is pure geometry over a captured [`Scene`]; it never mutates the document and
 //! never runs a second picking engine. The viewport supplies the camera, rectangle and cursor.

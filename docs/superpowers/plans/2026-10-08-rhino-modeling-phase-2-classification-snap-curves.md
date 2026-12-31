@@ -14,7 +14,7 @@
 
 ## Global Constraints
 
-- Source thực hiện: H:/FreeCAD-src/build/om9-dev; H:/FreeCAD-src/Mod/OpenMatrix9 chỉ là nguồn tích hợp có đối chiếu, không ghi đè nguyên checkout.
+- Source thực hiện: H:/FreeCAD-src/build/lamynus-dev; H:/FreeCAD-src/Mod/Lamynus chỉ là nguồn tích hợp có đối chiếu, không ghi đè nguyên checkout.
 - openNURBS pin: eb92af3ba1806b0a34a99aba0d3bda83e3d46083; Rhino5/V5 là target baseline hiện tại.
 - Phase 1 ưu tiên Import/Export Selected qua file 3DM; hai chiều Ctrl+C/Ctrl+V đã được bổ sung và nghiệm thu ở Phase1; Phase2 giữ hồi quy clipboard và worker mặc định60%.
 - History Rhino/Matrix, materials, textures, lights, rendering và layouts không thuộc workflow dựng tiếp; Undo/Redo FreeCAD, chọn cạnh/mặt và Wireframe/Shaded thuộc phạm vi.
@@ -42,13 +42,13 @@ Bắt đầu sau gate Phase1; API của phases trước định nghĩa trong spe
 ## Task file map và bước thực hiện
 
 Các file ghi Create là đề xuất mới, chưa tồn tại. API ghi ở Interfaces là thiết kế mới trừ khi chỉ rõ reuse.
-Tất cả relative paths lấy H:/FreeCAD-src/build/om9-dev làm root; file tích hợp từ checkout chính được ghi absolute path riêng.
+Tất cả relative paths lấy H:/FreeCAD-src/build/lamynus-dev làm root; file tích hợp từ checkout chính được ghi absolute path riêng.
 
 ### Task P2.1: Classifier và Rust snap eligibility
 
 **Files:** Create: Gui/SnapObjectInfo.h, Gui/SnapObjectInfo.cpp, rust/tests/modeling_snap_policy.rs; Modify: rust/src/modeling_exchange.rs, Gui/RustBridge.h, Gui/CoreSnapGeometry.cpp, Gui/CMakeLists.txt; Test: tests/modeling_snap_smoke.FCMacro.
 
-**Interfaces:** SnapObjectInfo classifySnapObject(const App::DocumentObject*); fields kind, representation, display_mesh_state, preview, resolved_member, global_transform. om9_modeling_snap_allowed(uint32_t kind, bool native_cad, bool preview, uint32_t mode) -> bool.
+**Interfaces:** SnapObjectInfo classifySnapObject(const App::DocumentObject*); fields kind, representation, display_mesh_state, preview, resolved_member, global_transform. lamynus_modeling_snap_allowed(uint32_t kind, bool native_cad, bool preview, uint32_t mode) -> bool.
 
 - [x] **Step 1 — Viết regression cho P2.1.** Các assertions bắt buộc: mesh_and_cloud_default_snap_reads_zero_points: source inspection confirms no heavy-array reads; End/Mid/Point bounded extraction and million-point timing pass. Counters0/Proxy poisoning are not independent instrumentation; this proof limitation is a deferred Minor in final-review.md. cad_with_render_mesh_remains_cad: kind=CadBrep, representation=native-cad, display state=present, End eligibility true.
 - [x] **Step 2 — Chạy targeted check trước thay đổi.** Run: `rtk cargo test --manifest-path rust/Cargo.toml --test modeling_snap_policy`. RED phải gắn với named behavioral assertion hoặc API mới đang thiếu, không phải sai SDK/path. Nếu existing implementation đã đáp ứng, record baseline và reuse; không tạo giả RED.
@@ -63,14 +63,14 @@ Tất cả relative paths lấy H:/FreeCAD-src/build/om9-dev làm root; file tí
 **Interfaces:** SnapQueryResult querySnapCandidates(Gui::View3DInventor*, const SnapQuery&); SnapQuery fields/caps từ spec; result.complete và counters bắt buộc. Index invalidate on camera/viewport, shape, placement, visibility, links, transaction and document close.
 
 - [x] **Step 1 — Viết regression cho P2.2.** Các assertions bắt buộc: bounded_query_ignores_remote_objects: 10000 off-cursor CAD objects không bị enumerate per hover; 64-object/2048-per-object/8192-total caps thực thi. Mesh/cloud1000000 points có reads0;500 warm queries record p95<=16ms với hardware/hash. Budget exhaustion báo incomplete; manual pick/typed input còn dùng được.
-- [x] **Step 2 — Chạy targeted check trước thay đổi.** Run: `rtk proxy pwsh -NoProfile -File tests/run_modeling_phase.ps1 -Phase 2 -FreeCADExe H:/FreeCAD-src/build/om9-modeling-sdk/bin/FreeCAD.exe -DependencyPrefix H:/FreeCAD-src/.pixi/envs/default/Library`. RED phải gắn với named behavioral assertion hoặc API mới đang thiếu, không phải sai SDK/path. Nếu existing implementation đã đáp ứng, record baseline và reuse; không tạo giả RED.
+- [x] **Step 2 — Chạy targeted check trước thay đổi.** Run: `rtk proxy pwsh -NoProfile -File tests/run_modeling_phase.ps1 -Phase 2 -FreeCADExe H:/FreeCAD-src/build/lamynus-modeling-sdk/bin/FreeCAD.exe -DependencyPrefix H:/FreeCAD-src/.pixi/envs/default/Library`. RED phải gắn với named behavioral assertion hoặc API mới đang thiếu, không phải sai SDK/path. Nếu existing implementation đã đáp ứng, record baseline và reuse; không tạo giả RED.
 - [x] **Step 3 — Implement tối thiểu theo Interfaces.** Broad-phase dựa native scene pick/screen tiles và cheap bounds được cache; geometric detail extraction chỉ cho eligible CAD gần cursor. Không rebuild whole index trên mỗi mouse move, không thêm worker thread đọc mutable native document. Duyệt topology CAD bằng iterator native có cap trước khi tạo Python/list/vector; không đọc toàn Shape.Vertexes/Edges rồi mới cắt xuống budget. Gate kiểm tra allocations/counters cho BRep topology lớn, không chỉ mesh.
 - [x] **Step 4 — Chạy lại targeted check và relevant runtime.** Run cùng command ở Step2; PASS = tất cả named assertions đạt, process exit0; runtime có results.json ok=true và source/module hashes matching. Native target phải chạy executable/ctest sau build; compile-only chưa là PASS hành vi.
 - [x] **Step 5 — Review, evidence và scoped integration.** Record task requirement/proof/limits vào docs/validation/modeling-phase-2/requirements.json. Review diff và unresolved cases; chỉ commit files của task nếu execution context cho phép, không stage unrelated changes. Không push.
 
 ### Task P2.3: Tích hợp curve commands trên cùng runtime
 
-**Files:** Integrate selectively from H:/FreeCAD-src/Mod/OpenMatrix9: Gui/CurveGeometry.{h,cpp}, Gui/CoreRebuild.{h,cpp}, rust/src/spline.rs, rust/src/spline_ffi.rs; Merge: Gui/CurveController.{h,cpp}, Gui/RustBridge.h, rust/src/curve.rs, rust/src/ffi.rs, rust/src/lib.rs, Gui/CMakeLists.txt; Create: tests/modeling_curve_workflow_smoke.FCMacro.
+**Files:** Integrate selectively from H:/FreeCAD-src/Mod/Lamynus: Gui/CurveGeometry.{h,cpp}, Gui/CoreRebuild.{h,cpp}, rust/src/spline.rs, rust/src/spline_ffi.rs; Merge: Gui/CurveController.{h,cpp}, Gui/RustBridge.h, rust/src/curve.rs, rust/src/ffi.rs, rust/src/lib.rs, Gui/CMakeLists.txt; Create: tests/modeling_curve_workflow_smoke.FCMacro.
 
 **Interfaces:** Reuse publishedSplineShape(), createCurveFeature(App::Document&, PyObject*, const char*), sampleCurve(PyObject*, size_t) từ CurveGeometry.h; giữ command IDs, CoreSnaps::pick và modeled input adapters. Không copy nguyên lib.rs/FFI/controller của checkout chính.
 
@@ -87,7 +87,7 @@ Tất cả relative paths lấy H:/FreeCAD-src/build/om9-dev làm root; file tí
 **Interfaces:** CurveEditRequest {degree, poles, weights, knots, multiplicities, periodic}; CurveEditResult editModelingCurve(App::Document&, const std::string& objectName, const CurveEditRequest&). Typed numeric UI, no eval; request owns copied values và signature input.
 
 - [x] **Step 1 — Viết regression cho P2.4.** Các assertions bắt buộc: curve_edit_preserves_rational_basis: move selected CV, keep weights/degree/knots unless field explicitly edited; invalid/negative weights and knot-order changes fail atomically. edit->Undo->Redo->FCStd->modeling export uses current curve; snap index refreshed.
-- [x] **Step 2 — Chạy targeted check trước thay đổi.** Run: `rtk proxy pwsh -NoProfile -File tests/run_modeling_phase.ps1 -Phase 2 -FreeCADExe H:/FreeCAD-src/build/om9-modeling-sdk/bin/FreeCAD.exe -DependencyPrefix H:/FreeCAD-src/.pixi/envs/default/Library`. RED phải gắn với named behavioral assertion hoặc API mới đang thiếu, không phải sai SDK/path. Nếu existing implementation đã đáp ứng, record baseline và reuse; không tạo giả RED.
+- [x] **Step 2 — Chạy targeted check trước thay đổi.** Run: `rtk proxy pwsh -NoProfile -File tests/run_modeling_phase.ps1 -Phase 2 -FreeCADExe H:/FreeCAD-src/build/lamynus-modeling-sdk/bin/FreeCAD.exe -DependencyPrefix H:/FreeCAD-src/.pixi/envs/default/Library`. RED phải gắn với named behavioral assertion hoặc API mới đang thiếu, không phải sai SDK/path. Nếu existing implementation đã đáp ứng, record baseline và reuse; không tạo giả RED.
 - [x] **Step 3 — Implement tối thiểu theo Interfaces.** Editor mở CV chỉ cho selected native curve trong explicit edit mode; không tạo all-object point overlay. Validate basis/domain/periodicity và stale signature trước one transaction; CV source inspection/export là typed CAD operations.
 - [x] **Step 4 — Chạy lại targeted check và relevant runtime.** Run cùng command ở Step2; PASS = tất cả named assertions đạt, process exit0; runtime có results.json ok=true và source/module hashes matching. Native target phải chạy executable/ctest sau build; compile-only chưa là PASS hành vi.
 - [x] **Step 5 — Review, evidence và scoped integration.** Record task requirement/proof/limits vào docs/validation/modeling-phase-2/requirements.json. Review diff và unresolved cases; chỉ commit files của task nếu execution context cho phép, không stage unrelated changes. Không push.
@@ -103,7 +103,7 @@ Classifier/counters, budget/correctness/performance và imported-curve lifecycle
 - [x] Review Focus cases được exercised bởi regression trong các task trên.
 - [x] Báo phạm vi đạt, phạm vi chưa đạt và next action; không chuyển task count thành coverage percentage.
 
-- [x] **APP-GATE-P2:** FreeCAD/OpenMatrix9 + actual Rhino target ứng dụng đều đạt trên runtime của phase; Rhino SaveAs output được FreeCAD reimport; evidence theo [ma trận ứng dụng](../../validation/modeling-application-gates.md).
+- [x] **APP-GATE-P2:** FreeCAD/Lamynus + actual Rhino target ứng dụng đều đạt trên runtime của phase; Rhino SaveAs output được FreeCAD reimport; evidence theo [ma trận ứng dụng](../../validation/modeling-application-gates.md).
 
 ## Handoff
 

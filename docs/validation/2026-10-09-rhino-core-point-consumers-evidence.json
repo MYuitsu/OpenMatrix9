@@ -5,7 +5,7 @@
   "parent_commit": "e6e08e5375d5fb2d75f214210193cd3cf2d666e5",
   "p0_status": "in_progress",
   "native_module": {
-    "path": "H:/FreeCAD-src/build/reusable-history-runtime/bin/OpenMatrix9Gui.pyd",
+    "path": "H:/FreeCAD-src/build/reusable-history-runtime/bin/LamynusGui.pyd",
     "sha256": "c59095ab83fa786ddee25300fae0f75263f11d1c06daa99907c2b329c10f05bd"
   },
   "build": {
@@ -38,7 +38,7 @@
       "module_proof": "build/merge_replay-1/d22e08b99eb04154bdf399a0d9678d9c/merge-native-module.json",
       "macro": "core_point_parser_tools_smoke.FCMacro",
       "macro_sha256": "d1c0f17d63b8bc3d6efcfcf0763a152181e556bd3047fb5096c650700bc4526e",
-      "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+      "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
       "native_sha256": "c59095ab83fa786ddee25300fae0f75263f11d1c06daa99907c2b329c10f05bd"
     },
     {
@@ -50,7 +50,7 @@
       "module_proof": "build/merge_replay-1/66b6730ef65d4236bbf82a0aaf1fdb3e/merge-native-module.json",
       "macro": "core_point_parser_tools_smoke.FCMacro",
       "macro_sha256": "d1c0f17d63b8bc3d6efcfcf0763a152181e556bd3047fb5096c650700bc4526e",
-      "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+      "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
       "native_sha256": "c59095ab83fa786ddee25300fae0f75263f11d1c06daa99907c2b329c10f05bd"
     },
     {
@@ -62,7 +62,7 @@
       "module_proof": "build/merge_replay-1/4f0022941fc54705a955b93475387d44/merge-native-module.json",
       "macro": "core_distance_smoke.FCMacro",
       "macro_sha256": "8664d0d6db8817a8ff73183a7922e3eb34c2f9c8de21d3d02b4d3e5ad0a36dc1",
-      "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+      "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
       "native_sha256": "c59095ab83fa786ddee25300fae0f75263f11d1c06daa99907c2b329c10f05bd"
     },
     {
@@ -74,7 +74,7 @@
       "module_proof": "build/merge_replay-1/b88212a0e4c64f2999d932c568e16458/merge-native-module.json",
       "macro": "core_angle_smoke.FCMacro",
       "macro_sha256": "30aba686d47c2a421bf88d900b45063fd3930ee75af28ccf1ec9348606d18e33",
-      "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+      "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
       "native_sha256": "c59095ab83fa786ddee25300fae0f75263f11d1c06daa99907c2b329c10f05bd"
     },
     {
@@ -86,7 +86,7 @@
       "module_proof": "build/merge_replay-1/1240cd70aff24826b7669eaae99d614c/merge-native-module.json",
       "macro": "core_picture_frame_smoke.FCMacro",
       "macro_sha256": "1360a1da327e2cc67d7d891da69ef36eb5815874bbb9ace34a5b5dde21127ff4",
-      "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+      "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
       "native_sha256": "c59095ab83fa786ddee25300fae0f75263f11d1c06daa99907c2b329c10f05bd"
     },
     {
@@ -98,7 +98,7 @@
       "module_proof": "build/merge_replay-1/acc78cb4430743adad553f6f4e3bde12/merge-native-module.json",
       "macro": "core_invalid_cplane_tools_smoke.FCMacro",
       "macro_sha256": "a725b0d901409cd537605c3f7d9b22a40c0fc0c0e9bd989b334eb98a2a1030cf",
-      "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+      "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
       "native_sha256": "c59095ab83fa786ddee25300fae0f75263f11d1c06daa99907c2b329c10f05bd"
     },
     {
@@ -110,7 +110,7 @@
       "module_proof": "build/merge_replay-1/894d2de6312b4587b1a202ff803703c6/merge-native-module.json",
       "macro": "core_snap_point_tools_smoke.FCMacro",
       "macro_sha256": "2ae0e860b39bf57cd5436e00b91b8dfe47f8a395bcb2f409c6368586b4e26ae1",
-      "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+      "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
       "native_sha256": "c59095ab83fa786ddee25300fae0f75263f11d1c06daa99907c2b329c10f05bd"
     },
     {
@@ -122,7 +122,7 @@
       "module_proof": "build/merge_replay-1/8d823ca1b03946bb824af166973884d9/merge-native-module.json",
       "macro": "core_snap_lifecycle_smoke.FCMacro",
       "macro_sha256": "9cca8748e057786212b433f52c368764e807f3c82cfd536c9449b2313371cdc0",
-      "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+      "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
       "native_sha256": "c59095ab83fa786ddee25300fae0f75263f11d1c06daa99907c2b329c10f05bd"
     },
     {
@@ -134,7 +134,7 @@
       "module_proof": "build/merge_replay-1/0f582c3ac0e541e4a666529604598d00/merge-native-module.json",
       "macro": "core_coordinates_smoke.FCMacro",
       "macro_sha256": "2b7cadc881da18e6a433f50c8e1f8b1d2fc8259dd90235913bc4e1b7d192a8ec",
-      "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+      "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
       "native_sha256": "c59095ab83fa786ddee25300fae0f75263f11d1c06daa99907c2b329c10f05bd"
     }
   ],
@@ -146,7 +146,7 @@
       "module_proof": {
         "macro": "core_point_parser_tools_smoke.FCMacro",
         "macro_sha256": "bd338903576ebf0f743062ab740a6814b7041e053d96af236775a3c7039409f0",
-        "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+        "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
         "native_sha256": "ea12455c1a6d4065dc02d29c5923a8148818b51e051b989bcc75037028f40e1d"
       },
       "reason": "Old consumer module failed mixed CPlane/world Distance, relative Angle and mixed-unit PictureFrame."
@@ -157,7 +157,7 @@
       "module_proof": {
         "macro": "core_point_parser_tools_smoke.FCMacro",
         "macro_sha256": "b59e286e1682cf697def74d4b586dead5280c77bec8f2b3f48dd894619401b05",
-        "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+        "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
         "native_sha256": "44b9aa248140e7d4b93d3202b23eeddee4552884ae0c55312551ae91186ef168"
       },
       "reason": "Old frame validator accepted near-scale and shear which a native rigid placement removes."
@@ -168,7 +168,7 @@
       "module_proof": {
         "macro": "core_picture_frame_smoke.FCMacro",
         "macro_sha256": "1360a1da327e2cc67d7d891da69ef36eb5815874bbb9ace34a5b5dde21127ff4",
-        "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+        "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
         "native_sha256": "44b9aa248140e7d4b93d3202b23eeddee4552884ae0c55312551ae91186ef168"
       },
       "reason": "Before the transaction-ID guard, a locked transaction allowed image mutation."
@@ -179,7 +179,7 @@
       "module_proof": {
         "macro": "core_point_parser_tools_smoke.FCMacro",
         "macro_sha256": "d1c0f17d63b8bc3d6efcfcf0763a152181e556bd3047fb5096c650700bc4526e",
-        "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\OpenMatrix9Gui.pyd",
+        "native_module": "H:\\FreeCAD-src\\build\\reusable-history-runtime\\bin\\LamynusGui.pyd",
         "native_sha256": "f0088d1c9d6ae793ab3907910388eb42a11be5f9c7f6845f9e382c41f32f5537"
       },
       "reason": "Before router forwarding repair, accepted point and scalar records lost original surrounding whitespace."
@@ -284,9 +284,9 @@
     "manifest_sha256": "f5c25ceef5ca15c6511797c7bd751439ae2a63a240edc0db3a317ed959ef5e57",
     "json_yaml_equal": true,
     "updated_features": [
-      "OM9-MEASURE-001",
-      "OM9-MEASURE-002",
-      "OM9-VIEW-001"
+      "LAMYNUS-MEASURE-001",
+      "LAMYNUS-MEASURE-002",
+      "LAMYNUS-VIEW-001"
     ]
   },
   "limits": [

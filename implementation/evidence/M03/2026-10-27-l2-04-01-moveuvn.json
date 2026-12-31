@@ -1,12 +1,12 @@
 {
-  "schema": "om9.evidence.batch.v1",
+  "schema": "lamynus.evidence.batch.v1",
   "date": "2026-10-27",
-  "l2_id": "OM9-L2-04-01",
+  "l2_id": "LAMYNUS-L2-04-01",
   "title": "Transform surface edit row: MoveUVN",
   "state": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
   "manual_gate": "M03_UI_PENDING",
   "kernel": {
-    "module": "crates/om9-core/src/deform.rs",
+    "module": "crates/lamynus-core/src/deform.rs",
     "public_api": [
       "deform::move_uvn"
     ],
@@ -17,15 +17,15 @@
   },
   "rows": [
     {
-      "l3_id": "OM9-L3-04-01-039",
-      "feature": "OM9-TRANSFORM-039",
+      "l3_id": "LAMYNUS-L3-04-01-039",
+      "feature": "LAMYNUS-TRANSFORM-039",
       "command": "MoveUVN",
       "owner_services": [
-        "crates/om9-core/src/deform.rs",
-        "crates/om9-core/src/surface_kernel.rs"
+        "crates/lamynus-core/src/deform.rs",
+        "crates/lamynus-core/src/surface_kernel.rs"
       ],
-      "test": "crates/om9-app/tests/transform_menu.rs::m03_04_01_039_move_uvn_offsets_the_control_net_along_u_v_and_the_normal",
-      "evidence": "implementation/evidence/M03/OM9-L3-04-01-039/OM9-L3-04-01-039-01.json"
+      "test": "crates/lamynus-app/tests/transform_menu.rs::m03_04_01_039_move_uvn_offsets_the_control_net_along_u_v_and_the_normal",
+      "evidence": "implementation/evidence/M03/LAMYNUS-L3-04-01-039/LAMYNUS-L3-04-01-039-01.json"
     }
   ],
   "totals": {

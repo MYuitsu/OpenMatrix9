@@ -1,0 +1,20 @@
+{
+  "l3": "LAMYNUS-L3-03-02-002",
+  "title": "Orthographic Right Drag Pan",
+  "date": "2026-10-22",
+  "decision": "REUSE_EXISTING_LAMYNUS_RUST_IMPLEMENTATION",
+  "source_paths": [
+    "crates/lamynus-app/src/ui.rs",
+    "crates/lamynus-app/src/navigation.rs",
+    "crates/lamynus-scene/src/camera.rs"
+  ],
+  "tests": [
+    "lamynus-app navigation_drag: 3 passed",
+    "lamynus-app viewport_layout: 3 passed",
+    "lamynus-scene camera_grid: 5 passed"
+  ],
+  "manual_reference": "Matrix8 Book 1 pp.12-16 (parent L2 range)",
+  "qymcad": "Reference only; no QymCAD build-time dependency and no pinned-source reuse claimed.",
+  "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+  "l4": "LAMYNUS-L4-03-02-002-01"
+}

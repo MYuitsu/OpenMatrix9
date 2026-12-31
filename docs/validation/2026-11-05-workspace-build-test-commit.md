@@ -5,27 +5,27 @@ Theo yêu cầu: build lại, chạy một lượt test rồi commit toàn bộ 
 ## Cấu hình và kết quả
 
 - Base `d20a03029`; staged tree trước validation `d14402dc6da4764b3d29f363703e1045fda9a67b`, 651 file trong diff. [Kết quả có cấu trúc và failure excerpts](2026-11-05-workspace-build-test-commit.json).
-- Windows x64, workspace defaults gồm `occt-brep`, SDK OCCT theo pin 8.0.1/openNURBS đã cấu hình. `CARGO_TARGET_DIR=E:\om9-surface-snap-validation`, `CARGO_PROFILE_DEV_DEBUG=0`, `CARGO_INCREMENTAL=0`, Cargo `-j 2`.
+- Windows x64, workspace defaults gồm `occt-brep`, SDK OCCT theo pin 8.0.1/openNURBS đã cấu hình. `CARGO_TARGET_DIR=E:\lamynus-surface-snap-validation`, `CARGO_PROFILE_DEV_DEBUG=0`, `CARGO_INCREMENTAL=0`, Cargo `-j 2`.
 - `cargo build --release --workspace --locked -j 2`: exit 0, 425,96 giây. [Log](../../build/standalone-validation/ui-artifacts/workspace-final-20261105-081437/release-build.log).
 - `cargo test --workspace --locked --no-fail-fast -j 2 -- --test-threads=1`: **một invocation**, exit 101, 2050,08 giây gồm 7 phút 27 giây chuẩn bị test target. **4.497 passed / 21 failed / 183 ignored**, 427 terminal target summaries gồm cả target không có test. Không coi 427 là số batch hoặc fixture. [Log](../../build/standalone-validation/ui-artifacts/workspace-final-20261105-081437/workspace-tests.log).
-- Release `om9.exe` chạy headless create/inspect fixture: cả hai exit 0, đọc lại 4 object, restoration ready. Đã đồng bộ runtime DLL vào thư mục release. Đây là bằng chứng loader/CLI, không là desktop/GPU presentation hoặc kiểm chứng hình học toàn miền. [Inspect](../../build/standalone-validation/ui-artifacts/workspace-final-20261105-081437/release-inspect.stdout.log).
-- Adapter 3DM build bằng `tools/build-native-exchange.ps1 -OutDir E:\om9-surface-snap-validation\release`: exit 0, 14,08 giây. [Log](../../build/standalone-validation/ui-artifacts/workspace-final-20261105-081437/native-build.log). Binary SHA-256 `41509fd16acaef8f45fd32a8ee925c51c408ed6cdd59d0ae6d4ec686a4768d93`.
+- Release `lamynus.exe` chạy headless create/inspect fixture: cả hai exit 0, đọc lại 4 object, restoration ready. Đã đồng bộ runtime DLL vào thư mục release. Đây là bằng chứng loader/CLI, không là desktop/GPU presentation hoặc kiểm chứng hình học toàn miền. [Inspect](../../build/standalone-validation/ui-artifacts/workspace-final-20261105-081437/release-inspect.stdout.log).
+- Adapter 3DM build bằng `tools/build-native-exchange.ps1 -OutDir E:\lamynus-surface-snap-validation\release`: exit 0, 14,08 giây. [Log](../../build/standalone-validation/ui-artifacts/workspace-final-20261105-081437/native-build.log). Binary SHA-256 `41509fd16acaef8f45fd32a8ee925c51c408ed6cdd59d0ae6d4ec686a4768d93`.
 - Python syntax: 16 staged files; PowerShell parser: 4 staged scripts, đạt. Tool unittest được chạy một lượt: 12 tests, 7 error records do thiếu PDF Rhino 5 được fixture yêu cầu; suite này không đạt. Audit nguồn trên workspace hiện có là kiểm tra riêng. [Tool log](../../build/standalone-validation/ui-artifacts/workspace-final-20261105-081437/tool-tests.log).
 
 ## Các target Rust thất bại
 
-- `-p om9-app --lib`
-- `-p om9-app --test escape_commands`
-- `-p om9-app --test file_widgets`
-- `-p om9-app --test global_status_surface`
-- `-p om9-app --test layer_dialogs`
-- `-p om9-app --test mesh_fill`
-- `-p om9-app --test shell_docking`
-- `-p om9-app --test solid_difference_ui`
-- `-p om9-app --test transform_corrections`
-- `-p om9-app --test ui_events`
-- `-p om9-app --test viewport_layout`
-- `-p om9-plugin-host --lib`
+- `-p lamynus-app --lib`
+- `-p lamynus-app --test escape_commands`
+- `-p lamynus-app --test file_widgets`
+- `-p lamynus-app --test global_status_surface`
+- `-p lamynus-app --test layer_dialogs`
+- `-p lamynus-app --test mesh_fill`
+- `-p lamynus-app --test shell_docking`
+- `-p lamynus-app --test solid_difference_ui`
+- `-p lamynus-app --test transform_corrections`
+- `-p lamynus-app --test ui_events`
+- `-p lamynus-app --test viewport_layout`
+- `-p lamynus-plugin-host --lib`
 
 Các failure không được bỏ hoặc retry trong lượt này. Icon audit quan sát 31 slot trong khi oracle kỳ vọng 20; nguyên nhân/contract cần xác minh. File widgets, Escape, tight-budget dialogs, mesh fill, docking, Solid/Transform/UI axes và plugin staging có failure riêng; test controller đã đạt không thay thế bằng chứng cho các đường này.
 
@@ -57,13 +57,13 @@ Chi tiết assertion nằm trong JSON kèm theo và log gốc. Các nhóm đạt
 
 ## Native inventory: một attempt thất bại, không là batch đạt
 
-Named attempt: `workspace-final-20261105 / native-source-inventory`, dùng matrix hiện có của `tools/validate_native_source_inventory.py`. Build adapter mới đạt nhưng validator dừng ở **1 fixture packet `canonical.json`, 1 native call `--write`, 0 file 3DM được kiểm chứng, 0 source inventory views hoàn tất**. Native owner trả `NativeExit(1)`, stderr `OM9 native exchange (packet preflight): missing/unknown record fields`; active child processes sau kết thúc bằng 0. [Log](../../build/standalone-validation/ui-artifacts/workspace-final-20261105-081437/native-inventory.log).
+Named attempt: `workspace-final-20261105 / native-source-inventory`, dùng matrix hiện có của `tools/validate_native_source_inventory.py`. Build adapter mới đạt nhưng validator dừng ở **1 fixture packet `canonical.json`, 1 native call `--write`, 0 file 3DM được kiểm chứng, 0 source inventory views hoàn tất**. Native owner trả `NativeExit(1)`, stderr `LAMYNUS native exchange (packet preflight): missing/unknown record fields`; active child processes sau kết thúc bằng 0. [Log](../../build/standalone-validation/ui-artifacts/workspace-final-20261105-081437/native-inventory.log).
 
 Chưa xác định bên fixture hay native contract cần thay; không gọi đây là expected rejection của negative corpus. Các fixture và circle oracles phía sau chưa chạy; không báo chúng passed. Roadmap giữ prepared queue hiện có: 1 batch legacy chờ Rhino 5 (4 fixtures/7 objects), standalone prepared list đang rỗng. Packages 2–8 vẫn mở, full future batch count **unknown**; attempt này không tạo thêm planned batch hoặc đóng package. Tiếp theo khi được yêu cầu: đối chiếu packet/schema trước khi retry đúng batch; không chạy lại toàn workspace vì việc đó.
 
 ## Phạm vi commit và vệ sinh
 
-Toàn bộ thay đổi code/test/assets/tài liệu không bị ignore được đưa vào checkpoint theo yêu cầu; không stage build artifacts, DLL, raw private references hoặc models. Phiên OM9 đang mở và bản vẽ giữ nguyên. Không push/publish.
+Toàn bộ thay đổi code/test/assets/tài liệu không bị ignore được đưa vào checkpoint theo yêu cầu; không stage build artifacts, DLL, raw private references hoặc models. Phiên LAMYNUS đang mở và bản vẽ giữ nguyên. Không push/publish.
 
 Sau validation chỉ chuẩn hóa line endings/EOF ở 24 file và whitespace TOML. Helper xác nhận parsed TOML/JSONL, nội dung Rust trước token cuối và văn bản quy tắc skill không đổi; proof hashes nằm trong JSON. Đây không là sửa logic hoặc sửa 21 failure. Không build/test lại sau thay đổi thuần whitespace/tài liệu. Record này không tuyên bố toàn bộ plan viewport/export đã hoàn tất hoặc bản hiện tại là regression baseline xanh.
 

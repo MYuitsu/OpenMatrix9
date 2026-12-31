@@ -179,7 +179,7 @@ def command_checks():
     events()
     check('Join rejects identical replacement without consuming either input or adding Undo',
           doc.getObject('A') is not None and doc.getObject('B') is not None and
-          (len(doc.Objects), doc.UndoCount) == before and not any(getattr(o, 'LamynusFeatureId', '') == 'OM9-TOP11-008' for o in doc.Objects))
+          (len(doc.Objects), doc.UndoCount) == before and not any(getattr(o, 'LamynusFeatureId', '') == 'LAMYNUS-TOP11-008' for o in doc.Objects))
     enter('Cancel')
     # Delete/Undo can restore the exact wrapper and shape checked by old Rebuild.
     Gui.Selection.clearSelection()
@@ -228,7 +228,7 @@ def command_checks():
     d.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).click()
     events()
     check('Replacement of second chained rail rejects before output/Undo',
-          (len(doc.Objects), doc.UndoCount) == before and not any(getattr(o, 'LamynusFeatureId', '') == 'OM9-SURFACE-001' for o in doc.Objects))
+          (len(doc.Objects), doc.UndoCount) == before and not any(getattr(o, 'LamynusFeatureId', '') == 'LAMYNUS-SURFACE-001' for o in doc.Objects))
     enter('Cancel')
 
 def run():
@@ -264,7 +264,7 @@ def run():
         button.click()
         events()
         check('Loft rejects identical geometry under a replacement object identity',
-              not any(getattr(o, 'LamynusFeatureId', '') == 'OM9-SURFACE-009' for o in doc.Objects)
+              not any(getattr(o, 'LamynusFeatureId', '') == 'LAMYNUS-SURFACE-009' for o in doc.Objects)
               and len(doc.Objects) == before[0] and doc.UndoCount == before[1])
         enter('Cancel')
         command_checks()

@@ -1,10 +1,10 @@
 # Menu Import/Export 3DM — 2026-10-08
 
-Theo yêu cầu ưu tiên giao diện, bản source phát triển cung cấp hai mục trực tiếp ở đầu menu **OpenMatrix9**: **Import 3DM...** và **Export Selected 3DM...**. Toolbar **3DM** dùng icon Import/Export chuẩn của FreeCAD. Menu File con và CMD tiếp tục gọi cùng command IDs và cùng handler.
+Theo yêu cầu ưu tiên giao diện, bản source phát triển cung cấp hai mục trực tiếp ở đầu menu **Lamynus**: **Import 3DM...** và **Export Selected 3DM...**. Toolbar **3DM** dùng icon Import/Export chuẩn của FreeCAD. Menu File con và CMD tiếp tục gọi cùng command IDs và cùng handler.
 
 Tạo hoặc mở project trước khi Import. Export bật khi chọn cả đối tượng trong project; hộp thoại mặc định bảo toàn dữ liệu nguồn, đích Rhino 5/V5. Geometry only vẫn là lựa chọn tường minh của handler hiện có. Không đổi chính sách tương thích, không bỏ guard chống mất dữ liệu.
 
-Build/link và kiểm thử ứng dụng chạy tuần tự. Runtime preview riêng: `H:/FreeCAD-src/build/om9-ui-3dm-sdk`, liên kết ABI với SDK cũ; CMake thêm output root tùy chọn, mặc định giữ đường cũ. Không thay module đang được cửa sổ người dùng tải. Source chính chưa tích hợp.
+Build/link và kiểm thử ứng dụng chạy tuần tự. Runtime preview riêng: `H:/FreeCAD-src/build/lamynus-ui-3dm-sdk`, liên kết ABI với SDK cũ; CMake thêm output root tùy chọn, mặc định giữ đường cũ. Không thay module đang được cửa sổ người dùng tải. Source chính chưa tích hợp.
 
 ## Bằng chứng
 
@@ -18,6 +18,6 @@ Build/link và kiểm thử ứng dụng chạy tuần tự. Runtime preview ri�
 
 ## Mở bản UI thử nhẫn
 
-Win+R: `powershell -NoProfile -ExecutionPolicy Bypass -File "H:\FreeCAD-src\build\launch-om9-ring.ps1"`
+Win+R: `powershell -NoProfile -ExecutionPolicy Bypass -File "H:\FreeCAD-src\build\launch-lamynus-ring.ps1"`
 
-Launcher dùng runtime preview và profile riêng, mở hai file nhẫn trong hai project, không ghi đè nguồn. Bản chứng minh khởi động ghi tại `H:/FreeCAD-src/build/om9-manual-ring-ui-20261008/startup.json`.
+Launcher dùng runtime preview và profile riêng, mở hai file nhẫn trong hai project, không ghi đè nguồn. Bản chứng minh khởi động ghi tại `H:/FreeCAD-src/build/lamynus-manual-ring-ui-20261008/startup.json`.

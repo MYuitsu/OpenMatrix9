@@ -1,17 +1,17 @@
 {
   "level": "L3",
-  "id": "OM9-L3-01-08-007",
+  "id": "LAMYNUS-L3-01-08-007",
   "milestone": "M01",
-  "parent_l2_id": "OM9-L2-01-08",
+  "parent_l2_id": "LAMYNUS-L2-01-08",
   "title": "Coordinate Numeric Input Primitives",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-01-08-007",
+    "l3_id": "LAMYNUS-L3-01-08-007",
     "capability_id": "cap.01-08.coordinate-numeric-input-primitives",
-    "stable_owner_key": "OM9-L2-01-08/coordinate-numeric-input-primitives",
+    "stable_owner_key": "LAMYNUS-L2-01-08/coordinate-numeric-input-primitives",
     "title": "Coordinate Numeric Input Primitives",
     "slug": "coordinate-numeric-input-primitives",
-    "module_id": "OM9-L2-01-08",
+    "module_id": "LAMYNUS-L2-01-08",
     "tag": "be",
     "implementation_role": "backend_framework",
     "milestone_id": "M01",
@@ -84,9 +84,9 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-01-08-007",
-    "module_id": "OM9-L2-01-08",
-    "owner_key": "OM9-L2-01-08/coordinate-numeric-input-primitives",
+    "l3_id": "LAMYNUS-L3-01-08-007",
+    "module_id": "LAMYNUS-L2-01-08",
+    "owner_key": "LAMYNUS-L2-01-08/coordinate-numeric-input-primitives",
     "title": "Coordinate Numeric Input Primitives",
     "goal_from_canonical": "local and world numeric point representations",
     "execution_stage": "E01",
@@ -152,10 +152,10 @@
     "reuse_approval_condition": "Audit local checkout at pinned SHA, compile/tests, M00 human legal approval; do not infer ready from static GitHub read.",
     "implementation_owner_policy": "One owning L2, UI modules dispatch only. No source code changes in vendor-research/ unless approved fork.",
     "l4_task_ids": [
-      "OM9-L4-01-08-007-01",
-      "OM9-L4-01-08-007-02",
-      "OM9-L4-01-08-007-03",
-      "OM9-L4-01-08-007-05"
+      "LAMYNUS-L4-01-08-007-01",
+      "LAMYNUS-L4-01-08-007-02",
+      "LAMYNUS-L4-01-08-007-03",
+      "LAMYNUS-L4-01-08-007-05"
     ],
     "objectives": [
       "Define typed seam + explicitly testable oracle",
@@ -165,33 +165,33 @@
     ]
   },
   "task_ids": [
-    "OM9-L4-01-08-007-01",
-    "OM9-L4-01-08-007-02",
-    "OM9-L4-01-08-007-03",
-    "OM9-L4-01-08-007-05"
+    "LAMYNUS-L4-01-08-007-01",
+    "LAMYNUS-L4-01-08-007-02",
+    "LAMYNUS-L4-01-08-007-03",
+    "LAMYNUS-L4-01-08-007-05"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-01-08-007-01",
+      "id": "LAMYNUS-L4-01-08-007-01",
       "file": "M01 - CAD Shell, Viewport/L2-01-08 - Be Units Tolerances Basic Parameters/L3-007 - Coordinate Numeric Input Primitives/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-01-08-007-02",
+      "id": "LAMYNUS-L4-01-08-007-02",
       "file": "M01 - CAD Shell, Viewport/L2-01-08 - Be Units Tolerances Basic Parameters/L3-007 - Coordinate Numeric Input Primitives/L4-02 - API Contract and Test Design/l4.json"
     },
     {
-      "id": "OM9-L4-01-08-007-03",
+      "id": "LAMYNUS-L4-01-08-007-03",
       "file": "M01 - CAD Shell, Viewport/L2-01-08 - Be Units Tolerances Basic Parameters/L3-007 - Coordinate Numeric Input Primitives/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-01-08-007-05",
+      "id": "LAMYNUS-L4-01-08-007-05",
       "file": "M01 - CAD Shell, Viewport/L2-01-08 - Be Units Tolerances Basic Parameters/L3-007 - Coordinate Numeric Input Primitives/L4-05 - Acceptance Test/l4.json"
     }
   ],
   "runtime_implementation": {
     "plugin_sdk_v1_units": {
       "date": "2026-10-21",
-      "target": "standalone Rust Lamynus, Windows x64 host with an out-of-checkout .om9p plugin",
+      "target": "standalone Rust Lamynus, Windows x64 host with an out-of-checkout .lamplugin plugin",
       "status": "partial_sdk_export_verified_windows",
       "scope": "SDK v1 exposes the command prompt's coordinate grammar (x,y or x,y,z in the display unit, z defaults to zero) as a pre-CPlane canonical millimetre tuple.",
       "public_api": [

@@ -8,13 +8,13 @@ The worker uses a shared-account admission peer. Explicit reservations cover the
 
 ## Verification
 
-With `CARGO_TARGET_DIR=L:\om9-target`, OCCT 8.0.1 SDK runtime on PATH and `-j 2`:
+With `CARGO_TARGET_DIR=L:\lamynus-target`, OCCT 8.0.1 SDK runtime on PATH and `-j 2`:
 
 - App `--lib history_worker -- --test-threads=2`: 5 passed. These cover Undo/Redo, cancellation, same-epoch scene replacement, selection change, a simulated worker RAM refusal and an OCCT box restored through Redo. The box check compares expected bounds, topology binding and face pick.
 - The egui CMD/toolbar fixture checked pending old state, eventual Undo/Redo and widget paths; the Ctrl+Z/Escape fixture checked background request, gesture refusal and cancellation. Each passed. A GPU offscreen fixture held a pointer down, verified the old scene publication and texture bytes remained, then released and observed Undo publication. These are not desktop or OS-input tests; a clicked Edit menu route was not separately exercised.
 - App full lib: 877 passed, 0 failed, 9 ignored in 338.93 s on the immediately preceding build. The final change added the active-gesture start guard and selection/GPU fixtures; those affected paths were rerun separately and passed. The full run printed `File was not written with this version of the topology` after its success summary.
 - Core lib 385 passed/1 ignored; scene lib 48 passed. Workspace check passed with 2 warnings; app no-default-features check passed with 21 warnings. Public source audit before this report: 16,008 files, 594 bindings, 593 SVGs, no errors. Artifact pruning removed zero runs and retained 169 older cited runs.
 
-This does not close C1/C2: canonical Document and Undo still own display, NativeBrep is not separated, no general eviction or source-only cold restore is wired, and `.om9` remains v4. Next: separate canonical ownership and implement attested cache-miss reconstruction, then connect Open and programmatic history paths, measure real responsiveness/peaks and run the remaining acceptance matrix.
+This does not close C1/C2: canonical Document and Undo still own display, NativeBrep is not separated, no general eviction or source-only cold restore is wired, and `.lamx` remains v4. Next: separate canonical ownership and implement attested cache-miss reconstruction, then connect Open and programmatic history paths, measure real responsiveness/peaks and run the remaining acceptance matrix.
 
 SHA-256: core `transaction.rs` `2c6591d80e822007c7ce8ba6809acbc6935e884abf0220745a380c0cc0f76876`; `cache_pressure.rs` `276fe901040c642bdae69d91f25fe81f62a2a88cf212813b73953bf04ca01cfa`; app `session.rs` `5b557e7c75629347655efc2e457e2324e6cef3ce25eb4894fe151614d56d01eb`; `ui.rs` `60cedbf5f5c6a0c6556d92ef75b28e3fa9cb8ce0a4e5cb13f7f37b95d9780272`; `chrome.rs` `89965471cc6ce506a7f85790bb7f51a8ef1671053ed6f0a5598ddcdce9ba4fdb`; `gumball_gpu_tests.rs` `23a49f730ff7bf135f59fb4e5492610455384eaded1e37650e14c635d0d9b5c6`.

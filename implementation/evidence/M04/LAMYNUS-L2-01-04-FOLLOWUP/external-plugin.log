@@ -1,0 +1,8 @@
+$ cargo check -p lamynus-hello-plugin -j 2
+# exit code: 0
+# captured: 2026-10-26T19:21:10Z
+# target dir: L:\lamynus-target
+
+    Checking lamynus-sdk v0.1.0 (H:\Lamynus\crates\lamynus-sdk)
+    Checking lamynus-hello-plugin v0.1.0 (H:\Lamynus\sdk\examples\hello-plugin)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.88s

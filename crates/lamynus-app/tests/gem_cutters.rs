@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Gem Cutter and Gem Cutter Library commands (`OM9-L2-04-16`): the icon stages a preview, the
+//! Gem Cutter and Gem Cutter Library commands (`LAMYNUS-L2-04-16`): the icon stages a preview, the
 //! options change it, Enter commits through one transaction (Undo restores), the Interactive
 //! Boolean cuts the selected metal body, and every cutter body carries `lamynus.cutter`.
 use lamynus_app::session::gem_cutters::{

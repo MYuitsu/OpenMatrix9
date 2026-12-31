@@ -1,10 +1,10 @@
 {
-  "schema": "om9.m01.checks.v1",
+  "schema": "lamynus.m01.checks.v1",
   "work_item": "three-dm-rust-port-2026-10-19",
   "date": "2026-10-19",
-  "target": "standalone Rust OM9",
+  "target": "standalone Rust LAMYNUS",
   "repo_head": "b5a15dae9ece3ba4a01e7c26fe60b051c9837e2a",
-  "target_dir": "L:/om9-target",
+  "target_dir": "L:/lamynus-target",
   "parallel_jobs": 2,
   "checks": [
     {
@@ -13,7 +13,7 @@
         "cargo",
         "test",
         "-p",
-        "om9-core",
+        "lamynus-core",
         "-j",
         "2"
       ],
@@ -22,7 +22,7 @@
       "log": "build/standalone-validation/ui-artifacts/m01-three-dm-port-20261019/core-all.log",
       "log_sha256": "18ab3c2e6c6cf7232b402d3a6a214b91d5ef8e846a932cede75bf1123f294a01",
       "covers": [
-        "om9-core::three_dm command/scale policy"
+        "lamynus-core::three_dm command/scale policy"
       ]
     },
     {
@@ -31,7 +31,7 @@
         "cargo",
         "test",
         "-p",
-        "om9-exchange",
+        "lamynus-exchange",
         "-j",
         "2"
       ],
@@ -54,9 +54,9 @@
         "cargo",
         "clippy",
         "-p",
-        "om9-core",
+        "lamynus-core",
         "-p",
-        "om9-exchange",
+        "lamynus-exchange",
         "--all-targets",
         "-j",
         "2",
@@ -84,18 +84,18 @@
       "passed_suites": 173,
       "failed_suites": 2,
       "failed_targets": [
-        "om9-app --test mesh_fill",
-        "om9-app --test ui_events"
+        "lamynus-app --test mesh_fill",
+        "lamynus-app --test ui_events"
       ],
-      "known_unrelated": "Both failures pre-date this port and expect the removed CPU painter; docs/openmatrix9-progress.json:12939 records them.",
+      "known_unrelated": "Both failures pre-date this port and expect the removed CPU painter; docs/lamynus-progress.json:12939 records them.",
       "log": "build/standalone-validation/ui-artifacts/m01-three-dm-port-20261019/workspace-all.log",
       "log_sha256": "541d85b31bab944da3b2f013b1f29fb241bbcb9469d6edcfef839f95cb9616a4"
     }
   ],
   "ported": {
-    "om9-core/src/three_dm.rs": "rust/src/core_3dm.rs",
-    "om9-exchange/src/three_dm.rs": "rust/src/core_3dm_archive.rs + rust/src/layer_state.rs",
-    "om9-exchange/src/three_dm_clipboard.rs": "rust/src/layer_clipboard.rs",
+    "lamynus-core/src/three_dm.rs": "rust/src/core_3dm.rs",
+    "lamynus-exchange/src/three_dm.rs": "rust/src/core_3dm_archive.rs + rust/src/layer_state.rs",
+    "lamynus-exchange/src/three_dm_clipboard.rs": "rust/src/layer_clipboard.rs",
     "tests": [
       "rust/tests/core_3dm.rs",
       "rust/tests/core_3dm_archive.rs",
@@ -109,6 +109,6 @@
     "Phase2 #[unsafe(no_mangle)] FFI wrappers (standalone calls safe Rust)",
     "FreeCAD/Qt/Python host adapters",
     "native openNURBS writer and geometry-to-native export mapping (S3)",
-    "layer effective-state/mutation internals already owned by om9-core::layers"
+    "layer effective-state/mutation internals already owned by lamynus-core::layers"
   ]
 }

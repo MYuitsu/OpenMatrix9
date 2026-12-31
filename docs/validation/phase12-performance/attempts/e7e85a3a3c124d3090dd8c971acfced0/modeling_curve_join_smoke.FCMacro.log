@@ -26,7 +26,7 @@
     }
   ],
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-perf-sdk\\bin\\OpenMatrix9Gui.pyd",
-  "exported": "H:\\FreeCAD-src\\build\\om9-perf-dev\\build\\modeling_curve_join_smoke-1\\55a65a22589044e9b06a7282420a214e\\joined-curve-v5.3dm"
+  "module": "H:\\FreeCAD-src\\build\\lamynus-perf-sdk\\bin\\LamynusGui.pyd",
+  "exported": "H:\\FreeCAD-src\\build\\lamynus-perf-dev\\build\\modeling_curve_join_smoke-1\\55a65a22589044e9b06a7282420a214e\\joined-curve-v5.3dm"
 }
-Artifacts: H:\FreeCAD-src\build\om9-perf-dev\build\modeling_curve_join_smoke-1\55a65a22589044e9b06a7282420a214e
+Artifacts: H:\FreeCAD-src\build\lamynus-perf-dev\build\modeling_curve_join_smoke-1\55a65a22589044e9b06a7282420a214e

@@ -1,0 +1,12 @@
+{
+  "l4": "LAMYNUS-L4-03-03-001-03",
+  "role": "IMPLEMENT",
+  "l3": "LAMYNUS-L3-03-03-001",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "detail": "The viewport click adapter maps plain/Shift/Ctrl to the existing LAMYNUS-L2-01-07 selection engine; a locked or unselectable root is refused before insertion.",
+  "tests": [
+    "lamynus-app matrix_selection_sequence: 2 passed",
+    "lamynus-app acceptance_viewport_selection: 8 passed"
+  ]
+}

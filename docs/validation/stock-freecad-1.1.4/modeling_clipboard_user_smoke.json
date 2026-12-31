@@ -377,7 +377,7 @@
       "clipboard": {
         "evidence": 1,
         "geometry_bytes": 35252,
-        "geometry_file": "H:\\FreeCAD-src\\build\\om9-stock-freecad-1.1\\verification\\modeling_clipboard_user_smoke-e75d64086f85462aaa9d5dc8a21449ea\\temp\\om9-clipboard-paste-_grlwazn\\clipboard.3dm",
+        "geometry_file": "H:\\FreeCAD-src\\build\\lamynus-stock-freecad-1.1\\verification\\modeling_clipboard_user_smoke-e75d64086f85462aaa9d5dc8a21449ea\\temp\\lamynus-clipboard-paste-_grlwazn\\clipboard.3dm",
         "geometry_version": 50,
         "metadata_bytes": 0,
         "metadata_file": null,
@@ -387,7 +387,7 @@
     }
   },
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-stock-freecad-1.1\\runtime\\Mod\\OpenMatrix9\\bin\\OpenMatrix9Gui.pyd",
+  "module": "H:\\FreeCAD-src\\build\\lamynus-stock-freecad-1.1\\runtime\\Mod\\Lamynus\\bin\\LamynusGui.pyd",
   "payload_bytes": 35222,
   "payload_sha256": "0de6de97e2ec5948a7d4b9f18bfaecb6e342e2333dd6cca165102750898a36db"
 }

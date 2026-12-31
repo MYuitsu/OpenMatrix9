@@ -15,7 +15,7 @@ capture and rebound. This is a managed-reservation check, not a measurement
 of native OCCT or process peak.
 
 The app topology-owner group passed 48 tests, with two ignored. Public-source
-audit and diff check passed. Builds used `L:/om9-target` and `-j 2`.
+audit and diff check passed. Builds used `L:/lamynus-target` and `-j 2`.
 
 This corrects the broader prior inference that proof always requires the old
 display: creating or rebinding the lease still checks the original document

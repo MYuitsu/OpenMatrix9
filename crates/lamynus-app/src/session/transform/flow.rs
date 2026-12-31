@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Smart Flow rows: `SmartFlow` (`OM9-TRANSFORM-011`), `SmartFlowRigid` (`OM9-TRANSFORM-012`),
-//! `SmartFlowBreak` (`OM9-TRANSFORM-014`) and `SmartFlowPullDownCurves`
-//! (`OM9-TRANSFORM-015`). The owner is `lamynus_core::deform` with the M08 module
-//! `OM9-L2-04-05` (Smart Flow history).
+//! Smart Flow rows: `SmartFlow` (`LAMYNUS-TRANSFORM-011`), `SmartFlowRigid` (`LAMYNUS-TRANSFORM-012`),
+//! `SmartFlowBreak` (`LAMYNUS-TRANSFORM-014`) and `SmartFlowPullDownCurves`
+//! (`LAMYNUS-TRANSFORM-015`). The owner is `lamynus_core::deform` with the M08 module
+//! `LAMYNUS-L2-04-05` (Smart Flow history).
 //!
 //! A Smart Flow command keeps a **flow link** on every object it touches: the base surface, the
 //! target surface, whether the transport is rigid, its revision and its state
@@ -15,14 +15,14 @@ use lamynus_core::model::{Entity, Extension};
 use std::collections::BTreeMap;
 use uuid::Uuid;
 
-/// Matrix `Transform > Smart Flow` (OM9-TRANSFORM-011).
-pub const SMART_FLOW: &str = "OM9-TRANSFORM-011";
-/// Matrix `Transform > Smart Flow Rigid` (OM9-TRANSFORM-012).
-pub const SMART_FLOW_RIGID: &str = "OM9-TRANSFORM-012";
-/// Matrix `Transform > Smart Flow Break` (OM9-TRANSFORM-014).
-pub const SMART_FLOW_BREAK: &str = "OM9-TRANSFORM-014";
-/// Matrix `Transform > Smart Flow Pull Down Curves` (OM9-TRANSFORM-015).
-pub const SMART_FLOW_PULLDOWN: &str = "OM9-TRANSFORM-015";
+/// Matrix `Transform > Smart Flow` (LAMYNUS-TRANSFORM-011).
+pub const SMART_FLOW: &str = "LAMYNUS-TRANSFORM-011";
+/// Matrix `Transform > Smart Flow Rigid` (LAMYNUS-TRANSFORM-012).
+pub const SMART_FLOW_RIGID: &str = "LAMYNUS-TRANSFORM-012";
+/// Matrix `Transform > Smart Flow Break` (LAMYNUS-TRANSFORM-014).
+pub const SMART_FLOW_BREAK: &str = "LAMYNUS-TRANSFORM-014";
+/// Matrix `Transform > Smart Flow Pull Down Curves` (LAMYNUS-TRANSFORM-015).
+pub const SMART_FLOW_PULLDOWN: &str = "LAMYNUS-TRANSFORM-015";
 
 const FLOW_SLOT: &str = lamynus_core::model::FLOW_EXTENSION_SLOT;
 const ACTIVE: &str = "ACTIVE";

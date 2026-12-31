@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Focused transform/orient math for `OM9-L2-02-06`: mirror, linear/polar patterns and the
+//! Focused transform/orient math for `LAMYNUS-L2-02-06`: mirror, linear/polar patterns and the
 //! two/three-point orientation solver. The interactive command sessions are covered by
 //! `crates/lamynus-core/tests/transform_sessions.rs`; the UI drag/preview/Undo path is covered by
 //! the existing `lamynus-app` gumball suites.

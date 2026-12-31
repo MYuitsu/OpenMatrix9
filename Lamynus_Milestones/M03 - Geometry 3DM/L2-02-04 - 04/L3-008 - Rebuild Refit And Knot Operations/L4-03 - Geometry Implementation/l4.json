@@ -1,9 +1,9 @@
 {
   "level": "L4",
-  "id": "OM9-L4-02-04-008-03",
+  "id": "LAMYNUS-L4-02-04-008-03",
   "milestone": "M03",
-  "parent_l3_id": "OM9-L3-02-04-008",
-  "owner_l2_id": "OM9-L2-02-04",
+  "parent_l3_id": "LAMYNUS-L3-02-04-008",
+  "owner_l2_id": "LAMYNUS-L2-02-04",
   "title": "Implement — Rebuild Refit And Knot Operations",
   "task_role": "IMPLEMENT",
   "planning_state": "NOT_STARTED",
@@ -32,7 +32,7 @@
   "preconditions": {
     "milestone": "M00,M01,M02 approved and passing actual tests; previous M03 mini-gates approved",
     "required_l4_verified_ids": [
-      "OM9-L4-02-04-008-02"
+      "LAMYNUS-L4-02-04-008-02"
     ],
     "technical_environment": "Real Lamynus fork, pinned QymCAD audit checkout, Rust/OCCT toolchain, test fixtures",
     "owners": [],
@@ -98,16 +98,16 @@
     "focused_test_command_status": "PLANNED_NOT_REGISTERED_NOT_RUN"
   },
   "acceptance": {
-    "positive_fixture_id": "OM9-L3-02-04-008-POSITIVE",
-    "negative_fixture_id": "OM9-L3-02-04-008-NEGATIVE",
+    "positive_fixture_id": "LAMYNUS-L3-02-04-008-POSITIVE",
+    "negative_fixture_id": "LAMYNUS-L3-02-04-008-NEGATIVE",
     "required_receipts": [
       "source_diff",
       "focused_positive",
       "focused_negative",
       "compile"
     ],
-    "required_artifact_after_execution": "implementation/M03/OM9-L3-02-04-008/03_implement.json",
-    "required_evidence_after_execution": "implementation/evidence/M03/OM9-L4-02-04-008-03.json",
+    "required_artifact_after_execution": "implementation/M03/LAMYNUS-L3-02-04-008/03_implement.json",
+    "required_evidence_after_execution": "implementation/evidence/M03/LAMYNUS-L4-02-04-008-03.json",
     "expected_observable": "Degree, control count, nondecreasing knot vector and fit deviation measured against original, not only visual rendering.",
     "negative_observable": "Explicit domain error; document IDs, BRep cache, selection and undo journal unchanged",
     "gate": "RUNTIME_RECEIPTS_REQUIRED",
@@ -122,7 +122,7 @@
     "runtime_feature_success_required_for_this_role": true,
     "design_complete_does_not_mark_feature_implemented": true,
     "evidence_schema_at_execution": {
-      "task_id": "OM9-L4-02-04-008-03",
+      "task_id": "LAMYNUS-L4-02-04-008-03",
       "source_revision": "actual checkout sha",
       "artifact_paths": [
         "actual output path(s)"
@@ -219,8 +219,8 @@
       "license approval pending",
       "unverified previous-gate approval"
     ],
-    "output_location_after_execution": "implementation/M03/OM9-L3-02-04-008/03_implement.json",
-    "evidence_location_after_execution": "implementation/evidence/M03/OM9-L4-02-04-008-03.json",
+    "output_location_after_execution": "implementation/M03/LAMYNUS-L3-02-04-008/03_implement.json",
+    "evidence_location_after_execution": "implementation/evidence/M03/LAMYNUS-L4-02-04-008-03.json",
     "not_executed": true,
     "ui_owner_policy": {
       "enabled_only_with_verified_backend": true,
@@ -332,7 +332,7 @@
         "path": "Matrix/MatrixData/MatrixPoint.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "MatrixData family",
-        "role_for_this_task": "M03 OM9-L2-02-04 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-02-04 reference source",
         "source_role": "typed Rhino object data wrappers",
         "detail": "Typed Matrix data wrappers: MatrixPoint, MatrixCurve, MatrixSurface, MatrixProfile, MatrixBoolean, MatrixDouble(Length/Angle/PointOnCrv), MatrixGemInstance(List), MatrixGemBlock(List), MatrixList - i.e. the Matrix9 view of Rhino-like object types.",
         "observed_identifiers": [
@@ -361,7 +361,7 @@
         "path": "Matrix/MatrixBuilder",
         "root": "ref/matrix/decompiled-ui",
         "unit": "MatrixBuilder/* family",
-        "role_for_this_task": "M03 OM9-L2-02-04 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-02-04 reference source",
         "source_role": "managed builder family",
         "detail": "Managed builder family under Matrix/MatrixBuilder: CSHalo (HaloBuilder, StylePicker), CylinderBuilder, FourRailProfile (FourRailProfileBuilder/Command), GemCountOnCurve, GemListOnCurve, GemOnCurveAdvanced, GemOnCurveMulti, ImageTrace, Panelling (PanelBuilder), Rope (RopeBuilder), TextureCreator (TextureBuilder), TSplineBezel, TSplineSignet, TSplineTubeFromCurves, TSplineUnderBezel, UnderGallery - each with a matching *Command entry point.",
         "observed_identifiers": [
@@ -512,7 +512,7 @@
     "role": "IMPLEMENT",
     "role_label_on_record": "IMPLEMENT",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-02-04",
+    "owner_boundary": "LAMYNUS-L2-02-04",
     "goal": "Implement only the owned Rust/OCCT behavior",
     "algorithm_on_record": "None",
     "proposed_signature_on_record": "",
@@ -520,7 +520,7 @@
     "not_runtime_evidence": true,
     "must_not_be_reported_as_implemented": true,
     "reference_note": "adapt the pinned algorithm, do not copy it; licence scope comes from M00",
-    "sketch": "// Implement — Rebuild Refit And Knot Operations\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n///\n/// Owner: OM9-L2-02-04\n/// Positive fixture: valid input from the fixture\n/// Negative fixture: invalid, empty or degenerate input\n///\n/// Algorithm notes carried from the planning record:\n//   1. None\npub fn lamynus_l4_02_04_008_03(/* typed inputs from the contract */) -> Result</* Output */, Error> {\n    // TODO(OM9-L4-02-04-008-03): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"OM9-L4-02-04-008-03 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: valid input from the fixture\n    #[test]\n    fn positive_om9_l4_02_04_008_03() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: measured positive oracle\n        unimplemented!()\n    }\n\n    // Negative: invalid, empty or degenerate input\n    #[test]\n    fn negative_om9_l4_02_04_008_03() {\n        // Oracle: typed error with unchanged state\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}"
+    "sketch": "// Implement — Rebuild Refit And Knot Operations\n// ROLE: IMPLEMENT - skeleton only; body is deliberately unimplemented.\n\n// TODO(API): no verified signature in this record yet; freeze the type before coding\n/// Contract on record: (not frozen yet)\n///\n/// Owner: LAMYNUS-L2-02-04\n/// Positive fixture: valid input from the fixture\n/// Negative fixture: invalid, empty or degenerate input\n///\n/// Algorithm notes carried from the planning record:\n//   1. None\npub fn lamynus_l4_02_04_008_03(/* typed inputs from the contract */) -> Result</* Output */, Error> {\n    // TODO(LAMYNUS-L4-02-04-008-03): implement exactly one owner's behaviour here.\n    //   1. validate typed inputs; reject empty/degenerate input with a typed error.\n    //   2. do the work through the owning kernel/domain service, never a second engine.\n    //   3. return a typed result; never report success on a partial write.\n    unimplemented!(\"LAMYNUS-L4-02-04-008-03 not implemented\")\n}\n\n#[cfg(test)]\nmod tests {\n    // Positive: valid input from the fixture\n    #[test]\n    fn positive_lamynus_l4_02_04_008_03() {\n        // RED until implemented: assert the measured oracle, not a smoke check.\n        // Oracle: measured positive oracle\n        unimplemented!()\n    }\n\n    // Negative: invalid, empty or degenerate input\n    #[test]\n    fn negative_lamynus_l4_02_04_008_03() {\n        // Oracle: typed error with unchanged state\n        // Assert a typed error and unchanged state (no partial document mutation).\n        unimplemented!()\n    }\n}"
   },
   "implementation_sample_guide": "## Code mẫu / thuật toán mẫu (sketch, không phải bằng chứng)\n\n**Trạng thái:** `author_skeleton_untrusted` — code mẫu để bắt đầu, KHÔNG phải bằng chứng và không được báo cáo là đã triển khai.\n\n**Vai trò được sinh mẫu:** `IMPLEMENT` x1.\n\n### Quy tắc dùng code mẫu\n\n- Mẫu chỉ nêu tên những thứ đã có trong chính bản ghi này (API đề xuất / `implementation_algorithm` / `source_paths`) hoặc thư viện chuẩn Rust — không có symbol bịa.\n- `unimplemented!()` là cố ý: mẫu là khung, không chạy được và không chứng minh hành vi nào.\n- Code tham chiếu từ QymCAD (revision đã khóa) và từ Matrix9 phải **đọc rồi ADAPT**, không copy nguyên văn; phạm vi license lấy từ M00.\n- Oracle dương/âm trong mẫu lấy từ bản ghi; điều kiện PASS vẫn là command receipt exit 0 cộng oracle đo được từ lần chạy thật.\n\n> Không thay placeholder bằng số liệu suy đoán. Không xóa cảnh báo này để biến mẫu thành bằng chứng.\n"
 }

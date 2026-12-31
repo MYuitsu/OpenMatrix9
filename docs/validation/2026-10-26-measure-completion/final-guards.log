@@ -1,7 +1,7 @@
 [rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 19.67s
-     Running tests\annotation.rs (L:/om9-target\debug\deps\annotation-7e0ce975861f36e5.exe)
+     Running tests\annotation.rs (L:/lamynus-target\debug\deps\annotation-7e0ce975861f36e5.exe)
 
 running 8 tests
 test all_thirteen_catalog_ids_have_distinct_icons_and_one_dispatcher ... ok
@@ -15,7 +15,7 @@ test five_dimension_families_have_independent_value_oracles_and_one_undo ... ok
 
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 
-     Running tests\annotation_ui.rs (L:/om9-target\debug\deps\annotation_ui-5540a0fb407ff88e.exe)
+     Running tests\annotation_ui.rs (L:/lamynus-target\debug\deps\annotation_ui-5540a0fb407ff88e.exe)
 
 running 3 tests
 test object_summary_is_reached_by_the_analyze_menu ... ok
@@ -24,7 +24,7 @@ test the_measure_palette_horizontal_icon_creates_a_visible_dimension_label ... o
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
 
-     Running tests\measure_extended.rs (L:/om9-target\debug\deps\measure_extended-95f953457a857744.exe)
+     Running tests\measure_extended.rs (L:/lamynus-target\debug\deps\measure_extended-95f953457a857744.exe)
 
 running 7 tests
 test placed_arc_keeps_its_trim_under_nonuniform_scale ... ok

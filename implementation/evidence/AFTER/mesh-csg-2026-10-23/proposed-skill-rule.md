@@ -12,7 +12,7 @@ boundary, and returns a closed oriented mesh or an explicit error. Open input is
 unsupported by this kernel slice. Unsupported/error cases never invoke deletion
 or hole-fill fallback.
 
-Proposed addition to `openmatrix9-feature-port`, subject to user consent:
+Proposed addition to `lamynus-feature-port`, subject to user consent:
 
 > Mesh self-overlap repair dùng kernel CSG có sai số và budget rõ ràng: split mặt,
 > phân loại trong/ngoài, rebuild shell; chỉ trả thành công sau kiểm tra cạnh kín,

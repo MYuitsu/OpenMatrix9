@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Application contract tests for the halo, cluster and baguette builders (`OM9-L2-04-11`).
+//! Application contract tests for the halo, cluster and baguette builders (`LAMYNUS-L2-04-11`).
 //!
 //! The typed layout math lives in `crates/lamynus-core/src/gem_cluster.rs`; this file drives the same
 //! command surface the icons and the command line use and proves the session wiring: preview,

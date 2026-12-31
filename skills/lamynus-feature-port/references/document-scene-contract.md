@@ -1,8 +1,8 @@
-# Document scene entity contract (OM9-L2-01-03)
+# Document scene entity contract (LAMYNUS-L2-01-03)
 
-Nghiệp vụ đã duyệt cho module `OM9-L2-01-03` (Be Document Scene Entities, M01), owner duyệt
+Nghiệp vụ đã duyệt cho module `LAMYNUS-L2-01-03` (Be Document Scene Entities, M01), owner duyệt
 2026-10-17. Đây là hợp đồng hành vi của tài liệu/cảnh; evidence kỹ thuật nằm ở
-`implementation/design/M01/OM9-L2-01-03/api.md` (§7) và `implementation/evidence/M01/OM9-L2-01-03/`.
+`implementation/design/M01/LAMYNUS-L2-01-03/api.md` (§7) và `implementation/evidence/M01/LAMYNUS-L2-01-03/`.
 
 Phạm vi: identity của đối tượng/layer/definition/feature/group, envelope entity, layer records,
 membership, luật hiển thị/khoá, group, block definition/instance, extension slot, hợp đồng selection,
@@ -128,10 +128,10 @@ thông báo thay đổi, snapshot/restore và provenance nhập. Không gồm UI
   Phân chia sở hữu: **định danh + output refs nằm trong `Document.features`; đánh giá nằm trong
   `HistoryGraph`**. Khi M04 xuất hiện, `Recipe` phải tham chiếu `FeatureId` mà nó đánh giá; luật chống
   lệch (outputs của feature == outputs của recipe) thêm khi có producer thật đầu tiên.
-- **BRep/OCCT**: vẫn `Unsupported("brep geometry")` cho tới khi `OM9-L2-01-05` và quyết định M00-OCCT
+- **BRep/OCCT**: vẫn `Unsupported("brep geometry")` cho tới khi `LAMYNUS-L2-01-05` và quyết định M00-OCCT
   được duyệt; không tính là đã hoàn tất.
 
-## 13. Đơn vị, dung sai và tham số có kiểu (OM9-L2-01-08, owner duyệt 2026-10-17)
+## 13. Đơn vị, dung sai và tham số có kiểu (LAMYNUS-L2-01-08, owner duyệt 2026-10-17)
 
 Đánh giá lại hành vi sau khi triển khai (W1) để giữ đúng cái đáng giữ:
 

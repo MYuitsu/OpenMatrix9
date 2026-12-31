@@ -1,4 +1,4 @@
-// OM9-FILE-012: real coupled native transform, never a changed approximation alone.
+// LAMYNUS-FILE-012: real coupled native transform, never a changed approximation alone.
 #include "ThreeDmArchive.h"
 #include "opennurbs_polyedgecurve.h"
 #include <QJsonDocument>

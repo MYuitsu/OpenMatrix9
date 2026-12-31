@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Pull Object to Rail (`OM9-L3-04-15-008`): the finger-rail morph placement.
+//! Pull Object to Rail (`LAMYNUS-L3-04-15-008`): the finger-rail morph placement.
 //!
 //! The sheet is sparse on this command ("morph setting parts onto the target rail"), so this
 //! owner defines the smallest complete contract it can defend:

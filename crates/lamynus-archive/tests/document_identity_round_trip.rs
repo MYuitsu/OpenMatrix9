@@ -300,7 +300,7 @@ fn additive_keys_are_admitted_in_schema4_and_refused_by_legacy_schema3() {
     );
 }
 
-/// OM9-L3-01-08-003 persistence: the document tolerance travels with the document,
+/// LAMYNUS-L3-01-08-003 persistence: the document tolerance travels with the document,
 /// a legacy payload that carries it is refused, and a document without it stays
 /// byte-identical.
 #[test]

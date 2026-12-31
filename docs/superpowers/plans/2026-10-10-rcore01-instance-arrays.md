@@ -12,7 +12,7 @@ ordered instance members. No new representation tag, kernel, backend or editor.
 Rust owns array metadata and validates count/index/stamps/frames before cloning;
 C++ synchronously reads native Link APIs and reuses existing capture/readers.
 Python authors independent FreeCAD fixtures only. Tech: Rust, Qt/FreeCAD native.
-Spec: OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md;
+Spec: Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md;
 docs/reviews/2026-10-10-rcore01-closure-audit.md.
 
 Ruling: the existing user-authorized Rust/native owned snapshot design applies
@@ -25,8 +25,8 @@ remain separate required work; unsupported native states must reject explicitly.
 
 ## Global constraints
 
-- Shared SDK H:/FreeCAD-src/build/relWithDebInfo; only OpenMatrix9Gui target,
-  existing openmatrix9-history-cage cache and reusable-history-runtime outputs.
+- Shared SDK H:/FreeCAD-src/build/relWithDebInfo; only LamynusGui target,
+  existing lamynus-history-cage cache and reusable-history-runtime outputs.
 - No native source edits, implicit array expansion, flattening or copied runtime.
 - Same existing 4096-node/64-depth graph and 8MiB shared serialized support bound.
   Array metadata uses at most2047 elements (one root plus minimum2 nodes/element),
@@ -43,8 +43,8 @@ remain separate required work; unsupported native states must reject explicitly.
 ## Files/interfaces
 
 - rust/src/array_occurrences.rs/.ffi: `Occurrence` repr(C), `Snapshot::capture(total,
-  rows)`, bounded JSON and `om9_array_occurrences_counts(total,selected)` /
-  `om9_array_occurrences_json(ptr,count,total,out,capacity)`. Generated numeric
+  rows)`, bounded JSON and `lamynus_array_occurrences_counts(total,selected)` /
+  `lamynus_array_occurrences_json(ptr,count,total,out,capacity)`. Generated numeric
   native paths and explicit optional physical element/definition references.
 - Gui/CoreDefinitionSnapshot.cpp: array branch before regular instance branch;
   count/owner/selection preflight, native per-element getSubObject matrix and

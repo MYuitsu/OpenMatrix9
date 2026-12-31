@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Jewelry ring-size standards for the ring-rail builder (`OM9-L3-04-02-001`).
+//! Jewelry ring-size standards for the ring-rail builder (`LAMYNUS-L3-04-02-001`).
 //!
 //! The builder accepts an explicit inside diameter, which is the authoritative value, or a
 //! named standard size. A standard is only accepted when this module carries a frozen table

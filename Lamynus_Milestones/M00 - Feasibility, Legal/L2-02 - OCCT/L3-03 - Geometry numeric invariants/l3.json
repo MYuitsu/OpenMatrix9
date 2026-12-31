@@ -1,37 +1,37 @@
 {
   "level": "L3",
-  "id": "OM9-M00-L3-02-03",
+  "id": "LAMYNUS-M00-L3-02-03",
   "milestone": "M00",
-  "parent_l2_id": "OM9-M00-L2-02",
+  "parent_l2_id": "LAMYNUS-M00-L2-02",
   "title": "Geometry numeric invariants",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-M00-L3-02-03",
-    "module_id": "OM9-M00-L2-02",
+    "l3_id": "LAMYNUS-M00-L3-02-03",
+    "module_id": "LAMYNUS-M00-L2-02",
     "gate_id": "G00-02",
     "title": "Geometry numeric invariants",
     "l4_count": 4,
     "tasks": [
       {
-        "task_id": "OM9-M00-L4-02-03-01",
+        "task_id": "LAMYNUS-M00-L4-02-03-01",
         "title": "Tạo fixture cơ bản được chốt đơn vị",
         "kind": "AUDIT",
         "file": "M00 - Feasibility, Legal/L2-02 - OCCT/L3-03 - Geometry numeric invariants/L4-01 - Tạo fixture cơ bản được chốt đơn vị/l4.json"
       },
       {
-        "task_id": "OM9-M00-L4-02-03-02",
+        "task_id": "LAMYNUS-M00-L4-02-03-02",
         "title": "Kiểm thử Boolean/fillet/offset và lỗi degenerate",
         "kind": "PROBE",
         "file": "M00 - Feasibility, Legal/L2-02 - OCCT/L3-03 - Geometry numeric invariants/L4-02 - Kiểm thử Boolean - fillet - offset và lỗi degenerate/l4.json"
       },
       {
-        "task_id": "OM9-M00-L4-02-03-03",
+        "task_id": "LAMYNUS-M00-L4-02-03-03",
         "title": "Đo tessellation vs BRep exactness",
         "kind": "PROBE",
         "file": "M00 - Feasibility, Legal/L2-02 - OCCT/L3-03 - Geometry numeric invariants/L4-03 - Đo tessellation vs BRep exactness/l4.json"
       },
       {
-        "task_id": "OM9-M00-L4-02-03-04",
+        "task_id": "LAMYNUS-M00-L4-02-03-04",
         "title": "Tổng hợp viability decision cho kernel",
         "kind": "AUDIT",
         "file": "M00 - Feasibility, Legal/L2-02 - OCCT/L3-03 - Geometry numeric invariants/L4-04 - Tổng hợp viability decision cho kernel/l4.json"
@@ -41,26 +41,26 @@
   },
   "execution_design": null,
   "task_ids": [
-    "OM9-M00-L4-02-03-01",
-    "OM9-M00-L4-02-03-02",
-    "OM9-M00-L4-02-03-03",
-    "OM9-M00-L4-02-03-04"
+    "LAMYNUS-M00-L4-02-03-01",
+    "LAMYNUS-M00-L4-02-03-02",
+    "LAMYNUS-M00-L4-02-03-03",
+    "LAMYNUS-M00-L4-02-03-04"
   ],
   "children_l4": [
     {
-      "id": "OM9-M00-L4-02-03-01",
+      "id": "LAMYNUS-M00-L4-02-03-01",
       "file": "M00 - Feasibility, Legal/L2-02 - OCCT/L3-03 - Geometry numeric invariants/L4-01 - Tạo fixture cơ bản được chốt đơn vị/l4.json"
     },
     {
-      "id": "OM9-M00-L4-02-03-02",
+      "id": "LAMYNUS-M00-L4-02-03-02",
       "file": "M00 - Feasibility, Legal/L2-02 - OCCT/L3-03 - Geometry numeric invariants/L4-02 - Kiểm thử Boolean - fillet - offset và lỗi degenerate/l4.json"
     },
     {
-      "id": "OM9-M00-L4-02-03-03",
+      "id": "LAMYNUS-M00-L4-02-03-03",
       "file": "M00 - Feasibility, Legal/L2-02 - OCCT/L3-03 - Geometry numeric invariants/L4-03 - Đo tessellation vs BRep exactness/l4.json"
     },
     {
-      "id": "OM9-M00-L4-02-03-04",
+      "id": "LAMYNUS-M00-L4-02-03-04",
       "file": "M00 - Feasibility, Legal/L2-02 - OCCT/L3-03 - Geometry numeric invariants/L4-04 - Tổng hợp viability decision cho kernel/l4.json"
     }
   ],
@@ -72,16 +72,16 @@
   },
   "execution_evidence": {
     "l4_done": [
-      "OM9-M00-L4-02-03-01",
-      "OM9-M00-L4-02-03-02",
-      "OM9-M00-L4-02-03-03",
-      "OM9-M00-L4-02-03-04"
+      "LAMYNUS-M00-L4-02-03-01",
+      "LAMYNUS-M00-L4-02-03-02",
+      "LAMYNUS-M00-L4-02-03-03",
+      "LAMYNUS-M00-L4-02-03-04"
     ],
     "l4_open": [],
     "harness": "native/occt-rust-proof (src/bin/numeric.rs + tests/numeric.rs)",
-    "evidence_root": "implementation/evidence/M00/OM9-M00-L3-02-03",
-    "design": "implementation/design/M00/OM9-M00-L3-02-03/api.md",
-    "fixtures": "implementation/fixtures/M00/OM9-M00-L3-02-03/{positive,negative}.json",
+    "evidence_root": "implementation/evidence/M00/LAMYNUS-M00-L3-02-03",
+    "design": "implementation/design/M00/LAMYNUS-M00-L3-02-03/api.md",
+    "fixtures": "implementation/fixtures/M00/LAMYNUS-M00-L3-02-03/{positive,negative}.json",
     "measured": {
       "primitives": "box 400/360 (1.1e-13/0), sphere 523.598775598299/314.159265358979, cylinder 50.265482457437/75.398223686155",
       "fillet": "399.141592653590 (5.7e-14 vs 400 - (1 - pi/4)*4)",
@@ -94,7 +94,7 @@
       "status": "SIGNED",
       "reviewer": "chủ dự án (project owner)",
       "signed_at_utc": "2026-10-17T16:40:00Z",
-      "record": "implementation/evidence/M00/OM9-M00-L3-02-03/OM9-M00-L3-02-03.ui-review.json",
+      "record": "implementation/evidence/M00/LAMYNUS-M00-L3-02-03/LAMYNUS-M00-L3-02-03.ui-review.json",
       "manual_test_gate": "AUTO_ONLY"
     },
     "next": "gate G00-02 closed; next is G00-03 (UI/Viewport/GPU feasibility)"

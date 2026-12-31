@@ -385,7 +385,7 @@ function Install-LamynusUpdateBundle([string]$Bundle,$Update,[string]$Cache,[str
  Assert-LamynusUpdate $Update
  $lamynusUserRoot=[IO.Path]::GetDirectoryName([IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($Cache)))
  $lockHash=[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($lamynusUserRoot.ToLowerInvariant()))).Replace('-','')
- $mutex=New-Object Threading.Mutex($false,('Local\OM9-Launcher-'+$lockHash));$locked=$false
+ $mutex=New-Object Threading.Mutex($false,('Local\LAMYNUS-Launcher-'+$lockHash));$locked=$false
  try{
   $locked=$mutex.WaitOne(0);if(-not $locked){throw 'Another Lamynus launcher is running; please retry the update'}
   $oldPath=Join-Path $Cache 'launcher-manifest.json'
@@ -434,7 +434,7 @@ function Invoke-LamynusUpdate($Update,[string]$Cache,[string]$HostExecutable) {
 }
 function Invoke-LamynusUpdateCheck([string]$Cache,[string]$CurrentVersion,[int]$CurrentRevision,[bool]$Silent,[string]$HostExecutable='') {
  $hash=Get-LamynusHash (Join-Path $Cache 'Start-Lamynus.ps1')
- $mutex=New-Object Threading.Mutex($false,('Local\OM9-Update-'+$hash));$locked=$false
+ $mutex=New-Object Threading.Mutex($false,('Local\LAMYNUS-Update-'+$hash));$locked=$false
  try {
   $locked=$mutex.WaitOne(0);if(-not $locked){return [pscustomobject]@{status='busy'}}
   $path=Join-Path $Cache 'update-check.json'
@@ -466,7 +466,7 @@ function Start-Lamynus {
   return
  }
  $lockHash=[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($lamynusUserRoot.ToLowerInvariant()))).Replace('-','')
- $mutex=New-Object Threading.Mutex($false,('Local\OM9-Launcher-'+$lockHash));$locked=$false
+ $mutex=New-Object Threading.Mutex($false,('Local\LAMYNUS-Launcher-'+$lockHash));$locked=$false
  try {
   $locked=$mutex.WaitOne(0);if(-not $locked){throw 'Another Lamynus launcher is already running'}
   $hostExe=Get-LamynusHost $FreeCADPath $lamynusUserRoot

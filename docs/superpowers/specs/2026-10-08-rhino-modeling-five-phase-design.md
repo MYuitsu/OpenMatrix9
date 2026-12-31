@@ -1,4 +1,4 @@
-# Thiết kế workflow Rhino → OpenMatrix9: 5 phase hỗ trợ hình học
+# Thiết kế workflow Rhino → Lamynus: 5 phase hỗ trợ hình học
 
 Ngày: 2026-10-08 (Asia/Saigon).
 Trạng thái: bản thiết kế để review theo yêu cầu chia 5 phase; chưa cho phép suy ra đã implement hay đã nghiệm thu.
@@ -11,7 +11,7 @@ Mốc sử dụng chính là hết Phase 3 đối với mô hình curve/NURBS/BR
 
 ## Global Constraints
 
-- Source thực hiện: H:/FreeCAD-src/build/om9-dev; H:/FreeCAD-src/Mod/OpenMatrix9 chỉ là nguồn tích hợp có đối chiếu, không ghi đè nguyên checkout.
+- Source thực hiện: H:/FreeCAD-src/build/lamynus-dev; H:/FreeCAD-src/Mod/Lamynus chỉ là nguồn tích hợp có đối chiếu, không ghi đè nguyên checkout.
 - openNURBS pin: eb92af3ba1806b0a34a99aba0d3bda83e3d46083; Rhino5/V5 là target baseline hiện tại.
 - Phase 1 ưu tiên Import/Export Selected qua file 3DM; Ctrl+C/Ctrl+V trực tiếp để sau và không chặn nghiệm thu năm phase này.
 - History Rhino/Matrix, materials, textures, lights, rendering và layouts không thuộc workflow dựng tiếp; Undo/Redo FreeCAD, chọn cạnh/mặt và Wireframe/Shaded thuộc phạm vi.
@@ -52,7 +52,7 @@ Các tên dưới đây là thiết kế mới, không phải API được xác 
 - DisplayMeshState: unknown, absent, present. Chỉ đọc cache metadata sẵn có; không tạo tessellation để xác định.
 - OperationCapabilities: select, snap, transform, curve-edit, surface-edit, boolean, export-v5; mỗi giá trị có trạng thái supported/scoped/unsupported và reason.
 - classifySnapObject(const App::DocumentObject*) -> SnapObjectInfo trong Gui/SnapObjectInfo.h; loại object lấy từ runtime type/native source và resolved Link member, không dựa vào tên hoặc CountFacets>0.
-- Rust modeling_exchange::snap_allowed(kind: GeometryKind, native_cad: bool, preview: bool, mode: u32) -> bool; FFI om9_modeling_snap_allowed(kind: u32, native_cad: bool, preview: bool, mode: u32) -> bool. Giữ mode End=2, Mid=4, Point=8 hiện có.
+- Rust modeling_exchange::snap_allowed(kind: GeometryKind, native_cad: bool, preview: bool, mode: u32) -> bool; FFI lamynus_modeling_snap_allowed(kind: u32, native_cad: bool, preview: bool, mode: u32) -> bool. Giữ mode End=2, Mid=4, Point=8 hiện có.
 - SnapQuery chứa cursor_px, radius_px=8, max_objects=64, max_candidates_per_object=2048, max_candidates_total=8192. Đây là budget thiết kế ban đầu có thể cấu hình, chưa là số đo.
 - querySnapCandidates(view, query) -> SnapQueryResult: candidates, complete, visited_objects, read_mesh_vertices, read_cloud_points, elapsed_us, reason. Không trả incomplete như một snap chắc chắn; khi vượt budget giữ pick thủ công và thông báo scoped.
 - Thêm ThreeDm.import_file(..., mode='modeling') và ThreeDm.export_file(..., modeling=True) với mặc định cũ giữ nguyên. ModelingRequest schema_version=1 chứa selection roots, world transforms, current geometry và geometry dependencies, không chứa history/render closure.
@@ -136,7 +136,7 @@ Phase1 đã được user cho phép thực hiện và nghiệm thu complete_scop
 
 ## Actual application acceptance — 2026-10-08 user revision
 
-User yêu cầu actual ứng dụng ở từng phase. Mọi phase phải có FreeCAD/OpenMatrix9 và Rhino target thực tế, cùng binary/hashes, document workflow, target SaveAs và saved-output host reimport trước khi đóng. [Ma trận ứng dụng](../../validation/modeling-application-gates.md) là gate bổ sung. Phase1 đã đạt implementation/native/host/V5 SDK, nhưng application gate hiện pending; câu complete_scoped của checkpoint trước chỉ mô tả tiêu chí cũ, không đóng gate mới.
+User yêu cầu actual ứng dụng ở từng phase. Mọi phase phải có FreeCAD/Lamynus và Rhino target thực tế, cùng binary/hashes, document workflow, target SaveAs và saved-output host reimport trước khi đóng. [Ma trận ứng dụng](../../validation/modeling-application-gates.md) là gate bổ sung. Phase1 đã đạt implementation/native/host/V5 SDK, nhưng application gate hiện pending; câu complete_scoped của checkpoint trước chỉ mô tả tiêu chí cũ, không đóng gate mới.
 
 ## Phase1 actual acceptance completed — 2026-10-09
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Matrix-oriented dock layout for the standalone application shell.
 //!
-//! Owner: plan module `OM9-L2-01-01` (L3-002 docking regions, L3-003
+//! Owner: plan module `LAMYNUS-L2-01-01` (L3-002 docking regions, L3-003
 //! reorder/collapse/float, L3-004 default restore, L3-005 persistence, L3-008
 //! builder slot). This module owns panel/menu placement, size and visibility
 //! only: it never reads or mutates document geometry, and it never creates a
@@ -837,7 +837,7 @@ impl DockLayout {
             }
         }
         // The reserved BUILDERS area is not user state: a document cannot move,
-        // hide, float or roll it up (OM9-L3-01-01-008), and it stays below the
+        // hide, float or roll it up (LAMYNUS-L3-01-01-008), and it stays below the
         // Project Manager. The check runs on the DOCUMENT's own values, before the
         // density pass renumbers the columns for their current membership.
         {

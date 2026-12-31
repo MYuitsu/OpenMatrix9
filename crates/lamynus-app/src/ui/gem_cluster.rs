@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Floating windows of the halo/cluster/baguette builders (`OM9-L2-04-11`).
+//! Floating windows of the halo/cluster/baguette builders (`LAMYNUS-L2-04-11`).
 //!
 //! The window is a view of the session only: every control edits the preview and the single
 //! Apply button commits one transaction through `Controller::gem_cluster_apply`. Cancel drops

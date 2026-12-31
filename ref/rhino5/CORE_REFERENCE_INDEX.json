@@ -151,23 +151,23 @@
     },
     "runtime": {
       "rhino5": "not_run_for_this_reference_index",
-      "freecad_om9": "not_run_for_this_reference_index",
+      "freecad_lamynus": "not_run_for_this_reference_index",
       "existing_checkpoint": "../../docs/validation/2026-10-09-rhino-core-p0.md",
       "rule": "Existing bounded P0/native results remain authoritative only for their stated slice; this source index neither resets them to not_run nor upgrades remaining fixtures to pass."
     }
   },
   "mandatory_workflow": [
-    "Select the exact RCORE capability and existing OM9 feature ID; read the current chapter/checkpoint and this index read_next before editing behavior.",
+    "Select the exact RCORE capability and existing LAMYNUS feature ID; read the current chapter/checkpoint and this index read_next before editing behavior.",
     "Read the mapped local guide pages, then the exact Rhino 5 command/variant help (F1 during the command or Command Help Auto-Update, PDF 23 / printed 15). For units, History and 3DM use dedicated help/API and native fixtures; guide overview is insufficient.",
     "Record Rhino 5 Windows SR/build, template, document/model/page units, absolute/relative/angular tolerances, options/default source, pre/postselection, CPlane/view, settings and plugin context. Explicit options, template defaults and current saved settings are distinct.",
-    "Separate source_verified facts (source/version/page or URL and observed contract), fixture_observed behavior (binary/input/results) and OM9_decision (chosen policy/threshold/migration). An unknown default stays unresolved until verified or explicitly chosen as OM9 policy.",
-    "Compare the current FreeCAD native UI/API/backend and OM9 adapter ownership/lifecycle against that exact contract. Reuse a primitive only when supported input/type/options/error/transaction semantics meet the slice; API existence is not parity.",
-    "Run representative Rhino 5 and FreeCAD/OM9 native fixtures with the same input and recorded context; measure geometry/topology/units/state, cancellation, Undo/Redo and persistence as relevant. Keep failures, unsupported/skipped/not_run and evidence gaps explicit. Update acceptance/status only to the scope actually demonstrated."
+    "Separate source_verified facts (source/version/page or URL and observed contract), fixture_observed behavior (binary/input/results) and LAMYNUS_decision (chosen policy/threshold/migration). An unknown default stays unresolved until verified or explicitly chosen as LAMYNUS policy.",
+    "Compare the current FreeCAD native UI/API/backend and LAMYNUS adapter ownership/lifecycle against that exact contract. Reuse a primitive only when supported input/type/options/error/transaction semantics meet the slice; API existence is not parity.",
+    "Run representative Rhino 5 and FreeCAD/LAMYNUS native fixtures with the same input and recorded context; measure geometry/topology/units/state, cancellation, Undo/Redo and persistence as relevant. Keep failures, unsupported/skipped/not_run and evidence gaps explicit. Update acceptance/status only to the scope actually demonstrated."
   ],
   "evidence_types": {
     "source_verified": "Guide/help/API location and version support a stated fact; this alone does not show implementation or solver equivalence.",
     "fixture_observed": "Native run in a named binary and input/context, with measured outcomes and assertion coverage.",
-    "OM9_decision": "Deliberate implementation choice, priority, bound, error policy, ownership or migration; do not attribute it to Rhino without a source/fixture."
+    "LAMYNUS_decision": "Deliberate implementation choice, priority, bound, error policy, ownership or migration; do not attribute it to Rhino without a source/fixture."
   },
   "counts": {
     "chapters": 12,
@@ -177,8 +177,8 @@
     "counts_meaning": "Copied ID coverage from current CAPABILITY_LOOKUP; counts are navigation/backlog counts, not completion percentages."
   },
   "companion_paths": {
-    "chapter_readme": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/README.md",
-    "capability_lookup": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
+    "chapter_readme": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/README.md",
+    "capability_lookup": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
     "source_audit": "../../docs/reviews/2026-10-09-rhino-core-gap-audit.md",
     "p0_checkpoint": "../../docs/validation/2026-10-09-rhino-core-p0.md"
   },
@@ -200,7 +200,7 @@
       "id": "RCORE-01",
       "title": "Kiểu đối tượng và ranh giới kernel",
       "priority": "P0",
-      "spec_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md",
+      "spec_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md",
       "guide_pdf_ranges": [
         {
           "start": 25,
@@ -239,7 +239,7 @@
           "content_verification": "Navigation and page identity checked where content returned; full options/defaults contract must be read for the implementation slice."
         }
       ],
-      "capability_lookup_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
+      "capability_lookup_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
       "capability_ids": [
         "RCORE-01.C01",
         "RCORE-01.C02",
@@ -288,11 +288,11 @@
         "compare": "Đối chiếu rational arc, face có lỗ, mặt trụ mở và CAD kèm mesh. Đo locus/weights, trim/area, closedness và representation trước-sau; preview/commit phải cùng contract.",
         "record": [
           "Rhino 5 Windows exact SR/build, template, model/page units, tolerances, saved settings and plugins",
-          "FreeCAD binary/modules/backend and OM9 working-tree hashes",
+          "FreeCAD binary/modules/backend and LAMYNUS working-tree hashes",
           "Exact command/variant/options, pre/postselection, CPlane/view/frame and input geometry",
           "Expected vs observed measurements and errors; Undo/Redo, cancel, persistence and stale job outcomes as applicable"
         ],
-        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/OM9, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
+        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/LAMYNUS, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
       },
       "evidence_gap": "Không suy kernel intersection/Boolean/refit hoặc bảo toàn parameterization từ guide/openNURBS, render mesh hay tên BRep."
     },
@@ -300,7 +300,7 @@
       "id": "RCORE-02",
       "title": "Units, tolerance và độ chính xác",
       "priority": "P0",
-      "spec_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/02-units-tolerances.md",
+      "spec_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/02-units-tolerances.md",
       "guide_pdf_ranges": [],
       "guide_coverage": "no_full_units_tolerance_contract_in_indexed_guide_sections",
       "help_references": [
@@ -317,7 +317,7 @@
           "content_verification": "Navigation and page identity checked where content returned; full options/defaults contract must be read for the implementation slice."
         }
       ],
-      "capability_lookup_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
+      "capability_lookup_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
       "capability_ids": [
         "RCORE-02.C01",
         "RCORE-02.C02",
@@ -369,19 +369,19 @@
         "compare": "So mm/inch và đổi precision; thử endpoint gap quanh τ cho đúng Join variant; đo geometry/context/Undo khi đổi units ở từng scale mode. Không áp rule Join cho mọi solver.",
         "record": [
           "Rhino 5 Windows exact SR/build, template, model/page units, tolerances, saved settings and plugins",
-          "FreeCAD binary/modules/backend and OM9 working-tree hashes",
+          "FreeCAD binary/modules/backend and LAMYNUS working-tree hashes",
           "Exact command/variant/options, pre/postselection, CPlane/view/frame and input geometry",
           "Expected vs observed measurements and errors; Undo/Redo, cancel, persistence and stale job outcomes as applicable"
         ],
-        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/OM9, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
+        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/LAMYNUS, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
       },
-      "evidence_gap": "Guide/layout tutorial không định nghĩa shared tolerance context. Default tài liệu help, template, setting hiện tại và ngưỡng solver OM9 phải ghi riêng."
+      "evidence_gap": "Guide/layout tutorial không định nghĩa shared tolerance context. Default tài liệu help, template, setting hiện tại và ngưỡng solver LAMYNUS phải ghi riêng."
     },
     {
       "id": "RCORE-03",
       "title": "Tọa độ, parser điểm và CPlane",
       "priority": "P0",
-      "spec_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/03-coordinates-cplanes.md",
+      "spec_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/03-coordinates-cplanes.md",
       "guide_pdf_ranges": [
         {
           "start": 39,
@@ -441,7 +441,7 @@
           "content_verification": "Navigation and page identity checked where content returned; full options/defaults contract must be read for the implementation slice."
         }
       ],
-      "capability_lookup_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
+      "capability_lookup_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
       "capability_ids": [
         "RCORE-03.C01",
         "RCORE-03.C02",
@@ -490,11 +490,11 @@
         "compare": "Dùng O=(10,20,30), X=(0,1,0), Y=(0,0,1), Z=(1,0,0): 1,2,3 phải đo world (13,21,32); thử w/r/wr với previous point reset, đổi view trước/sau first pick và lưu binary/source hash.",
         "record": [
           "Rhino 5 Windows exact SR/build, template, model/page units, tolerances, saved settings and plugins",
-          "FreeCAD binary/modules/backend and OM9 working-tree hashes",
+          "FreeCAD binary/modules/backend and LAMYNUS working-tree hashes",
           "Exact command/variant/options, pre/postselection, CPlane/view/frame and input geometry",
           "Expected vs observed measurements and errors; Undo/Redo, cancel, persistence and stale job outcomes as applicable"
         ],
-        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/OM9, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
+        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/LAMYNUS, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
       },
       "evidence_gap": "Guide xác nhận x,y và x,y,z theo CPlane; không dùng native record Circle cũ để kết luận binary hiện tại dùng world XYZ. UI CPlane còn pending theo checkpoint."
     },
@@ -502,7 +502,7 @@
       "id": "RCORE-04",
       "title": "Command engine và vòng đời tương tác",
       "priority": "P0",
-      "spec_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/04-command-engine.md",
+      "spec_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/04-command-engine.md",
       "guide_pdf_ranges": [
         {
           "start": 11,
@@ -565,7 +565,7 @@
           "content_verification": "Navigation and page identity checked where content returned; full options/defaults contract must be read for the implementation slice."
         }
       ],
-      "capability_lookup_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
+      "capability_lookup_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
       "capability_ids": [
         "RCORE-04.C01",
         "RCORE-04.C02",
@@ -602,7 +602,7 @@
         "fixture_parity": "not_claimed_by_reference_index"
       },
       "read_next": [
-        "Đọc prompts/options/repeat trên PDF 22 và exact feature command help; đối chiếu aliases/macros và Undo với command session OM9.",
+        "Đọc prompts/options/repeat trên PDF 22 và exact feature command help; đối chiếu aliases/macros và Undo với command session LAMYNUS.",
         "Read the current capability row, source symbols and P0 checkpoint before interpreting baseline source_inspected/not_run."
       ],
       "verify": {
@@ -616,11 +616,11 @@
         "compare": "Chạy cùng Circle/Line từ menu/CMD/F6/shortcut; thử Esc theo phase, repeat sau success/error/cancel, session Undo so document Undo và document-close/late-worker cleanup.",
         "record": [
           "Rhino 5 Windows exact SR/build, template, model/page units, tolerances, saved settings and plugins",
-          "FreeCAD binary/modules/backend and OM9 working-tree hashes",
+          "FreeCAD binary/modules/backend and LAMYNUS working-tree hashes",
           "Exact command/variant/options, pre/postselection, CPlane/view/frame and input geometry",
           "Expected vs observed measurements and errors; Undo/Redo, cancel, persistence and stale job outcomes as applicable"
         ],
-        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/OM9, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
+        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/LAMYNUS, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
       },
       "evidence_gap": "Command transcript, successful repeat candidate, point/session Undo, document Undo và associative History là các loại state riêng. Repeat whitelist P0 không đóng toàn command engine."
     },
@@ -628,7 +628,7 @@
       "id": "RCORE-05",
       "title": "Pick, snapping và constraints",
       "priority": "P0",
-      "spec_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/05-picking-snapping.md",
+      "spec_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/05-picking-snapping.md",
       "guide_pdf_ranges": [
         {
           "start": 45,
@@ -679,7 +679,7 @@
           "content_verification": "Navigation and page identity checked where content returned; full options/defaults contract must be read for the implementation slice."
         }
       ],
-      "capability_lookup_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
+      "capability_lookup_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
       "capability_ids": [
         "RCORE-05.C01",
         "RCORE-05.C02",
@@ -733,11 +733,11 @@
         "compare": "Đo accepted point và marker trên fixture CPlane xoay; previous/base khác nhau, Ortho/Planar/Project và visible/locked/hidden. Ghi setting thật và source/subelement identity; không tự đặt precedence còn chưa có evidence.",
         "record": [
           "Rhino 5 Windows exact SR/build, template, model/page units, tolerances, saved settings and plugins",
-          "FreeCAD binary/modules/backend and OM9 working-tree hashes",
+          "FreeCAD binary/modules/backend and LAMYNUS working-tree hashes",
           "Exact command/variant/options, pre/postselection, CPlane/view/frame and input geometry",
           "Expected vs observed measurements and errors; Undo/Redo, cancel, persistence and stale job outcomes as applicable"
         ],
-        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/OM9, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
+        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/LAMYNUS, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
       },
       "evidence_gap": "Lifecycle one-shot/suspend trong checkpoint không chứng minh geometric snapping, ranking hay precedence Project/Ortho/SmartTrack/Elevator/SnapToLocked."
     },
@@ -745,7 +745,7 @@
       "id": "RCORE-06",
       "title": "Selection, layer, group, block và Worksession",
       "priority": "P0/P1/P2",
-      "spec_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/06-selection-organization-blocks.md",
+      "spec_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/06-selection-organization-blocks.md",
       "guide_pdf_ranges": [
         {
           "start": 33,
@@ -853,7 +853,7 @@
           "content_verification": "Navigation and page identity checked where content returned; full options/defaults contract must be read for the implementation slice."
         }
       ],
-      "capability_lookup_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
+      "capability_lookup_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
       "capability_ids": [
         "RCORE-06.C01",
         "RCORE-06.C02",
@@ -908,11 +908,11 @@
         "compare": "Thử object cắt biên window, locked-visible layer và layer xóa giữa preview/commit; hai instance chung definition, Explode một instance và Worksession reference dùng creation input nhưng chặn Move.",
         "record": [
           "Rhino 5 Windows exact SR/build, template, model/page units, tolerances, saved settings and plugins",
-          "FreeCAD binary/modules/backend and OM9 working-tree hashes",
+          "FreeCAD binary/modules/backend and LAMYNUS working-tree hashes",
           "Exact command/variant/options, pre/postselection, CPlane/view/frame and input geometry",
           "Expected vs observed measurements and errors; Undo/Redo, cancel, persistence and stale job outcomes as applicable"
         ],
-        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/OM9, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
+        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/LAMYNUS, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
       },
       "evidence_gap": "Group/App::Link/import flatten không chứng minh block editor hay Worksession. Chương 06 vẫn not_run trong CAPABILITY_LOOKUP dù có bounded identity/I/O checkpoint liên quan."
     },
@@ -920,7 +920,7 @@
       "id": "RCORE-07",
       "title": "NURBS editing và modeling",
       "priority": "P0/P1",
-      "spec_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/07-nurbs-editing-modeling.md",
+      "spec_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/07-nurbs-editing-modeling.md",
       "guide_pdf_ranges": [
         {
           "start": 53,
@@ -1025,7 +1025,7 @@
           "content_verification": "Navigation and page identity checked where content returned; full options/defaults contract must be read for the implementation slice."
         }
       ],
-      "capability_lookup_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
+      "capability_lookup_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
       "capability_ids": [
         "RCORE-07.C01",
         "RCORE-07.C02",
@@ -1083,11 +1083,11 @@
         "compare": "Đo locus/basis sau knot/degree, cancel/Undo grip edit, trim hole sau Rebuild, seam/order của Loft và narrow spike của Fit; báo numerical bound/budget và continuity riêng.",
         "record": [
           "Rhino 5 Windows exact SR/build, template, model/page units, tolerances, saved settings and plugins",
-          "FreeCAD binary/modules/backend and OM9 working-tree hashes",
+          "FreeCAD binary/modules/backend and LAMYNUS working-tree hashes",
           "Exact command/variant/options, pre/postselection, CPlane/view/frame and input geometry",
           "Expected vs observed measurements and errors; Undo/Redo, cancel, persistence and stale job outcomes as applicable"
         ],
-        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/OM9, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
+        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/LAMYNUS, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
       },
       "evidence_gap": "Tutorial success, valid basis hay coarse sampled deviation không chứng minh shared solver, G0/G1/G2, knot/domain semantics hoặc full NURBS editor."
     },
@@ -1095,7 +1095,7 @@
       "id": "RCORE-08",
       "title": "Analysis, diagnostic và repair",
       "priority": "P1",
-      "spec_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/08-analysis-repair.md",
+      "spec_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/08-analysis-repair.md",
       "guide_pdf_ranges": [
         {
           "start": 93,
@@ -1206,7 +1206,7 @@
           "content_verification": "Navigation and page identity checked where content returned; full options/defaults contract must be read for the implementation slice."
         }
       ],
-      "capability_lookup_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
+      "capability_lookup_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
       "capability_ids": [
         "RCORE-08.C01",
         "RCORE-08.C02",
@@ -1263,11 +1263,11 @@
         "compare": "Dùng known curvature/naked seam/draft CPlane và invalid preconditions; đo before/after topology/deviation khi RebuildEdges hoặc repair, reject không mutation/Undo giả; giữ diagnostic read-only theo contract.",
         "record": [
           "Rhino 5 Windows exact SR/build, template, model/page units, tolerances, saved settings and plugins",
-          "FreeCAD binary/modules/backend and OM9 working-tree hashes",
+          "FreeCAD binary/modules/backend and LAMYNUS working-tree hashes",
           "Exact command/variant/options, pre/postselection, CPlane/view/frame and input geometry",
           "Expected vs observed measurements and errors; Undo/Redo, cancel, persistence and stale job outcomes as applicable"
         ],
-        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/OM9, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
+        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/LAMYNUS, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
       },
       "evidence_gap": "Zebra/EMap/shaded không tự chứng nhận G2, closedness hoặc archive integrity; validity/BOP coverage và skipped/not_run phải giữ rõ. PDF liên kết Audit3dmFile tới audit.htm."
     },
@@ -1275,7 +1275,7 @@
       "id": "RCORE-09",
       "title": "Associative History và dependency identity",
       "priority": "P0",
-      "spec_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/09-history-dependencies.md",
+      "spec_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/09-history-dependencies.md",
       "guide_pdf_ranges": [
         {
           "start": 98,
@@ -1326,7 +1326,7 @@
           "content_verification": "Navigation and page identity checked where content returned; full options/defaults contract must be read for the implementation slice."
         }
       ],
-      "capability_lookup_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
+      "capability_lookup_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
       "capability_ids": [
         "RCORE-09.C01",
         "RCORE-09.C02",
@@ -1362,7 +1362,7 @@
         "fixture_parity": "not_claimed_by_reference_index"
       },
       "read_next": [
-        "Đọc History help và replay/API của đúng command family trước; dùng Guide 98 chỉ để định vị ghi chú dimension. Đọc P0 checkpoint và policy OM9 Record/Update/Detach riêng.",
+        "Đọc History help và replay/API của đúng command family trước; dùng Guide 98 chỉ để định vị ghi chú dimension. Đọc P0 checkpoint và policy LAMYNUS Record/Update/Detach riêng.",
         "Read the current capability row, source symbols and P0 checkpoint before interpreting baseline source_inspected/not_run."
       ],
       "verify": {
@@ -1375,22 +1375,22 @@
           "RCORE-09.T11",
           "RCORE-09.T12"
         ],
-        "compare": "Thử hai thế hệ, topology change, Record/Update matrix, child lock/clear, Undo/delete và cold restore; ghi family/version/IDs/units/frame, trạng thái dirty/failed và replay metadata; Rhino và OM9 decision so riêng.",
+        "compare": "Thử hai thế hệ, topology change, Record/Update matrix, child lock/clear, Undo/delete và cold restore; ghi family/version/IDs/units/frame, trạng thái dirty/failed và replay metadata; Rhino và LAMYNUS decision so riêng.",
         "record": [
           "Rhino 5 Windows exact SR/build, template, model/page units, tolerances, saved settings and plugins",
-          "FreeCAD binary/modules/backend and OM9 working-tree hashes",
+          "FreeCAD binary/modules/backend and LAMYNUS working-tree hashes",
           "Exact command/variant/options, pre/postselection, CPlane/view/frame and input geometry",
           "Expected vs observed measurements and errors; Undo/Redo, cancel, persistence and stale job outcomes as applicable"
         ],
-        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/OM9, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
+        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/LAMYNUS, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
       },
-      "evidence_gap": "Guide không đặc tả graph/schema/migration/identity. OM9 Detach/Undo hoặc dirty-state policy là quyết định OM9; không suy giống HistoryPurge hoặc Rhino queue từ FreeCAD recompute."
+      "evidence_gap": "Guide không đặc tả graph/schema/migration/identity. LAMYNUS Detach/Undo hoặc dirty-state policy là quyết định LAMYNUS; không suy giống HistoryPurge hoặc Rhino queue từ FreeCAD recompute."
     },
     {
       "id": "RCORE-10",
       "title": "Persistence, 3DM và clipboard",
       "priority": "P0",
-      "spec_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/10-persistence-3dm-clipboard.md",
+      "spec_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/10-persistence-3dm-clipboard.md",
       "guide_pdf_ranges": [],
       "guide_coverage": "no_3dm_or_clipboard_preservation_contract_in_indexed_guide_sections",
       "help_references": [
@@ -1467,7 +1467,7 @@
           "content_verification": "Navigation and page identity checked where content returned; full options/defaults contract must be read for the implementation slice."
         }
       ],
-      "capability_lookup_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
+      "capability_lookup_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
       "capability_ids": [
         "RCORE-10.C01",
         "RCORE-10.C02",
@@ -1521,11 +1521,11 @@
         "compare": "Import mixed rational CAD/trim/solid/mesh; sửa A, xóa B, tạo C rồi xuất/mở/edit/save thực trong Rhino 5 và reimport; kiểm units/table remap/nested transform, cold FCStd và clipboard riêng từng chiều.",
         "record": [
           "Rhino 5 Windows exact SR/build, template, model/page units, tolerances, saved settings and plugins",
-          "FreeCAD binary/modules/backend and OM9 working-tree hashes",
+          "FreeCAD binary/modules/backend and LAMYNUS working-tree hashes",
           "Exact command/variant/options, pre/postselection, CPlane/view/frame and input geometry",
           "Expected vs observed measurements and errors; Undo/Redo, cancel, persistence and stale job outcomes as applicable"
         ],
-        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/OM9, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
+        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/LAMYNUS, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
       },
       "evidence_gap": "Guide hoặc archive version 5/parser reread không chứng minh Rhino-readable edited output, units, structural blocks, userdata/History hay hai chiều binary clipboard. FCStd khác 3DM."
     },
@@ -1533,7 +1533,7 @@
       "id": "RCORE-11",
       "title": "Annotation, Make2D, Layout/Detail và print",
       "priority": "P1/P2",
-      "spec_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/11-annotation-layout-print.md",
+      "spec_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/11-annotation-layout-print.md",
       "guide_pdf_ranges": [
         {
           "start": 98,
@@ -1617,7 +1617,7 @@
           "content_verification": "Navigation and page identity checked where content returned; full options/defaults contract must be read for the implementation slice."
         }
       ],
-      "capability_lookup_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
+      "capability_lookup_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
       "capability_ids": [
         "RCORE-11.C01",
         "RCORE-11.C02",
@@ -1654,7 +1654,7 @@
         "fixture_parity": "not_claimed_by_reference_index"
       },
       "read_next": [
-        "Đọc Guide dimension/space và layout tutorial; đọc Make2D projection option, Detail scale/lock và Print help trước khi nối Draft/TechDraw/OM9 Layout Tools.",
+        "Đọc Guide dimension/space và layout tutorial; đọc Make2D projection option, Detail scale/lock và Print help trước khi nối Draft/TechDraw/LAMYNUS Layout Tools.",
         "Read the current capability row, source symbols and P0 checkpoint before interpreting baseline source_inspected/not_run."
       ],
       "verify": {
@@ -1669,11 +1669,11 @@
         "compare": "So snapshot/History dimension, Dot pixel size; Make2D trên CPlane dịch/xoay; Detail parallel paper:model 2:1 đo line 20 mm thành 40 mm trên PDF, lock pan/zoom và perspective-scale gate.",
         "record": [
           "Rhino 5 Windows exact SR/build, template, model/page units, tolerances, saved settings and plugins",
-          "FreeCAD binary/modules/backend and OM9 working-tree hashes",
+          "FreeCAD binary/modules/backend and LAMYNUS working-tree hashes",
           "Exact command/variant/options, pre/postselection, CPlane/view/frame and input geometry",
           "Expected vs observed measurements and errors; Undo/Redo, cancel, persistence and stale job outcomes as applicable"
         ],
-        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/OM9, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
+        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/LAMYNUS, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
       },
       "evidence_gap": "Layout/Make2D đã có spec; guide overview world XY không ghi đè help Current CPlane. Ví dụ page 11×8.5 inch và scale 1:1 không phải defaults chung."
     },
@@ -1681,7 +1681,7 @@
       "id": "RCORE-12",
       "title": "Display, render và resource lifecycle",
       "priority": "P1/P2",
-      "spec_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/12-display-render-resources.md",
+      "spec_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/12-display-render-resources.md",
       "guide_pdf_ranges": [
         {
           "start": 39,
@@ -1777,7 +1777,7 @@
           "content_verification": "Navigation and page identity checked where content returned; full options/defaults contract must be read for the implementation slice."
         }
       ],
-      "capability_lookup_path": "../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
+      "capability_lookup_path": "../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/CAPABILITY_LOOKUP.json",
       "capability_ids": [
         "RCORE-12.C01",
         "RCORE-12.C02",
@@ -1831,11 +1831,11 @@
         "compare": "Đổi display/mesh density mà CAD không đổi; thử revision/Undo cache, material inheritance, missing/relink texture và stale/cancel/close. Phân biệt capture/renderer; output dimensions/channels và write errors phải đo.",
         "record": [
           "Rhino 5 Windows exact SR/build, template, model/page units, tolerances, saved settings and plugins",
-          "FreeCAD binary/modules/backend and OM9 working-tree hashes",
+          "FreeCAD binary/modules/backend and LAMYNUS working-tree hashes",
           "Exact command/variant/options, pre/postselection, CPlane/view/frame and input geometry",
           "Expected vs observed measurements and errors; Undo/Redo, cancel, persistence and stale job outcomes as applicable"
         ],
-        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/OM9, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
+        "parity_gate": "Run the relevant representative fixtures in Rhino 5 and native FreeCAD/LAMYNUS, and close the full acceptance scope before claiming that scope as parity. This index does not execute or pass fixtures."
       },
       "evidence_gap": "Viewport capture, EMap hoặc Rendered label không chứng minh production renderer; mesh/cache/resource lifecycle và plugin availability cần fixture/backend evidence riêng."
     }

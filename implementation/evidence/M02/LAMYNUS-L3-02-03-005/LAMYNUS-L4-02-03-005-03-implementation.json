@@ -1,0 +1,16 @@
+{
+  "l4": "LAMYNUS-L4-02-03-005-03",
+  "role": "IMPLEMENT",
+  "l3": "LAMYNUS-L3-02-03-005",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "implementation": "SnapKind has a deterministic priority; SnapState filters a one-shot kind for one query, accept clears it, and cancel also consumes it.",
+  "source_paths": [
+    "crates/lamynus-scene/src/osnap.rs",
+    "crates/lamynus-app/src/ui.rs"
+  ],
+  "tests": [
+    "lamynus-scene osnap: 11 passed",
+    "lamynus-app osnap UI: 3 passed"
+  ]
+}

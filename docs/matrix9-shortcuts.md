@@ -6,19 +6,19 @@ Nguồn: các mô tả tại `ref/matrix9/Lamynus_Codex_Spec_v1/specs/01-core`. 
 
 | Phím | Lệnh / tác dụng gốc | Trạng thái bản thử | Spec |
 |---|---|---|---|
-| F2 | `CommandHistory` | Mở hoặc đóng cửa sổ lịch sử CMD chỉ đọc. Nút Command History trong Info & Settings cũng mở cùng cửa sổ. | OM9-INFO-004 |
-| F4 | Gốc mặt phẳng dựng hiện tại | Nhận điểm gốc trong Line, Polyline, Distance, Angle, PictureFrame; chỉ F4 không kèm Ctrl/Alt/Shift, ngoài hộp thoại | OM9-VIEWPORT-001 |
-| F5 | `CenterViewport` | Đưa camera của viewport đang dùng về tâm, giữ mức zoom | OM9-VIEW-012 |
-| F6 | Menu ngữ cảnh | Có 8 nhóm gốc; nội dung đọc từ ContextMenu.xml gốc theo lựa chọn. Chỉ lệnh đã có handler được bật | OM9-F6-001 |
-| F7 | Lưới viewport hiện tại | Bật/tắt riêng khung đang dùng, kể cả khi CMD có focus | OM9-DISPLAY-004 |
-| F8 | `Ortho` | Bật/tắt trạng thái lưu, dùng cho chuột Line/Polyline và PictureFrame | OM9-SNAP-014 |
-| F10 | `PointsOn` | Đã giữ đúng phím/tên; công cụ chỉnh control points chưa có | OM9-TOP11-001 |
-| Ctrl+T | `Properties` | Mở bảng thuộc tính FreeCAD của đối tượng được chọn | OM9-INFO-001 |
-| Ctrl+Q | `Group` | Đã giữ đúng phím/tên; Group chưa có handler hình học | OM9-UTIL-012 |
-| Ctrl+W | `UnGroup` | Đã giữ đúng phím/tên; UnGroup chưa có handler hình học | OM9-UTIL-015 |
-| Ctrl+Alt+C | `gvCenterObjects` | Đã giữ đúng phím/tên; thao tác đưa đối tượng về tâm chưa có | OM9-UTIL-011 |
+| F2 | `CommandHistory` | Mở hoặc đóng cửa sổ lịch sử CMD chỉ đọc. Nút Command History trong Info & Settings cũng mở cùng cửa sổ. | LAMYNUS-INFO-004 |
+| F4 | Gốc mặt phẳng dựng hiện tại | Nhận điểm gốc trong Line, Polyline, Distance, Angle, PictureFrame; chỉ F4 không kèm Ctrl/Alt/Shift, ngoài hộp thoại | LAMYNUS-VIEWPORT-001 |
+| F5 | `CenterViewport` | Đưa camera của viewport đang dùng về tâm, giữ mức zoom | LAMYNUS-VIEW-012 |
+| F6 | Menu ngữ cảnh | Có 8 nhóm gốc; nội dung đọc từ ContextMenu.xml gốc theo lựa chọn. Chỉ lệnh đã có handler được bật | LAMYNUS-F6-001 |
+| F7 | Lưới viewport hiện tại | Bật/tắt riêng khung đang dùng, kể cả khi CMD có focus | LAMYNUS-DISPLAY-004 |
+| F8 | `Ortho` | Bật/tắt trạng thái lưu, dùng cho chuột Line/Polyline và PictureFrame | LAMYNUS-SNAP-014 |
+| F10 | `PointsOn` | Đã giữ đúng phím/tên; công cụ chỉnh control points chưa có | LAMYNUS-TOP11-001 |
+| Ctrl+T | `Properties` | Mở bảng thuộc tính FreeCAD của đối tượng được chọn | LAMYNUS-INFO-001 |
+| Ctrl+Q | `Group` | Đã giữ đúng phím/tên; Group chưa có handler hình học | LAMYNUS-UTIL-012 |
+| Ctrl+W | `UnGroup` | Đã giữ đúng phím/tên; UnGroup chưa có handler hình học | LAMYNUS-UTIL-015 |
+| Ctrl+Alt+C | `gvCenterObjects` | Đã giữ đúng phím/tên; thao tác đưa đối tượng về tâm chưa có | LAMYNUS-UTIL-011 |
 
-Giữ Shift đảo tạm Ortho khi đặt điểm bằng chuột. Theo OM9-SNAP-014, Main O-Snap phải On; khi Off, Ortho không ràng buộc điểm. Tọa độ nhập CMD được giữ nguyên. Distance/Angle chưa dùng trạng thái F8 để ràng buộc điểm chuột.
+Giữ Shift đảo tạm Ortho khi đặt điểm bằng chuột. Theo LAMYNUS-SNAP-014, Main O-Snap phải On; khi Off, Ortho không ràng buộc điểm. Tọa độ nhập CMD được giữ nguyên. Distance/Angle chưa dùng trạng thái F8 để ràng buộc điểm chuột.
 
 Ctrl + kéo chuột trái zoom viewport hiện tại. Enter xác nhận CMD hoặc kết thúc Polyline trong viewport; Esc hủy công cụ đang chạy. Các tổ hợp sửa văn bản như Ctrl+A/C/V/Z vẫn theo ô nhập liệu.
 

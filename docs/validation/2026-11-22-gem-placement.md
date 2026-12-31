@@ -82,7 +82,7 @@ hoàn, các phép đặt tổng quát, desktop hoặc đối chiếu Matrix9.
 
 - Mỗi station đặt trên mặt giữ Angle và Flip tại thời điểm bấm; link ghi hai giá trị này cùng UV. Fixture B-rep kiểm hai viên khác Angle/Flip trong cùng lượt; fixture mặt NURBS lưu/mở bản vẽ và đọc lại Angle. Link cũ thiếu các trường mới vẫn đọc được. Chưa triển khai Follow theo các trường này, chưa chứng nhận archive B-rep.
 - `Grid=` trên mặt NURBS dùng hướng trim, Flip và Vertical Offset thống nhất với nhánh đặt từng viên. Fixture grid kiểm Flip/Offset, preview/Apply/Undo và normal trim đảo; không áp dụng cho Grid B-rep vốn chưa hỗ trợ.
-- Một fixture OCCT dùng mặt NURBS bậc hai có lỗ trim: hai tia từ hướng khác nhau đến cùng UV, từ chối tia vào lỗ, kiểm normal và offset 0,4 mm so với phép đánh giá nguồn, Apply hai viên và Undo một bước. Toàn bộ 107 kiểm thử integration `gem_placement` bật OCCT đạt trên Windows (`L:/om9-target`, `-j 2`). Đây là kiểm thử controller, chưa chứng minh chuột/viewport GPU hoặc mặt trong B-rep nhiều mặt.
+- Một fixture OCCT dùng mặt NURBS bậc hai có lỗ trim: hai tia từ hướng khác nhau đến cùng UV, từ chối tia vào lỗ, kiểm normal và offset 0,4 mm so với phép đánh giá nguồn, Apply hai viên và Undo một bước. Toàn bộ 107 kiểm thử integration `gem_placement` bật OCCT đạt trên Windows (`L:/lamynus-target`, `-j 2`). Đây là kiểm thử controller, chưa chứng minh chuột/viewport GPU hoặc mặt trong B-rep nhiều mặt.
 - Vòng Spacing của Gems tham chiếu giữ ID và đọc vị trí, cỡ từ document đang mở, thay vì giữ snapshot cũ; nhãn đếm theo nguồn còn tồn tại. Fixture CMD `Gems=On` kiểm hai viên trùng vị trí, thay placement và xóa một viên trong document thử. Bộ integration `gem_placement` bật OCCT sau thay đổi đạt 108 kiểm thử. Chưa kiểm thao tác chuột, GPU hay quy luật hiện vòng theo khoảng cách của Matrix.
 - API kernel lấy giao điểm, UV, tiếp tuyến và normal có hướng trên một mặt B-rep có ID; witness không khớp bị từ chối, tia không chạm trả `None`. Phép giao chạy trên mặt nguồn; khung được đưa về thế giới và normal dùng nghịch đảo chuyển vị. Fixture cầu kiểm UV không đổi với scale không đều, shear và phản chiếu; hộp kiểm hai mặt và witness thực từ scene. Dung sai nguồn được chọn bảo thủ theo một cận trên của độ co giãn placement, có thể từ chối điểm sát biên.
 - Builder Gem on Surface đã nối một mặt canonical B-rep qua chọn viewport và witness scene; giữ stamp nguồn, preview và Apply cùng frame, ghi ID mặt và UV, Undo một bước. Fixture controller kiểm witness sai, Offset, preview/Apply và từ chối khi nguồn bị xóa; fixture egui kiểm hai lần click trên hộp. Snap và constraint Curve dùng phép tìm điểm gần nhất trên mặt trim nguồn để lấy UV và frame, không cần bắn lại tia qua điểm snap; fixture hộp kiểm snap đúng/sai mặt và curve phẳng. Fixture controller mặt B-rep cong với lỗ trim kiểm snap tới điểm hợp lệ, từ chối snap trong lỗ, normal, từ chối tia vào lỗ và Undo. Nghiệm ở biên trim, nhiều nghiệm hoặc ngoài dung sai bảo thủ có thể bị từ chối. Link cũ không có `surface_face` vẫn đọc được; fixture kiểm roundtrip extension và Flip. Chưa kiểm desktop/GPU, B-rep nhập dạng NativeBrep, các placement và trim tổng quát; Grid B-rep chưa hỗ trợ. Thử lưu/mở bản vẽ chứa B-rep bị từ chối vì môi trường test thiếu fingerprint worker đóng gói, nên chưa chứng nhận archive hoặc Follow mặt sau mở lại.
@@ -105,20 +105,20 @@ hoàn, các phép đặt tổng quát, desktop hoặc đối chiếu Matrix9.
 
 - Gem on Curve cơ bản có thêm tay nắm Size, End Size khi bật taper, Spacing, Z Offset và Roll, nối với cùng tùy chọn của panel và CMD. Fixture egui qua workbench kéo cả năm tay nắm trên hai viewport, kiểm transform preview trùng kết quả Apply và Undo; 15 fixture `ui::gem::preview_tests` đạt. Chưa kiểm chuột thật trên Windows hoặc đối chiếu hình thức và hành vi với Matrix9.
 - Object cho phép bấm chọn một đối tượng hoặc dùng các đối tượng đang chọn; CMD nhận `ObjectType=Object`. Preview vẽ hình nguồn theo các trạm; Apply sao chép hình học và placement trong một transaction, lưu recipe để gọi Edit Gem on Curve sau lưu/mở. Fixture kiểm hai curve nguồn, scale, Undo, lưu/mở và sửa lại; một fixture kiểm định danh và thông số cục bộ khi nguồn là gem, và một fixture egui kiểm các đoạn preview. Nguồn có stamp, Apply từ chối nếu nguồn bị xóa. Độ rộng đo theo trục X thế giới: B-rep khi bật OCCT, đoạn thẳng, cung tròn và polycurve chỉ gồm các đoạn này dùng hình học nguồn; các loại còn lại dùng các điểm hiển thị đã biến đổi, nên vẫn phụ thuộc lấy mẫu. Fixture đường chéo xoay kiểm lỗi phóng đại do biến đổi hộp bao; fixture OCCT tạo cầu B-rep, đo, sao chép và Undo đã đạt. Chưa chứng nhận instance lồng, mọi topology, viewport Windows hay đối chiếu Matrix. Browser và Show Prongs cho Object chưa có.
-- `cargo check -p om9-app --lib -j 2` với OCCT đã đạt. Bộ unit `--lib` với OCCT chưa biên dịch do nhiều fixture B-rep cũ không khớp API hiện tại; kết quả này không được tính là kiểm thử đạt.
+- `cargo check -p lamynus-app --lib -j 2` với OCCT đã đạt. Bộ unit `--lib` với OCCT chưa biên dịch do nhiều fixture B-rep cũ không khớp API hiện tại; kết quả này không được tính là kiểm thử đạt.
 - Nguồn Object dạng đoạn thẳng, cung tròn hoặc polycurve chỉ gồm các đoạn này nay đo trực tiếp cực trị X từ hình học và placement, thay vì phụ thuộc các điểm render. Bảy unit fixture không bật OCCT đạt, gồm đoạn xoay, cung một phần có miền góc riêng, phép shear và polycurve lồng đảo chiều; NURBS và polycurve chứa NURBS vẫn dùng điểm hiển thị. Các fixture này chưa xác nhận kết quả đối chiếu Matrix9 hoặc mọi placement.
 
 ## Gem on Curve Multi — kiểm tra nguồn, 2026-11-28
 
 - Panel dock có ô Primary/Secondary và cho chọn lần lượt sau khi mở. Square và Hex tính vị trí hàng phụ từ các tiết diện vuông góc với tiếp tuyến hàng trước; nguồn phụ được phân phía và sắp gần–xa. Hex luân phiên các hàng xen kẽ. Fixture kiểm các đường thẳng song song ở hai phía, một đường phụ dài hơn và thứ tự chọn gần–xa đảo ngược; kiểm Apply/Undo.
 - Arrow thu dần hàng đá ở cả hai đầu. Fixture đường thẳng song song kiểm một hàng chính năm viên và ba hàng phụ mỗi phía lần lượt có bốn, ba, hai viên, cùng vị trí và Undo. Chưa xác nhận tương đương Matrix trên đường cong.
-- Đối chiếu `CalcGems` trong bản decompile cho thấy các tham số giao với curve phụ được giữ đầy đủ để tính hàng tiếp theo, độc lập số đá thực sự hiển thị. OM9 đã tách các điểm tham chiếu này khỏi hàng hiển thị: Hex trả lại năm viên ở hàng thứ hai trong fixture năm viên. ArrowPos và ArrowNeg căn về hai đầu đối nhau; fixture bốn hàng phụ kiểm số viên 4/4/3/3, vị trí đầu và Undo. Nội suy và offset vẫn là xấp xỉ, chưa xác nhận parity trên curve cong hay Matrix desktop.
+- Đối chiếu `CalcGems` trong bản decompile cho thấy các tham số giao với curve phụ được giữ đầy đủ để tính hàng tiếp theo, độc lập số đá thực sự hiển thị. LAMYNUS đã tách các điểm tham chiếu này khỏi hàng hiển thị: Hex trả lại năm viên ở hàng thứ hai trong fixture năm viên. ArrowPos và ArrowNeg căn về hai đầu đối nhau; fixture bốn hàng phụ kiểm số viên 4/4/3/3, vị trí đầu và Undo. Nội suy và offset vẫn là xấp xỉ, chưa xác nhận parity trên curve cong hay Matrix desktop.
 - SquarePinched bỏ hai viên hai đầu hàng chính nhưng vẫn dùng các điểm đó làm tham chiếu. Hàng phụ dịch hai viên đầu về phía hàng chính, với offset cuối khác nhau theo phía như nhánh decompile. Fixture đường thẳng kiểm hàng chính ba viên, hai hàng phụ mỗi phía năm viên, offset và Undo. Độ chính xác trên curve cong và cỡ biến thiên chưa được xác nhận.
 - Hàng phụ tính đường kính từ khoảng cách dây cung giữa các tiết diện kề, tỷ số khoảng cách thực tế/nguồn của hàng chính và khe thực tế theo công thức đã đọc trong `CalcGems`; viên chia giữa hai điểm dùng cỡ trung bình. Tham số giao trên curve nguồn được giữ riêng với điểm đặt lệch khi chuyển sang hàng kế. Fixture đường phụ thẳng nghiêng kiểm đường kính theo công thức. Ánh xạ offset và nội suy giữa các tiết diện vẫn xấp xỉ, chưa đối chiếu Matrix với hàng cong hoặc thay đổi cỡ liên tục.
 - Liên kết placement có thêm offset tiếp tuyến tùy chọn, mặc định bằng 0 khi đọc dữ liệu cũ. Điều này cho phép lưu viên có điểm gần nhất nằm ở đầu mút curve và giữ vị trí khi Follow. Fixture đường phụ nghiêng có đầu mút trùng giới hạn hàng kiểm offset khác 0 và Follow giữ nguyên transform; chưa xác nhận cách tái tính cả hàng sau khi nguồn thay đổi.
 - Với viên xen giữa hai tiết diện, điểm chia theo bán kính và được chiếu lại từng curve theo `GetParamSplit`; offset được nội suy giữa hai tiết diện. Fixture Hex trên một đoạn của hai đường tròn đồng tâm kiểm bán kính, Z Offset và Undo. Chưa kiểm curve 3D tổng quát.
 - Panel và CMD hỗ trợ Placement = Culet/Girdle/Table, mặc định Girdle theo constructor Matrix. Shift được tính theo chiều cao của từng viên sau khi chia hàng; fixture kiểm cả ba chế độ, Z Offset và Follow cho hai hàng thẳng. Chưa đối chiếu trực tiếp hình dáng viên Matrix hoặc orientation trên mặt cong.
-- Taper Diameter, End Size và Taper Spacing được nối vào panel và CMD. Fixture đường thẳng kiểm hàng chính 2–4 mm, cỡ tính lại ở hàng phụ, khe tăng dần và Undo. Các chế độ chia, curve cong và kết quả so với Matrix vẫn cần kiểm thêm; `Step=` là tùy chọn tương thích OM9 theo bước tâm.
+- Taper Diameter, End Size và Taper Spacing được nối vào panel và CMD. Fixture đường thẳng kiểm hàng chính 2–4 mm, cỡ tính lại ở hàng phụ, khe tăng dần và Undo. Các chế độ chia, curve cong và kết quả so với Matrix vẫn cần kiểm thêm; `Step=` là tùy chọn tương thích LAMYNUS theo bước tâm.
 - Mirror chia đôi khoảng đang chọn khi bật và khôi phục khoảng khi tắt; hàng tạo thêm giữ một viên giữa và phản chiếu cỡ. Fixture hai đường thẳng kiểm trường hợp viên giữa không trùng điểm cuối yêu cầu, hai hàng, bật/tắt và Undo. Vị trí phản chiếu hiện tính theo chiều dài cung; Matrix dò khoảng cách giữa các viên, nên curve cong và các chế độ chia chưa được xác nhận tương đương.
 - Close reseam đường chính tại Start, tạo hàng khép kín và bổ sung viên xen qua seam cho Hex; fixture hai đường tròn đồng tâm kiểm số viên, điểm bắt đầu 25%, không trùng, tổng chiều dài các khoảng và Follow. Chưa xác nhận seam của Arrow/SquarePinched, các NURBS kín, clearance ở seam hoặc đối chiếu Matrix.
 - Viewport có tay nắm Start/End, Size/End Size, Spacing, Row Spacing, Z Offset và Roll dùng cùng tùy chọn của panel; End ẩn khi Close. Fixture egui qua toàn workbench kéo Start, Size và Row Spacing, kiểm preview và Undo; các tay nắm còn lại chưa được kiểm tương tác đầu-cuối trên Multi hay viewport Windows.
@@ -126,21 +126,21 @@ hoàn, các phép đặt tổng quát, desktop hoặc đối chiếu Matrix9.
 - Bộ tìm giao tiết diện xét thêm cực trị có đổi dấu đạo hàm giữa các mẫu, rồi tinh chỉnh tiếp xúc và các giao điểm hai bên cực trị; các biên đoạn polycurve và knot NURBS cũng được thêm vào tập mẫu. Unit test kiểm tiếp xúc và hai giao điểm gần nhau trên đường tròn, cùng giao trên polycurve 256 đoạn ở cả hai chiều. Bộ lấy mẫu vẫn hữu hạn nên chưa bảo đảm mọi cực trị, đặc biệt trên NURBS phức tạp.
 - Panel và CMD hỗ trợ Culet = Down/F4/YAxis cùng Flip; YAxis là mặc định theo constructor Matrix. Có thể chọn guide Curve/Point/Surface để xác định hướng; fixture dùng hai hàng thẳng kiểm từng loại guide và Follow, xóa guide sau preview thì Apply từ chối. Surface có Pull: fixture mặt phẳng kiểm vị trí sau chiếu, Z Offset và Follow cả hàng. Orientation và phép chiếu hiện được đánh giá tại trạm trên curve nguồn; Matrix dùng vị trí tạo đá nên chưa xác nhận tương đương khi hàng bị offset, trên mặt cong hoặc mặt trim.
 - Row Spacing hiện dịch hàng phụ theo hướng giữa hai curve; offset được biểu diễn trong frame nguồn để Follow giữ vị trí. Fixture Square kiểm hai đường thẳng song song, đường phụ nghiêng theo không gian, Z Offset và Follow. Size Multi mặc định 1,5 mm, Row Spacing 0,1 mm theo constructor đã đọc.
-- Start/End mặc định 20%/80%; Spacing mặc định 0,1 mm và dùng làm khe dọc hàng chính. Panel có Spacing, Size Gems và Fixed; `Step=` là cách gọi OM9 cũ theo bước tâm. Spacing âm chỉ được chấp nhận với overlap tường minh và bước tâm dương. Fixture đường thẳng có phần dư phân biệt ba chế độ và kiểm Spacing âm.
+- Start/End mặc định 20%/80%; Spacing mặc định 0,1 mm và dùng làm khe dọc hàng chính. Panel có Spacing, Size Gems và Fixed; `Step=` là cách gọi LAMYNUS cũ theo bước tâm. Spacing âm chỉ được chấp nhận với overlap tường minh và bước tâm dương. Fixture đường thẳng có phần dư phân biệt ba chế độ và kiểm Spacing âm.
 - Đây là bước đầu, chưa phải parity Matrix: bộ tìm giao đường cong phi tuyến lấy mẫu hữu hạn và không bảo đảm bắt mọi giao tiếp xúc hoặc nhiều cực trị trong một khoảng; từ chối nếu không tìm thấy giao hoặc curve nằm trong tiết diện. Follow giữ offset tương đối từng curve, chưa chứng minh liên kết lại các hàng khi primary đổi. Bộ chia dùng khoảng cách cung/đường bao chiếu, chưa kiểm clearance tổng quát. Chưa kiểm đường cong 3D, seam của các mẫu khác, thay đổi placement, panel desktop hay đối chiếu Matrix.
-- Các curve đều có stamp. Nếu một curve bị xóa sau preview, cả đổi tham số lẫn Apply đều bị từ chối, không tạo đá; không nhận cùng một curve hai lần khi chọn trong phiên. `cargo test -p om9-app --no-default-features --test gem_placement -j 2`: 100 kiểm thử đạt; `cargo test -p om9-core --test gem_placement -j 2`: 28 kiểm thử đạt ở lượt trước, gồm đọc liên kết cũ và ghi offset mới. Hai fixture kéo tay nắm Start của Advanced và Multi qua workbench đạt; fixture Multi cũng kéo Size.
+- Các curve đều có stamp. Nếu một curve bị xóa sau preview, cả đổi tham số lẫn Apply đều bị từ chối, không tạo đá; không nhận cùng một curve hai lần khi chọn trong phiên. `cargo test -p lamynus-app --no-default-features --test gem_placement -j 2`: 100 kiểm thử đạt; `cargo test -p lamynus-core --test gem_placement -j 2`: 28 kiểm thử đạt ở lượt trước, gồm đọc liên kết cũ và ghi offset mới. Hai fixture kéo tay nắm Start của Advanced và Multi qua workbench đạt; fixture Multi cũng kéo Size.
 - Lọc rộng `--lib multi_` từng lỗi ở ca Split do fixture tìm nút Undo trong toolbar thử nghiệm cũ, trong khi workspace dùng Icon History. Đã chuyển fixture sang click Undo/Redo thật của Icon History; ca Split chạy riêng và cả năm ca trong bộ lọc `multi_` đều đạt. Đây chưa phải nghiệm thu toàn bộ giao diện.
 
 ## Gem on Curve Advanced — panel từng phần, 2026-11-28
 
-- Panel được đăng ký với dock và dùng các ô hình cho vị trí đầu/cuối, khe, cỡ đầu/cuối, Z Offset và Rotate. Start/End mặc định 20%/80%; cỡ tròn 2 mm, khe 0,2 mm và Taper Diameter tắt theo các giá trị constructor đã đọc. Có ba chế độ Spacing, Size Gems và Fixed; `Step=` giữ lời gọi OM9 cũ theo bước giữa tâm.
+- Panel được đăng ký với dock và dùng các ô hình cho vị trí đầu/cuối, khe, cỡ đầu/cuối, Z Offset và Rotate. Start/End mặc định 20%/80%; cỡ tròn 2 mm, khe 0,2 mm và Taper Diameter tắt theo các giá trị constructor đã đọc. Có ba chế độ Spacing, Size Gems và Fixed; `Step=` giữ lời gọi LAMYNUS cũ theo bước giữa tâm.
 - Đã nối hướng F4/Down/Y Axis và point/curve/surface guide, Flip, Pull mặt, Placement, Tilt/Roll và Y/Z offset biến thiên. Preview và Follow lưu cùng khung đặt; stamp ngăn ghi khi guide bị xóa.
 - Mirror dùng End làm điểm giữa, đảo thứ tự cỡ/offset và chỉ giữ một viên giữa; khi tắt khôi phục End. Fixture đường thẳng kiểm taper, Follow và Fixed với khoảng dư. Phần đối xứng theo cung chưa chứng minh tương đương thuật toán Matrix tìm khoảng cách 3D, nhất là trên đường cong và qua seam.
 - Close dùng curve kín, bắt đầu tại Start và tính một vòng; mapping kết quả trở lại thông số curve nguồn để Follow hoạt động. End bị khóa trong Close, Mirror và Close loại trừ nhau; đường hở bị từ chối. Fixture đường tròn tại Start 25% và polycurve/NURBS bậc một đảo chiều tại Start 12,5% kiểm seam, lưu/mở và Follow. Sửa miền fit theo độ dài của curve sau reseam để tránh bỏ khoảng khép kín do sai lệch số học nhỏ.
 - Viewport có tay nắm Start/End, cỡ, khe, offset và góc; End bị ẩn khi Close, và các tay nắm end taper dùng viên giữa khi Mirror bật. Một fixture egui kéo Start qua workbench, kiểm preview, Apply và Undo.
 - Copy ghi một hàng và giữ builder mở; Reset giữ curve, khôi phục tham số mặc định và không sửa hàng đã ghi. Fixture kiểm hai hàng Undo/Redo riêng.
 - Panel có catalog Cut–Shape và ảnh xem trước tái dùng Gem Loader. Khi đổi Start/End Size, hình và tỉ lệ đá được giữ; fixture kiểm Oval taper từ preview đến commit và Undo, và egui click chọn Oval/cỡ trong catalog.
-- Có thể mở lệnh trước rồi chọn curve; preview giữ stamp nguồn và từ chối Apply khi nguồn bị xóa. `cargo test -p om9-app --no-default-features --test gem_placement -j 2`: 80 kiểm thử đạt. `cargo test -p om9-app --no-default-features --lib -j 2 advanced_`: năm kiểm thử đạt trước thay đổi reseam, gồm mount panel, click catalog và kéo Start qua workbench.
+- Có thể mở lệnh trước rồi chọn curve; preview giữ stamp nguồn và từ chối Apply khi nguồn bị xóa. `cargo test -p lamynus-app --no-default-features --test gem_placement -j 2`: 80 kiểm thử đạt. `cargo test -p lamynus-app --no-default-features --lib -j 2 advanced_`: năm kiểm thử đạt trước thay đổi reseam, gồm mount panel, click catalog và kéo Start qua workbench.
 - Bộ chia tái dùng hiện tính theo chiều dài cung và đường bao chiếu trước khi áp định hướng/offset; chưa chứng minh khe thực khi đường cong đổi hướng hoặc sau offset, cũng chưa chứng minh parity thuật toán Matrix. Close chưa kiểm NURBS bậc cao, taper qua seam; các tay nắm khác Start chưa kiểm đầu-cuối cho Advanced. Chưa kiểm thực tế desktop hay đối chiếu Matrix; không coi panel này là nghiệm thu Advanced.
 
 ## Gem on Curve — Snap to Corners, 2026-11-28
@@ -149,14 +149,14 @@ hoàn, các phép đặt tổng quát, desktop hoặc đối chiếu Matrix9.
 - Seam của polycurve kín được xét khi tiếp tuyến hai phía tạo góc và khi seam nằm tại đầu hoặc cuối phạm vi đang chọn; seam trơn không làm dịch viên. Fixture vuông kín xác nhận preview, commit và Undo khi seam ở cuối phạm vi.
 - Knot nội tại NURBS cũng là điểm ứng viên; tham số được quy đổi theo miền, chiều đảo và seam trước khi so sánh tiếp tuyến. Fixture NURBS bậc một kiểm góc, knot thẳng, miền khác `[0,1]`, chiều đảo, commit và Undo.
 - Sau snap, danh sách khoảng cách cung giữa các tâm được tính lại theo các vị trí mới, gồm cả khoảng khép kín; fixture kiểm từng khoảng đường mở và tổng chu vi đường kín. Khoảng cách cung không phải kiểm chứng khe giữa hai đường bao đá.
-- Windows, `CARGO_TARGET_DIR=L:/om9-target`, `cargo test -p om9-app --no-default-features --test gem_placement -j 2`: 69 kiểm thử đạt. Fixture kiểm nối thẳng, hai góc lồng nhau và chiều đảo, seam góc/trơn, commit và Undo. Một fixture riêng kiểm hàng Sphere sau lưu/mở, sửa F6 và Undo. Public source audit không báo lỗi.
+- Windows, `CARGO_TARGET_DIR=L:/lamynus-target`, `cargo test -p lamynus-app --no-default-features --test gem_placement -j 2`: 69 kiểm thử đạt. Fixture kiểm nối thẳng, hai góc lồng nhau và chiều đảo, seam góc/trơn, commit và Undo. Một fixture riêng kiểm hàng Sphere sau lưu/mở, sửa F6 và Undo. Public source audit không báo lỗi.
 - Tiếp tuyến một phía được lấy gần điểm nối; chưa kiểm NURBS bậc cao, NURBS lồng hoặc đổi seam, clearance sau khi dời viên, desktop/GPU và đối chiếu trực tiếp Matrix9. Object và Browser vẫn chưa triển khai.
 
 ## Gem List on Curve — tiến độ 2026-11-27
 
 - Session nhận danh sách GemSpec theo thứ tự từ các viên được chọn, cho phép chọn đường trước hoặc sau khi mở lệnh. Panel có ô hình Cut–Shape, cỡ và các nút đổi thứ tự, xóa, thêm mẫu từ catalog hoặc thêm đá đang chọn. Danh sách rỗng không tạo preview.
 - Theo `GemListOnCurveBuilder.UpdateBuilder`, Spacing cộng với hai phần kích thước theo trục X để tìm khoảng cách thẳng giữa tâm các viên. Bộ giải dùng điểm trên đường nguồn và tìm giao đầu tiên theo chiều đã chọn. Position mặc định 50%, Spacing mặc định 0,2 mm theo constructor gốc. Đường kín có thể đi qua mối nối. Còn cần so sánh sai số lấy mẫu và các trục Tilt/Y Offset/Z Offset với Matrix9 chạy thật.
-- Windows, MSVC, `CARGO_TARGET_DIR=L:/om9-target`, `cargo test -p om9-core -p om9-app --no-default-features --test gem_placement -j 2`: 24 ca core và 21 ca app đạt. Có kiểm Oval–Baguette trên đường thẳng, cung tròn theo khoảng cách giữa tâm, đổi hướng, qua điểm nối đường kín, đổi thứ tự, hủy và Undo. Chưa kiểm panel bằng desktop, OCCT, các chế độ hướng/nắn, F6 sau lưu mở và các trường hợp đường cong của Matrix9.
+- Windows, MSVC, `CARGO_TARGET_DIR=L:/lamynus-target`, `cargo test -p lamynus-core -p lamynus-app --no-default-features --test gem_placement -j 2`: 24 ca core và 21 ca app đạt. Có kiểm Oval–Baguette trên đường thẳng, cung tròn theo khoảng cách giữa tâm, đổi hướng, qua điểm nối đường kín, đổi thứ tự, hủy và Undo. Chưa kiểm panel bằng desktop, OCCT, các chế độ hướng/nắn, F6 sau lưu mở và các trường hợp đường cong của Matrix9.
 - `python tools/public_source_audit.py`: 16.326 tệp, 602 icon binding, không lỗi. `git diff --check` đạt. Đây là bằng chứng từng phần, trạng thái nghiệm thu M05 chưa thay đổi.
 
 ## Gem Profile và Gem Guides — tiến độ 2026-11-27
@@ -167,8 +167,8 @@ hoàn, các phép đặt tổng quát, desktop hoặc đối chiếu Matrix9.
   mở lệnh và Reset cũng được nối vào session.
 - Gem Guides nhận một hoặc nhiều viên độc lập, tạo đường bezel profile và
   cung cấp overlay Culet, North và kích thước. Điểm nguồn được kiểm lại trước
-  khi Apply. Hình profile được tạo từ đường bao OM9 và hiện là polycurve.
-- `cargo test -p om9-app --no-default-features --test gem_placement -j 2`
+  khi Apply. Hình profile được tạo từ đường bao LAMYNUS và hiện là polycurve.
+- `cargo test -p lamynus-app --no-default-features --test gem_placement -j 2`
   đạt 24 ca trên Windows MSVC. Ca mới kiểm viên Oval xoay, kích thước profile,
   chọn sau khi mở lệnh, tùy chọn guides, Apply và Undo.
 - Chưa đối chiếu runtime Matrix9 hoặc kiểm UI desktop. Profile Placer, Edit,
@@ -194,7 +194,7 @@ Manual Matrix 8 Book 2 tr. 176–177, 177–181, 208–209 mô tả ba lệnh. B
 | frmICBuilderGemOnCrv | Proc_97_15_16FD1E0 | `016FD1E0` | Nhánh gọi Gem on Curve và macro Browser. |
 | frmICBuilderGemOnSurface | ctrInSurface_UnknownEvent_B | `016C3250` | Sự kiện nhận mặt và gọi `_gvOrientGems`. |
 
-Đọc 57 tệp 3DM cục bộ trong `Library/ICGems`. Mỗi tệp chứa một B-rep. Có 22 Diamond, 14 Simple, 11 Gem, 9 Cabochon và 1 Pearl. Tám Diamond và mẫu Pearl dùng đơn vị None. So sánh 29 tổ hợp mà thư viện OM9 dựng được sau khi cấp cùng kích thước bao, sắp lại XY theo chiều dài và chiều rộng, và lấy trung bình XY cho mẫu ghi là tròn. Cả 29 thân OM9 kín. Sai lệch kích thước bao lớn nhất là 1,8 × 10⁻¹⁵ theo số đo đã chuẩn hóa. Cao độ hai đầu theo Z lệch tới khoảng 0,934 đơn vị trên mẫu nguồn. So sánh này kiểm kích thước bao và mốc Z, chưa đo đồng dạng toàn bộ đường bao, mặt table hay topology facet. Các mẫu thương mại nằm ở thư viện cục bộ. OM9 dựng và phân phối tài sản của dự án.
+Đọc 57 tệp 3DM cục bộ trong `Library/ICGems`. Mỗi tệp chứa một B-rep. Có 22 Diamond, 14 Simple, 11 Gem, 9 Cabochon và 1 Pearl. Tám Diamond và mẫu Pearl dùng đơn vị None. So sánh 29 tổ hợp mà thư viện LAMYNUS dựng được sau khi cấp cùng kích thước bao, sắp lại XY theo chiều dài và chiều rộng, và lấy trung bình XY cho mẫu ghi là tròn. Cả 29 thân LAMYNUS kín. Sai lệch kích thước bao lớn nhất là 1,8 × 10⁻¹⁵ theo số đo đã chuẩn hóa. Cao độ hai đầu theo Z lệch tới khoảng 0,934 đơn vị trên mẫu nguồn. So sánh này kiểm kích thước bao và mốc Z, chưa đo đồng dạng toàn bộ đường bao, mặt table hay topology facet. Các mẫu thương mại nằm ở thư viện cục bộ. LAMYNUS dựng và phân phối tài sản của dự án.
 
 Kiểm tra tiếp metadata RhinoScript trong 57 tệp xác nhận có 1.476 cặp kích thước preset. COM GetGemSizeList đọc các cặp này theo kiểu cắt và dáng đá. [Đối chiếu cấu trúc và số lượng](2026-11-22-matrix9-gem-catalog.md).
 
@@ -202,40 +202,40 @@ Kiểm tra tiếp metadata RhinoScript trong 57 tệp xác nhận có 1.476 cặ
 ## Wireframe Round Diamond
 
 - Mã RhinoCommon của Rhino5 và bản decompile cục bộ xác nhận `DisplayPipeline.DrawBrepWires` chuyển B-rep và `wireDensity` vào wrapper `CRhinoDisplayPipeline_DrawBrep` (RVA `0x44E70` của `rhcommon_c.dll`), rồi đến `CRhinoDisplayPipeline::DrawBrep` (RVA `0x4D33D0` của `Rhino.exe`). `DrawMeshWires` dùng API khác. `ON_3dmObjectAttributes::m_wire_density` phân biệt cạnh biên với đường đẳng tham số theo nút và mật độ nội bộ. Kiểm đọc `Library/ICGems/Diamond/Round.3dm` cục bộ cho thấy `WireDensity = 1`, 127 mặt B-rep và 286 cạnh. Lượt nhập tệp đối chiếu giữ nguyên nguồn riêng vì có userdata thương mại. Số đếm và mật độ được đo trực tiếp bằng bộ đọc 3DM. [Mã RhinoCommon 5](https://github.com/mcneel/rhinocommon/blob/master/dotnet/rhino/rhinosdkdisplaypipeline.cs#L1080-L1117) · [Tài liệu API](https://developer.rhino3d.com/api/rhinocommon/rhino.display.displaypipeline/drawbrepwires)
-- Bản OM9 trước sửa tạo đường bao 16 đoạn và chia mặt bàn thành quạt tam giác. Chuyển sang OCCT từng tam giác làm đường chéo mặt bàn trở thành cạnh B-rep. Bản mới sinh thân Round Diamond đối xứng tám hướng từ các mặt cắt do OM9 dựng, với đai 32 đoạn và 89 mặt nguồn. Mặt bàn bát giác là một mặt B-rep. Preview và mesh bỏ các đường chéo dùng để biểu diễn mặt bàn, trong khi các cạnh B-rep đến từ chính mặt nguồn. Giữ logic hình học trong Rust. C++ chỉ nhận các vòng cạnh phẳng và dùng lại phép may vỏ OCCT thành khối kín. Lưới CPlane tiếp tục có bước phụ 1 mm, vạch chính 5 mm và biên ±20 mm.
-- Dựng trên `L:/om9-target` với `-j 2`. Có 98 ca đạt trong `gem_panel` (28), placement app (21), `gem_assets` (24), placement core (22) và `gem_brep` (3). Kiểm ba cỡ Ø1,00, Ø3,10 và Ø11,20 mm đều có tám cạnh thật ở mặt bàn trên cả hai đường hiển thị. Kiểm thêm thể tích B-rep theo mesh, từ chối mesh mở, F4, preview, Apply và Undo.
-- Ảnh Windows góc Top của viên OM9 Ø3,10 mm cho thấy chùm đường chéo một phía đã biến mất. So với ảnh Matrix9 được cung cấp, đai OM9 vẫn chia đoạn khác và các đường đẳng tham số còn phụ thuộc cách tham số hóa mặt. Bản dựng chụp sau sửa có SHA-256 `275b31f592a80803ea17b7607dbf3733a788b86fb6c618b4636202fa66d875a3`. [OM9 trước sửa](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/round-wireframe/om9-before.jpg) · [OM9 sau sửa](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/round-wireframe/om9-after.jpg)
+- Bản LAMYNUS trước sửa tạo đường bao 16 đoạn và chia mặt bàn thành quạt tam giác. Chuyển sang OCCT từng tam giác làm đường chéo mặt bàn trở thành cạnh B-rep. Bản mới sinh thân Round Diamond đối xứng tám hướng từ các mặt cắt do LAMYNUS dựng, với đai 32 đoạn và 89 mặt nguồn. Mặt bàn bát giác là một mặt B-rep. Preview và mesh bỏ các đường chéo dùng để biểu diễn mặt bàn, trong khi các cạnh B-rep đến từ chính mặt nguồn. Giữ logic hình học trong Rust. C++ chỉ nhận các vòng cạnh phẳng và dùng lại phép may vỏ OCCT thành khối kín. Lưới CPlane tiếp tục có bước phụ 1 mm, vạch chính 5 mm và biên ±20 mm.
+- Dựng trên `L:/lamynus-target` với `-j 2`. Có 98 ca đạt trong `gem_panel` (28), placement app (21), `gem_assets` (24), placement core (22) và `gem_brep` (3). Kiểm ba cỡ Ø1,00, Ø3,10 và Ø11,20 mm đều có tám cạnh thật ở mặt bàn trên cả hai đường hiển thị. Kiểm thêm thể tích B-rep theo mesh, từ chối mesh mở, F4, preview, Apply và Undo.
+- Ảnh Windows góc Top của viên LAMYNUS Ø3,10 mm cho thấy chùm đường chéo một phía đã biến mất. So với ảnh Matrix9 được cung cấp, đai LAMYNUS vẫn chia đoạn khác và các đường đẳng tham số còn phụ thuộc cách tham số hóa mặt. Bản dựng chụp sau sửa có SHA-256 `275b31f592a80803ea17b7607dbf3733a788b86fb6c618b4636202fa66d875a3`. [LAMYNUS trước sửa](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/round-wireframe/lamynus-before.jpg) · [LAMYNUS sau sửa](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/round-wireframe/lamynus-after.jpg)
 
 ## Kiểm chứng Windows
 
-- Dùng Cargo target `L:/om9-target` và `-j 2` với cấu hình sản phẩm OCCT. Bốn bộ `gem_panel`, `gem_placement` cấp app, `gem_assets` và `gem_placement` cấp core lần lượt đạt 25, 19, 21 và 22 ca trong lượt tích hợp. Lượt app placement cuối đạt 20 ca sau khi bổ sung replay viewport. Ca app gồm Loader với CPlane đã dời, macro đặt hàng, sửa F6 sau lưu/mở `.om9`, hai tia đặt cùng vị trí trên mặt có lỗ trim và Undo cả lượt.
+- Dùng Cargo target `L:/lamynus-target` và `-j 2` với cấu hình sản phẩm OCCT. Bốn bộ `gem_panel`, `gem_placement` cấp app, `gem_assets` và `gem_placement` cấp core lần lượt đạt 25, 19, 21 và 22 ca trong lượt tích hợp. Lượt app placement cuối đạt 20 ca sau khi bổ sung replay viewport. Ca app gồm Loader với CPlane đã dời, macro đặt hàng, sửa F6 sau lưu/mở `.lamx`, hai tia đặt cùng vị trí trên mặt có lỗ trim và Undo cả lượt.
 - Hai cửa sổ Windows riêng dùng profile standalone và profile bật add-on Matrix. Mỗi profile chạy một Loader qua feature ID, Gem on Curve qua macro có dấu gạch dưới, sửa hàng bằng action F6 và Gem on Surface qua `_gvOrientGems _Grid=2`. Mỗi Loader thêm 1 thân, hàng Curve từ 6 còn 4 thân sau sửa, Grid thêm 4 thân. Các lần tạo tăng đúng một mục Undo. Receipt đi qua cầu nối của cửa sổ đang chạy. [Standalone](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/profile-standalone/coverage.json) · [Matrix](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/profile-matrix/coverage.json)
 - Replay egui chọn mặt NURBS trong viewport, bấm đặt một viên, xác nhận chưa có đá trong document trước Enter rồi so tọa độ sau commit với giao điểm tia camera và mặt phẳng. Ca replay kiểm widget và đường gọi hình học.
 - Cargo check chạy thành công khi tắt feature mặc định. Lệnh audit nguồn công khai trả 0 lỗi. Công cụ giữ artifact tìm thấy 0 run cũ đủ điều kiện xóa.
 
 ## Giao diện Builder
 
-- Gem Loader mở lưới Gem Shape từ nút đầu nhóm Gems. Mũi tên và danh sách đổi giữa Diamond, Simple, Gem, Cabochon và Pearl. Chọn hình mở trang Size và cập nhật preview. Ô hình lấy đường bao từ hình học OM9. Bảng giữ Length, Width, Depth, Percentage và Keep Original Size. Pearl tròn có hai vòm đối xứng. Đường bao Cushion, Pear và Marquise được sửa ở bộ sinh hình.
-- Gem on Curve có chọn đường, các nút chọn tham số, chế độ chia hàng, taper và hướng culet. Gem on Surface có chọn mặt, đường dẫn và đá, các nút chọn thông số cùng Copy, Snap, Flip, Start và Reset. OM9-GEM-002 và OM9-GEM-011 mở Builder từ nhóm Gems. Hai lệnh dùng dịch vụ Rust khi có hoặc không có add-on.
+- Gem Loader mở lưới Gem Shape từ nút đầu nhóm Gems. Mũi tên và danh sách đổi giữa Diamond, Simple, Gem, Cabochon và Pearl. Chọn hình mở trang Size và cập nhật preview. Ô hình lấy đường bao từ hình học LAMYNUS. Bảng giữ Length, Width, Depth, Percentage và Keep Original Size. Pearl tròn có hai vòm đối xứng. Đường bao Cushion, Pear và Marquise được sửa ở bộ sinh hình.
+- Gem on Curve có chọn đường, các nút chọn tham số, chế độ chia hàng, taper và hướng culet. Gem on Surface có chọn mặt, đường dẫn và đá, các nút chọn thông số cùng Copy, Snap, Flip, Start và Reset. LAMYNUS-GEM-002 và LAMYNUS-GEM-011 mở Builder từ nhóm Gems. Hai lệnh dùng dịch vụ Rust khi có hoặc không có add-on.
 - Tạo nhiều viên B-rep trong một lần Apply cấp nguồn và định danh riêng cho từng viên. Undo và Redo dành cho cả lượt.
-- Windows standalone: bấm menu Gems rồi Gem Loader, đổi qua cả năm kiểu cắt, chọn Round trong Pearl, chọn 8 mm và Apply. Cửa sổ ghi đúng một thân B-rep Round Pearl tại gốc thế giới và một mục Undo. Bấm trực tiếp biểu tượng Curve và Surface đều mở bảng Builder. [Video Loader](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/gallery-video/OM9-Gem-Loader.mp4) · [Ảnh bảng chọn](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/gallery-video/OM9-Gem-Loader.png) · [Trạng thái sau Apply](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/gallery-video/pearl-desktop-state.json).
-- Clip Windows standalone ghi ba lượt trên cùng cảnh mẫu. Gem Loader chọn Oval Diamond 6 × 4 mm trên trang cỡ và đặt tại F4. Gem on Curve hiện Builder và rải 9 viên cỡ 3,50 mm với khe 0,65 mm khi điều khiển qua cầu nối của ứng dụng. Gem on Surface chọn mặt NURBS nghiêng bằng chuột rồi bấm đặt 4 viên Oval với góc 20°. Trạng thái cuối có 14 viên, 2 đối tượng nguồn và 3 lượt Undo. [Clip thao tác](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/combined-video/OpenMatrix9-Gem-Loader-Curve-Surface.mp4) · [Trạng thái cuối](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/combined-video/video-result.json).
+- Windows standalone: bấm menu Gems rồi Gem Loader, đổi qua cả năm kiểu cắt, chọn Round trong Pearl, chọn 8 mm và Apply. Cửa sổ ghi đúng một thân B-rep Round Pearl tại gốc thế giới và một mục Undo. Bấm trực tiếp biểu tượng Curve và Surface đều mở bảng Builder. [Video Loader](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/gallery-video/LAMYNUS-Gem-Loader.mp4) · [Ảnh bảng chọn](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/gallery-video/LAMYNUS-Gem-Loader.png) · [Trạng thái sau Apply](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/gallery-video/pearl-desktop-state.json).
+- Clip Windows standalone ghi ba lượt trên cùng cảnh mẫu. Gem Loader chọn Oval Diamond 6 × 4 mm trên trang cỡ và đặt tại F4. Gem on Curve hiện Builder và rải 9 viên cỡ 3,50 mm với khe 0,65 mm khi điều khiển qua cầu nối của ứng dụng. Gem on Surface chọn mặt NURBS nghiêng bằng chuột rồi bấm đặt 4 viên Oval với góc 20°. Trạng thái cuối có 14 viên, 2 đối tượng nguồn và 3 lượt Undo. [Clip thao tác](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/combined-video/Lamynus-Gem-Loader-Curve-Surface.mp4) · [Trạng thái cuối](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/combined-video/video-result.json).
 
 
 - Lượt kiểm tra giao diện và catalog đạt 119 ca Rust trong bảy bộ, gồm Loader, Curve, Surface, asset, edit và định tuyến menu khi bật hoặc tắt add-on. Bản không bật feature mặc định qua cargo check. Audit nguồn công khai trả 0 lỗi.
 
 ## Ô hình trong bảng đặt đá
 
-- Gem on Curve dùng nút hình Curve để chọn đường nguồn và ô minh họa cho Start, End, Spacing, Z Offset, Roll, Start Size và End Size khi bật taper. Gem on Surface dùng nút hình Surface để chọn mặt và ô minh họa cho Angle, Offset, Scale và Spacing. Hình đá, nguồn và mũi tên do OM9 vẽ. Ô hiện hành giữ viền sáng và chọn thanh giá trị ngay bên dưới khi đổi vị trí bảng.
+- Gem on Curve dùng nút hình Curve để chọn đường nguồn và ô minh họa cho Start, End, Spacing, Z Offset, Roll, Start Size và End Size khi bật taper. Gem on Surface dùng nút hình Surface để chọn mặt và ô minh họa cho Angle, Offset, Scale và Spacing. Hình đá, nguồn và mũi tên do LAMYNUS vẽ. Ô hiện hành giữ viền sáng và chọn thanh giá trị ngay bên dưới khi đổi vị trí bảng.
 - Windows standalone ở 100% DPI. Mở cả hai lệnh qua menu Gems và dùng nút hình để chọn nguồn. Curve đổi khe từ 0,20 lên 0,75 mm ở dock phải, preview đổi từ 22 còn 16 viên và Apply ghi cả hàng. Surface giữ ô Offset khi thả nổi, nhận 0,4 mm và đặt một viên trên mặt nghiêng. Sau Apply tài liệu có 19 đối tượng và hai bước Undo. Undo gỡ lượt Surface. [Curve dock trái](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/placement-graphics/curve-left.jpg) · [Curve dock phải](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/placement-graphics/curve-right.jpg) · [Curve dạng nổi](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/placement-graphics/curve-floating.jpg) · [Surface dock trái](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/placement-graphics/surface-left.jpg) · [Surface dạng nổi](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/placement-graphics/surface-floating.jpg) · [Trạng thái sau Apply](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/placement-graphics/desktop-applied.json).
-- Dựng target `L:/om9-target` với `cargo test -j 2 -p om9-app --test gem_placement`. Hai cửa sổ đang mở giữ executable chính nên chạy trực tiếp test binary vừa liên kết, cùng DLL từ thư mục debug. Cả 21 ca đạt, gồm giữ nguồn và preview của cả hai bảng ở dock trái, phải và nổi tại 100%, 125%, 150% qua egui, cùng Apply, Undo và Cancel. Desktop chạy executable song song có SHA-256 `d007f004dbffc18e811e064c81e1a0f7bab14b231a2a1623b48c6c75d6e20f2d`.
-- Clip 54 giây trên cùng bản dựng và một profile Windows riêng. Kéo tiêu đề Gem Loader trái → phải → trái → nổi, giữ preview trong suốt các lượt thả. Chọn Oval 6 × 4 mm và Apply tại F4. Curve chọn nguồn và chỉnh bằng các ô hình, ghi 9 viên cỡ 3,50 mm với khe 0,65 mm. Surface chọn mặt qua ô hình, chỉnh Scale thành 4,40 mm rồi bấm bốn vị trí trên mặt nghiêng. Trạng thái cuối có 14 viên, hai nguồn và ba mục Undo. [Clip kéo dock và đặt đá](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/docking-video/OpenMatrix9-Gem-Dock-Curve-Surface.mp4) · [Khung kiểm tra](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/docking-video/review.jpg) · [Trạng thái cuối](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/docking-video/final-state.json).
+- Dựng target `L:/lamynus-target` với `cargo test -j 2 -p lamynus-app --test gem_placement`. Hai cửa sổ đang mở giữ executable chính nên chạy trực tiếp test binary vừa liên kết, cùng DLL từ thư mục debug. Cả 21 ca đạt, gồm giữ nguồn và preview của cả hai bảng ở dock trái, phải và nổi tại 100%, 125%, 150% qua egui, cùng Apply, Undo và Cancel. Desktop chạy executable song song có SHA-256 `d007f004dbffc18e811e064c81e1a0f7bab14b231a2a1623b48c6c75d6e20f2d`.
+- Clip 54 giây trên cùng bản dựng và một profile Windows riêng. Kéo tiêu đề Gem Loader trái → phải → trái → nổi, giữ preview trong suốt các lượt thả. Chọn Oval 6 × 4 mm và Apply tại F4. Curve chọn nguồn và chỉnh bằng các ô hình, ghi 9 viên cỡ 3,50 mm với khe 0,65 mm. Surface chọn mặt qua ô hình, chỉnh Scale thành 4,40 mm rồi bấm bốn vị trí trên mặt nghiêng. Trạng thái cuối có 14 viên, hai nguồn và ba mục Undo. [Clip kéo dock và đặt đá](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/docking-video/Lamynus-Gem-Dock-Curve-Surface.mp4) · [Khung kiểm tra](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/docking-video/review.jpg) · [Trạng thái cuối](../../build/standalone-validation/ui-artifacts/2026-11-22-gems/docking-video/final-state.json).
 
 ## Còn mở
 
 - Gem on Curve còn Object và Browser. Tay nắm viewport hiện có cho hai đầu hàng. Cần kiểm các tay nắm còn lại, clearance trong không gian 3D trên đường cong gắt và thao tác Style cho cấu hình cả hàng.
 - Gem on Surface dùng NURBS và NURBS có trim. Cần hỗ trợ chọn và lưu nhận dạng từng mặt trong B-rep nhiều mặt, kiểm nghiệm trên mặt cong có trim, hai mức hiển thị, phím tắt và thao tác chuột trong profile bật add-on Matrix.
-- Thư viện OM9 còn thiếu một số biến thể dáng riêng của Matrix9. Nghiệm thu M05-UI cho cả ba lệnh còn mở.
+- Thư viện LAMYNUS còn thiếu một số biến thể dáng riêng của Matrix9. Nghiệm thu M05-UI cho cả ba lệnh còn mở.
 ## Thay đổi đang chờ lượt test tổng thể
 
 `RefreshGemPlacementLinks` đã được nối để dựng lại viên liên kết mặt NURBS hoặc
@@ -311,7 +311,7 @@ cạnh. Chưa chứng minh tương đương Matrix9 với đường cong chính 
 đường lõm hoặc prong guides. Các tùy chọn không áp dụng cho Profile/Guides
 được từ chối thay vì nhận rồi bỏ qua.
 
-`cargo test -p om9-app --no-default-features --test gem_placement -j 2`
+`cargo test -p lamynus-app --no-default-features --test gem_placement -j 2`
 đạt 25 ca trước thay đổi tối ưu kiểm tra offset; sau thay đổi đó hai ca
 Gem Guides được chạy lại và đạt, gồm kiểm kích thước preview, từ chối đầu
 vào không hợp lệ, Reset, Apply và Undo. Public source audit không báo lỗi.
@@ -336,8 +336,8 @@ placement thay vì đỉnh lưới hiển thị. OCCT `AddOptimal` cung cấp bo
 đây không phải chứng nhận sai số cho mọi NURBS. Hai fixture kernel kiểm cực trị
 giữa miền của NURBS bậc hai qua affine và cung tròn hữu tỉ có miền cắt; cả
 hai đạt. Bộ integration Object on Curve đạt 6/6, gồm preview kích thước nguồn,
-Apply và Undo của NURBS bậc hai. Log `L:/om9-curve-bounds-kernel-final-20261128.log`
-và `L:/om9-object-curve-bounds-20261128.log`. NURBS periodic/seam, instance chứa các loại hình học chưa hỗ trợ,
+Apply và Undo của NURBS bậc hai. Log `L:/lamynus-curve-bounds-kernel-final-20261128.log`
+và `L:/lamynus-object-curve-bounds-20261128.log`. NURBS periodic/seam, instance chứa các loại hình học chưa hỗ trợ,
 cấu hình không OCCT, kiểm desktop và đối chiếu Matrix vẫn mở.
 
 
@@ -347,7 +347,7 @@ Block có các thành viên Point, Mesh và Curve được đo theo hình học 
 khi hợp nhất phép biến đổi của từng cấp. NURBS bậc cao được hỗ trợ khi bật
 OCCT; nếu một thành viên không được hỗ trợ thì toàn block tiếp tục dùng dữ liệu
 hiển thị. Test integration block lồng nhau với NURBS bậc hai, preview, Apply và
-Undo đạt 1/1; `cargo check -p om9-app --no-default-features -j 2` và public
+Undo đạt 1/1; `cargo check -p lamynus-app --no-default-features -j 2` và public
 source audit đạt. Chưa kiểm block có B-rep/surface, periodic/seam, thay đổi
 definition sau preview, desktop hoặc đối chiếu Matrix9.
 
@@ -358,7 +358,7 @@ Cấu hình OCCT đo B-rep canonical trong block từ nguồn, hợp nhất plac
 cấp. Với trục X thẳng hàng, cực trị nguồn được biến đổi trực tiếp để tránh sai
 số do GTransform xấp xỉ mặt giải tích. Hai fixture integration block lồng nhau
 (curve và cầu B-rep) đạt; fixture cầu kiểm hai độ mịn, preview, Apply và Undo.
-cargo check -p om9-app --no-default-features -j 2 và public source audit đạt.
+cargo check -p lamynus-app --no-default-features -j 2 và public source audit đạt.
 Sau đó, đường đo X cho B-rep canonical trực tiếp và trong block được thay bằng
 phép quay cứng hướng đo, rồi áp dụng độ lớn và dịch chuyển của hàng affine;
 không dùng GTransform để biến dạng mặt. Test kernel kiểm cầu và hộp qua shear,
@@ -559,7 +559,7 @@ file` without modifying the document. Reloading the folder and selecting the
 restored file permits Apply and Undo. The UI routes Browser import, folder and
 Apply failures through the shared status/transcript feedback; the previous
 controller warning could be dropped when there was no generic command session.
-The fixture passed with the native workers (`L:/om9-browser-panel-stale-20261128.log`).
+The fixture passed with the native workers (`L:/lamynus-browser-panel-stale-20261128.log`).
 The freshness assertion covers a file-length change, not every possible file
 replacement or desktop interaction.
 
@@ -568,11 +568,11 @@ host instead of an independent egui window. It starts floating, supports the
 same left/right/floating placement and profile serialization, and its catalog
 uses a vertical layout for narrow docks. Closing the parent Gem on Curve
 session releases the browser and staged selection. Two no-default egui tests
-passed (`L:/om9-object-browser-dock-final-20261128.log`), including dock moves,
+passed (`L:/lamynus-object-browser-dock-final-20261128.log`), including dock moves,
 serialized right placement and unchanged document. With default OCCT and
 `test-fixtures`, the Object Library target passed one non-ignored test and
 skipped three local-installation/native-exchange tests
-(`L:/om9-browser-dock-fixtures-occt-20261128.log`). Native mouse dragging,
+(`L:/lamynus-browser-dock-fixtures-occt-20261128.log`). Native mouse dragging,
 profile restart, actual Browser import through the new panel and Matrix visual
 comparison remain unverified by this change.
 
@@ -585,19 +585,19 @@ the visible row. A planar NURBS surface was then created using the Surface menu,
 selected, and passed to Gem on Surface from the Gems menu. Two viewport clicks
 produced two preview stones; Apply committed both, a single Undo removed both,
 and Redo restored both. Screenshot:
-`L:/om9-gems-desktop-20261128/loader-curve-surface-redo.jpg`.
+`L:/lamynus-gems-desktop-20261128/loader-curve-surface-redo.jpg`.
 
 This is a visible automated-pointer smoke test, not a geometric measurement or
 full acceptance: it does not cover curved or trimmed surfaces, two camera rays,
 all controls, F6, persistence, add-on profile or Matrix comparisons. No combined
 recording was made. An unrelated direct attempt to invoke the internal feature
-ID `OM9-SURFACE-015` through CMD was refused as an unknown command; the Surface
+ID `LAMYNUS-SURFACE-015` through CMD was refused as an unknown command; the Surface
 menu was used to create the plane. The internal feature ID was not established
 as a supported public command alias.
 
 # Desktop demonstration recording — 2026-11-28
 
-`L:/om9-gems-desktop-20261128/gem-demo-final.mp4` records the OCCT-enabled
+`L:/lamynus-gems-desktop-20261128/gem-demo-final.mp4` records the OCCT-enabled
 standalone window: Gem Loader moves left to right and back, creates a round
 gem, Gem on Curve previews and applies 18 gems to a line, and Gem on Surface
 places two gems on a newly created planar face. Desktop Duplication and NVENC
@@ -619,10 +619,10 @@ source width; the preview caches plans by session identity and revision. The
 original gem session remains unchanged. A unit fixture checks spacing and the
 session/revision keys; four OCCT integration fixtures using a local 3DM sample
 passed, including stale-source refusal, rejecting an overlapping fixed count,
-Apply, save/reopen/edit and Undo (`L:/om9-gems-desktop-20261128/browser-width-cache-final.log`).
+Apply, save/reopen/edit and Undo (`L:/lamynus-gems-desktop-20261128/browser-width-cache-final.log`).
 The unit fixture passed without default features; the OCCT Gem Placement
 integration target passed 174 tests with six ignored
-(`L:/om9-gems-desktop-20261128/browser-width-placement-regression.log`). Desktop/GPU presentation,
+(`L:/lamynus-gems-desktop-20261128/browser-width-placement-regression.log`). Desktop/GPU presentation,
 varied source shapes, precise clearance after reopening, and the full range of
 curve/fit modes remain unverified. An attempt to run the entire default-feature
 library unit target failed to compile unrelated B-rep fixtures against
@@ -631,7 +631,7 @@ library unit target failed to compile unrelated B-rep fixtures against
 The Box Link fixture was extended to measure corresponding occurrence origins:
 two copies lie 30 mm apart on the 30 mm source line both before and after
 archive reopening, after `Size=1`, and after Undo. It also checks the source
-width is under 30 mm (`L:/om9-gems-desktop-20261128/browser-width-measure-20261129.log`).
+width is under 30 mm (`L:/lamynus-gems-desktop-20261128/browser-width-measure-20261129.log`).
 This establishes centre spacing for that straight-line, fixed-count fixture;
 it does not independently measure the actual gap between object boundaries.
 
@@ -639,15 +639,15 @@ The Browser panel now displays the plan error and disables Apply if the chosen
 object count cannot fit. An OCCT egui fixture selected a local Box Link, chose
 18 objects on a 30 mm line, checked the message and a disabled click without a
 document change, then chose two objects and completed the stale-source and
-Apply/Undo path (`L:/om9-gems-desktop-20261128/browser-width-disabled-20261129.log`).
+Apply/Undo path (`L:/lamynus-gems-desktop-20261128/browser-width-disabled-20261129.log`).
 This uses synthetic egui input; native desktop presentation remains open.
 
 On Windows, the earlier build exposed a keyboard issue: pressing Enter while
 the Browser was open committed the default gem row. Enter, `Apply`, and `Enter`
 in the command line now use the same Browser apply path as the button. A unit
 fixture checks empty selection; an OCCT egui fixture checks invalid and valid
-Enter, linked output, and Undo (`L:/om9-gems-desktop-20261128/browser-enter-valid-20261129.log`).
-In the separately built `L:/om9-target/debug/om9-browser-enter-20261129.exe`
+Enter, linked output, and Undo (`L:/lamynus-gems-desktop-20261128/browser-enter-valid-20261129.log`).
+In the separately built `L:/lamynus-target/debug/lamynus-browser-enter-20261129.exe`
 (PID 11916), a Windows pointer run observed a refusal with no selection, then
 selected the locally installed Box Link and used Enter to commit the visible
 object row. One Undo removed the row and imported source. The 18-count invalid
@@ -659,7 +659,7 @@ session revision, avoiding repeated planning in each viewport while the same
 invalid count remains. Changing the session invalidates the entry; source
 freshness is checked before using it, and budget/I/O/stale failures are not
 cached. The OCCT egui fixture passed through invalid count, repeated frames,
-valid count, Enter and Undo (`L:/om9-gems-desktop-20261128/browser-invalid-cache-20261129.log`);
+valid count, Enter and Undo (`L:/lamynus-gems-desktop-20261128/browser-invalid-cache-20261129.log`);
 the no-default app check passed. This is a code-path and functional check, not
 a measured CPU or frame-time benchmark.
 
@@ -671,8 +671,8 @@ The source ID is saved in the row recipe. A fixture checks ambiguous selection
 rejection, switching between two displaced gems, preview and archive/F6; an
 egui pointer fixture clicks the thumbnail. Gem Placement passed 188 tests with
 six ignored before the final label-only change; the pointer fixture passed
-again after it (`L:/om9-gems-desktop-20261128/object-anchor-final-suite-20261129.log`,
-`L:/om9-gems-desktop-20261128/object-anchor-ui-final-20261129.log`). Nested
+again after it (`L:/lamynus-gems-desktop-20261128/object-anchor-final-suite-20261129.log`,
+`L:/lamynus-gems-desktop-20261128/object-anchor-ui-final-20261129.log`). Nested
 instances, Browser, desktop and Matrix comparison remain open.
 
 Multiple-object follow-up: a pattern may contain one verified procedural Round
@@ -682,7 +682,7 @@ a displaced gem plus a curve, preview, Apply, F6, save/reopen and Undo; two
 recorded gems are rejected until an anchor selection exists. Nested instances
 are also rejected rather than silently ignoring possible additional gems.
 Gem Placement passed 187 tests with six ignored, and the no-default app check
-passed (`L:/om9-gems-desktop-20261128/object-multiple-prong-suite-20261129.log`).
+passed (`L:/lamynus-gems-desktop-20261128/object-multiple-prong-suite-20261129.log`).
 Browser, desktop and Matrix comparison remain open.
 
 Loader B-rep Object follow-up: Show Prongs accepts a single Round B-rep only
@@ -696,9 +696,9 @@ measurement of verification alone. A mismatched B-rep/GemRecord is refused.
 Default Gem Placement passed 185 with six ignored before the final rejection
 fixture was added; that fixture passed separately, and no-default app check and
 public-source audit passed. Logs:
-`L:/om9-gems-desktop-20261128/object-prong-loader-brep-suite-20261129.log`,
-`L:/om9-gems-desktop-20261128/object-prong-loader-brep-pinned-final-20261129.log`,
-`L:/om9-gems-desktop-20261128/object-prong-brep-reject-20261129.log`.
+`L:/lamynus-gems-desktop-20261128/object-prong-loader-brep-suite-20261129.log`,
+`L:/lamynus-gems-desktop-20261128/object-prong-loader-brep-pinned-final-20261129.log`,
+`L:/lamynus-gems-desktop-20261128/object-prong-brep-reject-20261129.log`.
 Browser, imported or edited B-reps and desktop interaction remain open.
 
 Curve preview freshness caching: the builder panel and viewport passes reuse
@@ -707,7 +707,7 @@ and preview revision. A new publication or recompute requires another check;
 Apply still runs the uncached source check. The egui fixture moves the object
 source away and back and confirms that the stale preview stays hidden. Gem
 Placement passed 184 tests with six ignored
-(`L:/om9-gems-desktop-20261128/curve-freshness-cache-suite-20261129.log`).
+(`L:/lamynus-gems-desktop-20261128/curve-freshness-cache-suite-20261129.log`).
 This is evidence of cache behavior and invalidation, not a measured CPU/GPU
 speedup or desktop benchmark; Undo is blocked while the builder is active.
 
@@ -718,7 +718,7 @@ row. Basic, Advanced and Multi curve overlays and handles now hide when their
 stamped inputs are stale, with a builder warning; an egui fixture verifies
 that the object prong overlay disappears after a source move. Gem Placement
 passed 184 tests with six ignored
-(`L:/om9-gems-desktop-20261128/object-prong-stale-suite-20261129.log`). The
+(`L:/lamynus-gems-desktop-20261128/object-prong-stale-suite-20261129.log`). The
 egui fixture does not establish Windows GPU rendering or desktop interaction.
 
 Object follow-up: Show Prongs now supports a single procedural Round mesh gem
@@ -728,8 +728,8 @@ and Apply share the resulting meshes and transaction. Fixtures check translated
 source, F6, save/reopen, Undo and refusal of modified meshes or non-uniform
 source transforms. Gem Placement passed 183 tests with six ignored; the
 additional save/reopen fixture passed separately
-(`L:/om9-gems-desktop-20261128/object-round-prongs-suite-20261129.log`,
-`L:/om9-gems-desktop-20261128/object-round-prongs-reopen-20261129.log`).
+(`L:/lamynus-gems-desktop-20261128/object-round-prongs-suite-20261129.log`,
+`L:/lamynus-gems-desktop-20261128/object-round-prongs-reopen-20261129.log`).
 Other object geometry, multi-object patterns, Browser, desktop and Matrix
 comparison remain open.
 
@@ -740,8 +740,8 @@ it off. Recipes missing the flag retain the old two-level behavior; other
 Prong Builder callers remain on the legacy path. Tests check intermediate
 stones, ends and junctions, toggling, F6, and a simulated older recipe. The
 Settings Family suite passed 15 tests and Gem Placement passed 181 with six
-ignored (`L:/om9-gems-desktop-20261128/prong-linear-settings-20261129.log`,
-`L:/om9-gems-desktop-20261128/prong-linear-app-20261129.log`). This is an OM9
+ignored (`L:/lamynus-gems-desktop-20261128/prong-linear-settings-20261129.log`,
+`L:/lamynus-gems-desktop-20261128/prong-linear-app-20261129.log`). This is an LAMYNUS
 approximation; Matrix's interpolation and Windows UI remain unverified.
 
 The basic Gem on Curve builder exposes prong diameter, height and drop; these
@@ -749,7 +749,7 @@ parameters are stored in the curve-row recipe with defaults for older rows. A
 fixture verifies that preview changes, invalid height is refused, F6 regenerates
 the same preview and a single Undo removes the row. Default-feature Gem
 Placement passed 178 tests with six ignored
-(`L:/om9-gems-desktop-20261128/curve-prong-params-suite-20261129.log`).
+(`L:/lamynus-gems-desktop-20261128/curve-prong-params-suite-20261129.log`).
 The existing prong solver treats each stone as round and the UI labels fancy
 stones as approximate. Object/Browser prongs, the full Prong Builder,
 desktop interaction and Matrix parity are not established. Preview remains
@@ -760,14 +760,14 @@ diameter, Undo/Redo and F6. The builder also exposes separate smaller-stone
 diameter/height and nudge, fillet, taper and rotate. The existing solver uses
 the large values on the largest stone and small values on other stones; it does
 not interpolate continuously. End/junction behavior and Matrix parity remain
-open. Logs: `L:/om9-gems-desktop-20261128/curve-prong-archive-20261129.log`
-and `L:/om9-gems-desktop-20261128/curve-prong-taper-suite-20261129.log`.
+open. Logs: `L:/lamynus-gems-desktop-20261128/curve-prong-archive-20261129.log`
+and `L:/lamynus-gems-desktop-20261128/curve-prong-taper-suite-20261129.log`.
 
 The builder now selects among the existing ProngMode presets; a schematic of
-three round stones uses the OM9 placement solver for each menu entry. A
+three round stones uses the LAMYNUS placement solver for each menu entry. A
 four-prong style fixture checks invalid-name rejection, save/reopen, F6,
 Undo/Redo and preview reproduction. Gem Placement passed 180 tests with six
-ignored (`L:/om9-gems-desktop-20261128/curve-prong-style-suite-20261129.log`).
+ignored (`L:/lamynus-gems-desktop-20261128/curve-prong-style-suite-20261129.log`).
 The subsequent schematic UI compiled with `cargo check`; its appearance and
 pointer interactions have not been checked on desktop.
 
@@ -775,7 +775,7 @@ Follow-up: the schematic itself is clickable as well as its label. An egui
 pointer fixture opens the style menu, clicks the first illustration, verifies
 the selected label and observes changed prong preview. Gem Placement passed
 181 tests with six ignored
-(`L:/om9-gems-desktop-20261128/curve-prong-thumbnail-suite-20261129.log`).
+(`L:/lamynus-gems-desktop-20261128/curve-prong-thumbnail-suite-20261129.log`).
 Desktop appearance and mouse interaction still require Windows validation.
 # Object pattern definition freshness — 2026-11-29
 
@@ -791,7 +791,7 @@ revision change and removal; the existing nested-curve Object placement test
 passed for selection, Apply and Undo. These do not exercise a live definition
 edit through the desktop: no such edit path was identified here. The check
 depends on definition revisions changing when their content changes. Nested-instance
-prong anchors remain open. `cargo test -p om9-app --lib` could not build because of existing
+prong anchors remain open. `cargo test -p lamynus-app --lib` could not build because of existing
 unrelated B-rep test compilation errors; the two focused integration targets
 build and run independently. Public source audit: 16,362 files, 602 bindings,
 zero errors.
@@ -874,7 +874,7 @@ account for per-view uniforms, and retain submitted buffers until GPU work has
 finished. Three `object_curve_gpu_snapshot` tests passed on an RTX 3060 Vulkan:
 the controller snapshot cases and an offscreen pixel test using the upload
 bridge, including insufficient budget, altered size and stale snapshot refusal.
-Log: `L:/om9-gems-desktop-20261128/object-gpu-upload-final-20261129.log`.
+Log: `L:/lamynus-gems-desktop-20261128/object-gpu-upload-final-20261129.log`.
 
 The application now queues a separate GPU paint callback for eligible Object
 previews over each current viewport; the CPU path remains the fallback when
@@ -885,19 +885,19 @@ callbacks if their preview key changes. One integration test on this machine
 checked callback enqueue, fallback with unavailable inventory, revision
 invalidation and retention until queue completion. The callback itself drew
 visible GPU pixels before invalidation and none afterward. Log:
-`L:/om9-gems-desktop-20261128/object-gpu-callback-pixels-20261129.log`.
+`L:/lamynus-gems-desktop-20261128/object-gpu-callback-pixels-20261129.log`.
 The Object-on-Curve regression subset passed 19 tests:
-`L:/om9-gems-desktop-20261128/object-curve-gpu-viewport-regression-20261129.log`.
+`L:/lamynus-gems-desktop-20261128/object-curve-gpu-viewport-regression-20261129.log`.
 On a newly built Windows standalone window, a 30 mm line and a separate short
 line were created through CMD. Gem on Curve picked the first line and Object
 picked the second; the visible preview changed from 14 to 11 occurrences after
 `Spacing=1`, and Escape removed the preview. The source object was deliberately
 5–6 mm away from F4, so the preview was offset from the path; the Matrix manual
 requires the Object source to be positioned around F4. A second standalone
-session with opt-in `OM9_OBJECT_PREVIEW_TRACE` confirmed that a GPU callback
+session with opt-in `LAMYNUS_OBJECT_PREVIEW_TRACE` confirmed that a GPU callback
 was queued for the visible Object row (984 bytes) and again after `Spacing=1`
 (728 bytes); the row changed from 15 to 11 occurrences and Escape removed it.
-Log: `L:/om9-gems-desktop-20261128/object-gpu-desktop-trace-20261129.log`.
+Log: `L:/lamynus-gems-desktop-20261128/object-gpu-desktop-trace-20261129.log`.
 The trace proves enqueue, while the separate offscreen test verifies callback
 pixels. The run does not establish four-viewport visual alignment, frame time
 or Matrix9 equivalence; those remain open.
@@ -910,7 +910,7 @@ after feedback. A headless egui fixture sends A/D, W/S and Q/E as key plus text
 events, checks each intermediate angle, offset and scale, and verifies that
 typing A into a focused command editor does not rotate the gem. The default
 OCCT `gem_placement` target filtered by `surface_` passed 30 tests, with one
-ignored (`L:/om9-gems-desktop-20261128/surface-shortcut-regression-20261129.log`).
+ignored (`L:/lamynus-gems-desktop-20261128/surface-shortcut-regression-20261129.log`).
 The default-feature app `--lib` test target could not compile because numerous
 other unit tests use incompatible B-rep APIs; the integration target above
 compiled and passed. Windows physical keyboard, key repeat, other editors,
@@ -925,7 +925,7 @@ from 0 to -5 and back; after placing a point, A and W worked, W/S changed Offset
 from 0 to 0.1 and back, and Q/E changed size from 1.3 to 1.235 to 1.297 mm.
 Apply displayed the gem and Ctrl+Z removed it. Both isolated test instances
 were closed. Full default-feature Gem Placement passed 210 tests with six
-ignored (`L:/om9-gems-desktop-20261128/surface-focus-gem-placement-full-20261129.log`).
+ignored (`L:/lamynus-gems-desktop-20261128/surface-focus-gem-placement-full-20261129.log`).
 This is a Windows SendInput observation on one box face, not a physical-keyboard,
 key-repeat, curved-face or Matrix comparison.
 
@@ -946,7 +946,7 @@ core Gem Placement suite passed. A command-level fixture checks the distinct
 end station in preview, source-linked commit and Undo on a closed square, and
 checks that an overlapping seam refuses a new Step without replacing the prior
 preview. The full default-feature app Gem Placement suite passed 211 tests with
-six ignored (`L:/om9-gems-desktop-20261128/curve-seam-app-final-20261129.log`).
+six ignored (`L:/lamynus-gems-desktop-20261128/curve-seam-app-final-20261129.log`).
 Desktop, save/reopen for this new case and actual 3D shape separation are not
 verified.
 
@@ -973,11 +973,11 @@ Undo. Longer selected ranges, other shapes, Matrix comparison, archive/reopen
 and desktop behavior for this arc fixture remain open.
 
 Long circular range follow-up: for equal, upright round gems on horizontal
-circles/arcs of at most one turn, OM9 now checks separation across the unused
+circles/arcs of at most one turn, LAMYNUS now checks separation across the unused
 arc as well as adjacent stations. Spacing rejects an impossible pair of fixed
 endpoints, Fixed limits the used arc and centers the row, and Size Gems may
 increase the stone count to retain endpoint positions and clearance. This is
-an OM9 interpretation of the documented constraints, not a verified Matrix
+an LAMYNUS interpretation of the documented constraints, not a verified Matrix
 algorithm. A targeted core fixture passed all-pair clearance on a 90% circle;
 an app fixture passed the Spacing refusal, retained preview, Fixed commit and
 Undo. This supersedes the earlier limitation on long circular ranges only for

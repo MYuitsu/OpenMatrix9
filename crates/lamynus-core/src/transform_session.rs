@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Interactive Rhino-style transform command sessions (`OM9-L2-02-06`).
+//! Interactive Rhino-style transform command sessions (`LAMYNUS-L2-02-06`).
 //!
 //! The gumball owns direct handle drags; this module owns the typed command state used by
 //! Move/Copy, Rotate and Scale 1D/2D/3D: a base/reference point, a live preview transform,

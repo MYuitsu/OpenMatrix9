@@ -1,7 +1,7 @@
 # Circle advanced native validation — 2026-10-09
 
-Feature `OM9-CURVE-005` remains `partially_implemented` /
-`validated_supported_slice`. [Scope and host decisions](../features/OM9-CURVE-005.md).
+Feature `LAMYNUS-CURVE-005` remains `partially_implemented` /
+`validated_supported_slice`. [Scope and host decisions](../features/LAMYNUS-CURVE-005.md).
 Source: Matrix8 Book1 PDF138–140 (printed128–130), Circle continuation read
 before Ellipse. The original engineering contract and Rust guide are preserved.
 
@@ -12,7 +12,7 @@ supersedes this report's CPlane-only Tangent and unsupported AroundCurve History
 
 Matching MSVC2022/Qt6/OpenCascade8 native build passed. Macros ran through
 `tests/run_menu_smoke.ps1` with `H:/FreeCAD-src/build/relWithDebInfo/bin/FreeCAD.exe`
-and the isolated newly built `OpenMatrix9Gui.pyd`. Each macro explicitly asserts
+and the isolated newly built `LamynusGui.pyd`. Each macro explicitly asserts
 the selected native module file path. All listed runs exited 0; reports have
 `ok=true` and every check passed. Paths are relative to the module root.
 

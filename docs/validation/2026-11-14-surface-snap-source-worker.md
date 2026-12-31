@@ -15,16 +15,16 @@ Source copying occurs before spawning the worker; exact intersections run in
 the worker. The UI's regular surface snap path still performs synchronous
 refinement: the scheduler is not wired to UI gestures by this change.
 
-On Windows with `L:\om9-target`, `-j 2` and the configured OCCT SDK:
+On Windows with `L:\lamynus-target`, `-j 2` and the configured OCCT SDK:
 
-* `cargo test -p om9-app --lib -j 2 surface_snap`: 19 passed, one existing timing
+* `cargo test -p lamynus-app --lib -j 2 surface_snap`: 19 passed, one existing timing
   diagnostic ignored. The trimmed-cylinder fixture includes a hole; it proves
   the expected rear hit, low/spent-reservation refusal, and stale result
   rejection after New. A test gate held the source-only worker before native
   work while New released the old document, then let it finish.
-* `cargo check -p om9-app --lib --no-default-features -j 2`: passed with existing
+* `cargo check -p lamynus-app --lib --no-default-features -j 2`: passed with existing
   warnings.
-* `cargo test -p om9-app --test brep_picking_precision -j 2`: 20 passed and one
+* `cargo test -p lamynus-app --test brep_picking_precision -j 2`: 20 passed and one
   failed. `indexed_face_refinement_respects_a_trimmed_through_hole` also failed
   when rerun alone: `verify_face_display` rejected a triangle with `triangle
   crosses trim boundary` before the worker call. Its cause is not established;
@@ -52,9 +52,9 @@ A gated fixture with two independently owned overlapping planes checked that
 the worker chose the front surface, that New released the document while the
 source-only worker was held, and that the eventual receipt was stale. The same
 fixture also tested the low-copy-budget tracked-document fallback and obtained
-the same front point. `cargo test -p om9-app --lib -j 2 surface_snap` passed
+the same front point. `cargo test -p lamynus-app --lib -j 2 surface_snap` passed
 20 tests with one timing diagnostic ignored; the two `surface_worker` tests in
-`brep_picking_precision` passed, and `cargo check -p om9-app --lib
+`brep_picking_precision` passed, and `cargo check -p lamynus-app --lib
 --no-default-features -j 2` passed with warnings. The separate full-face
 triangle/trim integration failure documented above remains open; these
 selected worker tests do not close it. UI surface refinement remains synchronous.
@@ -74,10 +74,10 @@ The gated fixture uses a plane and a box with two candidates on the same box
 face. The source-only path selected the front box point, released both old
 document and B-rep display after New while the worker was held, and rejected
 its stale receipt. The low-copy-budget fallback returned the same front hit;
-an admission arithmetic overflow was rejected. `cargo test -p om9-app --lib
+an admission arithmetic overflow was rejected. `cargo test -p lamynus-app --lib
 -j 2 surface_snap` passed 21 with one timing diagnostic ignored; the two
 `surface_worker` tests in `brep_picking_precision` passed. The final mixed
-fixture was rerun after adding overflow handling. `cargo check -p om9-app --lib
+fixture was rerun after adding overflow handling. `cargo check -p lamynus-app --lib
 --no-default-features -j 2` passed with warnings. The known full-face
 triangle/trim failure was not reclassified; desktop, UI scheduling, native peak
 and cold restore are unverified.
@@ -94,7 +94,7 @@ drop order on thread-spawn failure; cancellation and error paths also drop the
 source before releasing the charge. Weak native headers and shared candidates
 may be counted more than once, and native allocator peak is not certified.
 
-`cargo test -p om9-app --lib -j 2 surface_snap` passed 21 with one timing
+`cargo test -p lamynus-app --lib -j 2 surface_snap` passed 21 with one timing
 diagnostic ignored. The gated trimmed-cylinder fixture checked source release,
 quota shrink, both job/receipt drop orders, cancellation and stale receipt.
 The two `surface_worker` and the `surface_scheduler` tests in
@@ -117,7 +117,7 @@ when the document allocation and epoch are unchanged.
 The mixed plane/box fixture successfully ran with exactly its calculated
 source-only Rust floor, resolved the same receipt, and rejected a changed
 cursor. A pending scheduler fixture rejected a replacement scene at the same
-document and epoch. `cargo test -p om9-app --lib -j 2 surface_snap` passed 21
+document and epoch. `cargo test -p lamynus-app --lib -j 2 surface_snap` passed 21
 with one timing diagnostic ignored; the `surface_scheduler` and two
 `surface_worker` integration tests passed. The no-default-features library
 check passed with warnings.
@@ -145,7 +145,7 @@ OCCT sphere during Line, then releases the permit: the command advances with
 the exact sphere point and clears the one-shot snap. Its second case introduces
 text input while waiting and verifies the click is canceled and the command
 phase is unchanged. Further cases change the pointer or camera while waiting
-and likewise preserve the command phase. `cargo test -p om9-app --lib -j 2 surface_snap` passed 21
+and likewise preserve the command phase. `cargo test -p lamynus-app --lib -j 2 surface_snap` passed 21
 tests, with one timing diagnostic ignored; the new UI test passed separately.
 The no-default-features library check and public source audit passed.
 

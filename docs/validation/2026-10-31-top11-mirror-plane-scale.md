@@ -4,7 +4,7 @@ The Mirror three-point plane used a fixed absolute threshold on the raw cross pr
 
 The three-point controller regression failed before the change. It now checks point geometry and preview against an independent XY-plane reflection for six edge scales from `1e-100` to `1e100`, with all four sign combinations and Undo. The two-point fixture checks small and large axes with toolbar and CMD controller routes; a collinear three-point attempt is rejected without changing the document and can be retried. A real OCCT BRep fixture mirrors a placed box about a plane defined by `1e-9` edges, checking nonempty preview, closedness, volume, bounds and Undo.
 
-Windows x64, `CARGO_TARGET_DIR=L:\om9-target-top11-nested`, cargo `-j 2`, runtime DLL path `L:\om9-target\debug\deps`: 146 Top11, 85 BRep and three command snapshot integration tests passed with default features; 146 Top11 tests passed without default features. Public source audit passed. No openNURBS measurement batch was performed.
+Windows x64, `CARGO_TARGET_DIR=L:\lamynus-target-top11-nested`, cargo `-j 2`, runtime DLL path `L:\lamynus-target\debug\deps`: 146 Top11, 85 BRep and three command snapshot integration tests passed with default features; 146 Top11 tests passed without default features. Public source audit passed. No openNURBS measurement batch was performed.
 
 The checks do not establish arbitrary near-collinear plane reliability, all geometry, actual mouse input or GPU presentation. The fixed angular cutoff is retained; this record does not claim an exact robust orientation predicate for extreme angles.
 

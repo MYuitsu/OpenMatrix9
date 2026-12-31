@@ -24,7 +24,7 @@ its proof. After withdrawal the proof survives while cached; an idle proof can
 still be reclaimed under pressure, and an active registered source reader
 keeps its own proof alive. The correction passed 45 app topology-owner tests
 with 2 ignored, including this synthetic separate-document fixture, Undo/Redo,
-pressure and reader lifetime. Tests used `CARGO_TARGET_DIR=L:/om9-target` and
+pressure and reader lifetime. Tests used `CARGO_TARGET_DIR=L:/lamynus-target` and
 `-j 2`. The fixture is not a complete history-trimming or desktop test.
 
 Retired entries can remain until pressure reclaims them, and cache lookup is

@@ -6,43 +6,43 @@
   "scope": "Necessary checked Curve publication and cancellation/layer/context safeguards; complete original RCORE-01 retained",
   "production_sources": [
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CoreCurvePublication.h",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CoreCurvePublication.h",
       "bytes": 1462,
       "sha256": "9f7f8a5d2e05fd7ba347fa20c246abb1de109793d4afe62a3cd0c2245a4ddb7d"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CoreCurvePublication.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CoreCurvePublication.cpp",
       "bytes": 10404,
       "sha256": "eb6081bc31f7781160623e5dac4079ee1fcc4a0630336983c1e5de33eb43f174"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CMakeLists.txt",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CMakeLists.txt",
       "bytes": 9423,
       "sha256": "82bf5ddf9c0e1b54379547daf7c453f8c3ff1562a7b142d2b1167166791aefae"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CurveController.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CurveController.cpp",
       "bytes": 39023,
       "sha256": "14e4adf33f036e6580c2a0e6a6798b180386e35d08c9041df7da6aa1fdf3125d"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/Gui/CurveEllipse.cpp",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/Gui/CurveEllipse.cpp",
       "bytes": 13646,
       "sha256": "1eb12bcc97eb271afdbef1a2482678604360c84e9beb114911a0761da664efee"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/curve_ffi.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/src/curve_ffi.rs",
       "bytes": 26513,
       "sha256": "4e018b2db9011e1186964e86a38a8e148f61244d0eb003c3a3b7287d98ba92c0"
     },
     {
-      "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/tests/curve_cancel_generation.rs",
+      "path": "H:/FreeCAD-src/Mod/Lamynus/rust/tests/curve_cancel_generation.rs",
       "bytes": 1249,
       "sha256": "ed3890159cface2c5986a4269e884ed16bf05226771db71c940e1f79af6def9c"
     }
   ],
   "plugin": {
-    "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+    "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
     "bytes": 16419328,
     "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
   },
@@ -57,12 +57,12 @@
     "sha256": "8819fc482151dfef1964d7d3071ebd67ab3137a5a9d660b99a708ce13c395677"
   },
   "host_executable": {
-    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+    "path": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
     "bytes": 743424,
     "sha256": "edacc467a1bbf247b7339496ea3e7a6fd81d73dd0dca1e33647aa3a6abd351da"
   },
   "probe": {
-    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/OM9PublicationFault.pyd",
+    "path": "H:/FreeCAD-src/build/publication-fault-probe-solid10-20261011/LamynusPublicationFault.pyd",
     "bytes": 50688,
     "sha256": "9ddd7dea35932a00ea8fecbc96e0d5bd4f71b114589eac1520205ad638aa1530"
   },
@@ -96,17 +96,17 @@
       "passed": 54,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 78212,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-publication-green55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -166,17 +166,17 @@
       "passed": 33,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 28304,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-publication-native-green55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -236,17 +236,17 @@
       "passed": 58,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 84180,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-publication-cold55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -306,17 +306,17 @@
       "passed": 12,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 72928,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-publication-capture-error-green55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -376,17 +376,17 @@
       "passed": 18,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 79580,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-publication-source-green55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -446,17 +446,17 @@
       "passed": 21,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 71640,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-publication-source-cold55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -516,17 +516,17 @@
       "passed": 24,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 69492,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-publication-accepted55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -586,17 +586,17 @@
       "passed": 13,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 74344,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-publication-accepted-cold55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -656,17 +656,17 @@
       "passed": 42,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 35060,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-publication-construction55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -726,17 +726,17 @@
       "passed": 19,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 73940,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-publication-construction-cold55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -796,17 +796,17 @@
       "passed": 26,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 15572,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-publication-basis55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -866,17 +866,17 @@
       "passed": 27,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 83452,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-publication-basis-cold55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -936,17 +936,17 @@
       "passed": 59,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 22620,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-publication-binding55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -1006,17 +1006,17 @@
       "passed": 36,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 32588,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-publication-policy55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -1076,17 +1076,17 @@
       "passed": 33,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 43652,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-publication-circle-history55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -1146,17 +1146,17 @@
       "passed": 16,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 35384,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-publication-circle-context55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -1216,17 +1216,17 @@
       "passed": 61,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 34552,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-publication-solid55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -1286,17 +1286,17 @@
       "passed": 110,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 51648,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-publication-edit55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -1358,17 +1358,17 @@
       "passed": 60,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 55268,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-replacement-callback-green55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -1428,17 +1428,17 @@
       "passed": 210,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 49020,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-callback-green55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -1498,17 +1498,17 @@
       "passed": 60,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 15752,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-source-callback-green55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -1568,17 +1568,17 @@
       "passed": 210,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 9832,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-layer-callback-green55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -1638,17 +1638,17 @@
       "passed": 50,
       "failures": [],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "E5A89CFBEDB520E5E84A679B6E7370DE4BC301C28FAFAD858AEC4C9C91E496D8",
         "pid": 9648,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime55-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-hidden-layer-green55-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime55-20261011/bin/LamynusGui.pyd",
         "bytes": 16419328,
         "sha256": "e5a89cfbedb520e5e84a679b6e7370de4bc301c28fafad858aec4c9c91e496d8"
       },
@@ -2275,17 +2275,17 @@
         "InterpCrv/restart-same callback replacement session completes independently"
       ],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-result-runtime52-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-result-runtime52-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "5AEE5555983D420FDE43982E91B5993FC3293C526431D3FA6E9AD7CBB286B740",
         "pid": 69172,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-result-runtime52-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-result-runtime52-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-callback-red52-retry-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-result-runtime52-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-result-runtime52-20261011/bin/LamynusGui.pyd",
         "bytes": 16369664,
         "sha256": "5aee5555983d420fde43982e91b5993fc3293c526431d3fa6e9ad7cbb286b740"
       },
@@ -2394,17 +2394,17 @@
         "FitPoints/parent prior native Redo still executes"
       ],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-result-runtime52-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-result-runtime52-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "5AEE5555983D420FDE43982E91B5993FC3293C526431D3FA6E9AD7CBB286B740",
         "pid": 59180,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-result-runtime52-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-result-runtime52-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-source-callback-red52-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-result-runtime52-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-result-runtime52-20261011/bin/LamynusGui.pyd",
         "bytes": 16369664,
         "sha256": "5aee5555983d420fde43982e91b5993fc3293c526431d3fa6e9ad7cbb286b740"
       },
@@ -2597,17 +2597,17 @@
         "InterpCrv/selectable prior native Redo still executes"
       ],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime53-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime53-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C326934A87E71FEF14462015E08597B66B14AB8FED0441F5EB85411F3A6FB412",
         "pid": 4316,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime53-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime53-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-layer-callback-red53-retry-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime53-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime53-20261011/bin/LamynusGui.pyd",
         "bytes": 16414720,
         "sha256": "c326934a87e71fef14462015e08597b66b14ab8fed0441f5eb85411f3a6fb412"
       },
@@ -2695,17 +2695,17 @@
         "InterpCrv/restart-box-shape callback replacement Box completes independently"
       ],
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime54-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime54-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C3EC382151B7256BADAC28EC338EEF6FA411BD1B096765638F0E4BDEF986DBC1",
         "pid": 48892,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime54-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime54-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-replacement-callback-red54-retry-offscreen-20261011",
         "exit_code": 0
       },
       "plugin": {
-        "path": "H:/FreeCAD-src/build/curve-publication-runtime54-20261011/bin/OpenMatrix9Gui.pyd",
+        "path": "H:/FreeCAD-src/build/curve-publication-runtime54-20261011/bin/LamynusGui.pyd",
         "bytes": 16418816,
         "sha256": "c3ec382151b7256badac28ec338eef6fa411bd1b096765638f0e4bdef986dbc1"
       },
@@ -2765,12 +2765,12 @@
       "checks": 210,
       "passed": 60,
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime53-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime53-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C326934A87E71FEF14462015E08597B66B14AB8FED0441F5EB85411F3A6FB412",
         "pid": 54552,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime53-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime53-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-layer-callback-red53-offscreen-20261011",
         "exit_code": 0
       },
@@ -2798,12 +2798,12 @@
       "checks": 60,
       "passed": 18,
       "launch": {
-        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/OM9NativeGuiTest.exe",
+        "host": "H:/FreeCAD-src/build/camera-close-host-green2-20261011/LamynusNativeGuiTest.exe",
         "host_sha256": "EDACC467A1BBF247B7339496EA3E7A6FD81D73DD0DCA1E33647AA3A6ABD351DA",
-        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime54-20261011\\bin\\OpenMatrix9Gui.pyd",
+        "plugin": "H:\\FreeCAD-src\\build\\curve-publication-runtime54-20261011\\bin\\LamynusGui.pyd",
         "plugin_sha256": "C3EC382151B7256BADAC28EC338EEF6FA411BD1B096765638F0E4BDEF986DBC1",
         "pid": 64068,
-        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime54-20261011\\Mod\\OpenMatrix9",
+        "module_root": "H:\\FreeCAD-src\\build\\curve-publication-runtime54-20261011\\Mod\\Lamynus",
         "output": "H:/FreeCAD-src/build/solid-regression-curve-replacement-callback-red54-offscreen-20261011",
         "exit_code": 0
       },
@@ -2828,7 +2828,7 @@
     }
   ],
   "excluded_reasons": [
-    "Initial layer unit-context action changed a Python document attribute, not the native OM9Units.Context property; corrected fixture also snapshots lock/unit values. Initial60/210 is exploratory only.",
+    "Initial layer unit-context action changed a Python document attribute, not the native LamynusUnits.Context property; corrected fixture also snapshots lock/unit values. Initial60/210 is exploratory only.",
     "Initial cross-family Shape tampering occurred before normal Shape assignment overwrote it. Corrected fixture tampers after nonempty result metadata; initial18/60 is exploratory only."
   ],
   "source_inventory": {
@@ -2851,7 +2851,7 @@
   "inventory_inputs_match_at_postrun": true,
   "inventory_scope": "Expanded selected source/resources/tests; not an exact compiler dependency certificate",
   "independent_review": {
-    "path": "H:/FreeCAD-src/Mod/OpenMatrix9/docs/reviews/2026-10-11-curve-publication-review.md",
+    "path": "H:/FreeCAD-src/Mod/Lamynus/docs/reviews/2026-10-11-curve-publication-review.md",
     "bytes": 4590,
     "sha256": "a308ed73a4d17de08dcc8b80f9deba774c2874a4d830f56899a37efd56e7c65c"
   },

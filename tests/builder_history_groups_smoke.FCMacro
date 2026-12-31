@@ -1,4 +1,4 @@
-"""OM9-HISTORY-001 durable builder outputs in App::Part frames."""
+"""LAMYNUS-HISTORY-001 durable builder outputs in App::Part frames."""
 import os,sys,json,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
@@ -17,7 +17,7 @@ def run():
         gem=d.addObject('Part::Feature','Gem');gem.Shape=Part.makeBox(2,4,8);gem.addProperty('App::PropertyString','LamynusGemShape');gem.LamynusGemShape='round'
         seed=d.addObject('Part::Feature','Seed');seed.Shape=Part.makeBox(1,1,1,App.Vector(2,0,0))
         raw=json.dumps({'schema':1,'evaluator':'lamynus.affine-template','version':1,'settings':{},'scale':[1,1,1],'offset':[0,0,0]})
-        r=OM.createBuilderRecord(gem,'OM9-SETTING-001',raw,[seed]);child=d.getObject(r.OutputNames[0]);d.removeObject(seed.Name)
+        r=OM.createBuilderRecord(gem,'LAMYNUS-SETTING-001',raw,[seed]);child=d.getObject(r.OutputNames[0]);d.removeObject(seed.Name)
         group=d.addObject('App::Part','OutputFrame');group.Placement.Base=App.Vector(10,0,0);group.addObject(child);d.recompute()
         check('grouped output maps world recipe into parent local frame',child.Recorded and child.ParentRecord==r and abs(world(child).x-2.5)<1e-7 and child.isValid())
         shared=d.addObject('App::Part','SharedFrame');shared.addObject(gem);shared.addObject(group);shared.Placement.Base=App.Vector(100,0,0);d.recompute()
@@ -43,7 +43,7 @@ def run():
         seeds=[]
         for i in range(17):
             s=d.addObject('Part::Feature','BudgetSeed');s.Shape=Part.makeBox(1,1,1,App.Vector(i,0,0));seeds.append(s)
-        OM.createBuilderRecord(source,'OM9-SETTING-001',raw,seeds)
+        OM.createBuilderRecord(source,'LAMYNUS-SETTING-001',raw,seeds)
         targets=[]
         for i in range(1024):
             target=d.addObject('Part::Feature','BudgetTarget');target.Shape=Part.makeBox(2,4,8);target.addProperty('App::PropertyString','LamynusGemShape');target.LamynusGemShape='round';targets.append(target)

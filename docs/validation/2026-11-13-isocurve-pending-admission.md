@@ -13,7 +13,7 @@ keep its reservation. A separate fixed-size `Arc` allocation and actual OS or
 native allocation failure are not covered by the simulated managed-pressure
 fixture.
 
-For a 28×28 trimmed surface after `.om9` reopen, managed pressure at command
+For a 28×28 trimmed surface after `.lamx` reopen, managed pressure at command
 start rejects without opening a pending session, changing the document or
 losing Redo. After pressure is removed, cancellation releases the reservation;
 a retry extracts the two expected portions around the hole, releases the

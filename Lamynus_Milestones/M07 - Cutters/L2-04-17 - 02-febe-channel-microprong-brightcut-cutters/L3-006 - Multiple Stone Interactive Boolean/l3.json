@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-04-17-006",
+  "id": "LAMYNUS-L3-04-17-006",
   "milestone": "M07",
-  "parent_l2_id": "OM9-L2-04-17",
+  "parent_l2_id": "LAMYNUS-L2-04-17",
   "title": "Multiple Stone Interactive Boolean",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -57,18 +57,18 @@
         "option": "Boolean=",
         "unit": "enum:off,on,one",
         "description": "cut every selected metal body",
-        "evidence": "implementation/design/M07/OM9-L3-04-17-006/api.md"
+        "evidence": "implementation/design/M07/LAMYNUS-L3-04-17-006/api.md"
       },
       {
         "option": "Preserve=",
         "unit": "enum:preserve,remove",
         "description": "keep or remove the committed cutter bodies",
-        "evidence": "implementation/design/M07/OM9-L3-04-17-006/api.md"
+        "evidence": "implementation/design/M07/LAMYNUS-L3-04-17-006/api.md"
       }
     ],
     "missing_options": [],
     "missing": [],
-    "implementation_l4": "OM9-L4-04-17-006-03"
+    "implementation_l4": "LAMYNUS-L4-04-17-006-03"
   },
   "planning_state": "IMPLEMENTED_AUTOMATED_EVIDENCE_RECORDED_UI_REVIEW_OPEN",
   "target_implementation_milestone": "M07",
@@ -76,12 +76,12 @@
   "source_original_path": "specs/07-ms07-cutters-manufacturing-check/02-febe-channel-microprong-brightcut-cutters/006-febe-multiple-stone-interactive-boolean/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-17-006",
+    "l3_id": "LAMYNUS-L3-04-17-006",
     "capability_id": "cap.04-17.multiple-stone-interactive-boolean",
-    "stable_owner_key": "OM9-L2-04-17/multiple-stone-interactive-boolean",
+    "stable_owner_key": "LAMYNUS-L2-04-17/multiple-stone-interactive-boolean",
     "title": "Multiple Stone Interactive Boolean",
     "slug": "multiple-stone-interactive-boolean",
-    "module_id": "OM9-L2-04-17",
+    "module_id": "LAMYNUS-L2-04-17",
     "module_path": "specs/07-ms07-cutters-manufacturing-check/02-febe-channel-microprong-brightcut-cutters/",
     "l3_path": "specs/07-ms07-cutters-manufacturing-check/02-febe-channel-microprong-brightcut-cutters/006-febe-multiple-stone-interactive-boolean/",
     "tag": "febe",
@@ -96,12 +96,12 @@
     "parent_scope": "Channel/MicroProng/Bright Cut cutters",
     "parent_exclusions": "Không duplicate BRep boolean.",
     "depends_on_module_ids": [
-      "OM9-L2-04-16",
-      "OM9-L2-04-15"
+      "LAMYNUS-L2-04-16",
+      "LAMYNUS-L2-04-15"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-04-09",
-      "OM9-L2-01-10"
+      "LAMYNUS-L2-04-09",
+      "LAMYNUS-L2-01-10"
     ],
     "downstream_consumers": [],
     "origin_manual_refs": [
@@ -156,45 +156,45 @@
       "feature": "BuilderChannelBuilder",
       "owner": "crates/lamynus-app/src/session/channel_cutters.rs (+ crates/lamynus-app/src/ui/channel_cutters.rs)",
       "kernel": "crates/lamynus-core/src/cutters/{channel,microprong,brightcut}.rs",
-      "evidence": "implementation/evidence/M07/OM9-L3-04-17-006/"
+      "evidence": "implementation/evidence/M07/LAMYNUS-L3-04-17-006/"
     }
   },
   "children_l4": [
     {
-      "id": "OM9-L4-04-17-006-01",
+      "id": "LAMYNUS-L4-04-17-006-01",
       "file": "M07 - Cutters/L2-04-17 - 02-febe-channel-microprong-brightcut-cutters/L3-006 - Multiple Stone Interactive Boolean/L4-01 - Contract And Source Preflight/l4.json",
       "title": "Contract And Source Preflight — Multiple Stone Interactive Boolean",
       "role": "CONTRACT_FIXTURE",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-04-17-006-02",
+      "id": "LAMYNUS-L4-04-17-006-02",
       "file": "M07 - Cutters/L2-04-17 - 02-febe-channel-microprong-brightcut-cutters/L3-006 - Multiple Stone Interactive Boolean/L4-02 - Domain Integration/l4.json",
       "title": "Domain Integration — Multiple Stone Interactive Boolean",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-04-17-001-02",
-        "OM9-L4-04-17-006-01",
-        "OM9-L4-04-18-004-02"
+        "LAMYNUS-L4-04-17-001-02",
+        "LAMYNUS-L4-04-17-006-01",
+        "LAMYNUS-L4-04-18-004-02"
       ]
     },
     {
-      "id": "OM9-L4-04-17-006-03",
+      "id": "LAMYNUS-L4-04-17-006-03",
       "file": "M07 - Cutters/L2-04-17 - 02-febe-channel-microprong-brightcut-cutters/L3-006 - Multiple Stone Interactive Boolean/L4-03 - UI Or External Acceptance/l4.json",
       "title": "UI Or External Acceptance — Multiple Stone Interactive Boolean",
       "role": "ACCEPTANCE",
       "depends_on_l4_ids": [
-        "OM9-L4-04-17-006-02"
+        "LAMYNUS-L4-04-17-006-02"
       ]
     }
   ],
   "l4_status": "PLANNED_NOT_EXECUTED",
   "task_ids": [
-    "OM9-L4-04-17-006-01",
-    "OM9-L4-04-17-006-02",
-    "OM9-L4-04-17-006-03"
+    "LAMYNUS-L4-04-17-006-01",
+    "LAMYNUS-L4-04-17-006-02",
+    "LAMYNUS-L4-04-17-006-03"
   ],
   "traceability": {
-    "implementation_evidence": "implementation/evidence/M07/OM9-L3-04-17-006/OM9-L4-04-17-006-03.json"
+    "implementation_evidence": "implementation/evidence/M07/LAMYNUS-L3-04-17-006/LAMYNUS-L4-04-17-006-03.json"
   }
 }

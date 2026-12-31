@@ -1,4 +1,4 @@
-# OM9-CURVE-005 cold-process recipe restore. Run after history_more smoke macro.
+# LAMYNUS-CURVE-005 cold-process recipe restore. Run after history_more smoke macro.
 import json,os,sys,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part

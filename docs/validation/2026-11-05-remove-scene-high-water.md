@@ -14,7 +14,7 @@ Detached capture chỉ còn `caller_held_at_capture`: snapshot của auxiliary c
 
 ## Kiểm chứng
 
-Windows x64, default features, OCCT 8.0.1 SDK/TBB/jemalloc; target `E:\om9-surface-snap-validation`, `-j 2`, dev debug=0/incremental=0. Run cuối `build/standalone-validation/ui-artifacts/scene-peak-removal-20261105-071248`, script `build/run-scene-peak-removal-20261105.ps1 -Full`.
+Windows x64, default features, OCCT 8.0.1 SDK/TBB/jemalloc; target `E:\lamynus-surface-snap-validation`, `-j 2`, dev debug=0/incremental=0. Run cuối `build/standalone-validation/ui-artifacts/scene-peak-removal-20261105-071248`, script `build/run-scene-peak-removal-20261105.ps1 -Full`.
 
 | Nhóm | Passed / ignored |
 |---|---:|
@@ -35,8 +35,8 @@ Elapsed gồm build: STL unit 27,71 s, root/subselection 0,80/0,80 s, scene memo
 
 Fingerprint SHA-256 nối repo path UTF-8, NUL, bytes file theo thứ tự dưới: `95ebcba2ad8cf655e653adafe57415ffb6d417190205aa12e3d2fadafa2fa0d2` (không phải Git commit/toàn checkout).
 
-- `crates/om9-app/src/session.rs`
-- `crates/om9-app/src/session/layers.rs`
-- `crates/om9-app/src/session/stl.rs`
+- `crates/lamynus-app/src/session.rs`
+- `crates/lamynus-app/src/session/layers.rs`
+- `crates/lamynus-app/src/session/stl.rs`
 
 Public-source audit exit 0: 15.193 source files, 594 icon bindings, 593 SVG, errors rỗng. Fingerprint, terminal summaries, JSON ledger và 3 owner files, 41 local Markdown links đã kiểm; `git diff --check` trong scope đạt. Prune qua tool dự án sau kiểm tra resolved targets trong checkout đã bỏ 1 run không còn được dẫn, giữ 10 mới nhất mỗi root cùng các run được hồ sơ dẫn; không xóa target ngoài checkout. Log `build/standalone-validation/scene-peak-removal-prune-20261105.log`. Không chạy lại Rust sau thay đổi chỉ ở hồ sơ. [Plan](../../implementation/design/M01/viewport-export-separation-20261102/PLAN.md).

@@ -24,7 +24,7 @@ validates before publication. Keep all original numbered requirements open.
 Implementation ruling: FreeCAD TopoShape::transformGeometry delegates to an
 extra BRepBuilderAPI_Copy followed by BRepBuilderAPI_GTransform; makeTransform
 with copy=true delegates to BRepBuilderAPI_Transform. Use those same native
-operators in the minimal OM9 bridge so their actual ModifiedShape histories can
+operators in the minimal LAMYNUS bridge so their actual ModifiedShape histories can
 be retained. Root Location changes update mapped locations by composition;
 source/output enumerations are namespaces, not persistent identities. Native
 geometry/projectors require C++; bounded independent mappings/samples and
@@ -181,18 +181,18 @@ accepted. No new solver, command identifier or supported mode is proposed.
 
 | Existing family / feature | Current input and output | Existing policy to reuse |
 |---|---|---|
-| Line / OM9-CURVE-002 | Typed world points -> native polygon edge | `CurveSession`, shared coordinates/frame/units and current Line input rules |
-| Polyline / OM9-CURVE-001 | Ordered world points -> connected native wire | Existing point count, closure and session undo/cancel rules |
-| InterpCrv / OM9-CURVE-003 | Ordered world points -> native BSpline edge | Existing `spline::interpolate`, odd Degree 1..11, Uniform/Chord/SqrtChord knot policy and publication basis validation |
-| Rectangle / OM9-CURVE-004 | Points/dimensions/frame -> native polygon wire | `rectangle::Mode::{Corners,Center,ThreePoint,Vertical}` and existing dimension/frame validation |
-| Circle / OM9-CURVE-005 | Points and optional native curve/fit-point references -> analytic wire or deformable spline wire | Existing Center/TwoPoint/ThreePoint/Vertical/AroundCurve/FitPoints/Tangent modes, Radius/Diameter/Circumference/Area, deformation basis and native reference guards |
-| Ellipse / OM9-CURVE-006 | Points and optional native curve reference -> analytic wire or deformable spline; optional focus points | Existing Center/Diameter/Corner/Vertical/FromFoci/AroundCurve modes, deformation basis and `MarkFoci` output policy |
-| Rebuild / OM9-CURVE-009 | Whole connected curve objects, up to 16 -> rebuilt spline edge | `CoreRebuild` is separate from `CurveSession::start`; current PointCount 2..256 / Degree 1..11, DeleteInput, source/result gates and deviation calculation |
-| Sweep1 / OM9-SURFACE-001 | One rail + one or more curve sections -> native surface BRep | `surface::Kind::Sweep1`, existing section fitting/frame/closure and native validity checks |
-| Sweep2 / OM9-SURFACE-003 | Two rails + one or more curve sections -> native surface BRep | `surface::Kind::Sweep2`, original transported-section/OCCT routes, MaintainHeight/slash/contact constraints |
-| Loft / OM9-SURFACE-009 | Two or more curve sections -> native surface BRep | `surface::Kind::Loft::options_valid`: styles 0..5; closed Developable rejected; closed Loft requires at least three sections |
-| Box / OM9-SOLID-012 | Points/dimensions/CPlane -> standalone BRep solid | Existing Corners/Diagonal/ThreePoint/Vertical/Center/Cube modes and Rust dimensions/frame policy |
-| Sphere / OM9-SOLID-014 | Points/dimensions, optional curve constraints or FitPoints -> standalone BRep solid | Existing Center/Vertical/TwoPoint/ThreePoint/FourPoint/FitPoints/AroundCurve/Tangent modes and Rust fit/dimension policy |
+| Line / LAMYNUS-CURVE-002 | Typed world points -> native polygon edge | `CurveSession`, shared coordinates/frame/units and current Line input rules |
+| Polyline / LAMYNUS-CURVE-001 | Ordered world points -> connected native wire | Existing point count, closure and session undo/cancel rules |
+| InterpCrv / LAMYNUS-CURVE-003 | Ordered world points -> native BSpline edge | Existing `spline::interpolate`, odd Degree 1..11, Uniform/Chord/SqrtChord knot policy and publication basis validation |
+| Rectangle / LAMYNUS-CURVE-004 | Points/dimensions/frame -> native polygon wire | `rectangle::Mode::{Corners,Center,ThreePoint,Vertical}` and existing dimension/frame validation |
+| Circle / LAMYNUS-CURVE-005 | Points and optional native curve/fit-point references -> analytic wire or deformable spline wire | Existing Center/TwoPoint/ThreePoint/Vertical/AroundCurve/FitPoints/Tangent modes, Radius/Diameter/Circumference/Area, deformation basis and native reference guards |
+| Ellipse / LAMYNUS-CURVE-006 | Points and optional native curve reference -> analytic wire or deformable spline; optional focus points | Existing Center/Diameter/Corner/Vertical/FromFoci/AroundCurve modes, deformation basis and `MarkFoci` output policy |
+| Rebuild / LAMYNUS-CURVE-009 | Whole connected curve objects, up to 16 -> rebuilt spline edge | `CoreRebuild` is separate from `CurveSession::start`; current PointCount 2..256 / Degree 1..11, DeleteInput, source/result gates and deviation calculation |
+| Sweep1 / LAMYNUS-SURFACE-001 | One rail + one or more curve sections -> native surface BRep | `surface::Kind::Sweep1`, existing section fitting/frame/closure and native validity checks |
+| Sweep2 / LAMYNUS-SURFACE-003 | Two rails + one or more curve sections -> native surface BRep | `surface::Kind::Sweep2`, original transported-section/OCCT routes, MaintainHeight/slash/contact constraints |
+| Loft / LAMYNUS-SURFACE-009 | Two or more curve sections -> native surface BRep | `surface::Kind::Loft::options_valid`: styles 0..5; closed Developable rejected; closed Loft requires at least three sections |
+| Box / LAMYNUS-SOLID-012 | Points/dimensions/CPlane -> standalone BRep solid | Existing Corners/Diagonal/ThreePoint/Vertical/Center/Cube modes and Rust dimensions/frame policy |
+| Sphere / LAMYNUS-SOLID-014 | Points/dimensions, optional curve constraints or FitPoints -> standalone BRep solid | Existing Center/Vertical/TwoPoint/ThreePoint/FourPoint/FitPoints/AroundCurve/Tangent modes and Rust fit/dimension policy |
 
 Authoritative entry points are `rust/src/curve.rs::name/CurveSession::start`,
 `rust/src/{rectangle,circle,ellipse,solid,surface}.rs`,
@@ -268,7 +268,7 @@ solver, Rust retained pointer, worker or new command is added in C++. Surface
 copies only the selected geometry after validation, preserving parent placement;
 chain readers no longer clone an unused root. Rebuild validates before its copy.
 Standalone build `native-construction-input-build1-20261010.log` finished with
-actual exit0, using the shared SDK/cache and only OpenMatrix9Gui. The same
+actual exit0, using the shared SDK/cache and only LamynusGui. The same
 unchanged twelve assertions passed in `native-construction-input-green1-20261010`
 with actual host exit0: the diagnostic comes from the existing Rust basis gate
 (status12), and the source/Undo/Redo and valid selected Edge2 checks remain green.
@@ -288,9 +288,9 @@ budgets, constraint support and FitPoints readers remain explicit open work.
 
 Read the pinned Guide PDF25–31 (object representations),56 (Loft),64–67
 (Sweep1/2), then the exact Rhino5 Windows Sweep1, Sweep2 and Loft Help. The
-current OM9 source/fixtures remain the behavioral baseline for this migration.
+current LAMYNUS source/fixtures remain the behavioral baseline for this migration.
 Rhino documents additional options and different eligibility (for example Loft
-Match Tangents needs three curves); this policy preserves the existing OM9
+Match Tangents needs three curves); this policy preserves the existing LAMYNUS
 two-to32-profile constrained slice. It does not establish Rhino parity or enable
 Point endpoints, Roadlike modes, rail refit or other missing solver branches.
 
@@ -418,7 +418,7 @@ all-family acceptance, final review and full chapter obligations stay open.
 
 Ruling: extend this existing construction plan to the enabled Cage consumers
 explicitly left open by RCORE-01. Reuse `cage_commands::Kind/Phase`, exact
-OM9-TRANSFORM-041/020/022 identities, current box count/degree/budget/frame
+LAMYNUS-TRANSFORM-041/020/022 identities, current box count/degree/budget/frame
 validation and the existing rational deformation/native services. Cost if
 wrong: lost API-only creation/restore/release behavior or rejected working Cage
 options; portable and real-host fixtures below cover those distinctions.
@@ -463,7 +463,7 @@ Next native allocation boundaries: `CageFeature::cageHandle` calls `flat` on
 ControlPoints before its Rust descriptor count/basis checks; controller control
 snapshot serialization traverses the same basis without that admission.
 `CageBinding::execute` flattens SourceVertices/BoundParameters before checking
-their lengths, and `cage::om9_cage_create_placed` clones borrowed knots/points/
+their lengths, and `cage::lamynus_cage_create_placed` clones borrowed knots/points/
 weights before value validation. Preserve the imported-basis count rules
 (different from generated box128), independent recompute/release and existing
 rational solver while moving borrowed admission ahead of those allocations.
@@ -589,7 +589,7 @@ case. Avoid mutating unrelated dirty inputs; keep revision checks before and
 after publication. The same repaired-case assertion must pass unchanged.
 
 After GREEN28 and Builder warm/groups/cold, refactor the already tested scalar
-CAD validity into om9_native_cad_result_admit. Import keeps its own backend gate;
+CAD validity into lamynus_native_cad_result_admit. Import keeps its own backend gate;
 Builder uses only the common native validity, after its actual NativeBuilder
 request admission. No import conversion/lifetime evidence is relabeled. Run the
 existing validity/solid truth tables against both entry points and rerun native
@@ -604,9 +604,9 @@ SDK binary copy or host termination. Build the current sources there and rerun
 all seven selected acceptance cases serially before writing the checkpoint.
 
 Pinned-output configuration evidence: build6 revealed an existing cached
-OPENMATRIX9_RUNTIME_OUTPUT_DIR overriding the requested RUNTIME_ROOT. The
+LAMYNUS_RUNTIME_OUTPUT_DIR overriding the requested RUNTIME_ROOT. The
 requested pinned bin contained neither pyd nor worker (observed RED). Correct
-build/build-om9-plugin.ps1's plugin-only Configure arguments to set both output
+build/build-lamynus-plugin.ps1's plugin-only Configure arguments to set both output
 variables together. Build7 now links both plugin and import worker into the
 requested pinned bin using the same plugin cache and shared SDK. This is a
 build-output selection repair, not a FreeCAD root reconfiguration or new host.

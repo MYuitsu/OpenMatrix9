@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Ghi artefact nghiệm thu cho 13 L3 của OM9-L2-01-03.
+"""Ghi artefact nghiệm thu cho 13 L3 của LAMYNUS-L2-01-03.
 
 Mỗi L3 (gate AUTO_ONLY, `manual_test_required = false` trong `L2.json`) nhận:
 
@@ -20,7 +20,7 @@ import pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DESIGN = ROOT / "implementation/design/M01"
 EVIDENCE = ROOT / "implementation/evidence/M01"
-MODULE = "OM9-L2-01-03"
+MODULE = "LAMYNUS-L2-01-03"
 GATE = "AUTO_ONLY"
 UTC = "2026-10-17"
 
@@ -71,7 +71,7 @@ ITEMS = [
             "impl Document { pub fn geometry_kind(&self, id: ObjectId) -> Result<GeometryKind>; }",
         ],
         "errors": [
-            'Unsupported("brep geometry")   — Brep/BRep/B-rep cho tới khi có OM9-L2-01-05',
+            'Unsupported("brep geometry")   — Brep/BRep/B-rep cho tới khi có LAMYNUS-L2-01-05',
             'Unsupported("geometry kind")   — tag lạ, không hạ cấp thành Mesh/Cloud',
             'Unsupported("document variant") — container gặp variant không nhận ra',
             'Invalid("typed document metadata/schema") — dữ liệu sai cấu trúc (khác với variant lạ)',
@@ -352,10 +352,10 @@ ITEMS = [
 def api_markdown(row: dict) -> str:
     n = row["n"]
     lines = [
-        f"# OM9-L3-01-03-{n} — {row['title']} (typed API)",
+        f"# LAMYNUS-L3-01-03-{n} — {row['title']} (typed API)",
         "",
         f"Owner module `{MODULE}` (document scene entities, stage `E01`, gate **{GATE}**).",
-        f"Full module contract: `implementation/design/M01/OM9-L2-01-03/api.md` §7.1.",
+        f"Full module contract: `implementation/design/M01/LAMYNUS-L2-01-03/api.md` §7.1.",
         f"Implementation owner: `{row['owner']}`. Reuse decision: **{row['reuse']}**.",
         "",
         f"Oracle — positive: *{row['positive']}*",
@@ -377,10 +377,10 @@ def api_markdown(row: dict) -> str:
         "",
         "## 4. Evidence",
         "",
-        f"- `implementation/evidence/M01/OM9-L3-01-03-{n}/OM9-L4-01-03-{n}-03.target-test.log`",
-        f"- `implementation/evidence/M01/OM9-L3-01-03-{n}/OM9-L4-01-03-{n}-05.regression.log`",
-        f"- `implementation/evidence/M01/OM9-L3-01-03-{n}/OM9-L4-01-03-{n}-05.ui-review.json`",
-        f"- `implementation/fixtures/M01/OM9-L3-01-03-{n}/positive.json`, `negative.json`",
+        f"- `implementation/evidence/M01/LAMYNUS-L3-01-03-{n}/LAMYNUS-L4-01-03-{n}-03.target-test.log`",
+        f"- `implementation/evidence/M01/LAMYNUS-L3-01-03-{n}/LAMYNUS-L4-01-03-{n}-05.regression.log`",
+        f"- `implementation/evidence/M01/LAMYNUS-L3-01-03-{n}/LAMYNUS-L4-01-03-{n}-05.ui-review.json`",
+        f"- `implementation/fixtures/M01/LAMYNUS-L3-01-03-{n}/positive.json`, `negative.json`",
         "",
     ]
     return "\n".join(lines)
@@ -390,8 +390,8 @@ def crosswalk(row: dict) -> dict:
     n = row["n"]
     return {
         "schema": "lamynus.m01.source_crosswalk.v1",
-        "task_id": f"OM9-L4-01-03-{n}-01",
-        "l3_id": f"OM9-L3-01-03-{n}",
+        "task_id": f"LAMYNUS-L4-01-03-{n}-01",
+        "l3_id": f"LAMYNUS-L3-01-03-{n}",
         "l3_title": row["title"],
         "owner_module_id": MODULE,
         "milestone": "M01",
@@ -423,8 +423,8 @@ def ui_review(row: dict) -> dict:
     n = row["n"]
     return {
         "schema": "lamynus.m01.ui-review.v1",
-        "task_id": f"OM9-L4-01-03-{n}-05",
-        "l3_id": f"OM9-L3-01-03-{n}",
+        "task_id": f"LAMYNUS-L4-01-03-{n}-05",
+        "l3_id": f"LAMYNUS-L3-01-03-{n}",
         "title": row["title"],
         "oracle": {"positive": row["positive"], "negative": row["negative"]},
         "manual_test_gate": GATE,
@@ -434,7 +434,7 @@ def ui_review(row: dict) -> dict:
             "role": "plan gate: this item requires no manual test",
             "date_utc": UTC,
             "statement": (
-                "The plan records manual_test_gate=AUTO_ONLY for every L3 of OM9-L2-01-03 "
+                "The plan records manual_test_gate=AUTO_ONLY for every L3 of LAMYNUS-L2-01-03 "
                 "(L2.json: acceptance_gate=AUTO, manual_test_required=false), so acceptance rests on "
                 "the automated checks below and no human test item is requested. A human owner may "
                 "replace this file with reviewer.status=SIGNED."
@@ -448,8 +448,8 @@ def ui_review(row: dict) -> dict:
             "cargo fmt --check: exit 0; cargo clippy --workspace --all-targets -- -D warnings: exit 0",
         ],
         "artefacts": [
-            f"OM9-L4-01-03-{n}-03.target-test.log",
-            f"OM9-L4-01-03-{n}-05.regression.log",
+            f"LAMYNUS-L4-01-03-{n}-03.target-test.log",
+            f"LAMYNUS-L4-01-03-{n}-05.regression.log",
         ],
         "gate": {
             f"m01_l2_01_03_l3_{n}_scope": "ACCEPTED_ON_AUTOMATED_EVIDENCE",
@@ -463,15 +463,15 @@ def main() -> int:
     written = 0
     for row in ITEMS:
         n = row["n"]
-        design = DESIGN / f"OM9-L3-01-03-{n}"
-        evidence = EVIDENCE / f"OM9-L3-01-03-{n}"
+        design = DESIGN / f"LAMYNUS-L3-01-03-{n}"
+        evidence = EVIDENCE / f"LAMYNUS-L3-01-03-{n}"
         design.mkdir(parents=True, exist_ok=True)
         evidence.mkdir(parents=True, exist_ok=True)
         (design / "api.md").write_text(api_markdown(row), encoding="utf-8")
         (design / "source_crosswalk.json").write_text(
             json.dumps(crosswalk(row), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
-        (evidence / f"OM9-L4-01-03-{n}-05.ui-review.json").write_text(
+        (evidence / f"LAMYNUS-L4-01-03-{n}-05.ui-review.json").write_text(
             json.dumps(ui_review(row), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
         written += 3

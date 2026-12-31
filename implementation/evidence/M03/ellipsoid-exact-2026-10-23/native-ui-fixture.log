@@ -1,6 +1,6 @@
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 13.60s
-     Running tests\solid.rs (L:/om9-target\debug\deps\solid-f32a980bab19fb30.exe)
+     Running tests\solid.rs (L:/lamynus-target\debug\deps\solid-f32a980bab19fb30.exe)
 
 running 1 test
 native_ui_saved_ellipsoid_volume=100.530964913938 solids=1 naked_edges=0

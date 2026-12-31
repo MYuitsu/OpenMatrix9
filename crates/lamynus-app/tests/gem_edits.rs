@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Application contract tests for gem instance edits and reports (`OM9-L2-04-13`).
+//! Application contract tests for gem instance edits and reports (`LAMYNUS-L2-04-13`).
 //!
 //! The core oracle lives in `crates/lamynus-core/tests/gem_edits.rs`; this file proves the session
 //! wiring of the nine Matrix commands: one-transaction Control edits, Match Attributes, the

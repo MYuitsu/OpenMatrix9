@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Matrix Head Builder, Bezel Builder and Scallop Bezel commands (`OM9-L2-04-14`).
+//! Matrix Head Builder, Bezel Builder and Scallop Bezel commands (`LAMYNUS-L2-04-14`).
 //!
 //! The three Builder icons read the selected gem's `lamynus.gem` record and its girdle outline, and
 //! commit through the host transaction so Undo restores the previous document. The commands are
 //! staged: the icon builds a preview and publishes the clickable options; the user edits values
 //! and presses Enter (commit) or Cancel (discard).
 //!
-//! This owner publishes only *head* settings. The prong/metal/bead family is `OM9-L2-04-15`;
+//! This owner publishes only *head* settings. The prong/metal/bead family is `LAMYNUS-L2-04-15`;
 //! both share the one gem record the gems owner publishes and never keep a second gem store.
 use lamynus_core::{
     Error, Result,
@@ -77,7 +77,7 @@ impl HeadTool {
     }
 
     pub fn from_feature(feature: &str) -> Option<Self> {
-        if feature == "OM9-CUTTER-007" {
+        if feature == "LAMYNUS-CUTTER-007" {
             return Some(Self::BezelCutter);
         }
         Self::ALL
@@ -105,7 +105,7 @@ pub fn from_alias(text: &str) -> Option<&'static str> {
         | "bezel cutter"
         | "gvbezeltcutter"
         | "gvbezelcutter"
-        | "om9-cutter-007" => BEZEL_CUTTER,
+        | "lamynus-cutter-007" => BEZEL_CUTTER,
         _ => return None,
     };
     Some(wanted)
@@ -1099,7 +1099,7 @@ impl Controller {
                         return Err(Error::Invalid("cutter preserve needs a boolean"));
                     }
                 }
-                // The dimensional Bezel Cutter Builder (`OM9-L3-04-16-004`): the Cutters
+                // The dimensional Bezel Cutter Builder (`LAMYNUS-L3-04-16-004`): the Cutters
                 // chapter's `gvBezelCutter` controls, carried by this shared owner.
                 if let Some(value) = yes_no_value(text, "dims")? {
                     params.dims = if value {

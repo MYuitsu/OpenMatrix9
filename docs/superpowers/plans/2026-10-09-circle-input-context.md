@@ -10,7 +10,7 @@ exception is bounded below. No replacement solver is added.
 RCORE-03 requires relative vectors to use the previous accepted world point,
 recoverable errors to preserve input state, and session Undo to restore the frame
 checkpoint. RCORE-04 requires one checkpoint per accepted input and none for hover.
-These are existing OM9 contracts, not a new claim of complete Rhino runtime parity.
+These are existing LAMYNUS contracts, not a new claim of complete Rhino runtime parity.
 
 Keep Circle's previous accepted point separate from construction points. Store
 nonrecursive snapshots of points, Circle options, input frame and unit scale,

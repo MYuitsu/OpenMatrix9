@@ -1,6 +1,6 @@
-# OM9-M05-L4-12-008-02 — Pave History Geometry Refresh
+# LAMYNUS-M05-L4-12-008-02 — Pave History Geometry Refresh
 
-**Stage:** E10 (M05) | **Owner:** `OM9-L2-04-12` | **Parent:** `OM9-L3-04-12-008` | **Phase:** `DOMAIN_IMPLEMENTATION`.
+**Stage:** E10 (M05) | **Owner:** `LAMYNUS-L2-04-12` | **Parent:** `LAMYNUS-L3-04-12-008` | **Phase:** `DOMAIN_IMPLEMENTATION`.
 
 **Trạng thái:** `PLANNED_BLOCKED_G00_E09`. Đây là **kế hoạch**, không phải code hay test đã chạy.
 
@@ -39,7 +39,7 @@ preserve gem IDs and placement across surface edits.
 
 ## Phụ thuộc task trong M05
 
-`OM9-M05-L4-12-008-01`, `OM9-M05-L4-12-001-02`, `OM9-M05-L4-10-011-02`
+`LAMYNUS-M05-L4-12-008-01`, `LAMYNUS-M05-L4-12-001-02`, `LAMYNUS-M05-L4-10-011-02`
 
 ## Hướng dẫn test tay
 

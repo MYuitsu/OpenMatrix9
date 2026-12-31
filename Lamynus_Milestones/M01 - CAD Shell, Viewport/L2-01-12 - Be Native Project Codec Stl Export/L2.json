@@ -1,12 +1,12 @@
 {
   "level": "L2",
-  "id": "OM9-L2-01-12",
+  "id": "LAMYNUS-L2-01-12",
   "milestone": "M01",
   "title": "Be Native Project Codec Stl Export",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "Save/load native document đầy đủ geometry/history/layer/gem instance; xuất STL watertight và báo lỗi hình học.",
   "definition": {
-    "module_id": "OM9-L2-01-12",
+    "module_id": "LAMYNUS-L2-01-12",
     "milestone_id": "M01",
     "tag": "be",
     "delivery": "mainline",
@@ -40,7 +40,7 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-01-03"
+      "LAMYNUS-L2-01-03"
     ],
     "downstream_contracts": [
       "scene-save-and-stl"
@@ -403,11 +403,11 @@
     "target": "standalone Rust Lamynus",
     "scope": "Native project codec: schema-4 container, atomic save/load, validated admission, runtime restoration and legacy migration; B-Rep/mesh/instance/feature/history persistence; STL millimetre/winding policy.",
     "evidence": [
-      "implementation/design/M01/OM9-L2-01-12/crosswalk.json",
-      "implementation/design/M01/OM9-L2-01-12/l4-matrix.json",
-      "implementation/design/M01/OM9-L2-01-12/oracles.json",
-      "implementation/design/M01/OM9-L2-01-12/api.md",
-      "implementation/design/M01/OM9-L2-01-12/EXECUTION.md",
+      "implementation/design/M01/LAMYNUS-L2-01-12/crosswalk.json",
+      "implementation/design/M01/LAMYNUS-L2-01-12/l4-matrix.json",
+      "implementation/design/M01/LAMYNUS-L2-01-12/oracles.json",
+      "implementation/design/M01/LAMYNUS-L2-01-12/api.md",
+      "implementation/design/M01/LAMYNUS-L2-01-12/EXECUTION.md",
       "implementation/evidence/M01/2026-10-19-l2-01-12-checks.json",
       "build/standalone-validation/ui-artifacts/m01-l2-01-12-20261019/checks-final.json",
       "build/standalone-validation/ui-artifacts/m01-l2-01-12-20261019/archive-all.log",
@@ -420,7 +420,7 @@
     "l3_done_with_evidence": 9,
     "l4_verified": 45,
     "l3_deferred_to_m07": [
-      "OM9-L3-01-12-008"
+      "LAMYNUS-L3-01-12-008"
     ],
     "full_l2_complete": false,
     "human_approval": null,
@@ -436,7 +436,7 @@
       "public_source_audit": "exit 1 pre-existing repo-wide findings (6136 unreviewed rasters, 292 private/binary artifacts); no new external source or asset imported"
     },
     "remaining": [
-      "M07 owns tessellation and the document STL export command (OM9-L3-01-12-008).",
+      "M07 owns tessellation and the document STL export command (LAMYNUS-L3-01-12-008).",
       "External reviewer sign-off is not recorded (human_approval null).",
       "Real OCCT volume is proven by crates/lamynus-app/tests/brep_selection.rs; the archive fixture proves display volume and byte equality without OCCT.",
       "Global M00 execution gate is NOT READY (pre-existing missing M00 records); no QymCAD code or new upstream source was imported by this execution."
@@ -444,43 +444,43 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-01-12-001",
+      "id": "LAMYNUS-L3-01-12-001",
       "file": "M01 - CAD Shell, Viewport/L2-01-12 - Be Native Project Codec Stl Export/L3-001 - Native Project Container Format/l3.json"
     },
     {
-      "id": "OM9-L3-01-12-002",
+      "id": "LAMYNUS-L3-01-12-002",
       "file": "M01 - CAD Shell, Viewport/L2-01-12 - Be Native Project Codec Stl Export/L3-002 - Scene And Layer State Encoding/l3.json"
     },
     {
-      "id": "OM9-L3-01-12-003",
+      "id": "LAMYNUS-L3-01-12-003",
       "file": "M01 - CAD Shell, Viewport/L2-01-12 - Be Native Project Codec Stl Export/L3-003 - B-Rep Mesh And Instance Encoding/l3.json"
     },
     {
-      "id": "OM9-L3-01-12-004",
+      "id": "LAMYNUS-L3-01-12-004",
       "file": "M01 - CAD Shell, Viewport/L2-01-12 - Be Native Project Codec Stl Export/L3-004 - Builder History Stub Persistence/l3.json"
     },
     {
-      "id": "OM9-L3-01-12-005",
+      "id": "LAMYNUS-L3-01-12-005",
       "file": "M01 - CAD Shell, Viewport/L2-01-12 - Be Native Project Codec Stl Export/L3-005 - Atomic Save And Write Failure Recovery/l3.json"
     },
     {
-      "id": "OM9-L3-01-12-006",
+      "id": "LAMYNUS-L3-01-12-006",
       "file": "M01 - CAD Shell, Viewport/L2-01-12 - Be Native Project Codec Stl Export/L3-006 - Project Load Validation And Compatibility/l3.json"
     },
     {
-      "id": "OM9-L3-01-12-007",
+      "id": "LAMYNUS-L3-01-12-007",
       "file": "M01 - CAD Shell, Viewport/L2-01-12 - Be Native Project Codec Stl Export/L3-007 - Document Reload And Restoration/l3.json"
     },
     {
-      "id": "OM9-L3-01-12-008",
+      "id": "LAMYNUS-L3-01-12-008",
       "file": "M01 - CAD Shell, Viewport/L2-01-12 - Be Native Project Codec Stl Export/L3-008 - STL Tessellation Export Codec/l3.json"
     },
     {
-      "id": "OM9-L3-01-12-009",
+      "id": "LAMYNUS-L3-01-12-009",
       "file": "M01 - CAD Shell, Viewport/L2-01-12 - Be Native Project Codec Stl Export/L3-009 - Export Mesh Units And Winding/l3.json"
     },
     {
-      "id": "OM9-L3-01-12-010",
+      "id": "LAMYNUS-L3-01-12-010",
       "file": "M01 - CAD Shell, Viewport/L2-01-12 - Be Native Project Codec Stl Export/L3-010 - Project Roundtrip Regression Fixtures/l3.json"
     }
   ],
@@ -488,7 +488,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-01-12",
+    "delivery_owner": "LAMYNUS-L2-01-12",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M01",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -509,20 +509,20 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-01-12-001",
-      "OM9-L3-01-12-002",
-      "OM9-L3-01-12-003",
-      "OM9-L3-01-12-004",
-      "OM9-L3-01-12-005",
-      "OM9-L3-01-12-006",
-      "OM9-L3-01-12-007",
-      "OM9-L3-01-12-008",
-      "OM9-L3-01-12-009",
-      "OM9-L3-01-12-010"
+      "LAMYNUS-L3-01-12-001",
+      "LAMYNUS-L3-01-12-002",
+      "LAMYNUS-L3-01-12-003",
+      "LAMYNUS-L3-01-12-004",
+      "LAMYNUS-L3-01-12-005",
+      "LAMYNUS-L3-01-12-006",
+      "LAMYNUS-L3-01-12-007",
+      "LAMYNUS-L3-01-12-008",
+      "LAMYNUS-L3-01-12-009",
+      "LAMYNUS-L3-01-12-010"
     ],
     "deferred_execution": [
       {
-        "l3_id": "OM9-L3-01-12-008",
+        "l3_id": "LAMYNUS-L3-01-12-008",
         "execution_milestone": "M07",
         "owner_unchanged": true
       }
@@ -532,7 +532,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-12",
+      "owner": "LAMYNUS-L2-01-12",
       "milestone": "M01",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "First file-lifecycle export: project_state reads the last opened/saved path and the dirty comparison; save_project stages one atomic save that the Controller performs after the command commits through the existing file save path, reporting a failure as a warning while the document stays dirty. No document open/create/replace from a command.",
@@ -541,7 +541,7 @@
         "Host::save_project"
       ],
       "l3_covered": [
-        "OM9-L3-01-12-005"
+        "LAMYNUS-L3-01-12-005"
       ],
       "l3_open": [
         "plugin-driven open/create/Save As (intentionally host-only)",
@@ -562,7 +562,7 @@
     {
       "date": "2026-10-21",
       "state": "PARTIAL_SDK_EXPORT_VERIFIED_WINDOWS",
-      "owner": "OM9-L2-01-12",
+      "owner": "LAMYNUS-L2-01-12",
       "milestone": "M01",
       "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
       "scope": "Save As request: the plugin asks the host to start its own Save As flow after the command commits; the user chooses the destination and the host performs the atomic save. save and save-as cannot be combined, a busy/failed file operation is a warning, and the plugin never handles a path.",
@@ -570,7 +570,7 @@
         "Host::save_project_as"
       ],
       "l3_covered": [
-        "OM9-L3-01-12-005"
+        "LAMYNUS-L3-01-12-005"
       ],
       "l3_open": [
         "interactive path-dialog UI acceptance",

@@ -1,10 +1,10 @@
 # Selected preservation export: metadata, copies and affine blocks
 
-Verified in the `codex/rhino5-3dm` module worktree; primary source is not integrated. SDK OpenMatrix9Gui and Python bindings were rebuilt from this worktree. This report does not establish full openNURBS support.
+Verified in the `codex/rhino5-3dm` module worktree; primary source is not integrated. SDK LamynusGui and Python bindings were rebuilt from this worktree. This report does not establish full openNURBS support.
 
 ## Verified behavior
 
-- Native overlays preserve Unicode names, object colors, visibility and lock. Changing lock preserves visibility; the existing `OpenMatrix9.Locked` user string retains hidden locked state. Invalid metadata types, color ranges and unsupported layer overlays reject without changing the destination.
+- Native overlays preserve Unicode names, object colors, visibility and lock. Changing lock preserves visibility; the existing `Lamynus.Locked` user string retains hidden locked state. Invalid metadata types, color ranges and unsupported layer overlays reject without changing the destination.
 - Edited copies receive fresh native UUIDs before geometry or instance overlays. Original/copy BRep volumes24/210 and instance points(101,202,303)/(71,82,93) remain independent. Copies share unchanged block dependencies. Deleted original selections are not restored; archive ownership survives FCStd reload.
 - Reflected/nonuniform instance previews support rigid placement deltas. Export composes `currentPlacement * baselinePlacement.inverse() * sourceMatrix`, preserving the native definition and affine linear transform. Test points after translation and rotation are(18,56,72) and(34,28,72); an unchanged copy remains(-22,6,12). Modified preview geometry rejects atomically.
 - Preview signatures remove root placement before copying geometry. Actual source BRep signatures use a fresh topology copy to avoid mutable OCC validation/cache flags producing false edit reports. Geometry edits remain detected by regression tests.

@@ -1,15 +1,15 @@
 # Command option parser crate experiment — 2026-11-02
 
-The existing parser and its four unit tests moved unchanged from `om9-app` into
-`om9-command-options`, with `om9_app::option_parser` retained as a re-export.
-The crate depends on `om9-core` and introduces no second command engine. A byte
+The existing parser and its four unit tests moved unchanged from `lamynus-app` into
+`lamynus-command-options`, with `lamynus_app::option_parser` retained as a re-export.
+The crate depends on `lamynus-core` and introduces no second command engine. A byte
 comparison against the previous tracked parser matched after normalizing line
 endings and excluding the new `forbid(unsafe_code)` attribute.
 
-Environment: Windows, rustc/cargo 1.98.1, `CARGO_TARGET_DIR=L:/om9-target`,
+Environment: Windows, rustc/cargo 1.98.1, `CARGO_TARGET_DIR=L:/lamynus-target`,
 `-j 2`, developer fallback (`--no-default-features`) for app checks. Timings are
 wall clock with warm caches, not clean builds. Before extraction, one actual
-comment edit followed by `cargo check -j 2 -p om9-app --no-default-features
+comment edit followed by `cargo check -j 2 -p lamynus-app --no-default-features
 --lib` took 4.49 s. After extraction, a comment edit followed by the same app
 check took 2.18 s; an isolated crate check after a comment edit took 0.27 s.
 An app check after temporarily changing an error string in the parser took
@@ -23,14 +23,14 @@ is established. Next, benchmark representative real changes repeatedly in a
 dedicated target with no concurrent builds, including product features and link
 time, before deciding whether more crate splits are worthwhile.
 
-Validation: `cargo test -j 2 -p om9-command-options` passed all four unit tests;
-`cargo fmt -p om9-command-options --check` passed; the app fallback library
+Validation: `cargo test -j 2 -p lamynus-command-options` passed all four unit tests;
+`cargo fmt -p lamynus-command-options --check` passed; the app fallback library
 `cargo check` passed, as did the app default-feature library `cargo check`;
-`cargo test -j 2 -p om9-app --test command_options_interface` passed all 74
+`cargo test -j 2 -p lamynus-app --test command_options_interface` passed all 74
 tests with default features;
 public source audit reported zero errors. The attempted
 `command_options_interface` integration test with `--no-default-features` did
-not compile because it references the disabled optional `om9_kernel`. This is
+not compile because it references the disabled optional `lamynus_kernel`. This is
 not evidence for or against product-runtime behavior. The fallback
 `command_inline_options` suite had 7 passes and 2 failures: starting Box requires
 OCCT, and the catalog sweep observed 21 commands with options against its
@@ -49,7 +49,7 @@ found no differences across 1,426 other files under crates, Resources, sdk,
 launcher and native. The original workspace was not edited for the measurements.
 
 Both builds used Rust/Cargo 1.98.1, the same existing OCCT/openNURBS SDKs,
-`CARGO_PROFILE_DEV_DEBUG=0`, and `cargo build -j 2 -p om9-app --bin om9
+`CARGO_PROFILE_DEV_DEBUG=0`, and `cargo build -j 2 -p lamynus-app --bin lamynus
 --offline`. This is a dev-profile executable with default OCCT features and no
 debug symbols, not the release profile or the default debug-symbol profile.
 Each target was built from scratch once, in before/after order: 217.54 s and
@@ -70,8 +70,8 @@ seconds, in paired iteration order:
 The first app sample on each side also rebuilds the restored parser after the
 preceding scenario. Median differences are small relative to observed variability:
 this experiment **does not show an app-build speedup** from this extraction.
-The parser change rebuilt `om9-app` on both sides, and also rebuilt
-`om9-command-options` after extraction. The measurements do not rule out a
+The parser change rebuilt `lamynus-app` on both sides, and also rebuilt
+`lamynus-command-options` after extraction. The measurements do not rule out a
 benefit when building or testing that crate independently, for other edits, or
 with other profiles and hardware.
 

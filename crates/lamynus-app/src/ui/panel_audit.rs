@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! The single door for menu placement in the UI (OM9-L3-01-01-003 §6).
+//! The single door for menu placement in the UI (LAMYNUS-L3-01-01-003 §6).
 //!
 //! Menu, mouse, buttons, API and audit all reach `MatrixApp::apply_panel_op`;
 //! there is no second path. This module also owns the drag/preview state, the
@@ -805,7 +805,7 @@ impl MatrixApp {
         ctx.request_repaint();
     }
 
-    /// The Object Info scenario (OM9-L3-03-14-005): draw one line, select it, and
+    /// The Object Info scenario (LAMYNUS-L3-03-14-005): draw one line, select it, and
     /// record the label the overlay paints.
     fn panel_audit_object_info(&mut self, ctx: &egui::Context, step: usize) {
         if step == 0 {

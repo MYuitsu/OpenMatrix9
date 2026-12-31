@@ -100,6 +100,6 @@
     "visited_topology": 2
   },
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-perf-sdk\\bin\\OpenMatrix9Gui.pyd"
+  "module": "H:\\FreeCAD-src\\build\\lamynus-perf-sdk\\bin\\LamynusGui.pyd"
 }
-Artifacts: H:\FreeCAD-src\build\om9-perf-dev\build\modeling_snap_cache_smoke-1\0dc3df6ab112448b8ed93a1e12bd3066
+Artifacts: H:\FreeCAD-src\build\lamynus-perf-dev\build\modeling_snap_cache_smoke-1\0dc3df6ab112448b8ed93a1e12bd3066

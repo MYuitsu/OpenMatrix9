@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! End-to-end regression for `OM9-L2-04-16`: the cutter family of the Cutters chapter.
+//! End-to-end regression for `LAMYNUS-L2-04-16`: the cutter family of the Cutters chapter.
 //!
 //! One gem row feeds the Gem Cutter (Gem/Azure/Advanced), the Gem Cutter Library presets, the
 //! dimensional Bezel Cutter Builder that the shared `gvBezelCutter` command carries, and the

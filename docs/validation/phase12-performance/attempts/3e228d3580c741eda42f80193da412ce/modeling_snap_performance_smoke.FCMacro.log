@@ -61,6 +61,6 @@
     }
   },
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-perf-sdk\\bin\\OpenMatrix9Gui.pyd"
+  "module": "H:\\FreeCAD-src\\build\\lamynus-perf-sdk\\bin\\LamynusGui.pyd"
 }
-Artifacts: H:\FreeCAD-src\build\om9-perf-dev\build\modeling_snap_performance_smoke-1\fdd4c9191d4b4d5fa1ed42a3be290d74
+Artifacts: H:\FreeCAD-src\build\lamynus-perf-dev\build\modeling_snap_performance_smoke-1\fdd4c9191d4b4d5fa1ed42a3be290d74

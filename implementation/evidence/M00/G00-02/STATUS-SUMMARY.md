@@ -7,9 +7,9 @@ L3 đã ký: 3/3 · L4 có bằng chứng nghiệm thu: 12/12 · L4 có artefact
 
 | L3 | Trạng thái | L4 | Ký bởi |
 | --- | --- | ---: | --- |
-| `OM9-M00-L3-02-01` Toolchain and C ABI bridge proof | DONE | 4 | project owner |
-| `OM9-M00-L3-02-02` Lifetime, threading and error safety | DONE | 4 | project owner |
-| `OM9-M00-L3-02-03` Geometry numeric invariants | DONE | 4 | project owner |
+| `LAMYNUS-M00-L3-02-01` Toolchain and C ABI bridge proof | DONE | 4 | project owner |
+| `LAMYNUS-M00-L3-02-02` Lifetime, threading and error safety | DONE | 4 | project owner |
+| `LAMYNUS-M00-L3-02-03` Geometry numeric invariants | DONE | 4 | project owner |
 
 ## Sự thật đã kiểm
 
@@ -18,7 +18,7 @@ L3 đã ký: 3/3 · L4 có bằng chứng nghiệm thu: 12/12 · L4 có artefact
 - accuracy defect measured on the stock kernel: offset D2 error 41.7% and D3 99.96% (ellipse), 71.8%/100.1% (non-uniform spline); the patched TKG3d passes at <= 1.6e-05
 - lifetime: refcount 1 -> 2 -> 1; 9/9 invalid inputs rejected with a message; 10 000 create/destroy cycles grew the working set by 0.398 MiB; 1000 serialized calls from 4 threads produced no wrong result
 - numeric: box 400/360, sphere and cylinder exact to 1e-13, fillet 399.141592653590, inward offset 128.0, degenerate cases reported, sphere mesh closed with 2 non-manifold pole edges
-- offset derivatives are owned by Rust (crates/om9-core/src/offset_curve.rs, 12 tests), so the TKG3d patch is a backstop rather than a dependency
+- offset derivatives are owned by Rust (crates/lamynus-core/src/offset_curve.rs, 12 tests), so the TKG3d patch is a backstop rather than a dependency
 
 ## Việc tiếp theo
 

@@ -29,10 +29,10 @@ fixture has one shell, nine faces and 192 mm² area; an invalid second curve
 rejects the complete operation without modifying the input boundary. This
 function is connected to the hidden session; a two-curve controller fixture
 verifies nine faces, 192 mm² and one Undo/Redo transaction. The one-sided strip remains an
-OM9 development interpretation, not an established Rhino/Matrix result.
+LAMYNUS development interpretation, not an established Rhino/Matrix result.
 
-Validation: `cargo test -j 2 -p om9-kernel --features 3dm-brep --test
-l2_01_10` passed 62 tests; `cargo test -j 2 -p om9-app --test solid solid_rib_`
+Validation: `cargo test -j 2 -p lamynus-kernel --features 3dm-brep --test
+l2_01_10` passed 62 tests; `cargo test -j 2 -p lamynus-app --test solid solid_rib_`
 passed 3 tests. Before the multi-curve controller change, the complete app Solid
 suite passed 194 tests with one ignored. `python tools/public_source_audit.py` reported no errors.
 

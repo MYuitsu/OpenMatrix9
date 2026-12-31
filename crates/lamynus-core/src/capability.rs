@@ -53,11 +53,11 @@ pub struct Operation {
     pub id: String,
     pub feature: String,
     /// The other names one command answers to (menu alias, Rhino/Matrix alias).
-    /// They resolve to exactly the same descriptor as the id (OM9-L3-01-02-001).
+    /// They resolve to exactly the same descriptor as the id (LAMYNUS-L3-01-02-001).
     #[serde(default)]
     pub aliases: Vec<String>,
     /// The question the command asks while it runs ("Start of line: "). Empty
-    /// means the command asks nothing (OM9-L3-01-02-002).
+    /// means the command asks nothing (LAMYNUS-L3-01-02-002).
     #[serde(default)]
     pub prompt: String,
     /// What the user must supply. An empty list is a command that needs no input.
@@ -71,7 +71,7 @@ pub struct Operation {
     pub output: Vec<GeometryKind>,
     pub options: Vec<String>,
     /// What the command needs from the session before it may be offered
-    /// (OM9-L3-01-02-011).
+    /// (LAMYNUS-L3-01-02-011).
     #[serde(default)]
     pub preconditions: Preconditions,
     pub backend: Backend,
@@ -114,7 +114,7 @@ impl ContextState {
 
 impl Operation {
     /// The declared option a user-typed name means, ignoring case, or an explicit
-    /// refusal naming the option and the command (OM9-L3-01-02-002).
+    /// refusal naming the option and the command (LAMYNUS-L3-01-02-002).
     pub fn option(&self, name: &str) -> std::result::Result<&str, RegistryError> {
         let wanted = name.trim();
         self.options
@@ -164,7 +164,7 @@ pub enum RegistryError {
     },
     /// The name is empty or only whitespace.
     EmptyName { operation: String },
-    /// The command does not declare that option (OM9-L3-01-02-002).
+    /// The command does not declare that option (LAMYNUS-L3-01-02-002).
     UnknownOption { name: String, command: String },
     /// The id itself is already registered.
     DuplicateId { id: String },
@@ -333,7 +333,7 @@ impl CapabilityRegistry {
 
     /// Availability from the receipts **and** the session state: a command whose
     /// preconditions are not met is offered as disabled with the reason, never
-    /// hidden and never offered as if it could run (OM9-L3-01-02-011).
+    /// hidden and never offered as if it could run (LAMYNUS-L3-01-02-011).
     pub fn availability_with(&self, id: &str, context: &ContextState) -> Availability {
         let Some(operation) = self.operations.get(id) else {
             return Availability {

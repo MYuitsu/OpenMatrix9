@@ -87,3 +87,7 @@ under MIT OR Apache-2.0. [iOverlay upstream](https://github.com/iShape-Rust/iOve
 The publication audit records technical exclusions and checks. It does not
 establish ownership of every implementation detail or certify freedom from
 copyright, trademark, contract or patent claims.
+
+## SDK contributor credit
+
+The Lamynus SDK credit refers to the same project contributors as the [original SDK notice](https://github.com/MYuitsu/Lamynus/blob/7d2802815dffe8e42be9ab7dd270d4cd445bea3f/crates/lamynus-sdk/include/lamynus_sdk.h#L2). The project rename does not change their rights or the LGPL-2.1-or-later license.

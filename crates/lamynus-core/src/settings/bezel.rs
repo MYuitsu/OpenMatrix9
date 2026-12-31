@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Bezel Builder and the Scallop Bezel cutter (`OM9-L2-04-14`, manual pages 249-252 and 255).
+//! Bezel Builder and the Scallop Bezel cutter (`LAMYNUS-L2-04-14`, manual pages 249-252 and 255).
 //!
 //! The Bezel Builder has the manual's three modes — `Bezel`, `Under Bezel` and `Gallery Rail` —
 //! and builds a closed ring along the gem's girdle outline from one *edge profile*. The Scallop
@@ -711,7 +711,7 @@ pub struct ScallopParams {
     /// An explicit cutter section (unit box), e.g. a Bezier profile.
     #[serde(default)]
     pub section_points: Option<Vec<(f64, f64)>>,
-    /// The dimensional Bezel Cutter Builder (`OM9-L3-04-16-004`): when set, the cutters are the
+    /// The dimensional Bezel Cutter Builder (`LAMYNUS-L3-04-16-004`): when set, the cutters are the
     /// builder's tapered blocks instead of the swept edge profile. The manual documents the same
     /// `gvBezelCutter` command in the Cutters chapter, so the shared scallop owner carries both
     /// parameter contracts rather than a second command kernel.
@@ -797,7 +797,7 @@ pub fn build_scallop(girdle: &GemGirdle, params: &ScallopParams) -> Result<Scall
         params.section_points.as_deref(),
     )?;
     if let Some(dims) = &params.dims {
-        // Dimensional Bezel Cutter Builder (`OM9-L3-04-16-004`): uses the shared Edge Profile.
+        // Dimensional Bezel Cutter Builder (`LAMYNUS-L3-04-16-004`): uses the shared Edge Profile.
         let set = crate::cutters::bezel::build_with_profile(girdle, dims, Some(&profile.points))?;
         return Ok(ScallopSetting {
             gem_id: girdle.gem_id.clone(),

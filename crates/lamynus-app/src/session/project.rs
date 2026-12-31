@@ -1,10 +1,10 @@
-//! Project command (`Project`, OM9-CURVE-016): project a curve to the world XY plane.
+//! Project command (`Project`, LAMYNUS-CURVE-016): project a curve to the world XY plane.
 
 use lamynus_core::geometry::{Curve, Geometry};
 
 use super::{Controller, Error};
 
-pub const PROJECT: &str = "OM9-CURVE-016";
+pub const PROJECT: &str = "LAMYNUS-CURVE-016";
 
 #[derive(Debug, Clone)]
 pub struct ProjectPending {

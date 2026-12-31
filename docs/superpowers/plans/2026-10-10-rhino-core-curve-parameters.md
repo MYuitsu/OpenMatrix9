@@ -16,7 +16,7 @@ performs required kernel calls and serializes Rust-validated primitive results.
 **Tech Stack:** Safe Rust, value-only C ABI, existing FreeCAD/OCCT/openNURBS,
 native numerical acceptance fixture and existing application regression macros.
 
-**Spec:** `OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`,
+**Spec:** `Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`,
 conversion/ownership clauses and RCORE-01.T10. Baseline `e5633b7`; all P0 remains
 in progress. Reuse preparation: `H:/FreeCAD-src/build/p0-next-parameter-map-reuse.md`.
 
@@ -62,7 +62,7 @@ those records, returning validated fields/status with no borrowed native storage
   inconsistent inverse and source/intermediate/native residual failures.
 - [x] Test nonlinear circle rows disallow raw source-parameter reuse; line rows
   retain distinct kernel-reported evidence without certifying unqueried values.
-- [x] Implement checked query-count policy (OM9 limit4096), explicit tolerances,
+- [x] Implement checked query-count policy (LAMYNUS limit4096), explicit tolerances,
   stable finite distance checks and independent owned report values.
 - [x] Test C ABI sizes/offsets and unknown flags/statuses; run focused Rust tests.
 

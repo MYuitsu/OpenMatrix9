@@ -161,45 +161,45 @@
           "pid": 70552
         },
         "status": "native_owner_rejected",
-        "stderr": "OM9 openNURBS probe: native archive read\r\n"
+        "stderr": "LAMYNUS openNURBS probe: native archive read\r\n"
       }
     ],
     "policy": "suspended before job assignment, one process, explicit stdio-only inheritance, committed memory/output caps, cancellation/deadline, exclusive nonblocking pipe pumping and one teardown deadline for exit/EOF/observed job accounting",
     "sources": [
       {
-        "path": "standalone/crates/om9-native-owner/Cargo.toml",
+        "path": "standalone/crates/lamynus-native-owner/Cargo.toml",
         "sha256": "8bf82882e5a6063f500a5a9d629c0a67c28aa8d4bd55f55b0102d66af8ee3eff"
       },
       {
-        "path": "standalone/crates/om9-native-owner/src/bin/native_runner.rs",
+        "path": "standalone/crates/lamynus-native-owner/src/bin/native_runner.rs",
         "sha256": "4c8892e951aa323a154507d180c1039d671658d541202e86cf807a71aea9b838"
       },
       {
-        "path": "standalone/crates/om9-native-owner/src/bin/process_fixture.rs",
+        "path": "standalone/crates/lamynus-native-owner/src/bin/process_fixture.rs",
         "sha256": "b4b78ca9a73627d39cd43db4613361e48a3b4e48ebb809cb145a2d2071d8c9e9"
       },
       {
-        "path": "standalone/crates/om9-native-owner/src/lib.rs",
+        "path": "standalone/crates/lamynus-native-owner/src/lib.rs",
         "sha256": "a6536e9e9ce77c99963cb941c7c9a7566b57bc145d0740283bb71e180edb7906"
       },
       {
-        "path": "standalone/crates/om9-native-owner/src/verified_file.rs",
+        "path": "standalone/crates/lamynus-native-owner/src/verified_file.rs",
         "sha256": "80cfcda63211ca8897272e73babfd9097a3a43050a8f215952ca9f14a7923799"
       },
       {
-        "path": "standalone/crates/om9-native-owner/src/windows.rs",
+        "path": "standalone/crates/lamynus-native-owner/src/windows.rs",
         "sha256": "d0b5be38d6418617e7c20fadad094a5d9703105344bf76192ed80f8dff9e16c9"
       },
       {
-        "path": "standalone/crates/om9-native-owner/tests/process_owner.rs",
+        "path": "standalone/crates/lamynus-native-owner/tests/process_owner.rs",
         "sha256": "605062d78f0a4e9d814b0b2553c5b2b69766f1b84fd24e6168a00cb00b00dba9"
       },
       {
-        "path": "standalone/crates/om9-native-owner/tests/teardown.rs",
+        "path": "standalone/crates/lamynus-native-owner/tests/teardown.rs",
         "sha256": "ef61b002482f5ea4d619b176daf3ca90b99c5a71da0da853a1b00e62f59ef86a"
       },
       {
-        "path": "standalone/crates/om9-native-owner/tests/verified_file.rs",
+        "path": "standalone/crates/lamynus-native-owner/tests/verified_file.rs",
         "sha256": "d9dbcd2edcca3f4004addf36cd5de86ec512ecf3559378a69f6ebb55844e4f66"
       }
     ]
@@ -235,7 +235,7 @@
     "configuration": "Release",
     "runtime": "MD dynamic MSVC CRT",
     "targets": [
-      "om9-opennurbs-probe",
+      "lamynus-opennurbs-probe",
       "opennurbsStatic",
       "zlib"
     ],
@@ -261,7 +261,7 @@
     ]
   },
   "limitations": [
-    "Not an OM9 import/export command or native memory-safety/global aggregate-budget gate",
+    "Not an LAMYNUS import/export command or native memory-safety/global aggregate-budget gate",
     "Retained/edited/deleted merge, blocks and full family/field matrix pending",
     "No Rhino 5 open/edit/runtime acceptance",
     "Cloud per-point hidden flags are runtime-only in openNURBS and not serialized natively"

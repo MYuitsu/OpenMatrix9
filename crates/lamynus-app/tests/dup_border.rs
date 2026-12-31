@@ -23,7 +23,7 @@ fn reopened_native_shell_border_uses_source_and_preserves_history() {
         c.select_objects(&[id]).unwrap();let before=c.document().clone();
         let pressure=c.coordinator().reserve_remaining_external_memory_with_held(lamynus_core::budget::memory::MemoryClass::Kernel,None,c.scene_cache_usage().unwrap()).unwrap();
         assert!(c.submit("DupBorder").is_err());assert_eq!(c.document(),&before);assert_eq!(c.coordinator().redo_len(),1);drop(pressure);
-        if menu {c.dispatch("OM9-CURVE-039",lamynus_app::session::InvocationOrigin::Menu).unwrap();} else {c.submit("DupBorder").unwrap();}
+        if menu {c.dispatch("LAMYNUS-CURVE-039",lamynus_app::session::InvocationOrigin::Menu).unwrap();} else {c.submit("DupBorder").unwrap();}
         let outputs:Vec<_>=c.document().entities.values().filter(|e|e.label=="DupBorder").collect();
         assert_eq!(outputs.len(),2);
         let mut heights=Vec::new();
@@ -95,7 +95,7 @@ fn dupborder_multiple_brep_and_surface_boundaries_after_reopen() {
         let mut c=Controller::from_file(&path,limits).unwrap();c.submit("Point").unwrap();c.submit("1,2,3").unwrap();c.undo().unwrap();c.select_objects(&ids).unwrap();let before=c.document().clone();
         let pressure=c.coordinator().reserve_remaining_external_memory_with_held(lamynus_core::budget::memory::MemoryClass::Kernel,None,c.scene_cache_usage().unwrap()).unwrap();
         assert!(c.submit("DupBorder").is_err());assert_eq!(c.document(),&before);assert_eq!(c.coordinator().redo_len(),1);drop(pressure);
-        if menu {c.dispatch("OM9-CURVE-039",lamynus_app::session::InvocationOrigin::Menu).unwrap();} else {c.submit("DupBorder").unwrap();}
+        if menu {c.dispatch("LAMYNUS-CURVE-039",lamynus_app::session::InvocationOrigin::Menu).unwrap();} else {c.submit("DupBorder").unwrap();}
         let outputs:Vec<_>=c.document().entities.values().filter(|e|e.label=="DupBorder").collect();
         assert_eq!(outputs.len(),if ids[0]==a_id {6}else{4});let mut counts=[0usize;3];let mut heights=[[false;2];2];let mut base_circle=None;
         for e in outputs {
@@ -175,7 +175,7 @@ fn dupborder_multiple_surfaces_are_atomic_after_reopen() {
         let before=c.document().clone();
         let pressure=c.coordinator().reserve_remaining_external_memory_with_held(lamynus_core::budget::memory::MemoryClass::Kernel,None,c.scene_cache_usage().unwrap()).unwrap();
         assert!(c.submit("DupBorder").is_err());assert_eq!(c.document(),&before);assert_eq!(c.coordinator().redo_len(),1);drop(pressure);
-        if menu {c.dispatch("OM9-CURVE-039",lamynus_app::session::InvocationOrigin::Menu).unwrap();} else {c.submit("DupBorder").unwrap();}
+        if menu {c.dispatch("LAMYNUS-CURVE-039",lamynus_app::session::InvocationOrigin::Menu).unwrap();} else {c.submit("DupBorder").unwrap();}
         let outputs:Vec<_>=c.document().entities.values().filter(|e|e.label=="DupBorder").collect();assert_eq!(outputs.len(),8);
         let mut edges=std::collections::BTreeSet::new();
         for e in outputs {
@@ -238,7 +238,7 @@ fn conical_surface_border_omits_only_the_exact_apex() {
         for menu in [false,true] {
             let mut c = Controller::from_file(&path,limits).unwrap();
             c.select_objects(&[id]).unwrap(); let before = c.document().clone();
-            if menu { c.dispatch("OM9-CURVE-039",lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
+            if menu { c.dispatch("LAMYNUS-CURVE-039",lamynus_app::session::InvocationOrigin::Menu).unwrap(); }
             else { c.submit("DupBorder").unwrap(); }
             let outputs: Vec<_> = c.document().entities.values().filter(|e| e.label == "DupBorder").collect();
             assert_eq!(outputs.len(),if collapsed {1} else {2});
@@ -509,7 +509,7 @@ fn dup_border_reopened_placed_surface_matches_world_boundary() {
         lamynus_archive::Archive::save(&path,&doc,&limits,&lamynus_core::transaction::Cancellation::default()).unwrap();
         let mut c=Controller::from_file(&path,limits).unwrap(); std::fs::remove_file(&path).unwrap();
         c.select_objects(&[id]).unwrap(); let before=c.document().entities.clone();
-        if menu {c.dispatch("OM9-CURVE-039",lamynus_app::session::InvocationOrigin::Menu).unwrap();} else {c.submit("DupBorder").unwrap();}
+        if menu {c.dispatch("LAMYNUS-CURVE-039",lamynus_app::session::InvocationOrigin::Menu).unwrap();} else {c.submit("DupBorder").unwrap();}
         let outputs:Vec<_>=c.document().entities.values().filter(|e|e.label=="DupBorder").collect(); assert_eq!(outputs.len(),4);
         let corners=[[0.,0.,0.],[4.,0.,0.],[4.,3.,0.],[0.,3.,0.]];
         for i in 0..4 {

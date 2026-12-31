@@ -2,7 +2,7 @@
 
 Ngày 30/12/2026. [Phép thử khởi động](2026-12-30-command-history.md) và [kiểm hình học sau khi lặp](2026-12-30-three-routes.md). Tất cả 289 vị trí đã qua phép so bước đầu với CMD khi bấm menu và khi bấm History đặt sẵn mã. Trong số đó, **289 vị trí với 285 mã khác nhau** đã có ít nhất một ca kiểm kết quả hình học hoặc trạng thái qua CMD, menu và History do lần bấm menu thực sự tạo ra. Trang và ô đếm từ 1.
 
-Cột cuối chỉ nêu phép đo tiêu biểu. B1 và B2 chỉ trang PDF Matrix Book 1 và 2. A9 chỉ Matrix 9 Addendum. Text on Curve nằm ở trang Builder trong bản thử, Addendum xếp trong Solid. Các biến thể Box và Sphere dùng trang lệnh gốc. Với 10 vị trí chưa xác định trang riêng trong manual, cột này dẫn đến tài liệu của gói hoặc bảng đối chiếu nội bộ. Chưa xác nhận tương đương Matrix cho các mục đó. Liên kết trên tên lệnh mở trợ giúp OM9.
+Cột cuối chỉ nêu phép đo tiêu biểu. B1 và B2 chỉ trang PDF Matrix Book 1 và 2. A9 chỉ Matrix 9 Addendum. Text on Curve nằm ở trang Builder trong bản thử, Addendum xếp trong Solid. Các biến thể Box và Sphere dùng trang lệnh gốc. Với 10 vị trí chưa xác định trang riêng trong manual, cột này dẫn đến tài liệu của gói hoặc bảng đối chiếu nội bộ. Chưa xác nhận tương đương Matrix cho các mục đó. Liên kết trên tên lệnh mở trợ giúp LAMYNUS.
 
 ## Curve
 
@@ -106,12 +106,12 @@ Cột cuối chỉ nêu phép đo tiêu biểu. B1 và B2 chỉ trang PDF Matrix
 | 2 / 12 | [Extend Surface](../../addons/matrix/addon/commands/Surface/SurfaceExtendSurface.md) | `SurfaceExtendSurface` | B1 214–215 | Cạnh kéo dài 2 mm |
 | 2 / 13 | [Extrude Curve Normal to Surface](../../addons/matrix/addon/commands/Surface/SurfaceExtrudeCurveNormalToSurface.md) | `SurfaceExtrudeCurveNormalToSurface` | B1 215 | Chiều cao theo pháp tuyến |
 | 2 / 14 | [Unroll Developable Surface](../../addons/matrix/addon/commands/Surface/SurfaceUnrollDevelopableSrf.md) | `SurfaceUnrollDevelopableSrf` | B1 215 | Kích thước khi trải |
-| 2 / 15 | [Smash](../../addons/matrix/addon/commands/Surface/SurfaceSmash.md) | `SurfaceSmash` | [Gói OM9](surface-matrix8-9-input-audit.md) | Kích thước khi trải |
+| 2 / 15 | [Smash](../../addons/matrix/addon/commands/Surface/SurfaceSmash.md) | `SurfaceSmash` | [Gói LAMYNUS](surface-matrix8-9-input-audit.md) | Kích thước khi trải |
 | 2 / 16 | [Soft Edit Surface](../../addons/matrix/addon/commands/Surface/SurfaceSurfaceEditToolsSoftEdit.md) | `SurfaceSurfaceEditToolsSoftEdit` | B1 216–217 | Điểm giữa và góc |
 | 2 / 17 | [Cutting Plane](../../addons/matrix/addon/commands/Surface/SurfacePlaneCuttingPlane.md) | `SurfacePlaneCuttingPlane` | B1 217 | Mặt cắt qua vùng chọn |
 | 2 / 18 | [Adjust Closed Surface Seam](../../addons/matrix/addon/commands/Surface/SurfaceSurfaceEditToolsAdjustClosedSurfaceSeam.md) | `SurfaceSurfaceEditToolsAdjustClosedSurfaceSeam` | B1 217 | Đường nối và bán kính |
 | 2 / 19 | [Set Surface Tangent](../../addons/matrix/addon/commands/Surface/SurfaceSurfaceEditToolsSetSurfaceTangent.md) | `SurfaceSurfaceEditToolsSetSurfaceTangent` | B1 218 | Hướng rời biên |
-| 2 / 20 | [Refit to Tolerance](../../addons/matrix/addon/commands/Surface/SurfaceSurfaceEditToolsRefittoTolerance.md) | `SurfaceSurfaceEditToolsRefittoTolerance` | [Gói OM9](surface-matrix8-9-input-audit.md) | 81 điểm |
+| 2 / 20 | [Refit to Tolerance](../../addons/matrix/addon/commands/Surface/SurfaceSurfaceEditToolsRefittoTolerance.md) | `SurfaceSurfaceEditToolsRefittoTolerance` | [Gói LAMYNUS](surface-matrix8-9-input-audit.md) | 81 điểm |
 
 ## Solid
 
@@ -226,10 +226,10 @@ Cột cuối chỉ nêu phép đo tiêu biểu. B1 và B2 chỉ trang PDF Matrix
 | 1 / 14 | [Mill Work](../../addons/matrix/addon/commands/Builder/BuilderMillWork.md) | `BuilderMillWork` | B1 5, B2 340 | 10 dao bi |
 | 1 / 15 | [Mill Area](../../addons/matrix/addon/commands/Builder/BuilderMillArea.md) | `BuilderMillArea` | B1 5 | Biên đồ gá 12 × 8 |
 | 1 / 16 | [Mill Work Across](../../addons/matrix/addon/commands/Builder/BuilderMillWorkC.md) | `BuilderMillWorkC` | B1 5, B2 340 | 10 dao ngang |
-| 1 / 17 | [Bail Creator](../../addons/matrix/addon/commands/Builder/BuilderBailCreator.md) | `BuilderBailCreator` | [Gói OM9](2026-12-17-pr11-integration.md) | Cao và sâu khoen |
-| 1 / 18 | [Gallery](../../addons/matrix/addon/commands/Builder/BuilderGallery.md) | `BuilderGallery` | [Gói OM9](2026-12-17-pr11-integration.md) | Hai bán kính |
-| 1 / 19 | [Bail Creator](../../addons/matrix/addon/commands/Builder/BuilderBailCreator.md) | `BuilderBailCreator` | [Gói OM9](2026-12-17-pr11-integration.md) | Cao và sâu khoen |
-| 1 / 20 | [Gallery](../../addons/matrix/addon/commands/Builder/BuilderGallery.md) | `BuilderGallery` | [Gói OM9](2026-12-17-pr11-integration.md) | Hai bán kính |
+| 1 / 17 | [Bail Creator](../../addons/matrix/addon/commands/Builder/BuilderBailCreator.md) | `BuilderBailCreator` | [Gói LAMYNUS](2026-12-17-pr11-integration.md) | Cao và sâu khoen |
+| 1 / 18 | [Gallery](../../addons/matrix/addon/commands/Builder/BuilderGallery.md) | `BuilderGallery` | [Gói LAMYNUS](2026-12-17-pr11-integration.md) | Hai bán kính |
+| 1 / 19 | [Bail Creator](../../addons/matrix/addon/commands/Builder/BuilderBailCreator.md) | `BuilderBailCreator` | [Gói LAMYNUS](2026-12-17-pr11-integration.md) | Cao và sâu khoen |
+| 1 / 20 | [Gallery](../../addons/matrix/addon/commands/Builder/BuilderGallery.md) | `BuilderGallery` | [Gói LAMYNUS](2026-12-17-pr11-integration.md) | Hai bán kính |
 
 ## Tools
 

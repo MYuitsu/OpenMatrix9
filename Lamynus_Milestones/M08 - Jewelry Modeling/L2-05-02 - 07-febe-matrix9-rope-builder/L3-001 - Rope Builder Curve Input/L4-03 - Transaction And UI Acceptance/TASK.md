@@ -1,8 +1,8 @@
 {
   "schema_version": "lamynus.m08.l4.v1",
-  "task_id": "OM9-L4-05-02-001-03",
-  "parent_l3_id": "OM9-L3-05-02-001",
-  "owner_module_id": "OM9-L2-05-02",
+  "task_id": "LAMYNUS-L4-05-02-001-03",
+  "parent_l3_id": "LAMYNUS-L3-05-02-001",
+  "owner_module_id": "LAMYNUS-L2-05-02",
   "parent_capability_id": "cap.05-02.rope-builder-curve-input",
   "milestone_id": "M08",
   "target_milestone": "M08",
@@ -65,12 +65,12 @@
     "Path CurveRef, tangent framing, rope start/end parameters"
   ],
   "outputs": [
-    "implementation/evidence/M08/OM9-L4-05-02-001-03/ui-manual-checklist.md",
-    "implementation/evidence/M08/OM9-L4-05-02-001-03/test-run.json"
+    "implementation/evidence/M08/LAMYNUS-L4-05-02-001-03/ui-manual-checklist.md",
+    "implementation/evidence/M08/LAMYNUS-L4-05-02-001-03/test-run.json"
   ],
   "api_contract_and_callers": [
-    "Canonical owner: OM9-L2-05-02; capability: cap.05-02.rope-builder-curve-input; role: interactive_feature.",
-    "Dependent owner modules (check actual API after source audit): OM9-L2-02-04, OM9-L2-03-11.",
+    "Canonical owner: LAMYNUS-L2-05-02; capability: cap.05-02.rope-builder-curve-input; role: interactive_feature.",
+    "Dependent owner modules (check actual API after source audit): LAMYNUS-L2-02-04, LAMYNUS-L2-03-11.",
     "Typed contract MUST include IDs/units/frames/tolerance/transaction/errors, and preview snapshot; specific Rust structs/functions not asserted until local inspection.",
     "Only this L3 owns described feature. Other menus/services are callers; use shared kernel and feature graph."
   ],
@@ -89,11 +89,11 @@
     "Every depends_on_task_ids task PASS with evidence; if not stop BLOCKED_DEPENDENCY"
   ],
   "depends_on_task_ids": [
-    "OM9-L4-05-02-001-02"
+    "LAMYNUS-L4-05-02-001-02"
   ],
   "depends_on_module_ids": [
-    "OM9-L2-02-04",
-    "OM9-L2-03-11"
+    "LAMYNUS-L2-02-04",
+    "LAMYNUS-L2-03-11"
   ],
   "geometry_invariants": [
     "Canonical shapes/curves via Rust domain + OCCT FFI; never treat renderer tessellation or viewport cache as authoritative BRep.",
@@ -116,7 +116,7 @@
     "specs/08-ms08-advanced-jewelry-modeling/07-febe-matrix9-rope-builder/001-febe-rope-builder-curve-input/l3.json (READ ONLY)",
     "specs/08-ms08-advanced-jewelry-modeling/07-febe-matrix9-rope-builder/module.json (READ ONLY)",
     "REAL_SOURCE_FILES_MUST_BE_DISCOVERED_AND_LOGGED_IN_PHASE_01 (no invented crate paths)",
-    "implementation/evidence/M08/OM9-L4-05-02-001-03/*",
+    "implementation/evidence/M08/LAMYNUS-L4-05-02-001-03/*",
     "tests/fixtures/m08/* (proposed only; create in actual implementation workspace after checkout)"
   ],
   "automated_tests": [

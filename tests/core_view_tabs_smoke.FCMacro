@@ -1,4 +1,4 @@
-# OM9-INFO-008: native menu/CMD visibility, alignment and maximized view switching.
+# LAMYNUS-INFO-008: native menu/CMD visibility, alignment and maximized view switching.
 import os,json,traceback
 from pathlib import Path
 import sys
@@ -22,7 +22,7 @@ def run():
     global window
     try:
         Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('ViewTabsTest');doc.UndoMode=1;settle();window=Gui.getMainWindow();window.show();settle()
-        action=window.findChild(QtGui.QAction,'ViewportTabs');check('OM9-INFO-008 original command registered and enabled',action is not None and action.isEnabled())
+        action=window.findChild(QtGui.QAction,'ViewportTabs');check('LAMYNUS-INFO-008 original command registered and enabled',action is not None and action.isEnabled())
         if os.environ.get('LAMYNUS_TABS_EXPECT_STATE'):
             expected=int(os.environ['LAMYNUS_TABS_EXPECT_STATE']);initial=window.findChild(QtWidgets.QDockWidget,'LamynusViewportTabsDock');areas=[QtCore.Qt.TopDockWidgetArea,QtCore.Qt.BottomDockWidgetArea,QtCore.Qt.LeftDockWidgetArea,QtCore.Qt.RightDockWidgetArea]
             check('configuration restored across native process restart',App.ParamGet('User parameter:BaseApp/Preferences/Mod/Lamynus/ViewportTabs').GetInt('State')==expected and initial.isVisible()==bool(expected&1) and window.dockWidgetArea(initial)==areas[expected>>1])

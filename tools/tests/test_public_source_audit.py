@@ -168,4 +168,29 @@ class PublicSourceAuditTests(unittest.TestCase):
             self.assertIn('Unreviewed raster artifact: skills/example/assets/reference.png',audit(root)['errors'])
 
 
+class LamynusCatalogTests(unittest.TestCase):
+    def test_command_ids_and_authored_icon_references(self):
+        root = Path(__file__).resolve().parents[2]
+        catalog = json.loads((root / "crates/lamynus-app/assets/features.json").read_bytes())
+        ids = [row["id"] for row in catalog]
+        self.assertTrue(ids)
+        self.assertEqual(len(ids), len(set(ids)))
+        for code in ids:
+            self.assertRegex(code, r"^LAMYNUS-[A-Z0-9]+-[A-Z0-9]+$")
+
+        manifest = json.loads((root / "Resources/menu/source-manifest.json").read_bytes())
+        for icon, symbol in manifest["authored_symbols"].items():
+            code = symbol.get("spec_id")
+            if not code:
+                continue
+            with self.subTest(icon=icon, code=code):
+                if code.startswith("LAMYNUS-L3-"):
+                    _, _, group, module, item = code.split("-")
+                    path = f"M*/L2-{group}-{module}*/L3-{item}*/l3.json"
+                    matches = (root / "Lamynus_Milestones").glob(path)
+                    self.assertIn(code, [json.loads(p.read_bytes())["id"] for p in matches])
+                else:
+                    self.assertIn(code, ids)
+
+
 if __name__=='__main__':unittest.main()

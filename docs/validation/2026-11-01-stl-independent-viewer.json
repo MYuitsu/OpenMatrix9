@@ -1,5 +1,5 @@
 {
-  "schema": "om9-stl-independent-viewer/v1",
+  "schema": "lamynus-stl-independent-viewer/v1",
   "date": "2026-11-01",
   "viewer": {
     "library": "trimesh",

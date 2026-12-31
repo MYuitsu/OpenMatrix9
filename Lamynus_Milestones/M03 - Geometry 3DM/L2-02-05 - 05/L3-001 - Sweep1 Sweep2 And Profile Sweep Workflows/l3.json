@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-02-05-001",
+  "id": "LAMYNUS-L3-02-05-001",
   "milestone": "M03",
-  "parent_l2_id": "OM9-L2-02-05",
+  "parent_l2_id": "LAMYNUS-L2-02-05",
   "title": "Sweep1 Sweep2 And Profile Sweep Workflows",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -46,12 +46,12 @@
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/05-febe-freeform-surface-modeling/001-febe-sweep1-sweep2-and-profile-sweep-workflows/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-02-05-001",
+    "l3_id": "LAMYNUS-L3-02-05-001",
     "capability_id": "cap.02-05.sweep1-sweep2-and-profile-sweep-workflows",
-    "stable_owner_key": "OM9-L2-02-05/sweep1-sweep2-and-profile-sweep-workflows",
+    "stable_owner_key": "LAMYNUS-L2-02-05/sweep1-sweep2-and-profile-sweep-workflows",
     "title": "Sweep1 Sweep2 And Profile Sweep Workflows",
     "slug": "sweep1-sweep2-and-profile-sweep-workflows",
-    "module_id": "OM9-L2-02-05",
+    "module_id": "LAMYNUS-L2-02-05",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/05-febe-freeform-surface-modeling/",
     "l3_path": "specs/03-ms03-curve-surface-solid-3dm/05-febe-freeform-surface-modeling/001-febe-sweep1-sweep2-and-profile-sweep-workflows/",
     "tag": "febe",
@@ -66,8 +66,8 @@
     "parent_scope": "Sweep1/2, Loft, Network, Patch, RailRevolve, Trim/Split/Untrim/MatchSurface/Offset cùng UV surface.",
     "parent_exclusions": "Không viết hai kernel, không phụ thuộc organic SubD.",
     "depends_on_module_ids": [
-      "OM9-L2-02-04",
-      "OM9-L2-01-09"
+      "LAMYNUS-L2-02-04",
+      "LAMYNUS-L2-01-09"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [
@@ -138,66 +138,66 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-02-05-001-01",
+      "id": "LAMYNUS-L4-02-05-001-01",
       "title": "Source Map — Sweep1 Sweep2 And Profile Sweep Workflows",
       "file": "M03 - Geometry 3DM/L2-02-05 - 05/L3-001 - Sweep1 Sweep2 And Profile Sweep Workflows/L4-01 - Source Map/l4.json",
       "role": "SOURCE_MAP",
       "depends_on_task_ids": []
     },
     {
-      "id": "OM9-L4-02-05-001-02",
+      "id": "LAMYNUS-L4-02-05-001-02",
       "title": "Contract Fixture — Sweep1 Sweep2 And Profile Sweep Workflows",
       "file": "M03 - Geometry 3DM/L2-02-05 - 05/L3-001 - Sweep1 Sweep2 And Profile Sweep Workflows/L4-02 - API Contract and Fixture/l4.json",
       "role": "CONTRACT_FIXTURE",
       "depends_on_task_ids": [
-        "OM9-L4-02-05-001-01"
+        "LAMYNUS-L4-02-05-001-01"
       ]
     },
     {
-      "id": "OM9-L4-02-05-001-03",
+      "id": "LAMYNUS-L4-02-05-001-03",
       "title": "Implement — Sweep1 Sweep2 And Profile Sweep Workflows",
       "file": "M03 - Geometry 3DM/L2-02-05 - 05/L3-001 - Sweep1 Sweep2 And Profile Sweep Workflows/L4-03 - Geometry Implementation/l4.json",
       "role": "IMPLEMENT",
       "depends_on_task_ids": [
-        "OM9-L4-02-05-001-02"
+        "LAMYNUS-L4-02-05-001-02"
       ]
     },
     {
-      "id": "OM9-L4-02-05-001-04",
+      "id": "LAMYNUS-L4-02-05-001-04",
       "title": "Regression — Sweep1 Sweep2 And Profile Sweep Workflows",
       "file": "M03 - Geometry 3DM/L2-02-05 - 05/L3-001 - Sweep1 Sweep2 And Profile Sweep Workflows/L4-04 - Geometry Regression/l4.json",
       "role": "REGRESSION",
       "depends_on_task_ids": [
-        "OM9-L4-02-05-001-03"
+        "LAMYNUS-L4-02-05-001-03"
       ]
     },
     {
-      "id": "OM9-L4-02-05-001-05",
+      "id": "LAMYNUS-L4-02-05-001-05",
       "title": "Integration Stress — Sweep1 Sweep2 And Profile Sweep Workflows",
       "file": "M03 - Geometry 3DM/L2-02-05 - 05/L3-001 - Sweep1 Sweep2 And Profile Sweep Workflows/L4-05 - Integration and Stress/l4.json",
       "role": "INTEGRATION_STRESS",
       "depends_on_task_ids": [
-        "OM9-L4-02-05-001-04"
+        "LAMYNUS-L4-02-05-001-04"
       ]
     },
     {
-      "id": "OM9-L4-02-05-001-06",
+      "id": "LAMYNUS-L4-02-05-001-06",
       "title": "Acceptance — Sweep1 Sweep2 And Profile Sweep Workflows",
       "file": "M03 - Geometry 3DM/L2-02-05 - 05/L3-001 - Sweep1 Sweep2 And Profile Sweep Workflows/L4-06 - Acceptance and Evidence/l4.json",
       "role": "ACCEPTANCE",
       "depends_on_task_ids": [
-        "OM9-L4-02-05-001-05"
+        "LAMYNUS-L4-02-05-001-05"
       ]
     }
   ],
   "l4_status": "L4_ACCEPTED_ON_AUTOMATED_EVIDENCE_MANUAL_UI_PENDING",
   "task_ids": [
-    "OM9-L4-02-05-001-01",
-    "OM9-L4-02-05-001-02",
-    "OM9-L4-02-05-001-03",
-    "OM9-L4-02-05-001-04",
-    "OM9-L4-02-05-001-05",
-    "OM9-L4-02-05-001-06"
+    "LAMYNUS-L4-02-05-001-01",
+    "LAMYNUS-L4-02-05-001-02",
+    "LAMYNUS-L4-02-05-001-03",
+    "LAMYNUS-L4-02-05-001-04",
+    "LAMYNUS-L4-02-05-001-05",
+    "LAMYNUS-L4-02-05-001-06"
   ],
   "m03_luna_execution_contract": {
     "target_implementation_milestone": "M03",
@@ -234,7 +234,7 @@
       "Test BRepCheck_Analyzer, closure intentional open/solid và proper exception error transaction rollback."
     ],
     "fixture_design": {
-      "case_id": "OM9-L3-02-05-001-GOLDEN",
+      "case_id": "LAMYNUS-L3-02-05-001-GOLDEN",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "input": {
         "command": "Sweep1 Sweep2 And Profile Sweep Workflows",
@@ -262,10 +262,10 @@
       "manual_preview": true
     },
     "golden_test_design": {
-      "fixture_id": "OM9-L3-02-05-001-POSITIVE",
+      "fixture_id": "LAMYNUS-L3-02-05-001-POSITIVE",
       "input": "straight rail and planar profile rectangle 2×3 swept 10 mm",
       "positive_assertions": "surface/solid valid with expected span and orient consistent with curve kernel",
-      "negative_fixture_id": "OM9-L3-02-05-001-NEGATIVE",
+      "negative_fixture_id": "LAMYNUS-L3-02-05-001-NEGATIVE",
       "negative_assertions": "noncontinuous rails, reversed rail order, profile disconnected",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "rust_test_name_to_create": "m03_02_05_001"
@@ -314,8 +314,8 @@
       "proposed_command_unrunnable_until_test_registered": "cargo test -p qymcad m03_02_05_001 -- --exact",
       "test_registration_state": "PLANNED_TEST_NOT_PRESENT",
       "register_test_in_existing_crate_first": true,
-      "expected_positive_fixture_ref": "OM9-L3-02-05-001-POSITIVE",
-      "expected_negative_fixture_ref": "OM9-L3-02-05-001-NEGATIVE",
+      "expected_positive_fixture_ref": "LAMYNUS-L3-02-05-001-POSITIVE",
+      "expected_negative_fixture_ref": "LAMYNUS-L3-02-05-001-NEGATIVE",
       "source_golden_input_from_parent": "straight rail and planar profile rectangle 2×3 swept 10 mm",
       "parent_golden_positive_oracle": "surface/solid valid with expected span and orient consistent with curve kernel",
       "parent_golden_negative_oracle": "noncontinuous rails, reversed rail order, profile disconnected",
@@ -366,11 +366,11 @@
       "test": "crates/lamynus-core/tests/surface_ops.rs + crates/lamynus-kernel/tests/l2_02_05.rs"
     },
     "evidence": [
-      "implementation/design/M03/OM9-L3-02-05-001/api.md",
-      "implementation/design/M03/OM9-L3-02-05-001/source_crosswalk.json",
-      "implementation/fixtures/M03/OM9-L3-02-05-001/positive.json",
-      "implementation/fixtures/M03/OM9-L3-02-05-001/negative.json",
-      "implementation/evidence/M03/OM9-L3-02-05-001/",
+      "implementation/design/M03/LAMYNUS-L3-02-05-001/api.md",
+      "implementation/design/M03/LAMYNUS-L3-02-05-001/source_crosswalk.json",
+      "implementation/fixtures/M03/LAMYNUS-L3-02-05-001/positive.json",
+      "implementation/fixtures/M03/LAMYNUS-L3-02-05-001/negative.json",
+      "implementation/evidence/M03/LAMYNUS-L3-02-05-001/",
       "implementation/evidence/M03/2026-10-22-l2-02-05-checks.json"
     ],
     "tests": [
@@ -379,12 +379,12 @@
       "crate suites: core lib 12 passed; kernel --features 3dm-brep exit 0"
     ],
     "l4_evidence": {
-      "OM9-L4-02-05-001-01": "1/1",
-      "OM9-L4-02-05-001-02": "1/1",
-      "OM9-L4-02-05-001-03": "1/1",
-      "OM9-L4-02-05-001-04": "1/1",
-      "OM9-L4-02-05-001-05": "1/1",
-      "OM9-L4-02-05-001-06": "1/1"
+      "LAMYNUS-L4-02-05-001-01": "1/1",
+      "LAMYNUS-L4-02-05-001-02": "1/1",
+      "LAMYNUS-L4-02-05-001-03": "1/1",
+      "LAMYNUS-L4-02-05-001-04": "1/1",
+      "LAMYNUS-L4-02-05-001-05": "1/1",
+      "LAMYNUS-L4-02-05-001-06": "1/1"
     },
     "human_approval": null,
     "manual_gate": "M03-UI",

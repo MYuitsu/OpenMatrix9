@@ -2,8 +2,8 @@
 
 Scope: official Blender developer documentation and public `main` source read on
 2026-11-16. This is architectural research, not a Blender performance benchmark,
-an OM9 implementation, or certification of memory accounting. No Blender source
-was copied into OM9. Links to `main` can change after this reading.
+an LAMYNUS implementation, or certification of memory accounting. No Blender source
+was copied into LAMYNUS. Links to `main` can change after this reading.
 
 ## Findings
 
@@ -47,10 +47,10 @@ was copied into OM9. Links to `main` can change after this reading.
 `BlendWriter::write_shared` explicitly uses an approximate byte charge divided
 by `strong_users()` for eligible shared data. Consequently Blender's per-step
 Undo limit should not be presented as an exact census of physical RAM or copied
-directly as OM9's hard memory-admission proof. Sharing and accounting precision
+directly as LAMYNUS's hard memory-admission proof. Sharing and accounting precision
 are separate issues; this estimate does not imply lossy geometry storage.
 
-## Implications for OM9 — proposed, not implemented
+## Implications for LAMYNUS — proposed, not implemented
 
 Prior-work reconciliation: this is not a new memory/Undo initiative. The existing
 [memory plan](../../implementation/design/M01/viewport-export-separation-20261102/PLAN_MEMORY.md)
@@ -70,14 +70,14 @@ from [Purge](https://developer.rhino3d.com/api/rhinocommon/rhino.docobjects.tabl
 which permanently removes the object instead of retaining it for Undo. This
 supports an object-level journal explanation for the inspected add/delete paths;
 it does not prove every Rhino command avoids scans, how every BRep is copied,
-or a matched performance advantage under the OM9 fixture.
+or a matched performance advantage under the LAMYNUS fixture.
 
-OM9 already shares immutable source/display allocations and has an Undo memory
+LAMYNUS already shares immutable source/display allocations and has an Undo memory
 estimate/growth counter. The physical-console measurement instead identifies
 repeated retained-owner validation across reservations, transaction preparation,
 incremental scenes and proof attachment: sphere 512 logs 47 calls taking at
 least 50 ms, totaling 7756.858 ms inside a 7867.289 ms Sphere operation.
-[OM9 evidence](2026-11-16-console-sphere-metrics.md).
+[LAMYNUS evidence](2026-11-16-console-sphere-metrics.md).
 
 The useful direction is to cache storage summaries for immutable sources and
 documents, and maintain accounting for owner transitions with stable allocation
@@ -85,7 +85,7 @@ and generation keys. Reuse still-valid admission evidence across a command;
 recheck relevant versions/owners and current limits at atomic publication.
 Keep strict accounting for current documents, Undo/Redo, external worker captures,
 pending allocations and viewport owners. A per-step `data_size` alone does not
-solve repeated whole-retained-state admission in OM9.
+solve repeated whole-retained-state admission in LAMYNUS.
 
 Keep canonical exact BRep and all requested Undo steps. Move eligible preparation
 off UI only with accounted immutable captures, cancellation and stale-result

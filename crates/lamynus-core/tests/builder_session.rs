@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Builder session (`OM9-L2-03-11`, `OM9-L2-04-02`): typed fields, live preview, handles and
+//! Builder session (`LAMYNUS-L2-03-11`, `LAMYNUS-L2-04-02`): typed fields, live preview, handles and
 //! the one-transaction plan the panel applies.
 use lamynus_core::{
     Error,

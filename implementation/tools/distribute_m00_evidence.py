@@ -22,20 +22,20 @@ EVIDENCE = ROOT / "implementation/evidence/M00"
 DESIGN = ROOT / "implementation/design/M00"
 FIXTURES = ROOT / "implementation/fixtures/M00"
 GATES = ("G00-04", "G00-05", "G00-06", "G00-07")
-L4 = re.compile(r"(OM9-M00-L4-(\d{2})-(\d{2})-(\d{2}))")
+L4 = re.compile(r"(LAMYNUS-M00-L4-(\d{2})-(\d{2})-(\d{2}))")
 
 
 def l3_of(l4_id: str) -> str:
     match = L4.match(l4_id)
     assert match is not None, l4_id
-    return f"OM9-M00-L3-{match.group(2)}-{match.group(3)}"
+    return f"LAMYNUS-M00-L3-{match.group(2)}-{match.group(3)}"
 
 
 def main() -> int:
     # 1. move the per-L4 notes next to their L3
     moved = 0
     for gate in GATES:
-        for note in sorted((EVIDENCE / gate).glob("OM9-M00-L4-*.note.md")):
+        for note in sorted((EVIDENCE / gate).glob("LAMYNUS-M00-L4-*.note.md")):
             l3 = l3_of(note.name.split(".")[0])
             target = EVIDENCE / l3
             target.mkdir(parents=True, exist_ok=True)
@@ -52,7 +52,7 @@ def main() -> int:
                 path = EVIDENCE / l3_id
                 if not path.is_dir():
                     continue
-                evidenced = sorted(p.name.split(".")[0] for p in path.glob("OM9-M00-L4-*.note.md"))
+                evidenced = sorted(p.name.split(".")[0] for p in path.glob("LAMYNUS-M00-L4-*.note.md"))
                 # newline-free JSON so the crosswalk stays readable
                 crosswalk = {
                     "schema": "lamynus.source_crosswalk.v1",

@@ -13,7 +13,7 @@ draft, update-off behavior, pre-cancellation, and a traversal-budget refusal. A 
 core fixture manually composes a prepared source edit, candidate recompute, and one
 transaction containing both dependent updates; one Undo and Redo restore the entire
 chain. The 10 producer tests, the combined transaction fixture, 4 History mutation
-tests and 7 History replay tests passed with `L:/om9-target` and `-j 2`.
+tests and 7 History replay tests passed with `L:/lamynus-target` and `-j 2`.
 
 This is **core fixture evidence**, not automatic product behavior. The host has not
 yet scheduled this work, accounted for candidate and producer allocations, guarded
@@ -207,7 +207,7 @@ The peer allowance also includes copied Undo evidence owners. A canonical B-rep
 fixture clears the primary history while a peer remains alive: the evidence
 survives under the peer's pending allowance and is released when that peer drops.
 The 4 `history_source_hash` and 3 dependent-transaction integration tests pass.
-An attempted `cargo test -p om9-core --lib ...` did not compile because 108
+An attempted `cargo test -p lamynus-core --lib ...` did not compile because 108
 existing unit-test errors include stale `Brep`/`CanonicalBrep` and related type
 usages; it is not evidence of a library-test pass.
 
@@ -293,13 +293,13 @@ Headless fixtures cover Cage Edit with two dependent joins, one Undo/Redo, disco
 
 An interactive add-on reply may contain a Geometry or Placement edit of a Join History parent together with same-document Inserts. The host now sends that entire request through the History worker, and reports the add-on's own command identity as progress and then committed, refused or canceled. The core prepares the private source-and-insert candidate, rebuilds dependents and publishes it as one transaction. Replies containing unsupported mixed mutations, including a Delete of an affected parent, are refused before publication; this is not a complete policy for deleting or replacing History parents.
 
-Headless tests exercise the installed in-process Matrix package's Scale session for success, disconnected failure and cancellation. A scripted add-on boundary exercises parent transform plus a newly inserted point, disconnected failure and parent-deletion refusal; success verifies two downstream joins and Undo/Redo. Core fixtures independently check same-document insert/edit assembly, failure, cross-document rejection and insert-only rejection. Twenty-one core fixtures and 70 default-feature app fixtures passed (two app tests ignored), followed by the scripted mixed-reply fixture; 47 no-default-feature app fixtures passed (one ignored), using `L:/om9-target` and `-j 2`. The package runs in-process through the JSON boundary, not a native DLL; exact-source replacement behavior, other mixed mutations, producer peaks and OS/GPU validation remain open.
+Headless tests exercise the installed in-process Matrix package's Scale session for success, disconnected failure and cancellation. A scripted add-on boundary exercises parent transform plus a newly inserted point, disconnected failure and parent-deletion refusal; success verifies two downstream joins and Undo/Redo. Core fixtures independently check same-document insert/edit assembly, failure, cross-document rejection and insert-only rejection. Twenty-one core fixtures and 70 default-feature app fixtures passed (two app tests ignored), followed by the scripted mixed-reply fixture; 47 no-default-feature app fixtures passed (one ignored), using `L:/lamynus-target` and `-j 2`. The package runs in-process through the JSON boundary, not a native DLL; exact-source replacement behavior, other mixed mutations, producer peaks and OS/GPU validation remain open.
 
 ## Transform menu native fixture migration
 
 The prior Transform menu target compile failure is resolved without replacing its native-solid fixture with a mesh entity. Its synthetic opaque native source and display are packaged in a v4 test document and opened through the normal source/display migration, which binds the retained representation to the account before scene publication. Centre checks read that retained representation directly. The payload encodes the fixture mesh and is not a valid openNURBS model, so these tests establish Transform and legacy representation behavior only, not native topology or a real model round trip.
 
-All 50 `transform_menu` fixtures pass with default features, and all 50 pass with no default features, using `L:/om9-target` and `-j 2`. Other Transform operations feeding Join History and broader source edits remain open.
+All 50 `transform_menu` fixtures pass with default features, and all 50 pass with no default features, using `L:/lamynus-target` and `-j 2`. Other Transform operations feeding Join History and broader source edits remain open.
 
 ## Transform menu source commands
 
@@ -361,7 +361,7 @@ A mixed selection containing a Join History parent and an OCCT B-rep is refused
 before either changes, because the worker cannot yet take the native replacement
 reservation. A default-build fixture uses a real OCCT box for this refusal. The
 21 default and 20 no-default-features Join History UI fixtures, 9 command-inline
-fixtures and 6 host fixtures passed on `L:/om9-target` with `-j 2`. The broader
+fixtures and 6 host fixtures passed on `L:/lamynus-target` with `-j 2`. The broader
 app `top11` test target could not compile because two existing fixtures pass
 `NativeBrep` where `NativeBrepSource` is required; it is not a passing suite.
 
@@ -375,11 +375,11 @@ creation via menu/CMD/F6 remain open. Skill recording awaits user consent.
 
 `Controller::center_selected` now sends placements of Join History parents to the dependent rebuild worker, publishing the two-level chain and scene in one transaction. A MatrixApp headless fixture exercises all three parents moving together, disconnected-join refusal, cancellation, and one Undo/Redo. The test calls the controller method directly; no menu or CMD route to this method was identified, so it does not establish a user-facing Center Object command. World-bounds calculation still precedes worker dispatch. Join History creation and other source-edit paths remain open.
 
-Validation with `L:/om9-target` and `-j 2`: default `join_history_ui` and `join_history` suites passed 50 tests; no-default `join_history_ui` passed 38. Skill consent requested.
+Validation with `L:/lamynus-target` and `-j 2`: default `join_history_ui` and `join_history` suites passed 50 tests; no-default `join_history_ui` passed 38. Skill consent requested.
 
 
 ## Top 11 parent replacement guard
 
 The common Top 11 publication path refuses Geometry, Placement or Delete mutations on update-enabled Join History parents when they have not been routed to the dependent rebuild worker. A headless MatrixApp fixture checks typed `Split 0.5` and Top 11 Join leave parent, children, selection and Undo unchanged, while splitting an unrelated curve still works. This is an interim refusal: replacing a parent by multiple pieces and adapting its recipe are not implemented. The guard covers this Top 11 publication path, not every document mutation or external SDK route.
 
-Default `join_history_ui`, `join_history` and `command_inline_options` passed 60 tests; no-default `join_history_ui` passed 39. A final focused default fixture also passed after adding the unrelated-curve assertion. The broader `top11` integration test does not compile: two existing synthetic fixtures construct `NativeBrep` where `NativeBrepSource` is required (lines 393 and 4058). `L:/om9-target`, `-j 2`; skill consent requested.
+Default `join_history_ui`, `join_history` and `command_inline_options` passed 60 tests; no-default `join_history_ui` passed 39. A final focused default fixture also passed after adding the unrelated-curve assertion. The broader `top11` integration test does not compile: two existing synthetic fixtures construct `NativeBrep` where `NativeBrepSource` is required (lines 393 and 4058). `L:/lamynus-target`, `-j 2`; skill consent requested.

@@ -1279,7 +1279,7 @@
         "pid": 46380
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (packet preflight): duplicate JSON key\r\n"
+      "stderr": "LAMYNUS native exchange (packet preflight): duplicate JSON key\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1291,7 +1291,7 @@
         "pid": 51608
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (packet preflight): duplicate JSON key\r\n"
+      "stderr": "LAMYNUS native exchange (packet preflight): duplicate JSON key\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1303,7 +1303,7 @@
         "pid": 17988
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (packet preflight): invalid/trailing JSON bytes\r\n"
+      "stderr": "LAMYNUS native exchange (packet preflight): invalid/trailing JSON bytes\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1315,7 +1315,7 @@
         "pid": 15292
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (packet preflight): packet depth budget\r\n"
+      "stderr": "LAMYNUS native exchange (packet preflight): packet depth budget\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1327,7 +1327,7 @@
         "pid": 78108
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (packet preflight): missing/unknown record fields\r\n"
+      "stderr": "LAMYNUS native exchange (packet preflight): missing/unknown record fields\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1339,7 +1339,7 @@
         "pid": 4180
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (packet preflight): integer count budget\r\n"
+      "stderr": "LAMYNUS native exchange (packet preflight): integer count budget\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1351,7 +1351,7 @@
         "pid": 11320
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (packet preflight): unsupported export mode\r\n"
+      "stderr": "LAMYNUS native exchange (packet preflight): unsupported export mode\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1363,7 +1363,7 @@
         "pid": 40288
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 10000000-0000-4000-8000-00000000000a): unsupported independent selectable=false\r\n"
+      "stderr": "LAMYNUS native exchange (entity 10000000-0000-4000-8000-00000000000a): unsupported independent selectable=false\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1375,7 +1375,7 @@
         "pid": 38992
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 10000000-0000-4000-8000-00000000000b): unsupported independently hidden and locked entity\r\n"
+      "stderr": "LAMYNUS native exchange (entity 10000000-0000-4000-8000-00000000000b): unsupported independently hidden and locked entity\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1387,7 +1387,7 @@
         "pid": 75852
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 10000000-0000-4000-8000-000000000010): unsupported runtime-only cloud hidden=true\r\n"
+      "stderr": "LAMYNUS native exchange (entity 10000000-0000-4000-8000-000000000010): unsupported runtime-only cloud hidden=true\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1399,7 +1399,7 @@
         "pid": 77872
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 10000000-0000-4000-8000-00000000000f): mesh face indices\r\n"
+      "stderr": "LAMYNUS native exchange (entity 10000000-0000-4000-8000-00000000000f): mesh face indices\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1411,7 +1411,7 @@
         "pid": 43800
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 10000000-0000-4000-8000-00000000000d): unsupported curve seam metadata\r\n"
+      "stderr": "LAMYNUS native exchange (entity 10000000-0000-4000-8000-00000000000d): unsupported curve seam metadata\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1423,7 +1423,7 @@
         "pid": 69552
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 10000000-0000-4000-8000-00000000000d): unsupported unmatched curve periodic metadata\r\n"
+      "stderr": "LAMYNUS native exchange (entity 10000000-0000-4000-8000-00000000000d): unsupported unmatched curve periodic metadata\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1435,7 +1435,7 @@
         "pid": 29640
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 10000000-0000-4000-8000-00000000000d): unsupported reversed curve metadata\r\n"
+      "stderr": "LAMYNUS native exchange (entity 10000000-0000-4000-8000-00000000000d): unsupported reversed curve metadata\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1447,7 +1447,7 @@
         "pid": 25632
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 10000000-0000-4000-8000-000000000013): missing/unordered definition dependency\r\n"
+      "stderr": "LAMYNUS native exchange (entity 10000000-0000-4000-8000-000000000013): missing/unordered definition dependency\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1459,7 +1459,7 @@
         "pid": 81984
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (definition graph 10000000-0000-4000-8000-00000000001f): missing definition/definition cycle\r\n"
+      "stderr": "LAMYNUS native exchange (definition graph 10000000-0000-4000-8000-00000000001f): missing definition/definition cycle\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1471,7 +1471,7 @@
         "pid": 84556
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (layer 10000000-0000-4000-8000-000000000001): layer missing parent/cycle/depth\r\n"
+      "stderr": "LAMYNUS native exchange (layer 10000000-0000-4000-8000-000000000001): layer missing parent/cycle/depth\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1483,7 +1483,7 @@
         "pid": 50328
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 10000000-0000-4000-8000-00000000000c): unsupported nonuniform analytic circle parameter conversion\r\n"
+      "stderr": "LAMYNUS native exchange (entity 10000000-0000-4000-8000-00000000000c): unsupported nonuniform analytic circle parameter conversion\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1495,7 +1495,7 @@
         "pid": 84528
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 10000000-0000-4000-8000-00000000000a): singular affine matrix\r\n"
+      "stderr": "LAMYNUS native exchange (entity 10000000-0000-4000-8000-00000000000a): singular affine matrix\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1507,7 +1507,7 @@
         "pid": 8760
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 10000000-0000-4000-8000-00000000000c): circle orthonormal frame\r\n"
+      "stderr": "LAMYNUS native exchange (entity 10000000-0000-4000-8000-00000000000c): circle orthonormal frame\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1519,7 +1519,7 @@
         "pid": 46876
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (packet preflight): UUID format\r\n"
+      "stderr": "LAMYNUS native exchange (packet preflight): UUID format\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1531,7 +1531,7 @@
         "pid": 29456
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 10000000-0000-4000-8000-00000000000d): NURBS sorted knots\r\n"
+      "stderr": "LAMYNUS native exchange (entity 10000000-0000-4000-8000-00000000000d): NURBS sorted knots\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1543,7 +1543,7 @@
         "pid": 74228
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 10000000-0000-4000-8000-00000000000d): unsupported noncanonical expanded outer knots\r\n"
+      "stderr": "LAMYNUS native exchange (entity 10000000-0000-4000-8000-00000000000d): unsupported noncanonical expanded outer knots\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1555,7 +1555,7 @@
         "pid": 37120
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 10000000-0000-4000-8000-00000000000d): unsupported trimmed NURBS domain\r\n"
+      "stderr": "LAMYNUS native exchange (entity 10000000-0000-4000-8000-00000000000d): unsupported trimmed NURBS domain\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1567,7 +1567,7 @@
         "pid": 74876
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 10000000-0000-4000-8000-00000000000a): unsupported geometry variant\r\n"
+      "stderr": "LAMYNUS native exchange (entity 10000000-0000-4000-8000-00000000000a): unsupported geometry variant\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1579,7 +1579,7 @@
         "pid": 64024
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 10000000-0000-4000-8000-00000000000a): invalid revision\r\n"
+      "stderr": "LAMYNUS native exchange (entity 10000000-0000-4000-8000-00000000000a): invalid revision\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1591,7 +1591,7 @@
         "pid": 57644
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 10000000-0000-4000-8000-000000000028): unsupported locked instance-definition member\r\n"
+      "stderr": "LAMYNUS native exchange (entity 10000000-0000-4000-8000-000000000028): unsupported locked instance-definition member\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1603,7 +1603,7 @@
         "pid": 81768
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (layer 10000000-0000-4000-8000-000000000001): unsupported independent layer selectable=false\r\n"
+      "stderr": "LAMYNUS native exchange (layer 10000000-0000-4000-8000-000000000001): unsupported independent layer selectable=false\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1615,7 +1615,7 @@
         "pid": 44120
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 10000000-0000-4000-8000-00000000000e): unsupported reversed surface metadata\r\n"
+      "stderr": "LAMYNUS native exchange (entity 10000000-0000-4000-8000-00000000000e): unsupported reversed surface metadata\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1627,7 +1627,7 @@
         "pid": 54484
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (entity 10000000-0000-4000-8000-00000000000b): missing/unknown record fields\r\n"
+      "stderr": "LAMYNUS native exchange (entity 10000000-0000-4000-8000-00000000000b): missing/unknown record fields\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1639,7 +1639,7 @@
         "pid": 30596
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (definition 10000000-0000-4000-8000-00000000001e): unsupported native definition ID/name normalization\r\n"
+      "stderr": "LAMYNUS native exchange (definition 10000000-0000-4000-8000-00000000001e): unsupported native definition ID/name normalization\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1651,7 +1651,7 @@
         "pid": 600
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (packet preflight): packet string budget/NUL\r\n"
+      "stderr": "LAMYNUS native exchange (packet preflight): packet string budget/NUL\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1663,7 +1663,7 @@
         "pid": 55560
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (packet preflight): packet container budget\r\n"
+      "stderr": "LAMYNUS native exchange (packet preflight): packet container budget\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1675,7 +1675,7 @@
         "pid": 79364
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (packet preflight): packet node budget\r\n"
+      "stderr": "LAMYNUS native exchange (packet preflight): packet node budget\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1687,7 +1687,7 @@
         "pid": 43032
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (packet preflight): invalid/trailing JSON bytes\r\n"
+      "stderr": "LAMYNUS native exchange (packet preflight): invalid/trailing JSON bytes\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1699,7 +1699,7 @@
         "pid": 14380
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (layer 10000000-0000-4000-8000-000000000002): layer missing parent/cycle/depth\r\n"
+      "stderr": "LAMYNUS native exchange (layer 10000000-0000-4000-8000-000000000002): layer missing parent/cycle/depth\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1711,7 +1711,7 @@
         "pid": 24292
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (definition graph 10000000-0000-4000-8000-00000000005c): definition cached depth budget\r\n"
+      "stderr": "LAMYNUS native exchange (definition graph 10000000-0000-4000-8000-00000000005c): definition cached depth budget\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1723,7 +1723,7 @@
         "pid": 45896
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (write private archive): output already exists; private unique destination required\r\n"
+      "stderr": "LAMYNUS native exchange (write private archive): output already exists; private unique destination required\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1735,7 +1735,7 @@
         "pid": 60292
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (inspect archive): native archive read\r\n"
+      "stderr": "LAMYNUS native exchange (inspect archive): native archive read\r\n"
     },
     {
       "reason": "NativeExit(1)",
@@ -1747,7 +1747,7 @@
         "pid": 30156
       },
       "status": "native_owner_rejected",
-      "stderr": "OM9 native exchange (inspect archive): native archive read\r\n"
+      "stderr": "LAMYNUS native exchange (inspect archive): native archive read\r\n"
     }
   ],
   "limitations": [

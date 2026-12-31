@@ -1,17 +1,17 @@
 {
   "level": "L3",
-  "id": "OM9-L3-01-08-005",
+  "id": "LAMYNUS-L3-01-08-005",
   "milestone": "M01",
-  "parent_l2_id": "OM9-L2-01-08",
+  "parent_l2_id": "LAMYNUS-L2-01-08",
   "title": "Builder Parameter Range Validation",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-01-08-005",
+    "l3_id": "LAMYNUS-L3-01-08-005",
     "capability_id": "cap.01-08.builder-parameter-range-validation",
-    "stable_owner_key": "OM9-L2-01-08/builder-parameter-range-validation",
+    "stable_owner_key": "LAMYNUS-L2-01-08/builder-parameter-range-validation",
     "title": "Builder Parameter Range Validation",
     "slug": "builder-parameter-range-validation",
-    "module_id": "OM9-L2-01-08",
+    "module_id": "LAMYNUS-L2-01-08",
     "tag": "be",
     "implementation_role": "backend_framework",
     "milestone_id": "M01",
@@ -84,9 +84,9 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-01-08-005",
-    "module_id": "OM9-L2-01-08",
-    "owner_key": "OM9-L2-01-08/builder-parameter-range-validation",
+    "l3_id": "LAMYNUS-L3-01-08-005",
+    "module_id": "LAMYNUS-L2-01-08",
+    "owner_key": "LAMYNUS-L2-01-08/builder-parameter-range-validation",
     "title": "Builder Parameter Range Validation",
     "goal_from_canonical": "min/max, increment and invalid-number validation",
     "execution_stage": "E01",
@@ -152,10 +152,10 @@
     "reuse_approval_condition": "Audit local checkout at pinned SHA, compile/tests, M00 human legal approval; do not infer ready from static GitHub read.",
     "implementation_owner_policy": "One owning L2, UI modules dispatch only. No source code changes in vendor-research/ unless approved fork.",
     "l4_task_ids": [
-      "OM9-L4-01-08-005-01",
-      "OM9-L4-01-08-005-02",
-      "OM9-L4-01-08-005-03",
-      "OM9-L4-01-08-005-05"
+      "LAMYNUS-L4-01-08-005-01",
+      "LAMYNUS-L4-01-08-005-02",
+      "LAMYNUS-L4-01-08-005-03",
+      "LAMYNUS-L4-01-08-005-05"
     ],
     "objectives": [
       "Define typed seam + explicitly testable oracle",
@@ -165,33 +165,33 @@
     ]
   },
   "task_ids": [
-    "OM9-L4-01-08-005-01",
-    "OM9-L4-01-08-005-02",
-    "OM9-L4-01-08-005-03",
-    "OM9-L4-01-08-005-05"
+    "LAMYNUS-L4-01-08-005-01",
+    "LAMYNUS-L4-01-08-005-02",
+    "LAMYNUS-L4-01-08-005-03",
+    "LAMYNUS-L4-01-08-005-05"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-01-08-005-01",
+      "id": "LAMYNUS-L4-01-08-005-01",
       "file": "M01 - CAD Shell, Viewport/L2-01-08 - Be Units Tolerances Basic Parameters/L3-005 - Builder Parameter Range Validation/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-01-08-005-02",
+      "id": "LAMYNUS-L4-01-08-005-02",
       "file": "M01 - CAD Shell, Viewport/L2-01-08 - Be Units Tolerances Basic Parameters/L3-005 - Builder Parameter Range Validation/L4-02 - API Contract and Test Design/l4.json"
     },
     {
-      "id": "OM9-L4-01-08-005-03",
+      "id": "LAMYNUS-L4-01-08-005-03",
       "file": "M01 - CAD Shell, Viewport/L2-01-08 - Be Units Tolerances Basic Parameters/L3-005 - Builder Parameter Range Validation/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-01-08-005-05",
+      "id": "LAMYNUS-L4-01-08-005-05",
       "file": "M01 - CAD Shell, Viewport/L2-01-08 - Be Units Tolerances Basic Parameters/L3-005 - Builder Parameter Range Validation/L4-05 - Acceptance Test/l4.json"
     }
   ],
   "runtime_implementation": {
     "plugin_sdk_v1_parameters": {
       "date": "2026-10-21",
-      "target": "standalone Rust Lamynus, Windows x64 host with an out-of-checkout .om9p plugin",
+      "target": "standalone Rust Lamynus, Windows x64 host with an out-of-checkout .lamplugin plugin",
       "status": "partial_sdk_export_verified_windows",
       "scope": "Builder parameter range validation: bounds are canonical and the minimum is exclusive unless min_inclusive; max is inclusive; the optional step grid is measured from min (or zero); a count must be a non-negative integer; choice/text domains and the schema's required/default rules are enforced by request::OptionDomain::check and command_schema::CommandSchema::apply.",
       "public_api": [

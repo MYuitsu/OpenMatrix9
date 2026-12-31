@@ -97,7 +97,7 @@ def run_case(mode, stage, console):
             diagnostic=text, captured=captured, fault=Fault.status()))
         if stage == 'success':
             outputs = [o for o in doc.Objects if getattr(o, 'LamynusFeatureId', '') ==
-                       ('OM9-SOLID-012' if mode == 'Box' else 'OM9-SOLID-014')]
+                       ('LAMYNUS-SOLID-012' if mode == 'Box' else 'LAMYNUS-SOLID-014')]
             check(label + ' one valid closed native solid', len(outputs) == 1 and outputs[0].Shape.isValid()
                   and outputs[0].Shape.isClosed() and len(outputs[0].Shape.Solids) == 1)
             check(label + ' exactly one new Undo entry', doc.UndoCount == before[1] + 1)

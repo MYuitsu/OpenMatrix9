@@ -1,0 +1,95 @@
+ M crates/lamynus-3dm/build.rs
+ M crates/lamynus-3dm/src/lib.rs
+ M crates/lamynus-3dm/tests/import_roundtrip.rs
+ M crates/lamynus-3dm/tests/jewelry_scene.rs
+ M crates/lamynus-app/src/gpu_viewport.rs
+ M crates/lamynus-app/src/session.rs
+ M crates/lamynus-app/src/session/gumball_numeric.rs
+ M crates/lamynus-app/src/session/layers.rs
+ M crates/lamynus-app/src/session/stress.rs
+ M crates/lamynus-app/src/session/subobjects.rs
+ M crates/lamynus-app/src/startup.rs
+ M crates/lamynus-app/src/transcript.rs
+ M crates/lamynus-app/src/ui/command.rs
+ M crates/lamynus-app/src/ui/files.rs
+ M crates/lamynus-app/src/ui/layers.rs
+ M crates/lamynus-app/tests/acceptance_selection_set.rs
+ M crates/lamynus-app/tests/acceptance_viewport_selection.rs
+ M crates/lamynus-app/tests/brep_selection.rs
+ M crates/lamynus-app/tests/clip_behaviours.rs
+ M crates/lamynus-app/tests/file_lifecycle.rs
+ M crates/lamynus-app/tests/gumball_cold.rs
+ M crates/lamynus-app/tests/gumball_interaction.rs
+ M crates/lamynus-app/tests/gumball_placement.rs
+ M crates/lamynus-app/tests/gumball_viewport.rs
+ M crates/lamynus-app/tests/mesh_fill.rs
+ M crates/lamynus-app/tests/mesh_stress_command.rs
+ M crates/lamynus-app/tests/pick_disambiguation.rs
+ M crates/lamynus-app/tests/preview_drag.rs
+ M crates/lamynus-app/tests/rubber_band.rs
+ M crates/lamynus-app/tests/selection_overlay.rs
+ M crates/lamynus-app/tests/startup_contract.rs
+ M crates/lamynus-app/tests/subobject_selection.rs
+ M crates/lamynus-archive/tests/project_codec_acceptance.rs
+ M crates/lamynus-archive/tests/restore_modules.rs
+ M crates/lamynus-core/src/layers.rs
+ M crates/lamynus-core/src/lib.rs
+ M crates/lamynus-core/src/offset_curve.rs
+ M crates/lamynus-core/tests/offset_curve.rs
+ M crates/lamynus-exchange/src/lib.rs
+ M crates/lamynus-exchange/src/stl.rs
+ M crates/lamynus-exchange/tests/stl_export_policy.rs
+ M crates/lamynus-kernel/build.rs
+ M crates/lamynus-kernel/src/lib.rs
+ M crates/lamynus-kernel/tests/kernel.rs
+ M crates/lamynus-kernel/tests/l2_01_05.rs
+ M crates/lamynus-kernel/tests/lifetime.rs
+ M crates/lamynus-kernel/tests/numeric.rs
+ M crates/lamynus-render/src/cluster.rs
+ M crates/lamynus-render/src/lib.rs
+ M crates/lamynus-render/src/lod.rs
+ M crates/lamynus-render/src/meshlet.rs
+ M crates/lamynus-render/src/occlusion.rs
+ M crates/lamynus-render/src/overlay.rs
+ M crates/lamynus-render/src/pyramid.rs
+ M crates/lamynus-render/src/qem.rs
+ M crates/lamynus-render/src/scene.rs
+ M crates/lamynus-render/src/shapes.rs
+ M crates/lamynus-render/src/streaming.rs
+ M crates/lamynus-render/src/tests_support.rs
+ M crates/lamynus-render/tests/antialiasing.rs
+ M crates/lamynus-render/tests/render_loop.rs
+ M crates/lamynus-render/tests/scene_bench.rs
+ M crates/lamynus-scene/src/camera.rs
+ M crates/lamynus-scene/src/gumball_view.rs
+ M crates/lamynus-scene/src/lib.rs
+ M crates/lamynus-scene/src/picking.rs
+ M crates/lamynus-scene/tests/acceptance_l2_01_07.rs
+ M crates/lamynus-scene/tests/camera_orbit.rs
+ M crates/lamynus-scene/tests/subobject_pick.rs
+?? crates/lamynus-app/tests/command_feedback_adapter.rs
+?? crates/lamynus-app/tests/command_shortcuts.rs
+?? crates/lamynus-app/tests/command_tokens.rs
+?? crates/lamynus-app/tests/layer_category_palette.rs
+?? crates/lamynus-app/tests/layer_current_and_assign.rs
+?? crates/lamynus-app/tests/layer_select_by_layer.rs
+?? crates/lamynus-app/tests/layer_visible_locked.rs
+?? crates/lamynus-app/tests/object_info_overlay.rs
+?? crates/lamynus-core/src/layers/category.rs
+?? crates/lamynus-core/src/object_info.rs
+?? implementation/design/M01/LAMYNUS-L3-03-14-001/
+?? implementation/design/M01/LAMYNUS-L3-03-14-002/
+?? implementation/design/M01/LAMYNUS-L3-03-14-003/
+?? implementation/design/M01/LAMYNUS-L3-03-14-004/
+?? implementation/design/M01/LAMYNUS-L3-03-14-005/
+?? implementation/evidence/M01/LAMYNUS-L2-03-10-AUDIT.md
+?? implementation/evidence/M01/LAMYNUS-L3-03-14-001/
+?? implementation/evidence/M01/LAMYNUS-L3-03-14-002/
+?? implementation/evidence/M01/LAMYNUS-L3-03-14-003/
+?? implementation/evidence/M01/LAMYNUS-L3-03-14-004/
+?? implementation/evidence/M01/LAMYNUS-L3-03-14-005/
+?? implementation/fixtures/M01/LAMYNUS-L3-03-14-001/
+?? implementation/fixtures/M01/LAMYNUS-L3-03-14-002/
+?? implementation/fixtures/M01/LAMYNUS-L3-03-14-003/
+?? implementation/fixtures/M01/LAMYNUS-L3-03-14-004/
+?? implementation/fixtures/M01/LAMYNUS-L3-03-14-005/

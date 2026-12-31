@@ -1,0 +1,15 @@
+{
+  "l4": "LAMYNUS-L4-03-07-002-03",
+  "l3": "LAMYNUS-L3-03-07-002",
+  "date": "2026-10-22",
+  "status": "IMPLEMENTED_AND_TESTED",
+  "source_paths": [
+    "crates/lamynus-app/src/ui/chrome.rs",
+    "crates/lamynus-app/src/menu_catalog.rs",
+    "crates/lamynus-app/src/icons.rs"
+  ],
+  "tests": {
+    "chrome_actions": "13 passed"
+  },
+  "oracle": "all 16 reference menus expose their full authored icon list; category cards select the matching palette"
+}

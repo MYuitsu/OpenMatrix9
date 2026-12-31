@@ -12,7 +12,7 @@ use lamynus_core::{
 
 fn polyline_with_grips() -> (Controller, ObjectId) {
     let mut c = Controller::new(Document::with_template_tolerance("grips"), Limits::default()).expect("controller");
-    c.submit("OM9-CURVE-001").expect("Polyline");
+    c.submit("LAMYNUS-CURVE-001").expect("Polyline");
     for point in ["0,0,0", "10,0,0", "10,10,0", "0,10,0"] {
         c.submit(point).expect("vertex");
     }

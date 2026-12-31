@@ -1,0 +1,8 @@
+$ cargo clippy -p lamynus-kernel --all-targets --no-deps -j 2 -- -D warnings
+# exit code: 0
+# captured: 2026-10-26T22:05:58Z
+# target dir: L:\lamynus-target
+
+    Checking lamynus-core v0.1.0 (H:\Lamynus\crates\lamynus-core)
+   Compiling lamynus-kernel v0.1.0 (H:\Lamynus\crates\lamynus-kernel)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.40s

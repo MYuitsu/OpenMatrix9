@@ -277,10 +277,10 @@ fn all_16_builder_menu_icons_and_manual_cmd_aliases_match_implementation() {
     }
 
     // Icon feature mappings match Matrix catalog (`ClayRing`, `RingSelect`, `TextOnCurve`, `Rope`).
-    assert_eq!(lamynus_app::icons::feature_for("ClayooCreationRing"), Some("OM9-SUBD-017"));
-    assert_eq!(lamynus_app::icons::feature_for("ClayooSelectionSelectRing"), Some("OM9-TSPLINE-005"));
-    assert_eq!(lamynus_app::icons::feature_for("TextOnCurve"), Some("OM9-MATRIXTOOLS-004"));
-    assert_eq!(lamynus_app::icons::feature_for("Builder_Rope"), Some("OM9-MATRIXTOOLS-003"));
+    assert_eq!(lamynus_app::icons::feature_for("ClayooCreationRing"), Some("LAMYNUS-SUBD-017"));
+    assert_eq!(lamynus_app::icons::feature_for("ClayooSelectionSelectRing"), Some("LAMYNUS-TSPLINE-005"));
+    assert_eq!(lamynus_app::icons::feature_for("TextOnCurve"), Some("LAMYNUS-MATRIXTOOLS-004"));
+    assert_eq!(lamynus_app::icons::feature_for("Builder_Rope"), Some("LAMYNUS-MATRIXTOOLS-003"));
 
     fs::remove_dir_all(&tmp).unwrap();
 }

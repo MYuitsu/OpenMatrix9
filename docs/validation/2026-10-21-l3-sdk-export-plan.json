@@ -2,7 +2,7 @@
   "date": "2026-10-21",
   "status": "l3_sdk_export_plan_index_generated",
   "target": "Reviewable index of the L3 sdk_export_plan annotations",
-  "plan": "OM9_Milestones/SDK-INTEGRATION-PLAN.md",
+  "plan": "LAMYNUS_Milestones/SDK-INTEGRATION-PLAN.md",
   "tool": "tools/l3_sdk_export_plan.py",
   "record": "docs/validation/2026-10-21-l3-sdk-export-plan.md",
   "counts": {

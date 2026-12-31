@@ -1,10 +1,10 @@
-//! Divide Curve (`Divide`, OM9-CURVE-036): place points along a curve.
+//! Divide Curve (`Divide`, LAMYNUS-CURVE-036): place points along a curve.
 
 use lamynus_core::geometry::{Curve, Geometry};
 
 use super::{Controller, Error};
 
-pub const DIVIDE: &str = "OM9-CURVE-036";
+pub const DIVIDE: &str = "LAMYNUS-CURVE-036";
 
 #[derive(Debug, Clone)]
 pub struct DividePending {

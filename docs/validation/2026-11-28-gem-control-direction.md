@@ -25,7 +25,7 @@ and the original body placement. A core helper computes the resulting body
 placement when every source undergoes the same rigid transform, while refusing
 different transforms, reflection and scaling. The focused core fixture passed
 a shared two-gem rotation/translation, extension round-trip, divergent motion,
-scaling and the older frame-free payload. `cargo check -p om9-app -j 2` passed.
+scaling and the older frame-free payload. `cargo check -p lamynus-app -j 2` passed.
 This helper is not yet connected to Gem Control, preview or History; divergent
 shared-prong motion needs a contact-layout rebuild. No desktop or Matrix
 comparison was performed.
@@ -37,7 +37,7 @@ prong provenance and invalidates older hash entries. Two core integration tests
 passed the common rigid transform, producer output, rejection of divergent
 motion, provenance cache change and legacy payload handling. The Gem Control
 viewport now checks guide, gem and Pavé owner stamps before drawing staged
-frames; Apply uses the same freshness predicate. `cargo check -p om9-app -j 2`
+frames; Apply uses the same freshness predicate. `cargo check -p lamynus-app -j 2`
 passed before the final cache-hash-only edit. There is not yet a History recipe
 created for a prong and this producer is not wired into Gem Control; viewport
 interaction, dependent History transaction, save/reopen and Matrix behavior are
@@ -65,7 +65,7 @@ desktop presentation remain unverified or unsupported. The viewport drawing
 code was compiled but was not inspected in a desktop run.
 
 Shared-prong follow-up: newly created Pavé prongs also retain the effective gem
-specifications and occurrence frames. If source motions differ, the same OM9
+specifications and occurrence frames. If source motions differ, the same LAMYNUS
 contact solver is rerun for the participants and the recorded body is placed
 at the new shared/center site; lost or ambiguous contact is refused. The core
 fixture passed a two-round-gem separation and a lost-contact case, and the app
@@ -122,7 +122,7 @@ source surface, checks the trim, and rebuilds the base at the resolved height;
 Gem Control uses the same producer for its staged mesh and commits that mesh
 with the staged placement. A focused application fixture passed a tilted gem
 over a plane, preview/commit mesh equality, a later surface move, a numerical
-base-depth check, and Undo. `cargo check -p om9-app -j 2` passed. This does not
+base-depth check, and Undo. `cargo check -p lamynus-app -j 2` passed. This does not
 yet establish curved/trimmed cases, multiple intersections, nested-definition
 replay, old recipes lacking the surface input, desktop performance or Matrix
 equivalence. The portable producer refuses surface replay without a host that
@@ -130,10 +130,10 @@ performs this projection; it does not substitute a display mesh.
 
 The Matrix 8 manual describes controlling the culet and North using point or
 curve objects, reversing each direction with Z or X, and updating the gems when
-a control object moves. The existing OM9 Gem Control session edits gem
+a control object moves. The existing LAMYNUS Gem Control session edits gem
 attributes and does not yet implement that workflow.
 
-OM9 now has pure geometry functions to resolve a world-space direction toward a
+LAMYNUS now has pure geometry functions to resolve a world-space direction toward a
 placed point or the closest point on a placed curve, or along a placed curve's
 tangent, and to orient a rigid gem frame while keeping its girdle centre fixed.
 Focused core tests cover point and line targets, tangent and reversed direction,
@@ -171,7 +171,7 @@ test verifies recomputation as a point guide moves away and back, without
 changing geometry. Apply records one recipe per controlled gem when History
 recording is enabled. A headless workbench test saves and reopens the document,
 then moves the point guide by numeric transform and gumball; the gem follows and
-the combined changes Undo/Redo. OM9's archive open paths now explicitly register
+the combined changes Undo/Redo. LAMYNUS's archive open paths now explicitly register
 this replay module, while unregistered modules remain unresolved. Other guide
 editing routes, History disabled/re-enabled, prong updates, other linked gems,
 curved and transformed guide coverage, desktop behavior, and Matrix parity
@@ -218,5 +218,5 @@ clipboard dependency combinations remain to be tested.
 Validation after these changes: `gem_edits` passed 46 tests with two local
 fixtures initially ignored, and `gem_pave_panel` passed 43 tests. Both ignored
 local-style inspection tests were then run explicitly and passed. They verify
-inspection of selected Matrix style samples and a locally converted `.om9s`,
+inspection of selected Matrix style samples and a locally converted `.lamstyle`,
 not general application compatibility with `.mss` files.

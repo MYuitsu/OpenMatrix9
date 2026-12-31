@@ -14,7 +14,7 @@ OCCT topology tolerance and binary STL bytes matched. After dropping the
 controller and document capture, neither display allocation remained alive.
 
 Validation: 130 transaction tests, 66 STL library tests, and 60 STL integration
-tests passed with `-j 2` and `CARGO_TARGET_DIR=L:\om9-target`; the mixed fixture
+tests passed with `-j 2` and `CARGO_TARGET_DIR=L:\lamynus-target`; the mixed fixture
 was rerun after adding the edit-after-capture assertion. The no-OCCT developer
 configuration compiled with warnings. These tests do not certify global STL
 deviation, arbitrary native topology or desktop behavior. The existing desktop

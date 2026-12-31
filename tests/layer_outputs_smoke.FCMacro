@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-# OM9-LAYER-001: Edit semantic inheritance and asynchronous Rebuild publication.
+# LAMYNUS-LAYER-001: Edit semantic inheritance and asynchronous Rebuild publication.
 import json,os,sys,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
@@ -7,7 +7,7 @@ from PySide6 import QtCore,QtGui,QtWidgets,QtTest
 sys.path.insert(0,str(Path(__file__).parent))
 from command_console_support import command_input
 out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
-result={'feature_id':'OM9-LAYER-001','checks':[]}
+result={'feature_id':'LAMYNUS-LAYER-001','checks':[]}
 def check(name,value):
     result['checks'].append({'name':name,'passed':bool(value)})
     (out/'progress.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
@@ -40,10 +40,10 @@ def run():
         dock=window.findChild(QtWidgets.QDockWidget,'LamynusSidebar');settle();current(1)
         a=doc.addObject('Part::Feature','A');a.Shape=Part.makeLine(App.Vector(),App.Vector(5,0,0))
         b=doc.addObject('Part::Feature','B');b.Shape=Part.makeLine(App.Vector(5,0,0),App.Vector(10,0,0));doc.recompute();select(a,b)
-        edit('LAMYNUS_TopIconJoin');joined=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-TOP11-008')
+        edit('LAMYNUS_TopIconJoin');joined=next(o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOP11-008')
         check('Join inherits current layer',joined in layer(1).Group and getattr(joined,'LamynusOutputLayerIndex',0)==1)
         current(17);select(joined);edit('LAMYNUS_TopIconExplode')
-        pieces=[o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-TOP11-005']
+        pieces=[o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOP11-005']
         check('Explode preserves source layer and durable metadata',len(pieces)==2 and all(o in layer(1).Group and getattr(o,'LamynusOutputLayerIndex',0)==1 for o in pieces))
         select(pieces[0]);window.findChild(QtGui.QAction,'Rebuild').trigger();settle()
         d=window.findChild(QtWidgets.QDialog,'LamynusRebuildDialog');check('Rebuild options',d is not None and d.isVisible())

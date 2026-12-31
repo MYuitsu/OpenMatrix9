@@ -1,6 +1,6 @@
 {
   "date": "2026-10-23",
-  "target": "standalone Windows x64 Rust OM9; native OCCT 8.0.1",
+  "target": "standalone Windows x64 Rust LAMYNUS; native OCCT 8.0.1",
   "source_revision": "831a2c4d3b76fb11aa83295e05746b36ea607300",
   "working_tree": "dirty; source hashes identify this scoped implementation",
   "implementation": "Rust-authored rational biquadratic 9x5 sphere net with scaled poles; OCCT single-face closed solid; no GTransform fallback",
@@ -33,12 +33,12 @@
   "kernel_clippy_tests_deny_warnings": "PASS",
   "format": "rustfmt --edition 2024 --check on four touched Rust files",
   "source_fingerprints": {
-    "crates/om9-kernel/src/creation.rs": "9ee9e1386122434da5bc30c4a797c400cdf8b9adc6e00162200039c31833a291",
-    "crates/om9-kernel/src/creation_bridge.cpp": "b924f6013f8480f7adf7693dd66846a2f493287bd0510941ab11351a6a3bc118",
-    "crates/om9-kernel/src/brep_bridge.cpp": "c11d4412068cb6ad79730f1c7fdbc6d4c7fe9e85776eb9030d7c797a2554f088",
-    "crates/om9-kernel/tests/ellipsoid.rs": "81cfa404849e6789566091214fbe2c4a512c672cad9a4e3f88ad49b338d635a7",
-    "crates/om9-kernel/tests/l2_01_09.rs": "1c2511c62e8471c6cb0bc599f36a9e767c4e3313e406bb33d2ea692ad8579490",
-    "crates/om9-app/tests/solid.rs": "b77c2bd8c16e116dfcb626f55666989c8fe68df9a03fcaff9b81f97ff9dcf4a1"
+    "crates/lamynus-kernel/src/creation.rs": "9ee9e1386122434da5bc30c4a797c400cdf8b9adc6e00162200039c31833a291",
+    "crates/lamynus-kernel/src/creation_bridge.cpp": "b924f6013f8480f7adf7693dd66846a2f493287bd0510941ab11351a6a3bc118",
+    "crates/lamynus-kernel/src/brep_bridge.cpp": "c11d4412068cb6ad79730f1c7fdbc6d4c7fe9e85776eb9030d7c797a2554f088",
+    "crates/lamynus-kernel/tests/ellipsoid.rs": "81cfa404849e6789566091214fbe2c4a512c672cad9a4e3f88ad49b338d635a7",
+    "crates/lamynus-kernel/tests/l2_01_09.rs": "1c2511c62e8471c6cb0bc599f36a9e767c4e3313e406bb33d2ea692ad8579490",
+    "crates/lamynus-app/tests/solid.rs": "b77c2bd8c16e116dfcb626f55666989c8fe68df9a03fcaff9b81f97ff9dcf4a1"
   },
   "binary_sha256": "d583f9b08b138cb632e96f9d798f4a0868c812c51023d638c44ccc362d92c346",
   "native_runtime": "implementation/evidence/M03/ellipsoid-exact-2026-10-23/native-runtime.json",
@@ -56,7 +56,7 @@
     "implementation/evidence/M03/ellipsoid-exact-2026-10-23/baseline.log": "a0e5d060ef050abf8d807f496c5fbde33597b7f395f95d97989bc4b76333c32f",
     "implementation/evidence/M03/ellipsoid-exact-2026-10-23/build.log": "d5311940e0ad43ce23275b7e77c459470d9dedb4b132dc150ea70f00be6fdb52",
     "implementation/evidence/M03/ellipsoid-exact-2026-10-23/clippy.log": "de2cd159e311bbcdc5922bbc606f1826bf94cf0b30fea01fbdfdd7f0f6dd9fc0",
-    "implementation/evidence/M03/ellipsoid-exact-2026-10-23/ellipsoid-ui.om9": "8756a8e8e74c1e8010847fabcba2da3927cb5d4ddc817bad5c7a88a2ba0a5d56",
+    "implementation/evidence/M03/ellipsoid-exact-2026-10-23/ellipsoid-ui.lamx": "8756a8e8e74c1e8010847fabcba2da3927cb5d4ddc817bad5c7a88a2ba0a5d56",
     "implementation/evidence/M03/ellipsoid-exact-2026-10-23/gtransform-adaptive-diagnostic.log": "00558ebf4edbeb816b8f46c68879942391300a9d1e4a014e86ca7704b6063d8a",
     "implementation/evidence/M03/ellipsoid-exact-2026-10-23/kernel.log": "ee7069821dffd555fc2b612f4521d351906106c2abd2437e1581bf0a0fe0d631",
     "implementation/evidence/M03/ellipsoid-exact-2026-10-23/native-runtime.json": "5ff01d9462979313392f5d8648a278f2a5ec582507bb2eb02c08d9db106048bf",

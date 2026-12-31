@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-// Shared B-Rep snapshot emission (M03 OM9-L2-01-09 creation ops reuse the M01 L2-01-05 sink).
+// Shared B-Rep snapshot emission (M03 LAMYNUS-L2-01-09 creation ops reuse the M01 L2-01-05 sink).
 //
 // A snapshot is one synchronous, bounded copy: every OCCT object dies before the call returns,
 // the Rust sink copies plain arrays, and the canonical OCCT text stays the only topology source.

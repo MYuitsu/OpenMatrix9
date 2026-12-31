@@ -1,14 +1,14 @@
 # Top11 Split Isocurve Shrink for NURBS — 2026-10-31
 
-The Split reference describes Shrink as reducing the underlying surface near the resulting trim boundaries. Previously Top11 Isocurve did not expose it. For a nonperiodic typed NURBS surface, the point stage now offers Shrink=No/Yes through the shared command-option interface; No is the provisional OM9 default. Yes restricts each result exactly by rational knot insertion along U and V, keeping its parameterization and shape. Original attributes and placement persist, and all resulting surfaces are one Undo transaction. Periodic typed surfaces and BRep faces do not offer Shrink yet; ordinary object-cutter Split also does not yet expose it.
+The Split reference describes Shrink as reducing the underlying surface near the resulting trim boundaries. Previously Top11 Isocurve did not expose it. For a nonperiodic typed NURBS surface, the point stage now offers Shrink=No/Yes through the shared command-option interface; No is the provisional LAMYNUS default. Yes restricts each result exactly by rational knot insertion along U and V, keeping its parameterization and shape. Original attributes and placement persist, and all resulting surfaces are one Undo transaction. Periodic typed surfaces and BRep faces do not offer Shrink yet; ordinary object-cutter Split also does not yet expose it.
 
 The Rust operation validates the domain and input, refuses periodic surfaces, and accounts for the input, retained rows and output arrays against limits before allocating result arrays. It reuses the existing exact NURBS curve splitter for each control-net row. It does not invoke the pre-existing sampled/refitted shrink function.
 
-Windows x64, `CARGO_TARGET_DIR=L:\om9-target`, `-j 2`:
+Windows x64, `CARGO_TARGET_DIR=L:\lamynus-target`, `-j 2`:
 
-- Two core fixtures verify a rational quadratic surface and a surface with an existing internal knot; values sampled on the boundaries and interior match the original within 1e-9. One restricted point budget is refused. `cargo test -j 2 -p om9-core --test surface_ops`: 20 passed.
-- The new Shrink option test initially failed because the option was absent. It now checks option activation and invalid text, restricted knot extents, unchanged rational evaluations, `.om9` save/open and Undo/Redo. A simulated viewport pick with Shrink=Yes verifies the resulting domain and knots.
-- `cargo test -j 2 -p om9-app --test top11 --test top11_options --test top11_brep --test command_snapshot`: 124 passed. The no-default Top11/options/snapshot suites passed 68 tests.
+- Two core fixtures verify a rational quadratic surface and a surface with an existing internal knot; values sampled on the boundaries and interior match the original within 1e-9. One restricted point budget is refused. `cargo test -j 2 -p lamynus-core --test surface_ops`: 20 passed.
+- The new Shrink option test initially failed because the option was absent. It now checks option activation and invalid text, restricted knot extents, unchanged rational evaluations, `.lamx` save/open and Undo/Redo. A simulated viewport pick with Shrink=Yes verifies the resulting domain and knots.
+- `cargo test -j 2 -p lamynus-app --test top11 --test top11_options --test top11_brep --test command_snapshot`: 124 passed. The no-default Top11/options/snapshot suites passed 68 tests.
 
 Exploration: `ShapeUpgrade_FaceDivide` with surface-segment mode left a planar BRep's underlying surface bounds unchanged in a local fixture; its area alone remained correct. The experimental adapter was removed and Shrink is not offered for BRep faces until the underlying extent and trimming curves can be proven correct. This was an OCCT experiment, not an openNURBS measurement batch.
 

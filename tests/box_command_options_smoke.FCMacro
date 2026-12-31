@@ -8,7 +8,7 @@ def run():
     doc=App.newDocument('BoxMatrixOptions');doc.UndoMode=1
     start()
     check('Matrix Box default first corner text',prompt()=='First corner of base ( Diagonal 3Point Vertical Center ): ')
-    check('Box uses common feature schema',field().property('lamynusOptionFeatureId')=='OM9-SOLID-012')
+    check('Box uses common feature schema',field().property('lamynusOptionFeatureId')=='LAMYNUS-SOLID-012')
     marks=field().extraSelections()
     character=QtGui.QTextCursor(field().document());character.setPosition(int(field().property('lamynusInputStart'))-len(prompt()));character.setPosition(character.position()+1,QtGui.QTextCursor.KeepAnchor)
     report['question_render']={'text':character.selectedText(),'font_weight':character.charFormat().fontWeight(),'input_start':field().property('lamynusInputStart'),'cursor':field().textCursor().position()}

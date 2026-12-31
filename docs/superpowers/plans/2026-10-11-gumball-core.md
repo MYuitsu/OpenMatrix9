@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Triển khai và nghiệm thu ba spec lõi OM9-INFO-020/021/022 trong FreeCAD: Gumball, Alignment và Relocate.
+**Goal:** Triển khai và nghiệm thu ba spec lõi LAMYNUS-INFO-020/021/022 trong FreeCAD: Gumball, Alignment và Relocate.
 
 **Architecture:** Safe Rust quản lý session, frame, input/modifiers và affine plan. Native adapters dùng FreeCAD/Coin draggers, dựng preview ngoài document và commit một transaction. Các entrypoint menu/CMD/chuột/phím chia sẻ controller; tận dụng object, coordinate, units, layer và preservation contracts hiện có.
 
@@ -12,12 +12,12 @@
 
 ## Global Constraints
 
-- Phạm vi gồm OM9-INFO-020, OM9-INFO-021 và OM9-INFO-022. Smart Targets/Clayoo/SubD và lệnh Move/Rotate/Scale độc lập nằm ngoài phạm vi đã chốt.
-- SDK duy nhất: `H:/FreeCAD-src/build/relWithDebInfo`; chỉ build `OpenMatrix9Gui` qua `build/build-om9-plugin.ps1`.
+- Phạm vi gồm LAMYNUS-INFO-020, LAMYNUS-INFO-021 và LAMYNUS-INFO-022. Smart Targets/Clayoo/SubD và lệnh Move/Rotate/Scale độc lập nằm ngoài phạm vi đã chốt.
+- SDK duy nhất: `H:/FreeCAD-src/build/relWithDebInfo`; chỉ build `LamynusGui` qua `build/build-lamynus-plugin.ps1`.
 - Worker mặc định 60% logical CPUs; không build root FreeCAD hoặc clone runtime đầy đủ.
-- Plugin runtime riêng, shared host qua `build/run-om9-plugin.ps1`, test profile riêng mỗi lần chạy.
+- Plugin runtime riêng, shared host qua `build/run-lamynus-plugin.ps1`, test profile riêng mỗi lần chạy.
 - Rust sở hữu logic/state/validation; C++ chỉ giữ native objects/widgets, observations và geometry/transaction adapter. Không giữ raw host pointer trong Rust.
-- X đỏ, Y xanh, Z vàng. On/Off/Toggle; default OM9 Off, Alignment CPlane, Copy Off mỗi gesture.
+- X đỏ, Y xanh, Z vàng. On/Off/Toggle; default LAMYNUS Off, Alignment CPlane, Copy Off mỗi gesture.
 - Preview không thêm document object/property/Undo entry. Commit nguyên tử; lỗi/Cancel giữ model trước gesture.
 - Giữ exact feature ID và alias, thêm `GumballRelocate` như alias của `RelocateGumball`; không đăng ký Python command trùng.
 - Input length dùng `units::parse_length(raw, mm_per_unit)`, angle dùng `units::parse_angle(raw)`; factor là finite dimensionless scalar. Không dùng bounds của measurement Angle để giới hạn mọi geometry.
@@ -36,11 +36,11 @@
 
 ## Baseline và workspace
 
-Repo plugin là `H:/FreeCAD-src/Mod/OpenMatrix9`, độc lập với repo FreeCAD cha.
+Repo plugin là `H:/FreeCAD-src/Mod/Lamynus`, độc lập với repo FreeCAD cha.
 Checkout hiện có nhiều thay đổi chưa commit của các family khác. Commit thiết kế
 là `8c085c8`; không chọn commit đó làm baseline của product nếu bỏ sót working tree.
 
-Cache được đọc ngày 2026-10-11: `build/openmatrix9-history-cage` trỏ đúng checkout
+Cache được đọc ngày 2026-10-11: `build/lamynus-history-cage` trỏ đúng checkout
 plugin và shared SDK, output hiện là `build/surface-history-admission-runtime1-20261011`.
 Phải đọc lại cache khi bắt đầu vì các chat khác có thể đang đổi output này.
 
@@ -55,7 +55,7 @@ Phải đọc lại cache khi bắt đầu vì các chat khác có thể đang �
   trước edit. Nếu chọn isolation, dùng worktree tools theo skill và bảo toàn
   working-source baseline; không khởi đầu từ default branch cũ thiếu code mới.
 
-Các command bên dưới giả định thực thi từ `H:/FreeCAD-src/Mod/OpenMatrix9` và
+Các command bên dưới giả định thực thi từ `H:/FreeCAD-src/Mod/Lamynus` và
 dùng RTK. Adapter build chỉ dùng cache đã xác nhận đúng checkout.
 
 ## Task 1: Rust session, transform math, input và ABI
@@ -67,7 +67,7 @@ dùng RTK. Adapter build chỉ dùng cache đã xác nhận đúng checkout.
 **Interfaces:**
 
 - `gumball::command(icon: &str) -> Option<&'static str>` ánh xạ ba icon sang alias;
-  `gumball::kind(name: &str) -> Option<CommandKind>` nhận alias và prefix `_`/OM9.
+  `gumball::kind(name: &str) -> Option<CommandKind>` nhận alias và prefix `_`/LAMYNUS.
 - `GumballSession::new() -> Self`; `apply(&mut self, event: Event) -> Result<Effect, GumballError>`;
   `snapshot(&self) -> Snapshot`; `plan(&self) -> Result<TransformPlan, GumballError>`.
 - Types công khai của module: `Alignment { CPlane, Object, World }`,
@@ -87,22 +87,22 @@ dùng RTK. Adapter build chỉ dùng cache đã xác nhận đúng checkout.
 - `Snapshot`: enabled, phase, alignment, frame, active handle, Copy, constraint,
   generation, preview plan/error. Hover không tạo checkpoint; input accepted có
   checkpoint. Dùng giới hạn `coordinate_input::MAX_INPUTS = 64` cho session Undo.
-- FFI session handle `u64`; `om9_gumball_create() -> u64`,
-  `om9_gumball_begin(u64, const Om9GumballBegin*, const Om9GumballSource*, size_t) -> u32`,
-  `om9_gumball_event(u64, const Om9GumballEvent*) -> u32`,
-  `om9_gumball_input(u64, const uint8_t*, size_t) -> u32`,
-  `om9_gumball_snapshot(u64, Om9GumballSnapshot*) -> u32`,
-  `om9_gumball_destroy(u64) -> u32`. Records `repr(C)` chỉ chứa fixed-width
+- FFI session handle `u64`; `lamynus_gumball_create() -> u64`,
+  `lamynus_gumball_begin(u64, const LamynusGumballBegin*, const LamynusGumballSource*, size_t) -> u32`,
+  `lamynus_gumball_event(u64, const LamynusGumballEvent*) -> u32`,
+  `lamynus_gumball_input(u64, const uint8_t*, size_t) -> u32`,
+  `lamynus_gumball_snapshot(u64, LamynusGumballSnapshot*) -> u32`,
+  `lamynus_gumball_destroy(u64) -> u32`. Records `repr(C)` chỉ chứa fixed-width
   scalars/arrays; borrowed pointers chỉ sống trong call. Status 0 thành công,
   1 invalid handle/ABI/input, 2 recoverable state/geometry error. Snapshot có
   phase/flags/frame/matrix/constraint/generation; write toàn record chỉ khi hợp lệ.
 - Native source list admission kế thừa `native_input_tree` depth/nodes/bytes
   budgets; numeric text kế thừa 1024-byte input cap. Không thêm JSON parser/dependency.
-- ABI records chốt các dữ liệu cần thiết: `Om9GumballSource` chứa document,
+- ABI records chốt các dữ liệu cần thiết: `LamynusGumballSource` chứa document,
   object, generation, revision, epoch, parent owner và world matrix `[f64;16]`;
-  `Om9GumballBegin` chứa document/view/unit generations, mm_per_unit, frame
+  `LamynusGumballBegin` chứa document/view/unit generations, mm_per_unit, frame
   `[f64;12]`, start ray origin/direction `[f64;3]`, handle và modifier mask.
-  `Om9GumballEvent` chứa event kind, ray origin/direction, world point, key,
+  `LamynusGumballEvent` chứa event kind, ray origin/direction, world point, key,
   pressed và auto_repeat. Bool dùng `u32`, ID dùng `u64`; modifier mask kế thừa
   Shift=1, Ctrl=2, Alt=4, Meta=8 của CoreMouse. Header khai báo cùng enums/layout;
   trường không áp dụng cho event không được đọc như số geometry.
@@ -148,7 +148,7 @@ dùng RTK. Adapter build chỉ dùng cache đã xác nhận đúng checkout.
 
 **Files:** Create `Gui/GumballGeometry.h/.cpp`, `Gui/GumballFrame.h/.cpp`,
 `tests/gumball_geometry_smoke.FCMacro`; modify `Gui/CMakeLists.txt`,
-`Gui/AppOpenMatrix9Gui.cpp` chỉ để đăng ký read-only fixture observations.
+`Gui/AppLamynusGui.cpp` chỉ để đăng ký read-only fixture observations.
 
 **Interfaces:**
 
@@ -157,7 +157,7 @@ dùng RTK. Adapter build chỉ dùng cache đã xác nhận đúng checkout.
 - `captureGumballInputs(App::Document&, const std::vector<Gui::SelectionObject>&,
   const CoordinateContext&) -> GumballInputs`;
   `verifyGumballInputs(App::Document&, const GumballInputs&) -> void`.
-- `stageGumballBatch(const GumballInputs&, const Om9GumballSnapshot&) -> GumballStagedBatch`;
+- `stageGumballBatch(const GumballInputs&, const LamynusGumballSnapshot&) -> GumballStagedBatch`;
   chỉ tạo output riêng, chưa publish document. Publisher được triển khai và
   kiểm chứng qua pointer gestures ở Task 4.
 - `captureGumballFrame(const GumballInputs&, Gui::View3DInventor*) -> GumballFrameObservations`.
@@ -183,7 +183,7 @@ dùng RTK. Adapter build chỉ dùng cache đã xác nhận đúng checkout.
 
   ```python
   def test_staged_scale_preserves_document():
-      facts = OpenMatrix9Gui.gumballGeometryFacts(
+      facts = LamynusGui.gumballGeometryFacts(
           doc.Name, [circle.Name], "ScaleX", "2", "World")
       assert facts["source_signatures_after"] == facts["source_signatures_before"]
       assert facts["staged"][0]["curve_type"] == "Ellipse"
@@ -212,7 +212,7 @@ dùng RTK. Adapter build chỉ dùng cache đã xác nhận đúng checkout.
 **Files:** Create `Gui/GumballController.h/.cpp`, `tests/gumball_commands_smoke.FCMacro`;
 modify `Gui/Command.cpp`, `Gui/Workbench.cpp`, `Gui/CurveController.cpp`,
 `Gui/CoreKeyboard.cpp`, `Gui/CoreMouse.cpp`, `Gui/CMakeLists.txt`,
-`Gui/AppOpenMatrix9Gui.cpp`, `rust/src/ffi.rs`.
+`Gui/AppLamynusGui.cpp`, `rust/src/ffi.rs`.
 
 **Interfaces:** `GumballController::instance()`, static `handles(std::size_t)`
 and `matches(std::size_t,const QString&)`; instance `available(std::size_t) const`,
@@ -235,9 +235,9 @@ CurveController; read-only native Python observations `gumballState()` và
   def test_gumball_toggle_creates_no_geometry_or_undo():
       count, undo = len(doc.Objects), doc.UndoCount
       Gui.runCommand(gumball_command_id)
-      assert OpenMatrix9Gui.gumballState()["enabled"] is True
+      assert LamynusGui.gumballState()["enabled"] is True
       Gui.runCommand(gumball_command_id)
-      assert OpenMatrix9Gui.gumballState()["enabled"] is False
+      assert LamynusGui.gumballState()["enabled"] is False
       assert (len(doc.Objects), doc.UndoCount) == (count, undo)
   ```
 
@@ -264,12 +264,12 @@ modify controller, `Gui/GumballGeometry.h/.cpp`, `Gui/CoreMouse.cpp`, `Gui/Curve
 `Gui/CMakeLists.txt` và `rust/tests/gumball_session.rs` theo interface đã định.
 
 **Interfaces:** `GumballOverlay::attach(Gui::View3DInventor*)`, `detach()`,
-`render(const Om9GumballSnapshot&)`, `hit(const QPoint&) -> std::optional<HandlePick>`,
+`render(const LamynusGumballSnapshot&)`, `hit(const QPoint&) -> std::optional<HandlePick>`,
 `numericEditor(HandlePick,bool copy)`, `clearPreview()`, `handlePositions() const`.
 `HandlePick` chứa exact handle enum và native world ray observations.
 Overlay sở hữu Coin nodes/QPointer editor; controller sở hữu lifecycle và Rust session.
 Task này thêm `publishGumballBatch(App::Document&, const GumballInputs&,
-const Om9GumballSnapshot&, GumballStagedBatch&&) -> void`: verify lại source,
+const LamynusGumballSnapshot&, GumballStagedBatch&&) -> void`: verify lại source,
 ownership, lock và units; publish toàn batch trong một transaction, abort đầy đủ
 nếu bất kỳ source/output thất bại. Consume capture/stage của Task 2.
 
@@ -299,7 +299,7 @@ nếu bất kỳ source/output thất bại. Consume capture/stage của Task 2.
   report/source/plugin hash và screenshot. Pointer chưa đến handle là harness
   failure cần sửa, không bỏ hit-test assertion.
 - [x] **Step 3 — Implement:** Ghép exported native translation/planar/rotation
-  draggers, square scale và origin handles trong scene overlay; set màu OM9 và
+  draggers, square scale và origin handles trong scene overlay; set màu LAMYNUS và
   auto-size theo DPI/camera. Handle identity lấy từ picked scene path.
   World rays dùng camera API; math/constraints ở Rust. Native float fields chỉ
   phục vụ render. `processEvent` được gọi trước CoreMouse/CurveController khi
@@ -319,15 +319,15 @@ nếu bất kỳ source/output thất bại. Consume capture/stage của Task 2.
 ## Task 5: Persistence, regression, review và cập nhật completion
 
 **Files:** Create `tests/gumball_core_cold_smoke.FCMacro`,
-`docs/features/OM9-INFO-020.md`, `docs/features/OM9-INFO-021.md`,
-`docs/features/OM9-INFO-022.md`, `docs/validation/2026-10-11-gumball-core.md`;
+`docs/features/LAMYNUS-INFO-020.md`, `docs/features/LAMYNUS-INFO-021.md`,
+`docs/features/LAMYNUS-INFO-022.md`, `docs/validation/2026-10-11-gumball-core.md`;
 modify exact three feature specs, FEATURES JSON/YAML, IMPLEMENTATION_STATUS,
 01-core README, MANIFEST, root README và progress ledger. Fix product defects
 chỉ trong task owner đã xác định; mọi fix cần regression RED/GREEN.
 
 **Interfaces:** FCStd path/report từ warm fixture sang cold process; immutable
 expected geometry/ownership/preservation facts, không tham chiếu live host objects.
-Feature records phân biệt evidence, OM9 defaults, unsupported representations
+Feature records phân biệt evidence, LAMYNUS defaults, unsupported representations
 và next action; không dùng một aggregate pass để tick mọi requirement.
 
 - [x] **Step 1 — RED:** Warm fixture commit Move/Rotate/Scale/Copy/Extrude rồi
@@ -373,13 +373,13 @@ và next action; không dùng một aggregate pass để tick mọi requirement.
 
 ```powershell
 rtk cargo test --manifest-path rust/Cargo.toml --test gumball_session --test gumball_ffi
-rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File H:/FreeCAD-src/build/build-om9-plugin.ps1 -CheckOnly
-rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File H:/FreeCAD-src/build/build-om9-plugin.ps1
+rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File H:/FreeCAD-src/build/build-lamynus-plugin.ps1 -CheckOnly
+rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File H:/FreeCAD-src/build/build-lamynus-plugin.ps1
 rtk proxy python tools/public_source_audit.py
 rtk git -c core.whitespace=cr-at-eol diff --check
 ```
 
-Run native macro từ root FreeCAD bằng `build/run-om9-plugin.ps1` với
+Run native macro từ root FreeCAD bằng `build/run-lamynus-plugin.ps1` với
 `-PluginRuntime` bằng chính runtime đọc từ cache đã xác minh,
 `-Macro` bằng absolute path tới fixture và `-OutputDirectory` riêng dưới
 `H:/FreeCAD-src/build/shared-host-tests/`. Các chạy command/geometry/core/cold

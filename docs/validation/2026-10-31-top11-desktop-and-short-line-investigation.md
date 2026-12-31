@@ -1,6 +1,6 @@
 # Top11 desktop observation and short-line 3DM investigation
 
-On Windows x64, the standalone debug executable was built with `CARGO_TARGET_DIR=L:\om9-target` and `cargo build -j 2 -p om9-app --bin om9`. Its SHA-256 was `f71cfa806e2d8d1c280db77387fe7d1fbd383ddf60b27693eaa6c8384fb75623`. The checkout was dirty; HEAD was `89ef2676b597ebc5ab38fa5c6acf0ad47a2f261b` and does not alone identify the source used.
+On Windows x64, the standalone debug executable was built with `CARGO_TARGET_DIR=L:\lamynus-target` and `cargo build -j 2 -p lamynus-app --bin lamynus`. Its SHA-256 was `f71cfa806e2d8d1c280db77387fe7d1fbd383ddf60b27693eaa6c8384fb75623`. The checkout was dirty; HEAD was `89ef2676b597ebc5ab38fa5c6acf0ad47a2f261b` and does not alone identify the source used.
 
 In a real Windows application session, a line was created via the command line, selected by mouse, and duplicated in place from the Top 11 toolbar. Control Points was toggled on and off. Move was then invoked from the toolbar with entered points `0,0,0` and `0,5,0`: a selected copy appeared shifted in the Top viewport while the original remained visible. The Undo toolbar button restored the overlapping appearance; Redo restored the shifted appearance. This is a visual observation of one example, not a measured model-coordinate or persistence assertion. No screenshot or document was saved. An attempted Save As was left open after the automation could not target the filename field even after reactivation and one retry. Human M03-UI acceptance and broader command/geometry coverage remain open.
 

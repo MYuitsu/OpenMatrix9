@@ -1,17 +1,17 @@
 {
   "level": "L3",
-  "id": "OM9-L3-01-08-003",
+  "id": "LAMYNUS-L3-01-08-003",
   "milestone": "M01",
-  "parent_l2_id": "OM9-L2-01-08",
+  "parent_l2_id": "LAMYNUS-L2-01-08",
   "title": "Document Absolute Relative Tolerances",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-01-08-003",
+    "l3_id": "LAMYNUS-L3-01-08-003",
     "capability_id": "cap.01-08.document-absolute-relative-tolerances",
-    "stable_owner_key": "OM9-L2-01-08/document-absolute-relative-tolerances",
+    "stable_owner_key": "LAMYNUS-L2-01-08/document-absolute-relative-tolerances",
     "title": "Document Absolute Relative Tolerances",
     "slug": "document-absolute-relative-tolerances",
-    "module_id": "OM9-L2-01-08",
+    "module_id": "LAMYNUS-L2-01-08",
     "tag": "be",
     "implementation_role": "backend_framework",
     "milestone_id": "M01",
@@ -84,9 +84,9 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-01-08-003",
-    "module_id": "OM9-L2-01-08",
-    "owner_key": "OM9-L2-01-08/document-absolute-relative-tolerances",
+    "l3_id": "LAMYNUS-L3-01-08-003",
+    "module_id": "LAMYNUS-L2-01-08",
+    "owner_key": "LAMYNUS-L2-01-08/document-absolute-relative-tolerances",
     "title": "Document Absolute Relative Tolerances",
     "goal_from_canonical": "tolerance policy for small jewelry geometry",
     "execution_stage": "E01",
@@ -152,10 +152,10 @@
     "reuse_approval_condition": "Audit local checkout at pinned SHA, compile/tests, M00 human legal approval; do not infer ready from static GitHub read.",
     "implementation_owner_policy": "One owning L2, UI modules dispatch only. No source code changes in vendor-research/ unless approved fork.",
     "l4_task_ids": [
-      "OM9-L4-01-08-003-01",
-      "OM9-L4-01-08-003-02",
-      "OM9-L4-01-08-003-03",
-      "OM9-L4-01-08-003-05"
+      "LAMYNUS-L4-01-08-003-01",
+      "LAMYNUS-L4-01-08-003-02",
+      "LAMYNUS-L4-01-08-003-03",
+      "LAMYNUS-L4-01-08-003-05"
     ],
     "objectives": [
       "Define typed seam + explicitly testable oracle",
@@ -167,34 +167,34 @@
     "hardened_spec_path": "M01 - CAD Shell, Viewport/L2-01-08 - Be Units Tolerances Basic Parameters/L3-003 - Document Absolute Relative Tolerances/l3.json"
   },
   "task_ids": [
-    "OM9-L4-01-08-003-01",
-    "OM9-L4-01-08-003-02",
-    "OM9-L4-01-08-003-03",
-    "OM9-L4-01-08-003-05"
+    "LAMYNUS-L4-01-08-003-01",
+    "LAMYNUS-L4-01-08-003-02",
+    "LAMYNUS-L4-01-08-003-03",
+    "LAMYNUS-L4-01-08-003-05"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-01-08-003-01",
+      "id": "LAMYNUS-L4-01-08-003-01",
       "file": "M01 - CAD Shell, Viewport/L2-01-08 - Be Units Tolerances Basic Parameters/L3-003 - Document Absolute Relative Tolerances/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-01-08-003-02",
+      "id": "LAMYNUS-L4-01-08-003-02",
       "file": "M01 - CAD Shell, Viewport/L2-01-08 - Be Units Tolerances Basic Parameters/L3-003 - Document Absolute Relative Tolerances/L4-02 - API Contract and Test Design/l4.json"
     },
     {
-      "id": "OM9-L4-01-08-003-03",
+      "id": "LAMYNUS-L4-01-08-003-03",
       "file": "M01 - CAD Shell, Viewport/L2-01-08 - Be Units Tolerances Basic Parameters/L3-003 - Document Absolute Relative Tolerances/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-01-08-003-05",
+      "id": "LAMYNUS-L4-01-08-003-05",
       "file": "M01 - CAD Shell, Viewport/L2-01-08 - Be Units Tolerances Basic Parameters/L3-003 - Document Absolute Relative Tolerances/L4-05 - Acceptance Test/l4.json"
     }
   ],
-  "hardening_notes": "# OM9-L3-01-08-003 — Hardened L3/L4 design (v0.15)\n\n**Đây là hợp đồng thiết kế đề xuất; không phải chữ ký API đã tồn tại trong QymCAD.** Chỉ implement khi M00 PASS và QymCAD fork được phép. Đọc source tại SHA `746a17f127897e921a57118b6caad08968602bf5`.\n\n## Ranh giới module\n- Owner: `OM9-L2-01-08`.\n- Luồng/đối tượng: document absolute tolerance.\n- Mã QymCAD cần đọc và xác minh function thực tế: `crates/qymcad-core/src/model.rs`.\n- API Rust dự kiến: `Tolerance::try_new(abs_mm: f64, rel: f64) -> Result<Tolerance, Error>`. Nếu API hiện tại khác, lập ADR nhỏ, không tự thêm bản sao module trùng lặp.\n\n## Fixture đầu vào và oracle độc lập\n- **Positive:** 0.001 mm tolerance stored per document.\n- **Negative:** zero and negative tolerance rejected.\n- Đóng băng `positive.json`, `negative.json` *trước khi sửa mã*. Bắt buộc có `observed.json` do runtime tạo, không tự sao `expected` thành `actual`.\n- Đối chiếu các assert `exact/near/error_code` theo `tools/m01_proof.py`, viết báo cáo `lamynus.m01.oracle.v1.5` gắn vào command receipt.\n\n## Việc cho từng L4\n1. `-01` SOURCE_AUDIT: tra source pin, tìm symbol với `rg`, lập bảng method→owner→khả năng REUSE/ADAPT/ADD; không báo build thành công.\n2. `-02` CONTRACT_TEST: chốt API và 2 fixture; chạy fixture-validation exit 0, lập test tích hợp RED có chủ đích.\n3. `-03` IMPLEMENT: thay đổi tại owner, chạy focused Rust tests + negative regression rồi ghi oracle từ run thật.\n4. `-04` INTEGRATE (nếu có): kiểm tra liên module và rollback/identity/viewport; không dùng mock thay kernel.\n5. `-05` ACCEPTANCE: chạy regression, kiểm thử môi trường Windows nếu GUI; đối chiếu reviewer độc lập.\n\n## Dừng khi không rõ\n- Không tìm thấy API/hàm theo pin: `BLOCKED_SOURCE` và báo đường dẫn đã đọc.\n- Không tạo được runtime fixture/thiếu OCCT hoặc GPU: `BLOCKED_ENV`/`BLOCKED_FIXTURE`.\n- Kết quả không đạt oracle: `FAIL` và giữ log; không tự ghi PASS.\n",
+  "hardening_notes": "# LAMYNUS-L3-01-08-003 — Hardened L3/L4 design (v0.15)\n\n**Đây là hợp đồng thiết kế đề xuất; không phải chữ ký API đã tồn tại trong QymCAD.** Chỉ implement khi M00 PASS và QymCAD fork được phép. Đọc source tại SHA `746a17f127897e921a57118b6caad08968602bf5`.\n\n## Ranh giới module\n- Owner: `LAMYNUS-L2-01-08`.\n- Luồng/đối tượng: document absolute tolerance.\n- Mã QymCAD cần đọc và xác minh function thực tế: `crates/qymcad-core/src/model.rs`.\n- API Rust dự kiến: `Tolerance::try_new(abs_mm: f64, rel: f64) -> Result<Tolerance, Error>`. Nếu API hiện tại khác, lập ADR nhỏ, không tự thêm bản sao module trùng lặp.\n\n## Fixture đầu vào và oracle độc lập\n- **Positive:** 0.001 mm tolerance stored per document.\n- **Negative:** zero and negative tolerance rejected.\n- Đóng băng `positive.json`, `negative.json` *trước khi sửa mã*. Bắt buộc có `observed.json` do runtime tạo, không tự sao `expected` thành `actual`.\n- Đối chiếu các assert `exact/near/error_code` theo `tools/m01_proof.py`, viết báo cáo `lamynus.m01.oracle.v1.5` gắn vào command receipt.\n\n## Việc cho từng L4\n1. `-01` SOURCE_AUDIT: tra source pin, tìm symbol với `rg`, lập bảng method→owner→khả năng REUSE/ADAPT/ADD; không báo build thành công.\n2. `-02` CONTRACT_TEST: chốt API và 2 fixture; chạy fixture-validation exit 0, lập test tích hợp RED có chủ đích.\n3. `-03` IMPLEMENT: thay đổi tại owner, chạy focused Rust tests + negative regression rồi ghi oracle từ run thật.\n4. `-04` INTEGRATE (nếu có): kiểm tra liên module và rollback/identity/viewport; không dùng mock thay kernel.\n5. `-05` ACCEPTANCE: chạy regression, kiểm thử môi trường Windows nếu GUI; đối chiếu reviewer độc lập.\n\n## Dừng khi không rõ\n- Không tìm thấy API/hàm theo pin: `BLOCKED_SOURCE` và báo đường dẫn đã đọc.\n- Không tạo được runtime fixture/thiếu OCCT hoặc GPU: `BLOCKED_ENV`/`BLOCKED_FIXTURE`.\n- Kết quả không đạt oracle: `FAIL` và giữ log; không tự ghi PASS.\n",
   "runtime_implementation": {
     "plugin_sdk_v1_units": {
       "date": "2026-10-21",
-      "target": "standalone Rust Lamynus, Windows x64 host with an out-of-checkout .om9p plugin",
+      "target": "standalone Rust Lamynus, Windows x64 host with an out-of-checkout .lamplugin plugin",
       "status": "partial_sdk_export_verified_windows",
       "scope": "SDK v1 reports the document's own tolerance policy (absolute mm, relative fraction, angular radians) and reports none when the document states none; the host never invents a default.",
       "public_api": [
@@ -216,7 +216,7 @@
     },
     "plugin_sdk_v1_tolerance_write": {
       "date": "2026-10-21",
-      "target": "standalone Rust Lamynus, Windows x64 host with an out-of-checkout .om9p plugin",
+      "target": "standalone Rust Lamynus, Windows x64 host with an out-of-checkout .lamplugin plugin",
       "status": "tolerance_write_verified_windows_host_only",
       "scope": "set_document_tolerance validates through Tolerance::try_new and stages Mutation::Tolerance at the base revision; invalid values are tolerance refusals; one Undo restores.",
       "public_api": [
@@ -233,7 +233,7 @@
     },
     "plugin_sdk_v1_tolerance_native": {
       "date": "2026-10-21",
-      "target": "standalone Rust Lamynus, Windows x64 host with an out-of-checkout .om9p plugin",
+      "target": "standalone Rust Lamynus, Windows x64 host with an out-of-checkout .lamplugin plugin",
       "status": "tolerance_write_native_command_verified_windows",
       "scope": "ToleranceDemo sets 0.01 mm through the packaged plugin; the DLL test observes 0.01 after the command and the document default 0.001 mm after Undo.",
       "public_api": [

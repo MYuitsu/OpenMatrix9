@@ -3,7 +3,7 @@
 Batch `opennurbs-brep-source-archive`: two executions of one authored box
 fixture passed; the second execution additionally reopened the full archive and
 checked that it actually contained both cached mesh kinds. This is a native SDK
-serialization probe, not a product import/export or `.om9` v5 test.
+serialization probe, not a product import/export or `.lamx` v5 test.
 
 The fixture attaches render and analysis meshes, a user string and a registered
 authored user-data object to a 2 × 3 × 4 B-rep box. With the pinned SDK's

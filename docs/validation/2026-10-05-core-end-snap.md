@@ -12,7 +12,7 @@ Expanded native regression passed 12 checks with exit code 0: build/end-snap-iso
 
 Further native regression passed 14 checks and exited normally: build/end-snap-isolated-1/8df0a69b743a4e8590e0290d582f0183/results.json. Box polysurface corners and a rotated line are verified. Rotated line endpoints project to the same pixel with world distances 10 and 5 mm; either exact endpoint is accepted, while C-plane fallback near zero fails the assertion. Occlusion preference at coincident projected endpoints remains unspecified and unverified.
 
-Main O-Snap sidebar switch added at OM9OsnapMaster, sharing Rust state and native preference persistence with CMD. Native 17 checks passed with exit code 0: build/end-snap-isolated-1/525ba98a172c47638fd9f76462f51c19/results.json. CMD updates the switch; mouse toggle preserves End selection and restores master mode. CoreSnaps and MatrixSidebar compilation and module linking succeeded.
+Main O-Snap sidebar switch added at LamynusOsnapMaster, sharing Rust state and native preference persistence with CMD. Native 17 checks passed with exit code 0: build/end-snap-isolated-1/525ba98a172c47638fd9f76462f51c19/results.json. CMD updates the switch; mouse toggle preserves End selection and restores master mode. CoreSnaps and MatrixSidebar compilation and module linking succeeded.
 
 Remaining: nested geometry and links, text corners, general polysurface corners and closed seams, other snap modes, and integration with each point-input command. Existing user preview processes retain their previously loaded modules.
 

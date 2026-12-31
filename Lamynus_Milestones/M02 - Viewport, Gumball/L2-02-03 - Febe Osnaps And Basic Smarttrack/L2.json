@@ -1,12 +1,12 @@
 {
   "level": "L2",
-  "id": "OM9-L2-02-03",
+  "id": "LAMYNUS-L2-02-03",
   "milestone": "M02",
   "title": "Febe Osnaps And Basic Smarttrack",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "End/Mid/Cen/Near/Point/Int/Tan/Perp/Quad và SmartTrack cơ bản.",
   "definition": {
-    "module_id": "OM9-L2-02-03",
+    "module_id": "LAMYNUS-L2-02-03",
     "milestone_id": "M02",
     "tag": "febe",
     "delivery": "mainline",
@@ -40,8 +40,8 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-02-02",
-      "OM9-L2-01-07"
+      "LAMYNUS-L2-02-02",
+      "LAMYNUS-L2-01-07"
     ],
     "downstream_contracts": [],
     "early_slices": [],
@@ -51,31 +51,31 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-02-03-001",
+      "id": "LAMYNUS-L3-02-03-001",
       "file": "M02 - Viewport, Gumball/L2-02-03 - Febe Osnaps And Basic Smarttrack/L3-001 - Osnap End Mid Center Quadrant/l3.json"
     },
     {
-      "id": "OM9-L3-02-03-002",
+      "id": "LAMYNUS-L3-02-03-002",
       "file": "M02 - Viewport, Gumball/L2-02-03 - Febe Osnaps And Basic Smarttrack/L3-002 - Osnap Near Point Intersection/l3.json"
     },
     {
-      "id": "OM9-L3-02-03-003",
+      "id": "LAMYNUS-L3-02-03-003",
       "file": "M02 - Viewport, Gumball/L2-02-03 - Febe Osnaps And Basic Smarttrack/L3-003 - Osnap Tangent Perpendicular/l3.json"
     },
     {
-      "id": "OM9-L3-02-03-004",
+      "id": "LAMYNUS-L3-02-03-004",
       "file": "M02 - Viewport, Gumball/L2-02-03 - Febe Osnaps And Basic Smarttrack/L3-004 - Osnap Surface And Polysurface/l3.json"
     },
     {
-      "id": "OM9-L3-02-03-005",
+      "id": "LAMYNUS-L3-02-03-005",
       "file": "M02 - Viewport, Gumball/L2-02-03 - Febe Osnaps And Basic Smarttrack/L3-005 - Osnap Priority And One Shot Overrides/l3.json"
     },
     {
-      "id": "OM9-L3-02-03-006",
+      "id": "LAMYNUS-L3-02-03-006",
       "file": "M02 - Viewport, Gumball/L2-02-03 - Febe Osnaps And Basic Smarttrack/L3-006 - Smarttrack Inferred Alignment Lines/l3.json"
     },
     {
-      "id": "OM9-L3-02-03-007",
+      "id": "LAMYNUS-L3-02-03-007",
       "file": "M02 - Viewport, Gumball/L2-02-03 - Febe Osnaps And Basic Smarttrack/L3-007 - Osnap Debug Marker And Tooltip/l3.json"
     }
   ],
@@ -83,7 +83,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-02-03",
+    "delivery_owner": "LAMYNUS-L2-02-03",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M02",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -104,13 +104,13 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-02-03-001",
-      "OM9-L3-02-03-002",
-      "OM9-L3-02-03-003",
-      "OM9-L3-02-03-004",
-      "OM9-L3-02-03-005",
-      "OM9-L3-02-03-006",
-      "OM9-L3-02-03-007"
+      "LAMYNUS-L3-02-03-001",
+      "LAMYNUS-L3-02-03-002",
+      "LAMYNUS-L3-02-03-003",
+      "LAMYNUS-L3-02-03-004",
+      "LAMYNUS-L3-02-03-005",
+      "LAMYNUS-L3-02-03-006",
+      "LAMYNUS-L3-02-03-007"
     ]
   },
   "runtime_implementation": {
@@ -120,7 +120,7 @@
     "target": "standalone Rust Lamynus",
     "scope": "End/Mid/Center/Quadrant/Point/Intersection/Near/Tangent/Perpendicular/Surface snaps, priority and one-shot overrides, SmartTrack guides and the viewport marker/tooltip.",
     "evidence": [
-      "implementation/design/M02/OM9-L2-02-03/README.md",
+      "implementation/design/M02/LAMYNUS-L2-02-03/README.md",
       "implementation/evidence/M02/2026-10-22-l2-02-03-osnaps-checks.json",
       "crates/lamynus-scene/src/osnap.rs",
       "crates/lamynus-app/src/ui.rs",
@@ -140,7 +140,7 @@
       "date": "2026-10-22",
       "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
       "checks": "implementation/evidence/M02/2026-10-22-l2-02-03-osnaps-checks.json",
-      "readme": "implementation/design/M02/OM9-L2-02-03/README.md",
+      "readme": "implementation/design/M02/LAMYNUS-L2-02-03/README.md",
       "tests": {
         "lamynus-core": "407 passed, 48 suites",
         "lamynus-scene": "99 passed, 20 suites",
@@ -151,13 +151,13 @@
         "lamynus-app gpu library": "148 passed"
       },
       "l4_evidence": {
-        "OM9-L3-02-03-001": "5/5",
-        "OM9-L3-02-03-002": "6/6",
-        "OM9-L3-02-03-003": "6/6",
-        "OM9-L3-02-03-004": "6/6",
-        "OM9-L3-02-03-005": "5/5",
-        "OM9-L3-02-03-006": "6/6",
-        "OM9-L3-02-03-007": "5/5"
+        "LAMYNUS-L3-02-03-001": "5/5",
+        "LAMYNUS-L3-02-03-002": "6/6",
+        "LAMYNUS-L3-02-03-003": "6/6",
+        "LAMYNUS-L3-02-03-004": "6/6",
+        "LAMYNUS-L3-02-03-005": "5/5",
+        "LAMYNUS-L3-02-03-006": "6/6",
+        "LAMYNUS-L3-02-03-007": "5/5"
       },
       "manual_gate": "M02-UI"
     },
@@ -189,7 +189,7 @@
       "scope": "The user observed Int at the apparent crossing in the Rhino 5 Top viewport. EvaluatePt returned World (0,0,8) mm with Project off and (0,0,0) mm with Project on. Both three-Line 3DM archive orders returned (0,0,2) mm at the verified exact crossing with Project off.",
       "evidence": ["docs/validation/2026-11-17-snaps-p07.md#matrix9-world-coordinates-with-project-off-and-on", "docs/validation/2026-11-17-snaps-p07.md#both-ordered-3dm-samples-at-the-exact-crossing-in-matrix9"]
     },
-    "snaps_p07_om9_imported_line_intersections_2026_11_21": {
+    "snaps_p07_lamynus_imported_line_intersections_2026_11_21": {
       "status": "WINDOWS_NATIVE_IMPORT_AND_SIMULATED_VIEWPORT_VALIDATED",
       "scope": "Five fresh imports of each Rhino 5 sample return Z=2 at the exact center, Z=8 toward the vertical Line and Z=2 toward the horizontal Line. Project commits Z=0 at center. Both scene and viewport validate source attribution and the viewport test checks committed Line geometry and Undo.",
       "evidence": ["docs/validation/2026-11-17-snaps-p07.md#lamynus-int-after-repeated-import-of-the-two-rhino-5-archives"]

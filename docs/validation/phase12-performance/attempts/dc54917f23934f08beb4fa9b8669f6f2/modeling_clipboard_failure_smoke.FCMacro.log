@@ -88,6 +88,6 @@
     "native_geometry": false
   },
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-perf-sdk\\bin\\OpenMatrix9Gui.pyd"
+  "module": "H:\\FreeCAD-src\\build\\lamynus-perf-sdk\\bin\\LamynusGui.pyd"
 }
-Artifacts: H:\FreeCAD-src\build\om9-perf-dev\build\modeling_clipboard_failure_smoke-1\c4b5e93f161544d28bc58ea07b392521
+Artifacts: H:\FreeCAD-src\build\lamynus-perf-dev\build\modeling_clipboard_failure_smoke-1\c4b5e93f161544d28bc58ea07b392521

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Focused acceptance tests for `OM9-L2-02-05` freeform surface workflows.
+//! Focused acceptance tests for `LAMYNUS-L2-02-05` freeform surface workflows.
 //!
 //! Every oracle is analytic or a measured distance on the authored NURBS surface: a Coons
 //! network must reproduce a plane, a rail revolve must preserve the profile radius, a trim

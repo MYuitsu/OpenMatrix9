@@ -1,10 +1,10 @@
-//! Tween Curves (`TweenCurves`, OM9-CURVE-038): midpoint between two curves.
+//! Tween Curves (`TweenCurves`, LAMYNUS-CURVE-038): midpoint between two curves.
 
 use lamynus_core::geometry::{Curve, Geometry};
 
 use super::{Controller, Error};
 
-pub const TWEEN_CURVES: &str = "OM9-CURVE-038";
+pub const TWEEN_CURVES: &str = "LAMYNUS-CURVE-038";
 
 #[derive(Debug, Clone)]
 pub struct TweenCurvesPending {

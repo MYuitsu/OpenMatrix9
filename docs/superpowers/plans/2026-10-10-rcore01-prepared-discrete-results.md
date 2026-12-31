@@ -15,12 +15,12 @@ native-generated report on existing host adapters.
 **Tech stack:** Rust bounded JSON/model/FFI; Mesh::MeshObject/MeshPy, existing
 PointCloud fields and ON_Plane validation; shared FreeCAD/OCCT/openNURBS SDK.
 
-**Spec:** `OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`,
+**Spec:** `Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`,
 original schemas, adapter items1–7, C05 and T07/T11. Full chapter remains the goal.
 
 ## Global constraints
 
-- Shared SDK, standalone OpenMatrix9Gui and existing plugin cache only.
+- Shared SDK, standalone LamynusGui and existing plugin cache only.
 - Mesh/cloud remain their own representation; no CAD/mesh conversion or repair.
 - Existing supported cloud schema1 keeps float64 points/normals/values, RGBA,
   ordered and plane fields. No new Python business validation.
@@ -59,7 +59,7 @@ float64 retention and single Undo/Redo/cold persistence of report and host data.
   source review and fixes, then synchronized original chapter/evidence ledger.
 
 Interfaces: Task1 consumes owned JSON snapshot/current native observations and
-returns existing `om9_prepared_result_json` query/copy ABI. Task2 supplies those
+returns existing `lamynus_prepared_result_json` query/copy ABI. Task2 supplies those
 fields through the existing native result assembly helper; no owner escapes.
 
 Ruling: prepared archive vertices/faces must match the published native mesh's

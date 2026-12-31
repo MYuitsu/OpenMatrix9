@@ -32,7 +32,7 @@ def run():
    dialog=next(q for q in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'LamynusEditOptions') if q.isVisible())
    dialog.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).click();events();App.removeDocumentObserver(observer)
    check(mode+' callback actually changes staged output',observer.fired)
-   check(mode+' mismatch rejects every output',not any(getattr(o,'LamynusFeatureId','')=='OM9-TOP11-008' for o in d.Objects))
+   check(mode+' mismatch rejects every output',not any(getattr(o,'LamynusFeatureId','')=='LAMYNUS-TOP11-008' for o in d.Objects))
    current=None
    if d.getObject('A') and d.getObject('B'):current=(tuple(o.Name for o in d.Objects),d.getObject('A').Shape.exportBrepToString(),d.getObject('B').Shape.exportBrepToString(),d.UndoCount)
    check(mode+' failed publication restores sources and Undo',current==baseline)

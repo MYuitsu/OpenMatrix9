@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L2-04-01 Transform menu: one transaction per command, the same body for the menu
+//! LAMYNUS-L2-04-01 Transform menu: one transaction per command, the same body for the menu
 //! row and the typed name, and a visible refusal for every row without an owner.
 //!
 //! The golden cases use a box whose display mesh carries the exact corners, so a
@@ -627,7 +627,7 @@ fn m03_04_01_042_every_catalogued_row_is_enabled_or_refused_with_a_reason() {
     );
     let mut enabled = 0;
     for index in 1..=41 {
-        let feature = format!("OM9-TRANSFORM-{index:03}");
+        let feature = format!("LAMYNUS-TRANSFORM-{index:03}");
         let binding = transform_menu::by_feature(&feature).expect("catalogued row");
         match Controller::availability(&feature) {
             Ok(()) => {
@@ -692,7 +692,7 @@ fn m03_04_01_042_catalog_matches_the_authored_menu_features_and_icons() {
         .filter_map(|feature| {
             let id = feature.get("id")?.as_str()?;
             let name = feature.get("name")?.as_str()?;
-            id.starts_with("OM9-TRANSFORM-").then_some((id, name))
+            id.starts_with("LAMYNUS-TRANSFORM-").then_some((id, name))
         })
         .collect();
     assert_eq!(
@@ -716,7 +716,7 @@ fn m03_04_01_042_catalog_matches_the_authored_menu_features_and_icons() {
         // Two rows are newer than the authored artwork: Matrix' own menu has no
         // Orient on Curve or ReleaseFromCage icon, and inventing one is not allowed.
         let known_without_artwork =
-            matches!(binding.feature, "OM9-TRANSFORM-017" | "OM9-TRANSFORM-022");
+            matches!(binding.feature, "LAMYNUS-TRANSFORM-017" | "LAMYNUS-TRANSFORM-022");
         if known_without_artwork {
             assert!(
                 !authored.contains(&binding.command_key),
@@ -982,9 +982,9 @@ fn m03_04_01_negatives_refuse_without_changing_the_document() {
 
     // A row without an owner is refused with its recorded reason.
     let error = controller
-        .dispatch("OM9-TRANSFORM-019", InvocationOrigin::Cmd)
+        .dispatch("LAMYNUS-TRANSFORM-019", InvocationOrigin::Cmd)
         .expect_err("Solid Points ON has no owner service");
-    let reason = transform_menu::by_feature("OM9-TRANSFORM-019")
+    let reason = transform_menu::by_feature("LAMYNUS-TRANSFORM-019")
         .expect("catalogued row")
         .disabled_reason;
     assert!(
@@ -1548,7 +1548,7 @@ fn m03_04_01_flow_rows_need_two_frames_and_one_object() {
     controller.select_objects(&[id]).expect("selection");
     assert!(
         controller
-            .dispatch("OM9-TRANSFORM-027", InvocationOrigin::Menu)
+            .dispatch("LAMYNUS-TRANSFORM-027", InvocationOrigin::Menu)
             .is_err(),
         "no curves"
     );

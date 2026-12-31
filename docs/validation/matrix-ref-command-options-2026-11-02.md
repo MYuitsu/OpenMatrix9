@@ -1,6 +1,6 @@
 # Matrix reference index — commands and option words (2026-11-02)
 
-Derived from the per-L3 reference texts under `OM9_Milestones/**/reference/text` (Matrix 8 book 1/2 and Matrix 9 addendum extracts). Only command names, option words and the owning reference path are recorded; the manual prose is not copied.
+Derived from the per-L3 reference texts under `LAMYNUS_Milestones/**/reference/text` (Matrix 8 book 1/2 and Matrix 9 addendum extracts). Only command names, option words and the owning reference path are recorded; the manual prose is not copied.
 
 Parsed 1130 reference files; 371 command sections.
 

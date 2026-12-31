@@ -1,12 +1,12 @@
 {
-  "schema": "om9.evidence.batch.v1",
+  "schema": "lamynus.evidence.batch.v1",
   "date": "2026-10-27",
-  "l2_id": "OM9-L2-04-01",
+  "l2_id": "LAMYNUS-L2-04-01",
   "title": "Transform flow rows: Flow Along Curve, Flow Along Surface, Splop",
   "state": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
   "manual_gate": "M03_UI_PENDING",
   "kernel": {
-    "module": "crates/om9-core/src/deform.rs",
+    "module": "crates/lamynus-core/src/deform.rs",
     "public_api": [
       "deform::flow_along_curve",
       "deform::flow_along_surface",
@@ -16,41 +16,41 @@
   },
   "rows": [
     {
-      "l3_id": "OM9-L3-04-01-027",
-      "feature": "OM9-TRANSFORM-027",
+      "l3_id": "LAMYNUS-L3-04-01-027",
+      "feature": "LAMYNUS-TRANSFORM-027",
       "command": "Flow",
       "owner_services": [
-        "crates/om9-core/src/deform.rs",
-        "crates/om9-core/src/curve_ops.rs",
-        "crates/om9-core/src/curve_surface_ops.rs",
-        "crates/om9-core/src/transform_session.rs"
+        "crates/lamynus-core/src/deform.rs",
+        "crates/lamynus-core/src/curve_ops.rs",
+        "crates/lamynus-core/src/curve_surface_ops.rs",
+        "crates/lamynus-core/src/transform_session.rs"
       ],
-      "test": "crates/om9-app/tests/transform_menu.rs::m03_04_01_027_flow_along_curve_carries_geometry_onto_the_target_path",
-      "evidence": "implementation/evidence/M03/OM9-L3-04-01-027/OM9-L3-04-01-027-01.json"
+      "test": "crates/lamynus-app/tests/transform_menu.rs::m03_04_01_027_flow_along_curve_carries_geometry_onto_the_target_path",
+      "evidence": "implementation/evidence/M03/LAMYNUS-L3-04-01-027/LAMYNUS-L3-04-01-027-01.json"
     },
     {
-      "l3_id": "OM9-L3-04-01-028",
-      "feature": "OM9-TRANSFORM-028",
+      "l3_id": "LAMYNUS-L3-04-01-028",
+      "feature": "LAMYNUS-TRANSFORM-028",
       "command": "FlowAlongSrf",
       "owner_services": [
-        "crates/om9-core/src/deform.rs",
-        "crates/om9-core/src/curve_surface_ops.rs",
-        "crates/om9-core/src/surface_kernel.rs",
-        "crates/om9-core/src/transform_session.rs"
+        "crates/lamynus-core/src/deform.rs",
+        "crates/lamynus-core/src/curve_surface_ops.rs",
+        "crates/lamynus-core/src/surface_kernel.rs",
+        "crates/lamynus-core/src/transform_session.rs"
       ],
-      "test": "crates/om9-app/tests/transform_menu.rs::m03_04_01_028_flow_along_surface_maps_the_source_parameters_onto_the_target",
-      "evidence": "implementation/evidence/M03/OM9-L3-04-01-028/OM9-L3-04-01-028-01.json"
+      "test": "crates/lamynus-app/tests/transform_menu.rs::m03_04_01_028_flow_along_surface_maps_the_source_parameters_onto_the_target",
+      "evidence": "implementation/evidence/M03/LAMYNUS-L3-04-01-028/LAMYNUS-L3-04-01-028-01.json"
     },
     {
-      "l3_id": "OM9-L3-04-01-029",
-      "feature": "OM9-TRANSFORM-029",
+      "l3_id": "LAMYNUS-L3-04-01-029",
+      "feature": "LAMYNUS-TRANSFORM-029",
       "command": "Splop",
       "owner_services": [
-        "crates/om9-core/src/deform.rs",
-        "crates/om9-core/src/curve_surface_ops.rs"
+        "crates/lamynus-core/src/deform.rs",
+        "crates/lamynus-core/src/curve_surface_ops.rs"
       ],
-      "test": "crates/om9-app/tests/transform_menu.rs::m03_04_01_029_splop_wraps_the_selection_onto_the_surface",
-      "evidence": "implementation/evidence/M03/OM9-L3-04-01-029/OM9-L3-04-01-029-01.json"
+      "test": "crates/lamynus-app/tests/transform_menu.rs::m03_04_01_029_splop_wraps_the_selection_onto_the_surface",
+      "evidence": "implementation/evidence/M03/LAMYNUS-L3-04-01-029/LAMYNUS-L3-04-01-029-01.json"
     }
   ],
   "totals": {

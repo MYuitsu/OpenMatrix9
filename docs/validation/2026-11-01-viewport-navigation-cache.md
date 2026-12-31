@@ -1,13 +1,13 @@
 # Viewport navigation cache and timing
 
-Scope: standalone M01 GPU viewport. A published texture whose document, camera, size, scene, CPlane, selection, preview and hidden-source state are unchanged now bypasses resource readiness work. Overlay cache matching also rejects stale hidden-source state during motion. Opt-in `OM9_INTERACTION_LOG` adds cumulative per-viewport target, scene/overlay preparation, upload, encode, cache and readiness counters. Input-to-submit timing now starts only when a navigation event is accepted and is retained until that view's camera is encoded and submitted. No frame rate, resolution, LOD, geometry or selection business rule was changed.
+Scope: standalone M01 GPU viewport. A published texture whose document, camera, size, scene, CPlane, selection, preview and hidden-source state are unchanged now bypasses resource readiness work. Overlay cache matching also rejects stale hidden-source state during motion. Opt-in `LAMYNUS_INTERACTION_LOG` adds cumulative per-viewport target, scene/overlay preparation, upload, encode, cache and readiness counters. Input-to-submit timing now starts only when a navigation event is accepted and is retained until that view's camera is encoded and submitted. No frame rate, resolution, LOD, geometry or selection business rule was changed.
 
 ## Verification
 
-- `cargo test -p om9-app -j 2 --test gpu_navigation_publication --test navigation_lifecycle --test navigation_deadlines --test navigation_precision --test navigation_commands --test ui_replay`: 31 passed across 6 suites on the final source.
-- `cargo test -p om9-app -j 2 --test navigation_drag`: 7 passed, including stable BRep scene epoch and display-buffer identity while orbiting.
-- `cargo test -p om9-app -j 2 --lib overlay_cache_tests`: 1 passed; `--lib frame_scheduler`: 4 passed. A separate `--nocapture` run of the GPU suite confirmed a working adapter and 10 passed, including four-view caching, DPI invalidation, selection, hidden preview, document replacement, resize/oversize and Box Undo/Redo.
-- Final release `cargo build -p om9-app --bin om9 --release -j 2` passed. Builds/tests used Windows, default product features, targets outside the checkout (`L:/om9-target` or `L:/om9-nav-target`), and the pre-existing dirty worktree. The user's separate OM9 process was preserved.
+- `cargo test -p lamynus-app -j 2 --test gpu_navigation_publication --test navigation_lifecycle --test navigation_deadlines --test navigation_precision --test navigation_commands --test ui_replay`: 31 passed across 6 suites on the final source.
+- `cargo test -p lamynus-app -j 2 --test navigation_drag`: 7 passed, including stable BRep scene epoch and display-buffer identity while orbiting.
+- `cargo test -p lamynus-app -j 2 --lib overlay_cache_tests`: 1 passed; `--lib frame_scheduler`: 4 passed. A separate `--nocapture` run of the GPU suite confirmed a working adapter and 10 passed, including four-view caching, DPI invalidation, selection, hidden preview, document replacement, resize/oversize and Box Undo/Redo.
+- Final release `cargo build -p lamynus-app --bin lamynus --release -j 2` passed. Builds/tests used Windows, default product features, targets outside the checkout (`L:/lamynus-target` or `L:/lamynus-nav-target`), and the pre-existing dirty worktree. The user's separate LAMYNUS process was preserved.
 
 ## Paired measurements and limitations
 

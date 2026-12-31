@@ -9,7 +9,7 @@ capture can be refused before any geometry commit when admission fails.
 The OCCT box fixture passed for both command names. A simulated-pressure
 fixture confirmed that tracked capture is refused and the command leaves the
 document snapshot and existing Redo unchanged. The app no-default check,
-public-source audit and diff check passed. Builds used `L:/om9-target` and
+public-source audit and diff check passed. Builds used `L:/lamynus-target` and
 `-j 2`.
 
 This addresses one reader lifetime; it does not make document or Undo display

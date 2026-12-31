@@ -13,7 +13,7 @@ fn existing_rebuild_types_share_policy_and_retain_real_options(){
             let r=Request{closed,preview,delete_input,..request()};
             let result=capability(input,r.clone()).unwrap();
             assert_eq!(result.backend,Backend::OcctEdit);
-            assert_eq!(result.evidence_id,"OM9-CURVE-009");
+            assert_eq!(result.evidence_id,"LAMYNUS-CURVE-009");
             assert_eq!(result.options,OperationOptions::NativeRebuild(r));
             for constraint in [OperationConstraint::ValidateSourceStamp,OperationConstraint::ValidateNativeInput,
                 OperationConstraint::PrivateOwnedInput,OperationConstraint::ReportConversionFacts]{

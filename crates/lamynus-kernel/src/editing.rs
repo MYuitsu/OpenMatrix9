@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Geometry editing operations (M03 `OM9-L2-01-10`): B-Rep booleans, curve/face split, planar cap,
+//! Geometry editing operations (M03 `LAMYNUS-L2-01-10`): B-Rep booleans, curve/face split, planar cap,
 //! fillet/chamfer, offset/thicken, face extract/unjoin/rejoin and geometry health.
 //!
 //! Every operation takes owned [`Brep`] inputs (canonical OCCT source), validates them in safe

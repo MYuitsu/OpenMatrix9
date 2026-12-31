@@ -7,13 +7,13 @@ Ngày: 2026-10-18. Mục tiêu: chọn object trong viewport và kéo gumball đ
 | Thành phần | Có sẵn |
 | --- | --- |
 | Chọn object bằng click trong viewport | **Có** — `ui.rs` gọi `scene.pick(...)` rồi `Controller::select_root` |
-| Mô hình gumball (frame, handle, drag, transform, session) | **Có** — `om9-core/src/gumball.rs` (7 handle move, 3 rotate, 3 scale; `Session::begin/drag/move_mutations`) |
-| Vẽ gumball trong viewport | **Không** — không có chỗ nào trong `om9-app` nhắc tới gumball |
+| Mô hình gumball (frame, handle, drag, transform, session) | **Có** — `lamynus-core/src/gumball.rs` (7 handle move, 3 rotate, 3 scale; `Session::begin/drag/move_mutations`) |
+| Vẽ gumball trong viewport | **Không** — không có chỗ nào trong `lamynus-app` nhắc tới gumball |
 | Kéo gumball | **Không** — `viewport_camera_input` chỉ xử lý camera |
 
 ## Vòng này: lớp toán hit-test/kéo
 
-`crates/om9-scene/src/gumball_view.rs` (mới): `GumballView { frame, mode, size }`, `Mode::{Move,Rotate,Scale}`,
+`crates/lamynus-scene/src/gumball_view.rs` (mới): `GumballView { frame, mode, size }`, `Mode::{Move,Rotate,Scale}`,
 `handles()`, `segments()` (đường/kẻ theo world), `hit(camera, viewport, pointer, tolerance_px)`,
 `drag(camera, viewport, handle, from, to) -> Drag`.
 
@@ -21,7 +21,7 @@ Quy tắc khớp mô hình cũ: axis chỉ cho chuyển động dọc trục (cl
 phần pháp tuyến, free di chuyển trong mặt phẳng hướng về camera, rotate trả góc quanh trục, scale trả tỉ lệ
 dọc trục.
 
-**8 test** (`cargo test -p om9-scene --lib gumball_view`):
+**8 test** (`cargo test -p lamynus-scene --lib gumball_view`):
 
 | Test | Chứng minh |
 | --- | --- |
@@ -45,13 +45,13 @@ dọc trục.
 
 ## Kiểm chứng vòng này
 
-- `om9-scene`: 15 + 15 + 8 + 3 + 12 + 2 + 9 test pass (gồm 8 test gumball view mới).
-- `om9-exchange`: 7 test STL pass (L3-01-12-008/009, làm ở vòng trước bị ngắt).
-- clippy sạch cho `om9-scene` và `om9-exchange`.
+- `lamynus-scene`: 15 + 15 + 8 + 3 + 12 + 2 + 9 test pass (gồm 8 test gumball view mới).
+- `lamynus-exchange`: 7 test STL pass (L3-01-12-008/009, làm ở vòng trước bị ngắt).
+- clippy sạch cho `lamynus-scene` và `lamynus-exchange`.
 
 ## Vòng 2: nối vào app — kéo gumball thành một transaction
 
-### Controller (`crates/om9-app/src/session/gumball.rs`)
+### Controller (`crates/lamynus-app/src/session/gumball.rs`)
 
 - `gumball_targets()` — object đang chọn, theo thứ tự document.
 - `gumball_pivot()` — tâm **từ hình học trong scene** (`RenderBuffers` + `display_transform`), không phải
@@ -62,7 +62,7 @@ dọc trục.
   khi chạy test, đã sửa đúng đường.
 - `commit_gumball_copy` — nhân bản kèm transform (dùng `Session::copy_mutations`).
 
-### Giao diện (`crates/om9-app/src/ui.rs`)
+### Giao diện (`crates/lamynus-app/src/ui.rs`)
 
 `gumball_ui` chạy trong **mọi viewport** (4 khung), sau khi camera đã cập nhật:
 
@@ -75,7 +75,7 @@ dọc trục.
 | Kéo | mỗi frame `gumball.drag(last, current)` rồi `session.drag(...)` — **delta tăng dần** vì `Session::drag` cộng dồn |
 | Thả | `drag_stopped_by(Primary)` → `commit_gumball` (tên "Move"/"Rotate"/"Scale") |
 
-### Test tích hợp (`crates/om9-app/tests/gumball_interaction.rs`) — 5 test
+### Test tích hợp (`crates/lamynus-app/tests/gumball_interaction.rs`) — 5 test
 
 | Test | Chứng minh |
 | --- | --- |
@@ -87,9 +87,9 @@ dọc trục.
 
 ### Kiểm chứng
 
-- `om9-app --test gumball_interaction`: **5/5 pass**.
-- `om9-app` toàn bộ: 90 + 9 + 5 + 4 + 9 + 5 + 5 + 6 + 6 test pass.
-- `om9-scene` 8 test gumball view; clippy sạch cho `om9-app` và `om9-scene`.
+- `lamynus-app --test gumball_interaction`: **5/5 pass**.
+- `lamynus-app` toàn bộ: 90 + 9 + 5 + 4 + 9 + 5 + 5 + 6 + 6 test pass.
+- `lamynus-scene` 8 test gumball view; clippy sạch cho `lamynus-app` và `lamynus-scene`.
 
 ### Chưa làm
 
@@ -99,7 +99,7 @@ dọc trục.
 
 ## Vòng 3: kiểm chứng end-to-end qua chính `MatrixApp::show`
 
-`crates/om9-app/tests/gumball_viewport.rs` — **3 test, tất cả pass**, dùng sự kiện chuột thật
+`crates/lamynus-app/tests/gumball_viewport.rs` — **3 test, tất cả pass**, dùng sự kiện chuột thật
 (`Event::PointerMoved/PointerButton`) đi qua `MatrixApp::show`, không gọi thẳng controller:
 
 | Test | Chứng minh |

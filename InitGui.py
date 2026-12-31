@@ -37,6 +37,6 @@ if os.path.isdir(_lamynus_bin):
     sys.path.insert(0, _lamynus_bin)
 LamynusWorkbench.Icon = os.path.join(
     _lamynus_root,
-    "Resources", "branding", "workbench.png",
+    "Resources", "branding", "Lamynus-Gold-Icon.png",
 )
 Gui.addWorkbench(LamynusWorkbench())

@@ -4,7 +4,7 @@
 
 Core fixtures check duplicate leases, cloned pins, document closure, source release, final display/topology release, peer-account byte deltas, stale and simulated physical/managed budget refusal, and Undo/Redo quota transfer. They demonstrate managed allocation accounting, not allocator overhead or native/GPU peaks. App worker regressions cover existing document-teardown, stale/cancel and construction paths; remesh override pins retain their existing separate reservation.
 
-With OCCT runtime on PATH, `CARGO_TARGET_DIR=L:\om9-target`, `-j 2`: `cargo test -p om9-core -j 2 --lib` passed 382, ignored 1; app `--lib extract_worker` passed 10, ignored 2; `--lib shell_worker` passed 4; `--lib isocurve_worker_` passed 3; `--lib face_verification` passed 3. `cargo check --workspace -j 2` passed with 2 warnings. Public source audit: 16,001 files, 594 bindings, 593 SVGs, no errors. Artifact pruning removed 0 and retained 169 cited older runs.
+With OCCT runtime on PATH, `CARGO_TARGET_DIR=L:\lamynus-target`, `-j 2`: `cargo test -p lamynus-core -j 2 --lib` passed 382, ignored 1; app `--lib extract_worker` passed 10, ignored 2; `--lib shell_worker` passed 4; `--lib isocurve_worker_` passed 3; `--lib face_verification` passed 3. `cargo check --workspace -j 2` passed with 2 warnings. Public source audit: 16,001 files, 594 bindings, 593 SVGs, no errors. Artifact pruning removed 0 and retained 169 cited older runs.
 
 Scope is the ordinary root OCCT display used by these workers. Ordinary scene, NativeBrep display, instance displays and remesh overrides have not been migrated to this lease. Document/Undo still own display; general representation storage, eviction, cold restore and v5 remain incomplete.
 

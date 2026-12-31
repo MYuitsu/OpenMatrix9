@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-// OM9-SOLID-014: exact native curve references and planar tangent construction.
+// LAMYNUS-SOLID-014: exact native curve references and planar tangent construction.
 #include "SolidReferences.h"
 #include "NativeFitPoints.h"
 #include "CoreGeometryContract.h"

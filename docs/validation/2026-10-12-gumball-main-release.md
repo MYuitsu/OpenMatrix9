@@ -64,7 +64,7 @@ commit and abort are conditional on retaining the same transaction. Surface
 and BRep algorithms, source guards and History behavior are unchanged.
 
 The Ctrl+Shift Mesh pointer regression was a fixture observer-order defect:
-focus reinstalls OM9's consuming Qt filter ahead of a previously installed
+focus reinstalls LAMYNUS's consuming Qt filter ahead of a previously installed
 observer. Focus now settles before installing the observer. All original
 assertions and geometry/pixel bounds remain unchanged; the same-DLL diagnostic
 passed all 85 pointer checks across the four native viewports.
@@ -81,7 +81,7 @@ not a proof over every parameter.
 Selected FCStd fixtures: unchanged metadata/Undo/Unicode/geometry assertions pass with a fixture
 setup workaround. Stock Windows ZipWriter checks ambient CRT errno even when
 the stream did not fail. Original Notes save reproduced errno13; its archive
-had valid CRC/XML. A plain stock document with no OM9 object reproduces the
+had valid CRC/XML. A plain stock document with no LAMYNUS object reproduces the
 same false error; clearing only preexisting errno permits save/reopen. The
 fixture records and clears that value before save, continues to propagate real
 save failures, and retains every original oracle. No production host save fix
@@ -90,7 +90,7 @@ controlled five-check host reproduction remain in private local evidence.
 
 Stock native transactions use one application-wide transaction ID: opening a
 transaction elsewhere commits the existing foreign draft. A fresh ordinary
-PartWorkbench baseline with OM9 unloaded proves pending=True to False before
+PartWorkbench baseline with LAMYNUS unloaded proves pending=True to False before
 new geometry, retains the draft on abort and restores it on Undo. The original
 dev multi-pending fixture is preserved; the new stock creation/copy/Part-UI
 fixture explicitly commits the foreign draft first and verifies independent
@@ -106,6 +106,6 @@ Publication uses the matching version tag on main. CI only builds, records
 source/binary SHA256 and packages: `validation_kind: build_only`,
 `tests_executed: false`. Local DLL hashes and CI hashes have separate authority.
 The exact tagged Action and public asset digests are inspected after publication.
-Historical candidate [Action 38200167049](https://github.com/MYuitsu/OpenMatrix9/actions/runs/38200167049)
+Historical candidate [Action 38200167049](https://github.com/MYuitsu/Lamynus/actions/runs/38200167049)
 does not certify this merged source. Its obsolete draft 410144789 is reconciled
 before tagged publication; original candidate files remain backed up locally.

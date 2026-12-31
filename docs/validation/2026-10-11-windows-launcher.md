@@ -1,8 +1,8 @@
 # Windows automatic install/update and Desktop launcher
 
-The user approved a bundled offline launcher that installs or updates OM9 in the
+The user approved a bundled offline launcher that installs or updates LAMYNUS in the
 versioned AppData Mod directory, preserves the previous module outside Mod,
-creates an OM9 Desktop icon and opens official FreeCAD 1.1.4 into the workbench.
+creates an LAMYNUS Desktop icon and opens official FreeCAD 1.1.4 into the workbench.
 The persistent shortcut uses cached bootstrap files rather than the download folder.
 Running FreeCAD instances are never terminated by the installer.
 
@@ -26,7 +26,7 @@ Custom FREECAD_USER_HOME points directly to v1-1; FreeCAD does not append it.
 Actual user startup passed and its OneDrive Desktop shortcut was created. Windows
 Known Folder Desktop supports cloud reparse directories; only a shortcut is written
 there, with no recursive operation. Physical-volume reads matched all 541 plugin
-payload files and four cached bootstrap files. The requested OM9 GUI stays open.
+payload files and four cached bootstrap files. The requested LAMYNUS GUI stays open.
 The existing development FreeCAD instance was left untouched.
 
 The supplemental setup ZIP has SHA256

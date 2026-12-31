@@ -16,7 +16,7 @@
 
 ## Kiểm chứng
 ```text
-cargo test -p om9-app --lib typed_command_offers_available_suggestions_and_enter_completes
+cargo test -p lamynus-app --lib typed_command_offers_available_suggestions_and_enter_completes
 1 passed
 ```
 Test khẳng định:
@@ -24,13 +24,13 @@ Test khẳng định:
 - `Enter` điền `Box `;
 - gõ đúng `Box` rồi `Enter` vẫn submit command thay vì tự điền lại.
 
-`om9-app --lib`: **320 passed, 3 failed**; 3 fail là icon-size oracle và Split widget có sẵn,
+`lamynus-app --lib`: **320 passed, 3 failed**; 3 fail là icon-size oracle và Split widget có sẵn,
 không liên quan command line.
 
 ## File
-- `crates/om9-app/src/ui/command.rs`
-- `crates/om9-app/src/ui.rs`
-- `crates/om9-app/src/session/command_options_tests.rs` (charitable solid Cancel exception:
+- `crates/lamynus-app/src/ui/command.rs`
+- `crates/lamynus-app/src/ui.rs`
+- `crates/lamynus-app/src/session/command_options_tests.rs` (charitable solid Cancel exception:
   prompt solid chỉ quảng bá bốn mode; Cancel/Esc do input dùng chung xử lý)
 
 ## Giới hạn

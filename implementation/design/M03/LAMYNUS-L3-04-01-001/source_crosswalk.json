@@ -1,0 +1,16 @@
+{
+  "l3_id": "LAMYNUS-L3-04-01-001",
+  "title": "Transform · Scale 3D — menu binding",
+  "owner": "LAMYNUS-L2-04-01",
+  "date": "2026-10-26",
+  "sources": [
+    "Lamynus_Milestones/M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-001 - Transform · Scale 3D - menu binding/l3.json",
+    "crates/lamynus-app/src/session/transform.rs",
+    "crates/lamynus-app/src/transform_menu.rs",
+    "crates/lamynus-app/src/session.rs",
+    "crates/lamynus-core/src/gumball.rs",
+    "crates/lamynus-core/src/transform_session.rs",
+    "crates/lamynus-app/tests/transform_menu.rs"
+  ],
+  "qymcad_source_paths_verified": []
+}

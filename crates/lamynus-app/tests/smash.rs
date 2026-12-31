@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `Smash` (OM9-SURFACE-141): flatten a surface that `Unroll Surface` can only
+//! `Smash` (LAMYNUS-SURFACE-141): flatten a surface that `Unroll Surface` can only
 //! approximate, report the measured stretch, and commit one transaction.
 use lamynus_app::command_events::EventKind;
 use lamynus_app::session::{Controller, InvocationOrigin};
@@ -48,7 +48,7 @@ fn stretch_report(controller: &Controller) -> f64 {
         .events
         .events()
         .iter()
-        .find(|event| event.command == "OM9-SURFACE-141" && event.kind == EventKind::Progress)
+        .find(|event| event.command == "LAMYNUS-SURFACE-141" && event.kind == EventKind::Progress)
         .expect("smash reports its measured stretch");
     event
         .detail
@@ -61,7 +61,7 @@ fn stretch_report(controller: &Controller) -> f64 {
 fn smash_flattens_a_non_developable_surface_and_reports_the_stretch() {
     let (mut controller, source) = controller_with(saddle());
     controller
-        .dispatch("OM9-SURFACE-141", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-141", InvocationOrigin::Menu)
         .expect("smash");
     assert_eq!(controller.document().entities.len(), 2);
     assert_eq!(controller.coordinator().undo_len(), 1);
@@ -100,7 +100,7 @@ fn smash_of_a_developable_cylinder_reports_no_stretch() {
     .unwrap();
     let (mut controller, _) = controller_with(cylinder);
     controller
-        .dispatch("OM9-SURFACE-141", InvocationOrigin::Menu)
+        .dispatch("LAMYNUS-SURFACE-141", InvocationOrigin::Menu)
         .expect("smash");
     assert!(stretch_report(&controller) < 1e-9);
 }
@@ -119,7 +119,7 @@ fn smash_without_a_surface_selection_is_refused_without_a_transaction() {
         Controller::new(Document::new("smash refusal"), Limits::default()).unwrap();
     assert!(
         controller
-            .dispatch("OM9-SURFACE-141", InvocationOrigin::Menu)
+            .dispatch("LAMYNUS-SURFACE-141", InvocationOrigin::Menu)
             .is_err()
     );
     assert_eq!(controller.coordinator().undo_len(), 0);

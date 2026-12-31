@@ -1,17 +1,17 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-04-005",
+  "id": "LAMYNUS-L3-03-04-005",
   "milestone": "M02",
-  "parent_l2_id": "OM9-L2-03-04",
+  "parent_l2_id": "LAMYNUS-L2-03-04",
   "title": "Matrix Snap Shortcut Modes",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-03-04-005",
+    "l3_id": "LAMYNUS-L3-03-04-005",
     "capability_id": "cap.03-04.matrix-snap-shortcut-modes",
-    "stable_owner_key": "OM9-L2-03-04/matrix-snap-shortcut-modes",
+    "stable_owner_key": "LAMYNUS-L2-03-04/matrix-snap-shortcut-modes",
     "title": "Matrix Snap Shortcut Modes",
     "slug": "matrix-snap-shortcut-modes",
-    "module_id": "OM9-L2-03-04",
+    "module_id": "LAMYNUS-L2-03-04",
     "tag": "febe",
     "implementation_role": "interactive_feature",
     "milestone_id": "M02",
@@ -23,8 +23,8 @@
     "parent_scope": "Snaps palette, Ortho/Project/Planar UI",
     "parent_exclusions": "Snap calculation dùng Rhino5/03.",
     "depends_on_module_ids": [
-      "OM9-L2-02-03",
-      "OM9-L2-03-01"
+      "LAMYNUS-L2-02-03",
+      "LAMYNUS-L2-03-01"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -75,9 +75,9 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-03-04-005",
+    "l3_id": "LAMYNUS-L3-03-04-005",
     "title": "Matrix Snap Shortcut Modes",
-    "owner_module_id": "OM9-L2-03-04",
+    "owner_module_id": "LAMYNUS-L2-03-04",
     "tag": "febe",
     "risk": "NORMAL",
     "mini_gate_id": "G02-C",
@@ -124,51 +124,51 @@
       }
     ],
     "depends_on_l3_ids": [
-      "OM9-L3-03-04-001"
+      "LAMYNUS-L3-03-04-001"
     ],
     "deferred_integration": null,
     "l4_task_ids": [
-      "OM9-L4-03-04-005-01",
-      "OM9-L4-03-04-005-02",
-      "OM9-L4-03-04-005-03",
-      "OM9-L4-03-04-005-04",
-      "OM9-L4-03-04-005-06"
+      "LAMYNUS-L4-03-04-005-01",
+      "LAMYNUS-L4-03-04-005-02",
+      "LAMYNUS-L4-03-04-005-03",
+      "LAMYNUS-L4-03-04-005-04",
+      "LAMYNUS-L4-03-04-005-06"
     ],
     "l4_count": 5,
     "qymcad_symbol_candidate_hints_not_proven_feature_equivalence": "qymcad-pick/src/infer.rs: snap_infer_glyph; UI widget routing in qymcad/src/gui.rs"
   },
   "task_ids": [
-    "OM9-L4-03-04-005-01",
-    "OM9-L4-03-04-005-02",
-    "OM9-L4-03-04-005-03",
-    "OM9-L4-03-04-005-04",
-    "OM9-L4-03-04-005-06"
+    "LAMYNUS-L4-03-04-005-01",
+    "LAMYNUS-L4-03-04-005-02",
+    "LAMYNUS-L4-03-04-005-03",
+    "LAMYNUS-L4-03-04-005-04",
+    "LAMYNUS-L4-03-04-005-06"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-03-04-005-01",
+      "id": "LAMYNUS-L4-03-04-005-01",
       "file": "M02 - Viewport, Gumball/L2-03-04 - Febe Viewport Snaps Ortho Smarttrack/L3-005 - Matrix Snap Shortcut Modes/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-03-04-005-02",
+      "id": "LAMYNUS-L4-03-04-005-02",
       "file": "M02 - Viewport, Gumball/L2-03-04 - Febe Viewport Snaps Ortho Smarttrack/L3-005 - Matrix Snap Shortcut Modes/L4-02 - API Contract and Test Design/l4.json"
     },
     {
-      "id": "OM9-L4-03-04-005-03",
+      "id": "LAMYNUS-L4-03-04-005-03",
       "file": "M02 - Viewport, Gumball/L2-03-04 - Febe Viewport Snaps Ortho Smarttrack/L3-005 - Matrix Snap Shortcut Modes/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-03-04-005-04",
+      "id": "LAMYNUS-L4-03-04-005-04",
       "file": "M02 - Viewport, Gumball/L2-03-04 - Febe Viewport Snaps Ortho Smarttrack/L3-005 - Matrix Snap Shortcut Modes/L4-04 - Integration/l4.json"
     },
     {
-      "id": "OM9-L4-03-04-005-06",
+      "id": "LAMYNUS-L4-03-04-005-06",
       "file": "M02 - Viewport, Gumball/L2-03-04 - Febe Viewport Snaps Ortho Smarttrack/L3-005 - Matrix Snap Shortcut Modes/L4-06 - Acceptance Test/l4.json"
     }
   ],
   "proposed_fixture": {
     "fixture_id": "G02-C-03-04-005",
-    "l3_id": "OM9-L3-03-04-005",
+    "l3_id": "LAMYNUS-L3-03-04-005",
     "fixture_status": "REFERENCE_BLUEPRINT_NOT_RUNTIME",
     "positive": {
       "setup": "Shortcut đổi END/MID theo registry, trạng thái panel cập nhật cùng frame",
@@ -188,10 +188,10 @@
     "target": "standalone Rust Lamynus",
     "scope": "E and M consume a command-running viewport shortcut for END and MID, setting SnapSettings.one_shot; the command editor retains focus until a viewport pick releases it.",
     "evidence": [
-      "implementation/design/M02/OM9-L3-03-04-005/api.md",
-      "implementation/evidence/M02/OM9-L3-03-04-005/OM9-L4-03-04-005-03-implementation.json",
-      "implementation/evidence/M02/OM9-L3-03-04-005/OM9-L4-03-04-005-04-integration.json",
-      "implementation/evidence/M02/OM9-L3-03-04-005/OM9-L4-03-04-005-06-acceptance.md"
+      "implementation/design/M02/LAMYNUS-L3-03-04-005/api.md",
+      "implementation/evidence/M02/LAMYNUS-L3-03-04-005/LAMYNUS-L4-03-04-005-03-implementation.json",
+      "implementation/evidence/M02/LAMYNUS-L3-03-04-005/LAMYNUS-L4-03-04-005-04-integration.json",
+      "implementation/evidence/M02/LAMYNUS-L3-03-04-005/LAMYNUS-L4-03-04-005-06-acceptance.md"
     ],
     "tests": [
       "lamynus-app snap_panel_modes: 4 passed"
@@ -204,15 +204,15 @@
       "date": "2026-10-22",
       "status": "AUTOMATED_TARGET_VALIDATED",
       "manual_gate": "M02-UI",
-      "design": "implementation/design/M02/OM9-L3-03-04-005/api.md",
+      "design": "implementation/design/M02/LAMYNUS-L3-03-04-005/api.md",
       "fixtures": [
-        "implementation/fixtures/M02/OM9-L3-03-04-005/positive.json",
-        "implementation/fixtures/M02/OM9-L3-03-04-005/negative.json"
+        "implementation/fixtures/M02/LAMYNUS-L3-03-04-005/positive.json",
+        "implementation/fixtures/M02/LAMYNUS-L3-03-04-005/negative.json"
       ],
       "evidence": [
-        "implementation/evidence/M02/OM9-L3-03-04-005/OM9-L4-03-04-005-03-implementation.json",
-        "implementation/evidence/M02/OM9-L3-03-04-005/OM9-L4-03-04-005-04-integration.json",
-        "implementation/evidence/M02/OM9-L3-03-04-005/OM9-L4-03-04-005-06-acceptance.md"
+        "implementation/evidence/M02/LAMYNUS-L3-03-04-005/LAMYNUS-L4-03-04-005-03-implementation.json",
+        "implementation/evidence/M02/LAMYNUS-L3-03-04-005/LAMYNUS-L4-03-04-005-04-integration.json",
+        "implementation/evidence/M02/LAMYNUS-L3-03-04-005/LAMYNUS-L4-03-04-005-06-acceptance.md"
       ],
       "acceptance": "E selects END and M selects MID while a command runs; a focused command editor does not trigger the shortcut."
     },

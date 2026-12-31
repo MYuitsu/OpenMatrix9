@@ -24,7 +24,7 @@ Không điền default bằng trí nhớ CAD. Đọc constructor/dispatch của 
 
 ## 2. Polyline — mẫu đối chiếu bắt buộc
 
-Nguồn: `session/polyline.rs`, `polyline_options.rs`. ID `OM9-CURVE-001`.
+Nguồn: `session/polyline.rs`, `polyline_options.rs`. ID `LAMYNUS-CURVE-001`.
 
 | Stage | Tham số/action khả dụng | Kết quả bắt buộc |
 |---|---|---|
@@ -41,7 +41,7 @@ Không lấy flag Helpers làm bằng chứng tracking đã xong. Không chứng
 
 ### 3.1. Line
 
-Nguồn `session.rs` (`CommandSession`, `submit_geometry_text`) và `session/command_options.rs`. ID `OM9-CURVE-002`.
+Nguồn `session.rs` (`CommandSession`, `submit_geometry_text`) và `session/command_options.rs`. ID `LAMYNUS-CURVE-002`.
 
 - BothSides là flag của Line; contract đã duyệt đặt việc chọn ở trước first point. Adapter hiện expose rộng hơn stage này: audit và thu hẹp theo contract, không copy từ trạng thái `both_sides()`/repeat của run cũ.
 - Length là constraint khoảng cách, lưu mm; hiển thị theo unit của session. Xác định stage cho phép theo owner contract; giá trị finite, dương theo parser. Empty/default và first-point behavior phải có test, không suy từ Polyline.
@@ -186,10 +186,10 @@ Nguồn `session/solid.rs`, tests `solid.rs`, `solid_workflows.rs`. Đọc thêm
 
 | Feature / nhóm hiện có | Input cần giữ | Yêu cầu entry đặc thù |
 |---|---|---|
-| `OM9-SOLID-008` Text | Text rồi Height | Chuỗi có space/chữ số không được parse thành kích thước hoặc shortcut; Height lỗi ở lại Height; Esc giữ document |
-| `OM9-SOLID-004` Boolean2Objects | Operation U/D/I hoặc full name | Choice case-insensitive; invalid giữ prompt; hai solid selection; một transaction |
-| `OM9-SOLID-013` Ellipsoid | X radius, Y radius, Z radius | Positional chain; mỗi value có stage rõ, preserve already accepted values khi input sau sai |
-| `OM9-SOLID-015/016/017/018/019/020` | Ring/tube radius; radius/height; outer/inner/height; sides/base/height; bottom/top radius/height | Không đặt một generic Radius cho tất cả. Validate relations/topology theo solver; không tự cấm height/zero top radius nếu owner có ý nghĩa hợp lệ |
+| `LAMYNUS-SOLID-008` Text | Text rồi Height | Chuỗi có space/chữ số không được parse thành kích thước hoặc shortcut; Height lỗi ở lại Height; Esc giữ document |
+| `LAMYNUS-SOLID-004` Boolean2Objects | Operation U/D/I hoặc full name | Choice case-insensitive; invalid giữ prompt; hai solid selection; một transaction |
+| `LAMYNUS-SOLID-013` Ellipsoid | X radius, Y radius, Z radius | Positional chain; mỗi value có stage rõ, preserve already accepted values khi input sau sai |
+| `LAMYNUS-SOLID-015/016/017/018/019/020` | Ring/tube radius; radius/height; outer/inner/height; sides/base/height; bottom/top radius/height | Không đặt một generic Radius cho tất cả. Validate relations/topology theo solver; không tự cấm height/zero top radius nếu owner có ý nghĩa hợp lệ |
 | ExtrudeCrv/ExtrudeAll/Pipe | Height hoặc Radius trên source selection | Preview/commit và number of objects/transaction theo owner batch, không copy Polyline multi-point finish |
 | ExtractSrf/FilletEdge/Shell | Face/edge index; radius/thickness | Index nguyên và valid topology, không cast -1/0.5 sang edge/face 0. Giữ source stamps/selection và backend ownership |
 | Các immediate Boolean/Cap… | Selection và action hiện có | Phân loại immediate hoặc positional theo route; không thêm parameter UI giả |

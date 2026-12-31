@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Halo, cluster and baguette builders (`OM9-L2-04-11`).
+//! Halo, cluster and baguette builders (`LAMYNUS-L2-04-11`).
 //!
 //! This module owns the Matrix command surface for the gem-layout family:
 //!
@@ -121,7 +121,7 @@ pub fn command_name(text: &str) -> Option<&'static str> {
         "gvtaperbagchannel" | "taperbagchannel" | "baguettechannel" | "baguette channel" => Some(CHANNEL),
         "gvtaperbagbetweentwocurves" | "taperbagbetweentwocurves" => Some(TAPERED),
         "gvgemsbetween2crvs" | "gemsbetweencurves" | "gemsbetween2curves" | "gems between 2 curves" => Some(BETWEEN),
-        "orienttogem" | "orient to gem" | "om9-gem-009" => Some(ORIENT),
+        "orienttogem" | "orient to gem" | "lamynus-gem-009" => Some(ORIENT),
         _ => [HALO, CLUSTER, CHANNEL, TAPERED, BETWEEN, ORIENT]
             .into_iter().find(|feature| feature.eq_ignore_ascii_case(text.trim())),
     }

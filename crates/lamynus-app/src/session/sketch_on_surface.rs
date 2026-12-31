@@ -1,10 +1,10 @@
-//! Sketch on Surface (`SketchOnSrf`, OM9-CURVE-046).
+//! Sketch on Surface (`SketchOnSrf`, LAMYNUS-CURVE-046).
 
 use lamynus_core::geometry::Geometry;
 
 use super::{Controller, Error};
 
-pub const SKETCH_ON_SURFACE: &str = "OM9-CURVE-046";
+pub const SKETCH_ON_SURFACE: &str = "LAMYNUS-CURVE-046";
 
 impl Controller {
     pub fn dispatch_sketch_on_surface(&mut self) -> Result<(), Error> {

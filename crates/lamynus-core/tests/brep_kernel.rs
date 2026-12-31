@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L2-01-05: the Rust half of the OCCT B-Rep bridge.
+//! LAMYNUS-L2-01-05: the Rust half of the OCCT B-Rep bridge.
 //!
 //! What is testable without OCCT is tested here: B-Rep validation, generational handle lifetime,
 //! the geometry-operation error contract, the thread/transaction policy, and the adapter contract

@@ -2,7 +2,7 @@
   "checks": [
     {
       "passed": true,
-      "name": "actual GUI activates OM9 workbench"
+      "name": "actual GUI activates LAMYNUS workbench"
     },
     {
       "passed": true,
@@ -22,7 +22,7 @@
     },
     {
       "passed": true,
-      "name": "shortcut has OM9 icon"
+      "name": "shortcut has LAMYNUS icon"
     },
     {
       "passed": true,
@@ -42,7 +42,7 @@
     },
     {
       "passed": true,
-      "name": "actual GUI activates OM9 workbench"
+      "name": "actual GUI activates LAMYNUS workbench"
     },
     {
       "passed": true,
@@ -54,7 +54,7 @@
     },
     {
       "passed": true,
-      "name": "actual GUI activates OM9 workbench"
+      "name": "actual GUI activates LAMYNUS workbench"
     },
     {
       "passed": true,
@@ -74,7 +74,7 @@
     },
     {
       "passed": true,
-      "name": "actual GUI activates OM9 workbench"
+      "name": "actual GUI activates LAMYNUS workbench"
     },
     {
       "passed": true,
@@ -87,27 +87,27 @@
   ],
   "update_status": "current",
   "ok": true,
-  "output": "H:\\FreeCAD-src\\build\\om9-launcher-package-20261011\\native-33c4d46be60c469c9800b50352c5b740",
+  "output": "H:\\FreeCAD-src\\build\\lamynus-launcher-package-20261011\\native-33c4d46be60c469c9800b50352c5b740",
   "startup": [
     {
-      "module": "H:\\FreeCAD-src\\build\\om9-launcher-package-20261011\\native-33c4d46be60c469c9800b50352c5b740\\profile\\v1-1\\Mod\\OpenMatrix9\\bin\\OpenMatrix9Gui.pyd",
-      "workbench": "OpenMatrix9Workbench",
-      "report": "H:\\FreeCAD-src\\build\\om9-launcher-package-20261011\\native-33c4d46be60c469c9800b50352c5b740\\profile\\v1-1\\OM9-launcher\\start-3007caaa05d7422bbc5c7f0e1298ae83.json"
+      "module": "H:\\FreeCAD-src\\build\\lamynus-launcher-package-20261011\\native-33c4d46be60c469c9800b50352c5b740\\profile\\v1-1\\Mod\\Lamynus\\bin\\LamynusGui.pyd",
+      "workbench": "LamynusWorkbench",
+      "report": "H:\\FreeCAD-src\\build\\lamynus-launcher-package-20261011\\native-33c4d46be60c469c9800b50352c5b740\\profile\\v1-1\\LAMYNUS-launcher\\start-3007caaa05d7422bbc5c7f0e1298ae83.json"
     },
     {
-      "module": "H:\\FreeCAD-src\\build\\om9-launcher-package-20261011\\native-33c4d46be60c469c9800b50352c5b740\\profile\\v1-1\\Mod\\OpenMatrix9\\bin\\OpenMatrix9Gui.pyd",
-      "workbench": "OpenMatrix9Workbench",
-      "report": "H:\\FreeCAD-src\\build\\om9-launcher-package-20261011\\native-33c4d46be60c469c9800b50352c5b740\\profile\\v1-1\\OM9-launcher\\start-0d1a6c057fab479bae0a4ca981f0b497.json"
+      "module": "H:\\FreeCAD-src\\build\\lamynus-launcher-package-20261011\\native-33c4d46be60c469c9800b50352c5b740\\profile\\v1-1\\Mod\\Lamynus\\bin\\LamynusGui.pyd",
+      "workbench": "LamynusWorkbench",
+      "report": "H:\\FreeCAD-src\\build\\lamynus-launcher-package-20261011\\native-33c4d46be60c469c9800b50352c5b740\\profile\\v1-1\\LAMYNUS-launcher\\start-0d1a6c057fab479bae0a4ca981f0b497.json"
     },
     {
-      "module": "H:\\FreeCAD-src\\build\\om9-launcher-package-20261011\\native-33c4d46be60c469c9800b50352c5b740\\profile\\v1-1\\Mod\\OpenMatrix9\\bin\\OpenMatrix9Gui.pyd",
-      "workbench": "OpenMatrix9Workbench",
-      "report": "H:\\FreeCAD-src\\build\\om9-launcher-package-20261011\\native-33c4d46be60c469c9800b50352c5b740\\profile\\v1-1\\OM9-launcher\\start-908b70358efb408fb738474315f9eb6b.json"
+      "module": "H:\\FreeCAD-src\\build\\lamynus-launcher-package-20261011\\native-33c4d46be60c469c9800b50352c5b740\\profile\\v1-1\\Mod\\Lamynus\\bin\\LamynusGui.pyd",
+      "workbench": "LamynusWorkbench",
+      "report": "H:\\FreeCAD-src\\build\\lamynus-launcher-package-20261011\\native-33c4d46be60c469c9800b50352c5b740\\profile\\v1-1\\LAMYNUS-launcher\\start-908b70358efb408fb738474315f9eb6b.json"
     },
     {
-      "module": "H:\\FreeCAD-src\\build\\om9-launcher-package-20261011\\native-33c4d46be60c469c9800b50352c5b740\\profile\\v1-1\\Mod\\OpenMatrix9\\bin\\OpenMatrix9Gui.pyd",
-      "workbench": "OpenMatrix9Workbench",
-      "report": "H:\\FreeCAD-src\\build\\om9-launcher-package-20261011\\native-33c4d46be60c469c9800b50352c5b740\\profile\\v1-1\\OM9-launcher\\start-7c64b672c1d3451a84e2367eba45a16c.json"
+      "module": "H:\\FreeCAD-src\\build\\lamynus-launcher-package-20261011\\native-33c4d46be60c469c9800b50352c5b740\\profile\\v1-1\\Mod\\Lamynus\\bin\\LamynusGui.pyd",
+      "workbench": "LamynusWorkbench",
+      "report": "H:\\FreeCAD-src\\build\\lamynus-launcher-package-20261011\\native-33c4d46be60c469c9800b50352c5b740\\profile\\v1-1\\LAMYNUS-launcher\\start-7c64b672c1d3451a84e2367eba45a16c.json"
     }
   ]
 }

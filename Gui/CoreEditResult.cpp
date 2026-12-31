@@ -33,7 +33,7 @@ EditEvidence captureEditEvidence(App::Document& doc,const std::vector<EditInput>
     unsigned mode,std::size_t first,const std::vector<std::string>& deleting,double tolerance,
     const ToleranceSnapshot* toleranceContext,const EditProjection* projection){
     if(kind<1||kind>7||inputs.empty())throw std::runtime_error("InvalidBasis: Edit result command or sources missing");
-    static const char* ids[]={"","OM9-TOP11-008","OM9-TOP11-005","OM9-TOP11-010","OM9-SOLID-001","OM9-SOLID-002","OM9-SOLID-003","OM9-SOLID-004"};
+    static const char* ids[]={"","LAMYNUS-TOP11-008","LAMYNUS-TOP11-005","LAMYNUS-TOP11-010","LAMYNUS-SOLID-001","LAMYNUS-SOLID-002","LAMYNUS-SOLID-003","LAMYNUS-SOLID-004"};
     const char* operation=kind>=4?"Boolean":"NativeEdit";
     EditEvidence evidence;QJsonArray refs,snapshots,deleted;std::size_t bytes=0;
     for(const auto& input:inputs){verifyObject(doc,input.guard);auto source=captureObject(doc,input.name);

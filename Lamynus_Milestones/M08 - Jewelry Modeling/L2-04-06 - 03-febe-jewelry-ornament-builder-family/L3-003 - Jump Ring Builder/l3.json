@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-04-06-003",
+  "id": "LAMYNUS-L3-04-06-003",
   "milestone": "M08",
-  "parent_l2_id": "OM9-L2-04-06",
+  "parent_l2_id": "LAMYNUS-L2-04-06",
   "title": "Jump Ring Builder",
   "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
   "target_implementation_milestone": "M08",
@@ -10,12 +10,12 @@
   "source_original_path": "specs/08-ms08-advanced-jewelry-modeling/03-febe-jewelry-ornament-builder-family/003-febe-jump-ring-builder/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-06-003",
+    "l3_id": "LAMYNUS-L3-04-06-003",
     "capability_id": "cap.04-06.jump-ring-builder",
-    "stable_owner_key": "OM9-L2-04-06/jump-ring-builder",
+    "stable_owner_key": "LAMYNUS-L2-04-06/jump-ring-builder",
     "title": "Jump Ring Builder",
     "slug": "jump-ring-builder",
-    "module_id": "OM9-L2-04-06",
+    "module_id": "LAMYNUS-L2-04-06",
     "module_path": "specs/08-ms08-advanced-jewelry-modeling/03-febe-jewelry-ornament-builder-family/",
     "l3_path": "specs/08-ms08-advanced-jewelry-modeling/03-febe-jewelry-ornament-builder-family/003-febe-jump-ring-builder/",
     "tag": "febe",
@@ -30,8 +30,8 @@
     "parent_scope": "Knot/FreeformKnot/JumpRing/Nautilus và pattern ornaments",
     "parent_exclusions": "T-Splines/Clayoo organic không nằm ở nhánh này.",
     "depends_on_module_ids": [
-      "OM9-L2-04-02",
-      "OM9-L2-03-11"
+      "LAMYNUS-L2-04-02",
+      "LAMYNUS-L2-03-11"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -93,28 +93,28 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-04-06-003-01",
+      "id": "LAMYNUS-L4-04-06-003-01",
       "file": "M08 - Jewelry Modeling/L2-04-06 - 03-febe-jewelry-ornament-builder-family/L3-003 - Jump Ring Builder/L4-01 - Source And Interface Contract/l4.json",
       "title": "Source And Interface Contract — Jump Ring Builder",
       "role": "CONTRACT_FIXTURE",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-04-06-003-02",
+      "id": "LAMYNUS-L4-04-06-003-02",
       "file": "M08 - Jewelry Modeling/L2-04-06 - 03-febe-jewelry-ornament-builder-family/L3-003 - Jump Ring Builder/L4-02 - Owner Operation Or Dispatch/l4.json",
       "title": "Owner Operation Or Dispatch — Jump Ring Builder",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-04-06-003-01"
+        "LAMYNUS-L4-04-06-003-01"
       ]
     },
     {
-      "id": "OM9-L4-04-06-003-03",
+      "id": "LAMYNUS-L4-04-06-003-03",
       "file": "M08 - Jewelry Modeling/L2-04-06 - 03-febe-jewelry-ornament-builder-family/L3-003 - Jump Ring Builder/L4-03 - Transaction And UI Acceptance/l4.json",
       "title": "Transaction And UI Acceptance — Jump Ring Builder",
       "role": "ACCEPTANCE",
       "depends_on_l4_ids": [
-        "OM9-L4-04-06-003-02"
+        "LAMYNUS-L4-04-06-003-02"
       ]
     }
   ],
@@ -126,7 +126,7 @@
       "evidence": "docs/validation/2026-12-30-three-routes.md",
       "traceability": "docs/validation/2026-12-30-command-routes.md"
     },
-    "target": "standalone_om9",
+    "target": "standalone_lamynus",
     "status": "partial",
     "checked": "2026-12-12",
     "command": "BuilderJump",

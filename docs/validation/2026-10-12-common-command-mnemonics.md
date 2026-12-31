@@ -15,11 +15,11 @@ text, input drafts and existing native geometry ownership remain intact.
 All current option schemas cover Line, Polyline, InterpCrv, Rectangle, Circle,
 Ellipse, Rebuild, Box, Sphere, Sweep1/History, Sweep2/History and Loft. Rebuild
 demonstrates dynamic registration; arbitrary root and choice aliases use the
-same bounded ABI. `om9_options_alias` accepts `Parent=Choice` before sealing,
+same bounded ABI. `lamynus_options_alias` accepts `Parent=Choice` before sealing,
 copies the buffers and keeps event/item layouts unchanged. New consumers use
 the [registration contract](../command-options-adapter.md).
 
-The aliases are explicit OM9 declarations. Ellipse uses E for Center and C for
+The aliases are explicit LAMYNUS declarations. Ellipse uses E for Center and C for
 Corner; a shared first-letter shortcut would be ambiguous. Sphere 2/3/4 choose
 modes before the first point, and later scalar input remains numeric. Radius
 appears as a link only where its native mode-switch action is supported;
@@ -81,12 +81,12 @@ choice underlines, unchanged draft, actual bold document font and visible
 history. Scoped rustfmt/whitespace checks and public source audit pass (2866
 source files,511 icon bindings,510 SVGs, errors[]).
 
-Plugin `C:\Users\nguye\AppData\Local\Temp\om9-all-mnemonics-runtime-20261012\bin\OpenMatrix9Gui.pyd`, SHA-256 `cbe982b7f5129811f85544a2b4736cc5361bb56f53e9b22c30695be46191733d`.
-Loaded App `C:\Users\nguye\.codex\om9-native-tests\atomic-host-app-source209-20261012\FreeCADApp.dll`, SHA-256 `fa38d4ba729b245cff4ca27d403fef4030f44d41a0073c546a05fc22b6ebcc32`.
+Plugin `C:\Users\nguye\AppData\Local\Temp\lamynus-all-mnemonics-runtime-20261012\bin\LamynusGui.pyd`, SHA-256 `cbe982b7f5129811f85544a2b4736cc5361bb56f53e9b22c30695be46191733d`.
+Loaded App `C:\Users\nguye\.codex\lamynus-native-tests\atomic-host-app-source209-20261012\FreeCADApp.dll`, SHA-256 `fa38d4ba729b245cff4ca27d403fef4030f44d41a0073c546a05fc22b6ebcc32`.
 Loaded Gui `H:\FreeCAD-src\build\camera-close-host-green2-20261011\FreeCADGui.dll`, SHA-256 `8819fc482151dfef1964d7d3071ebd67ab3137a5a9d660b99a708ce13c395677`.
 Artifacts, captured190 source rows, build receipt, selection manifest, runner
-and consolidated `native-final-summary.json` are under `C:\Users\nguye\AppData\Local\Temp\om9-all-command-mnemonics-20261012`. Existing App209
-and its paired import library were reused. Only standalone OpenMatrix9Gui was
+and consolidated `native-final-summary.json` are under `C:\Users\nguye\AppData\Local\Temp\lamynus-all-command-mnemonics-20261012`. Existing App209
+and its paired import library were reused. Only standalone LamynusGui was
 built on the shared SDK/cache; no FreeCAD root build, shared DLL replacement or
 runtime clone. Candidate fingerprints are not a full compiler-dependency or
 native memory-safety certificate. Existing user windows and models were retained;
@@ -109,7 +109,7 @@ geometry and pass-evidence checks. No second review, staging, commit or push.
 
 Later on 2026-10-12, the user explicitly requested reopening the tested native
 build for manual Box/Sphere/Circle/Rebuild checks. Window
-`OM9 — Test Box Sphere Circle Rebuild` opened with PID60456, responding,
+`LAMYNUS — Test Box Sphere Circle Rebuild` opened with PID60456, responding,
 visible and CMD focused at the first Box phase. Loaded plugin SHA matches
 `cbe982b7f5129811f85544a2b4736cc5361bb56f53e9b22c30695be46191733d`.
 The new document contains one labeled Rebuild sample circle; existing user

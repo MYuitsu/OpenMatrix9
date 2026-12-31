@@ -1,4 +1,4 @@
-# OM9-MEASURE-002: shared native menu/mouse/CMD distance and read-only invariants.
+# LAMYNUS-MEASURE-002: shared native menu/mouse/CMD distance and read-only invariants.
 import os,json,traceback
 from pathlib import Path
 import sys
@@ -21,7 +21,7 @@ def run():
         Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('DistanceTest');doc.UndoMode=1;settle()
         window=Gui.getMainWindow();window.show();window.resize(1500,1000);settle()
         field=command_input(window);prompt=command_prompt(window);action=window.findChild(QtGui.QAction,'Distance')
-        check('OM9-MEASURE-002 original Distance action registered',action is not None and action.isEnabled())
+        check('LAMYNUS-MEASURE-002 original Distance action registered',action is not None and action.isEnabled())
         obj=doc.addObject('Part::Box','Reference');doc.recompute();Gui.Selection.addSelection(obj);settle()
         before=(len(doc.Objects),doc.UndoCount if hasattr(doc,'UndoCount') else len(doc.UndoNames),len(doc.RedoNames),[o.Name for o in Gui.Selection.getSelection()])
         cmd('Distance');cmd('1,2,3');cmd('4,6,15');check('CMD spatial distance reports 13 mm',prompt.text()=='Distance: 13 mm')

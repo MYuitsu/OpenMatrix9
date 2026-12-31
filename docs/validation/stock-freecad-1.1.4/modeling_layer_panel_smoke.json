@@ -5,11 +5,11 @@
       "passed": true
     },
     {
-      "name": "control exists OM9LayerLock0",
+      "name": "control exists LamynusLayerLock0",
       "passed": true
     },
     {
-      "name": "control exists OM9LayerName4",
+      "name": "control exists LamynusLayerName4",
       "passed": true
     },
     {
@@ -37,7 +37,7 @@
       "passed": true
     },
     {
-      "name": "control exists OM9LayerSwatch0",
+      "name": "control exists LamynusLayerSwatch0",
       "passed": true
     },
     {
@@ -45,7 +45,7 @@
       "passed": true
     },
     {
-      "name": "control exists OM9LayerAll",
+      "name": "control exists LamynusLayerAll",
       "passed": true
     },
     {
@@ -53,7 +53,7 @@
       "passed": true
     },
     {
-      "name": "control exists OM9LayerArrow4",
+      "name": "control exists LamynusLayerArrow4",
       "passed": true
     },
     {
@@ -65,7 +65,7 @@
       "passed": true
     },
     {
-      "name": "control exists OM9LayerAllCurrent",
+      "name": "control exists LamynusLayerAllCurrent",
       "passed": true
     },
     {
@@ -85,11 +85,11 @@
       "passed": true
     },
     {
-      "name": "control exists OM9LayerLock0",
+      "name": "control exists LamynusLayerLock0",
       "passed": true
     },
     {
-      "name": "control exists OM9LayerSwatch0",
+      "name": "control exists LamynusLayerSwatch0",
       "passed": true
     },
     {
@@ -97,7 +97,7 @@
       "passed": true
     },
     {
-      "name": "control exists OM9LayerLock0",
+      "name": "control exists LamynusLayerLock0",
       "passed": true
     },
     {
@@ -110,6 +110,6 @@
     }
   ],
   "ok": true,
-  "module": "H:\\FreeCAD-src\\build\\om9-stock-freecad-1.1\\runtime\\Mod\\OpenMatrix9\\bin\\OpenMatrix9Gui.pyd",
+  "module": "H:\\FreeCAD-src\\build\\lamynus-stock-freecad-1.1\\runtime\\Mod\\Lamynus\\bin\\LamynusGui.pyd",
   "scope": "live32/custom panel and CMD; legacy/new geometry/receive/guards/Matrix acceptance pending"
 }

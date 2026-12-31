@@ -1,7 +1,7 @@
 [rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 15.83s
-     Running tests\annotation_ui.rs (L:/om9-target\debug\deps\annotation_ui-5540a0fb407ff88e.exe)
+     Running tests\annotation_ui.rs (L:/lamynus-target\debug\deps\annotation_ui-5540a0fb407ff88e.exe)
 
 running 3 tests
 test object_summary_is_reached_by_the_analyze_menu ... ok
@@ -10,7 +10,7 @@ test the_measure_palette_horizontal_icon_creates_a_visible_dimension_label ... o
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
 
-     Running tests\measure_extended.rs (L:/om9-target\debug\deps\measure_extended-95f953457a857744.exe)
+     Running tests\measure_extended.rs (L:/lamynus-target\debug\deps\measure_extended-95f953457a857744.exe)
 
 running 7 tests
 test placed_arc_keeps_its_trim_under_nonuniform_scale ... ok
@@ -23,7 +23,7 @@ test canonical_brep_edges_area_volume_and_object_distance_have_numeric_oracles .
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
 
-     Running tests\transform_corrections.rs (L:/om9-target\debug\deps\transform_corrections-cda138d9bdb2c8dc.exe)
+     Running tests\transform_corrections.rs (L:/lamynus-target\debug\deps\transform_corrections-cda138d9bdb2c8dc.exe)
 
 running 7 tests
 test inverse_surface_routines_exist_and_return_measured_projection ... ok

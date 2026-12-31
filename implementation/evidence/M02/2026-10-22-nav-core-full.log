@@ -1,5 +1,5 @@
 warning: variable does not need to be mutable
-   --> crates\om9-core\tests\layer_transactions.rs:543:9
+   --> crates\lamynus-core\tests\layer_transactions.rs:543:9
     |
 543 |     let mut c = coordinator(d);
     |         ----^
@@ -9,7 +9,7 @@ warning: variable does not need to be mutable
     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
 
 warning: variable does not need to be mutable
-   --> crates\om9-core\tests\layer_transactions.rs:585:9
+   --> crates\lamynus-core\tests\layer_transactions.rs:585:9
     |
 585 |     let mut c = coordinator(d);
     |         ----^
@@ -17,16 +17,16 @@ warning: variable does not need to be mutable
     |         help: remove this `mut`
 
 warning: variable does not need to be mutable
-   --> crates\om9-core\tests\layer_transactions.rs:626:9
+   --> crates\lamynus-core\tests\layer_transactions.rs:626:9
     |
 626 |     let mut c = coordinator(d);
     |         ----^
     |         |
     |         help: remove this `mut`
 
-warning: `om9-core` (test "layer_transactions") generated 3 warnings (run `cargo fix --test "layer_transactions" -p om9-core` to apply 3 suggestions)
+warning: `lamynus-core` (test "layer_transactions") generated 3 warnings (run `cargo fix --test "layer_transactions" -p lamynus-core` to apply 3 suggestions)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.40s
-     Running unittests src\lib.rs (L:/om9-target\debug\deps\om9_core-a7379f21b0eb74aa.exe)
+     Running unittests src\lib.rs (L:/lamynus-target\debug\deps\lamynus_core-a7379f21b0eb74aa.exe)
 
 running 12 tests
 test layers::category::tests::a_category_lists_the_slots_it_shows ... ok
@@ -44,7 +44,7 @@ test retained::indexed_reconciliation_tests::indexed_reconciliation_keeps_origin
 
 test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\atomic_transactions.rs (L:/om9-target\debug\deps\atomic_transactions-5170427a18c6b716.exe)
+     Running tests\atomic_transactions.rs (L:/lamynus-target\debug\deps\atomic_transactions-5170427a18c6b716.exe)
 
 running 16 tests
 test legacy_nil_session_is_format_data_until_explicit_runtime_restore ... ok
@@ -66,7 +66,7 @@ test deleted_uuid_cannot_be_reallocated_to_resurrect_an_old_source_stamp ... ok
 
 test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests\brep_kernel.rs (L:/om9-target\debug\deps\brep_kernel-e38391bb18f91301.exe)
+     Running tests\brep_kernel.rs (L:/lamynus-target\debug\deps\brep_kernel-e38391bb18f91301.exe)
 
 running 11 tests
 test a_body_over_the_object_budget_is_refused ... ok
@@ -83,7 +83,7 @@ test handle_and_validation_throughput_is_stated ... ok
 
 test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
-     Running tests\cancellation_links.rs (L:/om9-target\debug\deps\cancellation_links-6386d48d71f70502.exe)
+     Running tests\cancellation_links.rs (L:/lamynus-target\debug\deps\cancellation_links-6386d48d71f70502.exe)
 
 running 3 tests
 test cancellation_union_deduplicates_shared_flags_and_bounds_distinct_owners ... ok
@@ -92,7 +92,7 @@ test cancellation_union_observes_both_original_owners ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\capability_gates.rs (L:/om9-target\debug\deps\capability_gates-abca6b1b61522415.exe)
+     Running tests\capability_gates.rs (L:/lamynus-target\debug\deps\capability_gates-abca6b1b61522415.exe)
 
 running 4 tests
 test source_presence_never_enables_a_capability ... ok
@@ -102,7 +102,7 @@ test commit_requires_actual_target_receipt_and_failed_or_legacy_receipt_is_insuf
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\command_availability.rs (L:/om9-target\debug\deps\command_availability-4be5106acb1013e9.exe)
+     Running tests\command_availability.rs (L:/lamynus-target\debug\deps\command_availability-4be5106acb1013e9.exe)
 
 running 4 tests
 test a7_to_a8_admit_reads_the_context_and_the_option_names_it_was_given ... ok
@@ -112,7 +112,7 @@ test b1_to_b7_a_command_that_cannot_run_is_never_offered ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\command_descriptor.rs (L:/om9-target\debug\deps\command_descriptor-8a1d9bddaff701e3.exe)
+     Running tests\command_descriptor.rs (L:/lamynus-target\debug\deps\command_descriptor-8a1d9bddaff701e3.exe)
 
 running 6 tests
 test d2_a_declared_option_resolves_ignoring_case ... ok
@@ -124,7 +124,7 @@ test d3_to_d4_the_descriptor_is_serializable_and_deterministic ... ok
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\command_registry.rs (L:/om9-target\debug\deps\command_registry-afaa0ce0b3b26aa5.exe)
+     Running tests\command_registry.rs (L:/lamynus-target\debug\deps\command_registry-afaa0ce0b3b26aa5.exe)
 
 running 4 tests
 test r1_to_r6_a_name_resolves_to_one_descriptor ... ok
@@ -134,7 +134,7 @@ test n1_to_n7_a_name_the_registry_cannot_give_one_answer_for_is_refused ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\command_schema.rs (L:/om9-target\debug\deps\command_schema-9ac0cce5d458977a.exe)
+     Running tests\command_schema.rs (L:/lamynus-target\debug\deps\command_schema-9ac0cce5d458977a.exe)
 
 running 7 tests
 test a_choice_option_completes_its_declared_values ... ok
@@ -147,7 +147,7 @@ test apply_refuses_unknown_and_missing_options ... ok
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\coordinate_input.rs (L:/om9-target\debug\deps\coordinate_input-42da07d0f703a0c2.exe)
+     Running tests\coordinate_input.rs (L:/lamynus-target\debug\deps\coordinate_input-42da07d0f703a0c2.exe)
 
 running 4 tests
 test malformed_nan_overflow_and_ambiguous_separators_are_typed_errors ... ok
@@ -157,7 +157,7 @@ test relative_input_is_a_displacement_and_needs_a_base ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\coordinates.rs (L:/om9-target\debug\deps\coordinates-74d374396b42d5bc.exe)
+     Running tests\coordinates.rs (L:/lamynus-target\debug\deps\coordinates-74d374396b42d5bc.exe)
 
 running 4 tests
 test l3_007_a_local_point_needs_a_frame ... ok
@@ -167,7 +167,7 @@ test l3_007_the_parser_keeps_the_session_grammar_and_error_labels ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\coordinator_authority.rs (L:/om9-target\debug\deps\coordinator_authority-643793c7513c0adf.exe)
+     Running tests\coordinator_authority.rs (L:/lamynus-target\debug\deps\coordinator_authority-643793c7513c0adf.exe)
 
 running 2 tests
 test aborting_a_caller_cannot_revive_a_prepared_global_transaction ... ok
@@ -175,14 +175,14 @@ test prepared_transaction_cannot_publish_into_an_equal_coordinator_sharing_the_w
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\coordinator_held_startup.rs (L:/om9-target\debug\deps\coordinator_held_startup-92f9d35aa47991c4.exe)
+     Running tests\coordinator_held_startup.rs (L:/lamynus-target\debug\deps\coordinator_held_startup-92f9d35aa47991c4.exe)
 
 running 1 test
 test externally_held_startup_is_rejected_before_new_authority_allocation ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\curve_build.rs (L:/om9-target\debug\deps\curve_build-53557c40a0cb65d0.exe)
+     Running tests\curve_build.rs (L:/lamynus-target\debug\deps\curve_build-53557c40a0cb65d0.exe)
 
 running 21 tests
 test a_degenerate_arc_is_refused ... ok
@@ -209,7 +209,7 @@ test inserting_a_knot_does_not_move_the_curve ... ok
 
 test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\curve_oracles.rs (L:/om9-target\debug\deps\curve_oracles-b5fc3b526dcebb04.exe)
+     Running tests\curve_oracles.rs (L:/lamynus-target\debug\deps\curve_oracles-b5fc3b526dcebb04.exe)
 
 running 9 tests
 test analytic_circle_d0_d1_d2_d3_use_native_radians_and_world_frame ... ok
@@ -224,7 +224,7 @@ test rational_quadratic_has_nonzero_third_derivative_from_quotient ... ok
 
 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\definition_units.rs (L:/om9-target\debug\deps\definition_units-6ad5f06a420902f1.exe)
+     Running tests\definition_units.rs (L:/lamynus-target\debug\deps\definition_units-6ad5f06a420902f1.exe)
 
 running 8 tests
 test earlier_source_units_without_definition_context_remain_compatible ... ok
@@ -238,7 +238,7 @@ test incomplete_conflicting_or_nonpositive_definition_resolutions_reject ... ok
 
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\document_changes.rs (L:/om9-target\debug\deps\document_changes-7deb1fc613c5a156.exe)
+     Running tests\document_changes.rs (L:/lamynus-target\debug\deps\document_changes-7deb1fc613c5a156.exe)
 
 running 6 tests
 test a_diff_between_two_documents_is_refused ... ok
@@ -250,7 +250,7 @@ test adding_an_entity_and_a_group_is_one_ordered_batch_each_with_a_new_revision 
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\document_graph.rs (L:/om9-target\debug\deps\document_graph-b1a683feb2892502.exe)
+     Running tests\document_graph.rs (L:/lamynus-target\debug\deps\document_graph-b1a683feb2892502.exe)
 
 running 30 tests
 test l3_002_unsupported_entity_kinds_are_reported_never_downgraded ... ok
@@ -286,7 +286,7 @@ test l3_008_two_instances_share_one_definition_without_cloning_topology ... ok
 
 test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests\document_tolerance.rs (L:/om9-target\debug\deps\document_tolerance-8112eb77148f0874.exe)
+     Running tests\document_tolerance.rs (L:/lamynus-target\debug\deps\document_tolerance-8112eb77148f0874.exe)
 
 running 7 tests
 test l3_003_a_tolerance_names_the_field_it_refuses ... ok
@@ -299,7 +299,7 @@ test l3_003_the_tolerance_mutation_is_one_undo_entry_and_keeps_context_revision 
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\embedded_resources.rs (L:/om9-target\debug\deps\embedded_resources-9380885598c3686f.exe)
+     Running tests\embedded_resources.rs (L:/lamynus-target\debug\deps\embedded_resources-9380885598c3686f.exe)
 
 running 3 tests
 test resource_admission_counts_payload_copy_peak_and_rejects_bad_metadata ... ok
@@ -308,7 +308,7 @@ test descriptor_without_matching_payload_is_not_a_valid_live_document ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\gumball.rs (L:/om9-target\debug\deps\gumball-31bd22809bbe8326.exe)
+     Running tests\gumball.rs (L:/lamynus-target\debug\deps\gumball-31bd22809bbe8326.exe)
 
 running 15 tests
 test a_handle_refuses_the_wrong_kind_of_drag_input ... ok
@@ -329,7 +329,7 @@ test a_move_session_rewrites_placement_only_and_is_one_undo_step ... ok
 
 test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\held_preparation.rs (L:/om9-target\debug\deps\held_preparation-e8b017e930207441.exe)
+     Running tests\held_preparation.rs (L:/lamynus-target\debug\deps\held_preparation-e8b017e930207441.exe)
 
 running 6 tests
 test prepared_receipt_reservation_checks_bound_cancellation ... ok
@@ -341,7 +341,7 @@ test extending_prepared_receipt_reserves_full_candidate_and_failure_keeps_old_re
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\history_ops.rs (L:/om9-target\debug\deps\history_ops-b9a592636d65140a.exe)
+     Running tests\history_ops.rs (L:/lamynus-target\debug\deps\history_ops-b9a592636d65140a.exe)
 
 running 7 tests
 test a_detached_recipe_is_never_stale_and_blocks_nothing ... ok
@@ -354,7 +354,7 @@ test a_changed_source_dirties_its_recipe_and_every_consumer ... ok
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\history_replay.rs (L:/om9-target\debug\deps\history_replay-494d76acd3f0242b.exe)
+     Running tests\history_replay.rs (L:/lamynus-target\debug\deps\history_replay-494d76acd3f0242b.exe)
 
 running 7 tests
 test mismatch_between_shape_snapshot_result_and_source_stamp_rejects_all_outputs ... ok
@@ -367,7 +367,7 @@ test source_change_marks_two_generations_dirty_and_old_results_stale ... ok
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests\job_lifecycle.rs (L:/om9-target\debug\deps\job_lifecycle-bd3deff05cdaac57.exe)
+     Running tests\job_lifecycle.rs (L:/lamynus-target\debug\deps\job_lifecycle-bd3deff05cdaac57.exe)
 
 running 5 tests
 test worker_budget_uses_floor_sixty_percent_without_four_worker_ceiling ... ok
@@ -378,7 +378,7 @@ test commit_then_undo_still_invalidates_job_even_when_source_stamp_matches_again
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\l2_01_08_precision.rs (L:/om9-target\debug\deps\l2_01_08_precision-378796c843b37980.exe)
+     Running tests\l2_01_08_precision.rs (L:/lamynus-target\debug\deps\l2_01_08_precision-378796c843b37980.exe)
 
 running 8 tests
 test a_display_unit_conversion_is_lossless_for_exact_values ... ok
@@ -392,7 +392,7 @@ test the_admission_hot_path_does_not_allocate_per_value ... ok
 
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
 
-     Running tests\layer_ops.rs (L:/om9-target\debug\deps\layer_ops-50dbd89200a917a9.exe)
+     Running tests\layer_ops.rs (L:/lamynus-target\debug\deps\layer_ops-50dbd89200a917a9.exe)
 
 running 10 tests
 test a_copy_of_an_unknown_layer_is_refused ... ok
@@ -408,7 +408,7 @@ test a_paste_plan_commits_as_one_undoable_step ... ok
 
 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\layer_state.rs (L:/om9-target\debug\deps\layer_state-4eded658f259dc0b.exe)
+     Running tests\layer_state.rs (L:/lamynus-target\debug\deps\layer_state-4eded658f259dc0b.exe)
 
 running 7 tests
 test hidden_masks_all_interaction_without_mutating_explicit_selectability ... ok
@@ -421,7 +421,7 @@ test hiding_and_showing_do_not_restore_explicit_invisible_or_unselectable_state 
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\layer_transactions.rs (L:/om9-target\debug\deps\layer_transactions-0fecc822c7eb7e96.exe)
+     Running tests\layer_transactions.rs (L:/lamynus-target\debug\deps\layer_transactions-0fecc822c7eb7e96.exe)
 
 running 16 tests
 test output_into_a_created_locked_layer_publishes_nothing ... ok
@@ -443,14 +443,14 @@ test visibility_lock_and_unlock_preserve_explicit_object_preferences ... ok
 
 test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests\lazy_layer_assignment.rs (L:/om9-target\debug\deps\lazy_layer_assignment-0bc2c99bc7f682e3.exe)
+     Running tests\lazy_layer_assignment.rs (L:/lamynus-target\debug\deps\lazy_layer_assignment-0bc2c99bc7f682e3.exe)
 
 running 1 test
 test create_and_assign_new_preset_is_one_atomic_undo_in_either_request_order ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\model_admission.rs (L:/om9-target\debug\deps\model_admission-0727b1fec776db28.exe)
+     Running tests\model_admission.rs (L:/lamynus-target\debug\deps\model_admission-0727b1fec776db28.exe)
 
 running 13 tests
 test aggregate_budget_rejects_overflow_and_sum_of_admitted_items ... ok
@@ -469,7 +469,7 @@ test replacing_redo_branch_accounts_old_redo_and_new_undo_together_before_accept
 
 test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\offset_curve.rs (L:/om9-target\debug\deps\offset_curve-bf4b49632e115e2a.exe)
+     Running tests\offset_curve.rs (L:/lamynus-target\debug\deps\offset_curve-bf4b49632e115e2a.exe)
 
 running 12 tests
 test a_circle_offset_is_the_concentric_circle ... ok
@@ -487,14 +487,14 @@ test a_non_uniform_cubic_spline_matches_finite_differences ... ok
 
 test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\plugin_budget.rs (L:/om9-target\debug\deps\plugin_budget-fb5f006ad4c013ed.exe)
+     Running tests\plugin_budget.rs (L:/lamynus-target\debug\deps\plugin_budget-fb5f006ad4c013ed.exe)
 
 running 1 test
 test prepared_external_allocation_checks_authority_epoch_and_reservation ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\provenance.rs (L:/om9-target\debug\deps\provenance-c84f41d8daa39d4f.exe)
+     Running tests\provenance.rs (L:/lamynus-target\debug\deps\provenance-c84f41d8daa39d4f.exe)
 
 running 5 tests
 test an_object_with_no_import_namespace_has_no_provenance ... ok
@@ -505,7 +505,7 @@ test the_summary_is_a_single_pass_over_a_large_import ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
 
-     Running tests\resource_transactions.rs (L:/om9-target\debug\deps\resource_transactions-fb965e556e2cbc50.exe)
+     Running tests\resource_transactions.rs (L:/lamynus-target\debug\deps\resource_transactions-fb965e556e2cbc50.exe)
 
 running 12 tests
 test a_resource_cannot_be_owned_by_two_documents ... ok
@@ -523,7 +523,7 @@ test invalid_resource_batches_preserve_the_snapshot_and_executable_redo ... ok
 
 test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests\retained_entity_baselines.rs (L:/om9-target\debug\deps\retained_entity_baselines-e0860d8aabd850db.exe)
+     Running tests\retained_entity_baselines.rs (L:/lamynus-target\debug\deps\retained_entity_baselines-e0860d8aabd850db.exe)
 
 running 13 tests
 test entity_baseline_helper_rejects_wrong_kind_host_and_native_identity_alias ... ok
@@ -542,7 +542,7 @@ test field_baselines_remain_original_across_edit_and_delete_dispositions ... ok
 
 test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\retained_imports.rs (L:/om9-target\debug\deps\retained_imports-0b292a9cda059b3b.exe)
+     Running tests\retained_imports.rs (L:/lamynus-target\debug\deps\retained_imports-0b292a9cda059b3b.exe)
 
 running 17 tests
 test aggregate_object_count_rejects_import_before_candidate_allocation ... ok
@@ -565,7 +565,7 @@ test retained_validation_admits_record_scratch_with_all_owned_payload_and_docume
 
 test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
 
-     Running tests\retained_peak_review.rs (L:/om9-target\debug\deps\retained_peak_review-4f9635ddac60e578.exe)
+     Running tests\retained_peak_review.rs (L:/lamynus-target\debug\deps\retained_peak_review-4f9635ddac60e578.exe)
 
 running 3 tests
 test held_reservations_cover_both_peer_orders_and_undo_snapshot_owners ... ok
@@ -574,7 +574,7 @@ test mutation_input_remains_reserved_during_initial_coordinator_validation ... o
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.35s
 
-     Running tests\rhino_semantics.rs (L:/om9-target\debug\deps\rhino_semantics-8ef5f7a2fb585c3a.exe)
+     Running tests\rhino_semantics.rs (L:/lamynus-target\debug\deps\rhino_semantics-8ef5f7a2fb585c3a.exe)
 
 running 11 tests
 test isocurves_are_display_only_and_boundary_edges_are_pickable_topology ... ok
@@ -591,7 +591,7 @@ test extrusion_stays_lightweight_and_converts_to_a_closed_brep_with_provenance .
 
 test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\selection_state.rs (L:/om9-target\debug\deps\selection_state-7d526e8cd8198c3e.exe)
+     Running tests\selection_state.rs (L:/lamynus-target\debug\deps\selection_state-7d526e8cd8198c3e.exe)
 
 running 7 tests
 test selection_is_typed_identity_and_survives_a_stable_document ... ok
@@ -604,7 +604,7 @@ test the_selection_only_describes_a_document_that_validates ... ok
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\source_binding.rs (L:/om9-target\debug\deps\source_binding-4f835c8b22168df4.exe)
+     Running tests\source_binding.rs (L:/lamynus-target\debug\deps\source_binding-4f835c8b22168df4.exe)
 
 running 8 tests
 test owned_option_bytes_share_budget_with_source_snapshot ... ok
@@ -618,7 +618,7 @@ test duplicate_out_of_range_and_overlapping_subsets_are_rejected ... ok
 
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\startup_layers.rs (L:/om9-target\debug\deps\startup_layers-8b9a41d676a89ada.exe)
+     Running tests\startup_layers.rs (L:/lamynus-target\debug\deps\startup_layers-8b9a41d676a89ada.exe)
 
 running 3 tests
 test current_none_preserves_default_curve_style_without_creating_a_group ... ok
@@ -627,7 +627,7 @@ test output_on_off_layer_is_admitted_invisible_and_locked_layer_rejects ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\surface_kernel.rs (L:/om9-target\debug\deps\surface_kernel-b911654f188e21dd.exe)
+     Running tests\surface_kernel.rs (L:/lamynus-target\debug\deps\surface_kernel-b911654f188e21dd.exe)
 
 running 21 tests
 test a_loft_refuses_impossible_sections ... ok
@@ -654,7 +654,7 @@ test sweep2_matches_the_recorded_maintain_height_oracle ... ok
 
 test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
 
-     Running tests\three_dm.rs (L:/om9-target\debug\deps\three_dm-1bd7b64c6791e71a.exe)
+     Running tests\three_dm.rs (L:/lamynus-target\debug\deps\three_dm-1bd7b64c6791e71a.exe)
 
 running 4 tests
 test import_export_and_clipboard_commands_share_one_table ... ok
@@ -664,7 +664,7 @@ test only_declared_geometry_classes_are_supported ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\transaction_scopes.rs (L:/om9-target\debug\deps\transaction_scopes-809678b12e593889.exe)
+     Running tests\transaction_scopes.rs (L:/lamynus-target\debug\deps\transaction_scopes-809678b12e593889.exe)
 
 running 8 tests
 test booked_scope_failed_prepare_keeps_booking_and_prior_redo ... ok
@@ -678,7 +678,7 @@ test rolled_back_caller_identity_is_retired_and_global_prior_redo_remains_execut
 
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\units_parameters.rs (L:/om9-target\debug\deps\units_parameters-aa83b2f4cb824b64.exe)
+     Running tests\units_parameters.rs (L:/lamynus-target\debug\deps\units_parameters-aa83b2f4cb824b64.exe)
 
 running 13 tests
 test l3_001_lengths_are_finite_millimetres ... ok
@@ -697,7 +697,7 @@ test l3_006_wire_forms_are_unit_tagged_and_never_interchangeable ... ok
 
 test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\w8_w9_w10_kernels.rs (L:/om9-target\debug\deps\w8_w9_w10_kernels-3ee27f240e6f0d9a.exe)
+     Running tests\w8_w9_w10_kernels.rs (L:/lamynus-target\debug\deps\w8_w9_w10_kernels-3ee27f240e6f0d9a.exe)
 
 running 12 tests
 test angle_between_two_directed_lines_matches_the_geometry ... ok
@@ -715,7 +715,7 @@ test surface_options_follow_the_recorded_style_and_count_rules ... ok
 
 test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-   Doc-tests om9_core
+   Doc-tests lamynus_core
 
 running 0 tests
 

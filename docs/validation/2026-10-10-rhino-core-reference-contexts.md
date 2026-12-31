@@ -23,7 +23,7 @@ normalization happens once. Original selected paths and suppressed topology
 traversal are checked before exposing geometry; terminal configured occurrence
 selection retains ordered Face1/Face3 collections.
 
-The grammar/budgets are OM9/FreeCAD decisions, not Rhino-compatible path syntax.
+The grammar/budgets are LAMYNUS/FreeCAD decisions, not Rhino-compatible path syntax.
 Rhino5 [Block help](https://docs.mcneel.com/rhino/5/help/en-us/commands/block.htm)
 provides definition/instance context, not this native path grammar.
 
@@ -31,7 +31,7 @@ provides definition/instance context, not this native path grammar.
 540 reference checks plus2556 previous array/boundary/edge/discrete/cold/instance/
 world/support/topology/descriptor/import checks share plugin SHA256
 `7124d4e8aa7ed42867316f6d4ffb7ad68ecafdf41d9f55f5e1fb14bf7da21f45`. The shared host SHA256 stayed unchanged. Only standalone
-OpenMatrix9Gui was rebuilt with the existing SDK/cache and14 workers.
+LamynusGui was rebuilt with the existing SDK/cache and14 workers.
 
 Independent native path/link matrices, distinct occurrence placements and
 actual point vertices prove target identity and world XYZ, including both

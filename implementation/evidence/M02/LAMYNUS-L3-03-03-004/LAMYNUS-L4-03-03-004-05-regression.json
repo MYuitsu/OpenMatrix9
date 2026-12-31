@@ -1,0 +1,11 @@
+{
+  "l4": "LAMYNUS-L4-03-03-004-05",
+  "role": "REGRESSION_STRESS",
+  "l3": "LAMYNUS-L3-03-03-004",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "regression": [
+    "lamynus-core gumball: 15 passed",
+    "lamynus-app gumball_interaction: 6 passed"
+  ]
+}

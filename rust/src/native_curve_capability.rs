@@ -13,9 +13,9 @@ pub enum Options{
 }
 impl Options{
     pub fn feature_id(&self)->&'static str{match self{
-        Self::Line{..}=>"OM9-CURVE-002",Self::Polyline{..}=>"OM9-CURVE-001",
-        Self::InterpCrv{..}=>"OM9-CURVE-003",Self::Rectangle(_)=>"OM9-CURVE-004",
-        Self::Circle(_)=>"OM9-CURVE-005",Self::Ellipse(_)=>"OM9-CURVE-006",
+        Self::Line{..}=>"LAMYNUS-CURVE-002",Self::Polyline{..}=>"LAMYNUS-CURVE-001",
+        Self::InterpCrv{..}=>"LAMYNUS-CURVE-003",Self::Rectangle(_)=>"LAMYNUS-CURVE-004",
+        Self::Circle(_)=>"LAMYNUS-CURVE-005",Self::Ellipse(_)=>"LAMYNUS-CURVE-006",
     }}
 }
 #[derive(Clone,Debug,PartialEq)]

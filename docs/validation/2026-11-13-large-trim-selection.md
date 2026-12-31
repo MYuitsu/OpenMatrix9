@@ -25,12 +25,12 @@ and the estimated peak covers the retained cache. A 505-edge fixture with a
 hole selects material but not the hole and also matches the incremental
 scene. A 707-edge fixture passes full and incremental construction; topology
 tests reject an intersecting polygon and the 708-edge boundary. A simulated
-egui click after `.om9` save/reopen selects the 501-edge surface and keeps the
+egui click after `.lamx` save/reopen selects the 501-edge surface and keeps the
 document and a previous Redo entry. Raw preflight crossing counts matched the
 actual builder for the 505-edge fixture; escaped, repeated and malformed loop
 field fixtures do not use the optimized scan.
 
-The full `om9-scene` suite, the `trim_uv` core test, and the affected
+The full `lamynus-scene` suite, the `trim_uv` core test, and the affected
 `wireframe`, `isocurve` and `rubber_band` app groups passed. The initial
 attempt to use the old worst-case incremental estimate failed with
 `Budget("points")`; the current scanner fixes that tested fixture. These are

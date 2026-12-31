@@ -17,4 +17,4 @@ The local read-only probe checked length-prefixed UTF-16LE size fields in all 57
 
 Config/GemCrv.xml has 114 entries with named X/Y arrays, including Cabochon_Bullet. Those arrays are a reference for checking outlines. The recovered size-list route reads the gem model data. The role of gem.col in this workflow is unverified.
 
-For OM9, compare catalog presets and XY orientation against the Loader input and viewport, then measure the procedural profiles and table, girdle and culet landmarks. The catalog tables, source models, decompiled code and commercial thumbnails stay in the private reference locations. The OM9 implementation and UI assets are authored in the project.
+For LAMYNUS, compare catalog presets and XY orientation against the Loader input and viewport, then measure the procedural profiles and table, girdle and culet landmarks. The catalog tables, source models, decompiled code and commercial thumbnails stay in the private reference locations. The LAMYNUS implementation and UI assets are authored in the project.

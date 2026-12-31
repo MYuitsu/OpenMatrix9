@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-19-005",
+  "id": "LAMYNUS-L3-03-19-005",
   "milestone": "M03",
-  "parent_l2_id": "OM9-L2-03-19",
+  "parent_l2_id": "LAMYNUS-L2-03-19",
   "title": "Mesh From NURBS For Production",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -46,12 +46,12 @@
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/11-febe-matrix-utilities-and-mesh-health/005-febe-mesh-from-nurbs-for-production/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-03-19-005",
+    "l3_id": "LAMYNUS-L3-03-19-005",
     "capability_id": "cap.03-19.mesh-from-nurbs-for-production",
-    "stable_owner_key": "OM9-L2-03-19/mesh-from-nurbs-for-production",
+    "stable_owner_key": "LAMYNUS-L2-03-19/mesh-from-nurbs-for-production",
     "title": "Mesh From NURBS For Production",
     "slug": "mesh-from-nurbs-for-production",
-    "module_id": "OM9-L2-03-19",
+    "module_id": "LAMYNUS-L2-03-19",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/11-febe-matrix-utilities-and-mesh-health/",
     "l3_path": "specs/03-ms03-curve-surface-solid-3dm/11-febe-matrix-utilities-and-mesh-health/005-febe-mesh-from-nurbs-for-production/",
     "tag": "febe",
@@ -66,8 +66,8 @@
     "parent_scope": "Check/ShowEdges/validity, mesh inspection, model health",
     "parent_exclusions": "Advanced mesh repair/export supports nằm ở 10 After.",
     "depends_on_module_ids": [
-      "OM9-L2-01-10",
-      "OM9-L2-03-07"
+      "LAMYNUS-L2-01-10",
+      "LAMYNUS-L2-03-07"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -123,66 +123,66 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-03-19-005-01",
+      "id": "LAMYNUS-L4-03-19-005-01",
       "title": "Source Map — Mesh From NURBS For Production",
       "file": "M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-005 - Mesh From NURBS For Production/L4-01 - Source Map/l4.json",
       "role": "SOURCE_MAP",
       "depends_on_task_ids": []
     },
     {
-      "id": "OM9-L4-03-19-005-02",
+      "id": "LAMYNUS-L4-03-19-005-02",
       "title": "Contract Fixture — Mesh From NURBS For Production",
       "file": "M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-005 - Mesh From NURBS For Production/L4-02 - API Contract and Fixture/l4.json",
       "role": "CONTRACT_FIXTURE",
       "depends_on_task_ids": [
-        "OM9-L4-03-19-005-01"
+        "LAMYNUS-L4-03-19-005-01"
       ]
     },
     {
-      "id": "OM9-L4-03-19-005-03",
+      "id": "LAMYNUS-L4-03-19-005-03",
       "title": "Implement — Mesh From NURBS For Production",
       "file": "M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-005 - Mesh From NURBS For Production/L4-03 - Geometry Implementation/l4.json",
       "role": "IMPLEMENT",
       "depends_on_task_ids": [
-        "OM9-L4-03-19-005-02"
+        "LAMYNUS-L4-03-19-005-02"
       ]
     },
     {
-      "id": "OM9-L4-03-19-005-04",
+      "id": "LAMYNUS-L4-03-19-005-04",
       "title": "Regression — Mesh From NURBS For Production",
       "file": "M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-005 - Mesh From NURBS For Production/L4-04 - Geometry Regression/l4.json",
       "role": "REGRESSION",
       "depends_on_task_ids": [
-        "OM9-L4-03-19-005-03"
+        "LAMYNUS-L4-03-19-005-03"
       ]
     },
     {
-      "id": "OM9-L4-03-19-005-05",
+      "id": "LAMYNUS-L4-03-19-005-05",
       "title": "Integration Stress — Mesh From NURBS For Production",
       "file": "M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-005 - Mesh From NURBS For Production/L4-05 - Integration and Stress/l4.json",
       "role": "INTEGRATION_STRESS",
       "depends_on_task_ids": [
-        "OM9-L4-03-19-005-04"
+        "LAMYNUS-L4-03-19-005-04"
       ]
     },
     {
-      "id": "OM9-L4-03-19-005-06",
+      "id": "LAMYNUS-L4-03-19-005-06",
       "title": "Acceptance — Mesh From NURBS For Production",
       "file": "M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-005 - Mesh From NURBS For Production/L4-06 - Acceptance and Evidence/l4.json",
       "role": "ACCEPTANCE",
       "depends_on_task_ids": [
-        "OM9-L4-03-19-005-05"
+        "LAMYNUS-L4-03-19-005-05"
       ]
     }
   ],
   "l4_status": "PLANNED_EXECUTION_NOT_STARTED",
   "task_ids": [
-    "OM9-L4-03-19-005-01",
-    "OM9-L4-03-19-005-02",
-    "OM9-L4-03-19-005-03",
-    "OM9-L4-03-19-005-04",
-    "OM9-L4-03-19-005-05",
-    "OM9-L4-03-19-005-06"
+    "LAMYNUS-L4-03-19-005-01",
+    "LAMYNUS-L4-03-19-005-02",
+    "LAMYNUS-L4-03-19-005-03",
+    "LAMYNUS-L4-03-19-005-04",
+    "LAMYNUS-L4-03-19-005-05",
+    "LAMYNUS-L4-03-19-005-06"
   ],
   "m03_luna_execution_contract": {
     "target_implementation_milestone": "M03",
@@ -219,7 +219,7 @@
       "Check object validity, naked edges và invalid topology trên true BRep; report panel không có quyền tự sửa geometry."
     ],
     "fixture_design": {
-      "case_id": "OM9-L3-03-19-005-GOLDEN",
+      "case_id": "LAMYNUS-L3-03-19-005-GOLDEN",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "input": {
         "command": "Mesh From NURBS For Production",
@@ -245,10 +245,10 @@
       "manual_preview": true
     },
     "golden_test_design": {
-      "fixture_id": "OM9-L3-03-19-005-POSITIVE",
+      "fixture_id": "LAMYNUS-L3-03-19-005-POSITIVE",
       "input": "exact sphere r=5 and mesh deflection 0.1 mm",
       "positive_assertions": "tessellated mesh stays only derived display/production artifact; source exact BRep intact",
-      "negative_fixture_id": "OM9-L3-03-19-005-NEGATIVE",
+      "negative_fixture_id": "LAMYNUS-L3-03-19-005-NEGATIVE",
       "negative_assertions": "mesh creation failure must not mutate original BRep",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "rust_test_name_to_create": "m03_03_19_005"
@@ -284,8 +284,8 @@
       "proposed_command_unrunnable_until_test_registered": "cargo test -p qymcad m03_03_19_005 -- --exact",
       "test_registration_state": "PLANNED_TEST_NOT_PRESENT",
       "register_test_in_existing_crate_first": true,
-      "expected_positive_fixture_ref": "OM9-L3-03-19-005-POSITIVE",
-      "expected_negative_fixture_ref": "OM9-L3-03-19-005-NEGATIVE",
+      "expected_positive_fixture_ref": "LAMYNUS-L3-03-19-005-POSITIVE",
+      "expected_negative_fixture_ref": "LAMYNUS-L3-03-19-005-NEGATIVE",
       "source_golden_input_from_parent": "exact sphere r=5 and mesh deflection 0.1 mm",
       "parent_golden_positive_oracle": "tessellated mesh stays only derived display/production artifact; source exact BRep intact",
       "parent_golden_negative_oracle": "mesh creation failure must not mutate original BRep",
@@ -340,7 +340,7 @@
       "evidence": "docs/validation/2026-12-30-menu-mouse.md",
       "manual_gate_promoted": false
     },
-    "OM9-L3-03-19-005_2026_10_23": {
+    "LAMYNUS-L3-03-19-005_2026_10_23": {
       "date": "2026-10-23",
       "state": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
       "l4_verified": 6,

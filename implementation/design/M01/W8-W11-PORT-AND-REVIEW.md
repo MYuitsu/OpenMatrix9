@@ -43,7 +43,7 @@ Công cụ tái lập: [`implementation/tools/classify_w11.py`](../tools/classif
 chính script):
 
 1. `*_ffi.rs` hoặc module chỉ có `extern "C"`/`no_mangle` với ≤ 2 API Rust → **LEGACY_HOST** (vỏ C ABI).
-2. Chạm `TopoDS`/`BRep`/`TopExp`/`opencascade` → **BLOCKED** (chờ `OM9-L2-01-05` + quyết định M00/OCCT).
+2. Chạm `TopoDS`/`BRep`/`TopExp`/`opencascade` → **BLOCKED** (chờ `LAMYNUS-L2-01-05` + quyết định M00/OCCT).
 3. Target đã sở hữu hành vi → **COVERED**.
 4. Không có public item → **STUB**.
 5. Còn lại → **PORT** (logic portable, target chưa có).

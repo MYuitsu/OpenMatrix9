@@ -2,9 +2,9 @@
 
 > Correction 2026-10-19: the L2-01-07 completion claims below are historical and too broad. Native BRep and external acceptance remain open. Current measured scope: [video/implementation checkpoint](2026-10-19-selection-video-review.md).
 
-# `OM9-L2-01-07` — traceability L4 → code → test
+# `LAMYNUS-L2-01-07` — traceability L4 → code → test
 
-Ngày: 2026-10-19. Nguồn yêu cầu: `OM9_Milestones/M02 - Viewport, Gumball/L2-01-07 - Febe Picking
+Ngày: 2026-10-19. Nguồn yêu cầu: `LAMYNUS_Milestones/M02 - Viewport, Gumball/L2-01-07 - Febe Picking
 Selection Generic Handles` (l2.json, 8 × l3.json, 45 × l4.json) và các tài liệu/ảnh tham chiếu trong
 `reference/text`, `reference/images` của từng L3.
 
@@ -23,17 +23,17 @@ Oracle (nguyên văn, từ `l4.json`):
 
 ## 1. Source audit (L4-…-01)
 
-QymCAD checkout: `H:\OpenMatrix9\QymCAD`. Các `source_anchors` của l4.json trỏ vào repo QymCAD, không
-phải gốc OM9; đã đọc bản local:
+QymCAD checkout: `H:\Lamynus\QymCAD`. Các `source_anchors` của l4.json trỏ vào repo QymCAD, không
+phải gốc LAMYNUS; đã đọc bản local:
 
 | Anchor (QymCAD) | Symbol đọc được | Quyết định |
 | --- | --- | --- |
-| `crates/qymcad-pick/src/lib.rs` | "WHAT THE CURSOR CATCHES" — hàm thuần theo document/view/screen, trả vertex/edge/face/body | **ADAPT**: `crates/om9-scene/src/picking.rs` port cùng ý tưởng hàm thuần; OM9 không phụ thuộc QymCAD lúc build |
+| `crates/qymcad-pick/src/lib.rs` | "WHAT THE CURSOR CATCHES" — hàm thuần theo document/view/screen, trả vertex/edge/face/body | **ADAPT**: `crates/lamynus-scene/src/picking.rs` port cùng ý tưởng hàm thuần; LAMYNUS không phụ thuộc QymCAD lúc build |
 | `crates/qymcad-pick/src/body_hits.rs` | `body_bbox_hit` — cull bằng bbox trước khi đi cạnh | **ADAPT**: `Scene::pick_all` lọc `visible/selectable` trước; chưa có bbox cache riêng |
 | `crates/qymcad-ui-state/src/selection.rs` | `enum Sel { Mesh, Face(mesh, face), Contour, … }` | **ADAPT**: `BTreeSet<ObjectId>` + `Subelement::{MeshFace, MeshEdge, MeshVertex}`; face giữ **chỉ số face của document**, không phải triangle index |
 | `crates/qymcad-core/src/refs` | tham chiếu hình học bền | **ADAPT**: `PickHit { source: SourceStamp, world_epoch }` + `revalidate_in_view` |
 
-Không có API nào của QymCAD bị gọi trực tiếp; mọi thứ nằm trong crate OM9 (Rust-first).
+Không có API nào của QymCAD bị gọi trực tiếp; mọi thứ nằm trong crate LAMYNUS (Rust-first).
 
 ## 2. Traceability theo từng L4
 
@@ -42,8 +42,8 @@ Không có API nào của QymCAD bị gọi trực tiếp; mọi thứ nằm tro
 | --- | --- | --- |
 | 001-01 audit | DONE | bảng trên |
 | 001-02 contract | DONE | `Scene::pick/pick_all/pick_kind` (screen, camera, viewport, tolerance, intent) → `Result<Option<PickHit>>`; lỗi `Invalid("pixel pick tolerance")`, `Stale("pick camera/publication")` |
-| 001-03 implement | DONE | `crates/om9-scene/src/picking.rs`; test `acceptance_l2_01_07::a_ray_through_the_box...`, `world_picking` |
-| 001-04 integrate | DONE | `crates/om9-app/src/ui.rs` click → `pick_all` + `revalidate_in_view`; test `pick_disambiguation` |
+| 001-03 implement | DONE | `crates/lamynus-scene/src/picking.rs`; test `acceptance_l2_01_07::a_ray_through_the_box...`, `world_picking` |
+| 001-04 integrate | DONE | `crates/lamynus-app/src/ui.rs` click → `pick_all` + `revalidate_in_view`; test `pick_disambiguation` |
 | 001-05 regression | DONE | `twenty_identical_picks_return_the_same_hit` (20 lần), tolerance âm → `Err` |
 | 001-06 acceptance | DONE | positive + negative trong `acceptance_l2_01_07` |
 
@@ -52,7 +52,7 @@ Không có API nào của QymCAD bị gọi trực tiếp; mọi thứ nằm tro
 | --- | --- | --- |
 | 002-01 audit | DONE | `Sel` của QymCAD → `BTreeSet<ObjectId>` |
 | 002-02 contract | DONE | `select_root`, `select_objects`, `toggle_selection`, `add_objects`, `remove_objects`; lỗi `Permission`, `Stale`, `Budget` |
-| 002-03 implement | DONE | `crates/om9-app/src/session/layers.rs`; test `acceptance_selection_set` 5/5 |
+| 002-03 implement | DONE | `crates/lamynus-app/src/session/layers.rs`; test `acceptance_selection_set` 5/5 |
 | 002-04 integrate | DONE | click/Shift/Ctrl và band trong `ui.rs`; test `acceptance_viewport_selection` 3/3 |
 | 002-05 regression | DONE | `selecting_never_writes_document_history` (undo_len + revision không đổi) |
 | 002-06 acceptance | DONE | `acceptance_selection_set` (positive {A,B}→{B}; negative locked/hidden/không tồn tại) |
@@ -118,9 +118,9 @@ test `escape_cancels_a_gumball_drag_without_committing`, `a_numeric_move_is_one_
 
 | Suite | Kết quả |
 | --- | --- |
-| `om9-scene` `acceptance_l2_01_07` | 6/6 |
-| `om9-app` `acceptance_selection_set` | 5/5 |
-| `om9-app` `acceptance_viewport_selection` | 3/3 |
-| `om9-app` `selection_overlay` | 7/7 |
-| `om9-app` `rubber_band`, `gumball_viewport`, `gumball_interaction` | 2/2, 3/3, 5/5 |
-| `om9-scene` `subobject_pick` | 4/4 |
+| `lamynus-scene` `acceptance_l2_01_07` | 6/6 |
+| `lamynus-app` `acceptance_selection_set` | 5/5 |
+| `lamynus-app` `acceptance_viewport_selection` | 3/3 |
+| `lamynus-app` `selection_overlay` | 7/7 |
+| `lamynus-app` `rubber_band`, `gumball_viewport`, `gumball_interaction` | 2/2, 3/3, 5/5 |
+| `lamynus-scene` `subobject_pick` | 4/4 |

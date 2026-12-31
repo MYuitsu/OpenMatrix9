@@ -1,6 +1,6 @@
 # Polyline picking and one-document Command — 2026-10-05
 
-The user supplied three Matrix screenshots and explicitly requested successive Polyline clicks followed by Enter, plus history/prompt/input in one selectable text area for copying. The local `specs/02-curve/om9-curve-001-polyline.md` confirms the click/Enter workflow; no PDF reread was required. Matrix's running window was found, but its Computer Use capture showed other desktop content, so no new live-Matrix behavior is claimed. The packaged screenshots remain the accepted evidence.
+The user supplied three Matrix screenshots and explicitly requested successive Polyline clicks followed by Enter, plus history/prompt/input in one selectable text area for copying. The local `specs/02-curve/lamynus-curve-001-polyline.md` confirms the click/Enter workflow; no PDF reread was required. Matrix's running window was found, but its Computer Use capture showed other desktop content, so no new live-Matrix behavior is claimed. The packaged screenshots remain the accepted evidence.
 
 ## Implementation
 
@@ -12,7 +12,7 @@ Curve now reinstalls its application event filter at command start before priori
 
 ## Verification
 
-Matching MSVC14.44/C++23, Qt6.11.2, Python3.13, Coin4 and the clean patched host `D:/FreeCAD-src/Mod/OpenMatrix9/build/host-camera-diagnostic/bin/FreeCAD.exe`. Latest module is `build/polyline-console-final-runtime/OpenMatrix9Gui.pyd`. Native fixtures run sequentially in isolated profiles, requiring ok=true plus normal process exit0.
+Matching MSVC14.44/C++23, Qt6.11.2, Python3.13, Coin4 and the clean patched host `D:/FreeCAD-src/Mod/Lamynus/build/host-camera-diagnostic/bin/FreeCAD.exe`. Latest module is `build/polyline-console-final-runtime/LamynusGui.pyd`. Native fixtures run sequentially in isolated profiles, requiring ok=true plus normal process exit0.
 
 All59 Rust tests, fmt, Clippy all-targets -D warnings and release build passed (`build/polyline-rust-*.log`); new preview semantic test observed RED before implementation. Native RED on the prior theme build: `build/polyline-console-red-1/b5b61aea03304531963e8a41b8dc0943/results.json` shows missing unified console and transient chain/markers. Review exposed Ctrl+Backspace/IME boundary risks and history-eviction prompt offsets; bounded editing and suffix-position recomputation repaired them. The live menu-start preview additionally revealed an initial boundary treating the literal Command prompt as draft; a new initial-empty-input check reproduced it (`build/polyline-initial-red.log`) and constructor initialization repaired it. Synthetic QTest.mouseMove did not reliably deliver hover to hidden fixtures; explicit native QMouseEvent delivery is used instead. DPI fixtures use coordinates within the viewport, avoiding out-of-widget constants.
 
@@ -32,4 +32,4 @@ Final-module33 checks per scale cover the initial empty input, four clicks/segme
 
 ## Skill persistence
 
-Source and installed openmatrix9-ui contain the newest unified-Command and Polyline rules plus three byte-preserved screenshots. Baseline independent retrieval found both requirements missing/conflicting in the old reference; forward retrieval recovered the new click/preview/Enter/Esc behavior and protected, selectable Command document. It retained middle-button deferral and full-feature limitations. All skill artifact SHA-256 values match, source/installed quick_validate passed with Pixi Python, and eight reference-index tests passed. Git whitespace checks passed.
+Source and installed lamynus-ui contain the newest unified-Command and Polyline rules plus three byte-preserved screenshots. Baseline independent retrieval found both requirements missing/conflicting in the old reference; forward retrieval recovered the new click/preview/Enter/Esc behavior and protected, selectable Command document. It retained middle-button deferral and full-feature limitations. All skill artifact SHA-256 values match, source/installed quick_validate passed with Pixi Python, and eight reference-index tests passed. Git whitespace checks passed.

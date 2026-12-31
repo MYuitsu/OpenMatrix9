@@ -19,7 +19,7 @@ candidate capacity plus the receipt-envelope allowance, less than the request,
 and releases the charge when dropped. The topology-owner group passed 39 tests
 with 2 ignored, including existing two-publication snapshot and retained-lease
 cases; 12 incremental scene-memory tests passed. All used
-`CARGO_TARGET_DIR=L:/om9-target` and `-j 2`.
+`CARGO_TARGET_DIR=L:/lamynus-target` and `-j 2`.
 
 This is managed-account evidence for the tested fixture, not a native OCCT,
 channel allocator or process-peak bound. The envelope allowance is conservative

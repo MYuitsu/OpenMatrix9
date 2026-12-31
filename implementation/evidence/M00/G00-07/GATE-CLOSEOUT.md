@@ -9,7 +9,7 @@
 | L4-07-02-01 | N/A | Linux không được chọn cho MVP |
 | L4-07-02-02 | N/A | như trên |
 | L4-07-02-03 | EVIDENCED | binary asset versioning: pin OCCT + openNURBS bằng tag/commit/digest, `fetch_occt.py` verify SHA-256 |
-| L4-07-03-01 | EVIDENCED | test command matrix: `cargo test -p om9-core` (44 suite / 374 test) + harness `native/occt-rust-proof` (12 test) |
+| L4-07-03-01 | EVIDENCED | test command matrix: `cargo test -p lamynus-core` (44 suite / 374 test) + harness `native/occt-rust-proof` (12 test) |
 | L4-07-03-02 | OPEN | deterministic artifact + attestation chưa có |
 | L4-07-03-03 | EVIDENCED | 5 tool protocol M00 đã có: `validate_m00_v013.py` PASS (7 L2/19 L3/73 L4, DAG + schema), `next_m00_task.py` (exit 2 = task kế bị chặn), `validate_m00_execution.py` (12 record, 0 invalid; `--self-test` 6/6), `m00_capture.py`, `m00_init_evidence.py`; kèm `audit_milestone_tree.py` 0 findings |
 | L4-07-03-04 | OPEN (human) | quyết định cuối bằng chứng M00 trước E01 |

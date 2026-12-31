@@ -23,7 +23,7 @@ Additional fixtures cover a document move followed by Undo, pending-hit
 cancellation, and rejection of duplicate scene roots. The app topology group
 passed 48 tests with 2 ignored; scene unit tests passed 34; one offscreen GPU
 remesh/picking test and one unattested-v4 Sphere fallback test passed. Builds
-used `CARGO_TARGET_DIR=L:/om9-target` and `-j 2`.
+used `CARGO_TARGET_DIR=L:/lamynus-target` and `-j 2`.
 
 The scene scans its objects for this hit and stores profile metadata per scene
 object; large-model latency and memory impact were not measured. This is not a

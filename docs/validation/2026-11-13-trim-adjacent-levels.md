@@ -15,10 +15,10 @@ crossing ambiguity checks remain in place.
 The notched fixture passes source topology validation, produces a trimmed
 scene containing both notch vertices, selects a point inside and refuses a
 point outside. Full and incremental scenes match and the planned peak covers
-the retained scene in this fixture. After `.om9` save/reopen, a simulated
+the retained scene in this fixture. After `.lamx` save/reopen, a simulated
 egui click selects the surface without changing the document or a pre-existing
 Redo entry. The earlier collinear fixture and hole/reversed-loop controls also
-pass with vertices retained. The full `om9-scene` suite, five `rubber_band`
+pass with vertices retained. The full `lamynus-scene` suite, five `rubber_band`
 tests and 26 `osnap_ui` tests passed after the final implementation.
 
 This is sampled/headless evidence for planar fixtures. It does not prove

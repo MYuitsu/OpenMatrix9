@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Typed command events and the observer seam (OM9-L3-01-02-010).
+//! Typed command events and the observer seam (LAMYNUS-L3-01-02-010).
 //!
 //! One run of a command reports what happened through one ordered log:
 //! `Started`, any number of `Progress`/`Warn`, then exactly one `Finished`.

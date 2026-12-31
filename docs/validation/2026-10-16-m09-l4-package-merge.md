@@ -2,7 +2,7 @@
 
 ## What the package is
 
-`OpenMatrix9_M09_L4_Patch.zip` (SHA256
+`Lamynus_M09_L4_Patch.zip` (SHA256
 `ff962d452f8e081321b3ff25d9d9b382d71665fe9f911420c44968cd86094249`, 77 entries)
 is not an implementation plan. M09 owns the two release gates and, by the source
 plan's own rule, **no L2 and no L3**: the package ships 30 release-verification
@@ -26,7 +26,7 @@ under a `reference/` tag, and the milestone root gains the plan summary.
 
 ## Merged layout
 
-`OM9_Milestones/M09 - Acceptance and Release Gates/`
+`LAMYNUS_Milestones/M09 - Acceptance and Release Gates/`
 
 - `L1.json` — unchanged "no L2/L3 owner" contract plus `release_gate_plan`:
   manifest path, schema, owner type, gate list, gate dependency graph
@@ -59,7 +59,7 @@ The package's two scripts assume a `planning/` root, `planning/EXECUTION_MANIFES
 checkout. They were therefore ported into `tools/`:
 
 - `tools/validate_m09_l4.py` — the canonical L3 inventory now comes from the
-  milestone trees (`OM9_Milestones/**/l3.json`). Every assertion of the source
+  milestone trees (`LAMYNUS_Milestones/**/l3.json`). Every assertion of the source
   validator is preserved: 30 L4, 18/12 per gate, manifest/CSV agreement, the
   per-record fields (owner type, `NOT_TESTED`, `UNDECIDED`, no L2/L3 owner, no
   source revision, no effort estimate), `canonical_traceability` resolving to real
@@ -69,7 +69,7 @@ checkout. They were therefore ported into `tools/`:
   `NOT_TESTED` checklists, acyclicity, and the two pinned dependencies
   (`GMVP-018 ← GMVP-001,GMVP-017`; `GFULL-010 ∈ GFULL-012`).
   Two differences are deliberate and documented in the file: the duplicate L3
-  declaration `OM9-L3-01-12-008` (M01 and M07 carry it identically) is allowed
+  declaration `LAMYNUS-L3-01-12-008` (M01 and M07 carry it identically) is allowed
   when both copies agree, and the source plan's assertion that
   `implementation/evidence/M09` must not exist is dropped, because that directory
   is exactly what real release verification will legitimately create.

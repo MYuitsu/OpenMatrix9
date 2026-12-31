@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-18-012",
+  "id": "LAMYNUS-L3-03-18-012",
   "milestone": "M03",
-  "parent_l2_id": "OM9-L2-03-18",
+  "parent_l2_id": "LAMYNUS-L2-03-18",
   "title": "Solid · Box — menu binding",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -56,7 +56,7 @@
         "script": "! _Box",
         "alt_script": "! _Box _P",
         "alt_label": "Box 3 Points",
-        "covered_by_l3": "OM9-L3-03-18-012",
+        "covered_by_l3": "LAMYNUS-L3-03-18-012",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -214,7 +214,7 @@
       "option:Center of Base, Conter, Height: type/default/range/unit/prompt",
       "input:origin (0,0,0), dimensions 10×20×30 mm: type/default/range"
     ],
-    "implementation_l4": "OM9-L4-03-18-012-04"
+    "implementation_l4": "LAMYNUS-L4-03-18-012-04"
   },
   "planning_state": "IMPLEMENTED",
   "target_implementation_milestone": "M03",
@@ -222,12 +222,12 @@
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/10-febe-matrix-solid-menu-workflows/012-febe-solid-command-box/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-03-18-012",
+    "l3_id": "LAMYNUS-L3-03-18-012",
     "capability_id": "cap.03-18.solid-command-box",
-    "stable_owner_key": "OM9-L2-03-18/solid-command-box",
+    "stable_owner_key": "LAMYNUS-L2-03-18/solid-command-box",
     "title": "Solid · Box — menu binding",
     "slug": "solid-command-box",
-    "module_id": "OM9-L2-03-18",
+    "module_id": "LAMYNUS-L2-03-18",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/10-febe-matrix-solid-menu-workflows/",
     "l3_path": "specs/03-ms03-curve-surface-solid-3dm/10-febe-matrix-solid-menu-workflows/012-febe-solid-command-box/",
     "tag": "febe",
@@ -242,11 +242,11 @@
     "parent_scope": "Solid menu phù hợp trang sức: primitives, bool, extrusion, shell, text geometry",
     "parent_exclusions": "Không thêm cơ khí thuần túy Boss/Rib/Slab dạng feature chuyên biệt.",
     "depends_on_module_ids": [
-      "OM9-L2-01-09",
-      "OM9-L2-03-07"
+      "LAMYNUS-L2-01-09",
+      "LAMYNUS-L2-03-07"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-01-09"
+      "LAMYNUS-L2-01-09"
     ],
     "downstream_consumers": [],
     "origin_manual_refs": [
@@ -304,54 +304,54 @@
     "planning_risk": "HIGH",
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT",
     "execution_status": "SPEC_ONLY; NOT READY TO CODE UNTIL M00 AND TASK L4 AUDIT",
-    "dependency_refinement_v010": "Primitive Box/Sphere dispatches to OM9-L2-01-09 creation service; no boolean operation is required for this L3. Parent L2 still depends on Boolean for other solid commands.",
+    "dependency_refinement_v010": "Primitive Box/Sphere dispatches to LAMYNUS-L2-01-09 creation service; no boolean operation is required for this L3. Parent L2 still depends on Boolean for other solid commands.",
     "l4_count_planned_m03": 3
   },
   "children_l4": [
     {
-      "id": "OM9-L4-03-18-012-01",
+      "id": "LAMYNUS-L4-03-18-012-01",
       "title": "Dispatch Contract — Solid · Box — menu binding",
       "file": "M03 - Geometry 3DM/L2-03-18 - 10-febe/L3-012 - Solid · Box - menu binding/L4-01 - Command Dispatch Contract/l4.json",
       "role": "DISPATCH_CONTRACT",
       "depends_on_task_ids": []
     },
     {
-      "id": "OM9-L4-03-18-012-02",
+      "id": "LAMYNUS-L4-03-18-012-02",
       "title": "Wire Ui — Solid · Box — menu binding",
       "file": "M03 - Geometry 3DM/L2-03-18 - 10-febe/L3-012 - Solid · Box - menu binding/L4-02 - Menu and Command UI Integration/l4.json",
       "role": "WIRE_UI",
       "depends_on_task_ids": [
-        "OM9-L4-03-18-012-01",
-        "OM9-L4-01-09-001-03"
+        "LAMYNUS-L4-03-18-012-01",
+        "LAMYNUS-L4-01-09-001-03"
       ]
     },
     {
-      "id": "OM9-L4-03-18-012-03",
+      "id": "LAMYNUS-L4-03-18-012-03",
       "title": "Acceptance — Solid · Box — menu binding",
       "file": "M03 - Geometry 3DM/L2-03-18 - 10-febe/L3-012 - Solid · Box - menu binding/L4-03 - Acceptance and Evidence/l4.json",
       "role": "ACCEPTANCE",
       "depends_on_task_ids": [
-        "OM9-L4-03-18-012-02"
+        "LAMYNUS-L4-03-18-012-02"
       ]
     },
     {
-      "id": "OM9-L4-03-18-012-04",
+      "id": "LAMYNUS-L4-03-18-012-04",
       "title": "Parameter Implementation — Solid · Box — menu binding",
       "file": "M03 - Geometry 3DM/L2-03-18 - 10-febe/L3-012 - Solid · Box - menu binding/L4-04 - Parameter Implementation/l4.json",
       "role": "PARAMETER_IMPLEMENTATION",
       "depends_on_task_ids": [
-        "OM9-L4-03-18-012-01",
-        "OM9-L4-03-18-012-02",
-        "OM9-L4-03-18-012-03"
+        "LAMYNUS-L4-03-18-012-01",
+        "LAMYNUS-L4-03-18-012-02",
+        "LAMYNUS-L4-03-18-012-03"
       ]
     }
   ],
   "l4_status": "3/3 EXECUTED",
   "task_ids": [
-    "OM9-L4-03-18-012-01",
-    "OM9-L4-03-18-012-02",
-    "OM9-L4-03-18-012-03",
-    "OM9-L4-03-18-012-04"
+    "LAMYNUS-L4-03-18-012-01",
+    "LAMYNUS-L4-03-18-012-02",
+    "LAMYNUS-L4-03-18-012-03",
+    "LAMYNUS-L4-03-18-012-04"
   ],
   "m03_luna_execution_contract": {
     "target_implementation_milestone": "M03",
@@ -381,17 +381,17 @@
     ],
     "source_reference_review_only": true,
     "api_owner_candidates": [
-      "OM9-L3-01-09-001"
+      "LAMYNUS-L3-01-09-001"
     ],
     "api_owner_resolution_status": "CANDIDATE_REQUIRES_LOCAL_TEST",
     "technical_decisions": [
       "Matrix menu item chỉ dispatch qua qymcad/src/command_catalog.rs / command bus; không tạo một kernel thao tác song song.",
       "Dùng cùng command descriptor, typed options và selection giữa menu, command line và toolbar; kiểm tra disable state khi backend vắng mặt.",
       "Nếu không có owner L3 xác minh được, trạng thái BLOCKED_OWNER, không coi một menu item render thành PASS.",
-      "Ứng viên owner L3: OM9-L3-01-09-001; phải kiểm chứng API và test trước khi bật menu."
+      "Ứng viên owner L3: LAMYNUS-L3-01-09-001; phải kiểm chứng API và test trước khi bật menu."
     ],
     "fixture_design": {
-      "case_id": "OM9-L3-03-18-012-GOLDEN",
+      "case_id": "LAMYNUS-L3-03-18-012-GOLDEN",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "input": {
         "command": "Solid · Box — menu binding",
@@ -420,10 +420,10 @@
       "manual_preview": true
     },
     "golden_test_design": {
-      "fixture_id": "OM9-L3-03-18-012-POSITIVE",
+      "fixture_id": "LAMYNUS-L3-03-18-012-POSITIVE",
       "input": "origin (0,0,0), dimensions 10×20×30 mm",
       "positive_assertions": "valid BRep box V=6000 mm³; one history transaction",
-      "negative_fixture_id": "OM9-L3-03-18-012-NEGATIVE",
+      "negative_fixture_id": "LAMYNUS-L3-03-18-012-NEGATIVE",
       "negative_assertions": "no typed selection, invalid numerical option, locked layer, missing backend owner → visible refusal, no document change, no fake success",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "rust_test_name_to_create": "m03_03_18_012"
@@ -466,8 +466,8 @@
       "proposed_command_unrunnable_until_test_registered": "cargo test -p qymcad m03_03_18_012 -- --exact",
       "test_registration_state": "PLANNED_TEST_NOT_PRESENT",
       "register_test_in_existing_crate_first": true,
-      "expected_positive_fixture_ref": "OM9-L3-03-18-012-POSITIVE",
-      "expected_negative_fixture_ref": "OM9-L3-03-18-012-NEGATIVE",
+      "expected_positive_fixture_ref": "LAMYNUS-L3-03-18-012-POSITIVE",
+      "expected_negative_fixture_ref": "LAMYNUS-L3-03-18-012-NEGATIVE",
       "source_golden_input_from_parent": "origin (0,0,0), dimensions 10×20×30 mm",
       "parent_golden_positive_oracle": "valid BRep box V=6000 mm³; one history transaction",
       "parent_golden_negative_oracle": "no typed selection, invalid numerical option, locked layer, missing backend owner → visible refusal, no document change, no fake success",
@@ -575,18 +575,18 @@
     },
     "date": "2026-10-23",
     "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
-    "feature": "OM9-SOLID-012",
+    "feature": "LAMYNUS-SOLID-012",
     "command": "Box 10 20 30",
     "evidence": [
-      "implementation/evidence/M03/OM9-L3-03-18-012/OM9-L4-03-18-012-01.focused.log",
-      "implementation/evidence/M03/OM9-L3-03-18-012/OM9-L4-03-18-012-01.acceptance.md",
-      "implementation/evidence/M03/OM9-L3-03-18-012/OM9-L4-03-18-012-01.ui-review.json",
-      "implementation/evidence/M03/OM9-L3-03-18-012/OM9-L4-03-18-012-02.focused.log",
-      "implementation/evidence/M03/OM9-L3-03-18-012/OM9-L4-03-18-012-02.acceptance.md",
-      "implementation/evidence/M03/OM9-L3-03-18-012/OM9-L4-03-18-012-02.ui-review.json",
-      "implementation/evidence/M03/OM9-L3-03-18-012/OM9-L4-03-18-012-03.focused.log",
-      "implementation/evidence/M03/OM9-L3-03-18-012/OM9-L4-03-18-012-03.acceptance.md",
-      "implementation/evidence/M03/OM9-L3-03-18-012/OM9-L4-03-18-012-03.ui-review.json"
+      "implementation/evidence/M03/LAMYNUS-L3-03-18-012/LAMYNUS-L4-03-18-012-01.focused.log",
+      "implementation/evidence/M03/LAMYNUS-L3-03-18-012/LAMYNUS-L4-03-18-012-01.acceptance.md",
+      "implementation/evidence/M03/LAMYNUS-L3-03-18-012/LAMYNUS-L4-03-18-012-01.ui-review.json",
+      "implementation/evidence/M03/LAMYNUS-L3-03-18-012/LAMYNUS-L4-03-18-012-02.focused.log",
+      "implementation/evidence/M03/LAMYNUS-L3-03-18-012/LAMYNUS-L4-03-18-012-02.acceptance.md",
+      "implementation/evidence/M03/LAMYNUS-L3-03-18-012/LAMYNUS-L4-03-18-012-02.ui-review.json",
+      "implementation/evidence/M03/LAMYNUS-L3-03-18-012/LAMYNUS-L4-03-18-012-03.focused.log",
+      "implementation/evidence/M03/LAMYNUS-L3-03-18-012/LAMYNUS-L4-03-18-012-03.acceptance.md",
+      "implementation/evidence/M03/LAMYNUS-L3-03-18-012/LAMYNUS-L4-03-18-012-03.ui-review.json"
     ],
     "tests": [
       "cargo test -p lamynus-app --test solid",

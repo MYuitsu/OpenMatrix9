@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan inline, task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
-**Goal:** Complete P3.1–P3.3 and APP-GATE-P3: imported native CAD → cutter/Boolean → new Loft/Sweep detail → self-contained FCStd → current selected V5 → actual Rhino5 → OM9 reread.
+**Goal:** Complete P3.1–P3.3 and APP-GATE-P3: imported native CAD → cutter/Boolean → new Loft/Sweep detail → self-contained FCStd → current selected V5 → actual Rhino5 → LAMYNUS reread.
 
 **Architecture:** Selectively integrate existing Rust surface/edit sessions and native adapters into an isolated extension of the accepted optimized Phase1/2 source. Rust owns classification, validation and request lifecycle; native adapters capture current world-space geometry, call the kernel and transact on the GUI thread.
 
@@ -14,7 +14,7 @@
 
 ## Global Constraints
 
-- Isolated source `H:/FreeCAD-src/build/om9-phase3-dev`; runtime `H:/FreeCAD-src/build/om9-phase3-sdk`; separate module/native build directories. Accepted Phase1/2 source and binaries stay immutable except progress documentation.
+- Isolated source `H:/FreeCAD-src/build/lamynus-phase3-dev`; runtime `H:/FreeCAD-src/build/lamynus-phase3-sdk`; separate module/native build directories. Accepted Phase1/2 source and binaries stay immutable except progress documentation.
 - Rhino5 V5 target, pinned openNURBS `eb92af3ba1806b0a34a99aba0d3bda83e3d46083`.
 - Ring bounds 0.001mm; area/volume `max(0.001, 0.0001 * abs(reference))`; independent analytical fixtures specify their own tolerances.
 - Current/new geometry only; no silent original snapshot restoration; mesh is not editable CAD; no mesh/cloud point enumeration for command availability.
@@ -45,10 +45,10 @@
 
 **Files:** Create `tests/native/three_dm_modeling_brep.cpp`, `tests/modeling_brep_smoke.FCMacro`; modify `tests/native/CMakeLists.txt`; only change `Gui/ThreeDmBrep.cpp`, `ThreeDmSolidShells.cpp`, `ThreeDmTrimMapping.cpp` on a reproduced error.
 
-**Interfaces:** Existing `importBrep`/`exportBrep` with Task1 native topology facts. Native target `ThreeDmModelingBrepTests`, CTest `OM9-MODELING.Brep`.
+**Interfaces:** Existing `importBrep`/`exportBrep` with Task1 native topology facts. Native target `ThreeDmModelingBrepTests`, CTest `LAMYNUS-MODELING.Brep`.
 
 - [x] Add independent hole/cylinder-seam/sphere-pole/torus/cavity/open-shell assertions, analytic mass/bounds/topology, edited cylinder common UV basis and pcurve checks.
-- [x] Build/run the new target in `om9-phase3-native`; a reused passing converter is recorded as baseline, never rewritten to fabricate RED.
+- [x] Build/run the new target in `lamynus-phase3-native`; a reused passing converter is recorded as baseline, never rewritten to fabricate RED.
 - [x] Correct only reproduced conversion errors, then run named tests and existing seam/pole/domain/multishell regressions GREEN.
 - [x] Run the actual FreeCAD BRep macro on the matching Phase3 runtime and bind source/module/fixture hashes.
 
@@ -71,7 +71,7 @@
 
 - [x] Add independently redistributable ring/torus cutter/cut/detail oracle and failing actual-command workflow; private user ring is supplemental only.
 - [x] Exercise snap → cutter → Difference → new Loft/Sweep detail, Undo/Redo each step, delete source, FCStd close/reopen in a fresh process, edited+new selected V5 export.
-- [x] Run actual isolated Rhino5 Open/SaveAs/Export Selected, then OM9 reread those exact outputs; keep the caller user's open document untouched. Log actual command durations separately from session/oracle durations.
+- [x] Run actual isolated Rhino5 Open/SaveAs/Export Selected, then LAMYNUS reread those exact outputs; keep the caller user's open document untouched. Log actual command durations separately from session/oracle durations.
 - [x] Run the complete prepared Phase3 application matrix on one final matching binary; preserve failed attempts and all requirements without replacing geometry checks with object counts.
 
 ### Task 5: regression, review and completion audit

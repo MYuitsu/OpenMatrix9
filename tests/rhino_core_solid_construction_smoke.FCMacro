@@ -34,7 +34,7 @@ def positive(console,mode):
         value=json.loads(raw) if raw else {};context=units
         report['observations'].append(dict(case=mode,construction=value,unit_context=context,diagnostic=console.toPlainText()))
         check(mode+' Shape and independent construction metadata published together',len(outputs)==1 and bool(raw) and bool(units) and obj.Shape.isValid())
-        check(mode+' actual kind mode phase and generation retained',value.get('kind')==kind and value.get('mode')==name and value.get('phase')==6 and int(value.get('generation','0'))>0 and value.get('feature_id')==('OM9-SOLID-012' if kind=='Box' else 'OM9-SOLID-014'))
+        check(mode+' actual kind mode phase and generation retained',value.get('kind')==kind and value.get('mode')==name and value.get('phase')==6 and int(value.get('generation','0'))>0 and value.get('feature_id')==('LAMYNUS-SOLID-012' if kind=='Box' else 'LAMYNUS-SOLID-014'))
         check(mode+' world plan has independently expected origin axes and dimensions',len(value.get('output',[]))==15 and all(abs(a-b)<1e-7 for a,b in zip(value.get('output',[]),expected)))
         check(mode+' accepted input points retained without invented conversion',value.get('points')==points and value.get('accepted_points')==accepted and value.get('coordinates')=='document_world_mm' and value.get('source_provenance')=='numeric_inputs_only_native_owners_bound_separately' and 'parameter_map' not in value)
         check(mode+' exact unit context and revision bound',context==OM.unitContext(doc.Name)['snapshot'] and bool(context))

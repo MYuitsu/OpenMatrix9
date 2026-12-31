@@ -86,7 +86,7 @@ fn every_declared_owner_has_unique_options_and_safe_value_entry() {
             }
             "blend" => {
                 c.blend_pending = Some(super::blend::BlendPending {
-                    feature: "OM9-CURVE-001",
+                    feature: "LAMYNUS-CURVE-001",
                     first: curve.clone(),
                     second: curve.clone(),
                     scale1: 1.,
@@ -194,7 +194,7 @@ fn every_declared_owner_has_unique_options_and_safe_value_entry() {
             }
             "corner" => {
                 c.corner_pending = Some(super::corner_ops::CornerPending {
-                    feature: "OM9-CURVE-001",
+                    feature: "LAMYNUS-CURVE-001",
                     first: curve.clone(),
                     second: curve.clone(),
                     radius: 1.,

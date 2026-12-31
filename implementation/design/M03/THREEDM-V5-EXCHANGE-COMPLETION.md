@@ -2,7 +2,7 @@
 
 Date: 2026-10-20
 Status: **P0 COMPLETE — P1 TABLES/ATTRS/PAGE OVERLAY DONE — P2 HATCH DISPLAY PROXY DONE — P3 EXPLICIT OMISSION DONE — TEXT-STYLE/ANNOTATION/LIGHT PENDING**
-Owner: `OM9-L2-01-13` (M03), exchange surface.
+Owner: `LAMYNUS-L2-01-13` (M03), exchange surface.
 
 This document is the disposition contract for the remaining Rhino 5 import/export
 gaps. It is deliberately separate from the BRep milestone: BRep editable import

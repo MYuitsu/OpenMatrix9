@@ -1,11 +1,11 @@
-//! Duplicate Border (`DupBorder`, OM9-CURVE-039): surface and B-rep boundary curves.
+//! Duplicate Border (`DupBorder`, LAMYNUS-CURVE-039): surface and B-rep boundary curves.
 
 use lamynus_core::geometry::{Curve, Geometry};
 use lamynus_core::surface_kernel::SurfaceIso;
 
 use super::{Controller, Error};
 
-pub const DUP_BORDER: &str = "OM9-CURVE-039";
+pub const DUP_BORDER: &str = "LAMYNUS-CURVE-039";
 
 #[cfg(feature = "occt-brep")]
 fn source_boundaries_with_admission(

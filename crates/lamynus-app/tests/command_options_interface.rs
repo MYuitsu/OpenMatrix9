@@ -776,7 +776,7 @@ fn truncated_cone_two_point_uses_shared_option_routes() {
 fn truncated_cone_diameter_uses_shared_keyboard_pointer_and_typed_routes() {
     for route in [Route::Keyboard, Route::Pointer, Route::Typed] {
         let mut app=MatrixApp::new(Document::new("Truncated Cone options")).unwrap();
-        app.controller.dispatch("OM9-SOLID-020",lamynus_app::session::InvocationOrigin::Menu).unwrap();
+        app.controller.dispatch("LAMYNUS-SOLID-020",lamynus_app::session::InvocationOrigin::Menu).unwrap();
         app.controller.accept_world_point([3.,7.,0.]).unwrap();
         app.transcript.set_prompt(&app.controller.prompt());
         let ctx=egui::Context::default(); app.focus_command_editor();
@@ -1393,7 +1393,7 @@ fn line_repeat_slot_never_leaks_options_into_polyline() {
         app.controller.accept_world_point([10., 0., 0.]).unwrap();
         assert_eq!(app.controller.repeat_slot(), Some(LINE));
         match origin {
-            InvocationOrigin::Menu => app.controller.dispatch("OM9-CURVE-001", origin).unwrap(),
+            InvocationOrigin::Menu => app.controller.dispatch("LAMYNUS-CURVE-001", origin).unwrap(),
             InvocationOrigin::Cmd => app.controller.submit("Polyline").unwrap(),
             _ => unreachable!(),
         }

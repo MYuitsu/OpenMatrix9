@@ -1,4 +1,4 @@
-# OM9-MEASURE-001 four-point native workflow; object snaps not covered here.
+# LAMYNUS-MEASURE-001 four-point native workflow; object snaps not covered here.
 import os,json,traceback
 from pathlib import Path
 import sys
@@ -20,7 +20,7 @@ def run():
     try:
         Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('AngleTest');doc.UndoMode=1;settle()
         window=Gui.getMainWindow();window.show();window.resize(1500,1000);settle();field=command_input(window);prompt=command_prompt(window);action=window.findChild(QtGui.QAction,'Angle')
-        check('OM9-MEASURE-001 original Angle command registered',action is not None and action.isEnabled())
+        check('LAMYNUS-MEASURE-001 original Angle command registered',action is not None and action.isEnabled())
         cmd('Angle');check('Angle first line start prompt',prompt.text()=='Angle: Start of first line')
         cmd('1,2,3');check('Angle first line end prompt',prompt.text()=='Angle: End of first line')
         cmd('4,2,3');check('Angle second line start prompt',prompt.text()=='Angle: Start of second line')

@@ -1,6 +1,6 @@
 {
   "date": "2026-10-20",
-  "target": "standalone Rust OM9",
+  "target": "standalone Rust LAMYNUS",
   "scope": "Dock text presentation: headings, body, secondary/disabled labels, category colours, project labels, floating titles and layer names/tooltips.",
   "before": "Cold gray/white body labels, low-opacity disabled labels and a category label overprinted behind each layer name.",
   "after": {
@@ -26,24 +26,24 @@
   "contrast_limits": "Ratios describe solid foreground/background colour pairs, not antialiased edge pixels or a broad accessibility certification.",
   "sources": [
     {
-      "path": "crates/om9-app/src/ui/chrome.rs",
+      "path": "crates/lamynus-app/src/ui/chrome.rs",
       "sha256": "b3bfc0c14f752f68944590590ff727b3689ecb3fce034801dc5eb43a5e5fc373"
     },
     {
-      "path": "crates/om9-app/src/ui/layers.rs",
+      "path": "crates/lamynus-app/src/ui/layers.rs",
       "sha256": "0d31eec684c8e7d2066cc834192e9cec0df96bb956f7ff5abbec8bc330039b3b"
     }
   ],
   "binary": {
-    "path": "L:\\om9-target\\debug\\om9-dock-text.exe",
+    "path": "L:\\lamynus-target\\debug\\lamynus-dock-text.exe",
     "sha256": "045d6c8e20ebcce90c5803fb5754bfc078277529516bff2313f962c9094b352c"
   },
   "build": {
-    "command": "cargo rustc -p om9-app --bin om9 --target-dir L:/om9-target -j 2 -- -o L:/om9-target/debug/om9-dock-text.exe",
+    "command": "cargo rustc -p lamynus-app --bin lamynus --target-dir L:/lamynus-target -j 2 -- -o L:/lamynus-target/debug/lamynus-dock-text.exe",
     "result": "PASS; expected custom-output warnings"
   },
   "tests": {
-    "command": "cargo test -p om9-app --target-dir L:/om9-target -j 2 --test chrome_actions --test shell_docking --test layer_category_palette --test layer_current_and_assign -- --test-threads=1",
+    "command": "cargo test -p lamynus-app --target-dir L:/lamynus-target -j 2 --test chrome_actions --test shell_docking --test layer_category_palette --test layer_current_and_assign -- --test-threads=1",
     "result": "PASS",
     "suites": {
       "chrome_actions": 13,
@@ -54,7 +54,7 @@
     "total": 32
   },
   "runtime": {
-    "command": "python tools/validate_m01_l3_003_panels.py --binary L:/om9-target/debug/om9-dock-text.exe --output build/standalone-validation/ui-artifacts/2026-10-20-dock-text-final --only escape,float,dock-right",
+    "command": "python tools/validate_m01_l3_003_panels.py --binary L:/lamynus-target/debug/lamynus-dock-text.exe --output build/standalone-validation/ui-artifacts/2026-10-20-dock-text-final --only escape,float,dock-right",
     "result": "PASS: three native GPU scenarios",
     "receipt": "build/standalone-validation/ui-artifacts/2026-10-20-dock-text-final/panels-summary.json",
     "screenshots": [
@@ -71,7 +71,7 @@
     "examples": [
       "Private/binary artifact: brep-fixture.obj",
       "Private/binary artifact: native_exchange.obj",
-      "Unreviewed raster artifact: om9-window.png"
+      "Unreviewed raster artifact: lamynus-window.png"
     ]
   },
   "limitations": [

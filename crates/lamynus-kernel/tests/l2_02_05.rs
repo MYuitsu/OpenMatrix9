@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Focused OCCT acceptance for `OM9-L2-02-05`: patch, join, offset, fillet/chamfer and
+//! Focused OCCT acceptance for `LAMYNUS-L2-02-05`: patch, join, offset, fillet/chamfer and
 //! normal extrusion through the shared kernel. The portable surface services are covered by
 //! `crates/lamynus-core/tests/surface_ops.rs`; this file proves the exact B-Rep side.
 #![cfg(feature = "3dm-brep")]

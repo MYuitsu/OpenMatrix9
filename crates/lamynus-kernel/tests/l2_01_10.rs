@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Focused acceptance tests for M03 `OM9-L2-01-10` boolean / split / cap / fillet / offset /
+//! Focused acceptance tests for M03 `LAMYNUS-L2-01-10` boolean / split / cap / fillet / offset /
 //! extract / health operations.
 //!
 //! Every assertion measures the exact OCCT B-Rep (volume/area/topology/naked edges), never a

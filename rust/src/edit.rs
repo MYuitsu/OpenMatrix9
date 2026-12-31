@@ -1,4 +1,4 @@
-//! Native Edit workflow: OM9-TOP11-005/008/010, OM9-SOLID-001..004.
+//! Native Edit workflow: LAMYNUS-TOP11-005/008/010, LAMYNUS-SOLID-001..004.
 //! Lamynus decisions: curve Trim with true 3D intersections; solid Booleans.
 use std::{
     ffi::{CStr, c_char},
@@ -52,13 +52,13 @@ impl Kind {
     }
     pub fn feature(self) -> &'static str {
         match self {
-            Self::Join => "OM9-TOP11-008",
-            Self::Explode => "OM9-TOP11-005",
-            Self::Trim => "OM9-TOP11-010",
-            Self::Difference => "OM9-SOLID-001",
-            Self::Intersection => "OM9-SOLID-002",
-            Self::Union => "OM9-SOLID-003",
-            Self::TwoObjects => "OM9-SOLID-004",
+            Self::Join => "LAMYNUS-TOP11-008",
+            Self::Explode => "LAMYNUS-TOP11-005",
+            Self::Trim => "LAMYNUS-TOP11-010",
+            Self::Difference => "LAMYNUS-SOLID-001",
+            Self::Intersection => "LAMYNUS-SOLID-002",
+            Self::Union => "LAMYNUS-SOLID-003",
+            Self::TwoObjects => "LAMYNUS-SOLID-004",
         }
     }
 }

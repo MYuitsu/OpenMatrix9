@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Curve operations owned by Lamynus (OM9-L2-02-04): evaluation, arc length, division,
+//! Curve operations owned by Lamynus (LAMYNUS-L2-02-04): evaluation, arc length, division,
 //! split, trim, join, explode, close, seam, tangent direction and control grips.
 //!
 //! Everything here works on the portable [`Curve`] record and the shared evaluator.
@@ -564,7 +564,7 @@ pub fn is_closed(curve: &Curve, tolerance: f64, limits: &Limits) -> Result<bool>
     Ok(distance(start, end) <= tolerance)
 }
 
-/// Validate a user-authored ring rail (`OM9-L3-04-02-004`).
+/// Validate a user-authored ring rail (`LAMYNUS-L3-04-02-004`).
 ///
 /// A custom ring rail must be a closed, planar, non-self-intersecting curve with a usable
 /// tangent at every station. The sweep frame transport is only defined for such a rail; an
@@ -666,7 +666,7 @@ pub fn validate_ring_rail(curve: &Curve, tolerance: f64, limits: &Limits) -> Res
     Ok(())
 }
 
-/// Merge compatible profile sections into one curve (`OM9-L3-04-02-006`).
+/// Merge compatible profile sections into one curve (`LAMYNUS-L3-04-02-006`).
 ///
 /// Sections must be coplanar, consistently wound and connected end to end. The join is the
 /// same `join_curves` transport used elsewhere, so continuity/tolerance rules stay in one

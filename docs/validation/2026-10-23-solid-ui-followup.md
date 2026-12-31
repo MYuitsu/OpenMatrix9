@@ -1,6 +1,6 @@
 # Solid geometry and UI follow-up — 2026-10-23
 
-Standalone Windows x64 Rust OM9, OCCT 8.0.1. This follows the
+Standalone Windows x64 Rust LAMYNUS, OCCT 8.0.1. This follows the
 [exact ellipsoid batch](2026-10-23-exact-ellipsoid.md), preserving its historical
 receipt and source hashes. New logs, authored fixtures, screenshots, runtime hashes
 and [receipt](../../implementation/evidence/M03/solid-ui-followup-2026-10-23/receipt.json)
@@ -20,8 +20,8 @@ Four new regression tests failed before the repairs (`red.log`):
 Negative or fractional topology indices are also rejected before Extract Surface,
 Fillet Edge or Shell can silently target index zero. Existing names and feature IDs
 are preserved. Milestone row numbers differ from runtime IDs: Sphere is L3-013 /
-`OM9-SOLID-014`, Ellipsoid is L3-014 / `OM9-SOLID-013`; Boolean Union is
-L3-001 / `OM9-SOLID-003`. The checklist records both explicitly.
+`LAMYNUS-SOLID-014`, Ellipsoid is L3-014 / `LAMYNUS-SOLID-013`; Boolean Union is
+L3-001 / `LAMYNUS-SOLID-003`. The checklist records both explicitly.
 
 Safe Rust owns validation, curve traversal, borrowed input packing, pending prompts,
 budget accounting, staging and atomic publication. The new C++ exception is scoped to
@@ -53,7 +53,7 @@ NURBS continuity is an existing core limitation, not certified by this batch.
 
 ## Validation
 
-All Cargo commands use `CARGO_TARGET_DIR=L:/om9-target`, `-j 2` and the pinned
+All Cargo commands use `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2` and the pinned
 OCCT 8.0.1 DLL directory on PATH. `kernel.log`, `app.log`, `build.log`, `clippy.log`,
 `review-fixtures.log`, `native-files.log` and `clippy-final.log` record the invocations.
 
@@ -63,7 +63,7 @@ OCCT 8.0.1 DLL directory on PATH. `kernel.log`, `app.log`, `build.log`, `clippy.
 - All 21 Solid bindings have measured Controller menu-dispatch coverage. This is
   distinct from clicking all 21 menu items in a real window.
 - Native app build and Clippy with warnings denied pass.
-- Thirty-three authored `.om9` review files were exported by the passing workflows.
+- Thirty-three authored `.lamx` review files were exported by the passing workflows.
 - Scoped Rust 2024 formatting, whitespace checks, JSON and review-link checks pass.
   Public source audit reports 12,179 source files, 511 icon bindings, 510 SVGs and
   zero errors. Artifact pruning ran: zero removable old runs; cited evidence is kept.
@@ -105,6 +105,6 @@ These prompt rules are proposed only; no repository or installed skill has been 
 
 Approval update, 2026-10-23: the user subsequently answered “Đồng ý ghi vào skill”.
 The approved rules are now recorded in the source and installed feature-port skill,
-under [solid-prompt-contract](../../skills/openmatrix9-feature-port/references/solid-prompt-contract.md).
+under [solid-prompt-contract](../../skills/lamynus-feature-port/references/solid-prompt-contract.md).
 The proposal and receipt above describe the earlier state. The user separately
 answered “Chưa duyệt” for M03-UI, so that gate remains pending.

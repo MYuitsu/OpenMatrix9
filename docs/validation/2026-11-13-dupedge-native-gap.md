@@ -10,7 +10,7 @@ The source-view worker group passed 21 tests; the DupEdge UI group passed 28, wi
 
 ## Native cylinder edge
 
-An authored NativeBrep cylinder saved and reopened in OM9 was selected, and DupEdge extracted its upper circular source edge through the temporary view. Five sampled points had the expected 2 mm radius and z=5 mm, and document snapshots matched through Undo/Redo. This is one simulated UI fixture, not an independent imported file or physical desktop test.
+An authored NativeBrep cylinder saved and reopened in LAMYNUS was selected, and DupEdge extracted its upper circular source edge through the temporary view. Five sampled points had the expected 2 mm radius and z=5 mm, and document snapshots matched through Undo/Redo. This is one simulated UI fixture, not an independent imported file or physical desktop test.
 
 ## Multiple selected native edges
 
@@ -18,9 +18,9 @@ In a saved/reopened NativeBrep box fixture, simulated viewport clicks selected t
 
 ## Authored 3DM trimmed arc import
 
-Batch `native-dupedge-3dm-trimmed-arc`, package 3: three executions of one authored openNURBS quarter-cylinder 3DM fixture, all passed. The admitted exchange host imported it with `BrepMode::RetainOpaque`; the complete document was saved and reopened as OM9. Simulated viewport selection extracted the top quarter-circle, with five samples checked against radius, height and quadrant, both endpoints and their order checked against the fixture generator, and full document snapshots checked through Undo/Redo. The second execution added the endpoint-order assertion; the third checked the source-point screen guard. This checks the fixture's direction, not all orientation parity, desktop interaction, a third-party file, all arc geometry or native peak memory.
+Batch `native-dupedge-3dm-trimmed-arc`, package 3: three executions of one authored openNURBS quarter-cylinder 3DM fixture, all passed. The admitted exchange host imported it with `BrepMode::RetainOpaque`; the complete document was saved and reopened as LAMYNUS. Simulated viewport selection extracted the top quarter-circle, with five samples checked against radius, height and quadrant, both endpoints and their order checked against the fixture generator, and full document snapshots checked through Undo/Redo. The second execution added the endpoint-order assertion; the third checked the source-point screen guard. This checks the fixture's direction, not all orientation parity, desktop interaction, a third-party file, all arc geometry or native peak memory.
 
-Fixture SHA-256 `bacf2611787e0b652ea3fc9f776b627aa6f779537a4b5c048c0c7ecb5a516125`; admitted exchange executable SHA-256 `8bdd11bcb529b9e55b7eeed5e4e80f5741cb2a4d1e4e1c0bd3040347d4817a6c`. Both files were already present in `L:/om9-target`. The current exchange hash differs from the previously recorded hash in the ExtractWireframe evidence; this execution admitted and used the hash measured at test runtime.
+Fixture SHA-256 `bacf2611787e0b652ea3fc9f776b627aa6f779537a4b5c048c0c7ecb5a516125`; admitted exchange executable SHA-256 `8bdd11bcb529b9e55b7eeed5e4e80f5741cb2a4d1e4e1c0bd3040347d4817a6c`. Both files were already present in `L:/lamynus-target`. The current exchange hash differs from the previously recorded hash in the ExtractWireframe evidence; this execution admitted and used the hash measured at test runtime.
 
 One prepared batch remains: `modeling-public-rhino5-generated-exchange` (four fixtures, seven objects); packages 2–8 remain open and the total future batch count is unknown. Next verify representative independent 3DM files and physical desktop once available, while continuing Plan A.
 

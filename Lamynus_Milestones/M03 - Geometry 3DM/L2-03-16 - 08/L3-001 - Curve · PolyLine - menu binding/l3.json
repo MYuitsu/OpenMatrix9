@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-16-001",
+  "id": "LAMYNUS-L3-03-16-001",
   "milestone": "M03",
-  "parent_l2_id": "OM9-L2-03-16",
+  "parent_l2_id": "LAMYNUS-L2-03-16",
   "title": "Curve · PolyLine — menu binding",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -54,7 +54,7 @@
         "script": "! _Polyline _P=N",
         "alt_script": "",
         "alt_label": "",
-        "covered_by_l3": "OM9-L3-03-16-001",
+        "covered_by_l3": "LAMYNUS-L3-03-16-001",
         "status": "COVERED",
         "type": null,
         "default": null,
@@ -148,7 +148,7 @@
       "option:On Mesh: type/default/range/unit/prompt",
       "input:start (0,0,0), end (3,4,0) mm: type/default/range"
     ],
-    "implementation_l4": "OM9-L4-03-16-001-04"
+    "implementation_l4": "LAMYNUS-L4-03-16-001-04"
   },
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "target_implementation_milestone": "M03",
@@ -156,12 +156,12 @@
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/08-febe-matrix-curve-menu-workflows/001-febe-curve-command-polyline/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-03-16-001",
+    "l3_id": "LAMYNUS-L3-03-16-001",
     "capability_id": "cap.03-16.curve-command-polyline",
-    "stable_owner_key": "OM9-L2-03-16/curve-command-polyline",
+    "stable_owner_key": "LAMYNUS-L2-03-16/curve-command-polyline",
     "title": "Curve · PolyLine — menu binding",
     "slug": "curve-command-polyline",
-    "module_id": "OM9-L2-03-16",
+    "module_id": "LAMYNUS-L2-03-16",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/08-febe-matrix-curve-menu-workflows/",
     "l3_path": "specs/03-ms03-curve-surface-solid-3dm/08-febe-matrix-curve-menu-workflows/001-febe-curve-command-polyline/",
     "tag": "febe",
@@ -176,12 +176,12 @@
     "parent_scope": "Curve menu và lệnh chỉnh curve của Matrix8 Book1",
     "parent_exclusions": "Toán học curve dùng Rhino5 / OCCT.",
     "depends_on_module_ids": [
-      "OM9-L2-02-04",
-      "OM9-L2-03-07"
+      "LAMYNUS-L2-02-04",
+      "LAMYNUS-L2-03-07"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-02-04",
-      "OM9-L2-01-05"
+      "LAMYNUS-L2-02-04",
+      "LAMYNUS-L2-01-05"
     ],
     "downstream_consumers": [],
     "origin_manual_refs": [
@@ -243,49 +243,49 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-03-16-001-01",
+      "id": "LAMYNUS-L4-03-16-001-01",
       "title": "Dispatch Contract — Curve · PolyLine — menu binding",
       "file": "M03 - Geometry 3DM/L2-03-16 - 08/L3-001 - Curve · PolyLine - menu binding/L4-01 - Command Dispatch Contract/l4.json",
       "role": "DISPATCH_CONTRACT",
       "depends_on_task_ids": []
     },
     {
-      "id": "OM9-L4-03-16-001-02",
+      "id": "LAMYNUS-L4-03-16-001-02",
       "title": "Wire Ui — Curve · PolyLine — menu binding",
       "file": "M03 - Geometry 3DM/L2-03-16 - 08/L3-001 - Curve · PolyLine - menu binding/L4-02 - Menu and Command UI Integration/l4.json",
       "role": "WIRE_UI",
       "depends_on_task_ids": [
-        "OM9-L4-03-16-001-01",
-        "OM9-L4-02-04-001-03"
+        "LAMYNUS-L4-03-16-001-01",
+        "LAMYNUS-L4-02-04-001-03"
       ]
     },
     {
-      "id": "OM9-L4-03-16-001-03",
+      "id": "LAMYNUS-L4-03-16-001-03",
       "title": "Acceptance — Curve · PolyLine — menu binding",
       "file": "M03 - Geometry 3DM/L2-03-16 - 08/L3-001 - Curve · PolyLine - menu binding/L4-03 - Acceptance and Evidence/l4.json",
       "role": "ACCEPTANCE",
       "depends_on_task_ids": [
-        "OM9-L4-03-16-001-02"
+        "LAMYNUS-L4-03-16-001-02"
       ]
     },
     {
-      "id": "OM9-L4-03-16-001-04",
+      "id": "LAMYNUS-L4-03-16-001-04",
       "title": "Parameter Implementation — Curve · PolyLine — menu binding",
       "file": "M03 - Geometry 3DM/L2-03-16 - 08/L3-001 - Curve · PolyLine - menu binding/L4-04 - Parameter Implementation/l4.json",
       "role": "PARAMETER_IMPLEMENTATION",
       "depends_on_task_ids": [
-        "OM9-L4-03-16-001-01",
-        "OM9-L4-03-16-001-02",
-        "OM9-L4-03-16-001-03"
+        "LAMYNUS-L4-03-16-001-01",
+        "LAMYNUS-L4-03-16-001-02",
+        "LAMYNUS-L4-03-16-001-03"
       ]
     }
   ],
   "l4_status": "L4_ACCEPTED_ON_AUTOMATED_EVIDENCE_MANUAL_UI_PENDING",
   "task_ids": [
-    "OM9-L4-03-16-001-01",
-    "OM9-L4-03-16-001-02",
-    "OM9-L4-03-16-001-03",
-    "OM9-L4-03-16-001-04"
+    "LAMYNUS-L4-03-16-001-01",
+    "LAMYNUS-L4-03-16-001-02",
+    "LAMYNUS-L4-03-16-001-03",
+    "LAMYNUS-L4-03-16-001-04"
   ],
   "m03_luna_execution_contract": {
     "target_implementation_milestone": "M03",
@@ -315,17 +315,17 @@
     ],
     "source_reference_review_only": true,
     "api_owner_candidates": [
-      "OM9-L3-02-04-001"
+      "LAMYNUS-L3-02-04-001"
     ],
     "api_owner_resolution_status": "CANDIDATE_REQUIRES_LOCAL_TEST",
     "technical_decisions": [
       "Matrix menu item chỉ dispatch qua qymcad/src/command_catalog.rs / command bus; không tạo một kernel thao tác song song.",
       "Dùng cùng command descriptor, typed options và selection giữa menu, command line và toolbar; kiểm tra disable state khi backend vắng mặt.",
       "Nếu không có owner L3 xác minh được, trạng thái BLOCKED_OWNER, không coi một menu item render thành PASS.",
-      "Ứng viên owner L3: OM9-L3-02-04-001; phải kiểm chứng API và test trước khi bật menu."
+      "Ứng viên owner L3: LAMYNUS-L3-02-04-001; phải kiểm chứng API và test trước khi bật menu."
     ],
     "fixture_design": {
-      "case_id": "OM9-L3-03-16-001-GOLDEN",
+      "case_id": "LAMYNUS-L3-03-16-001-GOLDEN",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "input": {
         "command": "Curve · PolyLine — menu binding",
@@ -354,10 +354,10 @@
       "manual_preview": true
     },
     "golden_test_design": {
-      "fixture_id": "OM9-L3-03-16-001-POSITIVE",
+      "fixture_id": "LAMYNUS-L3-03-16-001-POSITIVE",
       "input": "start (0,0,0), end (3,4,0) mm",
       "positive_assertions": "line length=5 mm for line fixture; command exits cleanly",
-      "negative_fixture_id": "OM9-L3-03-16-001-NEGATIVE",
+      "negative_fixture_id": "LAMYNUS-L3-03-16-001-NEGATIVE",
       "negative_assertions": "no typed selection, invalid numerical option, locked layer, missing backend owner → visible refusal, no document change, no fake success",
       "status": "DESIGN_ONLY_NOT_EXECUTED",
       "rust_test_name_to_create": "m03_03_16_001"
@@ -400,8 +400,8 @@
       "proposed_command_unrunnable_until_test_registered": "cargo test -p qymcad m03_03_16_001 -- --exact",
       "test_registration_state": "PLANNED_TEST_NOT_PRESENT",
       "register_test_in_existing_crate_first": true,
-      "expected_positive_fixture_ref": "OM9-L3-03-16-001-POSITIVE",
-      "expected_negative_fixture_ref": "OM9-L3-03-16-001-NEGATIVE",
+      "expected_positive_fixture_ref": "LAMYNUS-L3-03-16-001-POSITIVE",
+      "expected_negative_fixture_ref": "LAMYNUS-L3-03-16-001-NEGATIVE",
       "source_golden_input_from_parent": "start (0,0,0), end (3,4,0) mm",
       "parent_golden_positive_oracle": "line length=5 mm for line fixture; command exits cleanly",
       "parent_golden_negative_oracle": "no typed selection, invalid numerical option, locked layer, missing backend owner → visible refusal, no document change, no fake success",
@@ -446,7 +446,7 @@
     "polyline_enter_2026_12_29": {
       "status": "EGUI_VALIDATED_PHYSICAL_KEYBOARD_PENDING",
       "feature_ids": [
-        "OM9-L3-03-16-001"
+        "LAMYNUS-L3-03-16-001"
       ],
       "evidence": "docs/validation/2026-12-29-polyline-enter.md",
       "tests_passed": 42
@@ -465,13 +465,13 @@
       "test": "crates/lamynus-app/tests/curve_menu.rs"
     },
     "evidence": [
-      "implementation/design/M03/OM9-L3-03-16-001/dispatch_contract.json",
-      "implementation/design/M03/OM9-L3-03-16-001/wire_ui.json",
-      "implementation/design/M03/OM9-L3-03-16-001/source_crosswalk.json",
-      "implementation/design/M03/OM9-L3-03-16-001/api.md",
-      "implementation/fixtures/M03/OM9-L3-03-16-001/positive.json",
-      "implementation/fixtures/M03/OM9-L3-03-16-001/negative.json",
-      "implementation/evidence/M03/OM9-L3-03-16-001/",
+      "implementation/design/M03/LAMYNUS-L3-03-16-001/dispatch_contract.json",
+      "implementation/design/M03/LAMYNUS-L3-03-16-001/wire_ui.json",
+      "implementation/design/M03/LAMYNUS-L3-03-16-001/source_crosswalk.json",
+      "implementation/design/M03/LAMYNUS-L3-03-16-001/api.md",
+      "implementation/fixtures/M03/LAMYNUS-L3-03-16-001/positive.json",
+      "implementation/fixtures/M03/LAMYNUS-L3-03-16-001/negative.json",
+      "implementation/evidence/M03/LAMYNUS-L3-03-16-001/",
       "implementation/evidence/M03/2026-10-23-l2-03-16-checks.json",
       "implementation/evidence/AFTER/m03-l2-03-16-curve-menu-2026-10-26/receipt.json"
     ],
@@ -480,9 +480,9 @@
       "cargo test -p lamynus-app (curve command regressions): 320 passed, 0 failed"
     ],
     "l4_evidence": {
-      "OM9-L4-03-16-001-01": "1/1",
-      "OM9-L4-03-16-001-02": "1/1",
-      "OM9-L4-03-16-001-03": "1/1"
+      "LAMYNUS-L4-03-16-001-01": "1/1",
+      "LAMYNUS-L4-03-16-001-02": "1/1",
+      "LAMYNUS-L4-03-16-001-03": "1/1"
     },
     "human_approval": null,
     "manual_gate": "M03-UI",
@@ -535,7 +535,7 @@
     },
     "menu_binding": {
       "date": "2026-10-26",
-      "feature": "OM9-CURVE-001",
+      "feature": "LAMYNUS-CURVE-001",
       "menu_label": "PolyLine",
       "menu_icon": "CurvePolylinePolyline",
       "documented_script": "Polyline",

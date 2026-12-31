@@ -46,8 +46,8 @@ Performance:
   - every edge ends on its vertices;
   - faces bounded only by their surface's own sides, seam and poles get no loops.
 
-  `om9_occt_edge_nurbs` returns every edge in the display's edge order.
-- `creation_bridge.cpp` `om9_occt_trimmed_face` has two changes:
+  `lamynus_occt_edge_nurbs` returns every edge in the display's edge order.
+- `creation_bridge.cpp` `lamynus_occt_trimmed_face` has two changes:
   - loops are chained vertex to vertex in the order given (previously `BRepBuilderAPI_MakeWire` searched by position, which joins a seam point passed twice to the wrong edge);
   - on closed surfaces each p-curve is moved by whole periods so that it continues the previous one.
 - `editing.rs` `sew_faces` builds `trimmed_face`s, then calls `sew_all`, then checks for a closed solid.
@@ -91,7 +91,7 @@ Linux (no kernel):
   - Untrim on a Rhino-trimmed plane with a placement removes the trim record and keeps two loops in world position;
   - ExtrudeCrv Solid gives one object (the display prism within 0.1 % of π r² h);
 - all add-on crates' tests;
-- `cargo check -p om9-app` with `occt-brep` (type check against the kernel API).
+- `cargo check -p lamynus-app` with `occt-brep` (type check against the kernel API).
 
 ## Known limits
 

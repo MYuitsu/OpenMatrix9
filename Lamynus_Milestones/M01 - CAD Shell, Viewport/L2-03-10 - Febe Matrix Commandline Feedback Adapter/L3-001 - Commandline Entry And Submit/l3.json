@@ -1,17 +1,17 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-10-001",
+  "id": "LAMYNUS-L3-03-10-001",
   "milestone": "M01",
-  "parent_l2_id": "OM9-L2-03-10",
+  "parent_l2_id": "LAMYNUS-L2-03-10",
   "title": "Commandline Entry And Submit",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-03-10-001",
+    "l3_id": "LAMYNUS-L3-03-10-001",
     "capability_id": "cap.03-10.commandline-entry-and-submit",
-    "stable_owner_key": "OM9-L2-03-10/commandline-entry-and-submit",
+    "stable_owner_key": "LAMYNUS-L2-03-10/commandline-entry-and-submit",
     "title": "Commandline Entry And Submit",
     "slug": "commandline-entry-and-submit",
-    "module_id": "OM9-L2-03-10",
+    "module_id": "LAMYNUS-L2-03-10",
     "tag": "febe",
     "implementation_role": "ui_command_adapter",
     "milestone_id": "M01",
@@ -23,11 +23,11 @@
     "parent_scope": "Command Line kiểu Rhino/Matrix, prompt, options/history",
     "parent_exclusions": "Command execution engine thuộc CAD Base.",
     "depends_on_module_ids": [
-      "OM9-L2-01-02",
-      "OM9-L2-03-07"
+      "LAMYNUS-L2-01-02",
+      "LAMYNUS-L2-03-07"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-01-02"
+      "LAMYNUS-L2-01-02"
     ],
     "downstream_consumers": [],
     "origin_manual_refs": [
@@ -90,9 +90,9 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-03-10-001",
-    "module_id": "OM9-L2-03-10",
-    "owner_key": "OM9-L2-03-10/commandline-entry-and-submit",
+    "l3_id": "LAMYNUS-L3-03-10-001",
+    "module_id": "LAMYNUS-L2-03-10",
+    "owner_key": "LAMYNUS-L2-03-10/commandline-entry-and-submit",
     "title": "Commandline Entry And Submit",
     "goal_from_canonical": "type named commands and Enter submit",
     "execution_stage": "E02",
@@ -158,11 +158,11 @@
     "reuse_approval_condition": "Audit local checkout at pinned SHA, compile/tests, M00 human legal approval; do not infer ready from static GitHub read.",
     "implementation_owner_policy": "One owning L2, UI modules dispatch only. No source code changes in vendor-research/ unless approved fork.",
     "l4_task_ids": [
-      "OM9-L4-03-10-001-01",
-      "OM9-L4-03-10-001-02",
-      "OM9-L4-03-10-001-03",
-      "OM9-L4-03-10-001-04",
-      "OM9-L4-03-10-001-05"
+      "LAMYNUS-L4-03-10-001-01",
+      "LAMYNUS-L4-03-10-001-02",
+      "LAMYNUS-L4-03-10-001-03",
+      "LAMYNUS-L4-03-10-001-04",
+      "LAMYNUS-L4-03-10-001-05"
     ],
     "objectives": [
       "Define typed seam + explicitly testable oracle",
@@ -172,31 +172,31 @@
     ]
   },
   "task_ids": [
-    "OM9-L4-03-10-001-01",
-    "OM9-L4-03-10-001-02",
-    "OM9-L4-03-10-001-03",
-    "OM9-L4-03-10-001-04",
-    "OM9-L4-03-10-001-05"
+    "LAMYNUS-L4-03-10-001-01",
+    "LAMYNUS-L4-03-10-001-02",
+    "LAMYNUS-L4-03-10-001-03",
+    "LAMYNUS-L4-03-10-001-04",
+    "LAMYNUS-L4-03-10-001-05"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-03-10-001-01",
+      "id": "LAMYNUS-L4-03-10-001-01",
       "file": "M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-001 - Commandline Entry And Submit/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-03-10-001-02",
+      "id": "LAMYNUS-L4-03-10-001-02",
       "file": "M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-001 - Commandline Entry And Submit/L4-02 - API Contract and Test Design/l4.json"
     },
     {
-      "id": "OM9-L4-03-10-001-03",
+      "id": "LAMYNUS-L4-03-10-001-03",
       "file": "M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-001 - Commandline Entry And Submit/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-03-10-001-04",
+      "id": "LAMYNUS-L4-03-10-001-04",
       "file": "M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-001 - Commandline Entry And Submit/L4-04 - Integration/l4.json"
     },
     {
-      "id": "OM9-L4-03-10-001-05",
+      "id": "LAMYNUS-L4-03-10-001-05",
       "file": "M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-001 - Commandline Entry And Submit/L4-05 - Acceptance Test/l4.json"
     }
   ],
@@ -218,7 +218,7 @@
       "lamynus-app --lib 320 passed (3 pre-existing icon-size/Split failures)"
     ],
     "evidence": [
-      "implementation/design/M01/OM9-L2-03-10/README.md",
+      "implementation/design/M01/LAMYNUS-L2-03-10/README.md",
       "implementation/evidence/M01/2026-10-22-l2-03-10-commandline-feedback.json",
       "docs/validation/2026-11-01-command-suggestions.md"
     ],

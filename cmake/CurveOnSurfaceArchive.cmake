@@ -1,4 +1,4 @@
-# OM9-FILE-012: audited generated SDK source, never mutate the dependency checkout.
+# LAMYNUS-FILE-012: audited generated SDK source, never mutate the dependency checkout.
 function(lamynus_repair_curve_on_surface_read target sdk_root expected_sha)
     set(original_path "${sdk_root}/opennurbs_curveonsurface.cpp")
     set(repair_path "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../Gui/ThreeDmCurveOnSurfaceRead.inc")
@@ -44,6 +44,6 @@ function(lamynus_repair_curve_on_surface_read target sdk_root expected_sha)
     set_property(TARGET ${target} PROPERTY SOURCES "${updated}")
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${original_path}" "${repair_path}")
     file(CONFIGURE OUTPUT "${directory}/repair.txt" CONTENT
-        "OM9-FILE-012 CurveOnSurface::Read only\nupstream_normalized_sha256=${actual_sha}\nupstream_source=${original_path}\nrepair_source=${repair_path}\n" @ONLY)
+        "LAMYNUS-FILE-012 CurveOnSurface::Read only\nupstream_normalized_sha256=${actual_sha}\nupstream_source=${original_path}\nrepair_source=${repair_path}\n" @ONLY)
     message(STATUS "Lamynus audited CurveOnSurface child Read repair for ${target}; original SDK source unchanged")
 endfunction()

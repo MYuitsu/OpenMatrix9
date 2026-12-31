@@ -1,17 +1,17 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-14-006",
+  "id": "LAMYNUS-L3-03-14-006",
   "milestone": "M01",
-  "parent_l2_id": "OM9-L2-03-14",
+  "parent_l2_id": "LAMYNUS-L2-03-14",
   "title": "Superselect By Jewelry Object Type",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-03-14-006",
+    "l3_id": "LAMYNUS-L3-03-14-006",
     "capability_id": "cap.03-14.superselect-by-jewelry-object-type",
-    "stable_owner_key": "OM9-L2-03-14/superselect-by-jewelry-object-type",
+    "stable_owner_key": "LAMYNUS-L2-03-14/superselect-by-jewelry-object-type",
     "title": "Superselect By Jewelry Object Type",
     "slug": "superselect-by-jewelry-object-type",
-    "module_id": "OM9-L2-03-14",
+    "module_id": "LAMYNUS-L2-03-14",
     "tag": "febe",
     "implementation_role": "ui_command_adapter",
     "milestone_id": "M01",
@@ -23,12 +23,12 @@
     "parent_scope": "Layers palette, Object Info, SuperSelect cần modeling",
     "parent_exclusions": "Layer data owner thuộc CAD Base.",
     "depends_on_module_ids": [
-      "OM9-L2-01-03",
-      "OM9-L2-01-01"
+      "LAMYNUS-L2-01-03",
+      "LAMYNUS-L2-01-01"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-01-03",
-      "OM9-L2-01-07"
+      "LAMYNUS-L2-01-03",
+      "LAMYNUS-L2-01-07"
     ],
     "downstream_consumers": [
       "matrix-layer-palette"
@@ -93,9 +93,9 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-03-14-006",
-    "module_id": "OM9-L2-03-14",
-    "owner_key": "OM9-L2-03-14/superselect-by-jewelry-object-type",
+    "l3_id": "LAMYNUS-L3-03-14-006",
+    "module_id": "LAMYNUS-L2-03-14",
+    "owner_key": "LAMYNUS-L2-03-14/superselect-by-jewelry-object-type",
     "title": "Superselect By Jewelry Object Type",
     "goal_from_canonical": "filter/select bad/open/duplicate/gem entities",
     "execution_stage": "E02",
@@ -168,10 +168,10 @@
     "reuse_approval_condition": "Audit local checkout at pinned SHA, compile/tests, M00 human legal approval; do not infer ready from static GitHub read.",
     "implementation_owner_policy": "One owning L2, UI modules dispatch only. No source code changes in vendor-research/ unless approved fork.",
     "l4_task_ids": [
-      "OM9-L4-03-14-006-01",
-      "OM9-L4-03-14-006-02",
-      "OM9-L4-03-14-006-03",
-      "OM9-L4-03-14-006-05"
+      "LAMYNUS-L4-03-14-006-01",
+      "LAMYNUS-L4-03-14-006-02",
+      "LAMYNUS-L4-03-14-006-03",
+      "LAMYNUS-L4-03-14-006-05"
     ],
     "objectives": [
       "Define typed seam + explicitly testable oracle",
@@ -181,26 +181,26 @@
     ]
   },
   "task_ids": [
-    "OM9-L4-03-14-006-01",
-    "OM9-L4-03-14-006-02",
-    "OM9-L4-03-14-006-03",
-    "OM9-L4-03-14-006-05"
+    "LAMYNUS-L4-03-14-006-01",
+    "LAMYNUS-L4-03-14-006-02",
+    "LAMYNUS-L4-03-14-006-03",
+    "LAMYNUS-L4-03-14-006-05"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-03-14-006-01",
+      "id": "LAMYNUS-L4-03-14-006-01",
       "file": "M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/L3-006 - Superselect By Jewelry Object Type/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-03-14-006-02",
+      "id": "LAMYNUS-L4-03-14-006-02",
       "file": "M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/L3-006 - Superselect By Jewelry Object Type/L4-02 - API Contract and Test/l4.json"
     },
     {
-      "id": "OM9-L4-03-14-006-03",
+      "id": "LAMYNUS-L4-03-14-006-03",
       "file": "M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/L3-006 - Superselect By Jewelry Object Type/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-03-14-006-05",
+      "id": "LAMYNUS-L4-03-14-006-05",
       "file": "M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/L3-006 - Superselect By Jewelry Object Type/L4-05 - Acceptance Test/l4.json"
     }
   ]

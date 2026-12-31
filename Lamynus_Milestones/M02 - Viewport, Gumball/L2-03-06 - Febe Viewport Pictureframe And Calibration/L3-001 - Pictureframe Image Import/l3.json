@@ -1,17 +1,17 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-06-001",
+  "id": "LAMYNUS-L3-03-06-001",
   "milestone": "M02",
-  "parent_l2_id": "OM9-L2-03-06",
+  "parent_l2_id": "LAMYNUS-L2-03-06",
   "title": "Pictureframe Image Import",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-03-06-001",
+    "l3_id": "LAMYNUS-L3-03-06-001",
     "capability_id": "cap.03-06.pictureframe-image-import",
-    "stable_owner_key": "OM9-L2-03-06/pictureframe-image-import",
+    "stable_owner_key": "LAMYNUS-L2-03-06/pictureframe-image-import",
     "title": "Pictureframe Image Import",
     "slug": "pictureframe-image-import",
-    "module_id": "OM9-L2-03-06",
+    "module_id": "LAMYNUS-L2-03-06",
     "tag": "febe",
     "implementation_role": "interactive_feature",
     "milestone_id": "M02",
@@ -23,7 +23,7 @@
     "parent_scope": "Picture Frame và scale tham chiếu ảnh",
     "parent_exclusions": "Không phải Blueprint Clayoo.",
     "depends_on_module_ids": [
-      "OM9-L2-03-01"
+      "LAMYNUS-L2-03-01"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -74,9 +74,9 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-03-06-001",
+    "l3_id": "LAMYNUS-L3-03-06-001",
     "title": "Pictureframe Image Import",
-    "owner_module_id": "OM9-L2-03-06",
+    "owner_module_id": "LAMYNUS-L2-03-06",
     "tag": "febe",
     "risk": "NORMAL",
     "mini_gate_id": "G02-D",
@@ -125,47 +125,47 @@
     "depends_on_l3_ids": [],
     "deferred_integration": null,
     "l4_task_ids": [
-      "OM9-L4-03-06-001-01",
-      "OM9-L4-03-06-001-02",
-      "OM9-L4-03-06-001-03",
-      "OM9-L4-03-06-001-04",
-      "OM9-L4-03-06-001-06"
+      "LAMYNUS-L4-03-06-001-01",
+      "LAMYNUS-L4-03-06-001-02",
+      "LAMYNUS-L4-03-06-001-03",
+      "LAMYNUS-L4-03-06-001-04",
+      "LAMYNUS-L4-03-06-001-06"
     ],
     "l4_count": 5,
     "qymcad_symbol_candidate_hints_not_proven_feature_equivalence": "qymcad-core/src/model.rs: Project; qymcad-io/src/project_file.rs: save_project_with_brep"
   },
   "task_ids": [
-    "OM9-L4-03-06-001-01",
-    "OM9-L4-03-06-001-02",
-    "OM9-L4-03-06-001-03",
-    "OM9-L4-03-06-001-04",
-    "OM9-L4-03-06-001-06"
+    "LAMYNUS-L4-03-06-001-01",
+    "LAMYNUS-L4-03-06-001-02",
+    "LAMYNUS-L4-03-06-001-03",
+    "LAMYNUS-L4-03-06-001-04",
+    "LAMYNUS-L4-03-06-001-06"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-03-06-001-01",
+      "id": "LAMYNUS-L4-03-06-001-01",
       "file": "M02 - Viewport, Gumball/L2-03-06 - Febe Viewport Pictureframe And Calibration/L3-001 - Pictureframe Image Import/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-03-06-001-02",
+      "id": "LAMYNUS-L4-03-06-001-02",
       "file": "M02 - Viewport, Gumball/L2-03-06 - Febe Viewport Pictureframe And Calibration/L3-001 - Pictureframe Image Import/L4-02 - API Contract and Test Design/l4.json"
     },
     {
-      "id": "OM9-L4-03-06-001-03",
+      "id": "LAMYNUS-L4-03-06-001-03",
       "file": "M02 - Viewport, Gumball/L2-03-06 - Febe Viewport Pictureframe And Calibration/L3-001 - Pictureframe Image Import/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-03-06-001-04",
+      "id": "LAMYNUS-L4-03-06-001-04",
       "file": "M02 - Viewport, Gumball/L2-03-06 - Febe Viewport Pictureframe And Calibration/L3-001 - Pictureframe Image Import/L4-04 - Integration/l4.json"
     },
     {
-      "id": "OM9-L4-03-06-001-06",
+      "id": "LAMYNUS-L4-03-06-001-06",
       "file": "M02 - Viewport, Gumball/L2-03-06 - Febe Viewport Pictureframe And Calibration/L3-001 - Pictureframe Image Import/L4-06 - Acceptance Test/l4.json"
     }
   ],
   "proposed_fixture": {
     "fixture_id": "G02-D-03-06-001",
-    "l3_id": "OM9-L3-03-06-001",
+    "l3_id": "LAMYNUS-L3-03-06-001",
     "fixture_status": "REFERENCE_BLUEPRINT_NOT_RUNTIME",
     "positive": {
       "setup": "Import PNG 100×100 gắn quad 20×20 mm vào active plane",
@@ -198,10 +198,10 @@
     "target": "standalone Rust Lamynus",
     "scope": "RasterAsset::from_encoded decodes PNG/JPEG and bounds the immutable bytes; PictureFrame::import_png builds a 20x20 mm quad on the active CPlane for a 100x100 source.",
     "evidence": [
-      "implementation/design/M02/OM9-L3-03-06-001/api.md",
-      "implementation/evidence/M02/OM9-L3-03-06-001/OM9-L4-03-06-001-03-implementation.json",
-      "implementation/evidence/M02/OM9-L3-03-06-001/OM9-L4-03-06-001-04-integration.json",
-      "implementation/evidence/M02/OM9-L3-03-06-001/OM9-L4-03-06-001-06-acceptance.md"
+      "implementation/design/M02/LAMYNUS-L3-03-06-001/api.md",
+      "implementation/evidence/M02/LAMYNUS-L3-03-06-001/LAMYNUS-L4-03-06-001-03-implementation.json",
+      "implementation/evidence/M02/LAMYNUS-L3-03-06-001/LAMYNUS-L4-03-06-001-04-integration.json",
+      "implementation/evidence/M02/LAMYNUS-L3-03-06-001/LAMYNUS-L4-03-06-001-06-acceptance.md"
     ],
     "tests": [
       "lamynus-app pictureframe unit: 6 passed",
@@ -215,15 +215,15 @@
       "date": "2026-10-22",
       "status": "AUTOMATED_TARGET_VALIDATED",
       "manual_gate": "M02-UI",
-      "design": "implementation/design/M02/OM9-L3-03-06-001/api.md",
+      "design": "implementation/design/M02/LAMYNUS-L3-03-06-001/api.md",
       "fixtures": [
-        "implementation/fixtures/M02/OM9-L3-03-06-001/positive.json",
-        "implementation/fixtures/M02/OM9-L3-03-06-001/negative.json"
+        "implementation/fixtures/M02/LAMYNUS-L3-03-06-001/positive.json",
+        "implementation/fixtures/M02/LAMYNUS-L3-03-06-001/negative.json"
       ],
       "evidence": [
-        "implementation/evidence/M02/OM9-L3-03-06-001/OM9-L4-03-06-001-03-implementation.json",
-        "implementation/evidence/M02/OM9-L3-03-06-001/OM9-L4-03-06-001-04-integration.json",
-        "implementation/evidence/M02/OM9-L3-03-06-001/OM9-L4-03-06-001-06-acceptance.md"
+        "implementation/evidence/M02/LAMYNUS-L3-03-06-001/LAMYNUS-L4-03-06-001-03-implementation.json",
+        "implementation/evidence/M02/LAMYNUS-L3-03-06-001/LAMYNUS-L4-03-06-001-04-integration.json",
+        "implementation/evidence/M02/LAMYNUS-L3-03-06-001/LAMYNUS-L4-03-06-001-06-acceptance.md"
       ],
       "acceptance": "A 100x100 PNG produces a 20x20 mm quad on the active plane; malformed bytes return a typed error and create no quad."
     }

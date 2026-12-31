@@ -1,13 +1,13 @@
 {
   "level": "L2",
-  "id": "OM9-L2-03-12",
+  "id": "LAMYNUS-L2-03-12",
   "milestone": "M04",
   "title": "03-febe-matrix-builder-styles-and-presets",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "Preset/Style theo Builder, snapshot các tham số thiết kế",
   "source_original_path": "specs/04-ms04-builder-history-ring/03-febe-matrix-builder-styles-and-presets/module.json",
   "definition": {
-    "module_id": "OM9-L2-03-12",
+    "module_id": "LAMYNUS-L2-03-12",
     "milestone_id": "M04",
     "module_path": "specs/04-ms04-builder-history-ring/03-febe-matrix-builder-styles-and-presets/",
     "tag": "febe",
@@ -31,8 +31,8 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-03-11",
-      "OM9-L2-01-12"
+      "LAMYNUS-L2-03-11",
+      "LAMYNUS-L2-01-12"
     ],
     "downstream_contracts": [
       "builder-parameter-presets"
@@ -48,32 +48,32 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-03-12-001",
+      "id": "LAMYNUS-L3-03-12-001",
       "file": "M04 - Builder and History/L2-03-12 - 03-febe-matrix-builder-styles-and-presets/L3-001 - Builder Style Param Snapshot Schema/l3.json",
       "target_implementation_milestone": "M04"
     },
     {
-      "id": "OM9-L3-03-12-002",
+      "id": "LAMYNUS-L3-03-12-002",
       "file": "M04 - Builder and History/L2-03-12 - 03-febe-matrix-builder-styles-and-presets/L3-002 - Builder Style Browser And Thumbnail/l3.json",
       "target_implementation_milestone": "M04"
     },
     {
-      "id": "OM9-L3-03-12-003",
+      "id": "LAMYNUS-L3-03-12-003",
       "file": "M04 - Builder and History/L2-03-12 - 03-febe-matrix-builder-styles-and-presets/L3-003 - Builder Style Apply And Preview/l3.json",
       "target_implementation_milestone": "M04"
     },
     {
-      "id": "OM9-L3-03-12-004",
+      "id": "LAMYNUS-L3-03-12-004",
       "file": "M04 - Builder and History/L2-03-12 - 03-febe-matrix-builder-styles-and-presets/L3-004 - Builder Style Save New Name/l3.json",
       "target_implementation_milestone": "M04"
     },
     {
-      "id": "OM9-L3-03-12-005",
+      "id": "LAMYNUS-L3-03-12-005",
       "file": "M04 - Builder and History/L2-03-12 - 03-febe-matrix-builder-styles-and-presets/L3-005 - Builder Style Mode And Shape Filter/l3.json",
       "target_implementation_milestone": "M04"
     },
     {
-      "id": "OM9-L3-03-12-006",
+      "id": "LAMYNUS-L3-03-12-006",
       "file": "M04 - Builder and History/L2-03-12 - 03-febe-matrix-builder-styles-and-presets/L3-006 - Builder Style Match Attributes/l3.json",
       "target_implementation_milestone": "M04"
     }
@@ -84,7 +84,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-03-12",
+    "delivery_owner": "LAMYNUS-L2-03-12",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M04",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -105,12 +105,12 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-03-12-001",
-      "OM9-L3-03-12-002",
-      "OM9-L3-03-12-003",
-      "OM9-L3-03-12-004",
-      "OM9-L3-03-12-005",
-      "OM9-L3-03-12-006"
+      "LAMYNUS-L3-03-12-001",
+      "LAMYNUS-L3-03-12-002",
+      "LAMYNUS-L3-03-12-003",
+      "LAMYNUS-L3-03-12-004",
+      "LAMYNUS-L3-03-12-005",
+      "LAMYNUS-L3-03-12-006"
     ]
   },
   "runtime_implementation": {
@@ -129,19 +129,19 @@
       ]
     },
     "evidence": [
-      "implementation/evidence/M04/OM9-L2-03-12/observed.json",
-      "implementation/evidence/M04/OM9-L2-03-12/README.md",
-      "implementation/evidence/M04/OM9-L2-03-12/core-builder-style.log",
-      "implementation/evidence/M04/OM9-L2-03-12/app-builder-styles.log",
-      "implementation/evidence/M04/OM9-L2-03-12/workspace-check.log"
+      "implementation/evidence/M04/LAMYNUS-L2-03-12/observed.json",
+      "implementation/evidence/M04/LAMYNUS-L2-03-12/README.md",
+      "implementation/evidence/M04/LAMYNUS-L2-03-12/core-builder-style.log",
+      "implementation/evidence/M04/LAMYNUS-L2-03-12/app-builder-styles.log",
+      "implementation/evidence/M04/LAMYNUS-L2-03-12/workspace-check.log"
     ],
     "l3_coverage": {
-      "OM9-L3-03-12-001": "automated_verified_manual_gate_open",
-      "OM9-L3-03-12-002": "automated_verified_manual_gate_open",
-      "OM9-L3-03-12-003": "automated_verified_manual_gate_open",
-      "OM9-L3-03-12-004": "automated_verified_manual_gate_open",
-      "OM9-L3-03-12-005": "automated_verified_manual_gate_open",
-      "OM9-L3-03-12-006": "automated_verified_manual_gate_open"
+      "LAMYNUS-L3-03-12-001": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-03-12-002": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-03-12-003": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-03-12-004": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-03-12-005": "automated_verified_manual_gate_open",
+      "LAMYNUS-L3-03-12-006": "automated_verified_manual_gate_open"
     },
     "tests": [
       "core-builder-style.log: exit 0",

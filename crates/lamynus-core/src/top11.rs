@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Matrix Top 11 command service (OM9-L2-03-08).
+//! Matrix Top 11 command service (LAMYNUS-L2-03-08).
 //!
 //! The Top 11 are command adapters, not a second geometry kernel: duplicate, mirror,
 //! move/rotate, point display, explode/join/split/trim all call the existing curve,
@@ -102,17 +102,17 @@ impl Top11Action {
     /// Core requirement id from `docs/core-requirements.json`.
     pub fn feature_id(self) -> &'static str {
         match self {
-            Self::ControlPoints => "OM9-TOP11-001",
-            Self::Duplicate => "OM9-TOP11-002",
-            Self::EditPoints => "OM9-TOP11-003",
-            Self::Mirror => "OM9-TOP11-004",
-            Self::Explode => "OM9-TOP11-005",
-            Self::Move => "OM9-TOP11-006",
-            Self::Rotate => "OM9-TOP11-007",
-            Self::Join => "OM9-TOP11-008",
-            Self::Split => "OM9-TOP11-009",
-            Self::Trim => "OM9-TOP11-010",
-            Self::RingRail => "OM9-TOP11-011",
+            Self::ControlPoints => "LAMYNUS-TOP11-001",
+            Self::Duplicate => "LAMYNUS-TOP11-002",
+            Self::EditPoints => "LAMYNUS-TOP11-003",
+            Self::Mirror => "LAMYNUS-TOP11-004",
+            Self::Explode => "LAMYNUS-TOP11-005",
+            Self::Move => "LAMYNUS-TOP11-006",
+            Self::Rotate => "LAMYNUS-TOP11-007",
+            Self::Join => "LAMYNUS-TOP11-008",
+            Self::Split => "LAMYNUS-TOP11-009",
+            Self::Trim => "LAMYNUS-TOP11-010",
+            Self::RingRail => "LAMYNUS-TOP11-011",
         }
     }
 

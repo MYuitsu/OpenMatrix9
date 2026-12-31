@@ -1,6 +1,6 @@
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 5.19s
-     Running tests\snap_panel_modes.rs (L:/om9-target\debug\deps\snap_panel_modes-432321f511cf99a6.exe)
+     Running tests\snap_panel_modes.rs (L:/lamynus-target\debug\deps\snap_panel_modes-432321f511cf99a6.exe)
 
 running 4 tests
 test project_projects_to_the_active_cplane_without_changing_it ... ok

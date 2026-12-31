@@ -7,7 +7,7 @@ Rust owns a validated value-only analytic model and versioned JSON. Native C++
 only reads native frames/parameters and uses the existing caller-output ABI
 and aggregate support budget. Python is only the authored real-host fixture.
 
-OM9 schema choice: native-local origin and explicit orthonormal axes (including
+LAMYNUS schema choice: native-local origin and explicit orthonormal axes (including
 indirect surface frames), typed parameters and `occt_native` parameter convention.
 Line keeps its native unit direction without inventing transverse axes. Natural
 domains distinguish unbounded support from finite edge/face restrictions. UV

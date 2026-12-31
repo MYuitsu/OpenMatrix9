@@ -1,7 +1,7 @@
-# M01 backend trio — implementation checklist (OM9-L2-01-08 → OM9-L2-01-02 → OM9-L2-01-03)
+# M01 backend trio — implementation checklist (LAMYNUS-L2-01-08 → LAMYNUS-L2-01-02 → LAMYNUS-L2-01-03)
 
-Goal: close the gaps found in the audit so `OM9-L3-01-01-002` / `-003` stop being
-`BLOCKED_DEPENDENCY`. Design per module: `OM9-L2-01-0{8,2,3}/{crosswalk.json, api.md, oracles.json}`.
+Goal: close the gaps found in the audit so `LAMYNUS-L3-01-01-002` / `-003` stop being
+`BLOCKED_DEPENDENCY`. Design per module: `LAMYNUS-L2-01-0{8,2,3}/{crosswalk.json, api.md, oracles.json}`.
 Stub hand-off for the orchestrator: `.agents/tasks/m01-l2-01-02-03-backend/stub-integration-note.md`.
 
 Audit result: L2-01-08 0 DONE / 6 PARTIAL / 1 MISSING · L2-01-02 3 / 7 / 1 · L2-01-03 2 / 8 / 3.
@@ -12,7 +12,7 @@ Audit result: L2-01-08 0 DONE / 6 PARTIAL / 1 MISSING · L2-01-02 3 / 7 / 1 · L
 - **Do not edit** (concurrent UI workflow): `standalone/crates/lamynus-app/src/ui.rs`, `src/ui/**`,
   `src/dock_layout.rs`, `src/workbench_regions.rs`, `tests/workbench_regions*.rs`,
   `tests/shell_docking.rs`, `tests/status_bar_overlap.rs`, `tools/validate_m01_*.py`,
-  `.agents/tasks/m01-l3-003-panels/`, `implementation/*/M01/OM9-L3-01-01-003/`. Also never edit
+  `.agents/tasks/m01-l3-003-panels/`, `implementation/*/M01/LAMYNUS-L3-01-01-003/`. Also never edit
   `Lamynus_Milestones/`, `ref/`, `manuals/`, `QymCAD/`, `vendor-research/` or any skill file, and do not
   edit `lamynus-app/src/lib.rs` or `src/startup.rs` (new modules hang under `session`). If a build error
   comes from one of the forbidden files, wait and retry; never "fix" it.
@@ -54,7 +54,7 @@ Audit result: L2-01-08 0 DONE / 6 PARTIAL / 1 MISSING · L2-01-02 3 / 7 / 1 · L
 > **B** schema 5 with explicit v4→v5 migration; **C** in memory only — saving a document that has any
 > of these refuses with an explicit `Unsupported` error. Which do you choose?
 
-## 1. OM9-L2-01-08 — Units, tolerances, basic parameters (loop `loop-l2-01-08`)
+## 1. LAMYNUS-L2-01-08 — Units, tolerances, basic parameters (loop `loop-l2-01-08`)
 
 - [ ] **8.1 Exact float round-trip (fixes the Line-save bug; L3-006 prerequisite).**
   Edit `standalone/Cargo.toml:13` to
@@ -70,7 +70,7 @@ Audit result: L2-01-08 0 DONE / 6 PARTIAL / 1 MISSING · L2-01-02 3 / 7 / 1 · L
   **Guard:** run `cargo test -p lamynus-archive -p lamynus-exchange`; if any golden byte/fingerprint test
   changes, stop and ask (format/Reproducible not approved). Cargo.lock must not change.
   Verify: `cargo test -p lamynus-archive --test float_roundtrip`, `cargo test -p lamynus-app --test line_save`.
-  Evidence dir: `OM9-L3-01-08-006`.
+  Evidence dir: `LAMYNUS-L3-01-08-006`.
 - [ ] **8.2 Typed length and angle (L3-001, L3-002).** Create `lamynus-core/src/units.rs` (`pub mod units`
   in `lamynus-core/src/lib.rs`): `UnitError`, `LengthMm`, `AngleDeg`, `AngleRad`, `MAX_ABS_DEGREES`,
   `From<UnitError> for Error`; add `Unit::parse`/`Unit::symbol` in `geometry.rs`. API: `api.md` §3.
@@ -122,25 +122,25 @@ Audit result: L2-01-08 0 DONE / 6 PARTIAL / 1 MISSING · L2-01-02 3 / 7 / 1 · L
   `cargo test -p lamynus-scene`, `cargo test -p lamynus-app --test command_sessions --test pinned_command --test layer_controller`.
 - [ ] **8.8 Module close.** `cargo test -p lamynus-core -p lamynus-archive -p lamynus-scene -p lamynus-exchange`,
   `cargo test -p lamynus-app -j 1`, fmt/clippy per §0; write regression logs
-  `implementation/evidence/M01/OM9-L3-01-08-00N/OM9-L4-01-08-00N-05.regression.log`; write
+  `implementation/evidence/M01/LAMYNUS-L3-01-08-00N/LAMYNUS-L4-01-08-00N-05.regression.log`; write
   `.agents/tasks/m01-l2-01-02-03-backend/l2-01-08-verification.md` (commands, exit codes, counts,
   the M00 answer, what stays NEEDS_USER_M00_DECISION).
 
-## 2. OM9-L2-01-02 — Command dispatch, Undo/Redo (loop `loop-l2-01-02`)
+## 2. LAMYNUS-L2-01-02 — Command dispatch, Undo/Redo (loop `loop-l2-01-02`)
 
 Requires 8.2–8.5. Files: `lamynus-app/src/session/{registry,options,events,hosts}.rs` (declared
 `pub mod` in `session.rs`), edits in `session.rs`, `session/files.rs`, `session/layers.rs`
 (`auxiliary_usage`) and `file_lifecycle.rs` (`#[derive(Serialize)]` on `FileKind`).
 
 - [ ] **2.1 Registry + descriptors (L3-001, L3-002).** Implement `registry.rs` per `api.md` §3
-  (`include_str!("../../assets/features.json")`, builtins override catalog IDs, `OM9-EDIT-UNDO/REDO`).
+  (`include_str!("../../assets/features.json")`, builtins override catalog IDs, `LAMYNUS-EDIT-UNDO/REDO`).
   Controller gets `registry: &'static CommandRegistry`; `dispatch_effect` resolves IDs and
   `submit_effect` resolves idle names through it into one private `dispatch_descriptor`. Keep: file
   names recognised even while a command runs (today's order), `layer_command::parse` precedence,
   error texts (`api.md` §3 mapping), static `Controller::availability` signature and results.
   Unit tests in `registry.rs` + new `lamynus-app/tests/command_registry.rs` (oracles L3-001/002).
-  **RED:** `CommandRegistry::matrix9()?.resolve_name("LINE")?.id.as_str() == "OM9-CURVE-002"`;
-  `build` with two implemented aliases `Ln`/`ln` → `Err(DuplicateAlias{..})`; `by_id("OM9-NOPE-999")` →
+  **RED:** `CommandRegistry::matrix9()?.resolve_name("LINE")?.id.as_str() == "LAMYNUS-CURVE-002"`;
+  `build` with two implemented aliases `Ln`/`ln` → `Err(DuplicateAlias{..})`; `by_id("LAMYNUS-NOPE-999")` →
   `Err(Unknown)`; `to_json()` equal twice. Verify: `cargo test -p lamynus-app --lib session::registry`,
   `cargo test -p lamynus-app --test command_registry --test command_sessions --test file_widgets --test file_lifecycle`.
 - [ ] **2.2 Context + state machine (L3-003, L3-004).** `hosts.rs`: `CommandStep`, `CommandPhase`,
@@ -166,7 +166,7 @@ Requires 8.2–8.5. Files: `lamynus-app/src/session/{registry,options,events,hos
   dispatch enforces it (new modal-owner guard in the geometry path). New
   `lamynus-app/tests/command_availability.rs`. **RED:** fresh `command_availability(UNDO) == Err(NothingToUndo)`;
   with a pending SaveAs, `dispatch(LINE, Menu)` → `Err(Busy)` and `!is_running()`; static
-  `Controller::availability` results unchanged for LINE, POINT, OM9-FILE-002/003/005/006, OM9-SOLID-012.
+  `Controller::availability` results unchanged for LINE, POINT, LAMYNUS-FILE-002/003/005/006, LAMYNUS-SOLID-012.
   Verify: `cargo test -p lamynus-app --test command_availability --test file_widgets --test layer_widgets`.
 - [ ] **2.6 Events + observers (L3-010).** `events.rs` per `api.md` §7; emit points in
   `session.rs`; carry observers/sequence/ring in `replace_with_new`/`replace_from_file`
@@ -191,7 +191,7 @@ Requires 8.2–8.5. Files: `lamynus-app/src/session/{registry,options,events,hos
   files; `cargo test -p lamynus-app -j 1`; fmt/clippy per §0; write
   `.agents/tasks/m01-l2-01-02-03-backend/l2-01-02-verification.md`.
 
-## 3. OM9-L2-01-03 — Document scene entities (loop `loop-l2-01-03`)
+## 3. LAMYNUS-L2-01-03 — Document scene entities (loop `loop-l2-01-03`)
 
 Requires 8.x and 2.6/2.7 (`ObserverId`, `hosts.rs`). Read the M00 answer first.
 
@@ -202,7 +202,7 @@ Requires 8.x and 2.6/2.7 (`ObserverId`, `hosts.rs`). Read the M00 answer first.
   `Missing("entity layer")`. `lamynus-archive/src/container.rs:264-272`: "unknown variant" →
   `Unsupported("document variant")`. **RED:** decoding metadata with `{"Brep":{}}` geometry returns
   `Unsupported(..)` (today `Invalid("typed document metadata/schema")`). BRep itself:
-  **NEEDS_USER_M00_DECISION (OCCT)** / BLOCKED_DEPENDENCY OM9-L2-01-05 — do not implement, do not ask
+  **NEEDS_USER_M00_DECISION (OCCT)** / BLOCKED_DEPENDENCY LAMYNUS-L2-01-05 — do not implement, do not ask
   again (already recorded). Verify: `cargo test -p lamynus-core --test document_graph`, `cargo test -p lamynus-archive`.
 - [ ] **3.2 Groups (L3-007).** `GroupId`, `Group`, `Document.groups`, validation + both usage paths,
   `AllocatedIdentity::Group` + `allocated_identities`, `Mutation::{GroupCreate, GroupDelete}`,

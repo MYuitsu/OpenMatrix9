@@ -1,13 +1,13 @@
 {
   "level": "L2",
-  "id": "OM9-L2-09-08",
+  "id": "LAMYNUS-L2-09-08",
   "milestone": "AFTER",
   "title": "08-febe-clayoo-curve-driven-shapes",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "Clayoo Sweep/Loft/Pipe curve-driven meshes.",
   "source_original_path": "specs/90-after/04-organic-clayoo-tsplines-after/08-febe-clayoo-curve-driven-shapes/module.json",
   "definition": {
-    "module_id": "OM9-L2-09-08",
+    "module_id": "LAMYNUS-L2-09-08",
     "milestone_id": "AFTER",
     "module_path": "specs/90-after/04-organic-clayoo-tsplines-after/08-febe-clayoo-curve-driven-shapes/",
     "tag": "febe",
@@ -43,32 +43,32 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-09-08-001",
+      "id": "LAMYNUS-L3-09-08-001",
       "file": "AFTER - Post-Release Extensions/L2-09-08 - 08-febe-clayoo-curve-driven-shapes/L3-001 - Clayoo Pipe From Curves/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-09-08-002",
+      "id": "LAMYNUS-L3-09-08-002",
       "file": "AFTER - Post-Release Extensions/L2-09-08 - 08-febe-clayoo-curve-driven-shapes/L3-002 - Clayoo Sweep One Rail/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-09-08-003",
+      "id": "LAMYNUS-L3-09-08-003",
       "file": "AFTER - Post-Release Extensions/L2-09-08 - 08-febe-clayoo-curve-driven-shapes/L3-003 - Clayoo Sweep Two Rails/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-09-08-004",
+      "id": "LAMYNUS-L3-09-08-004",
       "file": "AFTER - Post-Release Extensions/L2-09-08 - 08-febe-clayoo-curve-driven-shapes/L3-004 - Clayoo Loft And Revolve/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-09-08-005",
+      "id": "LAMYNUS-L3-09-08-005",
       "file": "AFTER - Post-Release Extensions/L2-09-08 - 08-febe-clayoo-curve-driven-shapes/L3-005 - Clayoo Wrap Curves And Mesh/l3.json",
       "target_implementation_milestone": "AFTER"
     },
     {
-      "id": "OM9-L3-09-08-006",
+      "id": "LAMYNUS-L3-09-08-006",
       "file": "AFTER - Post-Release Extensions/L2-09-08 - 08-febe-clayoo-curve-driven-shapes/L3-006 - Clayoo Create By One Two Curves/l3.json",
       "target_implementation_milestone": "AFTER"
     }
@@ -77,7 +77,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-09-08",
+    "delivery_owner": "LAMYNUS-L2-09-08",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "AFTER",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -98,41 +98,41 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-09-08-001",
-      "OM9-L3-09-08-002",
-      "OM9-L3-09-08-003",
-      "OM9-L3-09-08-004",
-      "OM9-L3-09-08-005",
-      "OM9-L3-09-08-006"
+      "LAMYNUS-L3-09-08-001",
+      "LAMYNUS-L3-09-08-002",
+      "LAMYNUS-L3-09-08-003",
+      "LAMYNUS-L3-09-08-004",
+      "LAMYNUS-L3-09-08-005",
+      "LAMYNUS-L3-09-08-006"
     ],
     "deferred_execution": [
       {
-        "l3_id": "OM9-L3-09-08-001",
+        "l3_id": "LAMYNUS-L3-09-08-001",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-09-08-002",
+        "l3_id": "LAMYNUS-L3-09-08-002",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-09-08-003",
+        "l3_id": "LAMYNUS-L3-09-08-003",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-09-08-004",
+        "l3_id": "LAMYNUS-L3-09-08-004",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-09-08-005",
+        "l3_id": "LAMYNUS-L3-09-08-005",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       },
       {
-        "l3_id": "OM9-L3-09-08-006",
+        "l3_id": "LAMYNUS-L3-09-08-006",
         "execution_milestone": "AFTER",
         "owner_unchanged": true
       }

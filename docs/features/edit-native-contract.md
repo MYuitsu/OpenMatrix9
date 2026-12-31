@@ -1,9 +1,9 @@
-> **Current target: specs v2 (2026-10-13).** [OM9-SOLID-001](../../Lamynus_Codex_Spec_v2/specs/04-solid/lamynus-solid-001-boolean-difference.md) · [OM9-TOP11-005](../../Lamynus_Codex_Spec_v2/specs/01-core/lamynus-top11-005-explode.md)
+> **Current target: specs v2 (2026-10-13).** [LAMYNUS-SOLID-001](../../Lamynus_Codex_Spec_v2/specs/04-solid/lamynus-solid-001-boolean-difference.md) · [LAMYNUS-TOP11-005](../../Lamynus_Codex_Spec_v2/specs/01-core/lamynus-top11-005-explode.md)
 > Use standalone Lamynus and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
 
 # Native Edit contract — 2026-10-09
 
-Applies to OM9-TOP11-005/008/010 and OM9-SOLID-001..004. Rust owns identity,
+Applies to LAMYNUS-TOP11-005/008/010 and LAMYNUS-SOLID-001..004. Rust owns identity,
 permissions, ordered selection phases, options and Boolean mode. C++/Qt handles
 native selection, transient Coin previews and transactions; typed Part/Mesh
 calls perform geometry operations without evaluating command input.

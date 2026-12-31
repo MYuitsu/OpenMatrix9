@@ -1,10 +1,10 @@
-//! Helix command (`Helix`, OM9-CURVE-030).
+//! Helix command (`Helix`, LAMYNUS-CURVE-030).
 
 use lamynus_core::geometry::{Curve, Geometry, Point3};
 
 use super::{Controller, Error};
 
-pub const HELIX: &str = "OM9-CURVE-030";
+pub const HELIX: &str = "LAMYNUS-CURVE-030";
 
 #[derive(Debug, Clone)]
 pub struct HelixPending {

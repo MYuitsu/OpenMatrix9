@@ -1,4 +1,4 @@
-# Manuals split into OM9_Milestones function folders: verification review
+# Manuals split into LAMYNUS_Milestones function folders: verification review
 
 The four manuals (Matrix 8 book 1 and 2, Matrix 9 addendum, Rhino 5) were split into per-section text and images and placed as `reference/` subfolders under 785 of 893 function folders. A top-level `MANUALS_REFERENCE_INDEX.md` lists coverage, unmatched functions, unassigned sections and OCR status. The evidence in `fix_report.md` covers every required check, and the samples I opened agree with it.
 
@@ -12,12 +12,12 @@ Placement is relevance-driven rather than bulk-copied. Each function folder gets
 
 Coverage is 785 of 893 function folders. The 93 unmatched functions are listed with reasons (mostly backend or framework functions with no manual counterpart). 42 of 715 sections are unassigned, each with a reason (mostly generic tutorials). Nothing needed OCR because all four PDFs have 0 scanned pages.
 
-The change is purely additive. The report shows all 1799 pre-existing files still present with no later mtime, `git status` shows only `??` entries under OM9_Milestones, and the `manuals/` PDFs are untouched.
+The change is purely additive. The report shows all 1799 pre-existing files still present with no later mtime, `git status` shows only `??` entries under LAMYNUS_Milestones, and the `manuals/` PDFs are untouched.
 
 <details>
 <summary>Issues (3)</summary>
 
-1. **Reference folders not git-ignored (likely, non-blocking)** — `git check-ignore` returns no match for a `reference/` path, and `.gitignore` has no pattern for them. AGENTS.md says never import Matrix manuals or commercial bitmaps into the repo and never stage ignored private references. The user explicitly asked for this placement, so it is not blocking. Add a `/OM9_Milestones/**/reference/` ignore (and the index if wanted) or confirm the folders are meant to be local only, before anyone runs `git add`.
+1. **Reference folders not git-ignored (likely, non-blocking)** — `git check-ignore` returns no match for a `reference/` path, and `.gitignore` has no pattern for them. AGENTS.md says never import Matrix manuals or commercial bitmaps into the repo and never stage ignored private references. The user explicitly asked for this placement, so it is not blocking. Add a `/LAMYNUS_Milestones/**/reference/` ignore (and the index if wanted) or confirm the folders are meant to be local only, before anyone runs `git add`.
 2. **Path length headroom (confirmed, non-blocking)** — Longest created path is 249 chars against a 250 limit. Moving the repo to a deeper root could break Windows MAX_PATH. Keep the repo root short or enable long paths.
 3. **Boundary-page text and a duplicate image (confirmed, non-blocking)** — `m8book1__p40-40__smarttrack.md` is the whole two-column page 40, so it also contains Selection Filter and Library Menu text. The SmartTrack row lists `m8book1_p34_img01.png`, a dedup artifact of a page-40 image. Both are labelled as shared-page in the headers, and the Rhino 5 SmartTrack row covers the topic cleanly. Consumers should treat boundary pages as approximate.
 
@@ -45,8 +45,8 @@ AGENTS.md forbids importing Matrix manuals and commercial bitmaps into the repos
 <details>
 <summary>File map</summary>
 
-- `OM9_Milestones/**/reference/REFERENCE.md`, `text/*.md`, `images/*.png`: new per-function manual extracts (7793 added files)
-- `OM9_Milestones/MANUALS_REFERENCE_INDEX.md`: new coverage and navigation index
+- `LAMYNUS_Milestones/**/reference/REFERENCE.md`, `text/*.md`, `images/*.png`: new per-function manual extracts (7793 added files)
+- `LAMYNUS_Milestones/MANUALS_REFERENCE_INDEX.md`: new coverage and navigation index
 - `.agents/tasks/manuals-split/fix_report.md`: coder verification evidence
 
 </details>

@@ -337,8 +337,8 @@ và regression coverage trước khi dọn. Lượt này không chạy lại Rus
 | §9 Phases | Đưa telemetry + targeted reproduction lên trước refactor; scheduler/owner thành một slice; wheel/anchor thành slice tiếp theo; benchmark và quality gate sau. |
 | §10 Scope | Giữ Rust-first, geometry/accuracy invariants. Bổ sung exact navigation owner M02 thay vì chỉ ghi M01; không đổi gesture mapping từ nguồn ngoài. |
 
-Traceability: M01 `OM9-L2-01-06` sở hữu render loop/invalidation;
-`OM9-L2-03-01` sở hữu layout/active view. Navigation thuộc M02 `OM9-L2-03-02`, đặc biệt
+Traceability: M01 `LAMYNUS-L2-01-06` sở hữu render loop/invalidation;
+`LAMYNUS-L2-03-01` sở hữu layout/active view. Navigation thuộc M02 `LAMYNUS-L2-03-02`, đặc biệt
 L3-001/002/003/004 (Perspective orbit, ortho pan, wheel cursor zoom, Shift-right pan).
 Không tạo owner navigation thứ hai hoặc nâng M01/M02-UI gate từ review này.
 

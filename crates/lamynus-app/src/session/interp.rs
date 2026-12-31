@@ -4,7 +4,7 @@ use lamynus_core::geometry::{Curve, Geometry, Point3};
 
 use super::{Controller, Error};
 
-pub const INTERP: &str = "OM9-CURVE-003";
+pub const INTERP: &str = "LAMYNUS-CURVE-003";
 
 #[derive(Debug, Clone)]
 pub struct InterpPending {

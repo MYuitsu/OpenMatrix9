@@ -22,9 +22,9 @@ navigation/publication tests passed. These tests do not establish pixel parity
 with Matrix or a physical desktop display.
 
 An isolated `-j 2` release build was copied to
-`E:/om9-surface-snap-validation/side-view-release-20261103/om9.exe` with 81
+`E:/lamynus-surface-snap-validation/side-view-release-20261103/lamynus.exe` with 81
 runtime DLLs. Its SHA-256 is
 `C4949B4CB0F76EFC1FB37851684DB76C8EDDAAA19369B1F75859E4E167CA4E63`;
 the hidden `--create-fixture` startup check returned exit code 0 and created
 its fixture. This verifies that startup path and runtime loading, not the
-appearance of a physical desktop window. Existing OM9 windows were not closed.
+appearance of a physical desktop window. Existing LAMYNUS windows were not closed.

@@ -10,7 +10,7 @@ Architecture: extend the existing guarded owned snapshot and native frame design
 Rust owns bounded numeric rows and validates IDs/endpoints/domains/tolerances/
 locations. C++ reads native OCCT storage and reuses Rust-owned support serializers.
 Python runs independent real-host fixtures only. Tech: Rust, OCCT/Qt, shared FreeCAD.
-Spec: OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md,
+Spec: Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md,
 and docs/reviews/2026-10-10-rcore01-closure-audit.md.
 
 The user-authorized full chapter and accepted owned snapshot/frame design already
@@ -20,8 +20,8 @@ the approved Rust/native split; preserve every original requirement still open.
 
 ## Global constraints
 
-- Reuse H:/FreeCAD-src/build/relWithDebInfo; only OpenMatrix9Gui plugin target,
-  existing openmatrix9-history-cage cache and reusable-history-runtime output.
+- Reuse H:/FreeCAD-src/build/relWithDebInfo; only LamynusGui plugin target,
+  existing lamynus-history-cage cache and reusable-history-runtime output.
 - Rust owns portable data/validation. Native handles stay synchronous and guarded
   on GUI thread; no source mutation, Curve3D reconstruction or implicit healing.
 - Existing topology use/face IDs remain stable. Native TShape+location determines

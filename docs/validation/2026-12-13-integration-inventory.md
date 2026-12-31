@@ -1,52 +1,52 @@
 # Integration test compilation inventory
 
-The Windows workspace check used `cargo check --locked --workspace --tests --keep-going -j 2`. These are compiler diagnostics, not failed assertions. The check is separate from the 1,029 om9-app library cases. Local log `build/logs/cargo-20261213-161127-293202-47352.log`.
+The Windows workspace check used `cargo check --locked --workspace --tests --keep-going -j 2`. These are compiler diagnostics, not failed assertions. The check is separate from the 1,029 lamynus-app library cases. Local log `build/logs/cargo-20261213-161127-293202-47352.log`.
 
 | Rust source | Diagnostics |
 |---|---:|
-| [crates/om9-app/tests/native_brep_worker.rs](../../crates/om9-app/tests/native_brep_worker.rs) | 97 |
-| [crates/om9-app/tests/solid_difference_ui.rs](../../crates/om9-app/tests/solid_difference_ui.rs) | 94 |
-| [crates/om9-app/tests/solid_workflows.rs](../../crates/om9-app/tests/solid_workflows.rs) | 30 |
-| [crates/om9-app/tests/wireframe.rs](../../crates/om9-app/tests/wireframe.rs) | 28 |
-| [crates/om9-app/tests/isocurve.rs](../../crates/om9-app/tests/isocurve.rs) | 27 |
-| [crates/om9-app/tests/stl_export.rs](../../crates/om9-app/tests/stl_export.rs) | 19 |
-| [crates/om9-core/tests/retained_entity_baselines.rs](../../crates/om9-core/tests/retained_entity_baselines.rs) | 16 |
-| [crates/om9-app/tests/dup_border.rs](../../crates/om9-app/tests/dup_border.rs) | 12 |
-| [crates/om9-app/tests/measure_extended.rs](../../crates/om9-app/tests/measure_extended.rs) | 10 |
-| [crates/om9-app/tests/solid.rs](../../crates/om9-app/tests/solid.rs) | 10 |
-| [crates/om9-archive/tests/project_codec_acceptance.rs](../../crates/om9-archive/tests/project_codec_acceptance.rs) | 9 |
-| [crates/om9-app/tests/l2_01_13.rs](../../crates/om9-app/tests/l2_01_13.rs) | 8 |
-| [crates/om9-app/tests/solid_fit_source.rs](../../crates/om9-app/tests/solid_fit_source.rs) | 7 |
-| [crates/om9-app/tests/stress_instances.rs](../../crates/om9-app/tests/stress_instances.rs) | 7 |
-| [crates/om9-app/tests/sphere_gumball_source.rs](../../crates/om9-app/tests/sphere_gumball_source.rs) | 6 |
-| [crates/om9-kernel/tests/ring_family_brep.rs](../../crates/om9-kernel/tests/ring_family_brep.rs) | 5 |
-| [crates/om9-kernel/tests/l2_02_05.rs](../../crates/om9-kernel/tests/l2_02_05.rs) | 5 |
-| [crates/om9-core/tests/atomic_transactions.rs](../../crates/om9-core/tests/atomic_transactions.rs) | 5 |
-| [crates/om9-app/tests/measure.rs](../../crates/om9-app/tests/measure.rs) | 4 |
-| [crates/om9-app/tests/command_options_interface.rs](../../crates/om9-app/tests/command_options_interface.rs) | 4 |
-| [crates/om9-app/tests/sphere_history_measurement.rs](../../crates/om9-app/tests/sphere_history_measurement.rs) | 3 |
-| [crates/om9-app/tests/preview_picking_bench.rs](../../crates/om9-app/tests/preview_picking_bench.rs) | 3 |
-| [crates/om9-app/tests/trimmed_surface_3dm_export.rs](../../crates/om9-app/tests/trimmed_surface_3dm_export.rs) | 3 |
-| [crates/om9-app/tests/stl_memory_probe.rs](../../crates/om9-app/tests/stl_memory_probe.rs) | 3 |
-| [crates/om9-app/tests/three_dm_brep_pick.rs](../../crates/om9-app/tests/three_dm_brep_pick.rs) | 3 |
-| [crates/om9-exchange/tests/current_overlay_review.rs](../../crates/om9-exchange/tests/current_overlay_review.rs) | 3 |
-| [crates/om9-exchange/tests/export_authority.rs](../../crates/om9-exchange/tests/export_authority.rs) | 3 |
-| [crates/om9-app/tests/selection_overlay.rs](../../crates/om9-app/tests/selection_overlay.rs) | 2 |
-| [crates/om9-app/tests/curve_shape_audit.rs](../../crates/om9-app/tests/curve_shape_audit.rs) | 2 |
-| [crates/om9-app/tests/accuracy_fixture.rs](../../crates/om9-app/tests/accuracy_fixture.rs) | 2 |
-| [crates/om9-app/tests/sphere_history_correctness.rs](../../crates/om9-app/tests/sphere_history_correctness.rs) | 2 |
-| [crates/om9-kernel/tests/brep_shared_validation_probe.rs](../../crates/om9-kernel/tests/brep_shared_validation_probe.rs) | 2 |
-| [crates/om9-core/tests/undo_inventory_bench.rs](../../crates/om9-core/tests/undo_inventory_bench.rs) | 2 |
-| [crates/om9-core/tests/brep_source_capture_bench.rs](../../crates/om9-core/tests/brep_source_capture_bench.rs) | 2 |
-| [crates/om9-app/tests/curve_menu.rs](../../crates/om9-app/tests/curve_menu.rs) | 1 |
-| [crates/om9-app/tests/navigation_drag.rs](../../crates/om9-app/tests/navigation_drag.rs) | 1 |
-| [crates/om9-app/tests/three_dm_native_roundtrip.rs](../../crates/om9-app/tests/three_dm_native_roundtrip.rs) | 1 |
-| [crates/om9-app/tests/surface_memory_probe.rs](../../crates/om9-app/tests/surface_memory_probe.rs) | 1 |
-| [crates/om9-app/tests/object_info_overlay.rs](../../crates/om9-app/tests/object_info_overlay.rs) | 1 |
-| [crates/om9-app/tests/headless_render.rs](../../crates/om9-app/tests/headless_render.rs) | 1 |
-| [crates/om9-kernel/tests/face_nurbs.rs](../../crates/om9-kernel/tests/face_nurbs.rs) | 1 |
-| [crates/om9-scene/tests/surface_broad_phase.rs](../../crates/om9-scene/tests/surface_broad_phase.rs) | 1 |
-| [crates/om9-core/tests/rhino_semantics.rs](../../crates/om9-core/tests/rhino_semantics.rs) | 1 |
+| [crates/lamynus-app/tests/native_brep_worker.rs](../../crates/lamynus-app/tests/native_brep_worker.rs) | 97 |
+| [crates/lamynus-app/tests/solid_difference_ui.rs](../../crates/lamynus-app/tests/solid_difference_ui.rs) | 94 |
+| [crates/lamynus-app/tests/solid_workflows.rs](../../crates/lamynus-app/tests/solid_workflows.rs) | 30 |
+| [crates/lamynus-app/tests/wireframe.rs](../../crates/lamynus-app/tests/wireframe.rs) | 28 |
+| [crates/lamynus-app/tests/isocurve.rs](../../crates/lamynus-app/tests/isocurve.rs) | 27 |
+| [crates/lamynus-app/tests/stl_export.rs](../../crates/lamynus-app/tests/stl_export.rs) | 19 |
+| [crates/lamynus-core/tests/retained_entity_baselines.rs](../../crates/lamynus-core/tests/retained_entity_baselines.rs) | 16 |
+| [crates/lamynus-app/tests/dup_border.rs](../../crates/lamynus-app/tests/dup_border.rs) | 12 |
+| [crates/lamynus-app/tests/measure_extended.rs](../../crates/lamynus-app/tests/measure_extended.rs) | 10 |
+| [crates/lamynus-app/tests/solid.rs](../../crates/lamynus-app/tests/solid.rs) | 10 |
+| [crates/lamynus-archive/tests/project_codec_acceptance.rs](../../crates/lamynus-archive/tests/project_codec_acceptance.rs) | 9 |
+| [crates/lamynus-app/tests/l2_01_13.rs](../../crates/lamynus-app/tests/l2_01_13.rs) | 8 |
+| [crates/lamynus-app/tests/solid_fit_source.rs](../../crates/lamynus-app/tests/solid_fit_source.rs) | 7 |
+| [crates/lamynus-app/tests/stress_instances.rs](../../crates/lamynus-app/tests/stress_instances.rs) | 7 |
+| [crates/lamynus-app/tests/sphere_gumball_source.rs](../../crates/lamynus-app/tests/sphere_gumball_source.rs) | 6 |
+| [crates/lamynus-kernel/tests/ring_family_brep.rs](../../crates/lamynus-kernel/tests/ring_family_brep.rs) | 5 |
+| [crates/lamynus-kernel/tests/l2_02_05.rs](../../crates/lamynus-kernel/tests/l2_02_05.rs) | 5 |
+| [crates/lamynus-core/tests/atomic_transactions.rs](../../crates/lamynus-core/tests/atomic_transactions.rs) | 5 |
+| [crates/lamynus-app/tests/measure.rs](../../crates/lamynus-app/tests/measure.rs) | 4 |
+| [crates/lamynus-app/tests/command_options_interface.rs](../../crates/lamynus-app/tests/command_options_interface.rs) | 4 |
+| [crates/lamynus-app/tests/sphere_history_measurement.rs](../../crates/lamynus-app/tests/sphere_history_measurement.rs) | 3 |
+| [crates/lamynus-app/tests/preview_picking_bench.rs](../../crates/lamynus-app/tests/preview_picking_bench.rs) | 3 |
+| [crates/lamynus-app/tests/trimmed_surface_3dm_export.rs](../../crates/lamynus-app/tests/trimmed_surface_3dm_export.rs) | 3 |
+| [crates/lamynus-app/tests/stl_memory_probe.rs](../../crates/lamynus-app/tests/stl_memory_probe.rs) | 3 |
+| [crates/lamynus-app/tests/three_dm_brep_pick.rs](../../crates/lamynus-app/tests/three_dm_brep_pick.rs) | 3 |
+| [crates/lamynus-exchange/tests/current_overlay_review.rs](../../crates/lamynus-exchange/tests/current_overlay_review.rs) | 3 |
+| [crates/lamynus-exchange/tests/export_authority.rs](../../crates/lamynus-exchange/tests/export_authority.rs) | 3 |
+| [crates/lamynus-app/tests/selection_overlay.rs](../../crates/lamynus-app/tests/selection_overlay.rs) | 2 |
+| [crates/lamynus-app/tests/curve_shape_audit.rs](../../crates/lamynus-app/tests/curve_shape_audit.rs) | 2 |
+| [crates/lamynus-app/tests/accuracy_fixture.rs](../../crates/lamynus-app/tests/accuracy_fixture.rs) | 2 |
+| [crates/lamynus-app/tests/sphere_history_correctness.rs](../../crates/lamynus-app/tests/sphere_history_correctness.rs) | 2 |
+| [crates/lamynus-kernel/tests/brep_shared_validation_probe.rs](../../crates/lamynus-kernel/tests/brep_shared_validation_probe.rs) | 2 |
+| [crates/lamynus-core/tests/undo_inventory_bench.rs](../../crates/lamynus-core/tests/undo_inventory_bench.rs) | 2 |
+| [crates/lamynus-core/tests/brep_source_capture_bench.rs](../../crates/lamynus-core/tests/brep_source_capture_bench.rs) | 2 |
+| [crates/lamynus-app/tests/curve_menu.rs](../../crates/lamynus-app/tests/curve_menu.rs) | 1 |
+| [crates/lamynus-app/tests/navigation_drag.rs](../../crates/lamynus-app/tests/navigation_drag.rs) | 1 |
+| [crates/lamynus-app/tests/three_dm_native_roundtrip.rs](../../crates/lamynus-app/tests/three_dm_native_roundtrip.rs) | 1 |
+| [crates/lamynus-app/tests/surface_memory_probe.rs](../../crates/lamynus-app/tests/surface_memory_probe.rs) | 1 |
+| [crates/lamynus-app/tests/object_info_overlay.rs](../../crates/lamynus-app/tests/object_info_overlay.rs) | 1 |
+| [crates/lamynus-app/tests/headless_render.rs](../../crates/lamynus-app/tests/headless_render.rs) | 1 |
+| [crates/lamynus-kernel/tests/face_nurbs.rs](../../crates/lamynus-kernel/tests/face_nurbs.rs) | 1 |
+| [crates/lamynus-scene/tests/surface_broad_phase.rs](../../crates/lamynus-scene/tests/surface_broad_phase.rs) | 1 |
+| [crates/lamynus-core/tests/rhino_semantics.rs](../../crates/lamynus-core/tests/rhino_semantics.rs) | 1 |
 | **Total** | **447** |
 
 ## Recheck after the API migration
@@ -67,9 +67,9 @@ Open issues include legacy v4 creation order on reopen, unsupported BRep writes 
 
 ## Release performance
 
-The final locked Release build completed on 2026-12-13 at 18:54 local time. The 64,775,680-byte executable at `target/release/om9.exe` has SHA-256 `38235cf89cc532d294056df1dcf1533b842d28e3925d471a41e0ec7877f9c927`. The final MCP checks used this executable. See `build/logs/om9-447-menu-final.log` and `build/logs/perf447-final.json`.
+The final locked Release build completed on 2026-12-13 at 18:54 local time. The 64,775,680-byte executable at `target/release/lamynus.exe` has SHA-256 `38235cf89cc532d294056df1dcf1533b842d28e3925d471a41e0ec7877f9c927`. The final MCP checks used this executable. See `build/logs/lamynus-447-menu-final.log` and `build/logs/perf447-final.json`.
 
-Run `python tools/benchmark_om9_brep_mcp.py` after building the release executable. Each sample measures the MCP round trip. The separate state read checks object count and command completion. Measurements exclude startup, two warmups and viewport presentation.
+Run `python tools/benchmark_lamynus_brep_mcp.py` after building the release executable. Each sample measures the MCP round trip. The separate state read checks object count and command completion. Measurements exclude startup, two warmups and viewport presentation.
 
 | Operation | Samples | Median ms | P95 ms |
 |---|---:|---:|---:|

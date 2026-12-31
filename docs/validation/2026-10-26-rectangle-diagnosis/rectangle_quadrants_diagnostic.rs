@@ -13,7 +13,7 @@ fn opposite_corner_is_preserved_in_all_four_quadrants() {
             let second = [first[0] + dx, first[1] + dy, 0.0];
             let mut c = Controller::new(Document::new("rectangle diagnostic"), Limits::default()).unwrap();
             if menu {
-                c.dispatch("OM9-CURVE-004", InvocationOrigin::Menu).unwrap();
+                c.dispatch("LAMYNUS-CURVE-004", InvocationOrigin::Menu).unwrap();
             } else {
                 c.submit("Rectangle").unwrap();
             }

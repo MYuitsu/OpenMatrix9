@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 $hostRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $runtime=Join-Path $hostRoot 'Runtime'
 $exe=Join-Path $hostRoot 'bin/FreeCAD.exe'
-if(-not (Test-Path -LiteralPath $exe)){throw 'Place Lamynus inside FreeCAD-OM9-27.1/Mod, then run Start-Lamynus.cmd'}
+if(-not (Test-Path -LiteralPath $exe)){throw 'Place Lamynus inside FreeCAD-LAMYNUS-27.1/Mod, then run Start-Lamynus.cmd'}
 # The existing native import adapter resolves its helper beside FreeCAD.exe.
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'bin/LamynusThreeDmImportWorker.exe') -Destination (Join-Path $hostRoot 'bin/LamynusThreeDmImportWorker.exe') -Force
 $env:PATH="$hostRoot/bin;$PSScriptRoot/bin;$runtime;$runtime/DLLs;$runtime/Library/bin;"+$env:PATH

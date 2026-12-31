@@ -1,17 +1,17 @@
 {
   "level": "L3",
-  "id": "OM9-L3-03-03-001",
+  "id": "LAMYNUS-L3-03-03-001",
   "milestone": "M02",
-  "parent_l2_id": "OM9-L2-03-03",
+  "parent_l2_id": "LAMYNUS-L2-03-03",
   "title": "Matrix Click Shift Ctrl Select",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "specification": {
-    "l3_id": "OM9-L3-03-03-001",
+    "l3_id": "LAMYNUS-L3-03-03-001",
     "capability_id": "cap.03-03.matrix-click-shift-ctrl-select",
-    "stable_owner_key": "OM9-L2-03-03/matrix-click-shift-ctrl-select",
+    "stable_owner_key": "LAMYNUS-L2-03-03/matrix-click-shift-ctrl-select",
     "title": "Matrix Click Shift Ctrl Select",
     "slug": "matrix-click-shift-ctrl-select",
-    "module_id": "OM9-L2-03-03",
+    "module_id": "LAMYNUS-L2-03-03",
     "tag": "febe",
     "implementation_role": "interactive_feature",
     "milestone_id": "M02",
@@ -23,8 +23,8 @@
     "parent_scope": "Chọn đối tượng theo khung và Gumball trực quan",
     "parent_exclusions": "Picker và selection state dùng CAD Base.",
     "depends_on_module_ids": [
-      "OM9-L2-01-07",
-      "OM9-L2-03-01"
+      "LAMYNUS-L2-01-07",
+      "LAMYNUS-L2-03-01"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [],
@@ -88,16 +88,16 @@
     "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
   },
   "execution_design": {
-    "l3_id": "OM9-L3-03-03-001",
+    "l3_id": "LAMYNUS-L3-03-03-001",
     "title": "Matrix Click Shift Ctrl Select",
-    "owner_module_id": "OM9-L2-03-03",
+    "owner_module_id": "LAMYNUS-L2-03-03",
     "tag": "febe",
     "risk": "HIGH",
     "mini_gate_id": "G02-C",
     "execution_stage": "E03",
     "positive_case": "Shift click thêm, Ctrl click toggle selection, plain click replace theo mapping đã chốt",
     "negative_case": "Click đối tượng locked không tạo ID vào selection",
-    "algorithm_hint": "Adapter UI gọi OM9-L2-01-07 selection engine, test modifiers",
+    "algorithm_hint": "Adapter UI gọi LAMYNUS-L2-01-07 selection engine, test modifiers",
     "manual_refs_inherited_not_precise": [
       {
         "manual_id": "book1",
@@ -150,51 +150,51 @@
       }
     ],
     "depends_on_l3_ids": [
-      "OM9-L3-01-07-002"
+      "LAMYNUS-L3-01-07-002"
     ],
     "deferred_integration": null,
     "l4_task_ids": [
-      "OM9-L4-03-03-001-01",
-      "OM9-L4-03-03-001-02",
-      "OM9-L4-03-03-001-03",
-      "OM9-L4-03-03-001-04",
-      "OM9-L4-03-03-001-06"
+      "LAMYNUS-L4-03-03-001-01",
+      "LAMYNUS-L4-03-03-001-02",
+      "LAMYNUS-L4-03-03-001-03",
+      "LAMYNUS-L4-03-03-001-04",
+      "LAMYNUS-L4-03-03-001-06"
     ],
     "l4_count": 5,
     "qymcad_symbol_candidate_hints_not_proven_feature_equivalence": "qymcad-ui-state/src/gizmos.rs: op_target_body, body_giz_readout; qymcad-ui-state/src/selection.rs: Sel"
   },
   "task_ids": [
-    "OM9-L4-03-03-001-01",
-    "OM9-L4-03-03-001-02",
-    "OM9-L4-03-03-001-03",
-    "OM9-L4-03-03-001-04",
-    "OM9-L4-03-03-001-06"
+    "LAMYNUS-L4-03-03-001-01",
+    "LAMYNUS-L4-03-03-001-02",
+    "LAMYNUS-L4-03-03-001-03",
+    "LAMYNUS-L4-03-03-001-04",
+    "LAMYNUS-L4-03-03-001-06"
   ],
   "children_l4": [
     {
-      "id": "OM9-L4-03-03-001-01",
+      "id": "LAMYNUS-L4-03-03-001-01",
       "file": "M02 - Viewport, Gumball/L2-03-03 - Febe Viewport Object Selection And Gumball/L3-001 - Matrix Click Shift Ctrl Select/L4-01 - Source Audit/l4.json"
     },
     {
-      "id": "OM9-L4-03-03-001-02",
+      "id": "LAMYNUS-L4-03-03-001-02",
       "file": "M02 - Viewport, Gumball/L2-03-03 - Febe Viewport Object Selection And Gumball/L3-001 - Matrix Click Shift Ctrl Select/L4-02 - API Contract and Test/l4.json"
     },
     {
-      "id": "OM9-L4-03-03-001-03",
+      "id": "LAMYNUS-L4-03-03-001-03",
       "file": "M02 - Viewport, Gumball/L2-03-03 - Febe Viewport Object Selection And Gumball/L3-001 - Matrix Click Shift Ctrl Select/L4-03 - Implementation/l4.json"
     },
     {
-      "id": "OM9-L4-03-03-001-04",
+      "id": "LAMYNUS-L4-03-03-001-04",
       "file": "M02 - Viewport, Gumball/L2-03-03 - Febe Viewport Object Selection And Gumball/L3-001 - Matrix Click Shift Ctrl Select/L4-04 - Integration/l4.json"
     },
     {
-      "id": "OM9-L4-03-03-001-06",
+      "id": "LAMYNUS-L4-03-03-001-06",
       "file": "M02 - Viewport, Gumball/L2-03-03 - Febe Viewport Object Selection And Gumball/L3-001 - Matrix Click Shift Ctrl Select/L4-06 - Acceptance Test/l4.json"
     }
   ],
   "proposed_fixture": {
     "fixture_id": "G02-C-03-03-001",
-    "l3_id": "OM9-L3-03-03-001",
+    "l3_id": "LAMYNUS-L3-03-03-001",
     "fixture_status": "REFERENCE_BLUEPRINT_NOT_RUNTIME",
     "positive": {
       "setup": "Shift click thêm, Ctrl click toggle selection, plain click replace theo mapping đã chốt",
@@ -205,19 +205,19 @@
       "setup": "Click đối tượng locked không tạo ID vào selection",
       "expected_kind": "typed_error_or_unchanged_state"
     },
-    "algorithm_and_coverage": "Adapter UI gọi OM9-L2-01-07 selection engine, test modifiers",
+    "algorithm_and_coverage": "Adapter UI gọi LAMYNUS-L2-01-07 selection engine, test modifiers",
     "tolerance_policy": "Use document absolute tolerance of M01; do not guess at source pin; pixel threshold calibrated for DPR."
   },
   "runtime_implementation": {
     "date": "2026-10-22",
     "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
     "target": "standalone Rust Lamynus",
-    "scope": "The viewport click adapter maps plain/Shift/Ctrl to the existing OM9-L2-01-07 selection engine; a locked or unselectable root is refused before insertion.",
+    "scope": "The viewport click adapter maps plain/Shift/Ctrl to the existing LAMYNUS-L2-01-07 selection engine; a locked or unselectable root is refused before insertion.",
     "evidence": [
-      "implementation/design/M02/OM9-L3-03-03-001/api.md",
-      "implementation/evidence/M02/OM9-L3-03-03-001/OM9-L4-03-03-001-03-implementation.json",
-      "implementation/evidence/M02/OM9-L3-03-03-001/OM9-L4-03-03-001-04-integration.json",
-      "implementation/evidence/M02/OM9-L3-03-03-001/OM9-L4-03-03-001-06-acceptance.md"
+      "implementation/design/M02/LAMYNUS-L3-03-03-001/api.md",
+      "implementation/evidence/M02/LAMYNUS-L3-03-03-001/LAMYNUS-L4-03-03-001-03-implementation.json",
+      "implementation/evidence/M02/LAMYNUS-L3-03-03-001/LAMYNUS-L4-03-03-001-04-integration.json",
+      "implementation/evidence/M02/LAMYNUS-L3-03-03-001/LAMYNUS-L4-03-03-001-06-acceptance.md"
     ],
     "tests": [
       "lamynus-app matrix_selection_sequence: 2 passed",
@@ -231,15 +231,15 @@
       "date": "2026-10-22",
       "status": "AUTOMATED_TARGET_VALIDATED",
       "manual_gate": "M02-UI",
-      "design": "implementation/design/M02/OM9-L3-03-03-001/api.md",
+      "design": "implementation/design/M02/LAMYNUS-L3-03-03-001/api.md",
       "fixtures": [
-        "implementation/fixtures/M02/OM9-L3-03-03-001/positive.json",
-        "implementation/fixtures/M02/OM9-L3-03-03-001/negative.json"
+        "implementation/fixtures/M02/LAMYNUS-L3-03-03-001/positive.json",
+        "implementation/fixtures/M02/LAMYNUS-L3-03-03-001/negative.json"
       ],
       "evidence": [
-        "implementation/evidence/M02/OM9-L3-03-03-001/OM9-L4-03-03-001-03-implementation.json",
-        "implementation/evidence/M02/OM9-L3-03-03-001/OM9-L4-03-03-001-04-integration.json",
-        "implementation/evidence/M02/OM9-L3-03-03-001/OM9-L4-03-03-001-06-acceptance.md"
+        "implementation/evidence/M02/LAMYNUS-L3-03-03-001/LAMYNUS-L4-03-03-001-03-implementation.json",
+        "implementation/evidence/M02/LAMYNUS-L3-03-03-001/LAMYNUS-L4-03-03-001-04-integration.json",
+        "implementation/evidence/M02/LAMYNUS-L3-03-03-001/LAMYNUS-L4-03-03-001-06-acceptance.md"
       ],
       "acceptance": "Plain click replaces, Shift adds and Ctrl toggles; a locked entity never enters the selection set."
     }

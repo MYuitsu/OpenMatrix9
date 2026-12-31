@@ -3,7 +3,7 @@
 A plugin can now create an arc through three points and an interpolated NURBS curve through
 points, using the geometry owner's builders and the same output/transaction path as the
 existing line/circle/polyline services. The slice belongs to the M03 curve creation owner
-(`OM9-L2-02-04`, L3-002 and L3-003).
+(`LAMYNUS-L2-02-04`, L3-002 and L3-003).
 
 ## Changed
 
@@ -27,18 +27,18 @@ existing line/circle/polyline services. The slice belongs to the M03 curve creat
 
 ## Measured batch
 
-Windows x64, rustc 1.98.1, `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`,
-`om9-app --no-default-features` (standalone Controller/document/scene/archive path; no
+Windows x64, rustc 1.98.1, `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`,
+`lamynus-app --no-default-features` (standalone Controller/document/scene/archive path; no
 OCCT adapter and no FreeCAD/Rhino host).
 
 | Batch | Result | What it establishes |
 |---|---|---|
-| `cargo test -p om9-sdk -p om9-plugin-host -j 2` | 49 passed, 8 suites | Arc/spline construction, the shared output path, one transaction and every refusal. |
-| `cargo test -p om9-core -j 2` | 403 passed, 47 suites | The reused builders are unchanged. |
-| `cargo test -p om9-app --no-default-features --lib session::plugins -j 2` | 5 passed, 135 filtered | The Controller publication/Undo boundary still holds. |
-| `cargo test -p om9-app --no-default-features --test plugin_native -j 2 -- --ignored` | 11 passed | A real `.om9p` DLL: `CurveBuildDemo` creates an arc (midpoint at `[0,5,0]`) and a cubic spline (4 poles, degree 3) in one Undo unit; the document grows from 3 to 5 objects and reverses with Undo/Redo. |
-| `python tools/validate_plugin_sdk.py --target-dir L:/om9-target --output build/standalone-validation/ui-artifacts/20261021-plugin-sdk-curve-build` | PASS, 10 commands | Package/inspect, `CreateProfile`, cold `--inspect` hash equality, cancel/unknown-command preserving the `.om9` bytes, SDK ZIP built here and its example compiled offline outside the checkout. |
-| `cargo check -p om9-app -p om9-plugin-host -j 2` (default features, incl. `occt-brep`) | exit 0 | The product-feature build still compiles. |
+| `cargo test -p lamynus-sdk -p lamynus-plugin-host -j 2` | 49 passed, 8 suites | Arc/spline construction, the shared output path, one transaction and every refusal. |
+| `cargo test -p lamynus-core -j 2` | 403 passed, 47 suites | The reused builders are unchanged. |
+| `cargo test -p lamynus-app --no-default-features --lib session::plugins -j 2` | 5 passed, 135 filtered | The Controller publication/Undo boundary still holds. |
+| `cargo test -p lamynus-app --no-default-features --test plugin_native -j 2 -- --ignored` | 11 passed | A real `.lamplugin` DLL: `CurveBuildDemo` creates an arc (midpoint at `[0,5,0]`) and a cubic spline (4 poles, degree 3) in one Undo unit; the document grows from 3 to 5 objects and reverses with Undo/Redo. |
+| `python tools/validate_plugin_sdk.py --target-dir L:/lamynus-target --output build/standalone-validation/ui-artifacts/20261021-plugin-sdk-curve-build` | PASS, 10 commands | Package/inspect, `CreateProfile`, cold `--inspect` hash equality, cancel/unknown-command preserving the `.lamx` bytes, SDK ZIP built here and its example compiled offline outside the checkout. |
+| `cargo check -p lamynus-app -p lamynus-plugin-host -j 2` (default features, incl. `occt-brep`) | exit 0 | The product-feature build still compiles. |
 | `python tools/public_source_audit.py` | 8801 source files, 511 icon bindings, 510 SVG, 0 errors | No private/commercial source or binary was introduced. |
 | `rustfmt --check` on the edited Rust files; `git diff --check` | PASS | Formatting and tracked whitespace are clean. |
 
@@ -57,5 +57,5 @@ source hashes and artifact fingerprints; `observed.json` remains under the ignor
 
 ## Next exact reference and action
 
-Next document: [`SDK-INTEGRATION-PLAN.md`](../../OM9_Milestones/SDK-INTEGRATION-PLAN.md).
-Next action: add control-point NURBS construction or take `OM9-L2-01-12` file lifecycle.
+Next document: [`SDK-INTEGRATION-PLAN.md`](../../LAMYNUS_Milestones/SDK-INTEGRATION-PLAN.md).
+Next action: add control-point NURBS construction or take `LAMYNUS-L2-01-12` file lifecycle.

@@ -2,7 +2,7 @@
 
 **Goal:** Route the existing Box/Sphere solver through the shared owned GeometryResult producer, retaining accepted numeric input and actual native source snapshots before publication.
 
-**Spec:** `OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`, existing Solid contract and shared prepared result/native adapters.
+**Spec:** `Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`, existing Solid contract and shared prepared result/native adapters.
 
 **Architecture:** Add a Rust `solid_result` validator to the existing `prepared_result::assemble` dispatcher. It admits the owned construction recipe through the existing ConstructSolid capability policy, binds native reference identity/units/attributes and selected point ranges, and returns owned input/output snapshots. C++ captures native masters/attributes and invokes this existing bounded result ABI; the existing Part solver and checked publication transaction remain in use.
 
@@ -11,7 +11,7 @@
 ## Global constraints
 
 - Rust owns plain data, construction/options admission and serialization. Native OCCT/FreeCAD capture and GUI-thread transaction calls require C++; no host pointer escapes into Rust/results.
-- Reuse the single SDK and standalone OpenMatrix9Gui plugin cache; never rebuild/copy the FreeCAD runtime for OM9-only edits. Native hosts run serially and use isolated profiles.
+- Reuse the single SDK and standalone LamynusGui plugin cache; never rebuild/copy the FreeCAD runtime for LAMYNUS-only edits. Native hosts run serially and use isolated profiles.
 - Construction and result bytes, Shape, units and command metadata must publish atomically. Reject stale generation/context/owners and changed/removed output metadata with original operation/input diagnostic.
 - Selected FitPoints retain capture-time sources and point ranges. Undo removes an entire selected batch and its guard/evidence; a later source edit must not produce a stale sphere.
 - Curve masters returned by existing nativeShapeInput are already document-world. Discrete snapshots retain native-local geometry/location plus an explicit native-parent-to-world matrix. Never silently apply a second world transform.
@@ -21,8 +21,8 @@
 
 - [x] Write failing Rust tests for ConstructSolid dispatch, owned numeric/native inputs, native source/recipe mismatch, point-range and unit/frame rejection, solid output validity, no false NativeBuilder/import/conversion certificate and FFI canaries. Observe current dispatcher reject real completed Solid recipes.
 - [x] Implement `rust/src/solid_result.rs`, shared dispatch and tests; reuse NativeSolid capability, source attributes, frame/stamp and discrete count/value/index policy. Run focused and full Rust suites.
-- [x] Add a native command fixture that requires OM9GeometryResult beside Shape, reconstructs owned output master and checks input provenance, generation, units, source immutability, rollback, Undo/Redo and persistence; observe Runtime35 fail before integration.
-- [x] Add `Gui/CoreSolidResult.h/.cpp`, capturing selected native source masters/attributes before callbacks. Keep FitPoints batches and their capture-time guards, prune on input Undo/mode changes, and revalidate before construction/publication. Publish/freeze/compare OM9GeometryResult through the existing transaction.
+- [x] Add a native command fixture that requires LamynusGeometryResult beside Shape, reconstructs owned output master and checks input provenance, generation, units, source immutability, rollback, Undo/Redo and persistence; observe Runtime35 fail before integration.
+- [x] Add `Gui/CoreSolidResult.h/.cpp`, capturing selected native source masters/attributes before callbacks. Keep FitPoints batches and their capture-time guards, prune on input Undo/mode changes, and revalidate before construction/publication. Publish/freeze/compare LamynusGeometryResult through the existing transaction.
 - [ ] Build a fresh standalone runtime; verify actual warm/cold result and relevant Solid regressions, independent source review, public audit, authoritative evidence/README/spec/ledger/manifest sync. Leave full RCORE-01 in_progress until every original requirement has proof.
 
 ## Review focus

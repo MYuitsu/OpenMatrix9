@@ -1,10 +1,10 @@
-//! Extend Curve (`Extend`, OM9-CURVE-027): straight extension along the end tangent.
+//! Extend Curve (`Extend`, LAMYNUS-CURVE-027): straight extension along the end tangent.
 
 use lamynus_core::geometry::{Curve, Geometry};
 
 use super::{Controller, Error};
 
-pub const EXTEND: &str = "OM9-CURVE-027";
+pub const EXTEND: &str = "LAMYNUS-CURVE-027";
 
 #[derive(Debug, Clone)]
 pub struct ExtendPending {

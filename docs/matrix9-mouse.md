@@ -2,7 +2,7 @@
 
 Phần này triển khai điều hướng bốn viewport, chọn đối tượng và xác nhận lệnh. Rust quyết định ánh xạ nút/phím và ngưỡng kéo; C++/Qt thao tác camera, selection và gọi cùng handler menu/CMD. Đây là phần triển khai có giới hạn, chưa phải toàn bộ hành vi Matrix9.
 
-Nguồn ưu tiên là specs cục bộ `01-core`, đặc biệt `OM9-VIEW-004`: Ctrl + kéo chuột trái để Zoom Dynamic. Những hành vi điều hướng chung chưa mô tả trong specs dựa vào [tài liệu phím/chuột Rhino 5](https://docs.mcneel.com/rhino/5/help/en-us/user_interface/shortcuts.htm) và [Mouse Options Rhino 5](https://docs.mcneel.com/rhino/5/help/en-us/options/mouse.htm). Không đọc lại PDF. Cấu hình riêng Matrix9 của người dùng chưa được phục hồi đầy đủ.
+Nguồn ưu tiên là specs cục bộ `01-core`, đặc biệt `LAMYNUS-VIEW-004`: Ctrl + kéo chuột trái để Zoom Dynamic. Những hành vi điều hướng chung chưa mô tả trong specs dựa vào [tài liệu phím/chuột Rhino 5](https://docs.mcneel.com/rhino/5/help/en-us/user_interface/shortcuts.htm) và [Mouse Options Rhino 5](https://docs.mcneel.com/rhino/5/help/en-us/options/mouse.htm). Không đọc lại PDF. Cấu hình riêng Matrix9 của người dùng chưa được phục hồi đầy đủ.
 
 | Thao tác | Hành vi hiện tại |
 | --- | --- |

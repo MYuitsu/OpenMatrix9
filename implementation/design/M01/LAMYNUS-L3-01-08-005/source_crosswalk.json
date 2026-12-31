@@ -1,0 +1,25 @@
+{
+  "schema": "lamynus.m01.source_crosswalk.v1",
+  "task_id": "LAMYNUS-L4-01-08-005-01",
+  "l3_id": "LAMYNUS-L3-01-08-005",
+  "l3_title": "Builder Parameter Range Validation",
+  "owner_module_id": "LAMYNUS-L2-01-08",
+  "milestone": "M01",
+  "stage": "E01",
+  "gate": "AUTO_ONLY",
+  "goal": "min/max, increment and invalid-number validation",
+  "positive_oracle": "Domain Number chỉ nhận Quantity cùng chiều, trong [min,max], đúng bước.",
+  "negative_oracle": "Số trần bị MissingUnit; sai bước là Invalid(\"numeric option step\"); schema sai bị từ chối trước mọi giá trị.",
+  "legacy_source": [
+    "rust/src/command_option_schemas.rs",
+    "rust/src/command_options.rs"
+  ],
+  "reuse_decision": "PORT",
+  "decision_note": "Legacy schemas carry range/step through the C option layer; the rule is ported into the Rust request schema and is now enforced before any value is admitted.",
+  "method": "Read the legacy `rust/` module named above and the target crate; the portable behaviour is re-implemented in safe Rust (AGENTS.md rust-first) without the legacy C ABI. No legacy code is copied verbatim.",
+  "verified_utc": "2026-10-17",
+  "lamynus_owner": "crates/lamynus-core/src/request.rs",
+  "runtime_tests": [
+    "cargo test -p lamynus-core --test units_parameters l3_005"
+  ]
+}

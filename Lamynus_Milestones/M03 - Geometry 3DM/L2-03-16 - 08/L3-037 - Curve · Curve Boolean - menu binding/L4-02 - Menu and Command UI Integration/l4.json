@@ -1,9 +1,9 @@
 {
   "level": "L4",
-  "id": "OM9-L4-03-16-037-02",
+  "id": "LAMYNUS-L4-03-16-037-02",
   "milestone": "M03",
-  "parent_l3_id": "OM9-L3-03-16-037",
-  "owner_l2_id": "OM9-L2-03-16",
+  "parent_l3_id": "LAMYNUS-L3-03-16-037",
+  "owner_l2_id": "LAMYNUS-L2-03-16",
   "title": "Wire Ui — Curve · Curve Boolean — menu binding",
   "task_role": "WIRE_UI",
   "planning_state": "NOT_STARTED",
@@ -29,17 +29,17 @@
     "option_count": 13,
     "missing_option_count": 8,
     "domain_input_count": 1,
-    "implementation_l4": "OM9-L4-03-16-037-04"
+    "implementation_l4": "LAMYNUS-L4-03-16-037-04"
   },
   "parent_l3_file": "M03 - Geometry 3DM/L2-03-16 - 08/L3-037 - Curve · Curve Boolean - menu binding/l3.json",
   "preconditions": {
     "milestone": "M00,M01,M02 approved and passing actual tests; previous M03 mini-gates approved",
     "required_l4_verified_ids": [
-      "OM9-L4-03-16-037-01"
+      "LAMYNUS-L4-03-16-037-01"
     ],
     "technical_environment": "Real Lamynus fork, pinned QymCAD audit checkout, Rust/OCCT toolchain, test fixtures",
     "owners": [
-      "OM9-L3-01-10-001"
+      "LAMYNUS-L3-01-10-001"
     ],
     "unresolved_owner_policy": "Verify owner function signatures and tests before integration"
   },
@@ -92,7 +92,7 @@
       "Matrix menu item chỉ dispatch qua qymcad/src/command_catalog.rs / command bus; không tạo một kernel thao tác song song.",
       "Dùng cùng command descriptor, typed options và selection giữa menu, command line và toolbar; kiểm tra disable state khi backend vắng mặt.",
       "Nếu không có owner L3 xác minh được, trạng thái BLOCKED_OWNER, không coi một menu item render thành PASS.",
-      "Ứng viên owner L3: OM9-L3-01-10-001; phải kiểm chứng API và test trước khi bật menu."
+      "Ứng viên owner L3: LAMYNUS-L3-01-10-001; phải kiểm chứng API và test trước khi bật menu."
     ],
     "suggested_commands": [
       "cargo check -p qymcad",
@@ -103,16 +103,16 @@
     "focused_test_command_status": "PLANNED_NOT_REGISTERED_NOT_RUN"
   },
   "acceptance": {
-    "positive_fixture_id": "OM9-L3-03-16-037-POSITIVE",
-    "negative_fixture_id": "OM9-L3-03-16-037-NEGATIVE",
+    "positive_fixture_id": "LAMYNUS-L3-03-16-037-POSITIVE",
+    "negative_fixture_id": "LAMYNUS-L3-03-16-037-NEGATIVE",
     "required_receipts": [
       "ui_patch",
       "command_smoke",
       "disabled_fallback",
       "human_review_if_applicable"
     ],
-    "required_artifact_after_execution": "implementation/M03/OM9-L3-03-16-037/02_wire_ui.json",
-    "required_evidence_after_execution": "implementation/evidence/M03/OM9-L4-03-16-037-02.json",
+    "required_artifact_after_execution": "implementation/M03/LAMYNUS-L3-03-16-037/02_wire_ui.json",
+    "required_evidence_after_execution": "implementation/evidence/M03/LAMYNUS-L4-03-16-037-02.json",
     "expected_observable": "Menu and command line resolve to one stable command ID; the owner service executes `Curve Boolean` exactly once, with correct document delta and undo. No local geometry kernel inside UI adapter.",
     "negative_observable": "User-visible error/disabled reason, no successful no-op, no document mutation; does not pass simply because menu renders.",
     "gate": "HUMAN_REVIEW_REQUIRED",
@@ -127,7 +127,7 @@
     "runtime_feature_success_required_for_this_role": true,
     "design_complete_does_not_mark_feature_implemented": true,
     "evidence_schema_at_execution": {
-      "task_id": "OM9-L4-03-16-037-02",
+      "task_id": "LAMYNUS-L4-03-16-037-02",
       "source_revision": "actual checkout sha",
       "artifact_paths": [
         "actual output path(s)"
@@ -223,8 +223,8 @@
       "license approval pending",
       "unverified previous-gate approval"
     ],
-    "output_location_after_execution": "implementation/M03/OM9-L3-03-16-037/02_wire_ui.json",
-    "evidence_location_after_execution": "implementation/evidence/M03/OM9-L4-03-16-037-02.json",
+    "output_location_after_execution": "implementation/M03/LAMYNUS-L3-03-16-037/02_wire_ui.json",
+    "evidence_location_after_execution": "implementation/evidence/M03/LAMYNUS-L4-03-16-037-02.json",
     "not_executed": true,
     "ui_owner_policy": {
       "enabled_only_with_verified_backend": true,
@@ -335,7 +335,7 @@
         "path": "Matrix/MatrixData/MatrixPoint.cs",
         "root": "ref/matrix/decompiled-ui",
         "unit": "MatrixData family",
-        "role_for_this_task": "M03 OM9-L2-03-16 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-03-16 reference source",
         "source_role": "typed Rhino object data wrappers",
         "detail": "Typed Matrix data wrappers: MatrixPoint, MatrixCurve, MatrixSurface, MatrixProfile, MatrixBoolean, MatrixDouble(Length/Angle/PointOnCrv), MatrixGemInstance(List), MatrixGemBlock(List), MatrixList - i.e. the Matrix9 view of Rhino-like object types.",
         "observed_identifiers": [
@@ -364,7 +364,7 @@
         "path": "Matrix90/modMenuControls.bas",
         "root": "ref/matrix/vb6-lite",
         "unit": "modMenuControls",
-        "role_for_this_task": "M03 OM9-L2-03-16 reference source",
+        "role_for_this_task": "M03 LAMYNUS-L2-03-16 reference source",
         "source_role": "command availability and menu state",
         "detail": "Menu/control state module that enables or greys icon slots for the current selection and feature readiness.",
         "observed_identifiers": [
@@ -471,7 +471,7 @@
     "role": "INTEGRATE",
     "role_label_on_record": "WIRE_UI",
     "role_provenance": "recorded_on_task",
-    "owner_boundary": "OM9-L2-03-16",
+    "owner_boundary": "LAMYNUS-L2-03-16",
     "goal": "Wire both menu and commandline to owned command",
     "algorithm_on_record": "None",
     "proposed_signature_on_record": "",

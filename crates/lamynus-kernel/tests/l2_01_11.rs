@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Focused acceptance tests for M03 `OM9-L2-01-11` transforms and pattern operations.
+//! Focused acceptance tests for M03 `LAMYNUS-L2-01-11` transforms and pattern operations.
 //!
 //! Matrix oracles are analytic; body oracles measure the exact OCCT B-Rep (volume, bounds,
 //! topology). Run one owner at a time, for example:

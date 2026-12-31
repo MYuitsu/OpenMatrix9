@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OCCT producer chain for `OM9-L2-01-04`: ring rail -> profile -> real B-Rep sweep.
+//! OCCT producer chain for `LAMYNUS-L2-01-04`: ring rail -> profile -> real B-Rep sweep.
 //!
 //! The rail and profile are the pure-Rust producers; the sweep runs through
 //! `creation::pipe_shell` and the topology names come from the OCCT B-Rep snapshot. This is

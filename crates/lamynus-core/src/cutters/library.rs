@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Gem Cutter Library profiles (`gvGemCutterLibrary`, `OM9-L3-04-16-003`, manual book 2 pages
+//! Gem Cutter Library profiles (`gvGemCutterLibrary`, `LAMYNUS-L3-04-16-003`, manual book 2 pages
 //! 279-280).
 //!
 //! The library is a fixed set of authored cutting shapes — the manual lists Channel Bur, Hart,

@@ -23,7 +23,7 @@ fn splitsrf_options_stage_axis_then_parameter() {
     doc.entities.insert(id, entity);
     let mut c = Controller::new(doc, Limits::default()).unwrap();
     c.select_objects(&[id]).unwrap();
-    c.dispatch("OM9-SURFACE-034", InvocationOrigin::Menu)
+    c.dispatch("LAMYNUS-SURFACE-034", InvocationOrigin::Menu)
         .unwrap();
     let axis = c
         .command_options()

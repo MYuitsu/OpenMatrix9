@@ -38,7 +38,7 @@ def rgb_equal(left, right):
 def create_circle(doc, point, radius):
     before = {o.Name for o in doc.Objects}
     enter('Circle'); enter(point); enter(radius)
-    outputs = [o for o in doc.Objects if o.Name not in before and getattr(o, 'LamynusFeatureId', '') == 'OM9-CURVE-005']
+    outputs = [o for o in doc.Objects if o.Name not in before and getattr(o, 'LamynusFeatureId', '') == 'LAMYNUS-CURVE-005']
     if len(outputs) != 1:
         raise AssertionError('Circle did not publish one native output')
     return outputs[0]
@@ -183,7 +183,7 @@ def legacy_ellipse_foci_color():
     before = {o.Name for o in doc.Objects}
     for text in ['Ellipse', 'FromFoci', 'MarkFoci=Yes', '-4,0', '4,0', '0,3']:
         enter(text)
-    made = [o for o in doc.Objects if o.Name not in before and getattr(o, 'LamynusFeatureId', '') == 'OM9-CURVE-006']
+    made = [o for o in doc.Objects if o.Name not in before and getattr(o, 'LamynusFeatureId', '') == 'LAMYNUS-CURVE-006']
     foci = [o for o in made if getattr(o, 'LamynusRole', '') in ('Focus1', 'Focus2')]
     focus_names = [o.Name for o in foci]
     check('MarkFoci publishes two native legacy-owned vertices', len(made) == 3 and len(foci) == 2 and all(o.TypeId == 'Part::Feature' and o.Shape.ShapeType == 'Vertex' and o in group.Group and o.LamynusOutputLayerIndex == 5 for o in foci))
@@ -245,7 +245,7 @@ def native_history_settings_inventory():
     before = {o.Name for o in doc.Objects}
     for text in ['Circle', 'AroundCurve', 'History=Yes', 'Curve='+source.Name+'.Edge1', 'OnCurve=0.5', '3']:
         enter(text)
-    outputs = [o for o in doc.Objects if o.Name not in before and getattr(o, 'LamynusFeatureId', '') == 'OM9-CURVE-005']
+    outputs = [o for o in doc.Objects if o.Name not in before and getattr(o, 'LamynusFeatureId', '') == 'LAMYNUS-CURVE-005']
     if len(outputs) == 1:
         link = outputs[0].SourceCurve
         report['history_circle_source'] = {'native_type': outputs[0].TypeId, 'shape_type': outputs[0].Shape.ShapeType, 'link_type': type(link).__name__, 'target': link[0].Name if link[0] else None, 'subnames': list(link[1])}

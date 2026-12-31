@@ -1,10 +1,10 @@
-# Phase 1 bổ sung — Copy/Paste Rhino 5 ↔ OpenMatrix9 và tốc độ
+# Phase 1 bổ sung — Copy/Paste Rhino 5 ↔ Lamynus và tốc độ
 
 Status: complete within scoped Phase1 extension;14 bound requirements pass. Actual Rhino11 fixtures/496 checks,19 FreeCAD reports/510 checks,48 native suites,80 Rust/58 Python. Two unavailable Rhino5 scalar probes on one127-face Brep are recorded; all SaveAs outputs pass independent native adaptive mass/topology/bounds reimport. Source/runtime/performance evidence: `docs/validation/modeling-phase-1-clipboard`.
 
 ## Ý định đã xác nhận
 
-User yêu cầu thêm Copy/Paste và tối ưu tốc độ vào Phase 1, xác nhận hai chiều Rhino 5 ↔ OpenMatrix9 và bổ sung yêu cầu **tối ưu bằng đa luồng, mặc định dùng 60% số luồng CPU khả dụng thay cho giới hạn cố định 4 luồng**. Đích sử dụng: chọn hình học trong Rhino, copy sang OM9 và vẽ/sửa tiếp; chọn hình học hiện tại trong OM9, copy trở lại Rhino. Không yêu cầu history hoặc render.
+User yêu cầu thêm Copy/Paste và tối ưu tốc độ vào Phase 1, xác nhận hai chiều Rhino 5 ↔ Lamynus và bổ sung yêu cầu **tối ưu bằng đa luồng, mặc định dùng 60% số luồng CPU khả dụng thay cho giới hạn cố định 4 luồng**. Đích sử dụng: chọn hình học trong Rhino, copy sang LAMYNUS và vẽ/sửa tiếp; chọn hình học hiện tại trong LAMYNUS, copy trở lại Rhino. Không yêu cầu history hoặc render.
 
 Phase 1 qua file 3DM đã nghiệm thu 10 ca thực tế. Bằng chứng cũ giữ nguyên trong `docs/validation/modeling-phase-1`; nó chưa chứng nhận clipboard hoặc binary tối ưu mới. Phạm vi bổ sung có gate riêng và chỉ được gọi đạt sau kiểm tra hai ứng dụng thực tế.
 
@@ -18,9 +18,9 @@ Primary reference: [McNeel clipboard guide](https://developer.rhino3d.com/guides
 
 ## Luồng sử dụng
 
-1. Rhino: chọn geometry, Ctrl+C. OM9: focus viewport hoặc cây model, Ctrl+V; nhận geometry độc lập ở world coordinates và có thể vẽ tiếp.
-2. OM9: chọn geometry hiện tại, Ctrl+C. Rhino 5: Ctrl+V; nhận cả geometry nhập đã sửa và geometry mới được chọn. Không hồi sinh object đã xóa hoặc xuất toàn document khi chỉ chọn một phần.
-3. Trong OM9, `Copy3dm`/`Paste3dm` qua menu và Command dùng cùng handler. Shortcut ưu tiên geometry chỉ trong workbench/model context phù hợp. Khi sửa text, Command input, ô thuộc tính hoặc dialog, Ctrl+C/Ctrl+V vẫn thuộc text control. Copy/Paste nội bộ dùng cùng archive adapter đối với geometry đủ capability.
+1. Rhino: chọn geometry, Ctrl+C. LAMYNUS: focus viewport hoặc cây model, Ctrl+V; nhận geometry độc lập ở world coordinates và có thể vẽ tiếp.
+2. LAMYNUS: chọn geometry hiện tại, Ctrl+C. Rhino 5: Ctrl+V; nhận cả geometry nhập đã sửa và geometry mới được chọn. Không hồi sinh object đã xóa hoặc xuất toàn document khi chỉ chọn một phần.
+3. Trong LAMYNUS, `Copy3dm`/`Paste3dm` qua menu và Command dùng cùng handler. Shortcut ưu tiên geometry chỉ trong workbench/model context phù hợp. Khi sửa text, Command input, ô thuộc tính hoặc dialog, Ctrl+C/Ctrl+V vẫn thuộc text control. Copy/Paste nội bộ dùng cùng archive adapter đối với geometry đủ capability.
 4. Paste mặc định giữ world coordinates, chuẩn hóa đơn vị mm/cm đúng một lần. Không thêm chọn điểm đặt hoặc PasteSpecial trong phạm vi này.
 5. Copy không sửa document hoặc Undo stack. Mỗi lần Paste tạo UUID độc lập trong một transaction Undo; Paste nhiều lần tạo nhiều bản độc lập. Recompute/refresh theo batch sau commit.
 
@@ -39,7 +39,7 @@ Các block/reference chưa có modeling capability vẫn theo guard Phase 1; kh�
 - Paste: lấy snapshot clipboard ngắn, đóng clipboard trước conversion; source bị thay đổi trong lúc capture phải phát hiện hoặc đọc lại có giới hạn. Không giữ Windows clipboard lock trong lúc convert/recompute.
 - Clipboard busy, không có Rhino geometry, payload truncated/sai length/version không hỗ trợ hoặc unsupported object: báo lỗi rõ, không tạo object dở dang, không mở hộp thoại Import file thay cho Paste.
 - Không dereference tùy tiện đường dẫn từ text clipboard. Nếu actual Rhino transport có đường dẫn/OLE medium, phải xác nhận medium, copy snapshot vào staging do test/app sở hữu rồi import; không sửa/xóa file Rhino.
-- Dọn staging do OM9 sở hữu khi success/failure/cancel. Giữ đúng Win32/OLE ownership của payload và Qt data source; clipboard còn dùng được khi source document đóng. Khả năng paste sau khi ứng dụng nguồn thoát cần được kiểm tra, không suy từ file lifetime.
+- Dọn staging do LAMYNUS sở hữu khi success/failure/cancel. Giữ đúng Win32/OLE ownership của payload và Qt data source; clipboard còn dùng được khi source document đóng. Khả năng paste sau khi ứng dụng nguồn thoát cần được kiểm tra, không suy từ file lifetime.
 
 ## Tốc độ — đa luồng native, profile trước/sau
 
@@ -57,7 +57,7 @@ Code hiện tại ghi rõ lý do cách ly process: openNURBS có SubD serial num
 
 ### Giới hạn và rollback
 
-- Pool có giới hạn động: `target_workers = max(1, floor(0.60 * N))`, với `N` là số logical CPU threads mà process được phép sử dụng, có xét affinity/giới hạn hệ điều hành. Nếu không xác định được N, dùng 1 worker. Không áp lại trần cố định 4 luồng. Ví dụ N=8/12/16/24/32 thì target=4/7/9/14/19. Quy tắc làm tròn xuống và fallback là quyết định thiết kế OM9 cho yêu cầu 60%.
+- Pool có giới hạn động: `target_workers = max(1, floor(0.60 * N))`, với `N` là số logical CPU threads mà process được phép sử dụng, có xét affinity/giới hạn hệ điều hành. Nếu không xác định được N, dùng 1 worker. Không áp lại trần cố định 4 luồng. Ví dụ N=8/12/16/24/32 thì target=4/7/9/14/19. Quy tắc làm tròn xuống và fallback là quyết định thiết kế LAMYNUS cho yêu cầu 60%.
 - Số worker thực sự chạy không vượt target, số task độc lập sẵn sàng và ngân sách RAM. Ghi N/target/effective workers cùng lý do giảm vào report; pool tái sử dụng có giới hạn, không tạo thread theo số object. Geometry nhỏ chạy serial khi dispatch cost lớn hơn phần lợi. Benchmark serial, khoảng 30% và mức mặc định 60% trên cùng fixture, gộp các mức trùng nhau ở CPU nhỏ.
 - Với một Mesh/Cloud lớn duy nhất, chỉ chia việc chuẩn bị buffers độc lập theo chunk khi phép ghép giữ topology/field order chính xác; không gọi đồng thời vào cùng instance Mesh/Shape để tạo facets hoặc sửa geometry.
 - Cancel/error: ngừng cấp task mới, chờ task đang chạy hoặc cancellation point có giới hạn, join pool và dọn staging trước trả lỗi. Không detach thread; không publish clipboard dở dang hoặc commit một phần document. Worker chỉ gửi kết quả/progress qua đường có ownership rõ.
@@ -79,7 +79,7 @@ Gate tốc độ: có baseline và after trên cùng điều kiện, chỉ nhậ
 
 ## Khu vực dự kiến thay đổi
 
-- Policy/capability và trạng thái operation: Rust trong OM9; geometry conversion giữ C++/OCCT/openNURBS.
+- Policy/capability và trạng thái operation: Rust trong LAMYNUS; geometry conversion giữ C++/OCCT/openNURBS.
 - Clipboard transport Windows/Qt: adapter mới trong `Gui/`, tích hợp workbench lifecycle, menu và native keyboard context hiện có.
 - Working staging/import/export: `ThreeDmModeling.py`, `ThreeDm.py` và command binding hiện tại.
 - Test native decoder/ownership/policy, test Python staging, GUI FreeCAD shortcut/context/Undo/Redo, actual Rhino scripts và performance macro.
@@ -88,7 +88,7 @@ Gate tốc độ: có baseline và after trên cùng điều kiện, chỉ nhậ
 ## Nghiệm thu bổ sung
 
 - [x] Capture actual Rhino5 `_CopyToClipboard`: format/medium/header/units/selection trên fixture sở hữu; encoder/decoder roundtrip và malformed controls đạt.
-- [x] Rhino5 Copy → OM9 Paste → thêm/sửa geometry → OM9 Copy → Rhino5 Paste; actual document commands, geometry và hashes được ghi.
+- [x] Rhino5 Copy → LAMYNUS Paste → thêm/sửa geometry → LAMYNUS Copy → Rhino5 Paste; actual document commands, geometry và hashes được ghi.
 - [x] Curve/conic, solid/extrusion, point, cloud, Mesh20k và nhẫn thật; mm/cm, placement/reflection và selection subset đều đúng.
 - [x] Repeated Paste độc lập; Undo/Redo, thiếu active document, empty/unsupported clipboard, malformed/busy/cancel rollback và clipboard lifetime đúng.
 - [x] Shortcut trên viewport/model, menu/Command cùng handler; text controls không bị chiếm Copy/Paste.

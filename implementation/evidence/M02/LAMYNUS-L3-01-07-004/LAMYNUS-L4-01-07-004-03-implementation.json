@@ -1,0 +1,19 @@
+{
+  "l4": "LAMYNUS-L4-01-07-004-03",
+  "role": "IMPLEMENT",
+  "l3": "LAMYNUS-L3-01-07-004",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "implementation": "Projected polygon/clip containment and crossing tests over displayed segments and faces.",
+  "source_paths": [
+    "crates/lamynus-scene/src/selection.rs",
+    "crates/lamynus-scene/src/scene.rs",
+    "crates/lamynus-app/src/ui.rs"
+  ],
+  "tests": [
+    "lamynus-scene selection_regressions: 7 passed",
+    "lamynus-app rubber_band: 2 passed",
+    "lamynus-app acceptance_viewport_selection: 8 passed",
+    "lamynus-app selection_overlay: 8 passed"
+  ]
+}

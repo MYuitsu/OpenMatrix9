@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Contract tests for OM9-L3-03-14-005 (Matrix Object Info Overlay), driven by
-//! `implementation/fixtures/M01/OM9-L3-03-14-005/`.
+//! Contract tests for LAMYNUS-L3-03-14-005 (Matrix Object Info Overlay), driven by
+//! `implementation/fixtures/M01/LAMYNUS-L3-03-14-005/`.
 use lamynus_core::budget::Limits;
 use lamynus_core::geometry::{Cloud, Curve, Geometry, Mesh, NativeBrep};
 use lamynus_core::model::{Document, Entity};
@@ -10,7 +10,7 @@ use std::path::Path;
 
 fn fixture(name: &str) -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../implementation/fixtures/M01/OM9-L3-03-14-005")
+        .join("../../implementation/fixtures/M01/LAMYNUS-L3-03-14-005")
         .join(name);
     serde_json::from_slice(&std::fs::read(&path).expect("fixture readable")).expect("fixture JSON")
 }

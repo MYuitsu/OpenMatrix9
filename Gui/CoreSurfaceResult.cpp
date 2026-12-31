@@ -36,8 +36,8 @@ QJsonObject reference(const ObjectSnapshot& s){
     r["subelement"]=QString::fromStdString(s.subelement);r["unit_context_snapshot"]=QString::fromStdString(s.unitContext);
     r["world"]=world;r["ancestors"]=ancestors;return r;
 }
-const char* feature(const SurfaceOptions& o){return o.kind==1?(o.historyCommand?"OM9-SURFACE-002":"OM9-SURFACE-001"):
-    o.kind==2?(o.historyCommand?"OM9-SURFACE-004":"OM9-SURFACE-003"):"OM9-SURFACE-009";}
+const char* feature(const SurfaceOptions& o){return o.kind==1?(o.historyCommand?"LAMYNUS-SURFACE-002":"LAMYNUS-SURFACE-001"):
+    o.kind==2?(o.historyCommand?"LAMYNUS-SURFACE-004":"LAMYNUS-SURFACE-003"):"LAMYNUS-SURFACE-009";}
 }
 SurfaceEvidence captureSurfaceEvidence(App::Document& doc,const std::vector<SurfaceInput>& inputs,const SurfaceOptions& options){
     SurfaceEvidence evidence;evidence.recipe=serializeSurfaceHistoryOptions(inputs,options);evidence.operation=surfaceOperation(options.kind);

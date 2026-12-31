@@ -8,7 +8,7 @@ Only the standalone plugin, Rust core, openNURBS dependency and import worker we
 
 Portable state and validation remain in Rust. C++ changes are required stock FreeCAD/Qt/OCCT adapters: old Boost signal API, transaction/control signatures, camera serialization, native selection and bounds. Python is bootstrap/test glue. The PY_SSIZE_T_CLEAN define is set before native headers for Python 3.11 byte-buffer calls.
 
-OM9 resources and the worker are resolved from the actual user plugin folder. Host DLLs remain in the official FreeCAD installation. The native test oracle was rebuilt separately against the matching OCCT ABI; the eight existing BRep fixtures and analytic tolerances were retained.
+LAMYNUS resources and the worker are resolved from the actual user plugin folder. Host DLLs remain in the official FreeCAD installation. The native test oracle was rebuilt separately against the matching OCCT ABI; the eight existing BRep fixtures and analytic tolerances were retained.
 
 ## Fresh measured evidence
 
@@ -33,6 +33,6 @@ The same module was installed in the versioned user Mod folder and passed 12 dis
 
 ## Limits
 
-FreeCAD 1.1 globally commits a draft in a previous document when a transaction starts in another document. A baseline test reproduced this with **no OM9 module loaded**. The accepted stock workflow uses a single active document and finishes/cancels a modeling command before switching documents; it does not claim the newer development host's independent pending-document behavior.
+FreeCAD 1.1 globally commits a draft in a previous document when a transaction starts in another document. A baseline test reproduced this with **no LAMYNUS module loaded**. The accepted stock workflow uses a single active document and finishes/cancels a modeling command before switching documents; it does not claim the newer development host's independent pending-document behavior.
 
 Historical Rhino/Matrix reports are not fresh certification of the stock binary. Full openNURBS, production Matrix palette/lock handoff, every jewelry command and advanced Hatch workflows requiring patched FreeCAD core remain incomplete or unverified. The stock compatibility run does not close those implementation packages. Seven open/in-progress openNURBS packages remain; the complete future batch total is unknown. Source/resource audit and local ZIP verification passed; GitHub asset digest verification is the remaining publication gate.

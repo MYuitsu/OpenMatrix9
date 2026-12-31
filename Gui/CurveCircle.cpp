@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-// OM9-CURVE-005: host references and bounded exact native tangent solving.
+// LAMYNUS-CURVE-005: host references and bounded exact native tangent solving.
 #include "CurveCircle.h"
 #include "SolidReferences.h"
 #include "RustBridge.h"

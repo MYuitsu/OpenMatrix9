@@ -1,0 +1,24 @@
+{
+  "schema": "lamynus.m03.l2-03-16.l4.receipt.v1",
+  "task_id": "LAMYNUS-L4-03-16-048-01",
+  "role": "DISPATCH_CONTRACT",
+  "l3": "LAMYNUS-L3-03-16-048",
+  "date": "2026-10-26",
+  "status": "DISPATCH_CONTRACT_READY",
+  "command_id": "LAMYNUS-CURVE-048",
+  "source_command": "Polyline on Surface",
+  "menu_icon": "BuilderPolylineOnSurface",
+  "owner_candidate": "LAMYNUS-L3-02-04-001",
+  "binding_state": "IMPLEMENTED",
+  "disabled_reason": "",
+  "artifact_paths": [
+    "implementation/design/M03/LAMYNUS-L3-03-16-048/dispatch_contract.json",
+    "implementation/design/M03/LAMYNUS-L3-03-16-048/dispatch_contract.md"
+  ],
+  "artifact_sha256": {
+    "implementation/design/M03/LAMYNUS-L3-03-16-048/dispatch_contract.json": "e62dd8381cb38aaa14987ce696aa43a462fe1b0d07c794e6bd3f349602cf84a8",
+    "implementation/design/M03/LAMYNUS-L3-03-16-048/dispatch_contract.md": "643cdc3e16fafa2117471c1d4e9aa9c7271a21574304a68d575fd7f4232463e6"
+  },
+  "reviewer": "document review only; not a runtime feature claim",
+  "documented_script": "PolylineOnSurface"
+}

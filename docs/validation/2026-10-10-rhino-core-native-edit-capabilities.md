@@ -24,7 +24,7 @@ aggregate request/output budgets or process-wide allocation safety.
 
 **679 Rust tests;4456 host checks;36 matching actual host exits0.**
 Plugin SHA256 `ae403df557e6c8ded0b24741a92067d455327979dd3a3a1518d27dad7c6165be`. Shared FreeCAD host SHA256 is unchanged;
-only standalone OpenMatrix9Gui was built using the shared SDK/cache,14 workers.
+only standalone LamynusGui was built using the shared SDK/cache,14 workers.
 Twenty capability/native admission checks and ten special-leaf checks cover
 typed rejection, source/executable Redo preservation and valid scalar block
 world placement. Existing Edit/options/special, Solid/Surface/Rebuild and all26

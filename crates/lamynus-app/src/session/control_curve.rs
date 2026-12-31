@@ -1,10 +1,10 @@
-//! Control point curve (`Curve`, OM9-CURVE-042).
+//! Control point curve (`Curve`, LAMYNUS-CURVE-042).
 
 use lamynus_core::geometry::{Curve, Geometry, NurbsCurve, Point3};
 
 use super::{Controller, Error};
 
-pub const CONTROL_CURVE: &str = "OM9-CURVE-042";
+pub const CONTROL_CURVE: &str = "LAMYNUS-CURVE-042";
 
 #[derive(Debug, Clone, Default)]
 pub struct ControlCurvePending {

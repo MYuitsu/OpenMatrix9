@@ -37,9 +37,9 @@ BLOCKED_TOKENS = {
 # heuristic; each note states what the target actually has (not what a keyword search implies).
 CURATED: list[tuple[str, str, str]] = [
     (r"^units$|^numeric_units$|^tolerances$|^coordinate", "PORT",
-     "target has only `Unit` + `Document.page_unit`; typed LengthMm/AngleDeg/TolerancePolicy is OM9-L2-01-08 (not implemented)"),
+     "target has only `Unit` + `Document.page_unit`; typed LengthMm/AngleDeg/TolerancePolicy is LAMYNUS-L2-01-08 (not implemented)"),
     (r"^cplane", "PARTIAL",
-     "`CPlane` is the typed local frame for coordinate input (OM9-L3-01-08-007, done); the named-plane Registry/Snapshot of legacy cplanes.rs belongs to OM9-L2-03-01"),
+     "`CPlane` is the typed local frame for coordinate input (LAMYNUS-L3-01-08-007, done); the named-plane Registry/Snapshot of legacy cplanes.rs belongs to LAMYNUS-L2-03-01"),
     (r"^curve", "PORT",
      "target has curve data types + `evaluation.rs`; no Interp/fit/tangent/rebuild logic"),
     (r"^circle|^ellipse|^rectangle|^spline|^nurbs_basis|^polycurve|^bezier", "PORT",
@@ -116,7 +116,7 @@ def classify(path: pathlib.Path, index: dict[str, list[tuple[str, int]]]) -> tup
     if path.stat().st_size < 512:
         return "STUB", "empty shell", "—"
     if token in BLOCKED_TOKENS:
-        return "BLOCKED", "needs OCCT B-Rep (M00-OCCT not approved)", "OM9-L2-01-05"
+        return "BLOCKED", "needs OCCT B-Rep (M00-OCCT not approved)", "LAMYNUS-L2-01-05"
     for pattern, verdict, note in CURATED:
         if re.search(pattern, stem):
             return verdict, note, "—"
@@ -225,7 +225,7 @@ def main() -> int:
     lines.append("| Wave | Modules | KB | Unlocks |")
     lines.append("| --- | ---: | ---: | --- |")
     wave_notes = {
-        "W1 units/tolerance": "typed LengthMm/AngleDeg/TolerancePolicy (owner OM9-L2-01-08); unblocks numeric input + M02 snapping",
+        "W1 units/tolerance": "typed LengthMm/AngleDeg/TolerancePolicy (owner LAMYNUS-L2-01-08); unblocks numeric input + M02 snapping",
         "W2 curve/geometry": "Interp/fit/tangent/circle/ellipse/rectangle construction on the existing geometry data types",
         "W3 surface": "surface trim/refit/support evaluation over `NurbsSurface`",
         "W4 gumball/transform": "M02 move/copy/rotate/scale + occurrence arrays",
@@ -251,39 +251,39 @@ def main() -> int:
     lines.append("| --- | --- | ---: | --- |")
     progress = {
         "W1": (
-            "M01 `OM9-L2-01-08`",
+            "M01 `LAMYNUS-L2-01-08`",
             "5/5 modules, 7/7 L3 accepted on automated evidence",
-            "`implementation/design/M01/OM9-L2-01-08/api.md` (§8)",
+            "`implementation/design/M01/LAMYNUS-L2-01-08/api.md` (§8)",
         ),
         "W2": (
-            "M03 `OM9-L2-02-04`",
+            "M03 `LAMYNUS-L2-02-04`",
             "12 kernel functions, 21 tests (construction + conversion)",
-            "`implementation/design/M03/OM9-L2-02-04/W2-CURVE-KERNEL.md`",
+            "`implementation/design/M03/LAMYNUS-L2-02-04/W2-CURVE-KERNEL.md`",
         ),
         "W3": (
-            "M03 `OM9-L2-02-05`",
+            "M03 `LAMYNUS-L2-02-05`",
             "13 kernel functions, 21 tests (evaluate/iso-curve/refit/loft/sweep1/sweep2 + path frames + analytic builders)",
-            "`implementation/design/M03/OM9-L2-02-05/W3-SURFACE-KERNEL.md`",
+            "`implementation/design/M03/LAMYNUS-L2-02-05/W3-SURFACE-KERNEL.md`",
         ),
         "W4": (
-            "M02 `OM9-L2-03-03`",
+            "M02 `LAMYNUS-L2-03-03`",
             "handle model + constrained drag + rotation/scale + occurrence arrays + drag session (Move/Copy -> 1 Undo), 15 tests",
-            "`implementation/design/M02/OM9-L2-03-03/W4-GUMBALL-KERNEL.md`",
+            "`implementation/design/M02/LAMYNUS-L2-03-03/W4-GUMBALL-KERNEL.md`",
         ),
         "W5": (
-            "M01 `OM9-L2-01-12` (clipboard: no L3 owner)",
+            "M01 `LAMYNUS-L2-01-12` (clipboard: no L3 owner)",
             "layer clipboard + paste remap + exchange + versioned codec, 10 tests",
             "`implementation/design/M01/W5-LAYER-CLIPBOARD.md`",
         ),
         "W6": (
-            "M01 `OM9-L2-01-02`",
+            "M01 `LAMYNUS-L2-01-02`",
             "typed option schema (domain/default/required) + fill/validate + completion, 7 tests",
             "`implementation/design/M01/W6-COMMAND-SCHEMA.md`",
         ),
         "W7": (
-            "M04 `OM9-L2-01-04`",
+            "M04 `LAMYNUS-L2-01-04`",
             "stale detection + dirty propagation + topological recompute plan + detach/freeze, 7 tests",
-            "`implementation/design/M04/OM9-L2-01-04/W7-HISTORY-OPS.md`",
+            "`implementation/design/M04/LAMYNUS-L2-01-04/W7-HISTORY-OPS.md`",
         ),
         "W8/W9/W10": (
             "M03/M08/M01",

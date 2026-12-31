@@ -1,28 +1,28 @@
 {
   "level": "L2",
-  "id": "OM9-M00-L2-07",
+  "id": "LAMYNUS-M00-L2-07",
   "milestone": "M00",
   "title": "Reproducible build, CI and release baseline",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "FEASIBILITY_GATE_ONLY_NO_IMPLEMENTATION_OWNERSHIP",
   "definition": {
-    "module_id": "OM9-M00-L2-07",
+    "module_id": "LAMYNUS-M00-L2-07",
     "title": "Reproducible build, CI and release baseline",
     "gate_id": "G00-07",
     "role": "FEASIBILITY_GATE_ONLY_NO_IMPLEMENTATION_OWNERSHIP",
     "l3_items": [
       {
-        "l3_id": "OM9-M00-L3-07-01",
+        "l3_id": "LAMYNUS-M00-L3-07-01",
         "title": "Windows 10/11 x64 baseline",
         "l4_count": 4
       },
       {
-        "l3_id": "OM9-M00-L3-07-02",
+        "l3_id": "LAMYNUS-M00-L3-07-02",
         "title": "Linux optional & packaged OCCT",
         "l4_count": 3
       },
       {
-        "l3_id": "OM9-M00-L3-07-03",
+        "l3_id": "LAMYNUS-M00-L3-07-03",
         "title": "Continuous verification and gate handoff",
         "l4_count": 4
       }
@@ -30,15 +30,15 @@
   },
   "children_l3": [
     {
-      "id": "OM9-M00-L3-07-01",
+      "id": "LAMYNUS-M00-L3-07-01",
       "file": "M00 - Feasibility, Legal/L2-07 - Reproducible/L3-01 - Windows 10 - 11 x64/l3.json"
     },
     {
-      "id": "OM9-M00-L3-07-02",
+      "id": "LAMYNUS-M00-L3-07-02",
       "file": "M00 - Feasibility, Legal/L2-07 - Reproducible/L3-02 - Linux optional & packaged OCCT/l3.json"
     },
     {
-      "id": "OM9-M00-L3-07-03",
+      "id": "LAMYNUS-M00-L3-07-03",
       "file": "M00 - Feasibility, Legal/L2-07 - Reproducible/L3-03 - Continuous verification and gate/l3.json"
     }
   ],
@@ -68,7 +68,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-M00-L2-07",
+    "delivery_owner": "LAMYNUS-M00-L2-07",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M00",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -87,9 +87,9 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-M00-L3-07-01",
-      "OM9-M00-L3-07-02",
-      "OM9-M00-L3-07-03"
+      "LAMYNUS-M00-L3-07-01",
+      "LAMYNUS-M00-L3-07-02",
+      "LAMYNUS-M00-L3-07-03"
     ]
   }
 }

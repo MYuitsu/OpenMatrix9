@@ -1,13 +1,13 @@
-   Compiling om9-core v0.1.0 (H:\OpenMatrix9\crates\om9-core)
-   Compiling om9-native-owner v0.1.0 (H:\OpenMatrix9\crates\om9-native-owner)
-   Compiling om9-scene v0.1.0 (H:\OpenMatrix9\crates\om9-scene)
-   Compiling om9-kernel v0.1.0 (H:\OpenMatrix9\crates\om9-kernel)
-   Compiling om9-plugin-host v0.1.0 (H:\OpenMatrix9\crates\om9-plugin-host)
-   Compiling om9-archive v0.1.0 (H:\OpenMatrix9\crates\om9-archive)
-   Compiling om9-exchange v0.1.0 (H:\OpenMatrix9\crates\om9-exchange)
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-core v0.1.0 (H:\Lamynus\crates\lamynus-core)
+   Compiling lamynus-native-owner v0.1.0 (H:\Lamynus\crates\lamynus-native-owner)
+   Compiling lamynus-scene v0.1.0 (H:\Lamynus\crates\lamynus-scene)
+   Compiling lamynus-kernel v0.1.0 (H:\Lamynus\crates\lamynus-kernel)
+   Compiling lamynus-plugin-host v0.1.0 (H:\Lamynus\crates\lamynus-plugin-host)
+   Compiling lamynus-archive v0.1.0 (H:\Lamynus\crates\lamynus-archive)
+   Compiling lamynus-exchange v0.1.0 (H:\Lamynus\crates\lamynus-exchange)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 19.63s
-     Running tests\l2_01_13.rs (L:\om9-target\debug\deps\l2_01_13-3c2a3bc9043a6e16.exe)
+     Running tests\l2_01_13.rs (L:\lamynus-target\debug\deps\l2_01_13-3c2a3bc9043a6e16.exe)
 
 running 14 tests
 test m03_01_13_001 ... ok

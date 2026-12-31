@@ -1,0 +1,17 @@
+{
+  "l3_id": "LAMYNUS-L3-04-01-033",
+  "title": "Transform · Taper — menu binding",
+  "owner": "LAMYNUS-L2-04-01",
+  "date": "2026-10-27",
+  "sources": [
+    "Lamynus_Milestones/M03 - Geometry 3DM/L2-04-01 - 13-febe/L3-033 - Transform · Taper - menu binding/l3.json",
+    "crates/lamynus-app/src/session/transform/rows.rs",
+    "crates/lamynus-app/src/session/transform.rs",
+    "crates/lamynus-app/src/transform_menu.rs",
+    "crates/lamynus-app/src/session.rs",
+    "crates/lamynus-core/src/deform.rs",
+    "crates/lamynus-core/src/curve_ops.rs",
+    "crates/lamynus-app/tests/transform_menu.rs"
+  ],
+  "qymcad_source_paths_verified": []
+}

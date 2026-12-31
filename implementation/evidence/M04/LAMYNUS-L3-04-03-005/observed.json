@@ -1,0 +1,21 @@
+{
+  "schema": "lamynus.m04.l3_ring_family_evidence.v1",
+  "l3_id": "LAMYNUS-L3-04-03-005",
+  "title": "Ring Builder Style Presets",
+  "scope": "`BuilderStyle::snapshot` `StyleLibrary::save_user` / `save_to` / `load_from` `BuilderStyle::apply` `PARAM_ALIASES`",
+  "target": "Standalone Rust LAMYNUS; Windows x64; CARGO_TARGET_DIR=L:/lamynus-target; -j 2",
+  "positive": "a saved signet preset reloads and reproduces the same body",
+  "negative": "an unknown schema version is refused, not guessed",
+  "manual_gate": "OPEN",
+  "reviewer": null,
+  "statement": "Automated evidence only. The L3 requires a human review of the ring builder panel and gestures; no reviewer signature is claimed.",
+  "l4": {
+    "l4_receipts": [
+      "LAMYNUS-L4-04-03-005-03",
+      "LAMYNUS-L4-04-03-005-04",
+      "LAMYNUS-L4-04-03-005-05",
+      "LAMYNUS-L4-04-03-005-06"
+    ],
+    "fixture_manifest_sha256": "adeefa9651bd94b116277573e28f762503a485c1c0568b61375457748acebd45"
+  }
+}

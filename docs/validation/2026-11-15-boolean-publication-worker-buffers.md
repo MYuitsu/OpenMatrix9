@@ -4,7 +4,7 @@ The user authorized reducing UI receive/commit freezes while retaining exact CAD
 
 ## Diagnosis
 
-An opt-in `OM9_COMMIT_PROFILE` trace separates registration, transaction preparation, scene capture and wire preparation. On the eight-sphere debug pilot, the former High path spent 85.171 ms registering output, 6.368 ms preparing the transaction and approximately 370.870 ms preparing source wires inside scene preparation, for a 470.777 ms final UI poll. These are diagnostic debug samples, not release benchmark numbers. Logs: `build/standalone-validation/ui-artifacts/commit-profile-before-20261115/`.
+An opt-in `LAMYNUS_COMMIT_PROFILE` trace separates registration, transaction preparation, scene capture and wire preparation. On the eight-sphere debug pilot, the former High path spent 85.171 ms registering output, 6.368 ms preparing the transaction and approximately 370.870 ms preparing source wires inside scene preparation, for a 470.777 ms final UI poll. These are diagnostic debug samples, not release benchmark numbers. Logs: `build/standalone-validation/ui-artifacts/commit-profile-before-20261115/`.
 
 The old final poll called `prepare_missing_scene_wires`, which recovered the BRep, computed source-derived face isocurves, sampled them and built render buffers on the UI thread. This explains the similar long stalls in Light and High despite very different triangle counts.
 
@@ -26,7 +26,7 @@ The existing full library unit-test target has unrelated canonical-migration com
 
 ## Release reproduction
 
-Build in the reused target with `rtk proxy cargo build -p om9-app --bin om9 --release --target-dir L:/om9-target -j 2`.
+Build in the reused target with `rtk proxy cargo build -p lamynus-app --bin lamynus --release --target-dir L:/lamynus-target -j 2`.
 
 Optimized 64 spheres: `rtk proxy python tools/benchmark_sphere_viewport.py --pairs 32 --output build/standalone-validation/ui-artifacts/commit-worker-64-20261115-ab`.
 

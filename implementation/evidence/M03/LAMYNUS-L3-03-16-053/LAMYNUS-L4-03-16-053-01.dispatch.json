@@ -1,0 +1,24 @@
+{
+  "schema": "lamynus.m03.l2-03-16.l4.receipt.v1",
+  "task_id": "LAMYNUS-L4-03-16-053-01",
+  "role": "DISPATCH_CONTRACT",
+  "l3": "LAMYNUS-L3-03-16-053",
+  "date": "2026-10-26",
+  "status": "DISPATCH_CONTRACT_READY",
+  "command_id": "LAMYNUS-CURVE-053",
+  "source_command": "Silhouette",
+  "menu_icon": "CurveCurveFromObjectsSilhouette",
+  "owner_candidate": "",
+  "binding_state": "IMPLEMENTED",
+  "disabled_reason": "",
+  "artifact_paths": [
+    "implementation/design/M03/LAMYNUS-L3-03-16-053/dispatch_contract.json",
+    "implementation/design/M03/LAMYNUS-L3-03-16-053/dispatch_contract.md"
+  ],
+  "artifact_sha256": {
+    "implementation/design/M03/LAMYNUS-L3-03-16-053/dispatch_contract.json": "ede4acdfa24c375b9e7b286441d63d1241aa5ea6cdb717320ec4900d4b0a4dd7",
+    "implementation/design/M03/LAMYNUS-L3-03-16-053/dispatch_contract.md": "16d74a3e800e6a1106b64ae2994458d04abc187ac6f0968061aafa0fee060910"
+  },
+  "reviewer": "document review only; not a runtime feature claim",
+  "documented_script": "Silhouette"
+}

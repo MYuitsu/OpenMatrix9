@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Associative dependency maintenance over `HistoryGraph` (M04 `OM9-L2-01-04`, wave W7).
+//! Associative dependency maintenance over `HistoryGraph` (M04 `LAMYNUS-L2-01-04`, wave W7).
 //!
 //! Ported from the legacy bridge (`rust/src/{builder_history,history,prepared_result,
 //! reference_path}.rs`). The legacy prepared-result cache and the Qt builder sessions stay
@@ -334,7 +334,7 @@ pub fn detach_object(
 }
 
 /// A recipe that owns nothing yet is still waiting for its output insert; close/open must
-/// not race it (`OM9-L3-03-13-006`).
+/// not race it (`LAMYNUS-L3-03-13-006`).
 pub fn has_pending(graph: &HistoryGraph) -> bool {
     graph
         .recipes
@@ -345,7 +345,7 @@ pub fn has_pending(graph: &HistoryGraph) -> bool {
 /// Re-stamp a recipe's inputs from the current document. A consumer that stayed `Dirty`
 /// while update was off must consume the source as it is *now* when it is rebuilt; without
 /// this its recorded stamp still names the previous geometry revision and replay would
-/// refuse its own upstream result as stale (`OM9-L3-03-13-002`). A missing object is left
+/// refuse its own upstream result as stale (`LAMYNUS-L3-03-13-002`). A missing object is left
 /// as it is so the recipe stays `Unresolved` instead of pretending to resolve.
 pub fn refresh_inputs(
     document: &Document,

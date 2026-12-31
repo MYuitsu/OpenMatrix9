@@ -245,7 +245,7 @@ const SurfaceOptionBinding surfaceOptionBindings[]={
 };
 }
 void SurfaceController::bindOptions(){
-    const char* feature=options.kind==1?(options.historyCommand?"OM9-SURFACE-002":"OM9-SURFACE-001"):options.kind==2?(options.historyCommand?"OM9-SURFACE-004":"OM9-SURFACE-003"):"OM9-SURFACE-009";
+    const char* feature=options.kind==1?(options.historyCommand?"LAMYNUS-SURFACE-002":"LAMYNUS-SURFACE-001"):options.kind==2?(options.historyCommand?"LAMYNUS-SURFACE-004":"LAMYNUS-SURFACE-003"):"LAMYNUS-SURFACE-009";
     optionBridge.open(10+options.kind,1.,QString::fromUtf8(feature));
     for(const auto& binding:surfaceOptionBindings){auto* widget=dialog->findChild<QWidget*>(binding.object);if(!widget)continue;
         QObject::disconnect(widget,nullptr,this,nullptr);

@@ -63,7 +63,7 @@ then changes the source/context. Delivery reports the same ticket and exact
 raw BRep as held, with no additional solve/native output construction.
 All document objects/property names, persisted Shape bytes, placements/groups,
 Undo and Redo are unchanged by delivery, relative to the intentional mutation.
-Coin searches visit every native CAD view, including all four default OM9 views.
+Coin searches visit every native CAD view, including all four default LAMYNUS views.
 
 Cases include unchanged positive delivery; source edit; byte-identical retained
 owner restoration; replacement; Undo epoch; units; parent placement; PointCount,

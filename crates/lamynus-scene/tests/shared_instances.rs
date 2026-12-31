@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9-L2-01-03 / L3-008 (L4-04 integration): one block definition shared by
+//! LAMYNUS-L2-01-03 / L3-008 (L4-04 integration): one block definition shared by
 //! two occurrences.
 //!
 //! The definition owns the member topology; an occurrence owns only a placement

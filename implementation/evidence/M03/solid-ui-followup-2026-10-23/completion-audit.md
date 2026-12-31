@@ -23,8 +23,8 @@ work and evidence improved during those turns, but no human acceptance arrived.
 There is no live process/job to wait on, and automated checks cannot provide the
 missing reviewer confirmation. The goal is blocked, not complete.
 
-Applicable rule: openmatrix9-build-validation/SKILL.md links the progress policy in
-openmatrix9-workflow/references/progress.md, whose synchronization rule says:
+Applicable rule: lamynus-build-validation/SKILL.md links the progress policy in
+lamynus-workflow/references/progress.md, whose synchronization rule says:
 “manual review giữ pending đến khi reviewer thực xác nhận.”
 
 Next action: a human reviewer executes M03-UI-CHECKLIST.md and supplies row outcomes

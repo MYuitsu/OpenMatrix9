@@ -1,13 +1,13 @@
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 21.79s
-     Running tests\command_tokens.rs (L:/om9-target\debug\deps\command_tokens-af9e3befc9344a2c.exe)
+     Running tests\command_tokens.rs (L:/lamynus-target\debug\deps\command_tokens-af9e3befc9344a2c.exe)
 
 running 1 test
 test clicking_the_both_sides_token_toggles_through_the_typed_option_path ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
 
-     Running tests\pinned_command.rs (L:/om9-target\debug\deps\pinned_command-1feeae4113cdbad3.exe)
+     Running tests\pinned_command.rs (L:/lamynus-target\debug\deps\pinned_command-1feeae4113cdbad3.exe)
 
 running 7 tests
 test pinned_row_pointer_edits_unicode_suffix_and_preserves_prompt ... ok
@@ -20,7 +20,7 @@ test dragging_scrolled_history_into_pinned_row_keeps_shared_selection ... ok
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
 
-     Running tests\polyline_mode_regression.rs (L:/om9-target\debug\deps\polyline_mode_regression-013d8b1a62203727.exe)
+     Running tests\polyline_mode_regression.rs (L:/lamynus-target\debug\deps\polyline_mode_regression-013d8b1a62203727.exe)
 
 running 9 tests
 test invalid_arc_retains_points_and_cancel_keeps_the_document_empty ... ok
@@ -35,7 +35,7 @@ test clicking_mode_and_flags_uses_the_same_toggle_as_the_keyboard ... ok
 
 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
 
-     Running tests\polyline_shortcuts.rs (L:/om9-target\debug\deps\polyline_shortcuts-d05bee2cca931d56.exe)
+     Running tests\polyline_shortcuts.rs (L:/lamynus-target\debug\deps\polyline_shortcuts-d05bee2cca931d56.exe)
 
 running 2 tests
 test raw_hook_shortcuts_change_prompt_after_a_point ... ok

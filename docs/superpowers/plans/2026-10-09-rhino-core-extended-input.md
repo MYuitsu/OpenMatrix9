@@ -27,7 +27,7 @@ support documented non-Cartesian branches with explicit notation in provenance.
 Existing original text/context/result fields remain; grammar becomes an honest
 extended version. Angles are radians internally and never length-scaled.
 Numerical bounds, ambiguous syntax rejection and unsupported locale are explicit
-OM9 policies, not claims of exhaustive Rhino parity. Previously verified runtime
+LAMYNUS policies, not claims of exhaustive Rhino parity. Previously verified runtime
 reports stay immutable.
 
 ## Shared interface and ownership

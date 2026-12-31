@@ -1,5 +1,5 @@
 {
-  "schema": "om9-gumball-os-gpu-acceptance/v1",
+  "schema": "lamynus-gumball-os-gpu-acceptance/v1",
   "date": "2026-11-01",
   "command": "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\gumball-os-audit.ps1",
   "environment": {
@@ -53,7 +53,7 @@
         5.0,
         0.0
       ],
-      "title": "OpenMatrix9 \u2014 project.om9 *",
+      "title": "Lamynus \u2014 project.lamx *",
       "view": "Perspective"
     },
     "input": {

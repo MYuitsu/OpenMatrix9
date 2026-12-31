@@ -7,9 +7,9 @@
     }
   },
   "level": "L3",
-  "id": "OM9-L3-03-12-001",
+  "id": "LAMYNUS-L3-03-12-001",
   "milestone": "M04",
-  "parent_l2_id": "OM9-L2-03-12",
+  "parent_l2_id": "LAMYNUS-L2-03-12",
   "title": "Builder Style Param Snapshot Schema",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -53,12 +53,12 @@
   "source_original_path": "specs/04-ms04-builder-history-ring/03-febe-matrix-builder-styles-and-presets/001-be-builder-style-param-snapshot-schema/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-03-12-001",
+    "l3_id": "LAMYNUS-L3-03-12-001",
     "capability_id": "cap.03-12.builder-style-param-snapshot-schema",
-    "stable_owner_key": "OM9-L2-03-12/builder-style-param-snapshot-schema",
+    "stable_owner_key": "LAMYNUS-L2-03-12/builder-style-param-snapshot-schema",
     "title": "Builder Style Param Snapshot Schema",
     "slug": "builder-style-param-snapshot-schema",
-    "module_id": "OM9-L2-03-12",
+    "module_id": "LAMYNUS-L2-03-12",
     "module_path": "specs/04-ms04-builder-history-ring/03-febe-matrix-builder-styles-and-presets/",
     "l3_path": "specs/04-ms04-builder-history-ring/03-febe-matrix-builder-styles-and-presets/001-be-builder-style-param-snapshot-schema/",
     "tag": "be",
@@ -73,8 +73,8 @@
     "parent_scope": "Preset/Style theo Builder, snapshot các tham số thiết kế",
     "parent_exclusions": "User Library toàn mẫu thiết kế Matrix9 tách tại 05.",
     "depends_on_module_ids": [
-      "OM9-L2-03-11",
-      "OM9-L2-01-12"
+      "LAMYNUS-L2-03-11",
+      "LAMYNUS-L2-01-12"
     ],
     "reuses_or_dispatches_to_module_ids": [],
     "downstream_consumers": [
@@ -128,64 +128,64 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-03-12-001-01",
+      "id": "LAMYNUS-L4-03-12-001-01",
       "file": "M04 - Builder and History/L2-03-12 - 03-febe-matrix-builder-styles-and-presets/L3-001 - Builder Style Param Snapshot Schema/L4-01 - Source Map/l4.json",
       "title": "Source Map — Builder Style Param Snapshot Schema",
       "role": "SOURCE_MAP",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-03-12-001-02",
+      "id": "LAMYNUS-L4-03-12-001-02",
       "file": "M04 - Builder and History/L2-03-12 - 03-febe-matrix-builder-styles-and-presets/L3-001 - Builder Style Param Snapshot Schema/L4-02 - API Contract And Fixtures/l4.json",
       "title": "API Contract And Fixtures — Builder Style Param Snapshot Schema",
       "role": "API_FIXTURE",
       "depends_on_l4_ids": [
-        "OM9-L4-03-12-001-01"
+        "LAMYNUS-L4-03-12-001-01"
       ]
     },
     {
-      "id": "OM9-L4-03-12-001-03",
+      "id": "LAMYNUS-L4-03-12-001-03",
       "file": "M04 - Builder and History/L2-03-12 - 03-febe-matrix-builder-styles-and-presets/L3-001 - Builder Style Param Snapshot Schema/L4-03 - Implementation/l4.json",
       "title": "Implementation — Builder Style Param Snapshot Schema",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-03-12-001-02"
+        "LAMYNUS-L4-03-12-001-02"
       ]
     },
     {
-      "id": "OM9-L4-03-12-001-04",
+      "id": "LAMYNUS-L4-03-12-001-04",
       "file": "M04 - Builder and History/L2-03-12 - 03-febe-matrix-builder-styles-and-presets/L3-001 - Builder Style Param Snapshot Schema/L4-04 - Integration/l4.json",
       "title": "Integration — Builder Style Param Snapshot Schema",
       "role": "INTEGRATE",
       "depends_on_l4_ids": [
-        "OM9-L4-03-12-001-03"
+        "LAMYNUS-L4-03-12-001-03"
       ]
     },
     {
-      "id": "OM9-L4-03-12-001-05",
+      "id": "LAMYNUS-L4-03-12-001-05",
       "file": "M04 - Builder and History/L2-03-12 - 03-febe-matrix-builder-styles-and-presets/L3-001 - Builder Style Param Snapshot Schema/L4-05 - Regression Tests/l4.json",
       "title": "Regression Tests — Builder Style Param Snapshot Schema",
       "role": "REGRESSION",
       "depends_on_l4_ids": [
-        "OM9-L4-03-12-001-04"
+        "LAMYNUS-L4-03-12-001-04"
       ]
     },
     {
-      "id": "OM9-L4-03-12-001-07",
+      "id": "LAMYNUS-L4-03-12-001-07",
       "file": "M04 - Builder and History/L2-03-12 - 03-febe-matrix-builder-styles-and-presets/L3-001 - Builder Style Param Snapshot Schema/L4-07 - Adversarial And Recovery Tests/l4.json",
       "title": "Adversarial And Recovery Tests — Builder Style Param Snapshot Schema",
       "role": "ADVERSARIAL",
       "depends_on_l4_ids": [
-        "OM9-L4-03-12-001-05"
+        "LAMYNUS-L4-03-12-001-05"
       ]
     },
     {
-      "id": "OM9-L4-03-12-001-06",
+      "id": "LAMYNUS-L4-03-12-001-06",
       "file": "M04 - Builder and History/L2-03-12 - 03-febe-matrix-builder-styles-and-presets/L3-001 - Builder Style Param Snapshot Schema/L4-06 - Acceptance And Evidence/l4.json",
       "title": "Acceptance And Evidence — Builder Style Param Snapshot Schema",
       "role": "ACCEPT",
       "depends_on_l4_ids": [
-        "OM9-L4-03-12-001-07"
+        "LAMYNUS-L4-03-12-001-07"
       ]
     }
   ],
@@ -210,12 +210,12 @@
     "special_manual_flags": []
   },
   "task_ids": [
-    "OM9-L4-03-12-001-01",
-    "OM9-L4-03-12-001-02",
-    "OM9-L4-03-12-001-03",
-    "OM9-L4-03-12-001-04",
-    "OM9-L4-03-12-001-05",
-    "OM9-L4-03-12-001-07",
-    "OM9-L4-03-12-001-06"
+    "LAMYNUS-L4-03-12-001-01",
+    "LAMYNUS-L4-03-12-001-02",
+    "LAMYNUS-L4-03-12-001-03",
+    "LAMYNUS-L4-03-12-001-04",
+    "LAMYNUS-L4-03-12-001-05",
+    "LAMYNUS-L4-03-12-001-07",
+    "LAMYNUS-L4-03-12-001-06"
   ]
 }

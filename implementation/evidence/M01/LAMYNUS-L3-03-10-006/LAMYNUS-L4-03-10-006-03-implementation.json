@@ -1,0 +1,12 @@
+{
+  "l4": "LAMYNUS-L4-03-10-006-03",
+  "l3": "LAMYNUS-L3-03-10-006",
+  "date": "2026-10-22",
+  "status": "IMPLEMENTED_AND_TESTED",
+  "source_paths": [
+    "crates/lamynus-app/src/ui.rs",
+    "crates/lamynus-app/src/session.rs"
+  ],
+  "tests": "command_shortcuts 3 passed; command_options_and_repeat 6 passed",
+  "oracle": "Escape aborts and Enter/Space repeat only allowlisted command"
+}

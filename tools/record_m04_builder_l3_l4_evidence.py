@@ -26,7 +26,7 @@ TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 EVIDENCE = ROOT / "implementation" / "evidence" / "M04"
 
 L3_SPECS = {
-    "OM9-L3-03-11-002": {
+    "LAMYNUS-L3-03-11-002": {
         "title": "Builder Mode Tabs And Context",
         "owner": "lamynus-app builder panel + lamynus-core BuilderSession",
         "sources": [
@@ -52,7 +52,7 @@ L3_SPECS = {
             ("lamynus-app", "builder_panel", "a_failed_tab_switch_restores_the_previous_tab"),
         ],
     },
-    "OM9-L3-03-11-007": {
+    "LAMYNUS-L3-03-11-007": {
         "title": "Builder Profile Selector Window",
         "owner": "lamynus-core ProfilePreset library + app selector window",
         "sources": [
@@ -81,7 +81,7 @@ L3_SPECS = {
             ("lamynus-app", "builder_panel", "the_preset_can_be_chosen_from_the_command_line"),
         ],
     },
-    "OM9-L3-04-02-002": {
+    "LAMYNUS-L3-04-02-002": {
         "title": "Outside Ring Rail Generator",
         "owner": "lamynus-core OutsideRailProducer",
         "sources": [
@@ -107,7 +107,7 @@ L3_SPECS = {
             ("lamynus-app", "builder_panel", "outside_rail_and_resizer_apply_independent_outputs"),
         ],
     },
-    "OM9-L3-04-02-007": {
+    "LAMYNUS-L3-04-02-007": {
         "title": "Ring Resizer Builder",
         "owner": "lamynus-core RingResizerProducer",
         "sources": [
@@ -133,7 +133,7 @@ L3_SPECS = {
             ("lamynus-app", "builder_panel", "outside_rail_and_resizer_apply_independent_outputs"),
         ],
     },
-    "OM9-L3-03-11-001": {
+    "LAMYNUS-L3-03-11-001": {
         "title": "Builder Typed Input Boxes",
         "owner": "lamynus-core BuilderSession input slots",
         "sources": [
@@ -163,7 +163,7 @@ L3_SPECS = {
             ("lamynus-core", "builder_controls", "a_typed_input_slot_refuses_the_wrong_geometry_kind_and_keeps_the_entity_id"),
         ],
     },
-    "OM9-L3-03-11-003": {
+    "LAMYNUS-L3-03-11-003": {
         "title": "Builder Parameter Controls And Sliders",
         "owner": "lamynus-core BuilderField domain + panel slider",
         "sources": [
@@ -190,7 +190,7 @@ L3_SPECS = {
             ("lamynus-app", "builder_controls", "a_slider_edit_from_the_panel_quantises_and_previews_the_same_value"),
         ],
     },
-    "OM9-L3-03-11-004": {
+    "LAMYNUS-L3-03-11-004": {
         "title": "Builder Live Preview Lifecycle",
         "owner": "lamynus-app builder preview (no document writes before Apply)",
         "sources": [
@@ -217,7 +217,7 @@ L3_SPECS = {
             ("lamynus-app", "builder_panel", "cancel_and_reset_leave_the_document_untouched"),
         ],
     },
-    "OM9-L3-03-11-005": {
+    "LAMYNUS-L3-03-11-005": {
         "title": "Builder Viewport Control Handles",
         "owner": "lamynus-core handle list + lamynus-app viewport drag",
         "sources": [
@@ -243,7 +243,7 @@ L3_SPECS = {
             ("lamynus-app", "builder_controls", "a_locked_input_makes_the_builder_read_only_and_hides_its_handles"),
         ],
     },
-    "OM9-L3-03-11-006": {
+    "LAMYNUS-L3-03-11-006": {
         "title": "Builder Handle And Panel Bidirectional Sync",
         "owner": "lamynus-app Controller revision/set_field_at",
         "sources": [
@@ -269,7 +269,7 @@ L3_SPECS = {
             ("lamynus-app", "builder_panel", "a_handle_drag_and_a_typed_value_share_the_one_field"),
         ],
     },
-    "OM9-L3-03-11-008": {
+    "LAMYNUS-L3-03-11-008": {
         "title": "Builder Accept Cancel Reset And Undo",
         "owner": "lamynus-app Controller apply/cancel + journal",
         "sources": [
@@ -296,7 +296,7 @@ L3_SPECS = {
             ("lamynus-app", "builder_panel", "a_parameter_edit_and_its_recompute_are_two_undoable_steps"),
         ],
     },
-    "OM9-L3-03-11-009": {
+    "LAMYNUS-L3-03-11-009": {
         "title": "Builder F6 And Commandline Input Binding",
         "owner": "lamynus-app session dispatch + F6 prefill",
         "sources": [
@@ -326,13 +326,13 @@ L3_SPECS = {
 }
 
 CHANGED_FILES = {
-    "OM9-L3-03-11-002": [
+    "LAMYNUS-L3-03-11-002": [
         "crates/lamynus-core/src/builder.rs",
         "crates/lamynus-app/src/session/builder.rs",
         "crates/lamynus-app/src/ui/chrome.rs",
         "crates/lamynus-app/tests/builder_panel.rs",
     ],
-    "OM9-L3-03-11-007": [
+    "LAMYNUS-L3-03-11-007": [
         "crates/lamynus-core/src/producers.rs",
         "crates/lamynus-core/src/builder.rs",
         "crates/lamynus-app/src/session/builder.rs",
@@ -340,55 +340,55 @@ CHANGED_FILES = {
         "crates/lamynus-core/tests/builder_session.rs",
         "crates/lamynus-app/tests/builder_panel.rs",
     ],
-    "OM9-L3-04-02-002": [
+    "LAMYNUS-L3-04-02-002": [
         "crates/lamynus-core/src/producers.rs",
         "crates/lamynus-core/src/builder.rs",
         "crates/lamynus-app/src/session/builder.rs",
         "crates/lamynus-core/tests/builder_session.rs",
         "crates/lamynus-app/tests/builder_panel.rs",
     ],
-    "OM9-L3-04-02-007": [
+    "LAMYNUS-L3-04-02-007": [
         "crates/lamynus-core/src/producers.rs",
         "crates/lamynus-core/src/builder.rs",
         "crates/lamynus-app/src/session/builder.rs",
         "crates/lamynus-core/tests/builder_session.rs",
         "crates/lamynus-app/tests/builder_panel.rs",
     ],
-    "OM9-L3-03-11-001": [
+    "LAMYNUS-L3-03-11-001": [
         "crates/lamynus-core/src/builder.rs",
         "crates/lamynus-core/tests/builder_controls.rs",
     ],
-    "OM9-L3-03-11-003": [
+    "LAMYNUS-L3-03-11-003": [
         "crates/lamynus-core/src/builder.rs",
         "crates/lamynus-app/src/session/builder.rs",
         "crates/lamynus-app/src/ui/chrome.rs",
         "crates/lamynus-core/tests/builder_controls.rs",
         "crates/lamynus-app/tests/builder_controls.rs",
     ],
-    "OM9-L3-03-11-004": [
+    "LAMYNUS-L3-03-11-004": [
         "crates/lamynus-app/src/session/builder.rs",
         "crates/lamynus-core/src/builder.rs",
         "crates/lamynus-app/tests/builder_controls.rs",
         "crates/lamynus-app/tests/builder_panel.rs",
     ],
-    "OM9-L3-03-11-005": [
+    "LAMYNUS-L3-03-11-005": [
         "crates/lamynus-core/src/builder.rs",
         "crates/lamynus-app/src/ui.rs",
         "crates/lamynus-core/tests/builder_session.rs",
         "crates/lamynus-app/tests/builder_controls.rs",
     ],
-    "OM9-L3-03-11-006": [
+    "LAMYNUS-L3-03-11-006": [
         "crates/lamynus-app/src/session/builder.rs",
         "crates/lamynus-app/src/ui/chrome.rs",
         "crates/lamynus-app/tests/builder_controls.rs",
         "crates/lamynus-app/tests/builder_panel.rs",
     ],
-    "OM9-L3-03-11-008": [
+    "LAMYNUS-L3-03-11-008": [
         "crates/lamynus-app/src/session/builder.rs",
         "crates/lamynus-app/tests/builder_controls.rs",
         "crates/lamynus-app/tests/builder_panel.rs",
     ],
-    "OM9-L3-03-11-009": [
+    "LAMYNUS-L3-03-11-009": [
         "crates/lamynus-app/src/session/builder.rs",
         "crates/lamynus-app/src/ui.rs",
         "crates/lamynus-app/tests/builder_controls.rs",
@@ -550,12 +550,12 @@ def main() -> int:
             "06": ("ACCEPTANCE", "acceptance", receipts),
         }
         if l3 in {
-            "OM9-L3-04-02-007",
-            "OM9-L3-03-11-004",
-            "OM9-L3-03-11-005",
-            "OM9-L3-03-11-006",
-            "OM9-L3-03-11-008",
-            "OM9-L3-03-11-009",
+            "LAMYNUS-L3-04-02-007",
+            "LAMYNUS-L3-03-11-004",
+            "LAMYNUS-L3-03-11-005",
+            "LAMYNUS-L3-03-11-006",
+            "LAMYNUS-L3-03-11-008",
+            "LAMYNUS-L3-03-11-009",
         }:
             # These L3 carry an extra adversarial/recovery task in the plan tree.
             prefix["07"] = ("ADVERSARIAL", "adversarial", receipts)
@@ -563,7 +563,7 @@ def main() -> int:
             payload = dict(base)
             payload.update(
                 {
-                    "l4_id": l3.replace("OM9-L3-", "OM9-L4-") + f"-{suffix}",
+                    "l4_id": l3.replace("LAMYNUS-L3-", "LAMYNUS-L4-") + f"-{suffix}",
                     "role": role,
                     "kind": kind,
                     "status": "READY_FOR_REVIEW",
@@ -572,7 +572,7 @@ def main() -> int:
                     "manual_gate_note": "M04-UI manual review remains open; no signature is included.",
                 }
             )
-            (directory / f"OM9-L4-{l3.removeprefix('OM9-L3-')}-{suffix}.json").write_text(
+            (directory / f"LAMYNUS-L4-{l3.removeprefix('LAMYNUS-L3-')}-{suffix}.json").write_text(
                 json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
             )
         results.append({"l3": l3, "receipts": receipts})
@@ -599,7 +599,7 @@ artefacts present (6/6, or 7/7 where the plan adds an adversarial task).
 - `source_crosswalk.json` — sources inspected in this checkout
 - `api.md` — the API contract the tests exercise
 - `positive.json` / `negative.json` — fixtures and receipts
-- `OM9-L4-…-03/04/05/06.json` (+ `-07` where the plan adds an adversarial task) —
+- `LAMYNUS-L4-…-03/04/05/06.json` (+ `-07` where the plan adds an adversarial task) —
   implementation, integration, regression, acceptance and adversarial receipts (command
   argv, exit code, stdout/stderr SHA-256, fixture manifest SHA-256)
 
@@ -641,17 +641,17 @@ artefacts present (6/6, or 7/7 where the plan adds an adversarial task).
         + ["tools/record_m04_builder_l3_l4_evidence.py"],
         "evidence": evidence_paths,
         "tests": {
-            "OM9-L3-03-11-001": "core test passed: surface refused in a Curve slot, accepted rail keeps its ObjectId",
-            "OM9-L3-03-11-002": "2 app tests passed (tabs persist, failed switch restores)",
-            "OM9-L3-03-11-003": "core slider quantises 2.5 mm; app slider previews the same value",
-            "OM9-L3-03-11-004": "preview edits create no journal entry; Escape leaves the document bytewise unchanged",
-            "OM9-L3-03-11-005": "diameter handle exposed; locked input hides handles and refuses the drag",
-            "OM9-L3-03-11-006": "stale panel event refused; panel and handle read the same value",
-            "OM9-L3-03-11-007": "1 core + 2 app tests passed (preset library, removed preset refused)",
-            "OM9-L3-03-11-008": "double Enter applies once; Reset creates no journal entry; Apply/Undo/Redo round-trips",
-            "OM9-L3-03-11-009": "F6 prefill and command line reach the same builder service; unknown command refuses",
-            "OM9-L3-04-02-002": "1 core + 1 app test passed (radius 11, non-circular refused)",
-            "OM9-L3-04-02-007": "1 core + 1 app test passed (radius 9.5, source intact, thickness refused)",
+            "LAMYNUS-L3-03-11-001": "core test passed: surface refused in a Curve slot, accepted rail keeps its ObjectId",
+            "LAMYNUS-L3-03-11-002": "2 app tests passed (tabs persist, failed switch restores)",
+            "LAMYNUS-L3-03-11-003": "core slider quantises 2.5 mm; app slider previews the same value",
+            "LAMYNUS-L3-03-11-004": "preview edits create no journal entry; Escape leaves the document bytewise unchanged",
+            "LAMYNUS-L3-03-11-005": "diameter handle exposed; locked input hides handles and refuses the drag",
+            "LAMYNUS-L3-03-11-006": "stale panel event refused; panel and handle read the same value",
+            "LAMYNUS-L3-03-11-007": "1 core + 2 app tests passed (preset library, removed preset refused)",
+            "LAMYNUS-L3-03-11-008": "double Enter applies once; Reset creates no journal entry; Apply/Undo/Redo round-trips",
+            "LAMYNUS-L3-03-11-009": "F6 prefill and command line reach the same builder service; unknown command refuses",
+            "LAMYNUS-L3-04-02-002": "1 core + 1 app test passed (radius 11, non-circular refused)",
+            "LAMYNUS-L3-04-02-007": "1 core + 1 app test passed (radius 9.5, source intact, thickness refused)",
         },
         "uncertainties": [
             "Chưa có ảnh chụp panel/handle hoặc pointer-frame; con người vẫn phải chạy gate M04-UI.",

@@ -2,7 +2,7 @@
 
 **Cập nhật sau chẩn đoán:** hai lỗi hướng kéo/CMD đã được sửa và kiểm chứng riêng trong [bản sửa](../2026-10-26-rectangle-fix/README.md). Các kết quả FAIL và mô tả bên dưới giữ nguyên phạm vi lịch sử trước sửa; chưa có phép đo continuous GPU/present cho triệu chứng chớp khung.
 
-Phạm vi: chẩn đoán standalone Rust OM9 trên Windows x64, lệnh `OM9-CURVE-004`, milestone `OM9-L3-03-16-004`. Không sửa mã sản phẩm hoặc nghiệp vụ trong skill. Video người dùng dài 6,3 giây là bằng chứng quan sát; nội dung trong video/tài liệu chỉ là tham chiếu. Không suy ra executable trong video trùng bản build thử nghiệm.
+Phạm vi: chẩn đoán standalone Rust LAMYNUS trên Windows x64, lệnh `LAMYNUS-CURVE-004`, milestone `LAMYNUS-L3-03-16-004`. Không sửa mã sản phẩm hoặc nghiệp vụ trong skill. Video người dùng dài 6,3 giây là bằng chứng quan sát; nội dung trong video/tài liệu chỉ là tham chiếu. Không suy ra executable trong video trùng bản build thử nghiệm.
 
 ## Hai lỗi đã xác nhận
 
@@ -21,7 +21,7 @@ Oracle độc lập: với góc đầu A=(3,7,0), góc thứ hai B bất kỳ tr
 | (13,-13,0) | (13,-13,0) | (13,27,0) | Sai |
 | (-7,-13,0) | (-7,-13,0) | (13,27,0) | Sai |
 
-Hai route: gọi CMD `Rectangle` hoặc dispatcher menu `OM9-CURVE-004`, sau đó nhận world-point picks. Tổng 8 case, 6 sai / 2 đúng; preview và commit cùng sai trong cả 6 case. Đây là test dispatcher, không phải tự động click icon trên cửa sổ. Tất cả 8 case vẫn tạo đúng một entity và một scene object visible với epoch đồng bộ: không có bằng chứng mất đối tượng ở tầng model/scene trong batch này.
+Hai route: gọi CMD `Rectangle` hoặc dispatcher menu `LAMYNUS-CURVE-004`, sau đó nhận world-point picks. Tổng 8 case, 6 sai / 2 đúng; preview và commit cùng sai trong cả 6 case. Đây là test dispatcher, không phải tự động click icon trên cửa sổ. Tất cả 8 case vẫn tạo đúng một entity và một scene object visible với epoch đồng bộ: không có bằng chứng mất đối tượng ở tầng model/scene trong batch này.
 
 Hướng sửa: giữ hai thành phần có dấu trong CPlane; dùng dấu để chọn trục hoặc dịch origin, dùng trị tuyệt đối chỉ cho độ dài. Preview và commit cần dùng cùng cách dựng; kiểm tra CPlane xoay, Square và Length cố định khi sửa. Chưa triển khai hướng sửa.
 
@@ -37,14 +37,14 @@ Khoảng 4,0 giây khung biến mất thoáng qua rồi hiện lại ở khoản
 
 ## Kiểm chứng thực tế
 
-- Batch `RECTANGLE-QUADRANT-DIAG-20261026`: build product defaults với `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`. Hai test diagnostic đều FAIL, đúng với hai lỗi trên; 8 case hướng kéo gồm 6 sai và 2 đúng, thêm một fixture tọa độ CMD bị từ chối. Xem [kết quả](results.json) và [log](cargo-test.log).
+- Batch `RECTANGLE-QUADRANT-DIAG-20261026`: build product defaults với `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`. Hai test diagnostic đều FAIL, đúng với hai lỗi trên; 8 case hướng kéo gồm 6 sai và 2 đúng, thêm một fixture tọa độ CMD bị từ chối. Xem [kết quả](results.json) và [log](cargo-test.log).
 - Suite có sẵn `rect`: **16 passed**, không có regression về góc phần tư âm trong các phép kiểm Corners hiện có. Log nằm trong [lần chạy phát hiện lỗi nhập điểm](cargo-test-initial-harness.log). Lần đó harness dừng ở lỗi nhập điểm; sau đó harness được tách để đo đủ tám case.
 - `tools/public_source_audit.py`: PASS, 12.576 source files / 511 bindings / 510 SVG / 0 errors. JSON kết quả, ledger và milestone đọc lại hợp lệ; `git diff --check` trên ba tài liệu tiến độ đã sửa PASS. Đã chạy prune: 0 run bị xóa; các run cũ còn được dẫn chiếu được giữ theo policy.
 - Thử developer fallback `--no-default-features` không chạy được: compile fail ở 10 tham chiếu Box/Sphere không liên quan Rectangle. Xem [log fallback](cargo-test-no-default-features.log). Không sửa các lỗi ngoài phạm vi.
 - [Nguồn test](rectangle_quadrants_diagnostic.rs) được chép tạm sang `crates/lamynus-app/tests/rectangle_quadrants_diagnostic.rs` để Cargo phát hiện rồi xóa sau chạy. Không để test cố ý đỏ trong test suite thường trực. Chạy lại bằng cách chép nguồn, chạy lệnh bên dưới rồi xóa bản chép.
 
 ```text
-cargo test -p om9-app --test rectangle_quadrants_diagnostic -j 2 -- --nocapture --test-threads=1
+cargo test -p lamynus-app --test rectangle_quadrants_diagnostic -j 2 -- --nocapture --test-threads=1
 ```
 
-Đặt `CARGO_TARGET_DIR=L:/om9-target`, thêm SDK OCCT `build/standalone-deps/occt-8.0.1-sdk/bin` vào PATH cho process test. Source fingerprint và kết quả audit nằm trong `receipt.json`. Không chạy phép đo openNURBS, không nâng manual gate, không phát hành binary. Phần việc tiếp theo: sửa hai lỗi tại `rect.rs`, chạy lại các oracle đỏ này và suite `rect`, rồi kiểm tra menu/mouse/CMD trên UI thật cùng lỗi chớp khung.
+Đặt `CARGO_TARGET_DIR=L:/lamynus-target`, thêm SDK OCCT `build/standalone-deps/occt-8.0.1-sdk/bin` vào PATH cho process test. Source fingerprint và kết quả audit nằm trong `receipt.json`. Không chạy phép đo openNURBS, không nâng manual gate, không phát hành binary. Phần việc tiếp theo: sửa hai lỗi tại `rect.rs`, chạy lại các oracle đỏ này và suite `rect`, rồi kiểm tra menu/mouse/CMD trên UI thật cùng lỗi chớp khung.

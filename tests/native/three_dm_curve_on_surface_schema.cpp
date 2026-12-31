@@ -1,4 +1,4 @@
-// OM9-FILE-012: source-unit native field schema and object-reference closure.
+// LAMYNUS-FILE-012: source-unit native field schema and object-reference closure.
 #include "ThreeDmArchive.h"
 #include "ThreeDmInventory.h"
 #include "opennurbs_polyedgecurve.h"

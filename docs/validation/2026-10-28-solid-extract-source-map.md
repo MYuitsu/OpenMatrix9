@@ -9,7 +9,7 @@ do not reveal the external solver or prove its persisted defaults.
 
 The normalized M03 Extract Surface reference describes separating component
 surfaces from a polysurface, a right-click Copy=Yes alternate and OutputLayer
-Current/Input. The initial OM9 correction uses a numeric face index and
+Current/Input. The initial LAMYNUS correction uses a numeric face index and
 current output layer. A later checkpoint adds interactive layer choice and a
 right-click Copy binding and a multi-face viewport selection path. General
 topology and UI acceptance remain open. No recovered

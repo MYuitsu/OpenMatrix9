@@ -24,5 +24,5 @@ int main(){try{
             GProp_GProps pa,pb;BRepGProp::SurfaceProperties(*shape,pa);BRepGProp::SurfaceProperties(copy,pb);require(std::abs(pa.Mass()-pb.Mass())<std::max(1e-3,std::abs(pa.Mass())*1e-4),"Round-trip area");
         }else{auto& ma=std::get<MeshData>(a.geometry);auto& mb=std::get<MeshData>(b.geometry);require(ma.vertices.size()==mb.vertices.size()&&ma.faces==mb.faces,"Round-trip mesh topology");}
     }
-    std::cout<<"OM9-FILE-012 user ring PASS: "<<original.items.size()<<" objects\n";return 0;
+    std::cout<<"LAMYNUS-FILE-012 user ring PASS: "<<original.items.size()<<" objects\n";return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

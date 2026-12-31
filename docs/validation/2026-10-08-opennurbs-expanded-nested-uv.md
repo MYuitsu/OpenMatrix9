@@ -1,6 +1,6 @@
 # Restricted nested GUI acceptance and expanded UV controls — 2026-10-08
 
-Actual Rhino5.14.522.8390 GUI Open/SaveAs/reopen passes all twelve OM9 writer
+Actual Rhino5.14.522.8390 GUI Open/SaveAs/reopen passes all twelve LAMYNUS writer
 outputs: six unchanged and six moved. There are zero SelBadObjects results;
 source/oracle/saved file hashes bind the report to frozen inputs. Seventeen
 interior/end samples retain the original 1e-9 mm threshold, maximum deviation
@@ -21,7 +21,7 @@ bilinear and nonrational bicubic), 90 independent fixtures. Native generation
 compares seventeen interior/endpoints using explicit raw-curve/UV-surface/model-
 surface composition, verifies validity and complete decoded child fields after
 native V5 serialization. These fixtures use direct SDK writing solely to test
-the target; public OM9 V5 guards remain enabled. No production policy changed.
+the target; public LAMYNUS V5 guards remain enabled. No production policy changed.
 
 Actual FreeCAD retention passes 721 checks, including exact source records,
 native staging placement with unchanged UV children, separate copy UUIDs,

@@ -1,0 +1,12 @@
+{
+  "l4": "LAMYNUS-L4-01-07-001-05",
+  "role": "REGRESSION_STRESS",
+  "l3": "LAMYNUS-L3-01-07-001",
+  "date": "2026-10-22",
+  "status": "AUTOMATED_TARGET_VALIDATED",
+  "regression": "twenty_identical_picks_return_the_same_hit; twenty_face_edge_vertex_picks_are_identical; full lamynus-scene crate 82 passed.",
+  "tests": [
+    "lamynus-scene acceptance_l2_01_07: 9 passed",
+    "lamynus-scene world_picking: 7 passed"
+  ]
+}

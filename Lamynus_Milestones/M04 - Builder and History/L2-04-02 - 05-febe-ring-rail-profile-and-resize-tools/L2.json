@@ -1,13 +1,13 @@
 {
   "level": "L2",
-  "id": "OM9-L2-04-02",
+  "id": "LAMYNUS-L2-04-02",
   "milestone": "M04",
   "title": "05-febe-ring-rail-profile-and-resize-tools",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "Ring rail, outside rail, profile placer, ring resizer",
   "source_original_path": "specs/04-ms04-builder-history-ring/05-febe-ring-rail-profile-and-resize-tools/module.json",
   "definition": {
-    "module_id": "OM9-L2-04-02",
+    "module_id": "LAMYNUS-L2-04-02",
     "milestone_id": "M04",
     "module_path": "specs/04-ms04-builder-history-ring/05-febe-ring-rail-profile-and-resize-tools/",
     "tag": "febe",
@@ -31,9 +31,9 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-02-04",
-      "OM9-L2-02-05",
-      "OM9-L2-03-11"
+      "LAMYNUS-L2-02-04",
+      "LAMYNUS-L2-02-05",
+      "LAMYNUS-L2-03-11"
     ],
     "downstream_contracts": [
       "matrix-ring-rails-and-profile-placement"
@@ -49,47 +49,47 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-04-02-001",
+      "id": "LAMYNUS-L3-04-02-001",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-001 - Ring Rail Jewelry Size Standard/l3.json",
       "target_implementation_milestone": "M04"
     },
     {
-      "id": "OM9-L3-04-02-002",
+      "id": "LAMYNUS-L3-04-02-002",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-002 - Outside Ring Rail Generator/l3.json",
       "target_implementation_milestone": "M04"
     },
     {
-      "id": "OM9-L3-04-02-003",
+      "id": "LAMYNUS-L3-04-02-003",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-003 - Profile Placer On Rail/l3.json",
       "target_implementation_milestone": "M04"
     },
     {
-      "id": "OM9-L3-04-02-004",
+      "id": "LAMYNUS-L3-04-02-004",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-004 - Custom Rail And Advanced Rail/l3.json",
       "target_implementation_milestone": "M04"
     },
     {
-      "id": "OM9-L3-04-02-005",
+      "id": "LAMYNUS-L3-04-02-005",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-005 - Four Rail Profile Tool/l3.json",
       "target_implementation_milestone": "M04"
     },
     {
-      "id": "OM9-L3-04-02-006",
+      "id": "LAMYNUS-L3-04-02-006",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-006 - Profile Edit Merge And Endcap/l3.json",
       "target_implementation_milestone": "M04"
     },
     {
-      "id": "OM9-L3-04-02-007",
+      "id": "LAMYNUS-L3-04-02-007",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-007 - Ring Resizer Builder/l3.json",
       "target_implementation_milestone": "M04"
     },
     {
-      "id": "OM9-L3-04-02-008",
+      "id": "LAMYNUS-L3-04-02-008",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-008 - Rail Profile Sweep Associative Output/l3.json",
       "target_implementation_milestone": "M04"
     },
     {
-      "id": "OM9-L3-04-02-009",
+      "id": "LAMYNUS-L3-04-02-009",
       "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-009 - Rail And Profile Viewport Handles/l3.json",
       "target_implementation_milestone": "M04"
     }
@@ -100,7 +100,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-04-02",
+    "delivery_owner": "LAMYNUS-L2-04-02",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M04",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -121,15 +121,15 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-04-02-001",
-      "OM9-L3-04-02-002",
-      "OM9-L3-04-02-003",
-      "OM9-L3-04-02-004",
-      "OM9-L3-04-02-005",
-      "OM9-L3-04-02-006",
-      "OM9-L3-04-02-007",
-      "OM9-L3-04-02-008",
-      "OM9-L3-04-02-009"
+      "LAMYNUS-L3-04-02-001",
+      "LAMYNUS-L3-04-02-002",
+      "LAMYNUS-L3-04-02-003",
+      "LAMYNUS-L3-04-02-004",
+      "LAMYNUS-L3-04-02-005",
+      "LAMYNUS-L3-04-02-006",
+      "LAMYNUS-L3-04-02-007",
+      "LAMYNUS-L3-04-02-008",
+      "LAMYNUS-L3-04-02-009"
     ]
   },
   "runtime_implementation": {

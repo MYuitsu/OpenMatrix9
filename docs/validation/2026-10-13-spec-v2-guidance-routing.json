@@ -13,97 +13,97 @@
   },
   "skill_validations": [
     {
-      "skill": "openmatrix9-build-validation",
-      "location": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\skills",
+      "skill": "lamynus-build-validation",
+      "location": "H:\\FreeCAD-src\\Mod\\Lamynus\\skills",
       "exit_code": 0,
       "output": "Skill is valid!"
     },
     {
-      "skill": "openmatrix9-build-validation",
+      "skill": "lamynus-build-validation",
       "location": "C:\\Users\\nguye\\.codex\\skills",
       "exit_code": 0,
       "output": "Skill is valid!"
     },
     {
-      "skill": "openmatrix9-feature-port",
-      "location": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\skills",
+      "skill": "lamynus-feature-port",
+      "location": "H:\\FreeCAD-src\\Mod\\Lamynus\\skills",
       "exit_code": 0,
       "output": "Skill is valid!"
     },
     {
-      "skill": "openmatrix9-feature-port",
+      "skill": "lamynus-feature-port",
       "location": "C:\\Users\\nguye\\.codex\\skills",
       "exit_code": 0,
       "output": "Skill is valid!"
     },
     {
-      "skill": "openmatrix9-icons",
-      "location": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\skills",
+      "skill": "lamynus-icons",
+      "location": "H:\\FreeCAD-src\\Mod\\Lamynus\\skills",
       "exit_code": 0,
       "output": "Skill is valid!"
     },
     {
-      "skill": "openmatrix9-icons",
+      "skill": "lamynus-icons",
       "location": "C:\\Users\\nguye\\.codex\\skills",
       "exit_code": 0,
       "output": "Skill is valid!"
     },
     {
-      "skill": "openmatrix9-layers-contract",
-      "location": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\skills",
+      "skill": "lamynus-layers-contract",
+      "location": "H:\\FreeCAD-src\\Mod\\Lamynus\\skills",
       "exit_code": 0,
       "output": "Skill is valid!"
     },
     {
-      "skill": "openmatrix9-layers-contract",
+      "skill": "lamynus-layers-contract",
       "location": "C:\\Users\\nguye\\.codex\\skills",
       "exit_code": 0,
       "output": "Skill is valid!"
     },
     {
-      "skill": "openmatrix9-native-mapping",
-      "location": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\skills",
+      "skill": "lamynus-native-mapping",
+      "location": "H:\\FreeCAD-src\\Mod\\Lamynus\\skills",
       "exit_code": 0,
       "output": "Skill is valid!"
     },
     {
-      "skill": "openmatrix9-native-mapping",
+      "skill": "lamynus-native-mapping",
       "location": "C:\\Users\\nguye\\.codex\\skills",
       "exit_code": 0,
       "output": "Skill is valid!"
     },
     {
-      "skill": "openmatrix9-ui",
-      "location": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\skills",
+      "skill": "lamynus-ui",
+      "location": "H:\\FreeCAD-src\\Mod\\Lamynus\\skills",
       "exit_code": 0,
       "output": "Skill is valid!"
     },
     {
-      "skill": "openmatrix9-ui",
+      "skill": "lamynus-ui",
       "location": "C:\\Users\\nguye\\.codex\\skills",
       "exit_code": 0,
       "output": "Skill is valid!"
     },
     {
-      "skill": "openmatrix9-workflow",
-      "location": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\skills",
+      "skill": "lamynus-workflow",
+      "location": "H:\\FreeCAD-src\\Mod\\Lamynus\\skills",
       "exit_code": 0,
       "output": "Skill is valid!"
     },
     {
-      "skill": "openmatrix9-workflow",
+      "skill": "lamynus-workflow",
       "location": "C:\\Users\\nguye\\.codex\\skills",
       "exit_code": 0,
       "output": "Skill is valid!"
     },
     {
-      "skill": "openmatrix9-workspace-contract",
-      "location": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\skills",
+      "skill": "lamynus-workspace-contract",
+      "location": "H:\\FreeCAD-src\\Mod\\Lamynus\\skills",
       "exit_code": 0,
       "output": "Skill is valid!"
     },
     {
-      "skill": "openmatrix9-workspace-contract",
+      "skill": "lamynus-workspace-contract",
       "location": "C:\\Users\\nguye\\.codex\\skills",
       "exit_code": 0,
       "output": "Skill is valid!"
@@ -111,7 +111,7 @@
   ],
   "router_checks": [
     {
-      "router": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\skills\\openmatrix9-workflow\\scripts\\reference_index.py",
+      "router": "H:\\FreeCAD-src\\Mod\\Lamynus\\skills\\lamynus-workflow\\scripts\\reference_index.py",
       "command": [
         "audit"
       ],
@@ -127,19 +127,19 @@
       }
     },
     {
-      "router": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\skills\\openmatrix9-workflow\\scripts\\reference_index.py",
+      "router": "H:\\FreeCAD-src\\Mod\\Lamynus\\skills\\lamynus-workflow\\scripts\\reference_index.py",
       "command": [
         "feature",
-        "OM9-GEM-001"
+        "LAMYNUS-GEM-001"
       ],
       "exit_code": 0,
       "summary": {
         "exists": true,
-        "spec_file": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\OpenMatrix9_Codex_Spec_v2\\specs\\10-gems\\om9-gem-001-gem-loader.md"
+        "spec_file": "H:\\FreeCAD-src\\Mod\\Lamynus\\Lamynus_Codex_Spec_v2\\specs\\10-gems\\lamynus-gem-001-gem-loader.md"
       }
     },
     {
-      "router": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\skills\\openmatrix9-workflow\\scripts\\reference_index.py",
+      "router": "H:\\FreeCAD-src\\Mod\\Lamynus\\skills\\lamynus-workflow\\scripts\\reference_index.py",
       "command": [
         "route",
         "standalone-foundation"
@@ -151,7 +151,7 @@
       }
     },
     {
-      "router": "C:\\Users\\nguye\\.codex\\skills\\openmatrix9-workflow\\scripts\\reference_index.py",
+      "router": "C:\\Users\\nguye\\.codex\\skills\\lamynus-workflow\\scripts\\reference_index.py",
       "command": [
         "audit"
       ],
@@ -167,19 +167,19 @@
       }
     },
     {
-      "router": "C:\\Users\\nguye\\.codex\\skills\\openmatrix9-workflow\\scripts\\reference_index.py",
+      "router": "C:\\Users\\nguye\\.codex\\skills\\lamynus-workflow\\scripts\\reference_index.py",
       "command": [
         "feature",
-        "OM9-GEM-001"
+        "LAMYNUS-GEM-001"
       ],
       "exit_code": 0,
       "summary": {
         "exists": true,
-        "spec_file": "H:\\FreeCAD-src\\Mod\\OpenMatrix9\\OpenMatrix9_Codex_Spec_v2\\specs\\10-gems\\om9-gem-001-gem-loader.md"
+        "spec_file": "H:\\FreeCAD-src\\Mod\\Lamynus\\Lamynus_Codex_Spec_v2\\specs\\10-gems\\lamynus-gem-001-gem-loader.md"
       }
     },
     {
-      "router": "C:\\Users\\nguye\\.codex\\skills\\openmatrix9-workflow\\scripts\\reference_index.py",
+      "router": "C:\\Users\\nguye\\.codex\\skills\\lamynus-workflow\\scripts\\reference_index.py",
       "command": [
         "route",
         "standalone-foundation"

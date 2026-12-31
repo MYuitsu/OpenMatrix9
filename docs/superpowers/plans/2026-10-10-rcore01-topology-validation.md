@@ -14,7 +14,7 @@ and combinatorial facts stay distinct, with method/scope recorded in reports.
 
 **Tech stack:** Safe Rust, bounded value-only FFI, existing FreeCAD/OCCT SDK/host.
 
-**Spec:** `OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`
+**Spec:** `Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`
 representation table, C04, adapter items2/4/5 and standard diagnostics. This
 implements the existing user-authorized contract; it introduces no new command,
 solver or implicit source repair.
@@ -25,7 +25,7 @@ solver or implicit source repair.
 - Keep existing16384-row topology bound; add no unbounded graph traversal.
 - Native exceptions stay in C++; initialized live FFI storage remains a caller
   obligation. Do not claim whole-process/native memory safety.
-- Use only shared SDK and standalone OpenMatrix9Gui build; no FreeCAD rebuild.
+- Use only shared SDK and standalone LamynusGui build; no FreeCAD rebuild.
 - Inspection/rejection preserves geometry, attributes, placements and history.
 - Do not infer a valid solid from native shape type, edge closure or a surface.
 - Preserve native inward/outward orientation; mirrored frames must be explicit.

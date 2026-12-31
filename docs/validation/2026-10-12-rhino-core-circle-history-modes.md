@@ -16,7 +16,7 @@ exact saved bytes through a separate host, then replay their restored sources.
 This adds evidence to the prior430/430 Runtime59 checkpoint; it does not imply
 coverage of every Circle option/representation or the complete chapter.
 
-The first extension assumed an OM9UnitContext property despite having no
+The first extension assumed an LamynusUnitContext property despite having no
 explicit unit context. Initial construction legitimately omits empty units
 metadata. That3/4 assertion witness is excluded and preserved; corrected setup
 creates explicit units before any command and completes all109 checks. No

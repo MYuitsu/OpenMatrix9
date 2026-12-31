@@ -1,10 +1,10 @@
-//! Rebuild command (`Rebuild`, OM9-CURVE-009) ported from the Qt Curve controller.
+//! Rebuild command (`Rebuild`, LAMYNUS-CURVE-009) ported from the Qt Curve controller.
 
 use lamynus_core::geometry::{Curve, Geometry};
 
 use super::{Controller, Error};
 
-pub const REBUILD: &str = "OM9-CURVE-009";
+pub const REBUILD: &str = "LAMYNUS-CURVE-009";
 
 #[derive(Debug, Clone)]
 pub struct RebuildPending {

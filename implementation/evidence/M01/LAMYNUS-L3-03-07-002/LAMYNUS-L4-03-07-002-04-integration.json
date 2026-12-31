@@ -1,0 +1,15 @@
+{
+  "l4": "LAMYNUS-L4-03-07-002-04",
+  "l3": "LAMYNUS-L3-03-07-002",
+  "date": "2026-10-22",
+  "status": "INTEGRATED",
+  "source_paths": [
+    "crates/lamynus-app/src/ui/chrome.rs",
+    "crates/lamynus-app/src/menu_catalog.rs",
+    "crates/lamynus-app/src/icons.rs"
+  ],
+  "tests": {
+    "chrome_actions": "13 passed"
+  },
+  "oracle": "unknown category/menu names are refused and cannot produce an empty titled palette"
+}

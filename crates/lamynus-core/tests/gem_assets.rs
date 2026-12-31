@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Contract tests for the gem asset schema, library, mesh builder, reference API and
-//! instance placement (`OM9-L2-04-09`, L3-001/002/004/005/006/008).
+//! instance placement (`LAMYNUS-L2-04-09`, L3-001/002/004/005/006/008).
 //!
 //! Every assertion runs against the public `lamynus_core::gem` surface only, so the evidence is
 //! about the owner contract, not about private helpers.

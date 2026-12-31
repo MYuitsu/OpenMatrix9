@@ -44,7 +44,7 @@ toán học; test `gumball_viewport` cập nhật điểm bấm theo vị trí m
 
 ## Test
 
-- `om9-scene` lib `gumball_view`: **8 pass** (cập nhật kỳ vọng 3×40 đoạn cho 3 cung).
+- `lamynus-scene` lib `gumball_view`: **8 pass** (cập nhật kỳ vọng 3×40 đoạn cho 3 cung).
 - `gumball_viewport` 3/3, `gumball_interaction` 5/5, `gumball_placement` 3/3, `gumball_numeric` 4/4,
   `selection_overlay` 7/7; clippy sạch.
 
@@ -113,7 +113,7 @@ Sửa:
   - YZ → viền xanh (Y), trong vàng (Z)
   - ZX → viền vàng (Z), trong đỏ (X)
 
-Test mới (`crates/om9-app/src/ui.rs`, `mod gumball_colour_tests`):
+Test mới (`crates/lamynus-app/src/ui.rs`, `mod gumball_colour_tests`):
 
 | Test | Ý nghĩa |
 | --- | --- |
@@ -156,7 +156,7 @@ viewport kia không đổi cho tới khi thả.
 | `dragging_a_handle_updates_the_preview_then_commits_on_release` | revision tăng khi kéo, transform vẽ đổi, document chờ đến lúc thả, và preview == transform commit sau khi thả |
 | `a_single_selection_has_no_frame_but_two_do` | 1 object: 0 khung; 3 object: có khung |
 
-`selection_overlay` 8/8, `preview_drag` 2/2; toàn bộ `om9-app` 0 failed; clippy sạch.
+`selection_overlay` 8/8, `preview_drag` 2/2; toàn bộ `lamynus-app` 0 failed; clippy sạch.
 
 
 ## Vòng 8 (2026-10-19): kéo gumball mượt — đọc clip `F:\20261018-2003-15.8824342.mp4`

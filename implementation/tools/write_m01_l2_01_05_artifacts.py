@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Write the OM9-L2-01-05 evidence set for the four Rust-side L3s.
+"""Write the LAMYNUS-L2-01-05 evidence set for the four Rust-side L3s.
 
 The L2 owns the B-Rep *adapter*: handle lifetime, B-Rep records and validation, the geometry
 error contract and the kernel thread/transaction policy. Those four L3s are fully testable in
@@ -20,7 +20,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 DESIGN = ROOT / "implementation/design/M01"
 EVIDENCE = ROOT / "implementation/evidence/M01"
 FIXTURES = ROOT / "implementation/fixtures/M01"
-MODULE = "OM9-L2-01-05"
+MODULE = "LAMYNUS-L2-01-05"
 UTC = "2026-10-17"
 TEST = "cargo test -p lamynus-core --test brep_kernel"
 
@@ -109,7 +109,7 @@ def design_api(row: dict) -> str:
     n = row["n"]
     return "\n".join(
         [
-            f"# OM9-L3-01-05-{n} — {row['title']} (typed API)",
+            f"# LAMYNUS-L3-01-05-{n} — {row['title']} (typed API)",
             "",
             f"Owner module `{MODULE}` (Be Occt Brep Kernel Bridge). Rust-side half of the adapter; "
             "the OCCT kernel is not linked in this build, so every kernel call returns "
@@ -139,10 +139,10 @@ def design_api(row: dict) -> str:
             "",
             "## 5. Evidence",
             "",
-            f"- `implementation/evidence/M01/OM9-L3-01-05-{n}/OM9-L4-01-05-{n}-03.target-test.log`",
-            f"- `implementation/evidence/M01/OM9-L3-01-05-{n}/OM9-L4-01-05-{n}-05.regression.log`",
-            f"- `implementation/evidence/M01/OM9-L3-01-05-{n}/OM9-L4-01-05-{n}-05.ui-review.json`",
-            f"- `implementation/fixtures/M01/OM9-L3-01-05-{n}/positive.json`, `negative.json`",
+            f"- `implementation/evidence/M01/LAMYNUS-L3-01-05-{n}/LAMYNUS-L4-01-05-{n}-03.target-test.log`",
+            f"- `implementation/evidence/M01/LAMYNUS-L3-01-05-{n}/LAMYNUS-L4-01-05-{n}-05.regression.log`",
+            f"- `implementation/evidence/M01/LAMYNUS-L3-01-05-{n}/LAMYNUS-L4-01-05-{n}-05.ui-review.json`",
+            f"- `implementation/fixtures/M01/LAMYNUS-L3-01-05-{n}/positive.json`, `negative.json`",
             "",
         ]
     )
@@ -152,8 +152,8 @@ def crosswalk(row: dict) -> dict:
     n = row["n"]
     return {
         "schema": "lamynus.m01.source_crosswalk.v1",
-        "task_id": f"OM9-L4-01-05-{n}-01",
-        "l3_id": f"OM9-L3-01-05-{n}",
+        "task_id": f"LAMYNUS-L4-01-05-{n}-01",
+        "l3_id": f"LAMYNUS-L3-01-05-{n}",
         "l3_title": row["title"],
         "owner_module_id": MODULE,
         "milestone": "M01",
@@ -176,7 +176,7 @@ def crosswalk(row: dict) -> dict:
 
 def fixtures(row: dict) -> tuple[dict, dict]:
     n = row["n"]
-    base = {"schema": "lamynus.m01.fixture.v1", "l3": f"OM9-L3-01-05-{n}", "title": row["title"]}
+    base = {"schema": "lamynus.m01.fixture.v1", "l3": f"LAMYNUS-L3-01-05-{n}", "title": row["title"]}
     positive = dict(base)
     positive.update({"case": f"lamynus-l3-01-05-{n}-positive", "positive_oracle": row["positive"], "runtime_tests": [TEST]})
     negative = dict(base)
@@ -195,8 +195,8 @@ def ui_review(row: dict) -> dict:
     n = row["n"]
     return {
         "schema": "lamynus.m01.ui-review.v1",
-        "task_id": f"OM9-L4-01-05-{n}-05",
-        "l3_id": f"OM9-L3-01-05-{n}",
+        "task_id": f"LAMYNUS-L4-01-05-{n}-05",
+        "l3_id": f"LAMYNUS-L3-01-05-{n}",
         "title": row["title"],
         "oracle": {"positive": row["positive"], "negative": row["negative"]},
         "manual_test_gate": "AUTO_ONLY",
@@ -219,8 +219,8 @@ def ui_review(row: dict) -> dict:
             "cargo fmt --check / cargo clippy --workspace --all-targets -- -D warnings: exit 0",
         ],
         "artefacts": [
-            f"OM9-L4-01-05-{n}-03.target-test.log",
-            f"OM9-L4-01-05-{n}-05.regression.log",
+            f"LAMYNUS-L4-01-05-{n}-03.target-test.log",
+            f"LAMYNUS-L4-01-05-{n}-05.regression.log",
         ],
         "gate": {
             f"m01_l2_01_05_l3_{n}_scope": "ACCEPTED_ON_AUTOMATED_EVIDENCE",
@@ -245,9 +245,9 @@ def main() -> int:
         return 0
     for row in ITEMS:
         n = row["n"]
-        design = DESIGN / f"OM9-L3-01-05-{n}"
-        fixtures_dir = FIXTURES / f"OM9-L3-01-05-{n}"
-        evidence = EVIDENCE / f"OM9-L3-01-05-{n}"
+        design = DESIGN / f"LAMYNUS-L3-01-05-{n}"
+        fixtures_dir = FIXTURES / f"LAMYNUS-L3-01-05-{n}"
+        evidence = EVIDENCE / f"LAMYNUS-L3-01-05-{n}"
         for folder in (design, fixtures_dir, evidence):
             folder.mkdir(parents=True, exist_ok=True)
         (design / "api.md").write_text(design_api(row), encoding="utf-8")
@@ -261,15 +261,15 @@ def main() -> int:
         (fixtures_dir / "negative.json").write_text(
             json.dumps(negative, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
-        (evidence / f"OM9-L4-01-05-{n}-05.ui-review.json").write_text(
+        (evidence / f"LAMYNUS-L4-01-05-{n}-05.ui-review.json").write_text(
             json.dumps(ui_review(row), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
         code, text = run(TEST)
-        (evidence / f"OM9-L4-01-05-{n}-03.target-test.log").write_text(
+        (evidence / f"LAMYNUS-L4-01-05-{n}-03.target-test.log").write_text(
             f"# command: {TEST}\n# exit: {code}\n\n{text}\n", encoding="utf-8"
         )
         code, text = run("cargo test -p lamynus-core -j 2")
-        (evidence / f"OM9-L4-01-05-{n}-05.regression.log").write_text(
+        (evidence / f"LAMYNUS-L4-01-05-{n}-05.regression.log").write_text(
             f"# command: cargo test -p lamynus-core -j 2\n# exit: {code}\n\n{text}\n", encoding="utf-8"
         )
         print("wrote", n, row["title"])

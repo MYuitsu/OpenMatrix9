@@ -1,6 +1,6 @@
 # Gem Loader · kiểm tra mặt giác
 
-Ngày 13/12/2026, OM9 standalone trên Windows x64. Phạm vi gồm OM9-L3-04-09-001, 002, 003, 005 và 008. Các tỉ lệ là lựa chọn dựng hình của OM9. Mỗi hình dáng có thể có nhiều cách cắt.
+Ngày 13/12/2026, LAMYNUS standalone trên Windows x64. Phạm vi gồm LAMYNUS-L3-04-09-001, 002, 003, 005 và 008. Các tỉ lệ là lựa chọn dựng hình của LAMYNUS. Mỗi hình dáng có thể có nhiều cách cắt.
 
 ## Đối chiếu thư viện
 
@@ -34,10 +34,10 @@ Các kiểu bậc thang có tầng trên và dưới riêng. Sống đáy nằm 
 ## Lặp lại kiểm thử
 
 ```powershell
-python tools/cargo_logged.py test --locked -j 2 -p om9-core --test gem_loader_facets --test gem_assets --test gem_cluster --test gem_edits --test gem_placement --test gem_pave --test cutters
-python tools/cargo_logged.py test --locked -j 2 -p om9-addon-geom -p om9-addon-gems -p om9-addon-gem-on-curve --lib
+python tools/cargo_logged.py test --locked -j 2 -p lamynus-core --test gem_loader_facets --test gem_assets --test gem_cluster --test gem_edits --test gem_placement --test gem_pave --test cutters
+python tools/cargo_logged.py test --locked -j 2 -p lamynus-addon-geom -p lamynus-addon-gems -p lamynus-addon-gem-on-curve --lib
 $env:PATH = (Resolve-Path target/release).Path + ';' + $env:PATH
-python tools/cargo_logged.py test --locked -j 2 -p om9-kernel --features 3dm-brep --test gem_brep -- --include-ignored --nocapture
+python tools/cargo_logged.py test --locked -j 2 -p lamynus-kernel --features 3dm-brep --test gem_brep -- --include-ignored --nocapture
 ```
 
 Tình huống Tapered Baguette dùng tỉ lệ thuôn 0,8 để kiểm biên dạng thuôn thực. Hai vị trí lấy mẫu là (2, 0) và (8, 2,8), nên trung điểm có Y bằng 1,4 mm. Kiểm thử Oval phân biệt mặt bàn tám cạnh mặc định với biến thể tùy chọn 4 và 128 trạm.

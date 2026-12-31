@@ -3,7 +3,7 @@
 User duyệt chỉnh phần nhìn của Gumball lõi: X đỏ, Y xanh lá, Z xanh dương;
 arrows/arcs thanh; outline Scale squares ở phía đối diện arrows; menu ball
 cạnh tâm; numeric editor gọn. Đây là revision của thiết kế Z vàng trước đó.
-Ba spec `OM9-INFO-020/021/022` vẫn `partially_implemented` /
+Ba spec `LAMYNUS-INFO-020/021/022` vẫn `partially_implemented` /
 `validated_supported_slice`; không nâng thành full Matrix/Rhino parity.
 
 Đã đối chiếu [Rhino 5 Gumball Help](https://docs.mcneel.com/rhino/5/help/en-us/commands/gumball.htm)
@@ -26,15 +26,15 @@ business/geometry solver trong C++ cho visual revision này.
 
 ## Verification
 
-Chỉ build `OpenMatrix9Gui` với shared SDK `H:/FreeCAD-src/build/relWithDebInfo`,
-cache `H:/FreeCAD-src/build/openmatrix9-history-cage`, 14 workers. Không build
+Chỉ build `LamynusGui` với shared SDK `H:/FreeCAD-src/build/relWithDebInfo`,
+cache `H:/FreeCAD-src/build/lamynus-history-cage`, 14 workers. Không build
 root FreeCAD hay copy host runtime. Build cuối exit 0.
 
 ```powershell
-rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File H:/FreeCAD-src/build/build-om9-plugin.ps1 -RuntimeDirectory H:/FreeCAD-src/build/gumball-rhino-runtime-20261011
-rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File H:/FreeCAD-src/build/run-om9-plugin.ps1 -PluginRuntime H:/FreeCAD-src/build/gumball-rhino-runtime-20261011 -Macro tests/gumball_visual_smoke.FCMacro -OutputDirectory H:/FreeCAD-src/build/shared-host-tests/gumball-rhino-visual-20261011/recheck
+rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File H:/FreeCAD-src/build/build-lamynus-plugin.ps1 -RuntimeDirectory H:/FreeCAD-src/build/gumball-rhino-runtime-20261011
+rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File H:/FreeCAD-src/build/run-lamynus-plugin.ps1 -PluginRuntime H:/FreeCAD-src/build/gumball-rhino-runtime-20261011 -Macro tests/gumball_visual_smoke.FCMacro -OutputDirectory H:/FreeCAD-src/build/shared-host-tests/gumball-rhino-visual-20261011/recheck
 rtk proxy powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_gumball_smoke.ps1 -PluginRuntime H:/FreeCAD-src/build/gumball-rhino-runtime-20261011 -Scope Core -OutputDirectory H:/FreeCAD-src/build/shared-host-tests/gumball-rhino-visual-20261011/recheck-core
-rtk cargo test --locked --release --manifest-path rust/Cargo.toml --target-dir H:/FreeCAD-src/build/openmatrix9-history-cage/Gui/rust-target
+rtk cargo test --locked --release --manifest-path rust/Cargo.toml --target-dir H:/FreeCAD-src/build/lamynus-history-cage/Gui/rust-target
 rtk proxy python tools/public_source_audit.py
 ```
 
@@ -77,7 +77,7 @@ capture, vẫn lỗi sau một lần refresh/retry. Không tuyên bố đã drag
 Windows automation; native Qt pointer fixtures nêu trên đã chạy thành công.
 
 Owner/capability/snap/persistence/Redo limits giữ như
-[feature record](../features/OM9-INFO-020.md). Menu chỉ cung cấp operations được
+[feature record](../features/LAMYNUS-INFO-020.md). Menu chỉ cung cấp operations được
 hỗ trợ; chưa có toàn bộ menu/preferences hay visual parity trong mọi camera.
 Revision này chưa phải bản phát hành GitHub hoặc binary chứng nhận cho stock
 FreeCAD 1.1.4; runtime đang chạy là shared development host.

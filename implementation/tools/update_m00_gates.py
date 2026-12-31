@@ -47,7 +47,7 @@ def load_dashboard():
 def l4_artefacts() -> dict[str, int]:
     """Count files that name an L4 id, across evidence, design and fixtures.
 
-    Two naming schemes exist in M00: `OM9-M00-L4-02-01-01.*` and the older `L4-01-01-01.evidence.json`.
+    Two naming schemes exist in M00: `LAMYNUS-M00-L4-02-01-01.*` and the older `L4-01-01-01.evidence.json`.
     Both are counted here so the registry can separate "an artefact exists" from "acceptance evidence
     exists" (the dashboard's stricter rule).
     """
@@ -137,7 +137,7 @@ def main() -> int:
         for l3 in module.children:
             l3_document = json.loads(l3.path.read_text(encoding="utf-8"))
             for l4 in l3_document.get("children_l4") or []:
-                short = str(l4.get("id", "")).replace("OM9-M00-", "")
+                short = str(l4.get("id", "")).replace("LAMYNUS-M00-", "")
                 l4_artefacts_count += 1 if artefacts.get(short) else 0
         note = notes.get(gate, {})
         entry = {

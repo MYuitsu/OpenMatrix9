@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Head Builder (`OM9-L2-04-14`): the basket/half-bezel head around one gem, its gallery rails
+//! Head Builder (`LAMYNUS-L2-04-14`): the basket/half-bezel head around one gem, its gallery rails
 //! and the per-level element edits, plus the girdle seat frames and the rebuild/validity report
 //! that the Bezel Builder shares.
 //!

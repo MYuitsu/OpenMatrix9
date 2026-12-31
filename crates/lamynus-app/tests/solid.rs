@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Solid menu workflow bindings (`OM9-L2-03-18`); every enabled command dispatches to
+//! Solid menu workflow bindings (`LAMYNUS-L2-03-18`); every enabled command dispatches to
 //! the OCCT owner in `lamynus-kernel`.
 #![cfg(feature = "occt-brep")]
 
@@ -1024,13 +1024,13 @@ fn direct_solid_dimensions_follow_centimeter_document_units() {
     use lamynus_archive::Archive;
     use std::f64::consts::PI;
     let cases = [
-        ("Ellipsoid 2 3 4", "OM9-SOLID-013", 32_000. * PI),
-        ("Torus 5 1", "OM9-SOLID-015", 10_000. * PI * PI),
-        ("Cylinder 2 10", "OM9-SOLID-016", 40_000. * PI),
-        ("Cone 3 6", "OM9-SOLID-019", 18_000. * PI),
-        ("Tube 5 3 10", "OM9-SOLID-017", 160_000. * PI),
-        ("Pyramid 4 2 5", "OM9-SOLID-018", 40_000. / 3.),
-        ("TCone 2 1 3", "OM9-SOLID-020", 7_000. * PI),
+        ("Ellipsoid 2 3 4", "LAMYNUS-SOLID-013", 32_000. * PI),
+        ("Torus 5 1", "LAMYNUS-SOLID-015", 10_000. * PI * PI),
+        ("Cylinder 2 10", "LAMYNUS-SOLID-016", 40_000. * PI),
+        ("Cone 3 6", "LAMYNUS-SOLID-019", 18_000. * PI),
+        ("Tube 5 3 10", "LAMYNUS-SOLID-017", 160_000. * PI),
+        ("Pyramid 4 2 5", "LAMYNUS-SOLID-018", 40_000. / 3.),
+        ("TCone 2 1 3", "LAMYNUS-SOLID-020", 7_000. * PI),
     ];
     for (command, feature, expected) in cases {
       for menu in [false, true] {
@@ -1078,7 +1078,7 @@ fn direct_cylinder_inches_and_unit_overflow_preserve_redo() {
         doc.page_unit = Unit::Inch;
         let mut c = Controller::new(doc, Limits::default()).unwrap();
         if menu {
-            c.dispatch("OM9-SOLID-016", InvocationOrigin::Menu).unwrap();
+            c.dispatch("LAMYNUS-SOLID-016", InvocationOrigin::Menu).unwrap();
             c.submit("2 4").unwrap();
         } else {
             c.submit("Cylinder 2 4").unwrap();
@@ -1134,7 +1134,7 @@ fn solid_ellipsoid_menu_cmd_undo_and_archive_roundtrip() {
     use lamynus_app::session::InvocationOrigin;
     let expected = 4.0 * std::f64::consts::PI / 3.0 * 24.0;
     let mut c = controller();
-    c.dispatch("OM9-SOLID-013", InvocationOrigin::Menu).unwrap();
+    c.dispatch("LAMYNUS-SOLID-013", InvocationOrigin::Menu).unwrap();
     assert!(c.document().entities.is_empty());
     c.cancel();
     assert_eq!(c.coordinator().undo_len(), 0);
@@ -1143,7 +1143,7 @@ fn solid_ellipsoid_menu_cmd_undo_and_archive_roundtrip() {
         assert!(c.document().entities.is_empty());
         assert_eq!(c.coordinator().undo_len(), 0);
     }
-    c.dispatch("OM9-SOLID-013", InvocationOrigin::Menu).unwrap();
+    c.dispatch("LAMYNUS-SOLID-013", InvocationOrigin::Menu).unwrap();
     c.submit("2 3 4").unwrap();
     let id = *c.document().entities.keys().next().unwrap();
     assert_eq!(c.coordinator().undo_len(), 1);
@@ -1191,7 +1191,7 @@ fn solid_ellipsoid_center_axes_menu_and_cmd() {
     for menu in [true, false] {
         let mut c = controller();
         if menu {
-            c.dispatch("OM9-SOLID-013", InvocationOrigin::Menu).unwrap();
+            c.dispatch("LAMYNUS-SOLID-013", InvocationOrigin::Menu).unwrap();
         } else {
             c.submit("Ellipsoid").unwrap();
         }
@@ -1626,7 +1626,7 @@ fn solid_torus_center_and_two_point_geometry_and_retry() {
         c.set_cplane_from_three_points([0., 0., 0.], [0., 1., 0.], [0., 0., 1.])
             .unwrap();
         if route == 0 {
-            c.dispatch("OM9-SOLID-015", InvocationOrigin::Menu).unwrap();
+            c.dispatch("LAMYNUS-SOLID-015", InvocationOrigin::Menu).unwrap();
         } else if route == 1 {
             c.dispatch("Torus2Point", InvocationOrigin::Menu).unwrap();
         } else {
@@ -2187,7 +2187,7 @@ fn solid_cone_center_two_three_and_fit_workflows() {
         let before = c.document().clone();
         match mode {
             0 => {
-                c.dispatch("OM9-SOLID-019", InvocationOrigin::Menu).unwrap();
+                c.dispatch("LAMYNUS-SOLID-019", InvocationOrigin::Menu).unwrap();
             }
             1 => {
                 c.submit("_Cone _P").unwrap();
@@ -2966,7 +2966,7 @@ fn solid_cylinder_center_and_two_point_with_open_option() {
             .unwrap();
         match route {
             0 => {
-                c.dispatch("OM9-SOLID-016", InvocationOrigin::Menu).unwrap();
+                c.dispatch("LAMYNUS-SOLID-016", InvocationOrigin::Menu).unwrap();
             }
             1 => {
                 c.dispatch("Cylinder2Point", InvocationOrigin::Menu)

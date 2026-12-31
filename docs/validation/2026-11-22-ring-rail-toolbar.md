@@ -2,7 +2,7 @@
 
 The Top11 button opens a compact Ring Rail bar below Projects, initially showing USA size 7. Clicking the region name opens the size systems. Set Region confirms the selection. The green arrow on the main bar creates the rail and leaves the controls available. Closing the bar before placement discards the session. The Tools builder and typed command retain their existing defaults and shape library.
 
-The seven reference regions are USA, Britain, Japan, Swiss, European, France and German. VNM accepts an inside diameter in mm or an inside circumference in mm. Custom Ring Size supports both measures in mm and inches. Named sizes use the options in the region's size list. The US list keeps OM9's existing Stuller quarter-size range. The remaining ranges and diameter relationships were checked against the private MatrixCommon JewelryHelper size enumeration and conversion. The interaction follows the four user screenshots and the normalized Book 1 Ring Rail reference, pages 87-88.
+The seven reference regions are USA, Britain, Japan, Swiss, European, France and German. VNM accepts an inside diameter in mm or an inside circumference in mm. Custom Ring Size supports both measures in mm and inches. Named sizes use the options in the region's size list. The US list keeps LAMYNUS's existing Stuller quarter-size range. The remaining ranges and diameter relationships were checked against the private MatrixCommon JewelryHelper size enumeration and conversion. The interaction follows the four user screenshots and the normalized Book 1 Ring Rail reference, pages 87-88.
 
 ## Windows verification
 

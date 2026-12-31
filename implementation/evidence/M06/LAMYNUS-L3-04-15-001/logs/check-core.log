@@ -1,0 +1,7 @@
+$ cargo check -p lamynus-core -j 2
+
+--- stdout ---
+
+--- stderr ---
+    Checking lamynus-core v0.1.0 (H:\Lamynus\crates\lamynus-core)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.03s

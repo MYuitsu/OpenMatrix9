@@ -23,7 +23,7 @@ fn tangentsrf_options_stage_edge_then_direction() {
     doc.entities.insert(id, entity);
     let mut c = Controller::new(doc, Limits::default()).unwrap();
     c.select_objects(&[id]).unwrap();
-    c.dispatch("OM9-SURFACE-040", InvocationOrigin::Menu)
+    c.dispatch("LAMYNUS-SURFACE-040", InvocationOrigin::Menu)
         .unwrap();
     let edge = c
         .command_options()

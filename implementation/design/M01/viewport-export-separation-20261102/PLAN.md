@@ -344,7 +344,7 @@ Truyền dung sai tài liệu, kiểm tra metadata từ staging cold-read và at
 
 ## P3d — Mesh Repair: bàn giao AFTER riêng
 
-Theo [plan gvMeshRepair](../../AFTER/gvmeshrepair-20261103/PLAN.md), owner `OM9-L2-10-02` và AFTER L3 tương ứng. Không coi engine Netfabb là thuật toán đã biết từ wrapper decompile.
+Theo [plan gvMeshRepair](../../AFTER/gvmeshrepair-20261103/PLAN.md), owner `LAMYNUS-L2-10-02` và AFTER L3 tương ứng. Không coi engine Netfabb là thuật toán đã biết từ wrapper decompile.
 
 - [ ] Chẩn đoán bất biến, không đổi geometry/history: pass/fail/unknown cho boundary loops, non-manifold edges/vertices, winding/cavities, duplicates/degenerates, components, self-intersection kể cả coplanar. Timeout/budget exhausted là unknown.
 - [ ] Tools icon và CMD dùng chung command/default/shortcut contract; report/preview gắn source revision, worker có cancel/budget. Source đổi làm preview stale.

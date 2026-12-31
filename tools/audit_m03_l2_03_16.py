@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""Audit the OM9-L2-03-16 Curve menu binding end to end.
+"""Audit the LAMYNUS-L2-03-16 Curve menu binding end to end.
 
 Checks the chain the user asked about — code, icon, parameters/behavior, records — without
 trusting any single catalog:
@@ -75,7 +75,7 @@ def documented() -> dict[str, dict]:
     body = text(ROOT / "crates/lamynus-app/tests/curve_menu.rs")
     table = {}
     for label, feature, script, script_feature in re.findall(
-        r'\(\s*"([^"]+)",\s*"(OM9-CURVE-\d{3})",\s*"([^"]*)",\s*"(OM9-CURVE-\d{3})",?\s*\)',
+        r'\(\s*"([^"]+)",\s*"(LAMYNUS-CURVE-\d{3})",\s*"([^"]*)",\s*"(LAMYNUS-CURVE-\d{3})",?\s*\)',
         body,
         re.S,
     ):
@@ -88,7 +88,7 @@ def check_catalog(found: list[dict]) -> None:
         problem(f"curve_menu.rs has {len(found)} rows, expected {EXPECTED_ROWS}")
         return
     for index, row in enumerate(found):
-        expected_l3 = f"OM9-L3-03-16-{index + 1:03d}"
+        expected_l3 = f"LAMYNUS-L3-03-16-{index + 1:03d}"
         if row["l3_id"] != expected_l3:
             problem(f"row {index + 1}: {row['l3_id']} should be {expected_l3}")
         if row["state"] != "Implemented":
@@ -241,7 +241,7 @@ def check_records(found: list[dict]) -> None:
 
         evidence = EVIDENCE / l3_id
         number = l3_id.split("-")[-1]
-        dispatch = json.loads(text(evidence / f"OM9-L4-03-16-{number}-01.dispatch.json"))
+        dispatch = json.loads(text(evidence / f"LAMYNUS-L4-03-16-{number}-01.dispatch.json"))
         if dispatch.get("command_id") != row["feature"]:
             problem(f"{l3_id}: dispatch receipt command_id is stale")
         for path, digest in (dispatch.get("artifact_sha256") or {}).items():
@@ -250,7 +250,7 @@ def check_records(found: list[dict]) -> None:
                 problem(f"{l3_id}: dispatch receipt cites missing {path}")
             elif sha256(target) != digest:
                 problem(f"{l3_id}: dispatch receipt hash is stale for {path}")
-        wire_receipt = json.loads(text(evidence / f"OM9-L4-03-16-{number}-02.wire.json"))
+        wire_receipt = json.loads(text(evidence / f"LAMYNUS-L4-03-16-{number}-02.wire.json"))
         if wire_receipt.get("enabled") is not True or wire_receipt.get("command_id") != row["feature"]:
             problem(f"{l3_id}: wire receipt does not describe the enabled binding")
         for path, digest in (wire_receipt.get("artifact_sha256") or {}).items():
@@ -259,7 +259,7 @@ def check_records(found: list[dict]) -> None:
                 problem(f"{l3_id}: wire receipt cites missing {path}")
             elif sha256(target) != digest:
                 problem(f"{l3_id}: wire receipt hash is stale for {path}")
-        acceptance = json.loads(text(evidence / f"OM9-L4-03-16-{number}-03.acceptance.json"))
+        acceptance = json.loads(text(evidence / f"LAMYNUS-L4-03-16-{number}-03.acceptance.json"))
         if acceptance.get("status") != "READY_FOR_REVIEW":
             problem(f"{l3_id}: acceptance status is not READY_FOR_REVIEW")
         if acceptance.get("manual_gate") != "M03-UI":
@@ -300,7 +300,7 @@ def check_l2(found: list[dict]) -> None:
     audit = runtime.get("curve_menu_audit_2026_10_26") or {}
     if audit.get("l3_with_verified_supported_scope") != EXPECTED_ROWS:
         problem("L2.json audit block is stale")
-    readme = text(DESIGN / "OM9-L2-03-16/README.md")
+    readme = text(DESIGN / "LAMYNUS-L2-03-16/README.md")
     if DATE not in readme:
         problem("design README does not describe the 2026-10-26 state")
 
@@ -354,7 +354,7 @@ def main() -> int:
             {
                 "schema": "lamynus.m03.l2-03-16.audit.v1",
                 "date": DATE,
-                "module_id": "OM9-L2-03-16",
+                "module_id": "LAMYNUS-L2-03-16",
                 "menu_rows": len(found),
                 "implemented_rows": sum(1 for row in found if row["state"] == "Implemented"),
                 "disabled_rows": sum(1 for row in found if row["state"] != "Implemented"),

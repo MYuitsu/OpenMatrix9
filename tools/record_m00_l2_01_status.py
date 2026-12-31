@@ -3,7 +3,7 @@
 
 Why this exists
 ---------------
-`OM9-M00-L2-01` (QymCAD GitHub & source reuse, gate G00-01) is a feasibility gate with no
+`LAMYNUS-M00-L2-01` (QymCAD GitHub & source reuse, gate G00-01) is a feasibility gate with no
 implementation ownership. Its 12 L4 tasks are only closed by executed evidence written to
 `implementation/evidence/M00/G00-01/`. Nothing had been written there, while the repository did
 contain real but *unusable-for-this-gate* material (a vendored QymCAD tree without revision
@@ -161,7 +161,7 @@ def build_records() -> list[Json]:
 
     records.append(
         task(
-            "OM9-M00-L4-01-01-01",
+            "LAMYNUS-M00-L4-01-01-01",
             "BLOCKED_APPROVAL",
             [
                 "URL đúng QymIs-Tech/QymCAD",
@@ -184,7 +184,7 @@ def build_records() -> list[Json]:
 
     records.append(
         task(
-            "OM9-M00-L4-01-01-02",
+            "LAMYNUS-M00-L4-01-01-02",
             "BLOCKED_DEPENDENCY",
             [
                 "`git rev-parse HEAD` trả đúng full SHA đã ghim",
@@ -205,7 +205,7 @@ def build_records() -> list[Json]:
 
     records.append(
         task(
-            "OM9-M00-L4-01-01-03",
+            "LAMYNUS-M00-L4-01-01-03",
             "BLOCKED_DEPENDENCY",
             [
                 "đọc AGENTS/CLAUDE của upstream tại revision ghim",
@@ -224,7 +224,7 @@ def build_records() -> list[Json]:
 
     records.append(
         task(
-            "OM9-M00-L4-01-01-04",
+            "LAMYNUS-M00-L4-01-01-04",
             "BLOCKED_DEPENDENCY",
             [
                 "có source-file-inventory.csv với path + digest + commit",
@@ -244,7 +244,7 @@ def build_records() -> list[Json]:
 
     records.append(
         task(
-            "OM9-M00-L4-01-02-01",
+            "LAMYNUS-M00-L4-01-02-01",
             "BLOCKED_DEPENDENCY",
             [
                 "workspace-dependency-map.json mô tả 19 crate và quan hệ phụ thuộc",
@@ -261,7 +261,7 @@ def build_records() -> list[Json]:
 
     records.append(
         task(
-            "OM9-M00-L4-01-02-02",
+            "LAMYNUS-M00-L4-01-02-02",
             "BLOCKED_DEPENDENCY",
             [
                 "qymcad-api-boundaries.md cho core/kernel/io/render/pick",
@@ -278,7 +278,7 @@ def build_records() -> list[Json]:
 
     records.append(
         task(
-            "OM9-M00-L4-01-02-03",
+            "LAMYNUS-M00-L4-01-02-03",
             "BLOCKED_DEPENDENCY",
             [
                 "qymcad-feature-evidence.csv dựa trên test thực có",
@@ -296,7 +296,7 @@ def build_records() -> list[Json]:
 
     records.append(
         task(
-            "OM9-M00-L4-01-02-04",
+            "LAMYNUS-M00-L4-01-02-04",
             "BLOCKED_DEPENDENCY",
             [
                 "upstream-drift-policy.md khoanh vùng rủi ro license và upstream update",
@@ -313,7 +313,7 @@ def build_records() -> list[Json]:
 
     records.append(
         task(
-            "OM9-M00-L4-01-03-01",
+            "LAMYNUS-M00-L4-01-03-01",
             "BLOCKED_DEPENDENCY",
             [
                 "reuse-adapt-add-l2.csv mapping 95 L2 canonical sang QymCAD",
@@ -331,7 +331,7 @@ def build_records() -> list[Json]:
 
     records.append(
         task(
-            "OM9-M00-L4-01-03-02",
+            "LAMYNUS-M00-L4-01-03-02",
             "BLOCKED_DEPENDENCY",
             [
                 "matrix-gap-analysis.md đánh dấu khoảng trống Matrix-specific",
@@ -348,7 +348,7 @@ def build_records() -> list[Json]:
 
     records.append(
         task(
-            "OM9-M00-L4-01-03-03",
+            "LAMYNUS-M00-L4-01-03-03",
             "BLOCKED_APPROVAL",
             [
                 "ADR nêu điều kiện bắt buộc và lựa chọn đề xuất, gắn cờ PROVISIONAL đến khi legal gate PASS",
@@ -366,7 +366,7 @@ def build_records() -> list[Json]:
 
     records.append(
         task(
-            "OM9-M00-L4-01-03-04",
+            "LAMYNUS-M00-L4-01-03-04",
             "BLOCKED_DEPENDENCY",
             [
                 "e01-source-handoff.md làm hợp đồng bàn giao cho E01",
@@ -389,7 +389,7 @@ def main() -> int:
 
     for record in records:
         task_id = str(record["task_id"])
-        name = task_id.replace("OM9-M00-", "") + ".evidence.json"
+        name = task_id.replace("LAMYNUS-M00-", "") + ".evidence.json"
         (EVIDENCE / name).write_text(
             json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )

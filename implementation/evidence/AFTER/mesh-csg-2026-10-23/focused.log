@@ -1,5 +1,5 @@
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
-     Running tests\mesh_csg.rs (L:/om9-target\debug\deps\mesh_csg-954de4fbad8a5c93.exe)
+     Running tests\mesh_csg.rs (L:/lamynus-target\debug\deps\mesh_csg-954de4fbad8a5c93.exe)
 
 running 13 tests
 test crossing_triangles_have_an_actual_intersection_segment ... ok
@@ -23,7 +23,7 @@ test rotated_offset_solid_pairs_keep_expected_volumes ... ok
 
 test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
 
-     Running tests\utilities.rs (L:/om9-target\debug\deps\utilities-3e6d44531666489f.exe)
+     Running tests\utilities.rs (L:/lamynus-target\debug\deps\utilities-3e6d44531666489f.exe)
 
 running 6 tests
 test dihedral_feature_edges_are_detected ... ok

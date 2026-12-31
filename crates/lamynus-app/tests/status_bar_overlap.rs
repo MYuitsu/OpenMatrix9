@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Regression for the status-bar text overlap (closeout item 1 of plan task
-//! OM9-L3-01-01-002): the right-aligned dock summary used to run left over the
+//! LAMYNUS-L3-01-01-002): the right-aligned dock summary used to run left over the
 //! message label at narrow windows. The message label has priority, the summary
 //! is elided to the remaining width, and the full strings stay reachable.
 use eframe::egui::{self, Pos2, Rect, Vec2};

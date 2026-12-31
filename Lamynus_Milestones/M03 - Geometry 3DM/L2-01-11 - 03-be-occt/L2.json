@@ -1,13 +1,13 @@
 {
   "level": "L2",
-  "id": "OM9-L2-01-11",
+  "id": "LAMYNUS-L2-01-11",
   "milestone": "M03",
   "title": "03-be-occt-transforms-and-pattern-ops",
   "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
   "scope": "Move/Rotate/Scale/Mirror/Array transformations + transform matrices làm primitive dịch vụ dùng chung.",
   "source_original_path": "specs/03-ms03-curve-surface-solid-3dm/03-be-occt-transforms-and-pattern-ops/module.json",
   "definition": {
-    "module_id": "OM9-L2-01-11",
+    "module_id": "LAMYNUS-L2-01-11",
     "milestone_id": "M03",
     "module_path": "specs/03-ms03-curve-surface-solid-3dm/03-be-occt-transforms-and-pattern-ops/",
     "tag": "be",
@@ -43,7 +43,7 @@
       }
     ],
     "dependencies": [
-      "OM9-L2-01-05"
+      "LAMYNUS-L2-01-05"
     ],
     "downstream_contracts": [],
     "early_slices": [],
@@ -60,42 +60,42 @@
   },
   "children_l3": [
     {
-      "id": "OM9-L3-01-11-001",
+      "id": "LAMYNUS-L3-01-11-001",
       "file": "M03 - Geometry 3DM/L2-01-11 - 03-be-occt/L3-001 - Translation Rotation Scaling Matrices/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-01-11-002",
+      "id": "LAMYNUS-L3-01-11-002",
       "file": "M03 - Geometry 3DM/L2-01-11 - 03-be-occt/L3-002 - Mirror Across Plane/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-01-11-003",
+      "id": "LAMYNUS-L3-01-11-003",
       "file": "M03 - Geometry 3DM/L2-01-11 - 03-be-occt/L3-003 - Nonuniform Scaling And Units/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-01-11-004",
+      "id": "LAMYNUS-L3-01-11-004",
       "file": "M03 - Geometry 3DM/L2-01-11 - 03-be-occt/L3-004 - Polar And Linear Instance Pattern/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-01-11-005",
+      "id": "LAMYNUS-L3-01-11-005",
       "file": "M03 - Geometry 3DM/L2-01-11 - 03-be-occt/L3-005 - Curve Sampled Placement Frames/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-01-11-006",
+      "id": "LAMYNUS-L3-01-11-006",
       "file": "M03 - Geometry 3DM/L2-01-11 - 03-be-occt/L3-006 - Surface UV Normal Placement Frames/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-01-11-007",
+      "id": "LAMYNUS-L3-01-11-007",
       "file": "M03 - Geometry 3DM/L2-01-11 - 03-be-occt/L3-007 - Orientation Two Three Point Solver/l3.json",
       "target_implementation_milestone": "M03"
     },
     {
-      "id": "OM9-L3-01-11-008",
+      "id": "LAMYNUS-L3-01-11-008",
       "file": "M03 - Geometry 3DM/L2-01-11 - 03-be-occt/L3-008 - Array Bake Vs Instance Policy/l3.json",
       "target_implementation_milestone": "M03"
     }
@@ -113,7 +113,7 @@
     "recorded_at": "2026-10-21",
     "state": "PLANNED_REQUIREMENTS_ONLY",
     "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
-    "delivery_owner": "OM9-L2-01-11",
+    "delivery_owner": "LAMYNUS-L2-01-11",
     "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
     "milestone": "M03",
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
@@ -134,14 +134,14 @@
     "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
     "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
     "applies_to_l3": [
-      "OM9-L3-01-11-001",
-      "OM9-L3-01-11-002",
-      "OM9-L3-01-11-003",
-      "OM9-L3-01-11-004",
-      "OM9-L3-01-11-005",
-      "OM9-L3-01-11-006",
-      "OM9-L3-01-11-007",
-      "OM9-L3-01-11-008"
+      "LAMYNUS-L3-01-11-001",
+      "LAMYNUS-L3-01-11-002",
+      "LAMYNUS-L3-01-11-003",
+      "LAMYNUS-L3-01-11-004",
+      "LAMYNUS-L3-01-11-005",
+      "LAMYNUS-L3-01-11-006",
+      "LAMYNUS-L3-01-11-007",
+      "LAMYNUS-L3-01-11-008"
     ]
   },
   "product_crate": {
@@ -165,15 +165,15 @@
     "target": "standalone Rust Lamynus, Windows x64",
     "scope": "Eight transform/pattern owners: matrix service, mirror, non-uniform scaling, linear/polar patterns, curve and surface placement frames, orientation solver and bake/instance policy.",
     "evidence": [
-      "implementation/design/M03/OM9-L2-01-11/README.md",
-      "implementation/evidence/M03/OM9-L3-01-11-001",
-      "implementation/evidence/M03/OM9-L3-01-11-002",
-      "implementation/evidence/M03/OM9-L3-01-11-003",
-      "implementation/evidence/M03/OM9-L3-01-11-004",
-      "implementation/evidence/M03/OM9-L3-01-11-005",
-      "implementation/evidence/M03/OM9-L3-01-11-006",
-      "implementation/evidence/M03/OM9-L3-01-11-007",
-      "implementation/evidence/M03/OM9-L3-01-11-008"
+      "implementation/design/M03/LAMYNUS-L2-01-11/README.md",
+      "implementation/evidence/M03/LAMYNUS-L3-01-11-001",
+      "implementation/evidence/M03/LAMYNUS-L3-01-11-002",
+      "implementation/evidence/M03/LAMYNUS-L3-01-11-003",
+      "implementation/evidence/M03/LAMYNUS-L3-01-11-004",
+      "implementation/evidence/M03/LAMYNUS-L3-01-11-005",
+      "implementation/evidence/M03/LAMYNUS-L3-01-11-006",
+      "implementation/evidence/M03/LAMYNUS-L3-01-11-007",
+      "implementation/evidence/M03/LAMYNUS-L3-01-11-008"
     ],
     "l3_with_verified_supported_scope": 8,
     "full_l3_acceptance_promoted": 0,
@@ -189,7 +189,7 @@
     "latest_verification": {
       "date": "2026-10-22",
       "status": "AUTOMATED_TARGET_VALIDATED",
-      "receipt": "implementation/evidence/M03/OM9-L3-01-11-001/OM9-L4-01-11-001-03.focused-test.log",
+      "receipt": "implementation/evidence/M03/LAMYNUS-L3-01-11-001/LAMYNUS-L4-01-11-001-03.focused-test.log",
       "tests": {
         "l2_01_11": "11 passed",
         "lamynus-kernel suite": "54 passed, 1 ignored",
@@ -198,14 +198,14 @@
         "fmt": "exit 0"
       },
       "l4_evidence": {
-        "OM9-L3-01-11-001": "5/5",
-        "OM9-L3-01-11-002": "5/5",
-        "OM9-L3-01-11-003": "5/5",
-        "OM9-L3-01-11-004": "5/5",
-        "OM9-L3-01-11-005": "5/5",
-        "OM9-L3-01-11-006": "6/6",
-        "OM9-L3-01-11-007": "5/5",
-        "OM9-L3-01-11-008": "5/5"
+        "LAMYNUS-L3-01-11-001": "5/5",
+        "LAMYNUS-L3-01-11-002": "5/5",
+        "LAMYNUS-L3-01-11-003": "5/5",
+        "LAMYNUS-L3-01-11-004": "5/5",
+        "LAMYNUS-L3-01-11-005": "5/5",
+        "LAMYNUS-L3-01-11-006": "6/6",
+        "LAMYNUS-L3-01-11-007": "5/5",
+        "LAMYNUS-L3-01-11-008": "5/5"
       }
     }
   }

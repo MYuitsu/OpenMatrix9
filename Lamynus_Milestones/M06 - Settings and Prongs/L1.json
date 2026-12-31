@@ -1,6 +1,6 @@
 {
   "level": "L1",
-  "id": "OM9-M06",
+  "id": "LAMYNUS-M06",
   "milestone": "M06",
   "title": "Settings và Prongs",
   "planning_state": "M06_L2_04_14_AND_04_15_IMPLEMENTED_AUTOMATED_UI_REVIEW_OPEN",
@@ -10,11 +10,11 @@
   "l4_count": 76,
   "modules": [
     {
-      "id": "OM9-L2-04-14",
+      "id": "LAMYNUS-L2-04-14",
       "file": "M06 - Settings and Prongs/L2-04-14 - 01-febe-head-and-bezel-brep-settings/L2.json"
     },
     {
-      "id": "OM9-L2-04-15",
+      "id": "LAMYNUS-L2-04-15",
       "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L2.json"
     }
   ],
@@ -47,8 +47,8 @@
     "integration_mode": "SDK_TASKS_INSIDE_EXISTING_MILESTONE_AND_OWNERS",
     "responsibility": "Head/bezel/prong/channel/bead dùng chung domain service cho app và plugin; adapter SDK và native geometry proof là đầu việc của chính owner settings.",
     "owner_ids": [
-      "OM9-L2-04-14",
-      "OM9-L2-04-15"
+      "LAMYNUS-L2-04-14",
+      "LAMYNUS-L2-04-15"
     ],
     "already_implemented_rule": "Add the missing public SDK contract/adapter/proof to the existing owner backlog; preserve validated core evidence and reuse its implementation.",
     "not_yet_implemented_rule": "Deliver shared Rust service and SDK adapter/proof together inside the same canonical L3/L2 milestone owner; do not defer SDK to a separate delivery track.",
@@ -63,20 +63,20 @@
     },
     "settings_menu_2026_12_02": {
       "status": "menu_routing_verified_geometry_and_desktop_comparison_open",
-      "groups": ["OM9-L2-04-14", "OM9-L2-04-15"],
-      "shared_addon_feature": "OM9-L3-09-09-003",
+      "groups": ["LAMYNUS-L2-04-14", "LAMYNUS-L2-04-15"],
+      "shared_addon_feature": "LAMYNUS-L3-09-09-003",
       "evidence": "docs/validation/2026-12-02-settings-menu.md"
     },
     "settings_parts_2026_10_27": {
       "date": "2026-10-27",
       "status": "implemented_automated_evidence_recorded_ui_review_open",
-      "module": "OM9-L2-04-15",
+      "module": "LAMYNUS-L2-04-15",
       "l3_recorded": 10,
       "manual_gate_promoted": false,
       "manual_gate": "M06-UI",
       "evidence": [
-        "implementation/evidence/M06/OM9-L3-04-15-001/summary.json",
-        "implementation/evidence/M06/OM9-L3-04-15-001/logs/",
+        "implementation/evidence/M06/LAMYNUS-L3-04-15-001/summary.json",
+        "implementation/evidence/M06/LAMYNUS-L3-04-15-001/logs/",
         "implementation/design/M06/",
         "implementation/fixtures/M06/"
       ],
@@ -102,14 +102,14 @@
     "head_bezel_2026_10_27": {
       "date": "2026-10-27",
       "status": "implemented_automated_evidence_recorded_ui_review_open",
-      "module": "OM9-L2-04-14",
+      "module": "LAMYNUS-L2-04-14",
       "l3_recorded": 9,
       "manual_gate_promoted": false,
       "manual_gate": "M06-UI",
       "evidence": [
-        "implementation/evidence/M06/OM9-L3-04-14-001/summary.json",
-        "implementation/evidence/M06/OM9-L3-04-14-001/logs/",
-        "implementation/evidence/M06/OM9-L2-04-14-COMPLETION/README.md",
+        "implementation/evidence/M06/LAMYNUS-L3-04-14-001/summary.json",
+        "implementation/evidence/M06/LAMYNUS-L3-04-14-001/logs/",
+        "implementation/evidence/M06/LAMYNUS-L2-04-14-COMPLETION/README.md",
         "implementation/design/M06/",
         "implementation/fixtures/M06/"
       ],

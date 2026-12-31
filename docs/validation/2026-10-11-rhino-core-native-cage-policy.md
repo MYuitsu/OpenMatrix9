@@ -59,7 +59,7 @@ and first Cage plugin evidence is historical and excluded from this total.
 Reference review: exact Rhino5 [Cage Help](https://docs.mcneel.com/rhino/5/help/en-us/commands/cage.htm),
 [CageEdit and Release Help](https://docs.mcneel.com/rhino/5/help/en-us/commands/cageedit.htm)
 through its ReleaseFromCage section, original feature specs and existing native
-fixtures. Current OM9 supports World BoundingBox/native3D cages and its existing
+fixtures. Current LAMYNUS supports World BoundingBox/native3D cages and its existing
 Global/Local slice. This migration enables no missing Rhino modes or new solver.
 Its options/basis-input admission is not the full GeometryResult, conversion,
 deviation, parameter/topology-map or worker-ownership contract.

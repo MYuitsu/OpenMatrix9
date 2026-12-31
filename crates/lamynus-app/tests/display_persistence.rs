@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! `OM9-L3-03-05-006`: display preset saved in the project archive and restored on reload.
+//! `LAMYNUS-L3-03-05-006`: display preset saved in the project archive and restored on reload.
 use lamynus_app::{display::DisplayPreferences, ui::MatrixApp};
 use lamynus_core::model::Document;
 

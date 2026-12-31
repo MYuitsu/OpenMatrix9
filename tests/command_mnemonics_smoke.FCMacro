@@ -46,7 +46,7 @@ def run():
     command('O');underlined({'Do Not Simplify':'D','Rebuild':'b','Refit':'f'});command('b');command('12')
     check('nested shortcut applies accepted parent and numeric child',d.findChild(QtWidgets.QComboBox,'LamynusSectionMode').currentIndex()==1 and d.findChild(QtWidgets.QSpinBox,'LamynusSectionPointCount').value()==12)
     command('H');check('common shorthand keeps CMD Builder sync',d.findChild(QtWidgets.QCheckBox,'LamynusSurfaceHistory').isChecked())
-    command();created=[o for o in doc.Objects if hasattr(o,'LamynusFeatureId') and o.LamynusFeatureId=='OM9-SURFACE-009']
+    command();created=[o for o in doc.Objects if hasattr(o,'LamynusFeatureId') and o.LamynusFeatureId=='LAMYNUS-SURFACE-009']
     check('Loft native result through shared shortcuts',len(created)==1 and created[0].Shape.isValid())
     field().grab().save(str(out/'all-mnemonics.png'))
 

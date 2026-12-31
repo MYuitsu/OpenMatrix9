@@ -7,7 +7,7 @@ verified; complete P0 remains in progress.** No production code was changed.
 FreeCAD already has the required copies and request guards. The native Edge.Curve
 and Face.Surface getters create independent geometry wrappers; `copyGeom=True`
 copies native shape geometry. An `App::Link` can share a definition while a
-Rust-backed OM9 object snapshot tracks document session, source revision,
+Rust-backed LAMYNUS object snapshot tracks document session, source revision,
 replacement and Undo epoch. The fixture exercises these paths without adding
 another editor, serializer or ownership model.
 

@@ -1,4 +1,4 @@
-# OM9-FILE-012 — actual Rhino 5 application evidence, 2026-10-07
+# LAMYNUS-FILE-012 — actual Rhino 5 application evidence, 2026-10-07
 
 Overall acceptance remains **in_progress**. Actual Rhino 5.14.522.8390 opened,
 saved as V5 and reopened all eight copied test archives. Native geometry validity
@@ -16,7 +16,7 @@ case. This does not establish full surface accuracy or rendering compatibility.
 - Six exported archives were imported into the unchanged FreeCAD SDK runtime
   after Rhino SaveAs and saved/reopened as FCStd:25/25 checks, process0. Counts,
   CAD validity/topology, measured geometry, mesh counts, placement, labels,
-  layer/color/visibility/OM9Locked metadata and input SHA match their exported
+  layer/color/visibility/LamynusLocked metadata and input SHA match their exported
   baselines. This compares the FreeCAD exports before/after Rhino; it does not
   certify equivalence to every original source field.
 - The fixed original vs its geometry export passes the bounded comparison.
@@ -56,7 +56,7 @@ The original analyzer also had two inappropriate sample expectations. Rhino
 mesh bounding box XMin is129.99998474121094 rather than130; the corrected
 bounding-box check uses the already documented0.001mm threshold. Independent
 FreeCAD reimport confirms mesh XMin130 before/after Rhino. Native hidden/locked
-attributes have Mode=Hidden; OpenMatrix9.Locked user-string metadata retains
+attributes have Mode=Hidden; Lamynus.Locked user-string metadata retains
 the lock on FreeCAD reimport. The test now distinguishes native Hidden mode
 from host lock metadata. No unobserved Rhino UI selectability claim is made.
 The original36/39 failed analysis and analyzer are preserved with hashes.

@@ -819,14 +819,14 @@ pub struct MatrixApp {
     /// Most recent Top 11 grip drag: the handle, its drag plane and the live point.
     grip_drag: Option<GripDrag>,
     selected_grips: Vec<(lamynus_core::top11::GripHandle, u64)>,
-    /// The builder field a viewport handle drag is moving (`OM9-L3-03-11-005`).
+    /// The builder field a viewport handle drag is moving (`LAMYNUS-L3-03-11-005`).
     builder_handle_drag: Option<&'static str>,
-    /// The profile library window of the active builder (`OM9-L3-03-11-007`).
+    /// The profile library window of the active builder (`LAMYNUS-L3-03-11-007`).
     builder_profile_window: bool,
-    /// The Matrix History report window (`OM9-L3-03-13-003`).
+    /// The Matrix History report window (`LAMYNUS-L3-03-13-003`).
     history_window: bool,
     command_history_open: bool,
-    /// The builder style browser window (`OM9-L3-03-12-002`).
+    /// The builder style browser window (`LAMYNUS-L3-03-12-002`).
     builder_style_window: bool,
     matrix_style_picker_requested: bool,
     gem_report_picker_requested: bool,
@@ -836,12 +836,12 @@ pub struct MatrixApp {
     object_browser_items: Vec<crate::object_library::LibraryItem>,
     object_browser_preview: Option<crate::object_library::LibraryPreview>,
     object_browser_selected: Option<crate::object_library::LibraryItem>,
-    /// The name typed into the style browser's save field (`OM9-L3-03-12-004`).
+    /// The name typed into the style browser's save field (`LAMYNUS-L3-03-12-004`).
     builder_style_name: String,
     grip_cache: std::cell::RefCell<Option<GripCache>>,
     gpu_drawn_views: std::collections::BTreeSet<ViewId>,
     pub status: StatusSurface,
-    /// Object Health Report panel visibility (OM9-L3-03-19-007).
+    /// Object Health Report panel visibility (LAMYNUS-L3-03-19-007).
     pub health_panel_open: bool,
     /// Feature-edge angle used by the mesh reducer.
     pub feature_angle_deg: f32,
@@ -1492,7 +1492,7 @@ impl MatrixApp {
             f6_pinned: false,
             f6_custom: crate::f6::CustomMenu::default(),
             f6_providers: crate::f6::Providers {
-                // M04 owns the ring builder backend (OM9-L2-03-11 / OM9-L2-04-02).
+                // M04 owns the ring builder backend (LAMYNUS-L2-03-11 / LAMYNUS-L2-04-02).
                 m04_builder: true,
                 // M05 gem assets, loader, builders, positioner and Gem Properties.
                 m05_gem: true,
@@ -1887,7 +1887,7 @@ impl MatrixApp {
             self.transcript.append_history(&message);
         }
         // A Measure read-out is the command's answer, so it is shown in the
-        // Command Line instead of the generic "Ready" (OM9-L3-03-20-005).
+        // Command Line instead of the generic "Ready" (LAMYNUS-L3-03-20-005).
         let measurement = self.controller.take_measurement_label();
         match result {
             Ok(()) => {
@@ -2206,7 +2206,7 @@ impl MatrixApp {
             self.min_window_sent = Some(wanted);
         }
     }
-    /// Validate the workbench regions for this frame (OM9-L3-01-01-002).
+    /// Validate the workbench regions for this frame (LAMYNUS-L3-01-01-002).
     /// A usable plan replaces the previous one; a failure keeps the last good
     /// plan, changes no layout or scene state and is put on the status line.
     fn refresh_region_plan(&mut self, window: [f32; 2]) {
@@ -2381,27 +2381,27 @@ impl MatrixApp {
             .addon_session()
             .map(|s| s.code.clone())
             .or_else(|| self.controller.addon_builder().map(|b| b.code.clone()));
-        let dupedge_key = if id=="OM9-CURVE-040" && !self.controller.is_running() {self.controller.dupedge_recovery_key()} else {None};
+        let dupedge_key = if id=="LAMYNUS-CURVE-040" && !self.controller.is_running() {self.controller.dupedge_recovery_key()} else {None};
         let result = self.controller.dispatch_effect(id, origin);
         #[cfg(feature="occt-brep")]
         if result.is_ok() && self.controller.brep_wireframe_worker_pending() {
             self.wireframe_worker_draft=Some(self.transcript.draft().to_owned());
         }
         #[cfg(feature="occt-brep")]
-        if id=="OM9-CURVE-040" && let Err(error)=&result {
+        if id=="LAMYNUS-CURVE-040" && let Err(error)=&result {
             self.offer_selected_native_dupedge_view_recovery(error,self.transcript.draft().to_owned());
         }
         if let Some(key)=dupedge_key && self.controller.dupedge_recovery_key()==Some(key)
             && matches!(&result,Err(error) if Self::is_memory_refusal(error)) {
             self.offer_dupedge_memory_recovery(key,self.transcript.draft().to_owned(),"DupEdge");
         }
-        if id == "OM9-CURVE-054" && matches!(&result, Err(error) if Self::is_memory_refusal(error)) {
+        if id == "LAMYNUS-CURVE-054" && matches!(&result, Err(error) if Self::is_memory_refusal(error)) {
             self.offer_wire_memory_recovery("ExtractWireframe");
         }
-        if id == "OM9-CURVE-039" && matches!(&result, Err(error) if Self::is_memory_refusal(error)) {
+        if id == "LAMYNUS-CURVE-039" && matches!(&result, Err(error) if Self::is_memory_refusal(error)) {
             self.offer_wire_memory_recovery("DupBorder");
         }
-        if id == "OM9-CURVE-019" && matches!(&result, Err(error) if Self::is_memory_refusal(error)) {
+        if id == "LAMYNUS-CURVE-019" && matches!(&result, Err(error) if Self::is_memory_refusal(error)) {
             self.offer_isocurve_start_memory_recovery();
         }
         if result.is_ok() {
@@ -2991,7 +2991,7 @@ impl MatrixApp {
             self.feedback(result);
             return;
         }
-        if ["F6","gvObjectActionsView","OM9-F6-001"].iter().any(|s|draft.trim().trim_start_matches('_').eq_ignore_ascii_case(s))
+        if ["F6","gvObjectActionsView","LAMYNUS-F6-001"].iter().any(|s|draft.trim().trim_start_matches('_').eq_ignore_ascii_case(s))
             && let Some(ctx) = self.current_ui_context.clone() {
             self.open_context_actions(&ctx);
             self.transcript.record_command(&draft);
@@ -3179,7 +3179,7 @@ impl MatrixApp {
         let isocurve_key = if draft.trim().is_empty() { self.controller.isocurve_recovery_key() } else { None };
         let dupedge_input = if self.controller.dupedge_needs_pick() && draft.trim().is_empty() {Some("")}
             else if !self.controller.is_running() && (draft.trim().eq_ignore_ascii_case("DupEdge")
-                || draft.trim().eq_ignore_ascii_case("OM9-CURVE-040")) {Some("DupEdge")}
+                || draft.trim().eq_ignore_ascii_case("LAMYNUS-CURVE-040")) {Some("DupEdge")}
             else {None};
         let dupedge_key = dupedge_input.and_then(|_|self.controller.dupedge_recovery_key());
         let box_number = |text: &str| text.trim().parse::<f64>().is_ok_and(|value| value.is_finite() && value != 0.);
@@ -3230,7 +3230,7 @@ impl MatrixApp {
         if draft.trim().eq_ignore_ascii_case("DupBorder") && matches!(&result, Err(error) if Self::is_memory_refusal(error)) {
             self.offer_wire_memory_recovery("DupBorder");
         }
-        if (draft.trim().eq_ignore_ascii_case("ExtractIsocurve") || draft.trim().eq_ignore_ascii_case("OM9-CURVE-019"))
+        if (draft.trim().eq_ignore_ascii_case("ExtractIsocurve") || draft.trim().eq_ignore_ascii_case("LAMYNUS-CURVE-019"))
             && matches!(&result, Err(error) if Self::is_memory_refusal(error)) {
             self.offer_isocurve_start_memory_recovery();
         }
@@ -3293,7 +3293,7 @@ impl MatrixApp {
             }
             // A command the program does not know is reported with the words the
             // user typed: "unsupported unknown/unavailable command" alone leaves
-            // the reader guessing which command was refused (OM9-L3-01-01-007).
+            // the reader guessing which command was refused (LAMYNUS-L3-01-01-007).
             Err(Error::Unsupported(_)) if !draft.trim().is_empty() => {
                 let name: String = draft.trim().chars().take(120).collect();
                 let message = format!("unknown command: {name}");
@@ -4325,7 +4325,7 @@ impl MatrixApp {
         self.controller.coordinator().undo_len()
     }
     /// Edit one property of the single selected object through the same document
-    /// command the editor uses (OM9-L3-03-14-007). The panel is the caller's job;
+    /// command the editor uses (LAMYNUS-L3-03-14-007). The panel is the caller's job;
     /// this is the adapter that turns a field edit into one transaction.
     pub fn edit_selected_property(
         &mut self,
@@ -4371,7 +4371,7 @@ impl MatrixApp {
             })
     }
     /// The seven palette categories, in the order the Layers menu shows them
-    /// (Matrix8 book 1, pages 54-57; OM9-L3-03-14-001).
+    /// (Matrix8 book 1, pages 54-57; LAMYNUS-L3-03-14-001).
     pub fn palette_categories(&self) -> [&'static str; 7] {
         lamynus_core::layers::LayerCategory::ALL.map(|category| category.label())
     }
@@ -9400,7 +9400,7 @@ impl MatrixApp {
             .unwrap_or_default()
     }
 
-    /// Builder viewport handles (`OM9-L3-03-11-005`/`OM9-L3-04-02-009`): one square per
+    /// Builder viewport handles (`LAMYNUS-L3-03-11-005`/`LAMYNUS-L3-04-02-009`): one square per
     /// handle at its preview position. Dragging along the handle axis edits the same field
     /// the panel edits, so a drag and a typed value can never disagree.
     fn builder_handles_ui(
@@ -10920,11 +10920,11 @@ impl MatrixApp {
                 image::ColorType::Rgba8,
             );
             let mut receipt = serde_json::json!({"scope":"initial_standalone_ui_slice","adapter":self.adapter,"passes":self.passes,"objects":self.controller.document().entities.len(),"document":self.controller.document(),"undo":self.controller.coordinator().undo_len(),"checks":audit.checks,"screenshot":path,"screenshot_saved":result.is_ok(),"view_rects":self.view_rects.iter().map(|(id,r)|(id.title(),[r.min.x,r.min.y,r.width(),r.height()])).collect::<BTreeMap<_,_>>(),"cmd":self.transcript.text(),"limitations":["full Matrix9 UI acceptance pending","CAD native adapters pending","GPU geometry caching and performance acceptance pending","DPI/multi-monitor acceptance pending"]});
-            // Menu/docking evidence for OM9-L2-01-01: the documented left column
+            // Menu/docking evidence for LAMYNUS-L2-01-01: the documented left column
             // order, menus docked to the right, the reserved Builder area, the
             // left-stack geometry and the always-visible status surface.
             receipt["dock"] = dock_receipt.unwrap_or(serde_json::Value::Null);
-            // Menu placement (OM9-L3-01-01-003): the scripted drag scenario, the
+            // Menu placement (LAMYNUS-L3-01-01-003): the scripted drag scenario, the
             // preview that the release applied, the last operation and the
             // resulting columns.
             receipt["panels"] = receipt["dock"]["panels"].clone();
@@ -10951,7 +10951,7 @@ impl MatrixApp {
                 });
             }
             if audit.selection {
-                receipt["scope"] = serde_json::json!("M02 OM9-L2-01-07 native widget replay");
+                receipt["scope"] = serde_json::json!("M02 LAMYNUS-L2-01-07 native widget replay");
                 receipt["selection_replay"] = serde_json::json!(audit.selection_report);
                 receipt["human_approval"] = serde_json::Value::Null;
                 receipt["scenario"] = serde_json::json!(if audit.occurrences {
@@ -10971,7 +10971,7 @@ impl MatrixApp {
                 "mode_label": self.audit_layout_mode.label(),
                 "rail_width_override": self.audit_rail_width,
             });
-            // Workbench docking regions (OM9-L3-01-01-002): the validated plan
+            // Workbench docking regions (LAMYNUS-L3-01-01-002): the validated plan
             // for the audited window, or the explicit reason there is none.
             receipt["regions"] = serde_json::json!({
                 "window": self.dock_window,
@@ -12557,7 +12557,7 @@ mod tests {
             let entity=Entity::new("box",fixtures.body(shape),None);let id=entity.id;document.entities.insert(id,entity);
             let mut app=fixtures.app(document).unwrap();app.controller.select_objects(&[id]).unwrap();
             let before=app.controller.document().clone();
-            if menu {app.invoke("OM9-CURVE-054",crate::session::InvocationOrigin::Menu);}
+            if menu {app.invoke("LAMYNUS-CURVE-054",crate::session::InvocationOrigin::Menu);}
             else {app.transcript.set_draft("ExtractWireframe");app.submit_draft();}
             assert!(app.controller.brep_wireframe_worker_pending());assert_eq!(app.controller.document(),&before);
             let ctx=egui::Context::default();let rect=egui::Rect::from_min_size(egui::Pos2::ZERO,egui::vec2(1200.,800.));
@@ -13754,7 +13754,7 @@ mod tests {
             let mut app = fixtures.app(document).unwrap();
             let before = app.controller.document().clone();
             app.controller.select_objects(&ids).unwrap();
-            if menu { app.invoke("OM9-SOLID-003", crate::session::InvocationOrigin::Menu); }
+            if menu { app.invoke("LAMYNUS-SOLID-003", crate::session::InvocationOrigin::Menu); }
             else { app.transcript.set_draft("BooleanUnion"); app.submit_draft(); }
             app.transcript.set_draft("DeleteInput=Yes"); app.submit_draft();
             app.transcript.set_draft("");
@@ -13789,9 +13789,9 @@ mod tests {
     fn boolean_binary_ui_worker_runs_from_menu_and_cmd() {
         use egui::{Pos2, Rect, Vec2};
         use lamynus_core::{budget::Limits, geometry::{Geometry, Transform}, model::Entity};
-        for (command, feature, menu) in [("BooleanDifference", "OM9-SOLID-001", false),
-            ("BooleanDifference", "OM9-SOLID-001", true), ("BooleanIntersection", "OM9-SOLID-002", false),
-            ("BooleanIntersection", "OM9-SOLID-002", true)] {
+        for (command, feature, menu) in [("BooleanDifference", "LAMYNUS-SOLID-001", false),
+            ("BooleanDifference", "LAMYNUS-SOLID-001", true), ("BooleanIntersection", "LAMYNUS-SOLID-002", false),
+            ("BooleanIntersection", "LAMYNUS-SOLID-002", true)] {
             let limits = Limits::default();
             let shape = lamynus_kernel::brep::box_brep([10., 10., 10.], 0.1, &limits).unwrap();
             let mut document = Document::with_template_tolerance("binary Boolean UI");
@@ -13896,7 +13896,7 @@ mod tests {
             let mut app = fixtures.app(document).unwrap();
             let before = app.controller.document().clone();
             app.controller.select_objects(&ids).unwrap();
-            if menu { app.invoke("OM9-SOLID-004", crate::session::InvocationOrigin::Menu); }
+            if menu { app.invoke("LAMYNUS-SOLID-004", crate::session::InvocationOrigin::Menu); }
             else { app.transcript.set_draft("Boolean2Objects"); app.submit_draft(); }
             app.transcript.set_draft(""); app.submit_draft();
             assert!(app.controller.boolean_union_worker_pending());
@@ -14373,7 +14373,7 @@ mod tests {
             let id = *app.controller.document().entities.keys().next().unwrap();
             app.controller.select_objects(&[id]).unwrap();
             if menu {
-                app.invoke("OM9-FILE-001", crate::session::InvocationOrigin::Menu);
+                app.invoke("LAMYNUS-FILE-001", crate::session::InvocationOrigin::Menu);
             } else {
                 app.transcript.set_draft("ExportSTL");
                 app.submit_draft();
@@ -14408,7 +14408,7 @@ mod tests {
         let id = *app.controller.document().entities.keys().next().unwrap();
         app.controller.select_objects(&[id]).unwrap();
         let before = app.controller.coordinator().snapshot();
-        app.invoke("OM9-FILE-001", crate::session::InvocationOrigin::Menu);
+        app.invoke("LAMYNUS-FILE-001", crate::session::InvocationOrigin::Menu);
         assert_eq!(app.stl_profile_draft, Some(0.001));
         app.stl_profile_draft = Some(0.0);
         for _ in 0..3 { frame(&mut app, &ctx, vec![]); }
@@ -14504,7 +14504,7 @@ mod tests {
         app.controller.submit("Box 10 10 10").unwrap();
         let first = *app.controller.document().entities.keys().next().unwrap();
         app.controller.select_objects(&[first]).unwrap();
-        app.invoke("OM9-FILE-001", crate::session::InvocationOrigin::Menu);
+        app.invoke("LAMYNUS-FILE-001", crate::session::InvocationOrigin::Menu);
         let epoch = app.stl_capture.as_ref().unwrap().source_epoch();
         app.controller.submit("Box 20 20 20").unwrap();
         let second = *app.controller.document().entities.keys().find(|id| **id != first).unwrap();
@@ -14525,7 +14525,7 @@ mod tests {
         let ctx = egui::Context::default();
         let mut output = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900., 600.))), ..Default::default() }, |ui| app.show(ui));
         output.textures_delta.clear();
-        app.invoke("OM9-FILE-002", crate::session::InvocationOrigin::Menu);
+        app.invoke("LAMYNUS-FILE-002", crate::session::InvocationOrigin::Menu);
         assert!(app.stl_capture.is_none());
         assert!(app.stl_profile_draft.is_none());
     }

@@ -5,8 +5,8 @@ use lamynus_core::geometry::{Curve, Geometry, Point3};
 
 use super::{Controller, Error};
 
-pub const ARC: &str = "OM9-CURVE-007";
-pub const ARC_START: &str = "OM9-CURVE-008";
+pub const ARC: &str = "LAMYNUS-CURVE-007";
+pub const ARC_START: &str = "LAMYNUS-CURVE-008";
 
 #[derive(Debug, Clone)]
 pub struct ArcPending {

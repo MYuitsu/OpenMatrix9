@@ -1,4 +1,4 @@
-//! OM9-CURVE-005 owned persistent Circle replay. No live session or published spline.
+//! LAMYNUS-CURVE-005 owned persistent Circle replay. No live session or published spline.
 use crate::circle::{Circle, Mode, Plan, Point, Size, check_point, fit_circle};
 use crate::spline::{self, Spline};
 pub const CONFIG_LEN: usize = 24;

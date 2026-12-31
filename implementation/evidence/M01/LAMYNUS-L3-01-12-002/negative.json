@@ -1,0 +1,27 @@
+{
+  "schema": "lamynus.m01.fixture.v1",
+  "l3_id": "LAMYNUS-L3-01-12-002",
+  "kind": "negative",
+  "target": "standalone Rust LAMYNUS",
+  "expected_source": "authored from the l3/l4 oracles",
+  "cases": [
+    {
+      "id": "missing-layer",
+      "expect": {
+        "error": "Invalid(layer order)"
+      }
+    },
+    {
+      "id": "corrupt-preset",
+      "expect": {
+        "error": "Invalid"
+      }
+    },
+    {
+      "id": "migration-invents-slot",
+      "expect": {
+        "error": "Invalid"
+      }
+    }
+  ]
+}

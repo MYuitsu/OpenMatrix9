@@ -1,0 +1,25 @@
+{
+  "schema": "lamynus.m01.fixture.v1",
+  "l3_id": "LAMYNUS-L3-02-01-009",
+  "kind": "positive",
+  "target": "standalone Rust LAMYNUS",
+  "expected_source": "authored from the l3/l4 oracles",
+  "cases": [
+    {
+      "id": "mesh-kind",
+      "call": "geometry_semantic_kind(Geometry::Mesh(cube))",
+      "expect": {
+        "kind": "Mesh",
+        "exact": false
+      }
+    },
+    {
+      "id": "brep-kind",
+      "call": "geometry_semantic_kind(Geometry::Brep(box))",
+      "expect": {
+        "kind": "Brep",
+        "exact": true
+      }
+    }
+  ]
+}

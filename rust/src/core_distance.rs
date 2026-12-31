@@ -1,4 +1,4 @@
-//! OM9-MEASURE-002: read-only distance between two world points.
+//! LAMYNUS-MEASURE-002: read-only distance between two world points.
 pub fn command(icon: &str) -> Option<&'static str> {
     (icon == "AnalyzeDistance").then_some("Distance")
 }

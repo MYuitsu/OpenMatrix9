@@ -1,6 +1,6 @@
 # M00 L2-01 — đóng băng baseline, re-pin và sổ đăng ký bẫy
 
-**Ngày:** 2026-10-15 (UTC) · **Phạm vi:** `OM9-M00-L2-01` (gate G00-01)
+**Ngày:** 2026-10-15 (UTC) · **Phạm vi:** `LAMYNUS-M00-L2-01` (gate G00-01)
 **Mục đích:** đo nguyên nhân gốc thay vì suy đoán, **chốt một baseline duy nhất**, và liệt kê từng bẫy
 còn lại kèm cách chặn.
 
@@ -50,11 +50,11 @@ dung và thiếu 9 file so với bản đang dùng. Đó chính là "commit trô
 | Provenance | chỉ link GitHub trong `l4.json` | `source-provenance.json`: timestamp, toolchain, 4 revision, license, quyết định baseline |
 | Checkout log | không có | `source-checkout.log` — lệnh thật + exit code |
 | Inventory | không có | `source-file-inventory.csv`: 1698 dòng, 0 path trùng, blob SHA-1 + SHA-256 + size |
-| **Re-pin package** | `OM9_Milestones/` ghim PR head cũ | **M00–M02**: 3015 file, 19 642 tham chiếu SHA, 1096 `blob_sha`, 4 `blob_sha` sai được sửa — sau đó M03–M07 bị đổi ngược bởi thay đổi song song, xem banner đầu trang |
+| **Re-pin package** | `LAMYNUS_Milestones/` ghim PR head cũ | **M00–M02**: 3015 file, 19 642 tham chiếu SHA, 1096 `blob_sha`, 4 `blob_sha` sai được sửa — sau đó M03–M07 bị đổi ngược bởi thay đổi song song, xem banner đầu trang |
 | `standalone/provenance.json` | chỉ có `commit` 09a7f09 | thêm `m00_baseline_pin` + ghi rõ `commit_role` là lịch sử, không phải baseline |
 | Trạng thái | tất cả `NOT_STARTED` | 2 `BLOCKED_APPROVAL`, 10 `BLOCKED_DEPENDENCY`, **0 PASS**; 2 task đã thực thi thật |
 
-Kiểm chứng sau re-pin (đo trên M00–M02): **3272/3272 file JSON trong `OM9_Milestones` parse được**,
+Kiểm chứng sau re-pin (đo trên M00–M02): **3272/3272 file JSON trong `LAMYNUS_Milestones` parse được**,
 `blob_sha` lệch pin = **0**, `promoted_status = 0`.
 
 > Lưu ý về `blob_sha`: bản sửa chỉ diễn ra khi hash ghi trong bản ghi khác hash tại pin, và phạm vi thay
@@ -76,7 +76,7 @@ bản nào" không còn rủi ro. Quy tắc vẫn giữ: `vendor-research/QymCAD
 rev-parse HEAD`), `QymCAD/` là bản đọc hằng ngày.
 
 ### B4 — Package đặc tả không được git track — **CÒN, GIỜ RỦI RO CAO HƠN**
-`git ls-files OM9_Milestones` = **0 file**; cả cây là `?? OM9_Milestones/`. Vừa rồi **3015 file bị sửa
+`git ls-files LAMYNUS_Milestones` = **0 file**; cả cây là `?? LAMYNUS_Milestones/`. Vừa rồi **3015 file bị sửa
 mà không có git để diff hay hoàn tác**. Đây là bẫy nghiêm trọng nhất còn lại. Chưa commit vì AGENTS cấm
 tự ý commit — cần bạn quyết định.
 
@@ -105,7 +105,7 @@ mỗi lần M01 chạm một quyết định thuộc G00-0x thì ghi ngay vào e
 
 ## 4. Việc chỉ con người làm được
 
-1. **Commit `OM9_Milestones/` vào git** (bẫy B4) — nay cấp thiết hơn, vì 3015 file vừa đổi không có
+1. **Commit `LAMYNUS_Milestones/` vào git** (bẫy B4) — nay cấp thiết hơn, vì 3015 file vừa đổi không có
    bản sao lịch sử nào.
 2. **Ký review** cho `L4-01-01-01/02/04`: dữ liệu đã đủ điều kiện PASS, chỉ thiếu `review.decision=
    APPROVED` + tên reviewer theo `human_approval_policy`.

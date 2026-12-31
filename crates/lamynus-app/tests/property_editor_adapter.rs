@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Contract tests for OM9-L3-03-14-007 (Object Property Editor Adapter), driven
-//! by `implementation/fixtures/M01/OM9-L3-03-14-007/`.
+//! Contract tests for LAMYNUS-L3-03-14-007 (Object Property Editor Adapter), driven
+//! by `implementation/fixtures/M01/LAMYNUS-L3-03-14-007/`.
 use lamynus_app::session::{Controller, FIELDS, InvocationOrigin, LINE, PropertyEdit, PropertyField};
 use lamynus_core::budget::Limits;
 use lamynus_core::model::Document;
@@ -9,7 +9,7 @@ use std::path::Path;
 
 fn fixture(name: &str) -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../implementation/fixtures/M01/OM9-L3-03-14-007")
+        .join("../../implementation/fixtures/M01/LAMYNUS-L3-03-14-007")
         .join(name);
     serde_json::from_slice(&std::fs::read(&path).expect("fixture readable")).expect("fixture JSON")
 }
@@ -183,7 +183,7 @@ fn f1_to_f4_read_only_fields_are_disabled_and_a_locked_layer_refuses_the_edit() 
     // a layer the test locks first.
     let (mut controller, object) = controller_with_line();
     // Move it onto a layer first, THEN lock that layer: the assignment itself is
-    // refused on a locked layer (OM9-L3-03-14-002), the property edit below is the
+    // refused on a locked layer (LAMYNUS-L3-03-14-002), the property edit below is the
     // thing this case is about.
     controller
         .assign_layer(

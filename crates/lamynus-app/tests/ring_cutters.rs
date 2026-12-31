@@ -129,9 +129,9 @@ fn menu_cmd_and_f6_parity_for_ring_and_bezel_cutters() {
     assert_eq!(c.ring_cutter_session().unwrap().tool, RingCutterTool::BooleanBuilder);
     c.cancel();
 
-    // Bezel Cutter (`OM9-CUTTER-007` and `gvBezelCutter`)
+    // Bezel Cutter (`LAMYNUS-CUTTER-007` and `gvBezelCutter`)
     c.select_objects(&[gem]).unwrap();
-    c.dispatch("OM9-CUTTER-007", InvocationOrigin::Menu).unwrap();
+    c.dispatch("LAMYNUS-CUTTER-007", InvocationOrigin::Menu).unwrap();
     assert!(c.bezel_cutter_active());
     c.cancel();
     c.select_objects(&[gem]).unwrap();

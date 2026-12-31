@@ -2,9 +2,9 @@
 
 > Execution: use the existing checkout and shared original handlers. Implement inline with native verification; preserve unrelated uncommitted work.
 
-Goal: match the user's 2026-10-05 reference: top green command history with an inline entry row, black native viewports, and major grid cells subdivided into minor cells. Update the source and installed openmatrix9-ui skill with this accepted reference.
+Goal: match the user's 2026-10-05 reference: top green command history with an inline entry row, black native viewports, and major grid cells subdivided into minor cells. Update the source and installed lamynus-ui skill with this accepted reference.
 
-Architecture: CurveController retains command dispatch and owns the improved command region. Rust core_views supplies grid classification, while C++ builds nonselectable world-space Coin lines and scopes black backgrounds to OM9 views. Original tool names and menu/CMD/mouse handlers stay shared.
+Architecture: CurveController retains command dispatch and owns the improved command region. Rust core_views supplies grid classification, while C++ builds nonselectable world-space Coin lines and scopes black backgrounds to LAMYNUS views. Original tool names and menu/CMD/mouse handlers stay shared.
 
 Tasks:
 

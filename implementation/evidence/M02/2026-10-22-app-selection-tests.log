@@ -1,6 +1,6 @@
-   Compiling om9-app v0.1.0 (H:\OpenMatrix9\crates\om9-app)
+   Compiling lamynus-app v0.1.0 (H:\Lamynus\crates\lamynus-app)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 01s
-     Running tests\acceptance_selection_set.rs (L:/om9-target\debug\deps\acceptance_selection_set-0f9ecc2840b604a4.exe)
+     Running tests\acceptance_selection_set.rs (L:/lamynus-target\debug\deps\acceptance_selection_set-0f9ecc2840b604a4.exe)
 
 running 6 tests
 test an_identifier_that_no_longer_exists_is_refused ... ok
@@ -12,7 +12,7 @@ test twenty_selection_round_trips_are_identical ... ok
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests\acceptance_viewport_selection.rs (L:/om9-target\debug\deps\acceptance_viewport_selection-0da181bb662510e5.exe)
+     Running tests\acceptance_viewport_selection.rs (L:/lamynus-target\debug\deps\acceptance_viewport_selection-0da181bb662510e5.exe)
 
 running 8 tests
 test escape_without_a_drag_clears_the_selection ... ok
@@ -26,13 +26,13 @@ test twenty_band_passes_leave_the_same_selection ... ok
 
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.83s
 
-     Running tests\brep_selection.rs (L:/om9-target\debug\deps\brep_selection-8eac930cc8dc0c1c.exe)
+     Running tests\brep_selection.rs (L:/lamynus-target\debug\deps\brep_selection-8eac930cc8dc0c1c.exe)
 
 running 0 tests
 
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\clip_behaviours.rs (L:/om9-target\debug\deps\clip_behaviours-84529c161d2c6428.exe)
+     Running tests\clip_behaviours.rs (L:/lamynus-target\debug\deps\clip_behaviours-84529c161d2c6428.exe)
 
 running 3 tests
 test clicking_selects_and_empty_space_deselects_with_the_gumball_following ... ok
@@ -41,14 +41,14 @@ test orbiting_and_zooming_leave_the_gumball_attached_and_the_same_screen_size ..
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.19s
 
-     Running tests\gumball_cold.rs (L:/om9-target\debug\deps\gumball_cold-0cb230fd92177fa8.exe)
+     Running tests\gumball_cold.rs (L:/lamynus-target\debug\deps\gumball_cold-0cb230fd92177fa8.exe)
 
 running 1 test
 test a_gumball_commit_reopens_in_a_fresh_process_with_the_same_id_and_placement ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
 
-     Running tests\gumball_interaction.rs (L:/om9-target\debug\deps\gumball_interaction-98b5a5e43e47d0aa.exe)
+     Running tests\gumball_interaction.rs (L:/lamynus-target\debug\deps\gumball_interaction-98b5a5e43e47d0aa.exe)
 
 running 5 tests
 test a_gesture_without_motion_writes_nothing ... ok
@@ -59,7 +59,7 @@ test moving_two_selected_objects_is_one_journal_entry ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests\gumball_numeric.rs (L:/om9-target\debug\deps\gumball_numeric-141ec5eaf342ba88.exe)
+     Running tests\gumball_numeric.rs (L:/lamynus-target\debug\deps\gumball_numeric-141ec5eaf342ba88.exe)
 
 running 5 tests
 test numeric_commands_without_a_selection_are_refused ... ok
@@ -70,7 +70,7 @@ test a_numeric_rotation_and_scale_turn_about_the_pivot ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-     Running tests\gumball_placement.rs (L:/om9-target\debug\deps\gumball_placement-947082a337db92eb.exe)
+     Running tests\gumball_placement.rs (L:/lamynus-target\debug\deps\gumball_placement-947082a337db92eb.exe)
 
 running 4 tests
 test object_alignment_follows_the_selected_objects_axes ... ok
@@ -80,7 +80,7 @@ test resetting_the_gumball_puts_the_pivot_back_at_the_selection_centre ... ok
 
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\gumball_viewport.rs (L:/om9-target\debug\deps\gumball_viewport-1367f1f2fcc31d97.exe)
+     Running tests\gumball_viewport.rs (L:/lamynus-target\debug\deps\gumball_viewport-1367f1f2fcc31d97.exe)
 
 running 3 tests
 test dragging_the_scale_square_scales_the_selection ... ok
@@ -89,14 +89,14 @@ test a_click_selects_and_a_gumball_drag_moves_the_line ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
 
-     Running tests\pick_27k.rs (L:/om9-target\debug\deps\pick_27k-6ed897b0de92dd34.exe)
+     Running tests\pick_27k.rs (L:/lamynus-target\debug\deps\pick_27k-6ed897b0de92dd34.exe)
 
 running 1 test
-test picking_27k_uses_the_bvh_and_stays_under_a_frame ... ignored, needs OM9_PICK_FIXTURE (a 27k .om9 project)
+test picking_27k_uses_the_bvh_and_stays_under_a_frame ... ignored, needs LAMYNUS_PICK_FIXTURE (a 27k .lamx project)
 
 test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running tests\pick_disambiguation.rs (L:/om9-target\debug\deps\pick_disambiguation-bad21f519bcf9cec.exe)
+     Running tests\pick_disambiguation.rs (L:/lamynus-target\debug\deps\pick_disambiguation-bad21f519bcf9cec.exe)
 
 running 5 tests
 test a_choice_is_refused_if_the_document_changed_while_the_popup_was_open ... ok
@@ -109,7 +109,7 @@ failures:
 
 ---- escaping_the_choice_keeps_the_previous_selection stdout ----
 
-thread 'escaping_the_choice_keeps_the_previous_selection' (49944) panicked at crates\om9-app\tests\pick_disambiguation.rs:158:5:
+thread 'escaping_the_choice_keeps_the_previous_selection' (49944) panicked at crates\lamynus-app\tests\pick_disambiguation.rs:158:5:
 assertion `left == right` failed
   left: 0
  right: 2
@@ -121,4 +121,4 @@ failures:
 
 test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
 
-error: test failed, to rerun pass `-p om9-app --test pick_disambiguation`
+error: test failed, to rerun pass `-p lamynus-app --test pick_disambiguation`

@@ -18,7 +18,7 @@ Profile switching uses admitted remesh workers serially and prepares all root BR
 
 ## Semantic verification
 
-`cargo test -p om9-app --target-dir L:/om9-target -j 2 --test viewport_detail --test display_persistence --test display_modes -- --nocapture`: **9 passed, zero failed**. The four new profile tests cover:
+`cargo test -p lamynus-app --target-dir L:/lamynus-target -j 2 --test viewport_detail --test display_persistence --test display_modes -- --nocapture`: **9 passed, zero failed**. The four new profile tests cover:
 
 - Sphere and Boolean menu/CMD dispatch, same input source text, closed Union, one solid, zero naked edges, analytic volume `1125π/4 = 883.572933822... mm³`, bounds `[-5,-5,-5,10,5,5]`, Undo/Redo and profile switching without document changes.
 - Two-root atomic switching and cancellation while a worker is active; a subsequent request can wait for the canceled proof worker to release its permit.
@@ -34,11 +34,11 @@ The full `--lib` test target does not compile: 319 errors were reported in tests
 
 ## Reproduction and timing
 
-Build: `rtk proxy cargo build -p om9-app --bin om9 --release --target-dir L:/om9-target -j 2`.
+Build: `rtk proxy cargo build -p lamynus-app --bin lamynus --release --target-dir L:/lamynus-target -j 2`.
 
 Run: `rtk proxy python tools/benchmark_sphere_viewport.py --output build/standalone-validation/ui-artifacts/viewport-detail-20261114-ab`.
 
-The Python tool orchestrates Windows processes and analyzes JSONL. Rust performs CAD, command replay and timing. The opt-in `OM9_SPHERE_BOOLEAN_AUDIT=high|light` starts only on an empty document with `OM9_INTERACTION_LOG`; each run warms for five seconds, creates the first sphere, measures five seconds, creates the second, measures five seconds, performs Union preview/commit and measures the result for five seconds. Camera speed is time based. There are six Shaded runs in High/Light, Light/High, High/Light order and one Wireframe run per profile. Menu and CMD dispatcher origins alternate; this is not a physical menu click test.
+The Python tool orchestrates Windows processes and analyzes JSONL. Rust performs CAD, command replay and timing. The opt-in `LAMYNUS_SPHERE_BOOLEAN_AUDIT=high|light` starts only on an empty document with `LAMYNUS_INTERACTION_LOG`; each run warms for five seconds, creates the first sphere, measures five seconds, creates the second, measures five seconds, performs Union preview/commit and measures the result for five seconds. Camera speed is time based. There are six Shaded runs in High/Light, Light/High, High/Light order and one Wireframe run per profile. Menu and CMD dispatcher origins alternate; this is not a physical menu click test.
 
 Frame records originate in the native raw-input hook, not per-pane/per-layout calls. Command markers use the application's monotonic clock. The analysis includes long intervals across stage boundaries so slow commands cannot vanish from results, and checks geometry, completion, GPU configuration and lost records. It also counts unique encoded Perspective frames. Neither callback cadence nor encoded frames establish displayed Remote Desktop FPS or input-to-photon latency. The previous approximately 10.7 callback/s long-camera audit is not a comparable baseline.
 
@@ -65,4 +65,4 @@ Each Wireframe profile also completed with the same geometry and triangle counts
 
 An actual Windows UI follow-up opened the updated debug build, observed Light by default, clicked the DISPLAY dropdown, selected High detail, then selected Light again on an empty document. The controls fit the existing row and both effective labels updated. Two-object atomic replacement, cancellation and precision evidence come from integration tests; the physical dropdown check itself used an empty document. The updated debug window is left open in Light mode.
 
-Final checks: the three focused integration targets passed again (9 tests); `cargo check -p om9-app --no-default-features --lib --target-dir L:/om9-target -j 2` passed with warnings (compile-only fallback, not native runtime evidence). `tools/public_source_audit.py` reported 16,061 source files, 594 icon bindings, 593 SVGs and zero errors. `git diff --check` on the changed implementation paths passed. Artifact pruning removed no runs and retained the newest ten plus cited evidence. The tested Solid viewport rule was synchronized to the repository and installed Solid guidance under the standing Solid-skill update authorization.
+Final checks: the three focused integration targets passed again (9 tests); `cargo check -p lamynus-app --no-default-features --lib --target-dir L:/lamynus-target -j 2` passed with warnings (compile-only fallback, not native runtime evidence). `tools/public_source_audit.py` reported 16,061 source files, 594 icon bindings, 593 SVGs and zero errors. `git diff --check` on the changed implementation paths passed. Artifact pruning removed no runs and retained the newest ten plus cited evidence. The tested Solid viewport rule was synchronized to the repository and installed Solid guidance under the standing Solid-skill update authorization.

@@ -8,7 +8,7 @@ Background hover similarly separates snapshot metadata from future picking scrat
 
 The platform adapter now reads system commit through `K32GetPerformanceInfo`, converts page counts with checked multiplication and rejects invalid/overflowed values. CommitTotal changes on commitment even before pages are touched; it is distinct from physical Available and process working set. [Microsoft PERFORMANCE_INFORMATION documentation](https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-performance_information). The selected Kernel32 entrypoint and structure/size requirements are documented by [Microsoft GetPerformanceInfo](https://learn.microsoft.com/en-us/windows/win32/api/psapi/nf-psapi-getperformanceinfo).
 
-Rust owns `CommitMemory` and policy. The necessary platform exception is one short Win32 FFI call in the existing `om9-native-owner` adapter using pinned `windows-sys` 0.61.2, with initialized storage and no retained pointer. No C++ adapter, dependency version or geometric algorithm changed.
+Rust owns `CommitMemory` and policy. The necessary platform exception is one short Win32 FFI call in the existing `lamynus-native-owner` adapter using pinned `windows-sys` 0.61.2, with initialized storage and no retained pointer. No C++ adapter, dependency version or geometric algorithm changed.
 
 Windows Controller initialization installs the commit probe on the shared reservation registry, so adopted/detached peers use it too. Admission/growth, remaining-headroom sizing and recheck apply the commit gate under the same lock as pending/allocated transitions. Pending allocations must fit `CommitLimit - CommitTotal - 256 MiB`; the 256 MiB reuses the project's minimum safety margin and is not a document/export cap or a percentage of pagefile size. Existing allocations remain in managed usage and are not deducted again as pending commit. A configured but failed probe returns unsupported; an absent portable probe remains explicitly unverified through `commit_sampled()`. No pagefile settings are changed and no future pagefile extension is assumed.
 
@@ -16,7 +16,7 @@ The 60%-of-physical-RAM managed ceiling and Undo policy are unchanged. A valid p
 
 ## Verification
 
-Named batch: **R1 snapshot metadata / system commit integration**. Windows default features, existing OCCT 8.0.1/TBB/jemalloc runtime, external `E:\om9-surface-snap-validation`, debug without incremental/debug info, Cargo `-j 2`; tests serial except deliberately concurrent account fixtures. No desktop OM9 window was opened or closed.
+Named batch: **R1 snapshot metadata / system commit integration**. Windows default features, existing OCCT 8.0.1/TBB/jemalloc runtime, external `E:\lamynus-surface-snap-validation`, debug without incremental/debug info, Cargo `-j 2`; tests serial except deliberately concurrent account fixtures. No desktop LAMYNUS window was opened or closed.
 
 | Check | Result |
 |---|---|

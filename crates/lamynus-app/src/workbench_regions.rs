@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Workbench docking regions (plan module `OM9-L2-01-01`, task `OM9-L3-01-01-002`).
+//! Workbench docking regions (plan module `LAMYNUS-L2-01-01`, task `LAMYNUS-L3-01-01-002`).
 //!
 //! A pure, egui-free model of the Matrix9 window: left rail, a center holding
 //! the four viewports (or one maximized viewport), an optional right
@@ -15,7 +15,7 @@
 //! - Persistence (L3-005), restore default (L3-004), reorder/float (L3-003)
 //!   and the Builder slot (L3-008) are out of scope; [`RegionPlan`] is only
 //!   `serde`-ready for them.
-//! - `OM9-L2-01-02` (command dispatch) and `OM9-L2-01-03` (document/scene)
+//! - `LAMYNUS-L2-01-02` (command dispatch) and `LAMYNUS-L2-01-03` (document/scene)
 //!   are not implemented. [`CommandInputHost`] and [`ViewportSceneHost`] are
 //!   the minimal typed seams toward them and are tested against stubs.
 //!
@@ -557,14 +557,14 @@ pub(crate) fn compute_visible_regions(
 }
 
 /// What the docking regions need to know from the command owner
-/// (`OM9-L2-01-02`, not implemented here).
+/// (`LAMYNUS-L2-01-02`, not implemented here).
 pub trait CommandInputHost {
     /// True when the CMD frame is attached and can take input.
     fn command_input_ready(&self) -> bool;
 }
 
 /// What the docking regions need to know from the document/scene owner
-/// (`OM9-L2-01-03`, not implemented here).
+/// (`LAMYNUS-L2-01-03`, not implemented here).
 pub trait ViewportSceneHost {
     /// The views to place, in drawing order.
     fn visible_views(&self) -> Vec<ViewId>;

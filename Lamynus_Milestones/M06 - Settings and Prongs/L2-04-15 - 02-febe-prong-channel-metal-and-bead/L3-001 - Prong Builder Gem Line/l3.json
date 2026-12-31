@@ -1,8 +1,8 @@
 {
   "level": "L3",
-  "id": "OM9-L3-04-15-001",
+  "id": "LAMYNUS-L3-04-15-001",
   "milestone": "M06",
-  "parent_l2_id": "OM9-L2-04-15",
+  "parent_l2_id": "LAMYNUS-L2-04-15",
   "title": "Prong Builder Gem Line",
   "parameter_contract": {
     "schema": "lamynus.parameter_contract.v1",
@@ -43,10 +43,10 @@
     "missing_options": [],
     "missing": [],
     "implementation_l4": [
-      "OM9-L4-15-001-01",
-      "OM9-L4-15-001-02",
-      "OM9-L4-15-001-03",
-      "OM9-L4-15-001-04"
+      "LAMYNUS-L4-15-001-01",
+      "LAMYNUS-L4-15-001-02",
+      "LAMYNUS-L4-15-001-03",
+      "LAMYNUS-L4-15-001-04"
     ]
   },
   "planning_state": "IMPLEMENTED_AUTOMATED_EVIDENCE_UI_REVIEW_OPEN",
@@ -55,12 +55,12 @@
   "source_original_path": "specs/06-ms06-settings-and-prongs/02-febe-prong-channel-metal-and-bead-settings/001-febe-prong-builder-gem-line/l3.json",
   "specification": {
     "schema_version": "lamynus.l3.v1",
-    "l3_id": "OM9-L3-04-15-001",
+    "l3_id": "LAMYNUS-L3-04-15-001",
     "capability_id": "cap.04-15.prong-builder-gem-line",
-    "stable_owner_key": "OM9-L2-04-15/prong-builder-gem-line",
+    "stable_owner_key": "LAMYNUS-L2-04-15/prong-builder-gem-line",
     "title": "Prong Builder Gem Line",
     "slug": "prong-builder-gem-line",
-    "module_id": "OM9-L2-04-15",
+    "module_id": "LAMYNUS-L2-04-15",
     "module_path": "specs/06-ms06-settings-and-prongs/02-febe-prong-channel-metal-and-bead-settings/",
     "l3_path": "specs/06-ms06-settings-and-prongs/02-febe-prong-channel-metal-and-bead-settings/001-febe-prong-builder-gem-line/",
     "tag": "febe",
@@ -75,12 +75,12 @@
     "parent_scope": "Prong/Channel/Metal Piece/Bead settings",
     "parent_exclusions": "Phải dùng chung input gems và output geometry.",
     "depends_on_module_ids": [
-      "OM9-L2-04-10",
-      "OM9-L2-04-14"
+      "LAMYNUS-L2-04-10",
+      "LAMYNUS-L2-04-14"
     ],
     "reuses_or_dispatches_to_module_ids": [
-      "OM9-L2-04-09",
-      "OM9-L2-01-10"
+      "LAMYNUS-L2-04-09",
+      "LAMYNUS-L2-01-10"
     ],
     "downstream_consumers": [],
     "origin_manual_refs": [
@@ -141,48 +141,48 @@
   },
   "children_l4": [
     {
-      "id": "OM9-L4-15-001-01",
+      "id": "LAMYNUS-L4-15-001-01",
       "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-001 - Prong Builder Gem Line/L4-01 - Contract And Fixture/l4.json",
       "title": "Contract And Fixture — Prong Builder Gem Line",
       "role": "CONTRACT_FIXTURE",
       "depends_on_l4_ids": []
     },
     {
-      "id": "OM9-L4-15-001-02",
+      "id": "LAMYNUS-L4-15-001-02",
       "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-001 - Prong Builder Gem Line/L4-02 - Backend Implementation/l4.json",
       "title": "Backend Implementation — Prong Builder Gem Line",
       "role": "IMPLEMENT",
       "depends_on_l4_ids": [
-        "OM9-L4-15-001-01",
-        "OM9-L4-14-008-02",
-        "OM9-L4-14-009-02"
+        "LAMYNUS-L4-15-001-01",
+        "LAMYNUS-L4-14-008-02",
+        "LAMYNUS-L4-14-009-02"
       ]
     },
     {
-      "id": "OM9-L4-15-001-03",
+      "id": "LAMYNUS-L4-15-001-03",
       "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-001 - Prong Builder Gem Line/L4-03 - Frontend Integration/l4.json",
       "title": "Frontend Integration — Prong Builder Gem Line",
       "role": "WIRE_UI",
       "depends_on_l4_ids": [
-        "OM9-L4-15-001-02"
+        "LAMYNUS-L4-15-001-02"
       ]
     },
     {
-      "id": "OM9-L4-15-001-04",
+      "id": "LAMYNUS-L4-15-001-04",
       "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-001 - Prong Builder Gem Line/L4-04 - Regression And Acceptance/l4.json",
       "title": "Regression And Acceptance — Prong Builder Gem Line",
       "role": "REGRESSION",
       "depends_on_l4_ids": [
-        "OM9-L4-15-001-03"
+        "LAMYNUS-L4-15-001-03"
       ]
     }
   ],
   "l4_status": "AUTOMATED_EVIDENCE_RECORDED_UI_REVIEW_PENDING",
   "task_ids": [
-    "OM9-L4-15-001-01",
-    "OM9-L4-15-001-02",
-    "OM9-L4-15-001-03",
-    "OM9-L4-15-001-04"
+    "LAMYNUS-L4-15-001-01",
+    "LAMYNUS-L4-15-001-02",
+    "LAMYNUS-L4-15-001-03",
+    "LAMYNUS-L4-15-001-04"
   ],
   "implementation": {
     "schema": "lamynus.l3_implementation.v1",
@@ -191,16 +191,16 @@
     "feature": "BuilderProngAdder",
     "command_options": "Two Shared Prongs default; Mode/Diameter/Height/Nudge/Ends/Spacing",
     "evidence": [
-      "implementation/design/M06/OM9-L3-04-15-001/source_crosswalk.json",
-      "implementation/design/M06/OM9-L3-04-15-001/api.md",
-      "implementation/fixtures/M06/OM9-L3-04-15-001/positive.json",
-      "implementation/fixtures/M06/OM9-L3-04-15-001/negative.json",
-      "implementation/evidence/M06/OM9-L3-04-15-001/OM9-L4-15-001-03.json",
-      "implementation/evidence/M06/OM9-L3-04-15-001/OM9-L4-15-001-04.json"
+      "implementation/design/M06/LAMYNUS-L3-04-15-001/source_crosswalk.json",
+      "implementation/design/M06/LAMYNUS-L3-04-15-001/api.md",
+      "implementation/fixtures/M06/LAMYNUS-L3-04-15-001/positive.json",
+      "implementation/fixtures/M06/LAMYNUS-L3-04-15-001/negative.json",
+      "implementation/evidence/M06/LAMYNUS-L3-04-15-001/LAMYNUS-L4-15-001-03.json",
+      "implementation/evidence/M06/LAMYNUS-L3-04-15-001/LAMYNUS-L4-15-001-04.json"
     ],
     "automated_tests": {
       "core": [
-        "cargo test -p lamynus-core --lib settings:: (OM9-L3-04-15-001)",
+        "cargo test -p lamynus-core --lib settings:: (LAMYNUS-L3-04-15-001)",
         "cargo test -p lamynus-core --test settings_family"
       ],
       "app": [

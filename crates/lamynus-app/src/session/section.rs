@@ -1,10 +1,10 @@
-//! Section (`Section`, OM9-CURVE-051): intersect a surface with the active CPlane.
+//! Section (`Section`, LAMYNUS-CURVE-051): intersect a surface with the active CPlane.
 
 use lamynus_core::geometry::{Geometry, Point3};
 
 use super::{Controller, Error};
 
-pub const SECTION: &str = "OM9-CURVE-051";
+pub const SECTION: &str = "LAMYNUS-CURVE-051";
 
 impl Controller {
     pub fn dispatch_section(&mut self) -> Result<(), Error> {
