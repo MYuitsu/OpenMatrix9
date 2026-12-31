@@ -1,12 +1,12 @@
 {
   "restored_brep_detail_20261231": {
-    "updated_at": "2026-12-31T22:45:00+07:00",
+    "updated_at": "2026-12-31T22:50:00+07:00",
     "feature_ids": ["LAMYNUS-L3-01-06-003"],
     "stage": "validation",
     "status": "windows_scope_verified",
     "outputs": ["docs/validation/2026-12-31-archive-detail-rail.md", "crates/lamynus-app/tests/archived_detail.rs"],
     "traceability": ["Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-003 - NURBS B-Rep Display Tessellation Cache/l3.json"],
-    "evidence": "Reopened 602 objects with 7 BReps. Light 31866 triangles and High detail 37826. Same document and rail. Visible rails use an optional foreground overlay. Builds cargo-20261231-224247-867830-51448.log and cargo-20261231-224316-964353-48152.log.",
+    "evidence": "Reopened 602 objects with 7 BReps. Light 31866 triangles and High detail 37826. Same document and rail. Visible rails use an optional foreground overlay. Direct project startup retained Normal depth after restart. Disk roundtrip passed in cargo-20261231-224840-823730-19312.log. Builds cargo-20261231-224247-867830-51448.log and cargo-20261231-224316-964353-48152.log.",
     "uncertainties": ["NativeBrep and nested occurrences outside scope", "Foreground rendering does not change selection priority"],
     "next_document": "tools/ci/README.md",
     "next_action": "Check tagged release artifacts and cross-platform smoke tests."

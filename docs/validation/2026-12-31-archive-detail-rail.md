@@ -22,3 +22,7 @@ Hai ca trong `archived_detail.rs` đạt, xem `cargo-20261231-223810-687965-2865
 Trong Options → View, Always on top là mặc định, kể cả khi chưa tạo Mesh. Normal depth trở lại thứ tự vẽ thông thường. Tùy chọn lưu trong hồ sơ giao diện. Vẽ theo curve đã công bố và camera đang hiển thị. Giữ trạng thái ẩn của lớp, không sửa tài liệu hay thay quy tắc picking. Mẫu có nhiều rail và rail hiện hành nằm trên lớp dựng đang ẩn, nên cần kiểm tra cả các đầu ra RingRail đang hiển thị trong History.
 
 Kiểm thử curve chưa có Mesh, cấu hình cũ và lưu lựa chọn đạt trong cargo-20261231-224416-751677-18676.log. Trên giao diện, vòng Ø18 hiện màu cam ở bốn góc nhìn trong cả hai chế độ. Chọn Normal depth rồi OK bỏ lớp vẽ ưu tiên. MCP vẫn báo 602 đối tượng, revision 90, dữ liệu đối tượng và SHA-256 tệp gốc không đổi.
+
+## Mở trực tiếp dự án
+
+Sau kiểm tra đầu, đường khởi động trực tiếp bằng tệp chỉ nạp bố cục. Nay cửa sổ mới và cửa sổ mở từ tệp cùng nạp options.json. Bản build cargo-20261231-224741-496142-50428.log đã lưu Normal depth vào hồ sơ thử riêng. Đóng cửa sổ và khởi động lại từ chính tệp 602 đối tượng, bật Shaded, xác nhận đường rail trở lại thứ tự bình thường. Hồ sơ thật và tệp gốc không thay đổi.

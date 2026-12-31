@@ -91,7 +91,7 @@ pub(super) struct Options {
 
 #[derive(Clone)]
 pub(super) struct Draft {
-    preferences: Preferences,
+    pub(super) preferences: Preferences,
     grid_snap: bool,
     snap_step: f64,
     object_snaps: bool,

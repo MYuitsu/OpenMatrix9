@@ -1103,6 +1103,15 @@ fn validate_dupedge_visibility(scene: &lamynus_scene::scene::Scene, hit: &lamynu
 }
 
 impl MatrixApp {
+    // Empty startup and direct project startup share one Options store.
+    fn load_layout_and_options(&mut self, path: &std::path::Path) {
+        self.set_dock_layout_path(Some(path.to_path_buf()));
+        self.load_dock_layout();
+        if let Err(error) = self.options.load(&path.with_file_name("options.json")) {
+            self.transcript.append_history(&format!("Options: {error}"));
+        }
+    }
+
     pub fn from_file(path: &std::path::Path) -> Result<Self> {
         let (limits, measured) = crate::document_limits_with_memory_status();
         let mut app = Self::from_controller(Controller::from_file(path, limits)?)?;
@@ -1136,8 +1145,7 @@ impl MatrixApp {
         let mut app = Self::new(Document::with_template_tolerance(&config.document_name))
             .map_err(|error| StartupFailure::from_error(StartupStage::Document, &error))?;
         if let Some(path) = &config.layout_path {
-            app.set_dock_layout_path(Some(path.clone()));
-            app.load_dock_layout();
+            app.load_layout_and_options(path);
         }
         if let Some(path) = &config.gumball_settings_path {
             // A missing preference file is defaults; a corrupt one is reported in the
@@ -1153,9 +1161,6 @@ impl MatrixApp {
             }
             if let Err(error) = app.load_undo_settings(&path.with_file_name("undo.json")) {
                 app.transcript.append_history(&format!("Undo settings: {error}"));
-            }
-            if let Err(error) = app.options.load(&path.with_file_name("options.json")) {
-                app.transcript.append_history(&format!("Options: {error}"));
             }
             if let Err(error) = app.load_user_metal_catalog(&path.with_file_name("metal-catalog.json")) {
                 app.transcript.append_history(&format!("Metal catalog: {error}"));
@@ -11927,8 +11932,7 @@ fn launch_with(mut app: MatrixApp, config: &crate::startup::AppConfig) -> Result
     if app.dock_layout_path().is_none()
         && let Some(path) = &config.layout_path
     {
-        app.set_dock_layout_path(Some(path.clone()));
-        app.load_dock_layout();
+        app.load_layout_and_options(path);
     }
     // Audit-only layout mode, applied without touching the stored layout
     // (nothing is saved unless the user runs Set as Default). The default docks
@@ -12639,8 +12643,16 @@ mod tests {
         };
         app.options.preferences = serde_json::from_str(r#"{"zoom_scale":0.9}"#).unwrap();
         assert!(draw(&app) > 0);
-        app.options.preferences.ring_rail_on_top = false;
-        app.options.preferences = serde_json::from_slice(&serde_json::to_vec(&app.options.preferences).unwrap()).unwrap();
+        let dir = std::env::temp_dir().join(format!("rail-options-{}", uuid::Uuid::new_v4()));
+        let layout = dir.join("layout.json");
+        app.load_layout_and_options(&layout);
+        let mut draft = app.options_draft();
+        draft.preferences.ring_rail_on_top = false;
+        app.apply_options_draft(draft).unwrap();
+        app.options.preferences = Default::default();
+        app.load_layout_and_options(&layout);
+        std::fs::remove_file(dir.join("options.json")).unwrap();
+        std::fs::remove_dir(dir).unwrap();
         assert_eq!(draw(&app), 0);
         assert_eq!(app.controller.document(), &before);
     }
