@@ -30,6 +30,7 @@ Thumbs.db
 !/ref/rhino5/
 /ref/rhino5/*
 /private-references/
+/OM9_Milestones/**/reference/
 
 # Locally converted vendor styles retain their original provenance and rights.
 /Resources/user-converted-styles/
