@@ -263,6 +263,15 @@ impl BrepArchiveCache {
         Ok(Arc::new(Self { bytes: BrepCacheBytes::Owned(bytes), bindings: vec![source.canonical_fingerprints().1],
             previous, _owner: owner }))
     }
+    pub(super) fn archives(&self) -> impl Iterator<Item = &[u8]> {
+        std::iter::successors(Some(self), |entry| entry.previous.as_deref()).map(|entry| entry.bytes.as_slice())
+    }
+
+    pub(super) fn contains_binding(&self, binding: &[u8; 32]) -> bool {
+        std::iter::successors(Some(self), |entry| entry.previous.as_deref())
+            .any(|entry| entry.bindings.binary_search(binding).is_ok())
+    }
+
     pub(super) fn same_shared_archive(&self, other: &Self) -> bool { self.bytes.same_shared(&other.bytes) }
 
     pub(super) fn contains_archive(&self, bytes: &[u8]) -> bool {

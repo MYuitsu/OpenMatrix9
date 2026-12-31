@@ -6780,6 +6780,9 @@ impl MatrixApp {
             matches!(s.code.as_str(),crate::session::from_lines::CODE | crate::session::extrude_lines::CODE | crate::session::extrude_lines::tapered::CODE | crate::session::extrude_point::CODE)
             && s.reply.want != lamynus_addon_abi::session::Want::Objects);
         if !temporary_boolean && !editing_wire && self.controller.solid_boolean_two_hidden_sources().is_none() {
+            if published_scene_current && !self.controller.z_buffer_views.contains(&id) {
+                self.ring_rail_overlay(ui, &view, viewport, rect);
+            }
             self.selection_frame(ui, id, &view, viewport, rect);
             let picking_edges = self.controller.picking_duplicate_edges();
             if !picking_edges {
@@ -9210,6 +9213,49 @@ impl MatrixApp {
             }
             self.band_start = None;
             self.band_view = None;
+        }
+    }
+
+    /// Reuse the published curve and displayed camera. Unrelated meshes (e.g.
+    /// stones) must not disable the guide. Never change picking or CAD data.
+    fn ring_rail_overlay(&self, ui: &egui::Ui, view: &lamynus_scene::workspace::ViewState,
+        viewport: Viewport, rect: Rect) {
+        if !self.options.preferences.ring_rail_on_top { return; }
+        let Some(scene) = self.controller.scene() else { return; };
+        // The last rail can be a construction guide on a hidden layer.
+        let current = self.controller.current_ring_rail().ok().flatten();
+        let mut rails = std::collections::BTreeSet::new();
+        rails.extend(current);
+        for recipe in scene.document.history.recipes.values() {
+            if recipe.command.eq_ignore_ascii_case("RingRail")
+                && recipe.state != lamynus_core::history::EvaluationState::Detached {
+                rails.extend(recipe.outputs.iter().copied());
+            }
+        }
+        if rails.is_empty() { return; }
+        for rail in scene.objects.iter().filter(|o| o.visible && o.path.is_empty() && rails.contains(&o.root)) {
+            self.paint_ring_rail(ui, view, viewport, rect, rail);
+        }
+    }
+
+    fn paint_ring_rail(&self, ui: &egui::Ui, view: &lamynus_scene::workspace::ViewState,
+        viewport: Viewport, rect: Rect, rail: &lamynus_scene::scene::SceneObject) {
+        let lamynus_scene::scene::RenderBuffers::Curve { points, .. } = rail.buffers.as_ref() else { return; };
+        let Ok(transform) = rail.display_transform() else { return; };
+        let painter = ui.painter().with_clip_rect(rect);
+        let color = if self.controller.selected().contains(&rail.root) { Color32::YELLOW }
+            else { Color32::from_rgb(255, 154, 56) };
+        let project = |p| {
+            let p = view.camera.project(p, viewport).ok()??;
+            Some(egui::pos2(p.screen[0] as f32, p.screen[1] as f32))
+        };
+        for pair in points.windows(2) {
+            let (Ok(a), Ok(b)) = (transform.point(pair[0]), transform.point(pair[1])) else { continue; };
+            let Ok(Some([a, b])) = view.camera.clip_segment(a, b) else { continue; };
+            if let (Some(a), Some(b)) = (project(a), project(b)) {
+                painter.line_segment([a,b], Stroke::new(3., Color32::from_black_alpha(165)));
+                painter.line_segment([a,b], Stroke::new(1.6, color));
+            }
         }
     }
 
@@ -12570,6 +12616,33 @@ mod tests {
             let after=app.controller.document().clone();app.controller.undo().unwrap();assert_eq!(app.controller.document(),&before);
             app.controller.redo().unwrap();assert_eq!(app.controller.document(),&after);
         }
+    }
+
+    #[test]
+    fn ring_rail_priority_is_a_persistent_view_option_without_a_mesh() {
+        use lamynus_scene::{camera::Viewport, workspace::ViewId};
+        let mut app = MatrixApp::new(Document::with_template_tolerance("Rail")).unwrap();
+        for input in ["RingRail", "SizeSystem=diameter", "Diameter=18", ""] {
+            app.controller.submit(input).unwrap();
+        }
+        let before = app.controller.document().clone();
+        assert_eq!(before.entities.len(), 1);
+        let view = app.controller.workspace.views[&ViewId::Perspective].clone();
+        let viewport = Viewport { origin: [0., 0.], size: [400., 400.] };
+        let rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400., 400.));
+        let ctx = egui::Context::default();
+        let draw = |app: &MatrixApp| {
+            let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(rect), ..Default::default() },
+                |ui| app.ring_rail_overlay(ui, &view, viewport, rect));
+            out.textures_delta.clear();
+            out.shapes.iter().filter(|s| matches!(s.shape, egui::Shape::LineSegment { .. })).count()
+        };
+        app.options.preferences = serde_json::from_str(r#"{"zoom_scale":0.9}"#).unwrap();
+        assert!(draw(&app) > 0);
+        app.options.preferences.ring_rail_on_top = false;
+        app.options.preferences = serde_json::from_slice(&serde_json::to_vec(&app.options.preferences).unwrap()).unwrap();
+        assert_eq!(draw(&app), 0);
+        assert_eq!(app.controller.document(), &before);
     }
 
     #[cfg(feature = "occt-brep")]

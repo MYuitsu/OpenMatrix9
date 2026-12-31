@@ -50,6 +50,10 @@ The executable goes in `target/release/`, with build logs in `build/logs/`.
 
 **Left sidebar** opens with Main Menu above Icon History. File through Reset stay at the top. History fits nine recent commands, Undo and Redo in one row. The Display header contains the viewport detail and display mode selectors. Below Info & Settings, choose a category on the left and browse its 5 × 4 command grid on the right. The 11 shortcuts and the F6 context button span two full rows above Layers. Collapse Main Menu to hide both the strip and the command grid. Saved layouts retain their panel order. Use **View → Lamynus Menus → Reset Menus** to restore the factory layout.
 
+**Round bands** · The viewport [refines untrimmed NURBS surfaces by curvature](docs/validation/2026-12-31-adaptive-surface-display.md). Reopen an existing ring to see smoother outlines with the original dimensions.
+
+**Ring Rail** · In **Options → View → Ring Rail**, the default **Always on top** draws visible rails in orange over solids. Choose **Normal depth** to let nearer geometry cover them. Hidden layers stay hidden. You can [switch between Light and High detail](docs/validation/2026-12-31-archive-detail-rail.md) after reopening a BRep project.
+
 <a id="progress"></a>
 
 The Tools menu shows 29 of its 31 registered commands. **3D Printing** remains on the first page for adding supports. Bermark Library and Stuller Findings Library are temporarily hidden.

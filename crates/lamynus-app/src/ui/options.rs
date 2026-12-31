@@ -23,6 +23,7 @@ pub(super) fn style_dialog(ui: &mut egui::Ui) {
 pub(super) struct Preferences {
     pub(super) zoom_scale: f64,
     pub(super) single_click_maximize: bool,
+    pub(super) ring_rail_on_top: bool,
     wireframe_grid: crate::display::GridVisibility,
     shaded_grid: crate::display::GridVisibility,
     ghosted_grid: crate::display::GridVisibility,
@@ -40,6 +41,7 @@ impl Default for Preferences {
         Self {
             zoom_scale: 0.9,
             single_click_maximize: false,
+            ring_rail_on_top: true,
             wireframe_grid: Default::default(),
             shaded_grid: Default::default(),
             ghosted_grid: Default::default(),
@@ -418,6 +420,13 @@ fn view_page(ui: &mut egui::Ui, draft: &mut Preferences) {
     let response = ui.checkbox(&mut draft.single_click_maximize, "Single-click maximize");
     ui.ctx()
         .data_mut(|data| data.insert_temp(egui::Id::new("options-maximize-rect"), response.rect));
+    ui.horizontal(|ui| {
+        ui.label("Ring Rail");
+        ui.radio_value(&mut draft.ring_rail_on_top, true, "Always on top")
+            .on_hover_text("Show visible Ring Rails through surfaces and solids.");
+        ui.radio_value(&mut draft.ring_rail_on_top, false, "Normal depth")
+            .on_hover_text("Allow nearer geometry to cover the rail.");
+    });
     fields(
         ui,
         &[

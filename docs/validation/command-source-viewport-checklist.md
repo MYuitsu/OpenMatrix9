@@ -1,5 +1,9 @@
 # Danh sách kiểm tra nguồn chính xác và viewport theo lệnh
 
+**Ring Rail / BRep · 31/12/2026.** [Đổi mức chi tiết và thứ tự hiển thị](2026-12-31-archive-detail-rail.md). Mở lại tệp đủ 602 đối tượng. Đổi Light rồi High detail và kiểm profile, tam giác, dữ liệu CAD, thiết lập Ring Rail.
+
+**Revolve / SurfaceRevolve · 31/12/2026.** [So sánh mặt tròn với lưới hiển thị](2026-12-31-adaptive-surface-display.md). Đã kiểm tra mặt sau lưu, chọn đồng thời với Ring Rail, đường biên và isocurve. Không đổi preview lệnh, dữ liệu nguồn hoặc Undo.
+
 **Ring Rail và Profile Placer · 31/12/2026.** [Kết quả và cách kiểm](2026-12-31-storage-profile-placer.md) gồm chọn vòng 16 mm, bấm mẫu Flat, so sánh tọa độ sau Undo và mở lại từ Icon History, kiểm hai giá trị Count và 14 mẫu đối xứng.
 
 **Tên mẫu dài, chọn nhiều đối tượng và Reset chấu · 30/12/2026.** [Kết quả và cách kiểm](2026-12-30-long-styles-mixed-selection.md) gồm kiểm tra tọa độ đường và điểm, kích thước bốn chấu, tên mẫu Signet ở các mức phóng và danh sách tùy chọn theo nguồn đã chọn.

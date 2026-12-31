@@ -16,6 +16,7 @@ use std::{
 use lamynus_core::brep::BrepRepresentationStore;
 mod admission;
 mod picking_cache;
+mod surface_sampling;
 mod trim_decomposition;
 use picking_cache::{SceneMemory, SceneMemoryOwner};
 pub use picking_cache::{ObjectSpheres, PickingIndex};
@@ -1811,27 +1812,12 @@ fn surface_buffer_usage(usage: &mut Usage, l: &Limits) -> Result<()> {
     usage.add(Usage::array::<([u32; 3], u32)>(2 * (SURFACE_SAMPLES - 1) * (SURFACE_SAMPLES - 1))?, l)?;
     usage.add(Usage::array::<[u32; 2]>(4 * (SURFACE_SAMPLES - 1))?, l)
 }
-// For dense closed lofts and sweeps, sample around the seam finely enough
-// to avoid drawing the circular bore as an eleven-sided polygon. Trimmed
-// fallbacks retain the fixed budget used by surface_buffer_usage.
-fn surface_sample_counts(surface: &lamynus_core::geometry::NurbsSurface, interior: bool) -> [usize; 2] {
-    let [u, v] = surface.size;
-    let base = [SURFACE_SAMPLES; 2];
-    if !interior || u.max(v) < 32 || u.min(v) == 0 || u.checked_mul(v) != Some(surface.poles.len()) {
-        return base;
-    }
-    let same = |a: usize, b: usize| (0..3).all(|k| (surface.poles[a][k] - surface.poles[b][k]).abs() < 1e-8);
-    let closed_u = u >= 32 && (0..v).all(|j| same(j, (u - 1) * v + j));
-    let closed_v = v >= 32 && (0..u).all(|i| same(i * v, i * v + v - 1));
-    match (closed_u, closed_v) {
-        (true, true) => [129, 129],
-        (true, false) => [129, 25],
-        (false, true) => [25, 129],
-        _ => base,
-    }
-}
 fn surface_buffer_usage_for(surface: &lamynus_core::geometry::NurbsSurface, interior: bool, usage: &mut Usage, l: &Limits) -> Result<(usize, usize)> {
-    let [nu, nv] = surface_sample_counts(surface, interior);
+    let grid = surface_sampling::grid(surface, interior, l)?;
+    charge_surface_grid(surface, interior, [grid[0].len(), grid[1].len()], usage, l)
+}
+fn charge_surface_grid(surface: &lamynus_core::geometry::NurbsSurface, interior: bool,
+    [nu, nv]: [usize; 2], usage: &mut Usage, l: &Limits) -> Result<(usize, usize)> {
     let mut vertices = nu * nv;
     let triangles = 2 * (nu - 1) * (nv - 1);
     let mut edges = 2 * (nu + nv - 2);
@@ -1857,22 +1843,13 @@ fn surface_buffers(
     l: &Limits,
     interior: bool,
 ) -> Result<RenderBuffers> {
-    let [nu, nv] = surface_sample_counts(surface, interior);
-    let (vertex_count, edge_count) = surface_buffer_usage_for(surface, interior, usage, l)?;
+    let [us, vs] = surface_sampling::grid(surface, interior, l)?;
+    let (nu, nv) = (us.len(), vs.len());
+    let (vertex_count, edge_count) = charge_surface_grid(surface, interior, [nu, nv], usage, l)?;
     let evaluate = lamynus_core::surface_kernel::point_evaluator(surface, l)?;
-    // Preserve exact domain endpoints on split faces. Interpolation at the
-    // final sample can round one ULP outside a trimmed parameter interval.
-    let parameter = |low: f64, high: f64, index: usize, count: usize| {
-        if index == count - 1 { high }
-        else { (low + (high - low) * (index as f64 / (count - 1) as f64)).clamp(low, high) }
-    };
-    let [u0, u1] = surface.domain[0];
-    let [v0, v1] = surface.domain[1];
     let mut vertices = display_vector(vertex_count, "surface display vertices")?;
-    for i in 0..nu {
-        let u = parameter(u0, u1, i, nu);
-        for j in 0..nv {
-            let v = parameter(v0, v1, j, nv);
+    for &u in &us {
+        for &v in &vs {
             vertices.push(evaluate(u, v)?);
         }
     }
@@ -1906,10 +1883,7 @@ fn surface_buffers(
         for axis in 0..2 {
             for fixed in lamynus_core::surface_kernel::default_wire_parameters(surface, axis)? {
                 let first = vertices.len();
-                let [start, end] = surface.domain[1 - axis];
-                let count = [nv, nu][axis];
-                for i in 0..count {
-                    let varying = parameter(start, end, i, count);
+                for (i, &varying) in [&vs, &us][axis].iter().enumerate() {
                     let (u, v) = if axis == 0 { (fixed, varying) } else { (varying, fixed) };
                     vertices.push(evaluate(u, v)?);
                     if i > 0 { edges.push([(first + i - 1) as u32, (first + i) as u32]); }

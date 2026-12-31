@@ -1,4 +1,28 @@
 {
+  "restored_brep_detail_20261231": {
+    "updated_at": "2026-12-31T22:45:00+07:00",
+    "feature_ids": ["LAMYNUS-L3-01-06-003"],
+    "stage": "validation",
+    "status": "windows_scope_verified",
+    "outputs": ["docs/validation/2026-12-31-archive-detail-rail.md", "crates/lamynus-app/tests/archived_detail.rs"],
+    "traceability": ["Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-003 - NURBS B-Rep Display Tessellation Cache/l3.json"],
+    "evidence": "Reopened 602 objects with 7 BReps. Light 31866 triangles and High detail 37826. Same document and rail. Visible rails use an optional foreground overlay. Builds cargo-20261231-224247-867830-51448.log and cargo-20261231-224316-964353-48152.log.",
+    "uncertainties": ["NativeBrep and nested occurrences outside scope", "Foreground rendering does not change selection priority"],
+    "next_document": "tools/ci/README.md",
+    "next_action": "Check tagged release artifacts and cross-platform smoke tests."
+  },
+  "adaptive_surface_display_20261231": {
+    "updated_at": "2026-12-31T22:27:31+07:00",
+    "feature_ids": ["LAMYNUS-L3-01-06-003"],
+    "stage": "validation",
+    "status": "windows_scope_verified",
+    "outputs": ["docs/validation/2026-12-31-adaptive-surface-display.md", "crates/lamynus-scene/src/scene/surface_sampling.rs", "crates/lamynus-scene/tests/surface_sampling.rs"],
+    "traceability": ["Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-003 - NURBS B-Rep Display Tessellation Cache/l3.json"],
+    "evidence": "R9 bore 11 to 256 display segments. Maximum radial sag 0.398232 to 0.000754 mm. 602 objects checked at High detail, 595 without BReps at Light. Scene suite passed 257 tests, two benchmarks ignored.",
+    "uncertainties": ["Sampled deviation subject to per-axis cap", "Full document Light switch requires attested BRep topology", "One intermittent concurrent picking arena test failure on a point-only fixture"],
+    "next_document": "crates/lamynus-app/src/session/topology_remesh/viewport_detail.rs",
+    "next_action": "Trace missing restored BRep proofs before testing detail changes on mixed documents."
+  },
   "lamynus_feature_identifiers_20261231": {
     "updated_at": "2026-12-31T18:06:22+07:00",
     "stage": "Lamynus identifiers",

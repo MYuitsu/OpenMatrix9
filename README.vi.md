@@ -50,6 +50,10 @@ Tệp thực thi nằm trong `target/release/`, nhật ký trong `build/logs/`.
 
 **Menu trái** mở với Menu chính phía trên Lịch sử. Hàng File–Reset nằm trên cùng. Lịch sử giữ tối đa chín lệnh gần nhất cùng Undo và Redo trên một hàng. Chọn độ chi tiết và chế độ hiển thị ngay trên thanh Display. Ngay dưới Info & Settings, chọn một trong 12 nhóm ở cột trái rồi chọn lệnh trong lưới 5 × 4 bên phải. Hai hàng trải hết chiều ngang phía trên Layers chứa 11 lệnh nhanh và nút F6. Thu gọn Main Menu để ẩn cả hàng trên và khối lệnh. Nếu bạn đã lưu bố cục riêng, ứng dụng giữ bố cục đó. Dùng **View → Lamynus Menus → Reset Menus** để trở về mặc định.
 
+**Mặt nhẫn tròn** · Lamynus [tự chia lưới theo độ cong](docs/validation/2026-12-31-adaptive-surface-display.md) khi hiển thị mặt NURBS chưa cắt. Mở lại mẫu cũ để xem đường tròn mượt hơn mà vẫn giữ nguyên kích thước.
+
+**Ring Rail** · Vào **Options → View → Ring Rail**. **Always on top** mặc định vẽ đường rail màu cam lên trước khối. **Normal depth** để khối gần hơn che đường rail. Các lớp ẩn vẫn được giữ ẩn. Có thể [chuyển Light và High detail](docs/validation/2026-12-31-archive-detail-rail.md) sau khi mở lại tệp chứa BRep.
+
 <a id="progress"></a>
 
 ## Tiến độ kỹ thuật

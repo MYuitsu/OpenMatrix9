@@ -728,12 +728,22 @@ impl BrepRestoreHost {
         document: &lamynus_core::model::Document, sources: &[lamynus_kernel::brep::RegisteredTopologySource],
         cached: impl IntoIterator<Item = &'a [u8]>, held: Usage, cancel: &Cancellation,
         finish: impl FnOnce(&[lamynus_archive::canonical_brep::ReservedBrepPacket<'_>]) -> Result<T>) -> Result<T> {
+        let geometry = || document.entities.values().chain(document.definitions.values().flat_map(|definition| &definition.members))
+            .map(|entity| &entity.geometry).chain(document.results.values().map(|result| &result.geometry_snapshot));
+        self.with_source_packets(coordinator, geometry, sources, cached, held, cancel, finish)
+    }
+
+    /// Resolve only the requested bindings, once per batch. Display rebuilds
+    /// pass no interactive sources and never parse archive shapes in-process.
+    pub(crate) fn with_source_packets<'a, 'd, T, I>(&self, coordinator: &TransactionCoordinator,
+        geometry: impl Fn() -> I, sources: &[lamynus_kernel::brep::RegisteredTopologySource],
+        cached: impl IntoIterator<Item = &'a [u8]>, held: Usage, cancel: &Cancellation,
+        finish: impl FnOnce(&[lamynus_archive::canonical_brep::ReservedBrepPacket<'_>]) -> Result<T>) -> Result<T>
+    where I: Iterator<Item = &'d lamynus_core::geometry::Geometry> {
         use lamynus_core::geometry::Geometry;
         struct Envelope { bytes: Vec<u8>, _owner: ExternalMemoryReservation }
         if cancel.is_canceled() { return Err(Error::Canceled); }
         let limits = *coordinator.limits();
-        let geometry = || document.entities.values().chain(document.definitions.values().flat_map(|definition| &definition.members))
-            .map(|entity| &entity.geometry).chain(document.results.values().map(|result| &result.geometry_snapshot));
         let count = geometry().filter(|item| matches!(item, Geometry::Brep(_) | Geometry::NativeBrep(_))).count();
         if count == 0 || count as u64 > limits.max_nodes || sources.len() > count { return Err(Error::Invalid("BRep save sources")); }
         let context = coordinator.capture_context(None)?.0;
