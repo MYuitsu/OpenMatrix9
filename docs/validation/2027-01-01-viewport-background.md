@@ -28,6 +28,15 @@ Không tệp cấu hình mẫu nào thay đổi SHA-256 sau khi chạy. Trên �
 
 Bản này đạt 15 kiểm thử đơn vị về nền, lưới, bảng màu, biểu tượng và bố cục trong `cargo-20270101-115552-742591-38960.log`. Thêm 47 kiểm thử giao diện và 21 kiểm thử dock đều đạt trong `cargo-20270101-115715-275696-50216.log`.
 
+## Kiểm tra gói Windows trên ổ D
+
+Bản All-in-One cục bộ dùng mã nguồn `6b168a8903251dc02f00193564b5b7fa877351fc`, biên dịch theo `cargo-20270101-115454-042090-34244.log`. Bản này gồm menu hai cột và mẫu A. Bản công khai Preview 17 ra trước hai thay đổi đó.
+
+- SHA-256 tệp ZIP là `9152843694662230ab632bea8632039a7620c23e16fd502b75ac908f009bf147`, của ứng dụng là `995c4f0d97bc87b5c7ba3d49a365ac549936f581262ff08f1945bb859738c3bc`. Đã đối chiếu toàn bộ 825 tệp, 16 biểu tượng của tiện ích và cả bản sao lưu.
+- Cửa sổ hoạt động sau 30 giây. Kiểm tra định dạng LAMX, lưu và mở BRep, xuất rồi nhập lại 3DM, Lamynus Jewelry và Ring Sizes đều đạt.
+- Ảnh chụp từ bản đã cài trên ổ D có cùng SHA-256 vùng vẽ với mẫu A. Đo lại thanh bên, lịch sử và dòng nhập cho kết quả lần lượt #01391C, #01391C, #005126. Hồ sơ Taupe giữ màu #4C443E trên cả bốn góc nhìn và giữ nguyên tệp cấu hình.
+- AutoCheckMenu chạy 87 lệnh, 82 đạt và 5 cần người dùng chọn đối tượng hoặc trục. Không có lỗi. BuilderEternity và BuilderGallery mất hơn 1,5 giây ở bước xác nhận. Kết quả này chỉ bao gồm các lệnh có trong AutoCheckMenu.
+
 ## Kết quả trước khi chọn mẫu A
 
 Bản thử Pine trong `cargo-20270101-113110-857898-52056.log` chạy hai lần với cấu hình cách ly. Đo màu phổ biến nhất trên từng góc nhìn ở 1600 × 1000 cho kết quả #152824 cả bốn lần với hồ sơ mới và #4C443E cả bốn lần với hồ sơ có màu Taupe. Mã SHA-256 của tệp cấu hình Taupe không đổi.
