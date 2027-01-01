@@ -1,8 +1,32 @@
 {
+  "pine_default_20270101": {
+    "updated_at": "2027-01-01T11:36:00+07:00",
+    "stage": "validation",
+    "status": "windows_scope_verified",
+    "feature_ids": ["LAMYNUS-L3-01-06-006"],
+    "outputs": ["docs/validation/2027-01-01-viewport-background.md", "docs/validation/2027-01-01-two-column-menu.md"],
+    "evidence": "All four GPU views measured #152824 in a fresh profile and #4C443E in a saved Taupe profile. The saved settings hash was unchanged. All 15 unit, 47 chrome and 21 docking checks passed. See cargo-20270101-113212-847036-41196.log and cargo-20270101-113332-173432-45324.log.",
+    "uncertainties": ["Preview 17 predates this default. The desktop check covers Windows."],
+    "skill": "The user approved the Pine default and saved color rule for lamynus-ui-theme.",
+    "next_document": "docs/validation/2027-01-01-viewport-background.md",
+    "next_action": "Confirm the packaged application on Windows reproduces the Pine and saved-color behavior."
+  },
+  "two_column_menu_20270101": {
+    "updated_at": "2027-01-01T11:28:00+07:00",
+    "stage": "validation",
+    "status": "windows_scope_verified",
+    "feature_ids": ["LAMYNUS-L3-03-07-001", "LAMYNUS-L3-03-07-002", "LAMYNUS-L3-03-07-004"],
+    "outputs": ["docs/validation/2027-01-01-two-column-menu.md"],
+    "evidence": "Ten Rust tests and Windows GPU checks at 240, 300 and 460 px. All 84 visible icons stayed inside the sidebar. The default Layers header moved from 628.3 to 513.6 px.",
+    "uncertainties": ["Desktop captures used English. The label measurements also covered Vietnamese."],
+    "skill": "The user approved the two-column layout and sidebar proportions. The repository and installed lamynus-ui copies were synchronized and validated.",
+    "next_document": "docs/validation/2027-01-01-two-column-menu.md",
+    "next_action": "Recheck the Windows all-in-one with a fresh profile, the menu, both add-ons and 3DM exchange."
+  },
   "preview_17_source_20270101": {
     "updated_at": "2027-01-01T10:57:00+07:00",
     "stage": "release",
-    "status": "source_checks_passed",
+    "status": "published",
     "tag": "preview-v0.3.6-202610211407-cross-platform.17",
     "tag_commit": "0588f2202a0ce9bca3a7caa96eef71ef2a8546f5",
     "tag_workflow": "https://github.com/MYuitsu/Lamynus/actions/runs/53084724049",
@@ -17,11 +41,11 @@
       "docs/validation/2027-01-01-sidebar-colors-and-click-targets.md"
     ],
     "evidence": "The publication audit found 603 bindings, 602 SVGs and zero private paths. Windows passed 17 focused Rust tests in cargo-20270101-104918-585190-30916.log and 61 Python tests for icons, menu export, public source and standalone packaging.",
-    "uncertainties": [
-      "The source checks precede the tagged builds. Use the tag workflow and the packaged validation manifest to confirm the published commit and target."
-    ],
+    "release": "https://github.com/MYuitsu/Lamynus/releases/tag/preview-v0.3.6-202610211407-cross-platform.17",
+    "published_evidence": "All three platform jobs and publication passed. The four asset digests match SHA256SUMS.txt. The Windows all-in-one archive has SHA-256 875a65d54e7b3f706c784e7c8e406b9b5428b7fa93638abe5f6ed1bedc5ccba2. Its 825 payload files and 16 add-on icons were verified.",
+    "uncertainties": ["Preview 17 predates the two-column layout, sidebar resizing and Pine default."],
     "next_document": ".github/workflows/release.yml",
-    "next_action": "Verify all four archives against the shared checksums and confirm the installed Windows build loads its menu and add-ons."
+    "next_action": "Keep the immutable release distinct from subsequent Windows sidebar and viewport changes."
   },
   "sidebar_targets_20270101": {
     "updated_at": "2027-01-01T10:02:30+07:00",

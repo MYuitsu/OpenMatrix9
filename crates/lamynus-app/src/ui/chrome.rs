@@ -10,7 +10,7 @@ const GREEN: Color32 = Color32::from_rgb(130, 180, 140);
 pub(super) use super::theme::{DOCK as PANEL_BG, INK as PANEL_INK, MUTED as PANEL_MUTED};
 use super::theme::{HEADER as PANEL_ALT, EDGE as PANEL_EDGE, TITLE as PANEL_TITLE, SELECTED as SELECTED_CARD};
 // Catalog indices remain stable for saved palettes, scripts and keyboard actions.
-// Keep jewelry, modeling and finishing tools together in the category column.
+// In compact mode each group fills two rows of two buttons.
 const FORM: Color32 = Color32::from_rgb(82, 201, 185);
 const JEWELRY: Color32 = Color32::from_rgb(231, 179, 86);
 const FINISH: Color32 = Color32::from_rgb(152, 166, 234);
@@ -77,6 +77,43 @@ const CATEGORIES: [&str; 12] = [
     "Cutters",
     "Render",
 ];
+
+// Only the painted label changes. Tooltips, palette keys and command IDs stay intact.
+fn compact_category_label(label: &str) -> &str {
+    match label {
+        "Builder" => "Build",
+        "Setting" => "Set",
+        "Cutters" => "Cut",
+        "Surface" => "Surf",
+        "Transform" => "Trans",
+        "Render" => "Rend",
+        "Dựng mẫu" => "Dựng",
+        "Dao cắt" => "Cắt",
+        "Đường cong" => "Cong",
+        "Bề mặt" => "Mặt",
+        "Biến đổi" => "Đổi",
+        "Công cụ" => "C.cụ",
+        "Kết xuất" => "Xuất",
+        _ => label,
+    }
+}
+
+fn category_caption<'a>(
+    painter: &egui::Painter, label: &'a str, font: &mut FontId, width: f32, compact: bool,
+) -> &'a str {
+    let measure = |s: &str| painter.layout_no_wrap(s.to_owned(), font.clone(), PANEL_INK).size().x;
+    let mut measured = measure(label);
+    if measured <= width {
+        return label;
+    }
+    let caption = if compact { compact_category_label(label) } else { label };
+    if caption != label {
+        measured = measure(caption);
+    }
+    font.size *= (width / measured.max(1.)).clamp(if compact { 0.6 } else { 0.8 }, 1.);
+    caption
+}
+
 #[cfg(test)]
 const TABS: [&str; 21] = [
     "Standard",
@@ -1358,31 +1395,37 @@ impl MatrixApp {
         let (nav_cols, cols, quick_cols) = if classic {
             (if width >= 278. { 6 } else { 4 }, 10, 12)
         } else {
-            (1, 5, 6)
+            (2, 5, 6)
         };
+        let nav_x_gap = if classic { 1. } else { 3. };
         let nav_width = if classic {
             (width + 1.) / nav_cols as f32 - 1.
         } else {
-            (width * 0.27).round().clamp(74., 94.)
+            // Keep five 25 px command icons alongside the narrowest dock.
+            let grid_reserve = 5. * 25. + 4. * 2. + 6.;
+            let room = (width - grid_reserve - nav_x_gap) / 2.;
+            (width * 0.195).min(room).floor().clamp(36., 74.)
         };
-        let tools_width = (width - if classic { 24. } else { nav_width + 6. }).max(5.);
+        let tools_width = (width - if classic { 24. } else { 2. * nav_width + nav_x_gap + 6. }).max(5.);
         let edge = if classic {
             (((tools_width - 9.) / 10.).min(34.) * scale).floor().max(1.)
         } else {
-            (((tools_width - 8.) / 5.).min(38.) * scale).floor().max(1.)
+            let available = ((tools_width - 8.) / 5.).clamp(1., 36.);
+            (available * scale).max(available.min(25.)).floor()
         };
         let quick_edge = if classic {
             (((width - 11.) / 12.).min(32.) * scale).floor().max(1.)
         } else {
-            (((width - 15.) / 6.).min(32.) * scale).floor().max(1.)
+            (((width - 15.) / 6.).min(29.) * scale).floor().max(1.)
         };
         let quick_height = if classic { quick_edge } else { quick_edge * 2. + 2. };
         // Category targets have their own minimum pitch, independent of icon scaling.
-        let nav_height = if ui.ctx().content_rect().height() < 800. { 20. } else { 22. };
-        let nav_gap = 2.;
+        let page_height = if ui.ctx().content_rect().height() < 800. { 20. } else { 22. };
+        let nav_height = if classic { page_height } else { 26. };
+        let nav_gap = if classic { 2. } else { 3. };
         let nav_rows = CATEGORIES.len().div_ceil(nav_cols);
         let nav_total = nav_rows as f32 * (nav_height + nav_gap) - nav_gap;
-        let title_height = nav_height + nav_gap;
+        let title_height = page_height + 2.;
         let grid_height = if classic {
             (2. * edge + 2.).max(48.)
         } else {
@@ -1403,7 +1446,7 @@ impl MatrixApp {
                 let pos = if classic { i } else { group * 4 + slot };
                 let rect = Rect::from_min_size(
                     panel.left_top() + Vec2::new(
-                        (pos % nav_cols) as f32 * (nav_width + 1.),
+                        (pos % nav_cols) as f32 * (nav_width + nav_x_gap),
                         (pos / nav_cols) as f32 * (nav_height + nav_gap),
                     ),
                     Vec2::new(nav_width, nav_height),
@@ -1432,14 +1475,13 @@ impl MatrixApp {
                 if !selected && !classic {
                     painter.vline(rect.left() + 1., (rect.top() + 3.)..=(rect.bottom() - 3.), Stroke::new(2., accent));
                 }
-                let mut font = main.font(ui, super::typography::semibold(ui.ctx(), if classic { 10. } else { 12. }));
-                let text_width = painter.layout_no_wrap(label.clone(), font.clone(), PANEL_INK).size().x;
-                let padding = if classic { 3. } else { 10. };
-                font.size *= ((nav_width - padding) / text_width.max(1.)).clamp(0.8, 1.);
+                let mut font = main.font(ui, super::typography::semibold(ui.ctx(), if classic { 10. } else { 13. }));
+                let padding = if classic { 3. } else { 8. };
+                let caption = category_caption(&painter, &label, &mut font, nav_width - padding, !classic);
                 painter.text(
-                    if classic { rect.center() } else { rect.left_center() + Vec2::new(7., 0.) },
-                    if classic { Align2::CENTER_CENTER } else { Align2::LEFT_CENTER },
-                    label,
+                    if classic { rect.center() } else { rect.center() + Vec2::new(1., 0.) },
+                    Align2::CENTER_CENTER,
+                    caption,
                     font,
                     if selected { Color32::from_rgb(15, 24, 31) } else { main.ink(category_text(accent)) },
                 );
@@ -1480,12 +1522,13 @@ impl MatrixApp {
         if !classic {
             let title = Rect::from_min_max(
                 egui::pos2(left, panel.top()),
-                egui::pos2(panel.right() - page_width * pages as f32 - 3., panel.top() + nav_height),
+                egui::pos2(panel.right() - page_width * pages as f32 - 3., panel.top() + page_height),
             );
-            ui.painter().with_clip_rect(title).text(
-                title.left_center(), Align2::LEFT_CENTER, self.controller.tr().menu(palette_name),
-                main.font(ui, super::typography::semibold(ui.ctx(), 12.)), main.ink(category_text(active_color)),
-            );
+            let painter = ui.painter().with_clip_rect(title);
+            let label = self.controller.tr().menu(palette_name);
+            let mut font = main.font(ui, super::typography::semibold(ui.ctx(), 12.));
+            let caption = category_caption(&painter, &label, &mut font, title.width(), true);
+            painter.text(title.left_center(), Align2::LEFT_CENTER, caption, font, main.ink(category_text(active_color)));
         }
         for index in 0..pages {
             let rect = if classic {
@@ -1496,7 +1539,7 @@ impl MatrixApp {
                 )
             } else {
                 let x = panel.right() - (pages - index) as f32 * page_width;
-                Rect::from_min_size(egui::pos2(x, panel.top()), Vec2::new((page_width - 2.).max(1.), nav_height))
+                Rect::from_min_size(egui::pos2(x, panel.top()), Vec2::new((page_width - 2.).max(1.), page_height))
             };
             let button = ui.interact(rect, page_id.with(index), Sense::click());
             #[cfg(any(test, feature = "test-fixtures"))]
@@ -4156,6 +4199,37 @@ mod chrome_tests {
     }
 
     #[test]
+    fn compact_category_captions_fit_and_keep_short_names_in_both_languages() {
+        let ctx = egui::Context::default();
+        let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+            let painter = ui.painter();
+            for names in [CATEGORIES, [
+                "Đường cong", "Bề mặt", "Khối", "Biến đổi", "SubD", "Chạm",
+                "Dựng mẫu", "Công cụ", "Đá", "Ổ đá", "Dao cắt", "Kết xuất",
+            ]] {
+                for width in [35., 48., 66., 110.] {
+                    let mut seen = std::collections::HashSet::new();
+                    for name in names {
+                        let mut font = FontId::proportional(13.);
+                        let full_width = painter.layout_no_wrap(name.to_owned(), font.clone(), PANEL_INK).size().x;
+                        let caption = category_caption(painter, name, &mut font, width, true);
+                        assert!(seen.insert(caption));
+                        if full_width <= width {
+                            assert_eq!(caption, name);
+                        }
+                        if name == "Transform" && width == 35. {
+                            assert_eq!(caption, "Trans");
+                        }
+                        let actual = painter.layout_no_wrap(caption.to_owned(), font, PANEL_INK).size().x;
+                        assert!(actual <= width + 1., "{name}: {caption} {actual} > {width}");
+                    }
+                }
+            }
+        });
+        output.textures_delta.clear();
+    }
+
+    #[test]
     fn main_menu_category_targets_are_separated_and_clickable_at_the_edges() {
         for height in [720., 1000.] {
             let mut app = MatrixApp::new(Document::new("category targets")).unwrap();
@@ -4167,10 +4241,15 @@ mod chrome_tests {
             let mut targets: Vec<_> = (0..CATEGORIES.len())
                 .map(|i| (i, app.main_category_rect(i).unwrap()))
                 .collect();
-            targets.sort_by(|a, b| a.1.top().total_cmp(&b.1.top()));
-            assert!(targets.windows(2).all(|w| w[1].1.top() - w[0].1.bottom() >= 2.));
+            targets.sort_by(|a, b| a.1.top().total_cmp(&b.1.top())
+                .then(a.1.left().total_cmp(&b.1.left())));
+            for row in targets.chunks_exact(2) {
+                assert_eq!(row[0].1.top(), row[1].1.top());
+                assert!(row[1].1.left() - row[0].1.right() >= 3.);
+            }
+            assert!(targets.windows(3).all(|w| w[2].1.top() - w[0].1.bottom() >= 3.));
             for (i, rect) in targets {
-                assert!(rect.width() >= 74. && rect.height() >= if height < 800. { 20. } else { 22. });
+                assert!(rect.width() >= 43. && rect.height() >= 26.);
                 let at = if i % 2 == 0 {
                     rect.left_top() + Vec2::splat(2.)
                 } else {

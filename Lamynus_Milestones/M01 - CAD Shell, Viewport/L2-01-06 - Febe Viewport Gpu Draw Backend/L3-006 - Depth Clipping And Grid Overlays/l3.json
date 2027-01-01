@@ -208,6 +208,11 @@
     }
   ],
   "runtime_implementation": {
+    "pine_background_20270101": {
+      "status": "windows_scope_verified",
+      "scope": "Default to Pine for new and unspecified viewport colors. Respect saved RGB and explicit Original selections.",
+      "evidence": "docs/validation/2027-01-01-viewport-background.md"
+    },
     "wada_palettes_20270101": {
       "updated_at": "2027-01-01T09:04:45+07:00",
       "status": "windows_scope_verified",

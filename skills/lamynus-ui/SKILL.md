@@ -5,7 +5,7 @@ description: Implement or review how menus, sidebar, F6, CMD and viewports respo
 
 # Giao diện Matrix9, implementation Lamynus độc lập
 
-Giữ File–Reset ở đầu, tiếp theo là Lịch sử, Display, Snaps, Info & Settings. Đặt 12 nhóm dọc cạnh lưới 5 × 4, bên dưới là hai hàng đủ chiều ngang gồm 11 lệnh nhanh và F6 ngay trên Layers. Hai phần thuộc Main Menu và cùng thu gọn.
+Giữ File–Reset ở đầu, tiếp theo là Lịch sử, Display, Snaps, Info & Settings. Trong bố cục Lamynus, xếp 12 nhóm thành 2 cột × 6 hàng cạnh lưới lệnh 5 × 4. Chỉ viết tắt tên khi thiếu chỗ và hiện tên đầy đủ khi rê chuột. Giữ Main Menu và Top 11 gọn, tăng cỡ nút Snaps và Info & Settings trong giới hạn chiều rộng thanh bên. Đặt 11 lệnh nhanh và F6 thành hai hàng đủ chiều ngang ngay trên Layers. Hai phần thuộc Main Menu và cùng thu gọn. Giữ nguyên cách xếp nhóm và lệnh của Classic.
 
 Giữ tối đa chín lệnh gần nhất cùng Undo và Redo trên một hàng để lưới không dịch chuyển. Ở thanh trái đủ rộng, đặt hai ô chọn độ chi tiết và chế độ hiển thị ngay trên tiêu đề Display.
 

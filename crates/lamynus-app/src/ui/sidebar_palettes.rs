@@ -243,6 +243,12 @@ impl MatrixApp {
         let scale = (capacity * self.palette_icon_scale())
             .max(18. / 23.)
             .min(capacity);
+        // The final icon starts at x=272 on the 296 px reference row.
+        // Use the remaining 24 px as a hard limit even on narrow docks.
+        let scale = match section {
+            SectionId::Snaps | SectionId::InfoSettings => (scale * 1.13).min(scale_x * 24. / 23.),
+            _ => scale,
+        };
         let (body, _) = ui.allocate_exact_size(
             Vec2::new(ui.available_width(), height * scale),
             Sense::hover(),
@@ -454,7 +460,7 @@ impl MatrixApp {
         }
         if section == SectionId::Snaps {
             for (i, (label, step)) in [("0.1", 0.1), ("0.25", 0.25), ("0.5", 0.5), ("1.0", 1.0)].iter().enumerate() {
-                let rect = slot(158. + i as f32 * 28., 25.5, 26., 20.);
+                let rect = slot(160. + i as f32 * 28., 25.5, 26., 20.);
                 let mut child = ui.new_child(egui::UiBuilder::new()
                     .id_salt(("grid-step", i)).style(style.clone()).max_rect(rect));
                 child.spacing_mut().button_padding = Vec2::new(2. * scale, 0.5 * scale);
@@ -594,6 +600,13 @@ mod tests {
                 });
                 let slots = &app.rail_icon_rects;
                 assert_eq!(slots.len(), count, "{section:?} at {width}");
+                if matches!(section, SectionId::Snaps | SectionId::InfoSettings) {
+                    assert!(slots[0].height() >= 19., "{section:?} at {width}: {:?}", slots[0]);
+                    for row in [&slots[..first_row], &slots[first_row..]] {
+                        assert!(row.windows(2).all(|pair| pair[0].right() <= pair[1].left()));
+                    }
+                    assert!(slots[first_row].top() > slots[0].bottom());
+                }
                 let top = slots[0].top();
                 assert!(
                     slots[..first_row]

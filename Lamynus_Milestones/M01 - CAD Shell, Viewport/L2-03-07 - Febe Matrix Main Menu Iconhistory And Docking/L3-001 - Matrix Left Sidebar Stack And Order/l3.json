@@ -178,6 +178,11 @@
     }
   ],
   "runtime_implementation": {
+    "two_column_menu_20270101": {
+      "status": "windows_scope_verified",
+      "scope": "Larger Snaps and Info & Settings buttons, compact shortcut rows and the same panel order.",
+      "evidence": "docs/validation/2027-01-01-two-column-menu.md"
+    },
     "sidebar_targets_20270101": {
       "updated_at": "2027-01-01T10:02:30+07:00",
       "status": "windows_scope_verified",

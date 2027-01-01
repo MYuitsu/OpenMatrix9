@@ -178,6 +178,11 @@
     }
   ],
   "runtime_implementation": {
+    "two_column_menu_20270101": {
+      "status": "windows_scope_verified",
+      "scope": "Two columns of six categories with measured captions and full localized tooltips. Existing category IDs are unchanged.",
+      "evidence": "docs/validation/2027-01-01-two-column-menu.md"
+    },
     "sidebar_targets_20270101": {
       "updated_at": "2027-01-01T10:02:30+07:00",
       "status": "windows_scope_verified",

@@ -10,7 +10,7 @@ The three-color combinations of Sanzo Wada informed the hue choices. The screen 
 | [Jade I-202](https://www.haishokusokan.com/palettes/202) | #303D40 | #203534 | #182928 | #C1D2CB | #A1D8BD |
 | [Amber I-192](https://www.haishokusokan.com/palettes/192) | #393941 | #352D2D | #252127 | #D6CCC0 | #EDC48E |
 
-Options → Colors & fonts previews the theme, including the shell, viewport and 16 adjustable regions. Selecting a theme keeps the current fonts. A saved profile includes the theme and all overrides. The reset action restores the original Lamynus colors. Indigo starts only when no options file exists. Existing files without a theme stay on their previous colors.
+Options → Colors & fonts previews the theme, including the shell, viewport and 16 adjustable regions. Selecting a theme keeps the current fonts. A saved profile includes the theme and all overrides. The reset action restores the original Lamynus colors. The [Pine default](2027-01-01-viewport-background.md) now starts new profiles with Indigo controls and a dark green viewport. Manually selecting Indigo still applies its own viewport color.
 
 ## Checks
 

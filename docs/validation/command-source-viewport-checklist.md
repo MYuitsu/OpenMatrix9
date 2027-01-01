@@ -1,5 +1,7 @@
 # Danh sách kiểm tra nguồn chính xác và viewport theo lệnh
 
+**Menu hai cột · 01/01/2027.** [Kiểm tra 12 nhóm, vùng bấm và độ rộng thanh bên](2027-01-01-two-column-menu.md). Chỉ đổi kích thước, vị trí và nhãn hiển thị. Giữ nguyên mã nhóm, lệnh, tùy chọn và hình học.
+
 **Biểu tượng · 01/01/2027.** [Kiểm tra bộ SVG mảng khối](2027-01-01-faceted-icons.md). Thay hình vẽ, giữ nguyên ID, liên kết và vùng bấm. Không đổi nguồn CAD, preview, chọn đối tượng, commit hay Undo.
 
 **Màu nền · 01/01/2027.** [Bảng màu vùng vẽ](2027-01-01-viewport-background.md). Kiểm tra xem thử, lưu, hủy, khôi phục màu gốc và độ tương phản lưới trên nền sáng và tối.

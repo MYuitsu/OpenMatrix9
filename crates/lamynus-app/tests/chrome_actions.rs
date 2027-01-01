@@ -1366,7 +1366,7 @@ fn top_menu_labels_are_interactive_and_return_to_categories() {
 }
 
 #[test]
-fn main_menu_categories_stay_in_one_column_inside_the_rail() {
+fn main_menu_categories_stay_in_two_columns_inside_the_rail() {
     let (app, _context, _) = startup();
     let sidebar = app.sidebar_rect.expect("sidebar rect");
     let rects: Vec<Rect> = (0..12)
@@ -1379,7 +1379,10 @@ fn main_menu_categories_stay_in_one_column_inside_the_rail() {
             "category {rect:?} overflowed the rail edge {sidebar:?}"
         );
     }
-    assert!(rects.iter().all(|r| (r.left() - rects[0].left()).abs() < 0.5));
+    assert!(rects[0].right() < rects[1].left());
+    for column in &rects[..2] {
+        assert_eq!(rects.iter().filter(|r| (r.left() - column.left()).abs() < 0.5).count(), 6);
+    }
     for (i, rect) in rects.iter().enumerate() {
         assert!(rects[i + 1..].iter().all(|other| !rect.intersects(*other)));
     }
@@ -1633,7 +1636,7 @@ fn surface_plane_secondary_icon_sets_center_before_the_first_pick() {
 }
 
 #[test]
-fn lamynus_left_menu_keeps_vertical_groups_and_dispatch_ids_at_all_widths() {
+fn lamynus_left_menu_keeps_paired_categories_and_dispatch_ids_at_all_widths() {
     use lamynus_app::dock_layout::{PanelId, SectionId};
     let order = [6, 8, 9, 10, 0, 1, 2, 4, 3, 5, 7, 11];
     for width in [240., 300., 460.] {
@@ -1661,14 +1664,16 @@ fn lamynus_left_menu_keeps_vertical_groups_and_dispatch_ids_at_all_widths() {
         assert!(nav[0].top() > info.bottom());
         assert_eq!(app.rail_icon_rects.iter().filter(|r|
             r.top() >= info.bottom() && r.bottom() <= nav[0].top()).count(), 22);
-        assert!(nav.windows(2).all(|p| p[0].bottom() <= p[1].top()
-            && (p[0].left() - p[1].left()).abs() < 0.5));
+        assert!(nav.chunks_exact(2).all(|row| row[0].right() + 3. <= row[1].left()
+            && row[0].top() == row[1].top()));
+        assert!(nav.windows(3).all(|p| p[0].bottom() + 3. <= p[2].top()
+            && (p[0].left() - p[2].left()).abs() < 0.5));
         assert!(nav[11].bottom() < layers.top());
         assert_eq!(app.main_menu_category(), 0);
         let commands = &app.rail_icon_rects[2..22];
         // section_rect measures only the title, excluding its two controls.
         let rail = app.sidebar_rect.unwrap();
-        assert!(commands.iter().all(|r| r.left() > nav[0].right()
+        assert!(commands.iter().all(|r| r.left() > nav[1].right()
             && r.right() <= rail.right() + 0.5 && r.width() >= 25.),
             "rail={rail:?}, category={:?}, slots={commands:?}", nav[0]);
         for row in commands.chunks_exact(5) {
@@ -1689,9 +1694,9 @@ fn lamynus_left_menu_keeps_vertical_groups_and_dispatch_ids_at_all_widths() {
         assert!((shortcuts[0].left() - nav[0].left()).abs() <= 0.5);
         assert!((shortcuts[1].right() - commands[4].right()).abs() <= 0.5);
         assert!(shortcuts[3].bottom() < layers.top());
-        // At 900 logical pixels tall the twelve rows have 22 px targets and 2 px gaps.
-        assert!(nav.iter().all(|rect| (rect.height() - 22.).abs() <= 0.5));
-        assert!((nav[11].bottom() - nav[0].top() - (12. * 22. + 11. * 2.)).abs() <= 0.5);
+        assert!(nav.iter().all(|rect| (rect.height() - 26.).abs() <= 0.5));
+        assert!((nav[11].bottom() - nav[0].top() - (6. * 26. + 5. * 3.)).abs() <= 0.5);
+        assert!(shortcuts.iter().all(|r| r.height() <= 29.));
         assert!((shortcuts[0].top() - nav[11].bottom() - 4.).abs() <= 0.5);
         assert!((shortcuts[3].top() - shortcuts[0].bottom() - 2.).abs() <= 0.5);
         let f6 = egui::pos2(shortcuts[1].center().x, shortcuts[3].center().y);
@@ -1795,8 +1800,7 @@ fn compact_sidebar_reach_at_common_window_sizes() {
         println!("REACH {w}x{h} @{ppp} rail={rail} panel={:.0}x{:.0} group={:.0}x{:.1} command={:.0} quick={:.0} visible={}/{}/{}/{} layers={}/{}",
             view.width(), view.height(), groups[0].width(), groups[0].height(), grid[0].width(),
             shortcuts[0].width(), n(&groups), n(grid), n(shortcuts), visible(f6), n(&layers), layers.len());
-        let min_height = if size.y < 800. { 20. } else { 22. };
-        assert!(groups.iter().all(|r| r.height() >= min_height && r.width() >= 74.));
+        assert!(groups.iter().all(|r| r.height() >= 26. && r.width() >= 42.));
         if size.y >= 600. {
             assert_eq!((n(&groups), n(grid), n(shortcuts), visible(f6)), (12, 20, 11, true));
         }

@@ -48,7 +48,7 @@ The executable goes in `target/release/`, with build logs in `build/logs/`.
 
 </details>
 
-**The default left sidebar** opens with Main Menu above Icon History. File through Reset stay at the top. History fits nine recent commands, Undo and Redo in one row. The Display header contains the viewport detail and display mode selectors. Below Info & Settings, choose a category on the left and browse its 5 × 4 command grid on the right. The 11 shortcuts and the F6 context button span two full rows above Layers. Collapse Main Menu to hide both the strip and the command grid. Saved layouts retain their panel order. Use **View → Lamynus Menus → Reset Menus** to restore the factory layout.
+**The default left sidebar** opens with Main Menu above Icon History. File through Reset stay at the top. History fits nine recent commands, Undo and Redo in one row. The Display header contains the viewport detail and display mode selectors. Below Info & Settings, choose from two columns of six categories on the left and browse the 5 × 4 command grid on the right. Long names shorten when space is tight. Hover over a category to see its full name. The 11 shortcuts and the F6 context button span two full rows above Layers. Collapse Main Menu to hide both the strip and the command grid. Saved layouts retain their panel order. Use **View → Lamynus Menus → Reset Menus** to restore the factory layout.
 
 **Menu layout** · Choose **Main Menu → ≡ → Classic** for Icon History first and horizontal categories above a 10 × 2 grid. Choose **Lamynus** to return to the compact layout. Both options are also in **View → Lamynus Menus**. Both layouts use [four background colors](docs/validation/2026-12-31-lamynus-menu-layouts.md) for Snaps, Info & Settings, commands and shortcuts.
 
@@ -60,7 +60,7 @@ The executable goes in `target/release/`, with build logs in `build/logs/`.
 
 **Region colors and fonts** · Open **Options → Colors & fonts** and select one of 16 regions. Choose a background, text color and font for each text region. The two dock backgrounds have color controls only. Enter a name, choose **Save profile**, then **OK** to include the viewport background in the saved profile. Switch via **Profile** without moving panels. **Reset region** restores just the selected region. **Cancel** discards pending changes.
 
-**Sanzo Wada themes** · In **Colors & fonts**, choose [Indigo 139](https://www.haishokusokan.com/palettes/139), [Jade 202](https://www.haishokusokan.com/palettes/202) or [Amber 192](https://www.haishokusokan.com/palettes/192). These dark adaptations coordinate the viewport, menus, Command and text while keeping your fonts. Indigo is the starting theme when no options file exists.
+**Sanzo Wada themes** · In **Colors & fonts**, choose [Indigo 139](https://www.haishokusokan.com/palettes/139), [Jade 202](https://www.haishokusokan.com/palettes/202) or [Amber 192](https://www.haishokusokan.com/palettes/192). These dark adaptations coordinate the viewport, menus, Command and text while keeping your fonts. New profiles start with Indigo controls and a dark green Pine viewport (#152824). Saved viewport colors are preserved.
 
 **Panel colors** · Look for blue Display, green Snaps, plum Info & Settings, dark slate Main Menu and amber shortcuts and F6. Reselect a theme to apply these colors to an older profile. Category targets from Builder to Render are 20–22 logical pixels tall with 2 pixels between rows. Scroll the sidebar to reach lower panels.
 
