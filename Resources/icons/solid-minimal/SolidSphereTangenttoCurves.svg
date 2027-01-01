@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>Sphere tangent</title>
-<desc>Sphere tangent to curves. Lamynus minimal-solid-v3-warm-highlight; authored vector geometry.</desc>
-<ellipse cx="16" cy="16" rx="10" ry="10" fill="none" stroke="#A668D1" stroke-width="2.2"/><path d="M3 26 H29" fill="none" stroke="#FFD166" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="26" r="2.3" fill="#FFFFFF"/>
+<desc>Sphere tangent to curves. Lamynus faceted-solid-v1; authored vector geometry.</desc>
+<g stroke-linejoin="round" stroke-linecap="round"><g stroke-linecap="round" stroke-linejoin="round"><g transform="translate(16 16) scale(0.833333 0.833333)"><circle r="12" fill="#713496" stroke="#CA95F1" stroke-width="1.1" /><path d="M-12 0A12 12 0 0 1 7.7-9.2C13 2 1 11-9.5 7.3A12 12 0 0 1-12 0Z" fill="#A163CC" /><path d="M-11-2Q-8-12 2-11Q-1-5-11-2Z" fill="#CA95F1" /><path d="M-7-5Q-5-8-2-8.7" stroke="#FFFFFF" stroke-width="1.6" fill="none" /></g></g><path d="M3 26 H29" fill="none" stroke="#FFD166" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="16" cy="26" r="2.62" fill="#FFFFFF" /></g>
 </svg>

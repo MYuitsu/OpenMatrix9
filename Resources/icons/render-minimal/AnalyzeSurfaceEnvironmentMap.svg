@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>Environment Map Analysis</title>
-<desc>Evaluate surface smoothness from a reflected image. Lamynus minimal-render-v1-reviewed; authored vector geometry.</desc>
-<ellipse cx="16" cy="16" rx="12" ry="12" fill="none" stroke="#42EBEB" stroke-width="2.6"/><path d="M7 8 Q19 13 26 8 M4 16 Q16 21 28 16 M7 24 Q17 27 25 23" fill="none" stroke="#CEFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 4 Q7 15 16 28" fill="none" stroke="#59C5C5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<desc>Evaluate surface smoothness from a reflected image. Lamynus faceted-render-v1; authored vector geometry.</desc>
+<g stroke-linejoin="round" stroke-linecap="round"><g stroke-linecap="round" stroke-linejoin="round"><g transform="translate(16 16) scale(1 1)"><circle r="12" fill="#3099A3" stroke="#82F2F2" stroke-width="1.1" /><path d="M-12 0A12 12 0 0 1 7.7-9.2C13 2 1 11-9.5 7.3A12 12 0 0 1-12 0Z" fill="#42EBEB" /><path d="M-11-2Q-8-12 2-11Q-1-5-11-2Z" fill="#82F2F2" /><path d="M-7-5Q-5-8-2-8.7" stroke="#FFFFFF" stroke-width="1.6" fill="none" /></g></g><path d="M7 8 Q19 13 26 8 M4 16 Q16 21 28 16 M7 24 Q17 27 25 23" fill="none" stroke="#CEFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M16 4 Q7 15 16 28" fill="none" stroke="#59C5C5" stroke-width="1.78" stroke-linecap="round" stroke-linejoin="round" /></g>
 </svg>

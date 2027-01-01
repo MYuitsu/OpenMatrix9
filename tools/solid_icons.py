@@ -6,6 +6,7 @@ import argparse
 from menu_layout import menu_commands
 import configparser
 import hashlib
+from icon_facets import artwork, palette, finished, plane, edge, orb
 import html
 import json
 from pathlib import Path
@@ -17,7 +18,7 @@ from curve_icons import WHITE, path, arrow, points
 PURPLE = '#A668D1'
 HIGHLIGHT = '#FFD166'
 
-STYLE = 'minimal-solid-v3-warm-highlight'
+STYLE = 'faceted-solid-v1'
 
 
 def face(d, color=PURPLE, opacity=.18, width=2.2):
@@ -31,23 +32,35 @@ def ellipse(cx, cy, rx, ry, color=PURPLE, width=2.2):
 
 
 def cube():
-    return (face('M4 11 L19 5 L28 11 L13 17 Z')
-            + face('M4 11 L13 17 V28 L4 22 Z')
-            + face('M13 17 L28 11 V22 L13 28 Z'))
+    return finished(
+        '<path d="M16 2.5 28.5 9.25V22.75L16 29.5 3.5 22.75V9.25Z" fill="#713496" />'
+        '<path d="M3.5 9.25 16 16V29.5L3.5 22.75Z" fill="#A163CC" />'
+        '<path d="M3.5 9.25 16 2.5 28.5 9.25 16 16Z" fill="#CA95F1" />'
+        '<path d="M16 16V29" fill="none" stroke="#CA95F1" stroke-width="1.4" />'
+        '<path d="M3.5 9.25 16 16 28.5 9.25" fill="none" stroke="#F6C5FF" stroke-width="1.65" />'
+        '<path d="M16 2.5 28.5 9.25V22.75L16 29.5 3.5 22.75V9.25Z" fill="none" stroke="#CA95F1" stroke-width="1.15" />')
 
 
 def plate():
-    return (face('M3 15 L22 7 L29 14 L10 22 Z')
-            + path('M3 15 V22 L10 29 L29 21 V14 M10 22 V29', PURPLE, width=1.8))
+    return finished(
+        plane('M3 15L22 7 29 14V21L10 29 3 22Z', '#713496')
+        + plane('M3 15L10 22V29L3 22Z', '#A163CC')
+        + plane('M3 15L22 7 29 14 10 22Z', '#CA95F1')
+        + edge('M3 15L10 22 29 14M10 22V29', '#F6C5FF', 1.2))
 
 
 def cylinder():
-    return (face('M6 9 V24 C6 30 26 30 26 24 V9')
-            + ellipse(16, 9, 10, 4))
+    return finished(
+        plane('M5 8V24C5 31 27 31 27 24V8Z', '#713496')
+        + plane('M5 8V24Q5 28 16 29L20 28V8Z', '#A163CC')
+        + plane('M9 10V27L12 28V11Z', '#CA95F1')
+        + '<ellipse cx="16" cy="8.5" rx="11" ry="5" fill="#CA95F1" stroke="#F6C5FF" stroke-width="1.45"/>'
+        + edge('M5 9V24C5 31 27 31 27 24V9', '#CA95F1', 1.25))
 
 
 def hole(x, y, color=HIGHLIGHT):
-    return ellipse(x, y, 3.2, 2.4, color)
+    return finished(f'<ellipse cx="{x}" cy="{y}" rx="3.5" ry="2.6" fill="#412253" '
+                    f'stroke="{color}" stroke-width="1.9"/>')
 
 
 # Spec IDs are explicit: their ordering differs from the menu.
@@ -107,54 +120,66 @@ SOLID_ICONS = {
         + ellipse(9, 25, 3, 2, HIGHLIGHT)
         + path('M9 24 C11 15 22 25 26 8', HIGHLIGHT)),
     'SolidGVDMultiPipe': ('Multiple pipes', 'Sweep round profiles along several selected curves', 11,
-        path('M4 25 C6 12 13 19 15 6 M12 26 C14 13 22 20 24 7', PURPLE, width=3)
+        finished(edge('M4 25 C6 12 13 19 15 6 M12 26 C14 13 22 20 24 7', PURPLE, 5.5)
+                 + edge('M4 25 C6 12 13 19 15 6 M12 26 C14 13 22 20 24 7', '#CA95F1', 2))
         + ellipse(4, 25, 2.4, 1.6, HIGHLIGHT)
         + ellipse(12, 26, 2.4, 1.6, HIGHLIGHT)
         + path('M23 19 H30 M26.5 15.5 V22.5', WHITE, width=1.8)),
     'SolidBoxCornertoCornerHeight': ('Box', 'Solid rectangular box', 12, cube()),
     'SolidBoxDiagonal': ('Box diagonal', 'Box from diagonal base corners', 12,
-        cube() + path('M5 21 L26 11', HIGHLIGHT, width=2) + points((5,21),(26,11), color=HIGHLIGHT)),
+        cube() + path('M4 22.75 L28 9.25', HIGHLIGHT, width=2) + points((4,22.75),(28,9.25), color=HIGHLIGHT)),
     'SolidBox3PointsHeight': ('Box three points', 'Box from an edge and width', 12,
-        cube() + path('M4 22 L13 28 L28 22', HIGHLIGHT, width=2)),
+        cube() + path('M3.5 22.75 L16 29.5 L28.5 22.75', HIGHLIGHT, width=2)),
     'SolidBoxVerticalBase': ('Box vertical base', 'Box with a vertical base plane', 12,
-        cube() + path('M4 11 V22 L13 28 V17 Z', HIGHLIGHT, width=2)),
+        cube() + path('M3.5 9.25 V22.75 L16 29.5 V16 Z', HIGHLIGHT, width=2)),
     'SolidBoxCenterofBaseCornerHeight': ('Box from center', 'Box around a center point', 12,
         cube() + path('M12 22 H20 M16 18 V26', HIGHLIGHT, width=2)),
     'SolidSphereCenterRadius': ('Sphere', 'Solid sphere with circular silhouette', 14,
-        ellipse(16, 16, 12, 12) + ellipse(16, 16, 12, 4, PURPLE, 1.6)
-        + path('M16 4 C8 8 8 24 16 28 C24 24 24 8 16 4', PURPLE, width=1.6)),
+    orb(16, 16, 13, 13, PURPLE)),
     'SolidSphere2Points': ('Sphere two points', 'Sphere defined by diameter endpoints', 14,
-        ellipse(16,16,12,12) + path('M4 16 H28', HIGHLIGHT) + points((4,16),(28,16),color=HIGHLIGHT)),
+        orb(16, 16, 12, 12, PURPLE) + path('M4 16 H28', HIGHLIGHT) + points((4,16),(28,16),color=HIGHLIGHT)),
     'SolidSphere3Points': ('Sphere three points', 'Sphere defined by three points', 14,
-        ellipse(16,16,12,12) + points((16,4),(5,21),(27,21),color=HIGHLIGHT)),
+        orb(16, 16, 12, 12, PURPLE) + points((16,4),(5,21),(27,21),color=HIGHLIGHT)),
     'SolidSphere4Points': ('Sphere four points', 'Sphere defined by four points', 14,
-        ellipse(16,16,12,12) + points((16,4),(4,16),(28,16),(16,28),color=HIGHLIGHT)),
+        orb(16, 16, 12, 12, PURPLE) + points((16,4),(4,16),(28,16),(16,28),color=HIGHLIGHT)),
     'SolidSphereAroundCurve': ('Sphere around curve', 'Sphere centered on a selected curve', 14,
-        ellipse(16,16,11,11) + path('M2 24 Q12 4 30 8', HIGHLIGHT, width=2)),
+        orb(16, 16, 11, 11, PURPLE) + path('M2 24 Q12 4 30 8', HIGHLIGHT, width=2)),
     'SolidSphereTangenttoCurves': ('Sphere tangent', 'Sphere tangent to curves', 14,
-        ellipse(16,16,10,10) + path('M3 26 H29', HIGHLIGHT, width=2) + points((16,26),color=WHITE)),
+        orb(16, 16, 10, 10, PURPLE) + path('M3 26 H29', HIGHLIGHT, width=2) + points((16,26),color=WHITE)),
     'SolidSphereFitSpheretoPoints': ('Sphere fit points', 'Fit a sphere to selected points', 14,
-        ellipse(16,16,10,10) + points((7,9),(25,10),(10,26),(25,24),color=HIGHLIGHT)),
+        orb(16, 16, 10, 10, PURPLE) + points((7,9),(25,10),(10,26),(25,24),color=HIGHLIGHT)),
     'SolidEllipsoidFromCenter': ('Ellipsoid', 'Solid stretched ellipsoid', 13,
-        ellipse(16, 16, 14, 9) + ellipse(16, 16, 14, 3, PURPLE, 1.6)
-        + path('M16 7 C10 9 10 23 16 25 C22 23 22 9 16 7', PURPLE, width=1.6)),
+    orb(16, 16, 14, 9, PURPLE)),
     'SolidTorus': ('Torus', 'Closed ring with a central opening', 15,
-        face('M2 16 C2 2 30 2 30 16 C30 30 2 30 2 16 Z M10 15 C10 9 22 9 22 15 C22 21 10 21 10 15 Z')
-        + path('M3 13 C5 27 27 27 29 13 M10 15 C12 18 20 18 22 15', PURPLE, width=1.6)),
+    finished(
+        '<path fill="#713496" fill-rule="evenodd" d="M2 16a14 10 0 1 0 28 0a14 10 0 1 0-28 0M9.5 15a6.5 3.5 0 1 0 13 0a6.5 3.5 0 1 0-13 0"/>'
+        + edge('M5 15C5 4 27 4 27 15C27 24 5 24 5 15Z', '#A163CC', 5.5)
+        + edge('M4.6 15C5 6 22 4 26 12M9 19Q16 23 23 19', '#CA95F1', 2.5)
+        + edge('M7 11Q10 8 14 8', '#F6C5FF', 1.6))),
     'SolidCylinder': ('Cylinder', 'Closed cylindrical solid', 16, cylinder()),
     'SolidTube': ('Tube', 'Cylinder with a concentric through-hole', 17,
-        cylinder() + ellipse(16, 9, 5, 2.5, HIGHLIGHT)
-        + path('M11 9 V23 M21 9 V23', PURPLE, dashed=True, width=1.4)),
+    cylinder() + finished(
+        '<ellipse cx="16" cy="8.5" rx="6.4" ry="2.85" fill="#402057" stroke="#FFD166" stroke-width="1.5"/>'
+        + edge('M12 9Q16 6.5 20 9', '#713496', 1.6))),
     'SolidPyramid': ('Pyramid', 'Solid with polygon base and one apex', 18,
-        face('M16 3 L3 23 L15 29 L29 23 Z')
-        + path('M3 23 L15 19 L29 23 M16 3 L15 29', PURPLE, width=1.6)),
+    finished(
+        plane('M16 2L3 23 15 29 29 23Z', '#713496')
+        + plane('M16 2L3 23 15 29Z', '#A163CC')
+        + edge('M16 2L3 23 15 29 29 23Z', '#CA95F1', 1.5)
+        + edge('M16 2 15 29', '#F6C5FF', 1.5))),
     'SolidCone': ('Cone', 'Circular base tapering to a point', 19,
-        face('M16 3 L4 25 C4 31 28 31 28 25 Z')
-        + path('M4 25 C4 19 28 19 28 25', PURPLE, width=1.6)),
+    finished(
+        plane('M16 2.8L4 24C4 31 28 31 28 24L16 2.8Z', '#713496')
+        + plane('M16 2.8L4 24Q4 29 19 29L16 2.8Z', '#A163CC')
+        + plane('M16 2.8L8 27 12 28L17 2.8Z', '#CA95F1')
+        + edge('M16 2.8L4 24C4 31 28 31 28 24L16 2.8', '#CA95F1', 1.45))),
     'SolidTruncatedCone': ('Truncated cone', 'Cone ending in a flat circular top', 20,
-        face('M10 6 L4 25 C4 31 28 31 28 25 L22 6')
-        + ellipse(16, 6, 6, 2.5, HIGHLIGHT)
-        + path('M4 25 C4 19 28 19 28 25', PURPLE, width=1.6)),
+    finished(
+        plane('M10 6.5L4 24C4 31 28 31 28 24L22 6.5Z', '#713496')
+        + plane('M10 6.5L4 24Q4 29 19 29L16 6.5Z', '#A163CC')
+        + plane('M10 6.5L8 27 12 28L11 6.5Z', '#CA95F1')
+        + edge('M10 6.5L4 24C4 31 28 31 28 24L22 6.5', '#CA95F1', 1.45)
+        + '<ellipse cx="16" cy="6.5" rx="6.5" ry="3" fill="#CA95F1" stroke="#FFD166" stroke-width="1.5"/>')),
     'SolidBoss': ('Boss to boundary', 'Extrude a closed profile toward and join a boundary surface', 21,
         face('M3 8 L23 3 L29 9 L9 14 Z')
         + face('M10 11 V25 C10 30 22 30 22 25 V8', HIGHLIGHT, .2)
@@ -174,7 +199,7 @@ SOLID_ICONS = {
         face('M3 6 H29 V27 H3 Z')
         + ''.join(hole(x, y) for x, y in ((9,12),(23,12),(9,21),(23,21)))),
     'SolidSolidEditToolsHolesArrayHolePolar': ('Polar array holes', 'Copy holes around a central location', 26,
-        ellipse(16,16,14,14)
+        orb(16, 16, 14, 14, PURPLE)
         + ''.join(hole(x,y) for x,y in ((16,7),(25,16),(16,25),(7,16)))
         + points((16,16),radius=1.9)),
     'SolidSolidEditToolsHolesMoveHole': ('Move hole', 'Relocate a hole on one planar surface', 27,
@@ -190,12 +215,13 @@ SOLID_ICONS = {
         + face('M3 11 V23 L13 29 L29 22 V11 L13 18 V29')
         + path('M8 11 V20 L13 23 L24 18 V11', PURPLE, width=1.6)),
     'SolidPtOn': ('Solid points on', 'Show solid editing grips', None,
-        cube() + points((4,11),(19,5),(28,11),(13,17),(4,22),(13,28),(28,22),radius=1.9)),
+        cube() + points((3.5,9.25),(16,2.5),(28.5,9.25),(16,16),(3.5,22.75),(16,29.5),(28.5,22.75),radius=1.6)),
 }
 
 
 def svg(key):
     label, meaning, spec, geometry = SOLID_ICONS[key]
+    geometry = artwork('solid', key, geometry)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">\n'
             f'<title>{html.escape(label)}</title>\n<desc>{html.escape(meaning)}. '
             f'Lamynus {STYLE}; authored vector geometry.</desc>\n{geometry}\n</svg>\n')
@@ -212,7 +238,7 @@ def write_asset(output_root, key, tooltip=None):
                 'source': 'Lamynus-authored-svg', 'mapping': 'authored-command-symbol', 'status': 'resolved'}
     record = {'symbol': key, 'label': label, 'meaning': meaning, 'style': STYLE,
               'mapping': metadata['mapping'], 'sha256': hashlib.sha256(raw).hexdigest(),
-              'palette': [c for c in (PURPLE, HIGHLIGHT, WHITE) if c in raw.decode()],
+              'palette': palette(raw.decode()),
               'spec_id': f'LAMYNUS-SOLID-{spec:03}' if spec else None,
               'semantic_source': 'local Solid spec' if spec else ('Rhino 5 command help' if key in ('SolidBooleanSplit', 'SolidCreateSolid') else 'local Rhino foundation control-point notes; SolidPtOn editing grips')}
     return metadata, {k:v for k,v in record.items() if k not in ('reference_image','reference_type','reference_images','palette_reference','reference_palette')}
@@ -230,11 +256,12 @@ def contact_sheet(keys):
     height = 64 + ((len(keys)+columns-1)//columns)*cell_h
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{columns*cell_w}" height="{height}">',
              '<rect width="100%" height="100%" fill="#333333"/>',
-             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Solid / minimal SVG</text>',
+             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Solid / faceted SVG</text>',
              f'<text x="16" y="48" font-family="Arial,sans-serif" font-size="12" fill="#cccccc">{len(keys)} icons · purple solids · warm-yellow result / selected feature · white actions · 64px and 24px samples</text>']
     for i,key in enumerate(keys):
         x,y = (i%columns)*cell_w,64+(i//columns)*cell_h
         label,_,_,geometry = SOLID_ICONS[key]
+        geometry = artwork('solid', key, geometry)
         parts += [f'<g transform="translate({x} {y})">',
                   '<rect x="4" y="4" width="152" height="112" rx="4" fill="#696969"/>',
                   f'<text x="12" y="20" font-family="Arial,sans-serif" font-size="11" fill="#dddddd">{i+1:02}</text>',
@@ -255,7 +282,7 @@ def describe_style(report, count):
     report['solid_icon_style'] = {'name': STYLE, 'count': count,
         'source': 'Lamynus-authored-svg', 'generator': 'tools/solid_icons.py',
         'geometry': 'authored geometric primitives; no tracing or embedded bitmaps',
-        'palette_reference': 'purple #A668D1 solids; warm-yellow #FFD166 result/selected feature; white actions/grips',
+        'palette_reference': 'purple #713496, #A163CC, #CA95F1 and #F6C5FF with gold #FFD166 selections',
         'priority': 'authored Solid symbols precede legacy image sources'}
     prefix='authored Solid SVG first; '
     if not report.get('asset_policy','').startswith(prefix):

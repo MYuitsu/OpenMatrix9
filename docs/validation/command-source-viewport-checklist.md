@@ -1,5 +1,9 @@
 # Danh sách kiểm tra nguồn chính xác và viewport theo lệnh
 
+**Biểu tượng · 01/01/2027.** [Kiểm tra bộ SVG mảng khối](2027-01-01-faceted-icons.md). Thay hình vẽ, giữ nguyên ID, liên kết và vùng bấm. Không đổi nguồn CAD, preview, chọn đối tượng, commit hay Undo.
+
+**Màu nền · 01/01/2027.** [Bảng màu vùng vẽ](2027-01-01-viewport-background.md). Kiểm tra xem thử, lưu, hủy, khôi phục màu gốc và độ tương phản lưới trên nền sáng và tối.
+
 **Ring Rail / BRep · 31/12/2026.** [Đổi mức chi tiết và thứ tự hiển thị](2026-12-31-archive-detail-rail.md). Mở lại tệp đủ 602 đối tượng. Đổi Light rồi High detail và kiểm profile, tam giác, dữ liệu CAD, thiết lập Ring Rail.
 
 **Revolve / SurfaceRevolve · 31/12/2026.** [So sánh mặt tròn với lưới hiển thị](2026-12-31-adaptive-surface-display.md). Đã kiểm tra mặt sau lưu, chọn đồng thời với Ring Rail, đường biên và isocurve. Không đổi preview lệnh, dữ liệu nguồn hoặc Undo.

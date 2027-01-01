@@ -3,6 +3,7 @@ import argparse
 from menu_layout import menu_commands
 import configparser
 import hashlib
+from icon_facets import artwork, palette, finished
 import html
 import json
 from pathlib import Path
@@ -12,7 +13,7 @@ from curve_icons import WHITE, path, arrow, points
 GREEN='#5FCB62'
 DARK='#0A6C0A'
 GOLD='#FFD705'
-STYLE='minimal-surface-v1-reviewed'
+STYLE = 'faceted-surface-v1'
 
 def face(d,color=GREEN,opacity=.3,width=2.2):
     return path(d,color,width=width).replace('fill="none"',f'fill="{color}" fill-opacity="{opacity}"')
@@ -61,6 +62,16 @@ def offset(variable=False):
     upper='M3 8 Q15 1 27 6 L29 13 Q15 9 5 14 Z' if not variable else 'M3 15 Q16 2 27 4 L29 11 Q16 8 5 21 Z'
     return face(lower,WHITE,.06,1.6)+face(upper)+arrow('M16 23 V13','M13 16 L16 13 L19 16')
 
+def loft():
+    return finished(
+        '<path d="M2.5 13C2.7 4.5 12 1.5 19 6L29 21C21 14.5 10.5 20.5 10 28Z" fill="#32BE3A" />'
+        '<path d="M2.5 13Q3 6 9.5 5L17 18.7Q11 22 10 28Z" fill="#0C7F0E" />'
+        '<path d="M7 5.7Q9.6 4 13 4.4L22 18.1Q19.3 18 16.5 19.1Z" fill="#7FDA83" />'
+        '<path d="M19 6 29 21Q26.8 19 24 18.4L15 4.6Z" fill="#26AD30" />'
+        '<path d="M2.5 13C2.7 4.5 12 1.5 19 6M6.25 20.5C6.7 12.4 16.8 7.4 24 13.5M10 28C10.5 20.5 21 14.5 29 21" fill="none" stroke="#FFFFFF" stroke-width="2.05" />'
+        '<path d="M2.5 13 10 28M19 6 29 21" fill="none" stroke="#7FDA83" stroke-width="1.25" />')
+
+
 SURFACE_ICONS={
  'SurfaceSweepSweep1Rail':('Sweep 1 rail','Profiles swept along a single rail',1,sweep(1)),
  'SurfaceSweepSweep2Rails':('Sweep 2 rails','Profiles swept between two rails',3,sweep(2)),
@@ -80,9 +91,7 @@ SURFACE_ICONS={
     face('M3 3 H11 V12 H3 Z',WHITE,.08,1.6)+face('M22 21 H29 V29 H22 Z',WHITE,.08,1.6)
     +face('M3 12 C4 25 23 9 22 21 L29 21 C28 3 11 23 11 12 Z')),
  'SurfaceVariableFilletBlendChamferVariableBlendSurfaces':('Variable blend','Blend between surfaces with varying radius values',8,corner('blend',True)),
- 'SurfaceLoft':('Loft','Surface stretched between a sequence of section curves',9,
-    face('M4 27 Q9 7 15 4 L27 11 Q23 14 27 27 Z')
-    +path('M4 27 Q15 16 27 27 M7 18 Q17 7 25 18 M15 4 Q23 3 27 11',WHITE,width=2.2)),
+ 'SurfaceLoft':('Loft','Surface stretched between a sequence of section curves',9, loft()),
  'SurfaceCurveNetwork':('Curve network','Surface from crossing curves in both directions',10,
     patch()+path('M5 17 Q16 9 28 15 M5 23 Q16 15 28 21 M11 8 L12 26 M22 7 L23 25',WHITE,width=1.8)),
  'SurfaceSurfaceEditToolsShrinkTrimmedSurface':('Shrink trimmed surface','Contract underlying surface domain toward trim boundaries while retaining trims',12,
@@ -185,6 +194,7 @@ SURFACE_ICONS={
 
 def svg(key):
     label, meaning, spec, geometry = SURFACE_ICONS[key]
+    geometry = artwork('surface', key, geometry)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">\n'
             f'<title>{html.escape(label)}</title>\n<desc>{html.escape(meaning)}. '
             f'Lamynus {STYLE}; authored vector geometry.</desc>\n{geometry}\n</svg>\n')
@@ -201,7 +211,7 @@ def write_asset(output_root, key, tooltip=None):
                 'source': 'Lamynus-authored-svg', 'mapping': 'authored-command-symbol', 'status': 'resolved'}
     record = {'symbol': key, 'label': label, 'meaning': meaning, 'style': STYLE,
               'mapping': metadata['mapping'], 'sha256': hashlib.sha256(raw).hexdigest(),
-              'palette': [c for c in (GREEN, DARK, WHITE, GOLD) if c in raw.decode()],
+              'palette': palette(raw.decode()),
               'spec_id': f'LAMYNUS-SURFACE-{spec:03}' if spec else None,
               'semantic_source': 'local Surface spec; Shrink clarified by official Rhino docs' if spec==12 else ('local Surface spec' if spec else 'official Rhino command documentation'),
               'source_url': ('https://docs.mcneel.com/rhino/8/help/en-us/commands/shrinktrimmedsrf.htm' if spec==12 else
@@ -222,11 +232,12 @@ def contact_sheet(keys):
     height = 64 + ((len(keys)+columns-1)//columns)*cell_h
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{columns*cell_w}" height="{height}">',
              '<rect width="100%" height="100%" fill="#333333"/>',
-             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Surface / minimal SVG</text>',
+             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Surface / faceted SVG</text>',
              '<text x="16" y="48" font-family="Arial,sans-serif" font-size="12" fill="#cccccc">40 icons · green surfaces · white construction / actions · gold History · 64px and 24px samples</text>']
     for i,key in enumerate(keys):
         x,y = (i%columns)*cell_w,64+(i//columns)*cell_h
         label,_,_,geometry = SURFACE_ICONS[key]
+        geometry = artwork('surface', key, geometry)
         parts += [f'<g transform="translate({x} {y})">',
                   '<rect x="4" y="4" width="152" height="112" rx="4" fill="#696969"/>',
                   f'<text x="12" y="20" font-family="Arial,sans-serif" font-size="11" fill="#dddddd">{i+1:02}</text>',
@@ -247,7 +258,7 @@ def describe_style(report, count):
     report['surface_icon_style'] = {'name': STYLE, 'count': count,
         'source': 'Lamynus-authored-svg', 'generator': 'tools/surface_icons.py',
         'geometry': 'authored geometric primitives; no tracing or embedded bitmaps',
-        'palette_reference': 'sampled green #5FCB62 surfaces; dark green #0A6C0A structure; white construction; gold #FFD705 History',
+        'palette_reference': 'green #32BE3A with #0C7F0E and #7FDA83, white construction, gold history',
         'priority': 'authored Surface symbols precede legacy image sources'}
     prefix='authored Surface SVG first; '
     if not report.get('asset_policy','').startswith(prefix):

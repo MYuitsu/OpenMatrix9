@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>Ortho</title>
 <desc>Constrain orthogonal directions; authored Lamynus vector.</desc>
-<path d="M5 4 V27 H28" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 21 H11 V27" fill="none" stroke="#80A9E8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke-linejoin="round" stroke-linecap="round"><g stroke-linecap="round" stroke-linejoin="round"><path d="M3 3H8V24H29V29H3Z" fill="#FFFFFF" /><path d="M8 16H16V24H8Z" fill="#80A9E8" /></g></g>
 </svg>

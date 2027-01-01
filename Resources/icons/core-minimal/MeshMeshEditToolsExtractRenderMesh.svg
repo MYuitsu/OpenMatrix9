@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>Extract Render Mesh</title>
 <desc>Extract the object display mesh; authored Lamynus vector.</desc>
-<g transform="scale(.8)"><path d="M16 4 L28 10 V23 L16 29 L4 23 V10 Z" fill="#D8BF91" fill-opacity="0.16" stroke="#D8BF91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 10 L16 16 L28 10 M16 16 V29" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M19 19 L28 19 L29 29 L20 29 Z M19 19 L29 29" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke-linejoin="round" stroke-linecap="round"><g transform="scale(.8)"><g stroke-linecap="round" stroke-linejoin="round"><path d="M16 4L28 10V23L16 29 4 23V10Z" fill="#8D7E6B" /><path d="M4 10L16 16V29L4 23Z" fill="#D8BF91" /><path d="M4 10L16 4 28 10 16 16Z" fill="#E5D5B6" /><path d="M4 10L16 16 28 10M16 16V29" stroke="#FFFFFF" stroke-width="1.55" fill="none" /><path d="M16 4L28 10V23L16 29 4 23V10Z" stroke="#E5D5B6" stroke-width="1.25" fill="none" /></g></g><path d="M19 19 L28 19 L29 29 L20 29 Z M19 19 L29 29" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" /></g>
 </svg>

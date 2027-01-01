@@ -1,1 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M4 20h24v5H4zM7 18l3-7h12l4 7" fill="#d34642" stroke="#eee" stroke-width="1.5"/><circle cx="10" cy="25" r="2" fill="#444"/><circle cx="23" cy="25" r="2" fill="#444"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<g stroke-linejoin="round" stroke-linecap="round"><g><clipPath id="ToolbarStandardRightView-p1" clipPathUnits="objectBoundingBox"><path d="M0 0H1L0 1Z" /></clipPath><path d="M4 20h24v5H4zM7 18l3-7h12l4 7" fill-rule="evenodd" fill="#8A333A" /><path d="M4 20h24v5H4zM7 18l3-7h12l4 7" fill-rule="evenodd" fill="#d34642" clip-path="url(#ToolbarStandardRightView-p1)" /><path d="M4 20h24v5H4zM7 18l3-7h12l4 7" fill-rule="evenodd" fill="none" stroke="#eee" stroke-width="1.1" /></g><circle cx="10" cy="25" r="2.28" fill="#444" /><circle cx="23" cy="25" r="2.28" fill="#444" /></g>
+</svg>

@@ -178,6 +178,13 @@
     }
   ],
   "runtime_implementation": {
+    "faceted_icons_20270101": {
+      "date": "2027-01-01",
+      "scope": "Faceted command artwork and sidebar rendering only",
+      "evidence": "docs/validation/2027-01-01-faceted-icons.md",
+      "windows": "603 bindings, 602 SVGs, 84 sidebar icons in bounds at 1600x1000. No dispatch or layout changes.",
+      "remaining": "Human recognition review and cross-platform display checks."
+    },
     "menu_cmd_history_20261230": {
       "date": "2026-12-30",
       "status": "PARTIAL_AUTOMATED_MANUAL_PENDING",

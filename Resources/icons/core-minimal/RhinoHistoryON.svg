@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>History</title>
 <desc>Toggle dependency history; authored Lamynus vector.</desc>
-<g transform="scale(.8)"><circle cx="16" cy="16" r="11" fill="none" stroke="#80A9E8" stroke-width="2.2"/><path d="M16 8 V16 L23 20" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M19 20 L29 20 L29 29 L19 29 Z" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke-linejoin="round" stroke-linecap="round"><g transform="scale(.8)"><g stroke-linecap="round" stroke-linejoin="round"><g transform="translate(16 16) scale(1 1)"><circle r="12" fill="#315EA8" stroke="#A6D1FF" stroke-width="1.1" /><path d="M-12 0A12 12 0 0 1 7.7-9.2C13 2 1 11-9.5 7.3A12 12 0 0 1-12 0Z" fill="#558CD4" /><path d="M-11-2Q-8-12 2-11Q-1-5-11-2Z" fill="#A6D1FF" /><path d="M-7-5Q-5-8-2-8.7" stroke="#FFFFFF" stroke-width="1.6" fill="none" /></g></g><path d="M16 8 V16 L23 20" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></g><path d="M19 20 L29 20 L29 29 L19 29 Z" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" /></g>
 </svg>

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>SubD torus</title>
-<desc>Torus primitive reference. Lamynus minimal-subd-v1-reviewed; authored vector geometry.</desc>
-<ellipse cx="16" cy="16" rx="13" ry="9" fill="none" stroke="#FFFFFF" stroke-width="2.2"/><ellipse cx="16" cy="14" rx="6" ry="3" fill="none" stroke="#FF6A68" stroke-width="2.2"/><path d="M3 16 Q16 26 29 16" fill="none" stroke="#FF6A68" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<desc>Torus primitive reference. Lamynus faceted-subd-v1; authored vector geometry.</desc>
+<g stroke-linejoin="round" stroke-linecap="round"><g stroke-linecap="round" stroke-linejoin="round"><path d="M5 15A11 7 0 1 1 27 15A11 7 0 1 1 5 15" stroke="#A75050" stroke-width="8" fill="none" /><path d="M5 14A11 7 0 1 1 27 14A11 7 0 1 1 5 14" stroke="#FFB5A2" stroke-width="5" fill="none" /><path d="M5 14Q6 7 16 7M10 20L8 24M23 19L25 23" stroke="#FFFFFF" stroke-width="1.6" fill="none" /></g></g>
 </svg>

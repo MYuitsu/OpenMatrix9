@@ -3,6 +3,7 @@ import argparse
 from menu_layout import menu_commands
 import configparser
 import hashlib
+from icon_facets import artwork, palette, finished, plane, edge, tones
 import html
 import json
 import math
@@ -21,7 +22,7 @@ GOLD = '#FFE105'
 MINT = '#74E2CB'
 PINK = '#CD7586'
 INK = '#352B05'
-STYLE = 'minimal-gems-v1-reviewed'
+STYLE = 'faceted-gems-v1'
 
 
 def face(d, color=BLUE, fill=DEEP, opacity=.35, width=2.4):
@@ -34,21 +35,39 @@ def circle(x, y, r, color=BLUE, width=1.7, fill=DEEP):
 
 
 def top(x=16, y=16, r=11, color=BLUE):
-    # Large octagonal gem with a table; small gems retain one broad facet cue.
-    vertices = [(x+r*math.cos(math.pi/8+i*math.pi/4), y+r*math.sin(math.pi/8+i*math.pi/4)) for i in range(8)]
-    d = 'M'+' L'.join(f'{a:.2f} {b:.2f}' for a,b in vertices)+' Z'
-    result = face(d, color, color, .24, 2.4 if r>7 else 1.7)
-    if r>7:
-        table = f'M{x-r*.4} {y-r*.4} H{x+r*.4} V{y+r*.4} H{x-r*.4} Z'
-        result += path(table, LIGHT, width=1.6)
-        for sx,sy in [(-1,-1),(1,-1),(1,1),(-1,1)]:
-            result += path(f'M{x+sx*r*.4} {y+sy*r*.4} L{x+sx*r*.707:.2f} {y+sy*r*.707:.2f}', LIGHT, width=1.4)
-    elif r>=4:
-        result += path(f'M{x-r*.48} {y} L{x} {y-r*.48} L{x+r*.48} {y}', LIGHT, width=1.4)
-    return result
+    # An octagonal crown. At small scales retain only the broad facets.
+    dark, mid, light = tones(color)
+    outline = 'M-4 -10H4L10 -4V4L4 10H-4L-10 4V-4Z'
+    body = (plane(outline, mid)
+            + plane('M-10 -4 -4 -10 4 -10 0 -5 -5 0 -10 4Z', light)
+            + plane('M10 -4V4L4 10H-4L0 5 5 0Z', dark)
+            + plane('M-10 4 -5 0 0 5 -4 10Z', '#75C2FE')
+            + plane('M-5 0 0 -5 5 0 0 5Z', dark))
+    if r > 6:
+        body += (plane('M-4 -10 0 -5 -5 0Z', WHITE)
+                 + plane('M10 -4 5 0 0 -5Z', light)
+                 + plane('M-4 10 0 5 4 10Z', light)
+                 + edge('M-5 0 0 -5 5 0 0 5Z', light, 1.15))
+    body += edge(outline, light, 1.1 if r > 6 else 2.2)
+    return finished(f'<g transform="translate({x} {y}) scale({r / 10:g})">{body}</g>')
 
 
 def diamond(color=BLUE):
+    if color == BLUE:
+        return finished(
+            '<path d="M2 12 8.6 4.5H23.4L30 12 16 28Z" fill="#0081C0" />'
+            '<path d="M2 12 8.6 4.5H23.4L30 12Z" fill="#75C2FE" />'
+            '<path d="M2 12 8.6 4.5 10.4 12Z" fill="#FFFFFF" />'
+            '<path d="M8.6 4.5H16L10.4 12Z" fill="#00BDEF" />'
+            '<path d="M10.4 12 16 4.5 21.6 12Z" fill="#C9EEFF" />'
+            '<path d="M16 4.5H23.4L21.6 12Z" fill="#56B2E4" />'
+            '<path d="M23.4 4.5 30 12H21.6Z" fill="#C9EEFF" />'
+            '<path d="M2 12H10.4L16 28Z" fill="#56B2E4" />'
+            '<path d="M10.4 12H21.6L16 28Z" fill="#00BDEF" />'
+            '<path d="M10.4 12H16V28Z" fill="#75C2FE" />'
+            '<path d="M21.6 12H30L20 17Z" fill="#56B2E4" />'
+            '<path d="M2 12H30" fill="none" stroke="#FFFFFF" stroke-width="1.25" />'
+            '<path d="M2 12 8.6 4.5H23.4L30 12 16 28Z" fill="none" stroke="#C9EEFF" stroke-width="1.05" />')
     return (face('M3 11 L9 4 H23 L29 11 L16 28 Z', color, color, .3, 2.6)
             +path('M3 11 H29 M9 4 L11 11 L16 28 L21 11 L23 4 M11 11 L16 4 L21 11', LIGHT, width=1.7))
 
@@ -124,8 +143,16 @@ GEMS_ICONS = {
  'BuilderCustomGem': ('Custom Gem Builder', 'Create a faceted gem from a custom planar outline', 12,
      diamond(CUSTOM)+points((9,4),(23,4),(16,28),color=CUSTOM_LIGHT,radius=1.9)),
  'BuilderEmerald': ('Emerald Builder', 'Create a clipped-corner emerald cut with precise dimensions', 13,
-     face('M10 3 H22 L27 8 V24 L22 29 H10 L5 24 V8 Z')
-     +path('M12 8 H20 L22 10 V22 L20 24 H12 L10 22 V10 Z M5 8 L10 10 M27 8 L22 10 M5 24 L10 22 M27 24 L22 22',LIGHT,width=1.6)),
+    finished(
+        plane('M10 3H22L27 8V24L22 29H10L5 24V8Z', '#0081C0')
+        + plane('M5 8L10 3H22L27 8L21 12H10L5 24Z', '#C9EEFF')
+        + plane('M5 24L10 17H22L27 24L22 29H10Z', '#56B2E4')
+        + plane('M10 3L13 9H19L22 3Z', '#75C2FE')
+        + plane('M5 8L11 11V21L5 24Z', '#00BDEF')
+        + plane('M12 8H20L22 10V22L20 24H12L10 22V10Z', '#0081C0')
+        + plane('M12 8H20L22 10L10 22V10Z', '#56B2E4')
+        + edge('M12 8H20L22 10V22L20 24H12L10 22V10Z', '#C9EEFF', 1.35)
+        + edge('M10 3H22L27 8V24L22 29H10L5 24V8Z', LIGHT, 1.3))),
  'BuilderBaguette': ('Baguette Builder', 'Create a baguette cut with independently controlled top and bottom widths', 14, baguette()),
  'BuilderTaperBagChannel': ('Baguette Channel', 'Place baguettes in a channel defined by two curves', 15,
      face('M3 4 H29 V28 H3 Z',DEEP,DEEP,.12,1.7)
@@ -234,6 +261,7 @@ NOTES = {
 
 def svg(key):
     label, meaning, spec, geometry = GEMS_ICONS[key]
+    geometry = artwork('gems', key, geometry)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">\n'
             f'<title>{html.escape(label)}</title>\n<desc>{html.escape(meaning)}. '
             f'Lamynus {STYLE}; authored vector geometry.</desc>\n{geometry}\n</svg>\n')
@@ -250,7 +278,7 @@ def write_asset(output_root, key, tooltip=None):
                 'source': 'Lamynus-authored-svg', 'mapping': 'authored-command-symbol', 'status': 'resolved'}
     record = {'symbol': key, 'label': label, 'meaning': meaning, 'style': STYLE,
               'mapping': metadata['mapping'], 'sha256': hashlib.sha256(raw).hexdigest(),
-              'palette': [c for c in (BLUE, DEEP, LIGHT, CUSTOM, CUSTOM_LIGHT, YELLOW, BADGE, GOLD, MINT, PINK, INK, WHITE) if c in raw.decode()],
+              'palette': palette(raw.decode()),
               'spec_id': f'LAMYNUS-GEM-{spec:03}' if spec else None,
               'semantic_source': 'local spec matched by command meaning' if spec else 'reference-cue-only',
               'reference_image': f'icons/rgb-plus5/ButtonIcons/{key}_1.png',
@@ -272,11 +300,12 @@ def contact_sheet(keys):
     height = 64 + ((len(keys)+columns-1)//columns)*cell_h
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{columns*cell_w}" height="{height}">',
              '<rect width="100%" height="100%" fill="#333333"/>',
-             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Gems / minimal SVG</text>',
+             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Gems / faceted SVG</text>',
              '<text x="16" y="48" font-family="Arial,sans-serif" font-size="12" fill="#cccccc">35 icons · light blue gems · yellow curves and actions · mint/pink map · 64px and 24px samples</text>']
     for i,key in enumerate(keys):
         x,y = (i%columns)*cell_w,64+(i//columns)*cell_h
         label,_,_,geometry = GEMS_ICONS[key]
+        geometry = artwork('gems', key, geometry)
         parts += [f'<g transform="translate({x} {y})">',
                   '<rect x="4" y="4" width="152" height="124" rx="4" fill="#696969"/>',
                   f'<text x="12" y="20" font-family="Arial,sans-serif" font-size="11" fill="#dddddd">{i+1:02}</text>',
@@ -297,7 +326,7 @@ def describe_style(report, count):
     report['gems_icon_style'] = {'name': STYLE, 'count': count,
         'source': 'Lamynus-authored-svg', 'generator': 'tools/gems_icons.py',
         'geometry': 'authored geometric primitives; no tracing or embedded bitmaps',
-        'palette_reference': 'selected RGB+5: gem blue #7CB8F5, deep #3E88C8, light #CDE7FF, custom #4987FF/#90B0FF, curve #FFE81A, badge #FFF305, action #FFE105, map #74E2CB/#CD7586, white #FFFFFF',
+        'palette_reference': 'blue facets #0081C0, #00BDEF and #C9EEFF, yellow guides and actions, custom-cut and map accents',
         'priority': 'authored Gems symbols precede legacy image sources'}
     prefix='authored Gems SVG first; '
     if not report.get('asset_policy','').startswith(prefix):

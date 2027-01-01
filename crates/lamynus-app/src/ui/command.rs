@@ -48,15 +48,19 @@ fn wrapped_option_spans_keep_both_rows_and_exclude_neighbours() {
     output.textures_delta.clear();
 }
 
-fn apply_command_theme(ui: &mut egui::Ui) {
+fn apply_command_theme(ui: &mut egui::Ui, paint: appearance::Paint) {
+    let ink = paint.ink(COMMAND_GOLD);
+    let background = paint.bg(COMMAND_BG);
+    let tile = paint.tone(COMMAND_INPUT_BG, 0.07);
+    let selected = paint.tone(COMMAND_SELECTION, 0.22);
     let visuals = ui.visuals_mut();
-    visuals.override_text_color = Some(COMMAND_GOLD);
-    visuals.panel_fill = COMMAND_BG;
-    visuals.extreme_bg_color = COMMAND_BG;
-    visuals.faint_bg_color = COMMAND_INPUT_BG;
-    visuals.selection.bg_fill = COMMAND_SELECTION;
-    visuals.selection.stroke = Stroke::new(1., COMMAND_GOLD);
-    visuals.text_cursor.stroke = Stroke::new(1., COMMAND_GOLD);
+    visuals.override_text_color = Some(ink);
+    visuals.panel_fill = background;
+    visuals.extreme_bg_color = background;
+    visuals.faint_bg_color = tile;
+    visuals.selection.bg_fill = selected;
+    visuals.selection.stroke = Stroke::new(1., ink);
+    visuals.text_cursor.stroke = Stroke::new(1., ink);
     for widget in [
         &mut visuals.widgets.noninteractive,
         &mut visuals.widgets.inactive,
@@ -64,19 +68,21 @@ fn apply_command_theme(ui: &mut egui::Ui) {
         &mut visuals.widgets.active,
         &mut visuals.widgets.open,
     ] {
-        widget.bg_fill = COMMAND_INPUT_BG;
-        widget.weak_bg_fill = COMMAND_INPUT_BG;
-        widget.fg_stroke = Stroke::new(1., COMMAND_GOLD);
-        widget.bg_stroke = Stroke::new(1., COMMAND_SELECTION);
+        widget.bg_fill = tile;
+        widget.weak_bg_fill = tile;
+        widget.fg_stroke = Stroke::new(1., ink);
+        widget.bg_stroke = Stroke::new(1., selected);
     }
-    visuals.widgets.hovered.bg_fill = COMMAND_SELECTION;
-    visuals.widgets.hovered.weak_bg_fill = COMMAND_SELECTION;
+    visuals.widgets.hovered.bg_fill = selected;
+    visuals.widgets.hovered.weak_bg_fill = selected;
+    paint.apply(ui);
 }
 
 // Add-on values share the command frame. Keep the first button at its
 // left edge and wrap upwards, leaving the editable line below untouched.
 fn command_button_rows(
     ctx: &egui::Context,
+    paint: appearance::Paint,
     key: &'static str,
     bounds: Rect,
     contents: impl FnOnce(&mut egui::Ui),
@@ -87,10 +93,10 @@ fn command_button_rows(
         .default_width(bounds.width())
         .order(egui::Order::Middle)
         .show(ctx, |ui| {
-            apply_command_theme(ui);
+            apply_command_theme(ui, paint);
             ui.set_width(bounds.width());
             ui.spacing_mut().item_spacing = Vec2::new(3., 1.);
-            egui::Frame::new().fill(COMMAND_BG).show(ui, |ui| {
+            egui::Frame::new().fill(paint.bg(COMMAND_BG)).show(ui, |ui| {
                 egui::ScrollArea::vertical()
                     .id_salt("command-button-rows")
                     .max_height(bounds.height())
@@ -292,7 +298,11 @@ impl MatrixApp {
     }
 
     pub(super) fn command_ui(&mut self, ui: &mut egui::Ui) {
-        apply_command_theme(ui);
+        let history = self.options.paint(Region::History);
+        let input = self.options.paint(Region::Input);
+        let input_ink = input.ink(COMMAND_GOLD);
+        let history_ink = history.ink(COMMAND_GOLD);
+        apply_command_theme(ui, history);
         // One prompt for every invocation path (typed, menu, toolbar, MCP). The
         // controller owns the current stage text and its inline option signature;
         // refreshing here means a command that started without a feedback call
@@ -512,7 +522,8 @@ impl MatrixApp {
             state.store(&ctx, id);
         }
 
-        let font = egui::TextStyle::Monospace.resolve(ui.style());
+        let history_font = egui::TextStyle::Monospace.resolve(ui.style());
+        let font = input.font(ui, egui::FontId::monospace(history_font.size));
         let row_height = ui.fonts_mut(|f| f.row_height(&font)) + 2.;
         let area = ui.available_rect_before_wrap();
         // The prompt names every option inline, so an idle prompt may wrap to more
@@ -559,8 +570,8 @@ impl MatrixApp {
                 &buf.as_str()[..history_bytes],
                 0.,
                 egui::TextFormat {
-                    font_id: font.clone(),
-                    color: COMMAND_GOLD,
+                    font_id: history_font.clone(),
+                    color: history_ink,
                     ..Default::default()
                 },
             );
@@ -594,7 +605,7 @@ impl MatrixApp {
                     .interactive(!popup_open)
                     .id(id)
                     .font(font.clone())
-                    .text_color(COMMAND_GOLD)
+                    .text_color(history_ink)
                     .frame(egui::Frame::new())
                     .desired_width(f32::INFINITY)
                     .desired_rows(1)
@@ -656,7 +667,7 @@ impl MatrixApp {
                     0.0,
                     egui::TextFormat {
                         font_id: font.clone(),
-                        color: COMMAND_GOLD,
+                        color: input_ink,
                         ..Default::default()
                     },
                 );
@@ -674,7 +685,7 @@ impl MatrixApp {
                         0.0,
                         egui::TextFormat {
                             font_id: font.clone(),
-                            color: COMMAND_GOLD,
+                            color: input_ink,
                             ..Default::default()
                         },
                     );
@@ -689,8 +700,8 @@ impl MatrixApp {
                     0.0,
                     egui::TextFormat {
                         font_id: font.clone(),
-                        color: COMMAND_GOLD,
-                        underline: Stroke::new(1.0, COMMAND_GOLD),
+                        color: input_ink,
+                        underline: Stroke::new(1.0, input_ink),
                         ..Default::default()
                     },
                 );
@@ -699,7 +710,7 @@ impl MatrixApp {
                     0.0,
                     egui::TextFormat {
                         font_id: font.clone(),
-                        color: COMMAND_GOLD,
+                        color: input_ink,
                         ..Default::default()
                     },
                 );
@@ -711,7 +722,7 @@ impl MatrixApp {
             0.0,
             egui::TextFormat {
                 font_id: font.clone(),
-                color: COMMAND_GOLD,
+                color: input_ink,
                 ..Default::default()
             },
         );
@@ -758,10 +769,10 @@ impl MatrixApp {
             },
         );
         let painter = ui.painter().with_clip_rect(rect);
-        painter.rect_filled(rect, 0, COMMAND_INPUT_BG);
+        painter.rect_filled(rect, 0, input.bg(COMMAND_INPUT_BG));
         painter.line_segment(
             [rect.left_top(), rect.right_top()],
-            Stroke::new(1., COMMAND_GOLD.gamma_multiply(0.45)),
+            Stroke::new(1., input_ink.gamma_multiply(0.45)),
         );
         let mut origin = rect.min + Vec2::new(0., 1. - scroll_y);
         let focused = ctx.memory(|m| m.has_focus(id));
@@ -878,7 +889,7 @@ impl MatrixApp {
                         origin + Vec2::new(b.left(), b.bottom()),
                     ),
                     0,
-                    COMMAND_SELECTION,
+                    input.tone(COMMAND_SELECTION, 0.22),
                 );
                 if self.cmd_ime_composing {
                     painter.line_segment(
@@ -886,7 +897,7 @@ impl MatrixApp {
                             origin + Vec2::new(a.left(), b.bottom()),
                             origin + Vec2::new(b.left(), b.bottom()),
                         ],
-                        Stroke::new(1., COMMAND_GOLD),
+                        Stroke::new(1., input_ink),
                     );
                 }
             }
@@ -896,7 +907,7 @@ impl MatrixApp {
                     .translate(origin.to_vec2());
                 painter.line_segment(
                     [caret.left_top(), caret.left_bottom()],
-                    Stroke::new(1., COMMAND_GOLD),
+                    Stroke::new(1., input_ink),
                 );
                 // Native IME composition still belongs to the same TextEdit;
                 // place its candidate window at the visible pinned caret.
@@ -908,7 +919,7 @@ impl MatrixApp {
                 });
             }
         }
-        painter.galley(origin, Arc::clone(&live_galley), COMMAND_GOLD);
+        painter.galley(origin, Arc::clone(&live_galley), input_ink);
         if suggestions_open && focused && !self.cmd_suggestions.is_empty() {
             let suggestions = self.cmd_suggestions.clone();
             let selected = self.cmd_suggestion_index.min(suggestions.len() - 1);
@@ -933,6 +944,7 @@ impl MatrixApp {
                 .fixed_pos(egui::pos2(rect.left(), top))
                 .order(egui::Order::Foreground)
                 .show(&ctx, |ui| {
+                    input.apply(ui);
                     egui::Frame::popup(ui.style())
                         .show(ui, |ui| {
                             ui.set_min_width(rect.width().clamp(260., 420.));
@@ -971,7 +983,7 @@ impl MatrixApp {
                 .fixed_pos(egui::pos2(rect.left(), rect.top() - 22.))
                 .order(egui::Order::Middle)
                 .show(&ctx, |ui| {
-                    apply_command_theme(ui);
+                    apply_command_theme(ui, input);
                     ui.horizontal(|ui| {
                         for (i, name) in ["X", "Y", "Z"].iter().enumerate() {
                             let response = ui.checkbox(&mut axes[i], *name);
@@ -1023,7 +1035,7 @@ impl MatrixApp {
                 }
             }
             let mut clicked: Option<usize> = None;
-            command_button_rows(&ctx, "cmd-session-tokens", scrolled.inner_rect, |ui| {
+            command_button_rows(&ctx, input, "cmd-session-tokens", scrolled.inner_rect, |ui| {
                 for (i, (name, label)) in tokens.iter().enumerate() {
                     let response = ui.small_button(label);
                     self.cmd_token_rects.insert(name.clone(), response.rect);
@@ -1075,7 +1087,7 @@ impl MatrixApp {
             let can_accept = b.preview.count > 0;
             let mut clicked: Option<String> = None;
             let mut accept = false;
-            command_button_rows(&ctx, "cmd-builder-tokens", scrolled.inner_rect, |ui| {
+            command_button_rows(&ctx, input, "cmd-builder-tokens", scrolled.inner_rect, |ui| {
                 for (key, label) in &tokens {
                     let response = ui.small_button(label);
                     self.cmd_token_rects.insert(key.clone(), response.rect);

@@ -3,6 +3,7 @@ import argparse
 from menu_layout import menu_commands
 import configparser
 import hashlib
+from icon_facets import artwork, palette, finished, orb, plane, edge
 import html
 import json
 from pathlib import Path
@@ -15,7 +16,7 @@ PINK='#FF0CA1'
 MAGENTA='#FF05FF'
 PROFILE='#FFDE2A'
 GOLD='#FFD705'
-STYLE='minimal-tools-v1-reviewed'
+STYLE = 'faceted-tools-v1'
 
 def face(d,color=BLUE,fill=LIGHT,opacity=.22,width=2.4):
     return path(d,color,width=width).replace('fill="none"',f'fill="{fill}" fill-opacity="{opacity}"')
@@ -24,7 +25,10 @@ def ellipse(x,y,rx,ry,color=BLUE,width=2.4):
     return f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="none" stroke="{color}" stroke-width="{width}"/>'
 
 def ring():
-    return ellipse(16,16,11,13,BLUE,width=3)+path('M8 7 Q2 16 8 25',LIGHT,width=1.8)
+    return finished(edge('M16 3a11 13 0 1 0 0 26a11 13 0 1 0 0-26', BLUE, 4.8)
+                    + edge('M5 16Q5 4 16 3M17 29Q26 27 27 17', LIGHT, 2.4)
+                    + edge('M7 9Q9 5 14 4', WHITE, 1.35))
+
 
 def clock(x=26,y=26):
     return ellipse(x,y,4,4,GOLD,width=1.8)+path(f'M{x} {y-2} V{y} H{x+2}',GOLD,width=1.4)
@@ -36,7 +40,8 @@ def cube():
     return face('M4 9 L18 3 L28 9 V23 L14 29 L4 23 Z')+path('M4 9 L14 15 L28 9 M14 15 V29',WHITE,width=1.7)
 
 def target(x=16,y=16,r=9):
-    return path(f'M{x-r} {y} H{x+r} M{x} {y-r} V{y+r}',PINK,width=3)+points((x,y),color=PINK,radius=1.9)
+    return finished(edge(f'M{x-r} {y} H{x+r} M{x} {y-r} V{y+r}', PINK, 3.5)
+                    + plane(f'M{x} {y-3.5}l3.5 3.5-3.5 3.5-3.5-3.5Z', '#FF87D2'))
 
 def custom_rail():
     return ellipse(16,20,12,8,WHITE,width=1.5)+path('M4 20 C7 13 13 15 16 10 C18 6 21 5 23 8 L28 19 C29 28 4 31 4 20 Z',BLUE,width=2.8)
@@ -96,13 +101,13 @@ TOOLS_ICONS={
     +points((10,14),(22,8),color=MAGENTA,radius=1.9)),
  'BuilderObjectChecker':('Object Checker','Report whether an object is valid',18,
     '<g transform="translate(0 0) scale(.75)">'+cube()+'</g>'
-    +path('M13 23 L19 29 L29 14',BLUE,width=4)+path('M14 23 L19 28 L29 14',LIGHT,width=1.6)),
+    +path('M13 23 L19 27 L27 14',BLUE,width=4)+path('M14 23 L19 27 L27 14',LIGHT,width=1.6)),
  'BuilderMeshRepair':('Mesh Repair','Create a single watertight mesh for 3D printing',20,
     face('M3 12 L15 4 L27 12 L25 29 H4 Z',BLUE,LIGHT,.1,1.8)
     +path('M3 12 L25 29 M27 12 L4 29 M15 4 L15 20',BLUE,width=1.5)
     +face('M18 3 V8 L23 10 L26 6 L24 2 Q30 3 29 9 Q28 16 22 15 L10 28 Q5 29 4 25 Q4 22 7 21 L18 10 Q14 7 18 3 Z',WHITE,WHITE,.3,1.8)),
  'Builder3dPrinting':('3D printing','Open tools for adding model supports before 3D printing',19,
-    ellipse(16,10,8,7,WHITE)+path('M10 15 L8 26 M16 17 V26 M22 15 L24 26 M3 29 H29',BLUE,width=2.6)
+    orb(16,10,8,7,BLUE)+path('M10 15 L8 26 M16 17 V26 M22 15 L24 26 M3 29 H29',BLUE,width=2.6)
     +path('M8 26 L16 20 L24 26',LIGHT,width=1.8)),
  'BuilderProfile':('Profile','Make a closed planar curve an editable profile with control handles',32,
     profile()+points((4,26),(16,9),(28,26),color=WHITE,radius=1.9)),
@@ -118,7 +123,7 @@ TOOLS_ICONS={
     custom_rail()+points((16,10),(23,8),color=WHITE,radius=1.9)+clock()),
  'BuilderObjectOnCrv':('Object on curve','Place objects along a curve with spacing, taper and orientation controls',36,
     path('M3 27 Q17 26 29 5',WHITE,width=2.2)
-    +ellipse(8,25,4,4)+ellipse(18,18,4,4)+ellipse(26,9,4,4)),
+    +orb(8,25,4,4,BLUE)+orb(18,18,4,4,BLUE)+orb(26,9,4,4,BLUE)),
  'BuilderSurfaceInset':('Surface Inset','Create an inset surface from a surface and curve',38,
     cube()+face('M17 17 L25 13 V21 L17 25 Z',WHITE,LIGHT,.12,2)
     +path('M19 18 L23 16 V20 L19 22 Z',BLUE,width=1.4)),
@@ -134,15 +139,15 @@ TOOLS_ICONS={
     +arrow('M20 5 Q29 5 27 15','M24 12 L27 15 L30 12')),
  'BuilderCurveTransformTool':('Curve Transform','Bend a curve like wire with hold and bend controls',40,
     path('M3 26 H28',WHITE,dashed=True,width=1.6)
-    +path('M3 26 C19 26 14 8 28 6',BLUE,width=3)
-    +points((3,26),color=WHITE,radius=1.9)+points((28,6),color=LIGHT,radius=1.9)
+    +path('M4 26 C19 26 14 8 28 6',BLUE,width=3)
+    +points((4,26),color=WHITE,radius=1.9)+points((28,6),color=LIGHT,radius=1.9)
     +arrow('M27 22 V13','M24 16 L27 13 L30 16')),
  'BuilderCenterLine':('Center line','Calculate a center line from a surface and two curves on it',42,
     face('M4 27 Q9 7 19 4 L29 10 Q20 12 16 29 Z',BLUE,LIGHT,.07,1.4)
     +path('M4 27 Q9 7 19 4 M16 29 Q20 12 29 10',WHITE,width=2)
     +path('M10 28 Q15 10 24 7',BLUE,width=3)),
  'BuilderBooleanBuilder':('Boolean Builder','Use objects and cutters for cut, join or unjoin operations',41,
-    face('M3 5 H19 V22 H3 Z',BLUE,LIGHT,.2)+ellipse(22,21,8,8,BLUE,width=2.6)
+    face('M3 5 H19 V22 H3 Z',BLUE,LIGHT,.2)+orb(21,21,8,8,BLUE)
     +path('M19 13 V22 H14',WHITE,width=2)
     +path('M6 27 H12 M9 24 V30 M19 27 H25',WHITE,width=1.8)),
 }
@@ -183,6 +188,7 @@ NOTES={
 
 def svg(key):
     label, meaning, spec, geometry = TOOLS_ICONS[key]
+    geometry = artwork('tools', key, geometry)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">\n'
             f'<title>{html.escape(label)}</title>\n<desc>{html.escape(meaning)}. '
             f'Lamynus {STYLE}; authored vector geometry.</desc>\n{geometry}\n</svg>\n')
@@ -199,7 +205,7 @@ def write_asset(output_root, key, tooltip=None):
                 'source': 'Lamynus-authored-svg', 'mapping': 'authored-command-symbol', 'status': 'resolved'}
     record = {'symbol': key, 'label': label, 'meaning': meaning, 'style': STYLE,
               'mapping': metadata['mapping'], 'sha256': hashlib.sha256(raw).hexdigest(),
-              'palette': [c for c in (BLUE, LIGHT, PINK, MAGENTA, PROFILE, GOLD, WHITE) if c in raw.decode()],
+              'palette': palette(raw.decode()),
               'spec_id': f'LAMYNUS-TOOLS-{spec:03}',
               'semantic_source': 'local spec matched by command meaning',
               'reference_image': f'icons/rgb-plus5/ButtonIcons/{key}_1.png',
@@ -221,11 +227,12 @@ def contact_sheet(keys):
     height = 64 + ((len(keys)+columns-1)//columns)*cell_h
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{columns*cell_w}" height="{height}">',
              '<rect width="100%" height="100%" fill="#333333"/>',
-             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Tools / minimal SVG</text>',
+             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Tools / faceted SVG</text>',
              '<text x="16" y="48" font-family="Arial,sans-serif" font-size="12" fill="#cccccc">31 icons · blue tools · pink Smart Targets · magenta Trace · yellow Profile · gold History · 64px and 24px samples</text>']
     for i,key in enumerate(keys):
         x,y = (i%columns)*cell_w,64+(i//columns)*cell_h
         label,_,_,geometry = TOOLS_ICONS[key]
+        geometry = artwork('tools', key, geometry)
         parts += [f'<g transform="translate({x} {y})">',
                   '<rect x="4" y="4" width="152" height="124" rx="4" fill="#696969"/>',
                   f'<text x="12" y="20" font-family="Arial,sans-serif" font-size="11" fill="#dddddd">{i+1:02}</text>',

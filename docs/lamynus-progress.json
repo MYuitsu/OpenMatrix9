@@ -1,4 +1,157 @@
 {
+  "preview_17_source_20270101": {
+    "updated_at": "2027-01-01T10:51:00+07:00",
+    "stage": "release",
+    "status": "source_checks_passed",
+    "tag": "preview-v0.3.6-202610211407-cross-platform.17",
+    "base": "639e8582a9284fbea110758fcea26fbd625cee7b",
+    "outputs": [
+      "docs/validation/2026-12-31-lamynus-menu-layouts.md",
+      "docs/validation/2027-01-01-appearance-profiles.md",
+      "docs/validation/2027-01-01-viewport-background.md",
+      "docs/validation/2027-01-01-wada-palettes.md",
+      "docs/validation/2027-01-01-faceted-icons.md",
+      "docs/validation/2027-01-01-sidebar-colors-and-click-targets.md"
+    ],
+    "evidence": "The publication audit found 603 bindings, 602 SVGs and zero private paths. Windows passed 17 focused Rust tests in cargo-20270101-104918-585190-30916.log and 61 Python tests for icons, menu export, public source and standalone packaging.",
+    "uncertainties": [
+      "The source checks precede the tagged builds. Use the tag workflow and the packaged validation manifest to confirm the published commit and target."
+    ],
+    "next_document": ".github/workflows/release.yml",
+    "next_action": "Verify all four archives against the shared checksums and confirm the installed Windows build loads its menu and add-ons."
+  },
+  "sidebar_targets_20270101": {
+    "updated_at": "2027-01-01T10:02:30+07:00",
+    "feature_ids": [
+      "LAMYNUS-L3-03-07-001",
+      "LAMYNUS-L3-03-07-002",
+      "LAMYNUS-L3-03-07-004"
+    ],
+    "stage": "validation",
+    "status": "windows_scope_verified",
+    "outputs": [
+      "docs/validation/2027-01-01-sidebar-colors-and-click-targets.md",
+      "crates/lamynus-app/src/ui/appearance.rs",
+      "crates/lamynus-app/src/ui/theme.rs",
+      "crates/lamynus-app/src/ui/chrome.rs",
+      "crates/lamynus-app/src/ui/sidebar_palettes.rs",
+      "crates/lamynus-app/src/ui/tool_host.rs"
+    ],
+    "traceability": [
+      "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-07 - Febe Matrix Main Menu Iconhistory And Docking/L3-001 - Matrix Left Sidebar Stack And Order/l3.json",
+      "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-07 - Febe Matrix Main Menu Iconhistory And Docking/L3-002 - Matrix Main Menu Category Tabs/l3.json",
+      "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-07 - Febe Matrix Main Menu Iconhistory And Docking/L3-004 - Menu Scrolling And Icon Grid/l3.json"
+    ],
+    "evidence": "14 focused Rust tests passed, including 24 edge clicks across two sizes and five distinct regions per Wada palette. Windows Indigo desktop, 602 objects, Cutters edge and floating F6. Logs cargo-20270101-095957-172208-12456.log and cargo-20270101-100059-100092-35072.log.",
+    "uncertainties": [
+      "Jade and Amber colors were covered by automated tests. The live desktop check used Indigo."
+    ],
+    "next_document": "docs/validation/2027-01-01-sidebar-colors-and-click-targets.md",
+    "next_action": "Check the right dock and reduced display scaling for the new category targets."
+  },
+  "faceted_icons_20270101": {
+    "updated_at": "2027-01-01T09:59:17+07:00",
+    "stage": "icons",
+    "feature_ids": [
+      "LAMYNUS-L3-03-07-003",
+      "LAMYNUS-L3-03-07-004"
+    ],
+    "procedure_va": null,
+    "status": "validated",
+    "target": "Standalone Lamynus, Windows x64 debug",
+    "outputs": [
+      "docs/validation/2027-01-01-faceted-icons.md",
+      "docs/images/lamynus-faceted-icons.svg",
+      "tools/icon_facets.py",
+      "tools/export_menu_assets.py",
+      "Resources/menu/source-manifest.json",
+      "tools/tests/test_faceted_icons.py"
+    ],
+    "traceability": [
+      "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-07 - Febe Matrix Main Menu Iconhistory And Docking/L3-003 - Command Icon Tooltip And Rightclick Slot/l3.json",
+      "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-07 - Febe Matrix Main Menu Iconhistory And Docking/L3-004 - Menu Scrolling And Icon Grid/l3.json"
+    ],
+    "evidence": "602 application SVGs, 603 bindings and 16 paired add-on symbols. All 634 product files rendered at 24 and 64 px. Six approved samples matched both raster sizes. Windows UI audit showed 84 icons within the sidebar.",
+    "manifest_sha256": "e6d058d57138490cf1dbcac4383d7d197d190a9553c06445c64f5fcac5105411",
+    "tests": [
+      "21 Python icon and 17 export tests passed",
+      "441 menu entries audited",
+      "Three Rust icons::tests passed",
+      "Windows debug build and isolated --ui-audit passed"
+    ],
+    "uncertainties": [
+      "No recognition study or all-DPI verification",
+      "Installed packages and other platforms not tested"
+    ],
+    "next_document": "tools/validate_icon_live_resize.py",
+    "next_action": "Compare the new artwork during monitor and scale changes on the next multi-DPI UI run."
+  },
+  "wada_palettes_20270101": {
+    "updated_at": "2027-01-01T09:04:45+07:00",
+    "feature_ids": [
+      "LAMYNUS-L3-03-07-001",
+      "LAMYNUS-L3-03-10-005",
+      "LAMYNUS-L3-01-06-006"
+    ],
+    "stage": "validation",
+    "status": "windows_scope_verified",
+    "outputs": [
+      "docs/validation/2027-01-01-wada-palettes.md",
+      "crates/lamynus-app/src/ui/appearance.rs",
+      "crates/lamynus-app/src/ui/theme.rs",
+      "crates/lamynus-app/src/ui/options.rs",
+      "crates/lamynus-app/src/ui/chrome.rs"
+    ],
+    "traceability": [
+      "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-07 - Febe Matrix Main Menu Iconhistory And Docking/L3-001 - Matrix Left Sidebar Stack And Order/l3.json",
+      "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-005 - Command History Readable Panel/l3.json",
+      "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-006 - Depth Clipping And Grid Overlays/l3.json"
+    ],
+    "evidence": "Ten focused tests passed. Compared three muted Wada adaptations in the Windows UI on the 602-object copy. Verified fresh Indigo, Jade and Amber via Options, and 16 stored regions. Logs cargo-20270101-090202-946507-13064.log and cargo-20270101-090317-983703-18596.log.",
+    "uncertainties": [
+      "Desktop samples do not establish monitor glare or readability on every display."
+    ],
+    "next_document": "docs/validation/2027-01-01-wada-palettes.md",
+    "next_action": "Review the three themes at narrow window widths with floating tools and different display scaling."
+  },
+  "appearance_profiles_20270101": {
+    "updated_at": "2027-01-01T08:34:00+07:00",
+    "feature_ids": [
+      "LAMYNUS-L3-03-07-001",
+      "LAMYNUS-L3-03-10-005"
+    ],
+    "stage": "validation",
+    "status": "windows_scope_verified",
+    "outputs": [
+      "docs/validation/2027-01-01-appearance-profiles.md",
+      "crates/lamynus-app/src/ui/appearance.rs",
+      "crates/lamynus-app/src/ui/options.rs",
+      "crates/lamynus-app/src/ui/command.rs",
+      "crates/lamynus-app/src/ui/chrome.rs"
+    ],
+    "traceability": [
+      "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-07 - Febe Matrix Main Menu Iconhistory And Docking/L3-001 - Matrix Left Sidebar Stack And Order/l3.json",
+      "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-005 - Command History Readable Panel/l3.json"
+    ],
+    "evidence": "Nine focused tests passed with 16 MiB test stack. Verified menu color and font selection, profile save, 16 regional values and restart on an isolated desktop with 602 objects. Logs cargo-20270101-083117-500161-13808.log and cargo-20270101-083215-654274-36188.log.",
+    "uncertainties": [
+      "Populated right dock, detached tools and non-Windows font fallback remain unmeasured."
+    ],
+    "next_document": "docs/validation/2027-01-01-appearance-profiles.md",
+    "next_action": "Compare the saved profile with a populated right dock and detached panels on a narrow display."
+  },
+  "viewport_background_20270101": {
+    "updated_at": "2027-01-01T01:53:00+07:00",
+    "feature_ids": ["LAMYNUS-L3-01-06-006"],
+    "stage": "validation",
+    "status": "windows_scope_verified",
+    "outputs": ["docs/validation/2027-01-01-viewport-background.md", "crates/lamynus-app/src/ui/options.rs", "crates/lamynus-app/src/gpu_viewport.rs", "crates/lamynus-render/src/scene.rs"],
+    "traceability": ["Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-006 - Depth Clipping And Grid Overlays/l3.json"],
+    "evidence": "Windows desktop with 602 objects. Slate persisted after direct open. Taupe preview reverted on Cancel. Four-view grid and Ring Rail visible. Build cargo-20270101-015114-621463-49816.log.",
+    "uncertainties": ["Transparent capture and non-Windows desktops not measured in this run"],
+    "next_document": "docs/validation/2027-01-01-viewport-background.md",
+    "next_action": "Compare ViewCapture output on opaque, transparent and diagnostic views."
+  },
   "restored_brep_detail_20261231": {
     "updated_at": "2026-12-31T22:50:00+07:00",
     "feature_ids": ["LAMYNUS-L3-01-06-003"],
@@ -22,6 +175,41 @@
     "uncertainties": ["Sampled deviation subject to per-axis cap", "Full document Light switch requires attested BRep topology", "One intermittent concurrent picking arena test failure on a point-only fixture"],
     "next_document": "crates/lamynus-app/src/session/topology_remesh/viewport_detail.rs",
     "next_action": "Trace missing restored BRep proofs before testing detail changes on mixed documents."
+  },
+  "lamynus_menu_layouts_20261231": {
+    "updated_at": "2026-12-31T19:20:59+07:00",
+    "feature_ids": [
+      "LAMYNUS-L3-03-07-001",
+      "LAMYNUS-L3-03-07-002",
+      "LAMYNUS-L3-03-07-004",
+      "LAMYNUS-L3-03-07-007",
+      "LAMYNUS-L3-01-01-005"
+    ],
+    "stage": "validation",
+    "status": "windows_scope_verified",
+    "scope": "Optional classic command layout, four rail background colors and profile persistence",
+    "outputs": [
+      "docs/validation/2026-12-31-lamynus-menu-layouts.md",
+      "crates/lamynus-app/src/ui/theme.rs",
+      "crates/lamynus-app/src/ui/chrome.rs",
+      "crates/lamynus-app/src/ui/sidebar_palettes.rs",
+      "crates/lamynus-app/src/dock_layout.rs",
+      "crates/lamynus-app/tests/shell_docking.rs"
+    ],
+    "traceability": [
+      "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-07 - Febe Matrix Main Menu Iconhistory And Docking/L3-001 - Matrix Left Sidebar Stack And Order/l3.json",
+      "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-07 - Febe Matrix Main Menu Iconhistory And Docking/L3-002 - Matrix Main Menu Category Tabs/l3.json",
+      "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-07 - Febe Matrix Main Menu Iconhistory And Docking/L3-004 - Menu Scrolling And Icon Grid/l3.json",
+      "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-07 - Febe Matrix Main Menu Iconhistory And Docking/L3-007 - Default Menu Layout Reset/l3.json",
+      "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-01-01 - Febe Application Shell Docking/L3-005 - Docking Layout Persistence/l3.json"
+    ],
+    "evidence": "47 chrome actions, 21 shell docking tests. Six Windows renders, 84 icons each, no dock diagnostics. Windows all-in-one smoke passed.",
+    "windows_development_archive_sha256": "58412f9948c54aea1202d9b1c1996a57f8b92b8c2b989955a5619381c24b23df",
+    "uncertainties": [
+      "New layouts untested on Linux and macOS"
+    ],
+    "next_document": "tools/ci/README.md",
+    "next_action": "Verify the new menu on each platform with the next authorized release."
   },
   "lamynus_feature_identifiers_20261231": {
     "updated_at": "2026-12-31T18:06:22+07:00",

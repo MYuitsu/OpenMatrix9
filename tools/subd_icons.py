@@ -3,6 +3,7 @@ import argparse
 from menu_layout import menu_commands
 import configparser
 import hashlib
+from icon_facets import artwork, palette, finished, orb, edge, plane
 import html
 import json
 from pathlib import Path
@@ -17,7 +18,7 @@ CYAN='#05B3FF'
 PINK='#FF60AF'
 GREEN='#05FF05'
 AXIS_GREEN='#059A4F'
-STYLE='minimal-subd-v1-reviewed'
+STYLE = 'faceted-subd-v1'
 EDGE_RING_DOC='https://help.autodesk.com/cloudhelp/2024/ENU/Maya-Modeling/files/GUID-2ADFD0C1-05C5-42EC-90F8-3035A6B21D77.htm'
 SHARED={'ClayooCreationRing','ClayooCreationSignetRing'}
 
@@ -28,13 +29,23 @@ def ellipse(x,y,rx,ry,color=WHITE,width=2.2):
     return f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="none" stroke="{color}" stroke-width="{width}"/>'
 
 def cube():
-    return face('M4 9 L18 3 L28 9 V23 L14 29 L4 23 Z')+path('M4 9 L14 15 L28 9 M14 15 V29',EDGE,width=1.8)
+    return finished(
+        plane('M4 9L18 3 28 9V23L14 29 4 23Z', '#864C49')
+        + plane('M4 9L14 15V29L4 23Z', '#CF7772')
+        + plane('M4 9L18 3 28 9 14 15Z', BLUSH)
+        + edge('M4 9L18 3 28 9V23L14 29 4 23Z', WHITE, 1.65)
+        + edge('M4 9L14 15 28 9M14 15V29', EDGE, 1.9))
+
 
 def patch(grid=False):
     return face('M4 10 Q16 3 28 9 L28 26 Q16 20 4 28 Z')+path('M4 28 Q16 20 28 26',EDGE,width=2.2)+(path('M4 19 Q16 12 28 18 M16 7 V24',EDGE,width=1.5) if grid else '')
 
 def sphere(grid=True):
-    return ellipse(16,16,12,12)+face('M4 16 A12 12 0 0 0 28 16',EDGE,width=1.7)+(ellipse(16,16,5,12,EDGE,width=1.5)+ellipse(16,16,12,4,EDGE,width=1.5) if grid else '')
+    body = orb(16, 16, 12, 12, BLUSH)
+    if grid:
+        body += ellipse(16,16,5,12,WHITE,1.5) + ellipse(16,16,12,4,EDGE,1.7)
+    return body
+
 
 def cylinder():
     return face('M5 8 V24 C5 31 27 31 27 24 V8')+ellipse(16,8,11,5)+path('M5 8 C5 15 27 15 27 8 M16 13 V29',EDGE,width=1.6)
@@ -103,8 +114,9 @@ SUBD_ICONS={
     face('M3 4 H13 V28 H3 Z')+face('M13 15 L27 8 V24 L13 28 Z',EDGE,BLUSH,.3)
     +points((13,15),(27,8),(27,24),color=WHITE,radius=1.9)+path('M23 4 H29 M26 2 V8',EDGE,width=1.8)),
  'ClayooCreationPipe':('Pipe','Create SubD surfaces around curves and blend intersecting branches',15,
-    path('M5 27 C9 24 11 15 14 15 C18 14 21 22 28 20 M14 15 C14 10 18 6 25 4',BLUSH,width=7)
-    +path('M3 25 Q11 20 10 15 Q9 7 23 2 M6 29 Q17 19 18 16 Q22 24 29 23',EDGE,width=1.8)),
+    finished(edge('M5 26Q10 15 14 15Q20 15 27 21M14 15Q16 7 25 5', '#AD464A', 8)
+             + edge('M5 25Q10 14 14 14Q20 14 27 20M14 14Q16 6 25 4', BLUSH, 5)
+             + edge('M5 25Q10 14 14 14Q16 6 25 4M22 15L19 20', WHITE, 1.5))),
  'ClayooCreationClayooBezel':('SubD bezel','Create a bezel around an existing gem',16,
     cylinder()+face('M8 6 L12 2 H21 L25 6 L17 12 Z',WHITE,WHITE,.08,1.7)
     +path('M8 6 H25 M12 2 L17 12 L21 2',WHITE,width=1.4)),
@@ -142,7 +154,9 @@ SUBD_ICONS={
  'ClayooPrimitivesCone':('SubD cone','Cone primitive with surface divisions',29,
     face('M4 26 L16 3 L28 26 C28 31 4 31 4 26 Z')+ellipse(16,26,12,3,EDGE,width=1.8)+path('M16 3 V29',EDGE,width=1.4)),
  'ClayooPrimitivesTorus':('SubD torus','Torus primitive reference',None,
-    ellipse(16,16,13,9)+ellipse(16,14,6,3,EDGE)+path('M3 16 Q16 26 29 16',EDGE,width=1.8)),
+    finished(edge('M5 15A11 7 0 1 1 27 15A11 7 0 1 1 5 15', '#A75050', 8)
+             + edge('M5 14A11 7 0 1 1 27 14A11 7 0 1 1 5 14', BLUSH, 5)
+             + edge('M5 14Q6 7 16 7M10 20L8 24M23 19L25 23', WHITE, 1.6))),
  'ClayooPrimitivesPlane':('SubD plane','Create a plane with dimensions and surface segments',30,
     face('M3 15 L18 5 L29 17 L14 28 Z')+path('M8 12 L20 24 M13 8 L25 20 M7 20 L22 10',EDGE,width=1.4)),
  'ClayooCreationSweep1Rail':('Sweep 1 rail','Create a SubD surface from one rail and profiles',31,sweep(1)),
@@ -300,6 +314,7 @@ NOTES={
 
 def svg(key):
     label, meaning, spec, geometry = SUBD_ICONS[key]
+    geometry = artwork('subd', key, geometry)
     if key in SHARED: return shared_svg(key)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">\n'
             f'<title>{html.escape(label)}</title>\n<desc>{html.escape(meaning)}. '
@@ -318,7 +333,7 @@ def write_asset(output_root, key, tooltip=None):
                 'source': 'Lamynus-authored-svg', 'mapping': 'authored-command-symbol', 'status': 'resolved'}
     record = {'symbol': key, 'label': label, 'meaning': meaning, 'style': STYLE,
               'mapping': metadata['mapping'], 'sha256': hashlib.sha256(raw).hexdigest(),
-              'palette': [c for c in (RED, EDGE, BLUSH, CYAN, PINK, GREEN, AXIS_GREEN, WHITE) if c in raw.decode()],
+              'palette': palette(raw.decode()),
               'spec_id': f'LAMYNUS-SUBD-{spec:03}' if spec else None,
               'related_spec_ids': ['LAMYNUS-SUBD-049','LAMYNUS-SUBD-050'] if key=='ClayooSelectUV' else [],
               'semantic_source': 'local SubD spec' if spec else 'reference cue; no exact local spec',
@@ -343,11 +358,12 @@ def contact_sheet(keys):
     height = 64 + ((len(keys)+columns-1)//columns)*cell_h
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{columns*cell_w}" height="{height}">',
              '<rect width="100%" height="100%" fill="#333333"/>',
-             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — SubD / minimal SVG</text>',
+             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — SubD / faceted SVG</text>',
              '<text x="16" y="48" font-family="Arial,sans-serif" font-size="12" fill="#cccccc">58 icons · white / blush SubD · red actions · cyan crease · pink naked edges · green T-Splines · 64px and 24px samples</text>']
     for i,key in enumerate(keys):
         x,y = (i%columns)*cell_w,64+(i//columns)*cell_h
         label,_,_,geometry = SUBD_ICONS[key]
+        geometry = artwork('subd', key, geometry)
         parts += [f'<g transform="translate({x} {y})">',
                   '<rect x="4" y="4" width="152" height="124" rx="4" fill="#696969"/>',
                   f'<text x="12" y="20" font-family="Arial,sans-serif" font-size="11" fill="#dddddd">{i+1:02}</text>',

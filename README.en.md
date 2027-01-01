@@ -48,15 +48,27 @@ The executable goes in `target/release/`, with build logs in `build/logs/`.
 
 </details>
 
-**Left sidebar** opens with Main Menu above Icon History. File through Reset stay at the top. History fits nine recent commands, Undo and Redo in one row. The Display header contains the viewport detail and display mode selectors. Below Info & Settings, choose a category on the left and browse its 5 × 4 command grid on the right. The 11 shortcuts and the F6 context button span two full rows above Layers. Collapse Main Menu to hide both the strip and the command grid. Saved layouts retain their panel order. Use **View → Lamynus Menus → Reset Menus** to restore the factory layout.
+**The default left sidebar** opens with Main Menu above Icon History. File through Reset stay at the top. History fits nine recent commands, Undo and Redo in one row. The Display header contains the viewport detail and display mode selectors. Below Info & Settings, choose a category on the left and browse its 5 × 4 command grid on the right. The 11 shortcuts and the F6 context button span two full rows above Layers. Collapse Main Menu to hide both the strip and the command grid. Saved layouts retain their panel order. Use **View → Lamynus Menus → Reset Menus** to restore the factory layout.
+
+**Menu layout** · Choose **Main Menu → ≡ → Classic** for Icon History first and horizontal categories above a 10 × 2 grid. Choose **Lamynus** to return to the compact layout. Both options are also in **View → Lamynus Menus**. Both layouts use [four background colors](docs/validation/2026-12-31-lamynus-menu-layouts.md) for Snaps, Info & Settings, commands and shortcuts.
 
 **Round bands** · The viewport [refines untrimmed NURBS surfaces by curvature](docs/validation/2026-12-31-adaptive-surface-display.md). Reopen an existing ring to see smoother outlines with the original dimensions.
 
 **Ring Rail** · In **Options → View → Ring Rail**, the default **Always on top** draws visible rails in orange over solids. Choose **Normal depth** to let nearer geometry cover them. Hidden layers stay hidden. You can [switch between Light and High detail](docs/validation/2026-12-31-archive-detail-rail.md) after reopening a BRep project.
 
+**Viewport background** · Under **Options → View**, choose one of 12 muted colors or click the swatch beside **Custom**. Preview all four views, then choose **OK** to save or **Cancel** to discard. **Original** restores each display mode’s default background.
+
+**Region colors and fonts** · Open **Options → Colors & fonts** and select one of 16 regions. Choose a background, text color and font for each text region. The two dock backgrounds have color controls only. Enter a name, choose **Save profile**, then **OK** to include the viewport background in the saved profile. Switch via **Profile** without moving panels. **Reset region** restores just the selected region. **Cancel** discards pending changes.
+
+**Sanzo Wada themes** · In **Colors & fonts**, choose [Indigo 139](https://www.haishokusokan.com/palettes/139), [Jade 202](https://www.haishokusokan.com/palettes/202) or [Amber 192](https://www.haishokusokan.com/palettes/192). These dark adaptations coordinate the viewport, menus, Command and text while keeping your fonts. Indigo is the starting theme when no options file exists.
+
+**Panel colors** · Look for blue Display, green Snaps, plum Info & Settings, dark slate Main Menu and amber shortcuts and F6. Reselect a theme to apply these colors to an older profile. Category targets from Builder to Render are 20–22 logical pixels tall with 2 pixels between rows. Scroll the sidebar to reach lower panels.
+
 <a id="progress"></a>
 
 ## Technical progress
+
+**2027-01-01 · Command icons.** [Faceted artwork](docs/images/lamynus-faceted-icons.svg) covers 602 application SVGs and 16 add-on designs. [Windows checks and catalog regeneration](docs/validation/2027-01-01-faceted-icons.md) cover artwork and rendering only.
 
 Lamynus runs as a standalone application. Rust manages the document, undo history and interface. OCCT handles solid modeling and openNURBS handles 3DM exchange.
 

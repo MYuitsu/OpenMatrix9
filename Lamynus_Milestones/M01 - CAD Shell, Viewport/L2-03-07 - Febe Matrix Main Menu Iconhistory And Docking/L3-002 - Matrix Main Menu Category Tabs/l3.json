@@ -178,6 +178,26 @@
     }
   ],
   "runtime_implementation": {
+    "sidebar_targets_20270101": {
+      "updated_at": "2027-01-01T10:02:30+07:00",
+      "status": "windows_scope_verified",
+      "traceability": [
+        "LAMYNUS-L3-03-07-002",
+        "docs/validation/2027-01-01-sidebar-colors-and-click-targets.md"
+      ],
+      "scope": "Enlarged vertical categories with independent 20–22 point hit targets and two-point gaps.",
+      "evidence": "14 focused Rust tests passed, including 24 edge clicks across two sizes and five distinct regions per Wada palette. Windows Indigo desktop, 602 objects, Cutters edge and floating F6. Logs cargo-20270101-095957-172208-12456.log and cargo-20270101-100059-100092-35072.log."
+    },
+    "lamynus_menu_layouts_20261231": {
+      "updated_at": "2026-12-31T19:20:59+07:00",
+      "status": "windows_scope_verified",
+      "traceability": [
+        "LAMYNUS-L3-03-07-002",
+        "docs/validation/2026-12-31-lamynus-menu-layouts.md",
+        "crates/lamynus-app/tests/shell_docking.rs"
+      ],
+      "evidence": "Two menu layouts and four color regions verified at three widths. The active Line survives a switch, completion and Undo. User profiles persist."
+    },
     "lamynus_slim_sidebar_20261231": {
       "updated_at": "2026-12-31T11:53:47+07:00",
       "status": "windows_scope_verified",

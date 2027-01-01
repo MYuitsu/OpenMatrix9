@@ -200,6 +200,16 @@
     }
   ],
   "runtime_implementation": {
+    "lamynus_menu_layouts_20261231": {
+      "updated_at": "2026-12-31T19:20:59+07:00",
+      "status": "windows_scope_verified",
+      "traceability": [
+        "LAMYNUS-L3-01-01-005",
+        "docs/validation/2026-12-31-lamynus-menu-layouts.md",
+        "crates/lamynus-app/tests/shell_docking.rs"
+      ],
+      "evidence": "Two menu layouts and four color regions verified at three widths. The active Line survives a switch, completion and Undo. User profiles persist."
+    },
     "lamynus_slim_sidebar_20261231": {
       "updated_at": "2026-12-31T11:53:47+07:00",
       "status": "windows_scope_verified",

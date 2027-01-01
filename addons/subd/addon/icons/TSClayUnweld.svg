@@ -1,5 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>Unweld</title>
 <desc>Edge split into two open borders. Lamynus TSClay add-on icon; authored vector geometry.</desc>
-<path d="M4 6 H14 V26 H4 Z M18 6 H28 V26 H18 Z" fill="#D92D32" fill-opacity="0.18" stroke="#D92D32" stroke-width="2" stroke-linejoin="round"/><path d="M16 9 V23" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="2 2"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 5H12V27H3Z" fill="#930000"/>
+<path d="M3 5H12L3 27Z" fill="#D92D32"/>
+<path d="M3 5H12V27H3Z" stroke="#FF777B" stroke-width="1.5" fill="none"/>
+<path d="M20 5H29V27H20Z" fill="#930000"/>
+<path d="M20 5H29L20 27Z" fill="#D92D32"/>
+<path d="M20 5H29V27H20Z" stroke="#FF777B" stroke-width="1.5" fill="none"/>
+<path d="M16 7V25" stroke="#FFFFFF" stroke-width="2.2" fill="none" stroke-dasharray="3 3"/>
+</g>
 </svg>

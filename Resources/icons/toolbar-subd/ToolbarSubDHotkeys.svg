@@ -1,1 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="4" y="9" width="24" height="15" rx="2" fill="#ddd" stroke="#555" stroke-width="2"/><path d="M7 13h3m2 0h3m2 0h3m2 0h3M8 17h3m2 0h3m2 0h5M10 21h12" stroke="#bc3439" stroke-width="2"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<g stroke-linejoin="round" stroke-linecap="round"><g><clipPath id="ToolbarSubDHotkeys-p1" clipPathUnits="objectBoundingBox"><path d="M0 0H1L0 1Z" /></clipPath><rect x="4" y="9" width="24" height="15" rx="2" fill="#90919A" /><rect x="4" y="9" width="24" height="15" rx="2" fill="#ddd" clip-path="url(#ToolbarSubDHotkeys-p1)" /><rect x="4" y="9" width="24" height="15" rx="2" fill="none" stroke="#555" stroke-width="1.4" /></g><path d="M7 13h3m2 0h3m2 0h3m2 0h3M8 17h3m2 0h3m2 0h5M10 21h12" stroke="#bc3439" stroke-width="2" /></g>
+</svg>

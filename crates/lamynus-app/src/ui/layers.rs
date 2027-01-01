@@ -181,7 +181,8 @@ impl MatrixApp {
             .as_ref()
             .is_some_and(|l| Some(l.id) == self.controller.document().current_layer);
         let (rect, _) = ui.allocate_exact_size(Vec2::new(width, 14.), Sense::hover());
-        ui.painter().rect_filled(rect, 0, Color32::from_gray(76));
+        let paint = self.options.section_paint(crate::dock_layout::SectionId::Layers);
+        ui.painter().rect_filled(rect, 0, paint.bg(Color32::from_gray(76)));
         // The compact name region has room for one label. Keep the category in
         // the tooltip rather than overprinting the layer's own name.
         let x = rect.right() - 64.;
@@ -288,11 +289,11 @@ impl MatrixApp {
                 pos,
                 anchor,
                 label,
-                FontId::proportional(10.),
+                paint.font(ui, FontId::proportional(10.)),
                 if current && control == LayerControl::Name {
                     Color32::from_rgb(5, 24, 14)
                 } else {
-                    chrome::PANEL_INK
+                    paint.ink(chrome::PANEL_INK)
                 },
             );
             let response = ui.interact(

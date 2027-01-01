@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>Loft</title>
-<desc>Surface stretched between a sequence of section curves. Lamynus minimal-surface-v1-reviewed; authored vector geometry.</desc>
-<path d="M4 27 Q9 7 15 4 L27 11 Q23 14 27 27 Z" fill="#5FCB62" fill-opacity="0.3" stroke="#5FCB62" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 27 Q15 16 27 27 M7 18 Q17 7 25 18 M15 4 Q23 3 27 11" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<desc>Surface stretched between a sequence of section curves. Lamynus faceted-surface-v1; authored vector geometry.</desc>
+<g stroke-linejoin="round" stroke-linecap="round"><g stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13C2.7 4.5 12 1.5 19 6L29 21C21 14.5 10.5 20.5 10 28Z" fill="#32BE3A" /><path d="M2.5 13Q3 6 9.5 5L17 18.7Q11 22 10 28Z" fill="#0C7F0E" /><path d="M7 5.7Q9.6 4 13 4.4L22 18.1Q19.3 18 16.5 19.1Z" fill="#7FDA83" /><path d="M19 6 29 21Q26.8 19 24 18.4L15 4.6Z" fill="#26AD30" /><path d="M2.5 13C2.7 4.5 12 1.5 19 6M6.25 20.5C6.7 12.4 16.8 7.4 24 13.5M10 28C10.5 20.5 21 14.5 29 21" fill="none" stroke="#FFFFFF" stroke-width="2.05" /><path d="M2.5 13 10 28M19 6 29 21" fill="none" stroke="#7FDA83" stroke-width="1.25" /></g></g>
 </svg>

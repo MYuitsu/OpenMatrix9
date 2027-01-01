@@ -137,6 +137,7 @@ impl CaptureJob {
                 });
         port.set_window_known_gpu_bytes(used);
         port.set_display_mode(capture.view.mode);
+        if !capture.settings.transparent { port.set_background(app.options.preferences.viewport_background); }
         port.set_grid_visibility(crate::display::GridVisibility {
             lines: capture.settings.grid,
             axes: capture.settings.cplane_axes,

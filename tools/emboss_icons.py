@@ -3,6 +3,7 @@ import argparse
 from menu_layout import menu_commands
 import configparser
 import hashlib
+from icon_facets import artwork, palette
 import html
 import json
 from pathlib import Path
@@ -13,7 +14,7 @@ PALE='#FFFFB2'
 GOLD='#FFE057'
 GREEN='#05B677'
 GRAY='#DCDCDC'
-STYLE='minimal-emboss-v1-reviewed'
+STYLE = 'faceted-emboss-v1'
 
 def face(d,color=PALE,opacity=.18,width=2.2):
     return path(d,color,width=width).replace('fill="none"',f'fill="{color}" fill-opacity="{opacity}"')
@@ -70,6 +71,7 @@ NOTES={
 
 def svg(key):
     label, meaning, spec, geometry = EMBOSS_ICONS[key]
+    geometry = artwork('emboss', key, geometry)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">\n'
             f'<title>{html.escape(label)}</title>\n<desc>{html.escape(meaning)}. '
             f'Lamynus {STYLE}; authored vector geometry.</desc>\n{geometry}\n</svg>\n')
@@ -86,7 +88,7 @@ def write_asset(output_root, key, tooltip=None):
                 'source': 'Lamynus-authored-svg', 'mapping': 'authored-command-symbol', 'status': 'resolved'}
     record = {'symbol': key, 'label': label, 'meaning': meaning, 'style': STYLE,
               'mapping': metadata['mapping'], 'sha256': hashlib.sha256(raw).hexdigest(),
-              'palette': [c for c in (PALE, GOLD, GREEN, WHITE, GRAY) if c in raw.decode()],
+              'palette': palette(raw.decode()),
               'spec_id': spec,
               'semantic_source': 'local spec matched by command meaning',
               'reference_image': f'icons/rgb-plus5/ButtonIcons/{key}_1.png',
@@ -108,11 +110,12 @@ def contact_sheet(keys):
     height = 64 + ((len(keys)+columns-1)//columns)*cell_h
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{columns*cell_w}" height="{height}">',
              '<rect width="100%" height="100%" fill="#333333"/>',
-             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Emboss / minimal SVG</text>',
+             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Emboss / faceted SVG</text>',
              '<text x="16" y="48" font-family="Arial,sans-serif" font-size="12" fill="#cccccc">7 icons · pale yellow / gold reliefs · white tools · green Matrix Art · 64px and 24px samples</text>']
     for i,key in enumerate(keys):
         x,y = (i%columns)*cell_w,64+(i//columns)*cell_h
         label,_,_,geometry = EMBOSS_ICONS[key]
+        geometry = artwork('emboss', key, geometry)
         parts += [f'<g transform="translate({x} {y})">',
                   '<rect x="4" y="4" width="172" height="124" rx="4" fill="#696969"/>',
                   f'<text x="12" y="20" font-family="Arial,sans-serif" font-size="11" fill="#dddddd">{i+1:02}</text>',

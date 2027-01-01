@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
   <title>Extend curve</title>
-  <desc>Existing curve with an extended continuation. Lamynus minimal-curve-v4-cyan; authored vector geometry.</desc>
-  <path d="M4 26 Q14 26 18 15" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 15 Q20 9 27 5" fill="none" stroke="#FFFF05" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 9 L27 5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 5 H27 V10" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="15" r="1.9" fill="#FFFFFF"/>
+  <desc>Existing curve with an extended continuation. Lamynus faceted-curve-v1; authored vector geometry.</desc>
+  <g stroke-linejoin="round" stroke-linecap="round"><path d="M4 26 Q14 26 18 15" fill="none" stroke="#FFFFFF" stroke-width="3.09" stroke-linecap="round" stroke-linejoin="round" /><path d="M18 15 Q20 9 27 5" fill="none" stroke="#FFFF00" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" /><path d="M22 9 L27 5" fill="none" stroke="#FFFFFF" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round" /><g stroke-linecap="round" stroke-linejoin="round"><path d="M22 5 H27 V10" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.4" /></g><circle cx="18" cy="15" r="2.17" fill="#FFFFFF" /></g>
 </svg>

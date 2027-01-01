@@ -2,6 +2,7 @@
 """Author the Clayoo Sculpt toolbar symbols without copying reference pixels."""
 from pathlib import Path
 import hashlib
+from icon_facets import palette, toolbar_svg
 import json
 
 OUT = Path(__file__).resolve().parents[1] / "Resources/icons/toolbar-sculpt"
@@ -26,19 +27,16 @@ def main():
     manifest_path = OUT.parents[1] / "menu/source-manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     for name, mark in MARKS.items():
-        svg = (
-            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
-            + COMMON + mark + '</svg>\n'
-        )
-        path = OUT / f"ToolbarSculpt{name}.svg"
-        path.write_text(svg, encoding="utf-8", newline="\n")
         key = f"ToolbarSculpt{name}"
+        svg = toolbar_svg(key, COMMON + mark)
+        path = OUT / f"{key}.svg"
+        path.write_text(svg, encoding="utf-8", newline="\n")
         manifest["authored_symbols"][key] = {
             "symbol": key,
             "label": f"Sculpt {name}",
-            "style": "toolbar-sculpt-v1",
+            "style": "faceted-toolbar-sculpt-v1",
             "semantic_source": "locally installed Clayoo toolbar command labels",
-            "palette": ["#cf3439", "#eeeeee", "#3a3a3a"],
+            "palette": palette(svg),
             "mapping": "authored-command-symbol",
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         }

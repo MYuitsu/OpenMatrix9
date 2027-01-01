@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>Explode</title>
 <desc>Separate joined components; authored Lamynus vector.</desc>
-<path d="M12 12 H20 V20 H12 Z" fill="#80A9E8" fill-opacity="0.16" stroke="#80A9E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 4 L9 9 M23 9 L28 4 M4 28 L9 23 M23 23 L28 28" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke-linejoin="round" stroke-linecap="round"><g><clipPath id="TopIconExplode-p1" clipPathUnits="objectBoundingBox"><path d="M0 0H1L0 1Z" /></clipPath><path d="M12 12 H20 V20 H12 Z" stroke-linecap="round" stroke-linejoin="round" fill="#315EA8" /><path d="M12 12 H20 V20 H12 Z" stroke-linecap="round" stroke-linejoin="round" fill="#558CD4" clip-path="url(#TopIconExplode-p1)" /><path d="M12 12 H20 V20 H12 Z" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#A6D1FF" stroke-width="1.4" /></g><path d="M4 4 L9 9 M23 9 L28 4 M4 28 L9 23 M23 23 L28 28" fill="none" stroke="#FFFFFF" stroke-width="3.09" stroke-linecap="round" stroke-linejoin="round" /></g>
 </svg>

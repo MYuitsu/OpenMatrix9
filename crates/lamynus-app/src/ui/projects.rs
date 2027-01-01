@@ -814,8 +814,9 @@ impl MatrixApp {
         self.jobbag_slot_rects.clear();
         self.project_action_rects.clear();
         self.project_bag_rects.clear();
+        let paint = self.options.section_paint(crate::dock_layout::SectionId::Projects);
         egui::Frame::new()
-            .fill(super::theme::BODY)
+            .fill(paint.bg(super::theme::BODY))
             .inner_margin(2.)
             .show(ui, |ui| {
                 ui.spacing_mut().item_spacing = Vec2::new(3., 3.);
@@ -823,7 +824,7 @@ impl MatrixApp {
                 ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
                 ui.spacing_mut().scroll.bar_width = 10.;
                 ui.spacing_mut().scroll.bar_inner_margin = 2.;
-                ui.style_mut().override_font_id = Some(egui::FontId::proportional(10.));
+                ui.style_mut().override_font_id = Some(paint.font(ui, egui::FontId::proportional(10.)));
                 if let Some(worker) = &self.project_capture_worker {
                     ui.horizontal(|ui| {
                         ui.label("Capturing bag…");

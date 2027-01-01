@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>New Project</title>
 <desc>Add a project; authored Lamynus vector.</desc>
-<path d="M16 5 V27 M5 16 H27" fill="none" stroke="#f5b400" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke-linejoin="round" stroke-linecap="round"><g stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H19V13H29V19H19V29H13V19H3V13H13Z" fill="#f5b400" /><path d="M13 3H19L16 16H3V13H13Z" fill="#FFDA71" /></g></g>
 </svg>

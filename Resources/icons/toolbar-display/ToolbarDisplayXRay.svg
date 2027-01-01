@@ -1,1 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="#72b3d4" fill-opacity="0.45" stroke="#eee" stroke-width="2"/><path d="M8 10l16 12M8 22 24 10" stroke="#fff" stroke-width="2"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<g stroke-linejoin="round" stroke-linecap="round"><g><clipPath id="ToolbarDisplayXRay-p1" clipPathUnits="objectBoundingBox"><path d="M0 0H1L0 1Z" /></clipPath><circle cx="16" cy="16" r="11" fill="#4E7795" /><circle cx="16" cy="16" r="11" fill="#72b3d4" clip-path="url(#ToolbarDisplayXRay-p1)" /><circle cx="16" cy="16" r="11" fill="none" stroke="#eee" stroke-width="1.4" /></g><path d="M8 10l16 12M8 22 24 10" stroke="#fff" stroke-width="2" /></g>
+</svg>

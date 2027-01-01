@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>Torus</title>
-<desc>Closed ring with a central opening. Lamynus minimal-solid-v3-warm-highlight; authored vector geometry.</desc>
-<path d="M2 16 C2 2 30 2 30 16 C30 30 2 30 2 16 Z M10 15 C10 9 22 9 22 15 C22 21 10 21 10 15 Z" fill="#A668D1" fill-opacity="0.18" stroke="#A668D1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 13 C5 27 27 27 29 13 M10 15 C12 18 20 18 22 15" fill="none" stroke="#A668D1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<desc>Closed ring with a central opening. Lamynus faceted-solid-v1; authored vector geometry.</desc>
+<g stroke-linejoin="round" stroke-linecap="round"><g stroke-linecap="round" stroke-linejoin="round"><path fill="#713496" fill-rule="evenodd" d="M2 16a14 10 0 1 0 28 0a14 10 0 1 0-28 0M9.5 15a6.5 3.5 0 1 0 13 0a6.5 3.5 0 1 0-13 0" /><path d="M5 15C5 4 27 4 27 15C27 24 5 24 5 15Z" stroke="#A163CC" stroke-width="5.5" fill="none" /><path d="M4.6 15C5 6 22 4 26 12M9 19Q16 23 23 19" stroke="#CA95F1" stroke-width="2.5" fill="none" /><path d="M7 11Q10 8 14 8" stroke="#F6C5FF" stroke-width="1.6" fill="none" /></g></g>
 </svg>

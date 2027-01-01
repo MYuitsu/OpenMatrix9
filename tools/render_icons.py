@@ -3,6 +3,7 @@ import argparse
 from menu_layout import menu_commands
 import configparser
 import hashlib
+from icon_facets import artwork, palette, orb
 import html
 import json
 from pathlib import Path
@@ -18,7 +19,7 @@ CAPTURE='#71E6E1'
 SAVE='#60D0D0'
 WEB='#05E3D7'
 ENGINE='#2BFFFF'
-STYLE='minimal-render-v1-reviewed'
+STYLE = 'faceted-render-v1'
 
 
 def face(d,color=TEAL,fill=DARK,opacity=.3,width=2.4):
@@ -59,7 +60,7 @@ RENDER_ICONS={
      +path('M3 10 L5 12 M28 5 L25 8 M28 13 H30',WHITE,width=1.6)),
  'RenderCreateSpotlight':('Create Spotlight','Create a cone-shaped spotlight with a base and source',9,spotlight()),
  'RenderCreatePointLight':('Create Point Light','Create a light emitting from one point in all directions',11,
-     ellipse(16,16,5,5,WHITE,2.5)+path('M16 3 V7 M16 25 V29 M3 16 H7 M25 16 H29 M6 6 L9 9 M23 23 L26 26 M26 6 L23 9 M9 23 L6 26',WHITE,width=2)),
+     orb(16,16,5.8,5.8,WHITE)+path('M16 3 V7 M16 25 V29 M3 16 H7 M25 16 H29 M6 6 L9 9 M23 23 L26 26 M26 6 L23 9 M9 23 L6 26',WHITE,width=2)),
  'RenderCreateDirectionalLight':('Create Directional Light','Create a light with parallel rays and a specified direction',10,
      ellipse(23,6,3.5,3.5,TEAL,2)+arrow('M12 7 L4 20','M4 16 V20 H8')
      +arrow('M19 11 L11 24','M11 20 V24 H15')+arrow('M26 15 L18 28','M18 24 V28 H22')),
@@ -82,7 +83,7 @@ RENDER_ICONS={
      +face('M10 15 L17 20 Q13 27 4 28 Q9 24 7 21 Z',ENGINE,ENGINE,.3,2.2)
      +path('M22 24 L26 28 L30 24',WHITE,width=2)),
  'AnalyzeSurfaceEnvironmentMap':('Environment Map Analysis','Evaluate surface smoothness from a reflected image',18,
-     ellipse(16,16,12,12,BRIGHT,2.6)+path('M7 8 Q19 13 26 8 M4 16 Q16 21 28 16 M7 24 Q17 27 25 23',LIGHT,width=2)
+     orb(16,16,12,12,BRIGHT)+path('M7 8 Q19 13 26 8 M4 16 Q16 21 28 16 M7 24 Q17 27 25 23',LIGHT,width=2)
      +path('M16 4 Q7 15 16 28',TEAL,width=1.6)),
  'RenderEffectsApplyEdgeSoftening':('Apply Edge Softening','Create a softened display mesh for selected geometry',17,
      face('M6 10 Q6 8 8 7 L18 3 Q20 2 22 4 L27 8 Q29 9 29 12 V22 Q29 24 27 25 L17 29 Q15 30 13 28 L6 24 Q4 23 4 21 V12 Q4 10 6 10 Z')
@@ -165,6 +166,7 @@ NOTES={
 
 def svg(key):
     label, meaning, spec, geometry = RENDER_ICONS[key]
+    geometry = artwork('render', key, geometry)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">\n'
             f'<title>{html.escape(label)}</title>\n<desc>{html.escape(meaning)}. '
             f'Lamynus {STYLE}; authored vector geometry.</desc>\n{geometry}\n</svg>\n')
@@ -181,7 +183,7 @@ def write_asset(output_root, key, tooltip=None):
                 'source': 'Lamynus-authored-svg', 'mapping': 'authored-command-symbol', 'status': 'resolved'}
     record = {'symbol': key, 'label': label, 'meaning': meaning, 'style': STYLE,
               'mapping': metadata['mapping'], 'sha256': hashlib.sha256(raw).hexdigest(),
-              'palette': [c for c in (TEAL, DARK, LIGHT, BRIGHT, MOVIE, CAPTURE, SAVE, WEB, ENGINE, WHITE) if c in raw.decode()],
+              'palette': palette(raw.decode()),
               'spec_id': f'LAMYNUS-RENDER-{spec:03}' if spec else None,
               'semantic_source': ('local Render subfeature workflow; parent mapping inferred' if key=='BuilderRenderVrayRenderStyler' else 'local spec matched by command meaning') if spec else 'reference-cue-only',
               'related_spec_ids': [f'LAMYNUS-RENDER-{n:03}' for n in range(1,9)] if key=='BuilderRenderVrayRenderStyler' else [],
@@ -204,11 +206,12 @@ def contact_sheet(keys):
     height = 64 + ((len(keys)+columns-1)//columns)*cell_h
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{columns*cell_w}" height="{height}">',
              '<rect width="100%" height="100%" fill="#333333"/>',
-             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Render / minimal SVG</text>',
+             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Render / faceted SVG</text>',
              '<text x="16" y="48" font-family="Arial,sans-serif" font-size="12" fill="#cccccc">23 icons · teal render family · white lights · distinct view and output cues · 64px and 24px samples</text>']
     for i,key in enumerate(keys):
         x,y = (i%columns)*cell_w,64+(i//columns)*cell_h
         label,_,_,geometry = RENDER_ICONS[key]
+        geometry = artwork('render', key, geometry)
         parts += [f'<g transform="translate({x} {y})">',
                   '<rect x="4" y="4" width="152" height="124" rx="4" fill="#696969"/>',
                   f'<text x="12" y="20" font-family="Arial,sans-serif" font-size="11" fill="#dddddd">{i+1:02}</text>',

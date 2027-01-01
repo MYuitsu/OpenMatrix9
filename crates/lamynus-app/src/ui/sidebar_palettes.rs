@@ -160,7 +160,8 @@ impl MatrixApp {
 
     pub(super) fn inline_display_options(&self, ui: &egui::Ui) -> bool {
         let state = self.dock.section(SectionId::Display);
-        state.dock == DockSide::Left && !state.collapsed && ui.available_width() >= 218.
+        self.dock.menu_layout == crate::dock_layout::MenuLayout::Compact
+            && state.dock == DockSide::Left && !state.collapsed && ui.available_width() >= 218.
     }
 
     pub(super) fn display_options(&mut self, ui: &mut egui::Ui, detail_rect: Rect, mode_rect: Rect) {
@@ -174,6 +175,7 @@ impl MatrixApp {
         let selected = presets.clone().find(|(_, action)| action.is_checked(mode));
         let rect = mode_rect;
         let mut child = ui.new_child(egui::UiBuilder::new().id_salt("display-mode").max_rect(rect));
+        self.options.section_paint(SectionId::Display).apply(&mut child);
         child.spacing_mut().interact_size.y = rect.height();
         child.add_enabled_ui(!self.controller.is_running(), |ui| {
             egui::ComboBox::from_id_salt("display-mode")
@@ -195,6 +197,7 @@ impl MatrixApp {
         });
         let rect = detail_rect;
         let mut child = ui.new_child(egui::UiBuilder::new().id_salt("viewport-detail").max_rect(rect));
+        self.options.section_paint(SectionId::Display).apply(&mut child);
         let current = self.controller.viewport_detail();
         let mut requested = current;
         child.spacing_mut().interact_size.y = rect.height();
@@ -244,6 +247,15 @@ impl MatrixApp {
             Vec2::new(ui.available_width(), height * scale),
             Sense::hover(),
         );
+        let band = self.options.section_paint(section).band(match section {
+            SectionId::Display => theme::DISPLAY,
+            SectionId::Snaps => theme::SNAPS,
+            SectionId::InfoSettings => theme::INFO,
+            _ => return,
+        });
+        let frame = body.expand2(Vec2::new(0., 1.));
+        ui.painter().rect_filled(frame, 3, band.background);
+        let style = band.style(ui);
         let slot = |x: f32, y: f32, w: f32, h: f32| {
             Rect::from_min_size(
                 body.min + Vec2::new(x * scale_x, y * scale),
@@ -257,6 +269,7 @@ impl MatrixApp {
             let mut child = ui.new_child(
                 egui::UiBuilder::new()
                     .id_salt((section.key(), "icon", icon_index))
+                    .style(style.clone())
                     .max_rect(rect),
             );
             icon_index += 1;
@@ -442,7 +455,8 @@ impl MatrixApp {
         if section == SectionId::Snaps {
             for (i, (label, step)) in [("0.1", 0.1), ("0.25", 0.25), ("0.5", 0.5), ("1.0", 1.0)].iter().enumerate() {
                 let rect = slot(158. + i as f32 * 28., 25.5, 26., 20.);
-                let mut child = ui.new_child(egui::UiBuilder::new().id_salt(("grid-step", i)).max_rect(rect));
+                let mut child = ui.new_child(egui::UiBuilder::new()
+                    .id_salt(("grid-step", i)).style(style.clone()).max_rect(rect));
                 child.spacing_mut().button_padding = Vec2::new(2. * scale, 0.5 * scale);
                 if child.add(egui::Button::new(egui::RichText::new(*label).size(10. * scale))
                     .selected(self.controller.grid_snap_step_mm() == *step).min_size(rect.size()))
@@ -451,6 +465,7 @@ impl MatrixApp {
                 }
             }
         }
+        band.outline(ui, frame);
     }
 }
 

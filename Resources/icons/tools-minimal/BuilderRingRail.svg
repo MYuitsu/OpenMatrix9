@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>Ring rail</title>
-<desc>Place a ring rail using a finger size, region or custom dimensions. Lamynus minimal-tools-v1-reviewed; authored vector geometry.</desc>
-<ellipse cx="16" cy="16" rx="11" ry="13" fill="none" stroke="#4260FF" stroke-width="3"/><path d="M8 7 Q2 16 8 25" fill="none" stroke="#9ABFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<desc>Place a ring rail using a finger size, region or custom dimensions. Lamynus faceted-tools-v1; authored vector geometry.</desc>
+<g stroke-linejoin="round" stroke-linecap="round"><g stroke-linecap="round" stroke-linejoin="round"><path d="M16 3a11 13 0 1 0 0 26a11 13 0 1 0 0-26" stroke="#4260FF" stroke-width="4.8" fill="none" /><path d="M5 16Q5 4 16 3M17 29Q26 27 27 17" stroke="#9ABFFF" stroke-width="2.4" fill="none" /><path d="M7 9Q9 5 14 4" stroke="#FFFFFF" stroke-width="1.35" fill="none" /></g></g>
 </svg>

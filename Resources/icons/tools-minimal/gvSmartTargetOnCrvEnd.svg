@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>Target at curve end</title>
-<desc>Add a Smart Target at the end of an existing curve. Lamynus minimal-tools-v1-reviewed; authored vector geometry.</desc>
-<path d="M3 26 C3 12 13 7 21 15" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 15 H29 M21 7 V23" fill="none" stroke="#FF0CA1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="15" r="2.1849999999999996" fill="#FF0CA1"/>
+<desc>Add a Smart Target at the end of an existing curve. Lamynus faceted-tools-v1; authored vector geometry.</desc>
+<g stroke-linejoin="round" stroke-linecap="round"><path d="M3 26 C3 12 13 7 21 15" fill="none" stroke="#FFFFFF" stroke-width="2.62" stroke-linecap="round" stroke-linejoin="round" /><g stroke-linecap="round" stroke-linejoin="round"><path d="M13 15 H29 M21 7 V23" stroke="#FF0CA1" stroke-width="3.5" fill="none" /><path d="M21 11.5l3.5 3.5-3.5 3.5-3.5-3.5Z" fill="#FF87D2" /></g></g>
 </svg>

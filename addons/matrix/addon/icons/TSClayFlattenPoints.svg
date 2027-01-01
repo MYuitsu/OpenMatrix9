@@ -1,5 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>Flatten Points</title>
 <desc>Control points pressed onto a plane. Lamynus TSClay add-on icon; authored vector geometry.</desc>
-<path d="M3 24 H29" stroke="#D92D32" stroke-width="2.4"/><circle cx="8" cy="10" r="2.4" fill="#D92D32"/><circle cx="16" cy="6" r="2.4" fill="#D92D32"/><circle cx="24" cy="12" r="2.4" fill="#D92D32"/><path d="M8 13 V20 M16 9 V20 M24 15 V20" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+<g stroke-linejoin="round" stroke-linecap="round">
+<path d="M2 24L8 20H30L24 28H2Z" fill="#D92D32"/>
+<path d="M2 24H24L30 20L24 28H2Z" fill="#930000"/>
+<path d="M2 24H24L30 20" fill="none" stroke="#FF9B9F" stroke-width="1.5"/>
+<path d="M7 12V20M16 8V20M25 13V20" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+<path d="M4 17H10L7 21ZM13 17H19L16 21ZM22 17H28L25 21Z" fill="#FFFFFF"/>
+<g fill="#D92D32" stroke="#FF9B9F" stroke-width="1.45">
+<circle cx="7" cy="9" r="3"/><circle cx="16" cy="5" r="3"/><circle cx="25" cy="11" r="3"/>
+</g>
+</g>
 </svg>

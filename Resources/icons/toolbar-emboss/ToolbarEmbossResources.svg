@@ -1,1 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M3 9h11l3 3h12v13H3z" fill="#b63439" stroke="#eee" stroke-width="2"/><path d="M8 16h4v4H8zm7 0h4v4h-4zm7 0h4v4h-4z" fill="#eee"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<g stroke-linejoin="round" stroke-linecap="round"><g><clipPath id="ToolbarEmbossResources-p1" clipPathUnits="objectBoundingBox"><path d="M0 0H1L0 1Z" /></clipPath><path d="M3 9h11l3 3h12v13H3z" fill="#782834" /><path d="M3 9h11l3 3h12v13H3z" fill="#b63439" clip-path="url(#ToolbarEmbossResources-p1)" /><path d="M3 9h11l3 3h12v13H3z" fill="none" stroke="#eee" stroke-width="1.4" /></g><g><clipPath id="ToolbarEmbossResources-p2" clipPathUnits="objectBoundingBox"><path d="M0 0H1L0 1Z" /></clipPath><path d="M8 16h4v4H8zm7 0h4v4h-4zm7 0h4v4h-4z" fill="#9B9BA5" /><path d="M8 16h4v4H8zm7 0h4v4h-4zm7 0h4v4h-4z" fill="#eee" clip-path="url(#ToolbarEmbossResources-p2)" /></g></g>
+</svg>

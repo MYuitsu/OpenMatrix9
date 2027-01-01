@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Generate original Standard toolbar symbols from verified command names."""
 import hashlib
+from icon_facets import palette, toolbar_svg
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'Resources/icons/toolbar-standard'
 MARKS = {
-    'Cut': '<circle cx="9" cy="9" r="4" fill="none" stroke="#d34642" stroke-width="2.5"/><circle cx="9" cy="23" r="4" fill="none" stroke="#d34642" stroke-width="2.5"/><path d="M12 11l14 12M12 21 26 8" fill="none" stroke="#eee" stroke-width="2.5"/>',
+    'Cut': '<circle cx="9" cy="9" r="4" fill="none" stroke="#d34642" stroke-width="2.5"/><circle cx="9" cy="23" r="4" fill="none" stroke="#d34642" stroke-width="2.5"/><path d="M10 11L29 24L19 21L10 13ZM10 21L29 7L20 17L11 23Z" fill="#eee"/>',
     'Copy': '<path d="M5 5h13l4 4v15H5z" fill="#f2f2f2" stroke="#444" stroke-width="2"/><path d="M11 10h13l4 4v13H11z" fill="#fafafa" stroke="#444" stroke-width="2"/>',
     'Paste': '<path d="M6 6h20v22H6z" fill="#e3b83b" stroke="#444" stroke-width="2"/><path d="M10 11h12v13H10z" fill="#f5f5f5"/><rect x="12" y="3" width="8" height="5" rx="1" fill="#eee" stroke="#444" stroke-width="1.5"/>',
     'Pan': '<path d="M10 16V7q0-3 3-3t3 3v8-5q0-3 3-3t3 3v6l1-2q1-2 3-1t1 4l-3 9H11L6 19q-2-3 0-4t4 1z" fill="#eee" stroke="#444" stroke-width="2"/>',
@@ -25,7 +26,7 @@ MARKS = {
     'Shade': '<circle cx="16" cy="16" r="11" fill="#a9a9a9" stroke="#eee" stroke-width="2"/><path d="M16 5a11 11 0 0 1 0 22z" fill="#555"/>',
     'Render': '<circle cx="16" cy="16" r="11" fill="#426ab8" stroke="#eee" stroke-width="2"/><path d="M9 12q3-5 8-4" fill="none" stroke="#fff" stroke-width="2.5"/>',
     'Spotlight': '<path d="M8 5 20 10 14 19 4 11z" fill="#ddd" stroke="#444" stroke-width="2"/><path d="M17 18 28 13 26 28 13 23z" fill="#e3b83b" fill-opacity="0.8"/>',
-    'LinearDimension': '<path d="M5 8v17m22-17v17M5 21h22m-22 0 4-3m-4 3 4 3m18-3-4-3m4 3-4 3" fill="none" stroke="#eee" stroke-width="2"/><path d="M12 12h8" stroke="#e3b83b" stroke-width="3"/>',
+    'LinearDimension': '<path d="M5 8v17m22-17v17M5 21h22m-22 0 4-3m-4 3 4 3m18-3-4-3m4 3-4 3" fill="none" stroke="#eee" stroke-width="2"/><path d="M11 10H21V14H11Z" fill="#e3b83b"/>',
 }
 
 def main():
@@ -35,8 +36,9 @@ def main():
     for name, mark in MARKS.items():
         key = 'ToolbarStandard' + name
         path = OUT / (key + '.svg')
-        path.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' + mark + '</svg>\n', encoding='utf-8', newline='\n')
-        manifest['authored_symbols'][key] = {'symbol': key, 'label': name, 'style': 'toolbar-standard-v1', 'semantic_source': 'locally installed Matrix toolbar command labels', 'palette': ['#eeeeee', '#444444', '#d34642', '#e3b83b', '#5a89cf'], 'mapping': 'authored-command-symbol', 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+        svg = toolbar_svg(key, mark)
+        path.write_text(svg, encoding='utf-8', newline='\n')
+        manifest['authored_symbols'][key] = {'symbol': key, 'label': name, 'style': 'faceted-toolbar-standard-v1', 'semantic_source': 'locally installed Matrix toolbar command labels', 'palette': palette(svg), 'mapping': 'authored-command-symbol', 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
     mp.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 if __name__ == '__main__':

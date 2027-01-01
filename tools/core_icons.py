@@ -2,6 +2,7 @@
 import argparse
 import configparser
 import hashlib
+from icon_facets import artwork, finished, orb, plane, edge, tones
 import html
 import json
 from pathlib import Path
@@ -16,7 +17,7 @@ PINK = '#EC45C4'
 GOLD = '#FFD705'
 RED = '#FF4747'
 GREEN = '#25BC69'
-STYLE = 'minimal-core-v1'
+STYLE = 'faceted-core-v1'
 
 
 def face(d, color=BLUE, fill=None, opacity=.16, width=2):
@@ -29,19 +30,36 @@ def circle(x=16, y=16, r=10, color=BLUE, width=2.2):
 
 
 def page(color=BLUE):
-    return face('M6 3 H20 L27 10 V29 H6 Z',color,WHITE,.06)+path('M20 3 V10 H27',WHITE,width=1.6)
+    return finished(plane('M5 2H20L27 9V30H5Z', DEEP)
+                    + plane('M5 2H20V9H27L5 24Z', '#558CD4')
+                    + plane('M20 2V9H27Z', LIGHT)
+                    + edge('M5 2H20L27 9V30H5Z', color, 1.45))
 
 
 def save():
-    return face('M4 3 H24 L29 8 V29 H4 Z')+face('M9 3 H22 V12 H9 Z',WHITE,WHITE,.15,1.6)+face('M9 20 H24 V29 H9 Z',WHITE,WHITE,.1,1.6)
+    return finished(plane('M3 3H23L29 9V29H3Z', DEEP)
+                    + plane('M3 3H23L28 8 7 29H3Z', BLUE)
+                    + plane('M9 3H22V12H9ZM8 18H24V29H8Z', LIGHT)
+                    + plane('M16 4H20V10H16Z', DEEP)
+                    + edge('M11 22H20M11 25H17', DEEP, 1.5)
+                    + edge('M3 3H23L29 9V29H3Z', BLUE, 1.25))
 
 
 def folder():
-    return face('M3 9 H12 L16 13 H29 L25 27 H3 Z')+path('M3 16 H27',WHITE,width=1.5)
+    return finished(plane('M2 6H12L15 9H27V26H2Z', DEEP)
+                    + edge('M2 26V6H12L15 9H26V13', LIGHT, 1.6)
+                    + plane('M2 26L6 13H30L26 26Z', '#558CD4')
+                    + plane('M2 26L6 13H23L11 26Z', BLUE)
+                    + edge('M6 13H30', LIGHT))
 
 
 def cube(color=BLUE):
-    return face('M16 4 L28 10 V23 L16 29 L4 23 V10 Z',color)+path('M4 10 L16 16 L28 10 M16 16 V29',WHITE,width=1.6)
+    dark, mid, top = tones(color)
+    return finished(plane('M16 4L28 10V23L16 29 4 23V10Z', dark)
+                    + plane('M4 10L16 16V29L4 23Z', mid)
+                    + plane('M4 10L16 4 28 10 16 16Z', top)
+                    + edge('M4 10L16 16 28 10M16 16V29', WHITE, 1.55)
+                    + edge('M16 4L28 10V23L16 29 4 23V10Z', top, 1.25))
 
 
 def image():
@@ -53,11 +71,15 @@ def plus(color=WHITE):
 
 
 def pencil():
-    return face('M17 22 L26 13 L29 16 L20 25 L16 26 Z',WHITE,WHITE,.12,1.8)+path('M24 15 L27 18',BLUE,width=1.5)
+    return finished(plane('M15 28L17 21 26 12 30 16 21 25Z', '#1B426C')
+                    + plane('M16 27L18 21 26 13 29 16 21 24Z', WHITE)
+                    + plane('M16 27L21 24 29 16 28 15Z', BLUE)
+                    + edge('M24 15L27 18', DEEP, 1.5))
 
 
 def check():
-    return path('M8 17 L13 23 L26 8',WHITE,width=2.8)
+    return finished(plane('M3 17L7 13 13 19 25 5 30 9 13 27Z', WHITE)
+                    + plane('M3 17L13 23 30 9 13 27Z', BLUE))
 
 
 def cross(color=WHITE):
@@ -69,7 +91,10 @@ def corners(color=WHITE):
 
 
 def lens():
-    return circle(13,13,8)+path('M19 19 L29 29',WHITE,width=2.6)
+    return finished(edge('M19 19L28 28', BLUE, 5)
+                    + edge('M20 18L29 27', LIGHT, 2)
+                    + '<circle cx="13" cy="13" r="9.5" fill="#315EA8" stroke="#A6D1FF" stroke-width="2.25"/>'
+                    + edge('M6.5 12Q8 7 12 6.5', LIGHT, 1.5))
 
 
 def ring(color=BLUE):
@@ -93,13 +118,30 @@ def badge(geometry, symbol, color=WHITE):
 
 
 def dimension(a=(6,22), b=(26,22), color=WHITE):
-    x,y=a;u,v=b
-    dx,dy=u-x,v-y;length=(dx*dx+dy*dy)**.5;nx,ny=-dy/length*4,dx/length*4
-    return path(f'M{x-nx} {y-ny} L{x+nx} {y+ny} M{u-nx} {v-ny} L{u+nx} {v+ny} M{x} {y} L{u} {v}',color,width=1.8)+points(a,b,color=BLUE,radius=2)
+    x, y = a
+    u, v = b
+    length = ((u - x)**2 + (v - y)**2)**.5
+    dx, dy = (u - x) / length, (v - y) / length
+    return finished(
+        f'<g transform="matrix({dx:.5g} {dy:.5g} {-dy:.5g} {dx:.5g} {x} {y})">'
+        + edge(f'M0 -4V4M{length:g} -4v8', BLUE, 2)
+        + edge(f'M2 0H{length-2:g}', color, 1.8)
+        + plane(f'M0 0L6 -3V3ZM{length:g} 0l-6 -3v6Z', color) + '</g>')
 
 
-def letter(text,x=16,y=12,color=WHITE,size=10):
-    return f'<text x="{x}" y="{y}" text-anchor="middle" font-family="sans-serif" font-size="{size}" font-weight="bold" fill="{color}">{html.escape(text)}</text>'
+def letter(text, x=16, y=12, color=WHITE, size=10):
+    # The embedded resvg renderer has no system font database.
+    glyphs = {
+        'A': 'M0 9L3 1 6 9M1 6H5', 'B': 'M0 1H3Q8 2 4 5Q8 8 3 9H0ZM0 5H4',
+        'D': 'M0 1H2C7 1 7 9 2 9H0Z', 'F': 'M0 9V1H6M0 5H4',
+        'L': 'M0 1V9H6', 'R': 'M0 9V1H3C7 1 7 5 3 5H0M3 5L6 9',
+        'T': 'M0 1H6M3 1V9', 'Ø': 'M3 1C-1 1-1 9 3 9S7 1 3 1M0 9L6 1',
+        '30': 'M-3 1H1L-1 5Q3 7 0 9H-3M6 1C3 1 3 9 6 9S9 1 6 1Z',
+        '1:1': 'M-4 3L-2 1V9M2 3V3.3M2 7V7.3M6 3L8 1V9',
+    }
+    scale = size / 10
+    return finished(f'<g transform="translate({x-3*scale:g} {y-size:g}) scale({scale:g})">'
+                    + edge(glyphs[text], color, 1.85 if size > 10 else 2.1) + '</g>')
 
 
 def gear():
@@ -107,7 +149,7 @@ def gear():
 
 
 def clock():
-    return circle(16,16,11)+path('M16 8 V16 L23 20',WHITE,width=2)
+    return orb(16,16,12,12,BLUE)+path('M16 8 V16 L23 20',WHITE,width=2)
 
 
 CORE_ICONS = {}
@@ -138,12 +180,12 @@ four=face('M4 4 H28 V28 H4 Z')+path('M16 4 V28 M4 16 H28',WHITE,width=1.8)
 add('ViewRestoreViewports','Restore Viewports','Restore the viewport layout',four,'LAMYNUS-VIEW-002')
 add('OthersViewSynchronizeViews','Synchronize Views','Synchronize view settings',four+path('M7 9 H12 M20 9 H25 M7 23 H12 M20 23 H25',WHITE,width=2),'LAMYNUS-VIEW-003')
 add('ViewZoomZoomDynamic','Dynamic Zoom','Interactively adjust magnification',lens()+path('M9 13 H17 M13 9 V17',WHITE,width=1.7),'LAMYNUS-VIEW-004')
-add('ViewZoomZoomExtents','Zoom Extents','Fit object extents in the view',circle(16,16,7)+corners(),'LAMYNUS-VIEW-006')
+add('ViewZoomZoomExtents','Zoom Extents','Fit object extents in the view',orb(16,16,8,8,BLUE)+corners(),'LAMYNUS-VIEW-006')
 add('ViewZoomZoomSelected','Zoom Selected','Fit selected objects in the view',lens()+face('M8 8 H18 V18 H8 Z',WHITE,WHITE,.1,1.4),'LAMYNUS-VIEW-007')
 add('ViewZoomZoomWindow','Zoom Window','Magnify a chosen rectangular region',face('M3 3 H26 V23 H3 Z',WHITE,WHITE,.05,1.5)+lens(),'LAMYNUS-VIEW-008')
 add('ViewManager','View Manager','Manage saved views',face('M3 5 H23 V23 H3 Z')+face('M9 11 H29 V29 H9 Z')+path('M9 17 H29 M16 17 V29 M23 17 V29',WHITE,width=1.5),None,'Stacked viewport reference cue; detailed local command mapping absent.')
 add('ViewCaptureToFile','Capture to File','Save a viewport image',image()+badge('', 'M24 18 V29 M19 24 L24 29 L29 24'),'LAMYNUS-VIEW-005')
-add('OthersSetCrosshairs','Crosshairs','Toggle crosshairs in the view',path('M16 3 V29 M3 16 H29',WHITE,width=2)+circle(16,16,3),'LAMYNUS-VIEW-009')
+add('OthersSetCrosshairs','Crosshairs','Toggle crosshairs in the view',path('M16 3 V29 M3 16 H29',WHITE,width=2)+orb(16,16,5,5,BLUE),'LAMYNUS-VIEW-009')
 add('ViewZoomZoom1To1','Zoom 1:1','Set the calibrated actual-size view',lens()+letter('1:1',13,16,size=7),'LAMYNUS-VIEW-011')
 add('ViewZoomZoom1To1Calibrate','Calibrate 1:1','Calibrate screen scale for actual-size viewing',face('M3 5 H29 V24 H3 Z')+letter('1:1',16,17,size=10)+path('M8 29 H24 M8 27 V30 M24 27 V30',WHITE,width=1.5),'LAMYNUS-VIEW-013')
 add('ViewSetCameraCenterViewport','Center Viewport','Center the view using a target',circle(16,16,10)+path('M16 3 V11 M16 21 V29 M3 16 H11 M21 16 H29',WHITE,width=1.8)+points((16,16),color=RED),'LAMYNUS-VIEW-012')
@@ -177,21 +219,22 @@ add('MeshApplyMeshUVN','Apply Mesh UVN','Fit mesh geometry onto a target surface
 add('MeshMeshEditToolsExtractRenderMesh','Extract Render Mesh','Extract the object display mesh',badge(cube(TAN),'M19 19 L28 19 L29 29 L20 29 Z M19 19 L29 29'),'LAMYNUS-UTIL-022')
 
 # Measurement: differences are axis, reference arc and text/edit cues.
-angle=path('M5 26 H29 M5 26 L24 5',WHITE,width=2)+path('M17 26 Q17 19 13 17',BLUE,width=2)
+angle=finished(plane('M5 26L13 17Q17 19 17 26Z',DEEP))+path('M5 26 H29 M5 26 L24 5',WHITE,width=2)+path('M17 26 Q17 19 13 17',BLUE,width=2)
 add('AnalyzeAngle','Angle','Measure an angle',angle+letter('A',8,12,size=9),'LAMYNUS-MEASURE-001')
 add('AnalyzeDistance','Distance','Measure point-to-point distance',dimension()+letter('D',16,13),'LAMYNUS-MEASURE-002')
-add('AnalyzeLength','Length','Measure curve length',path('M4 24 Q9 4 18 14 T28 8',BLUE,width=2.5)+letter('L',8,10),'LAMYNUS-MEASURE-003')
+add('AnalyzeLength','Length','Measure curve length',path('M4 24 Q9 4 18 14 T28 8',BLUE,width=2.5)+letter('L',8,12),'LAMYNUS-MEASURE-003')
 rad=path('M5 27 A11 11 0 0 1 27 27 M16 27 L24 9',WHITE,width=1.9)+points((16,27),color=BLUE)
-add('AnalyzeRadius','Radius','Measure arc or circle radius',rad+letter('R',25,8,size=8),'LAMYNUS-MEASURE-005')
+add('AnalyzeRadius','Radius','Measure arc or circle radius',rad+letter('R',25,10,size=8),'LAMYNUS-MEASURE-005')
 add('OthersMeasureDimHorizontal','Horizontal Dimension','Create a horizontal dimension',dimension()+path('M6 11 V26 M26 15 V26',BLUE,width=1.5),'LAMYNUS-MEASURE-004')
 add('OthersMeasureDimVertical','Vertical Dimension','Create a vertical dimension',dimension((22,6),(22,26))+path('M10 6 H26 M14 26 H26',BLUE,width=1.5),'LAMYNUS-MEASURE-006')
 add('DimensionAngleDimension','Angular Dimension','Create an angular annotation',angle+letter('30',19,17,size=7),'LAMYNUS-MEASURE-007')
 add('DimensionRotatedDimension','Rotated Dimension','Create a dimension at a specified rotation',dimension((7,24),(25,7))+path('M3 29 H15 M3 29 V17',BLUE,width=1.5),'LAMYNUS-MEASURE-008')
 add('DimensionAlignedDimension','Aligned Dimension','Annotate along two chosen points',dimension((7,24),(25,7))+path('M3 20 L11 28 M21 3 L29 11',BLUE,width=1.5),'LAMYNUS-MEASURE-009')
-add('DimensionDiameterDimension','Diameter Dimension','Annotate a circle diameter',circle(16,17,10)+dimension((8,25),(24,9))+letter('Ø',6,7,size=8),'LAMYNUS-MEASURE-010')
-add('DimensionRadialDimension','Radial Dimension','Annotate a circle radius',rad+letter('R',25,8,size=8)+path('M16 27 H29',BLUE,width=1.5),'LAMYNUS-MEASURE-011')
-add('DimensionLeader','Leader','Create a leader annotation',arrow('M28 7 H18 L5 26','M5 21 V26 H10'),'LAMYNUS-MEASURE-012')
-text=path('M5 6 H27 M16 6 V27 M11 27 H21 M5 6 V10 M27 6 V10',WHITE,width=2.8)
+add('DimensionDiameterDimension','Diameter Dimension','Annotate a circle diameter',circle(16,17,10)+dimension((8,25),(24,9))+letter('Ø',6,10,size=8),'LAMYNUS-MEASURE-010')
+add('DimensionRadialDimension','Radial Dimension','Annotate a circle radius',rad+letter('R',25,10,size=8)+path('M16 27 H29',BLUE,width=1.5),'LAMYNUS-MEASURE-011')
+add('DimensionLeader','Leader','Create a leader annotation',finished(edge('M28 6H17L7 22',WHITE,2.5)+plane('M3 28L5 16 14 22Z',BLUE)),'LAMYNUS-MEASURE-012')
+text = finished(plane('M4 4H28V11H25V9H19V24H22V28H10V24H13V9H7V11H4Z', WHITE)
+                + plane('M13 9H19L13 18ZM4 4H28L25 7H7Z', LIGHT))
 add('DimensionTextBlock','Text','Create a text annotation',text,'LAMYNUS-MEASURE-013')
 add('OthersMeasureEditText','Edit Text','Edit annotation text',text+pencil(),'LAMYNUS-MEASURE-015')
 add('OthersMeasureEditDim','Edit Dimension','Edit a dimension annotation',dimension()+pencil(),'LAMYNUS-MEASURE-014')
@@ -204,16 +247,19 @@ curve=path('M4 26 C7 3 22 30 28 5',BLUE,width=2.5)
 add('TopIconEditPointsOn','Edit Points','Show points on a curve',curve+points((4,26),(16,16),(28,5),color=WHITE),'LAMYNUS-TOP11-003')
 add('TopIconControlPointsOn','Control Points','Show curve control handles',curve+path('M4 26 L7 5 L22 27 L28 5',WHITE,width=1.4)+face('M5 3 H9 V7 H5 Z',WHITE)+face('M20 25 H24 V29 H20 Z',WHITE),'LAMYNUS-TOP11-001')
 add('TopIconMirror','Mirror','Reflect objects across a plane',path('M16 3 V29',WHITE,width=1.8)+face('M4 8 L11 4 V27 L4 23 Z')+face('M28 8 L21 4 V27 L28 23 Z',LIGHT),'LAMYNUS-TOP11-004')
-move=arrow('M16 3 V29','M12 7 L16 3 L20 7 M12 25 L16 29 L20 25')+arrow('M3 16 H29','M7 12 L3 16 L7 20 M25 12 L29 16 L25 20')
+move = finished(''.join(f'<g transform="rotate({a} 16 16)">'
+                       + plane('M16 1L10 8H14V16H18V8H22Z', WHITE)
+                       + plane('M16 1V16H18V8H22Z', BLUE) + '</g>' for a in (0, 90, 180, 270)))
 add('TopIconMove','Move','Translate selected objects',move,'LAMYNUS-TOP11-006')
-add('TopIconRotate','Rotate','Rotate selected objects',path('M8 8 A11 11 0 1 1 5 22',BLUE,width=2.5)+arrow('M8 8 L8 3','M8 3 L14 4 M8 3 L3 8'),'LAMYNUS-TOP11-007')
+add('TopIconRotate','Rotate','Rotate selected objects',finished(edge('M6 11A11 11 0 1 1 6 21',BLUE,4)+plane('M3 3L3 15 14 11Z',WHITE)),'LAMYNUS-TOP11-007')
 add('TopIconExplode','Explode','Separate joined components',face('M12 12 H20 V20 H12 Z')+path('M4 4 L9 9 M23 9 L28 4 M4 28 L9 23 M23 23 L28 28',WHITE,width=2.6),'LAMYNUS-TOP11-005')
 add('TopIconJoin','Join','Join compatible objects',face('M3 10 H14 V22 H3 Z')+face('M18 10 H29 V22 H18 Z')+path('M10 16 H22',WHITE,width=3),'LAMYNUS-TOP11-008')
 add('TopIconSplit','Split','Split objects with a cutter',face('M3 8 H13 V26 H3 Z')+face('M19 8 H29 V26 H19 Z')+path('M16 3 V29',WHITE,width=1.7),'LAMYNUS-TOP11-009')
-add('TopIconTrim','Trim','Remove geometry beyond a cutting boundary',path('M3 13 H29',BLUE,width=2.5)+circle(8,25,3,WHITE,1.8)+circle(18,25,3,WHITE,1.8)+path('M10 22 L22 4 M16 22 L6 4',WHITE,width=1.8),'LAMYNUS-TOP11-010')
-add('TopIconRingRail','Ring Rail','Create a ring construction rail',circle(16,16,11)+circle(16,16,7,RED),'LAMYNUS-TOP11-011')
+add('TopIconTrim','Trim','Remove geometry beyond a cutting boundary',path('M3 13 H29',BLUE,width=2.5)+circle(8,25,3,WHITE,1.8)+circle(18,25,3,WHITE,1.8)+finished(plane('M8 22L23 3 19 13 11 23ZM17 23L4 3 12 10 19 22Z', WHITE)),'LAMYNUS-TOP11-010')
+add('TopIconRingRail','Ring Rail','Create a ring construction rail',circle(16,16,11,BLUE,4.5)+circle(16,16,7,RED,2)+path('M6 12Q8 6 15 5',LIGHT,width=2),'LAMYNUS-TOP11-011')
 for key,right in [('Undo',False),('Redo',True)]:
-    geom=path('M7 13 Q21 6 27 23',WHITE,width=2.6)+path('M7 6 V13 H14',WHITE,width=2.6)
+    geom = finished(plane('M2 13L13 3V9C23 9 30 14 29 28Q25 16 13 17V23Z', LIGHT)
+                    + plane('M2 13H13Q25 12 29 28Q25 16 13 17V23Z', BLUE))
     if right:geom='<g transform="translate(32 0) scale(-1 1)">'+geom+'</g>'
     add(key,key,'Reverse an edit' if not right else 'Reapply an undone edit',geom,None,'Native edit operation.')
 for key,name in [('ViewFront','F'),('ViewTop','T'),('ViewRight','R'),('ViewLeft','L'),('ViewRear','B'),('ViewBottom','D')]:
@@ -237,14 +283,17 @@ for key,label,geom,spec in [
  ('Knot','Knot',path('M4 24 C5 3 15 10 16 16 S27 30 28 7',WHITE)+points((16,16),color=BLUE,radius=3),None),
 ]:add('ToolsObjectSnap'+key,label+' Snap','Snap to '+label.lower()+' geometry',geom,'LAMYNUS-SNAP-'+spec if spec else None,'Reference snap cue; knot has no dedicated core spec.')
 add('SnapObjectMaster','O-Snap','Toggle persistent object snaps',
-    path('M7 8 V17 A9 9 0 0 0 25 17 V8',BLUE,width=5)+
-    path('M7 6 V9 M25 6 V9',WHITE,width=5)+points((16,14),color=LIGHT,radius=2.8),
+    finished(plane('M3 5H11V17A5 5 0 0 0 21 17V5H29V17A13 13 0 0 1 3 17Z', DEEP)
+             + plane('M3 5H11V17Q11 23 17 22L23 27Q3 34 3 17Z', BLUE)
+             + plane('M21 5H26V18L21 22Z', BLUE)
+             + plane('M3 4H11V10H3ZM21 4H29V10H21Z', WHITE)
+             + '<circle cx="16" cy="14" r="2.65" fill="#D5E7FF"/>'),
     'LAMYNUS-L3-03-04-001','A magnet and snap point use the blue and white of the SNAPS palette.')
-add('SnapBetween','Between Snap','Find a position between picked points',path('M4 24 L28 8',WHITE)+points((4,24),(28,8),color=BLUE,radius=2.5)+points((16,16),color=WHITE,radius=3),'LAMYNUS-SNAP-009')
+add('SnapBetween','Between Snap','Find a position between picked points',path('M5 24 L27 8',WHITE)+points((5,24),(27,8),color=BLUE,radius=3)+finished(plane('M11 16L16 11 21 16 16 21Z', WHITE)),'LAMYNUS-SNAP-009')
 add('SnapOnSurface','Surface Snap','Snap to a selected surface',patch(WHITE)+points((16,17),color=BLUE,radius=3),'LAMYNUS-SNAP-012')
 add('SnapOnPolysurface','Polysurface Snap','Snap to a selected polysurface',cube(WHITE)+points((10,20),color=BLUE,radius=3),'LAMYNUS-SNAP-011')
 add('GridSnapON','Grid Snap','Snap to construction grid points',grid()+points((12,20),color=BLUE,radius=3),'LAMYNUS-SNAP-013')
-add('OrthoSnapON','Ortho','Constrain orthogonal directions',path('M5 4 V27 H28',WHITE,width=2.3)+path('M5 21 H11 V27',BLUE,width=1.6),'LAMYNUS-SNAP-014')
+add('OrthoSnapON','Ortho','Constrain orthogonal directions',finished(plane('M3 3H8V24H29V29H3Z',WHITE)+plane('M8 16H16V24H8Z',BLUE)),'LAMYNUS-SNAP-014')
 add('PlanarSnapON','Planar','Constrain subsequent points to a plane',patch(TAN)+points((16,17),color=BLUE,radius=3),'LAMYNUS-SNAP-015')
 add('ProjectSnapON','Project Snap','Project snap positions onto the construction plane',patch()+path('M16 3 V20',WHITE,width=1.7)+points((16,20),color=WHITE,radius=3),'LAMYNUS-SNAP-016')
 
@@ -263,21 +312,23 @@ add('InfoSettingsBoxEdit','Box Edit','Edit objects using a bounding box',cube()+
 add('InfoSettingsLibraries','Libraries','Access object libraries',face('M4 5 H11 V27 H4 Z')+face('M13 3 H20 V27 H13 Z')+face('M22 7 H29 V27 H22 Z',LIGHT),'LAMYNUS-INFO-011')
 add('InfoSettingsSelectionFilter','Selection Filter','Configure selectable object types',face('M3 4 H29 L20 15 V27 L12 29 V15 Z'),'LAMYNUS-INFO-012')
 add('InfoSettingsDesignReport','Design Report','Generate a design report',page()+face('M10 12 H21 V18 H10 Z',WHITE)+path('M10 23 H22 M10 26 H19',WHITE,width=1.4),'LAMYNUS-INFO-014')
-gumball=arrow('M16 16 V3','M12 7 L16 3 L20 7',color=GOLD)+arrow('M16 16 L3 28','M3 23 V28 H8',color=RED)+arrow('M16 16 L29 28','M24 28 H29 V23',color='#05D7E5')
+gumball = finished(plane('M16 1L11 8H14.5V17H17.5V8H21Z', GOLD)
+                   + plane('M16 14L7 23 4 20 2 30 12 28 9 25 18 16Z', RED)
+                   + plane('M16 14L25 23 28 20 30 30 20 28 23 25 14 16Z', '#05D7E5'))
 add('InfoSettingsGumballAlignment','Gumball Alignment','Set manipulator alignment',gumball+corners(),'LAMYNUS-INFO-021')
 add('InfoSettingsRelocateGumball','Relocate Gumball','Move the manipulator origin',gumball+points((16,16),color=WHITE,radius=3),'LAMYNUS-INFO-022')
 add('InfoSettingsGumballON','Gumball','Toggle the object manipulator',gumball+circle(16,16,9,BLUE,1.5),'LAMYNUS-INFO-020')
 add('InfoSettingsSmartTargetsGumballON','Smart Targets','Enable smart target manipulator',gumball.replace(GOLD,PINK).replace(RED,PINK).replace('#05D7E5',PINK)+circle(16,16,9,PINK,1.5),'LAMYNUS-INFO-019')
-add('RhinoSmartTrackON','Smart Track','Track temporary snap references',path('M5 26 H27 M5 26 V4 M5 26 L26 5',WHITE,width=1.7)+points((5,26),(26,5),color=BLUE,radius=2.5),'LAMYNUS-INFO-013')
+add('RhinoSmartTrackON','Smart Track','Track temporary snap references',path('M5 26 H27 M5 26 V4 M5 26 L26 5',WHITE,width=1.7)+points((5,26),(26,5),color=BLUE,radius=3.1),'LAMYNUS-INFO-013')
 add('RhinoHistoryON','History','Toggle dependency history',badge(clock(),'M19 20 L29 20 L29 29 L19 29 Z'),'LAMYNUS-INFO-015')
-history=path('M5 7 H26 V26 H15',GOLD,width=2.8)+path('M15 22 L11 26 L15 30',GOLD,width=2.4)
+history=finished(plane('M4 4H28V27H18V31L10 25 18 19V23H24V8H4Z',GOLD)+plane('M4 4H28L24 8H4Z','#FFF391'))
 add('GVHistoryUpdateON','History Update','Toggle dependency updates',history+face('M5 15 L12 20 L5 25 Z',WHITE),'LAMYNUS-INFO-018')
 add('GVHistoryRecordON','History Record','Toggle recording object dependencies',history+points((8,21),color=RED,radius=3),'LAMYNUS-INFO-017')
 add('InfoSettingsGVClearHistory','Clear History','Remove object dependency history',history+path('M3 17 L12 26 M12 17 L3 26',RED,width=2.5),'LAMYNUS-INFO-016')
 add('GridON','Show Grid','Toggle the construction grid',grid()+path('M16 5 V16 H27',RED,width=1.8),'LAMYNUS-DISPLAY-004')
 add('PreviewCutterON','Show Cutters','Toggle cutter preview',badge(grid(),'M23 16 V29 M19 20 H27',color='#F2793A'),'LAMYNUS-DISPLAY-003')
 add('PreviewShadeON','Preview Shade','Toggle shaded preview',circle(16,16,11)+face('M16 5 A11 11 0 0 0 16 27 Z',BLUE,BLUE,.5),'LAMYNUS-DISPLAY-001')
-add('ShadeSelectedOnlyON','Shade Selected','Shade only selected objects',circle(16,16,10)+corners(PINK),'LAMYNUS-DISPLAY-002')
+add('ShadeSelectedOnlyON','Shade Selected','Shade only selected objects',orb(16,16,10,10,BLUE)+corners(PINK),'LAMYNUS-DISPLAY-002')
 add('GVGemView_1','Gem View','Toggle gem display mode',ring()+path('M16 18 H29',RED,width=2),'LAMYNUS-DISPLAY-005')
 add('GVSurfaceView_1','Surface View','Toggle surface display mode',patch(GREEN)+path('M16 7 V26 M5 18 H27',RED,width=1.6),'LAMYNUS-DISPLAY-007')
 
@@ -285,15 +336,15 @@ add('GVSurfaceView_1','Surface View','Toggle surface display mode',patch(GREEN)+
 # existing blue/gold color roles and supply command-specific geometry.
 for key,label,meaning,geom in [
  ('LayerArrow','Layer Expand','Expand layer controls',face('M10 6 L23 16 L10 26 Z','#2678c9','#2678c9',.6)),
- ('LayerLock','Layer Lock','Lock the layer',face('M7 14 H25 V29 H7 Z','#f5b400')+path('M11 14 V8 A5 5 0 0 1 21 8 V14',WHITE,width=2)),
- ('LayerVisibility','Layer Visibility','Toggle layer visibility',face('M3 16 Q16 2 29 16 Q16 30 3 16 Z',WHITE)+circle(16,16,4,'#2678c9')),
+ ('LayerLock','Layer Lock','Lock the layer',face('M7 14 H25 V29 H7 Z','#f5b400')+path('M16 20V24',DEEP,width=2.6)+path('M11 14 V8 A5 5 0 0 1 21 8 V14',WHITE,width=2)),
+ ('LayerVisibility','Layer Visibility','Toggle layer visibility',face('M3 16 Q16 2 29 16 Q16 30 3 16 Z',WHITE)+orb(16,16,5,5,'#2678c9')),
  ('LayerHide','Hide Layers','Hide layer objects',face('M3 16 Q16 2 29 16 Q16 30 3 16 Z',WHITE)+path('M5 27 L27 5','#2678c9',width=2.5)),
- ('LayerShow','Show Layers','Show layer objects',face('M3 16 Q16 2 29 16 Q16 30 3 16 Z',WHITE)+circle(16,16,4,'#2678c9')+path('M16 1 V5 M16 27 V31',WHITE,width=1.6)),
- ('ProjectAdd','New Project','Add a project',path('M16 5 V27 M5 16 H27','#f5b400',width=3.2)),
- ('ProjectOut','Project Out','Save current workspace objects into a project slot',path('M16 24 V5 M8 13 L16 5 L24 13','#f5b400',width=3)+path('M5 23 V28 H27 V23','#2678c9',width=2.5)),
+ ('LayerShow','Show Layers','Show layer objects',face('M3 16 Q16 2 29 16 Q16 30 3 16 Z',WHITE)+orb(16,16,5,5,'#2678c9')+path('M16 1 V5 M16 27 V31',WHITE,width=1.6)),
+ ('ProjectAdd','New Project','Add a project',finished(plane('M13 3H19V13H29V19H19V29H13V19H3V13H13Z','#f5b400')+plane('M13 3H19L16 16H3V13H13Z','#FFDA71'))),
+ ('ProjectOut','Project Out','Save current workspace objects into a project slot',finished(plane('M5 14L16 3 27 14H19V23H13V14Z','#f5b400')+plane('M5 14L16 3V14Z','#FFDA71'))+path('M5 23 V28 H27 V23','#2678c9',width=2.5)),
  ('ProjectIn','Project In','Load project objects into the workspace',folder().replace(BLUE,'#2678c9')+arrow('M29 19 H14','M18 15 L14 19 L18 23',color='#f5b400')),
  ('ProjectSave','Save Project','Save the project',save().replace(BLUE,'#2678c9').replace(LIGHT,'#f5b400')),
- ('ProjectDelete','Delete Project','Delete a project slot',path('M7 7 L25 25 M25 7 L7 25','#e66352',width=3.2)),
+ ('ProjectDelete','Delete Project','Delete a project slot',finished(plane('M4 8L8 4 16 12 24 4 28 8 20 16 28 24 24 28 16 20 8 28 4 24 12 16Z','#e66352')+plane('M4 8L8 4 16 12 24 4 28 8 16 16Z','#FF9485'))),
  ('ProjectManager','Project Manager','Manage saved project slots',folder().replace(BLUE,'#2678c9')+path('M7 19 H11 M15 19 H19 M23 19 H27','#f5b400',width=3)),
  ('ViewIsometric','Isometric View','Set the isometric view',cube('#2678c9')),
 ]:add(key,label,meaning,geom,None,'Native UI / previously authored generic asset; retained existing blue/gold palette. No reference PNG exists.')
@@ -310,6 +361,7 @@ for key,label,geom in [
 
 def svg(key):
     label,meaning,geometry,_,_=CORE_ICONS[key]
+    geometry = artwork('core', key, geometry)
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">\n<title>{html.escape(label)}</title>\n<desc>{html.escape(meaning)}; authored Lamynus vector.</desc>\n{geometry}\n</svg>\n'
 
 

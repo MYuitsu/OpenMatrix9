@@ -1,1 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M6 7h20v18H6z" fill="none" stroke="#eee" stroke-width="2" stroke-dasharray="3 2"/><circle cx="16" cy="16" r="6" fill="#c43b40"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<g stroke-linejoin="round" stroke-linecap="round"><path d="M6 7h20v18H6z" fill="none" stroke="#eee" stroke-width="2" stroke-dasharray="3 2" /><g><clipPath id="ToolbarSubDSelection-p1" clipPathUnits="objectBoundingBox"><path d="M0 0H1L0 1Z" /></clipPath><circle cx="16" cy="16" r="6" fill="#812C39" /><circle cx="16" cy="16" r="6" fill="#c43b40" clip-path="url(#ToolbarSubDSelection-p1)" /></g></g>
+</svg>

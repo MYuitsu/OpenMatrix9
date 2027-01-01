@@ -1,5 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>Merge</title>
 <desc>Two cages joined at their borders. Lamynus TSClay add-on icon; authored vector geometry.</desc>
-<path d="M3 8 H13 V24 H3 Z M19 8 H29 V24 H19 Z" fill="#D92D32" fill-opacity="0.18" stroke="#D92D32" stroke-width="2"/><path d="M14 16 H18 M15.5 13.5 L18 16 L15.5 18.5" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M2 5H11V27H2Z" fill="#930000"/>
+<path d="M2 5H11L2 27Z" fill="#D92D32"/>
+<path d="M2 5H11V27H2Z" stroke="#FF777B" stroke-width="1.5" fill="none"/>
+<path d="M21 5H30V27H21Z" fill="#930000"/>
+<path d="M21 5H30L21 27Z" fill="#D92D32"/>
+<path d="M21 5H30V27H21Z" stroke="#FF777B" stroke-width="1.5" fill="none"/>
+<path d="M9 14H17V10L24 16 17 22V18H9Z" fill="#FFFFFF"/>
+</g>
 </svg>

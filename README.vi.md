@@ -48,15 +48,27 @@ Tệp thực thi nằm trong `target/release/`, nhật ký trong `build/logs/`.
 
 </details>
 
-**Menu trái** mở với Menu chính phía trên Lịch sử. Hàng File–Reset nằm trên cùng. Lịch sử giữ tối đa chín lệnh gần nhất cùng Undo và Redo trên một hàng. Chọn độ chi tiết và chế độ hiển thị ngay trên thanh Display. Ngay dưới Info & Settings, chọn một trong 12 nhóm ở cột trái rồi chọn lệnh trong lưới 5 × 4 bên phải. Hai hàng trải hết chiều ngang phía trên Layers chứa 11 lệnh nhanh và nút F6. Thu gọn Main Menu để ẩn cả hàng trên và khối lệnh. Nếu bạn đã lưu bố cục riêng, ứng dụng giữ bố cục đó. Dùng **View → Lamynus Menus → Reset Menus** để trở về mặc định.
+**Menu trái mặc định** mở với Menu chính phía trên Lịch sử. Hàng File–Reset nằm trên cùng. Lịch sử giữ tối đa chín lệnh gần nhất cùng Undo và Redo trên một hàng. Chọn độ chi tiết và chế độ hiển thị ngay trên thanh Display. Ngay dưới Info & Settings, chọn một trong 12 nhóm ở cột trái rồi chọn lệnh trong lưới 5 × 4 bên phải. Hai hàng trải hết chiều ngang phía trên Layers chứa 11 lệnh nhanh và nút F6. Thu gọn Main Menu để ẩn cả hàng trên và khối lệnh. Nếu bạn đã lưu bố cục riêng, ứng dụng giữ bố cục đó. Dùng **View → Lamynus Menus → Reset Menus** để trở về mặc định.
+
+**Bố cục menu** · Mở **Main Menu → ≡ → Cổ điển** (Classic) để đưa Lịch sử lên trước và đặt 12 nhóm ngang trên lưới 10 × 2. Chọn **Lamynus** để trở lại bố cục gọn. Cũng có thể chọn trong **View → Lamynus Menus**. Cả hai bố cục dùng [bốn màu nền](docs/validation/2026-12-31-lamynus-menu-layouts.md) cho Snaps, Info & Settings, lưới lệnh và lệnh nhanh.
 
 **Mặt nhẫn tròn** · Lamynus [tự chia lưới theo độ cong](docs/validation/2026-12-31-adaptive-surface-display.md) khi hiển thị mặt NURBS chưa cắt. Mở lại mẫu cũ để xem đường tròn mượt hơn mà vẫn giữ nguyên kích thước.
 
 **Ring Rail** · Vào **Options → View → Ring Rail**. **Always on top** mặc định vẽ đường rail màu cam lên trước khối. **Normal depth** để khối gần hơn che đường rail. Các lớp ẩn vẫn được giữ ẩn. Có thể [chuyển Light và High detail](docs/validation/2026-12-31-archive-detail-rail.md) sau khi mở lại tệp chứa BRep.
 
+**Màu nền vùng vẽ** · Mở **Options → View → Viewport background**. Chọn một trong 12 tông dịu hoặc nhấn ô màu cạnh **Custom**. Xem thử trên bốn góc nhìn, chọn **OK** để lưu hoặc **Cancel** để bỏ thay đổi. **Original** khôi phục nền mặc định theo chế độ hiển thị.
+
+**Màu và phông theo vùng** · Vào **Options → Colors & fonts** rồi chọn một trong 16 vùng. Đổi nền, màu chữ và phông cho từng vùng có chữ. Hai cột dock chỉ chọn nền. Nhập tên, chọn **Save profile** rồi **OK** để lưu cả nền vùng vẽ. Dùng **Profile** để đổi bộ màu mà vẫn giữ bố cục. **Reset region** chỉ khôi phục vùng đang chọn. **Cancel** bỏ mọi thay đổi chưa xác nhận.
+
+**Bảng màu Sanzo Wada** · Trong **Colors & fonts**, chọn [Indigo 139](https://www.haishokusokan.com/palettes/139), [Jade 202](https://www.haishokusokan.com/palettes/202) hoặc [Amber 192](https://www.haishokusokan.com/palettes/192). Lamynus đã điều chỉnh độ sáng và độ bão hòa cho nền tối. Mỗi lựa chọn phối lại nền vùng vẽ, menu, Command và màu chữ, giữ nguyên phông. Khi chưa có tệp cài đặt, ứng dụng dùng Indigo.
+
+**Phân biệt các khung** · Display có nền xanh lam, Snaps xanh lục, Info & Settings tím, Main Menu xám đậm, phím tắt và F6 nâu hổ phách. Nếu đang dùng profile cũ, hãy chọn lại theme để áp dụng màu mới. Các mục từ Builder đến Render cao 20–22 px, cách nhau 2 px. Cuộn thanh bên để xem các bảng phía dưới.
+
 <a id="progress"></a>
 
 ## Tiến độ kỹ thuật
+
+**01/01/2027 · Biểu tượng lệnh.** [Bộ biểu tượng mảng khối](docs/images/lamynus-faceted-icons.svg) gồm 602 SVG chính và 16 mẫu tiện ích. [Kiểm tra trên Windows và cách xuất lại](docs/validation/2027-01-01-faceted-icons.md) chỉ áp dụng cho hình vẽ và hiển thị.
 
 [Thao tác chuột trong Main Menu](docs/validation/2026-12-30-menu-mouse.md) đã đối chiếu 289 vị trí biểu tượng với CMD và kiểm nhấp phải ở 273 lời nhắc đầu. Có kiểm kết quả riêng cho 11 thao tác Transform, gọi lại cạnh Fillet Edge, điều khiển khung nhìn, Custom, Reset, Utilities, Measure và Cluster. Chưa kiểm đủ các bước chọn và kéo của mọi lệnh.
 

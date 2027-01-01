@@ -3,6 +3,7 @@ import argparse
 from menu_layout import menu_commands
 import configparser
 import hashlib
+from icon_facets import artwork, palette, finished, plane as panel, edge, tones
 import html
 import json
 from pathlib import Path
@@ -12,7 +13,7 @@ from curve_icons import WHITE, path, arrow, points
 ORANGE='#FF5B05'
 LIGHT='#FF9566'
 RED='#B1050F'
-STYLE='minimal-transform-v2-reviewed'
+STYLE = 'faceted-transform-v1'
 
 def face(d,color=ORANGE,opacity=.28,width=2.2):
     return path(d,color,width=width).replace('fill="none"',f'fill="{color}" fill-opacity="{opacity}"')
@@ -20,11 +21,28 @@ def face(d,color=ORANGE,opacity=.28,width=2.2):
 def rect(x,y,w,h,color=ORANGE):
     return face(f'M{x} {y} H{x+w} V{y+h} H{x} Z',color)
 
+def polar_array():
+    result = ''
+    for i, (x, y) in enumerate([(16, 5.8), (26, 13), (22.25, 24.5), (9.75, 24.5), (6, 13)]):
+        dark, mid, top, rim = (('#BC3100', '#FF4E00', '#FF9575', '#FFD1A2') if i else
+                               ('#FFBE95', '#FFD1A2', '#FFF3C8', '#FFF3C8'))
+        result += (f'<g transform="translate({x} {y})">'
+                   + panel('M-4.4 -2.3 0 -4.6 4.4 -2.3V2.3L0 4.6 -4.4 2.3Z', dark)
+                   + panel('M-4.4 -2.3 0 0V4.6L-4.4 2.3Z', mid)
+                   + panel('M-4.4 -2.3 0 -4.6 4.4 -2.3 0 0Z', top)
+                   + edge('M-4.4 -2.3 0 0 4.4 -2.3', rim, .85) + '</g>')
+    return finished(result + '<circle cx="16" cy="16.5" r="2.15" fill="#FFF3C8"/>')
+
+
 def prism(x=7,y=12,w=12,h=12,d=6,color=ORANGE):
-    # A rectangular front and two projected faces, proportional at every size.
-    return (face(f'M{x} {y} H{x+w} V{y+h} H{x} Z',color)
-        +face(f'M{x} {y} L{x+d} {y-d} H{x+w+d} L{x+w} {y} Z',LIGHT if color==ORANGE else color,.18,1.7)
-        +face(f'M{x+w} {y} L{x+w+d} {y-d} V{y+h-d} L{x+w} {y+h} Z',color,.18,1.7))
+    dark, mid, light = tones(color)
+    return finished(
+        panel(f'M{x} {y}h{w}v{h}h-{w}Z', mid)
+        + panel(f'M{x} {y}l{d} -{d}h{w}l-{d} {d}Z', light)
+        + panel(f'M{x+w} {y}l{d} -{d}v{h}l-{d} {d}Z', dark)
+        + edge(f'M{x} {y}h{w}l{d} -{d}', '#FFF3C8' if color == ORANGE else WHITE, 1.15)
+        + edge(f'M{x+w} {y}v{h}', light, 1))
+
 
 def small(x,y,color=ORANGE):
     return prism(x,y,5,5,2,color)
@@ -84,7 +102,7 @@ DESIGNS={
  7:(rect(3,4,5,24,WHITE)+face('M13 28 Q12 11 26 5 L29 10 Q19 14 19 28 Z')
     +path('M15 21 L20 20 M17 14 L23 15',LIGHT,width=1.4),
     'Straight source bar beside a segmented bent bar, preserving bend rather than a plain curve'),
- 9:(''.join(small(x,y,WHITE if n==0 else ORANGE) for n,(x,y) in enumerate(((3,14),(13,5),(23,14),(13,24))))+points((16,17),radius=1.9),
+ 9:(polar_array(),
     'Use actual tiny cubes around a center; distinguish source from copied objects'),
  10:(standing()+prism(16,8,8,7,3,WHITE)+rect(17,24,10,4)
     +arrow('M22 17 V22','M19 19 L22 22 L25 19'),
@@ -200,6 +218,7 @@ TRANSFORM_ICONS = {k: (*v, DESIGNS[v[2]][0]) for k,v in COMMANDS.items()}
 
 def svg(key):
     label, meaning, spec, geometry = TRANSFORM_ICONS[key]
+    geometry = artwork('transform', key, geometry)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">\n'
             f'<title>{html.escape(label)}</title>\n<desc>{html.escape(meaning)}. '
             f'Lamynus {STYLE}; authored vector geometry.</desc>\n{geometry}\n</svg>\n')
@@ -216,7 +235,7 @@ def write_asset(output_root, key, tooltip=None):
                 'source': 'Lamynus-authored-svg', 'mapping': 'authored-command-symbol', 'status': 'resolved'}
     record = {'symbol': key, 'label': label, 'meaning': meaning, 'style': STYLE,
               'mapping': metadata['mapping'], 'sha256': hashlib.sha256(raw).hexdigest(),
-              'palette': [c for c in (ORANGE, LIGHT, WHITE, RED) if c in raw.decode()],
+              'palette': palette(raw.decode()),
               'spec_id': f'LAMYNUS-TRANSFORM-{spec:03}' if spec else 'LAMYNUS-MATRIXTOOLS-001',
               'semantic_source': 'local Transform spec' if spec else 'local Matrix Tools Smart Pattern spec',
               'design_note': DESIGNS[spec][1]}
@@ -235,11 +254,12 @@ def contact_sheet(keys):
     height = 64 + ((len(keys)+columns-1)//columns)*cell_h
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{columns*cell_w}" height="{height}">',
              '<rect width="100%" height="100%" fill="#333333"/>',
-             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Transform / minimal SVG</text>',
+             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Transform / faceted SVG</text>',
              '<text x="16" y="48" font-family="Arial,sans-serif" font-size="12" fill="#cccccc">40 icons · orange-red objects · peach highlights · white actions · 64px and 24px samples</text>']
     for i,key in enumerate(keys):
         x,y = (i%columns)*cell_w,64+(i//columns)*cell_h
         label,_,_,geometry = TRANSFORM_ICONS[key]
+        geometry = artwork('transform', key, geometry)
         parts += [f'<g transform="translate({x} {y})">',
                   '<rect x="4" y="4" width="152" height="112" rx="4" fill="#696969"/>',
                   f'<text x="12" y="20" font-family="Arial,sans-serif" font-size="11" fill="#dddddd">{i+1:02}</text>',
@@ -260,7 +280,7 @@ def describe_style(report, count):
     report['transform_icon_style'] = {'name': STYLE, 'count': count,
         'source': 'Lamynus-authored-svg', 'generator': 'tools/transform_icons.py',
         'geometry': 'authored geometric primitives; no tracing or embedded bitmaps',
-        'palette_reference': 'orange-red #FF5B05 objects; peach #FF9566 highlights; white source/actions',
+        'palette_reference': 'orange #FF4E00, dark #BC3100 and peach #FF9575 with light source and action cues',
         'priority': 'authored Transform symbols precede legacy image sources'}
     prefix='authored Transform SVG first; '
     if not report.get('asset_policy','').startswith(prefix):

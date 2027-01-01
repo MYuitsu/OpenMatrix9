@@ -1,5 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>Thicken</title>
 <desc>A cage offset into two joined layers. Lamynus TSClay add-on icon; authored vector geometry.</desc>
-<path d="M4 12 Q16 6 28 12" fill="none" stroke="#D92D32" stroke-width="2.4"/><path d="M4 21 Q16 15 28 21" fill="none" stroke="#D92D32" stroke-width="2.4"/><path d="M4 12 V21 M28 12 V21" stroke="#D92D32" stroke-width="2.4"/><path d="M16 9.5 V17.5 M13.5 15 L16 17.8 L18.5 15" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 11Q16 3 29 11V24Q16 16 3 24Z" fill="#930000"/>
+<path d="M3 11Q11 5 22 8L11 20 3 24Z" fill="#D92D32"/>
+<path d="M3 11Q16 3 29 11V24Q16 16 3 24Z" stroke="#FF777B" stroke-width="2" fill="none"/>
+<path d="M16 5V16" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
+<path d="M11 13H21L16 19Z" fill="#FFFFFF"/>
+</g>
 </svg>

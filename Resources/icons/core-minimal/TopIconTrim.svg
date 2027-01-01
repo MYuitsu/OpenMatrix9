@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>Trim</title>
 <desc>Remove geometry beyond a cutting boundary; authored Lamynus vector.</desc>
-<path d="M3 13 H29" fill="none" stroke="#80A9E8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="25" r="3" fill="none" stroke="#FFFFFF" stroke-width="1.8"/><circle cx="18" cy="25" r="3" fill="none" stroke="#FFFFFF" stroke-width="1.8"/><path d="M10 22 L22 4 M16 22 L6 4" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke-linejoin="round" stroke-linecap="round"><path d="M3 13 H29" fill="none" stroke="#80A9E8" stroke-width="2.97" stroke-linecap="round" stroke-linejoin="round" /><circle cx="8" cy="25" r="3" fill="none" stroke="#FFFFFF" stroke-width="1.8" /><circle cx="18" cy="25" r="3" fill="none" stroke="#FFFFFF" stroke-width="1.8" /><g stroke-linecap="round" stroke-linejoin="round"><path d="M8 22L23 3 19 13 11 23ZM17 23L4 3 12 10 19 22Z" fill="#FFFFFF" /></g></g>
 </svg>

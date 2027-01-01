@@ -2,6 +2,7 @@
 //! Compact Lamynus workspace chrome. Buttons keep the shared command dispatcher;
 //! decorative icon identity is separate from accepted operation availability.
 use super::*;
+use crate::dock_layout::MenuLayout;
 use egui::{Align2, FontId, RichText};
 
 #[cfg(test)]
@@ -112,13 +113,19 @@ impl ProfileEditor {
 
 impl MatrixApp {
     pub(super) fn configure_style(&mut self, ctx: &egui::Context) {
+        let scheme = self.options.preview_appearance().scheme;
         if !self.style_ready {
-            self.style_ready = true;
             super::typography::configure_fonts(ctx);
-            theme::install(ctx);
+        }
+        if !self.style_ready || scheme != self.installed_scheme {
+            theme::install(ctx, scheme);
+            self.style_ready = true;
+            self.installed_scheme = scheme;
         }
     }
     pub(super) fn menu_ui(&mut self, ui: &mut egui::Ui) {
+        let menu_paint = self.options.paint(Region::Menu);
+        menu_paint.apply(ui);
         self.menu_rects.clear();
         egui::MenuBar::new().ui(ui, |ui| {
             for name in [
@@ -283,14 +290,14 @@ impl MatrixApp {
                             if label.is_empty() { ui.separator(); continue; }
                             let enabled = kind.is_some() || action == 3 || (action != 0 && !self.controller.is_running());
                             let (rect, response) = ui.allocate_exact_size(egui::vec2(285., 29.), egui::Sense::click());
-                            if enabled && response.hovered() { ui.painter().rect_filled(rect, 0., theme::HOVER); }
+                            if enabled && response.hovered() { ui.painter().rect_filled(rect, 0., menu_paint.tone(theme::HOVER, 0.16)); }
                             if !icon.is_empty() {
                                 let icon_rect = egui::Rect::from_min_size(rect.min + egui::vec2(2., 2.), egui::vec2(25., 25.));
                                 self.icons.paint_with_opacity(ui, icon_rect, icon, if enabled {255} else {100});
                             }
-                            let color = if enabled { PANEL_INK } else { PANEL_MUTED };
-                            ui.painter().text(rect.left_center() + egui::vec2(38., 0.), Align2::LEFT_CENTER, label, FontId::proportional(11.), color);
-                            ui.painter().text(rect.right_center() - egui::vec2(8., 0.), Align2::RIGHT_CENTER, shortcut, FontId::proportional(11.), color);
+                            let color = if enabled { menu_paint.ink(PANEL_INK) } else { menu_paint.tone(PANEL_MUTED, 0.5) };
+                            ui.painter().text(rect.left_center() + egui::vec2(38., 0.), Align2::LEFT_CENTER, label, menu_paint.font(ui, FontId::proportional(11.)), color);
+                            ui.painter().text(rect.right_center() - egui::vec2(8., 0.), Align2::RIGHT_CENTER, shortcut, menu_paint.font(ui, FontId::proportional(11.)), color);
                             if let Some(kind) = kind && action != 7 { self.file_menu_items.insert(kind, rect); }
                             let response = match action {
                                 1 => response.on_hover_text("Import Rhino 3DM"),
@@ -442,6 +449,7 @@ impl MatrixApp {
                         });
                         // Documented menu configuration commands.
                         ui.menu_button("Lamynus Menus", |ui| {
+                            self.menu_layout_options(ui);
                             if ui
                                 .button("Set as Default")
                                 .on_hover_text("Keep this menu configuration for the next start")
@@ -603,7 +611,53 @@ impl MatrixApp {
         }
     }
 
+    fn menu_layout_options(&mut self, ui: &mut egui::Ui) {
+        let vi = self.controller.tr().lang() == lamynus_addons::i18n::Lang::Vi;
+        ui.strong(if vi { "Bố cục menu" } else { "Menu layout" });
+        for (layout, label, hint) in [
+            (MenuLayout::Compact, "Lamynus", if vi {
+                "Nhóm dọc, lưới 5 × 4 phía trên Lớp"
+            } else { "Vertical categories and a 5 × 4 grid above Layers" }),
+            (MenuLayout::Classic, if vi { "Cổ điển" } else { "Classic" }, if vi {
+                "Lịch sử ở trên, nhóm ngang và lưới 10 × 2 trước Hiển thị"
+            } else { "History first, horizontal categories and a 10 × 2 grid above Display" }),
+        ] {
+            let selected = self.dock.menu_layout == layout;
+            if ui.radio(selected, label).on_hover_text(hint).clicked() {
+                if !selected {
+                    self.change_menu_layout(layout);
+                    ui.ctx().request_repaint();
+                }
+                ui.close();
+            }
+        }
+        ui.separator();
+    }
+
+    fn change_menu_layout(&mut self, layout: MenuLayout) {
+        self.dock.set_menu_layout(layout);
+        if self.named_layouts {
+            self.dock_dirty = true;
+            let _ = self.save_dock_layout();
+        } else if let Some(path) = &self.dock_path {
+            // A single-layout workspace keeps other edits in the session until
+            // Set as Default. Persist just the choice against the saved layout.
+            let (mut saved, diagnostics) = DockLayout::load(path, &Limits::default());
+            if !diagnostics.is_empty() {
+                self.note_dock_diagnostics(&diagnostics);
+                return;
+            }
+            saved.set_menu_layout(layout);
+            if let Err(error) = saved.save(path) {
+                self.status.warning(&format!("Menu layout not saved ({error})"));
+            }
+        }
+    }
+
     fn workspace_position_menu(&mut self, ui: &mut egui::Ui, id: SectionId) {
+        if id == SectionId::MainMenu {
+            self.menu_layout_options(ui);
+        }
         for (side, label) in [(DockSide::Left, "Dock left"), (DockSide::Right, "Dock right")] {
             if ui.button(label).clicked() { self.dock_menu_section(id, side); ui.close(); }
         }
@@ -665,8 +719,19 @@ impl MatrixApp {
             self.display_options(ui, detail, mode);
         }
         let response = ui.interact(rect, ui.id().with(("workspace-title",id.key())), Sense::click_and_drag());
-        let accent = section_accent(id);
-        ui.painter().rect_filled(rect, 4, PANEL_ALT);
+        let paint = self.options.section_paint(id);
+        let accent = match id {
+            SectionId::Display | SectionId::Snaps | SectionId::InfoSettings | SectionId::MainMenu =>
+                paint.tone(section_accent(id), 0.68),
+            _ => section_accent(id),
+        };
+        let header = match id {
+            SectionId::Snaps => theme::SNAPS.header,
+            SectionId::InfoSettings => theme::INFO.header,
+            SectionId::MainMenu => theme::COMMANDS.header,
+            _ => PANEL_ALT,
+        };
+        ui.painter().rect_filled(rect, 4, paint.tone(header, 0.09));
         ui.painter().rect_filled(
             Rect::from_min_size(rect.left_top(), Vec2::new(3., rect.height())),
             2,
@@ -676,8 +741,8 @@ impl MatrixApp {
             rect.left_center() + Vec2::new(8., 0.),
             Align2::LEFT_CENTER,
             id.bar_title(),
-            FontId::proportional(11.),
-            PANEL_TITLE,
+            paint.font(ui, FontId::proportional(11.)),
+            paint.ink(PANEL_TITLE),
         );
         // The reserved BUILDER area carries no close box (design review NIT 7):
         // it cannot be rolled up, so a +/− would promise something it refuses.
@@ -687,8 +752,8 @@ impl MatrixApp {
                 rect.right_center() - Vec2::new(6., 0.),
                 Align2::CENTER_CENTER,
                 if state.collapsed { "+" } else { "−" },
-                FontId::proportional(12.),
-                category_text(accent),
+                paint.font(ui, FontId::proportional(12.)),
+                paint.ink(category_text(accent)),
             );
         }
         self.section_rects.insert(id.key(), rect);
@@ -859,13 +924,7 @@ impl MatrixApp {
                 Sense::hover()
             },
         );
-        let fill = if !enabled { PANEL_BG } else if response.hovered() { theme::HOVER } else { theme::BODY };
-        ui.painter().rect_filled(rect, 4, fill);
-        ui.painter().rect_stroke(
-            rect.shrink(0.5), 4,
-            Stroke::new(1., if response.has_focus() { theme::ACCENT } else { theme::EDGE }),
-            egui::StrokeKind::Inside,
-        );
+        paint_icon_tile(ui, &response, enabled);
         // The icon fills more of its existing slot; no extra rows or dock
         // height are needed. A lit edge separates each card from the menu.
         ui.painter().line_segment(
@@ -931,13 +990,7 @@ impl MatrixApp {
             IconColumn::Right => self.right_dock_icon_rects.push(rect),
             IconColumn::None => {}
         }
-        let fill = if response.hovered() { theme::HOVER } else { theme::BODY };
-        ui.painter().rect_filled(rect, 4, fill);
-        ui.painter().rect_stroke(
-            rect.shrink(0.5), 4,
-            Stroke::new(1., if response.has_focus() { theme::ACCENT } else { theme::EDGE }),
-            egui::StrokeKind::Inside,
-        );
+        paint_icon_tile(ui, &response, true);
         ui.painter().line_segment(
             [rect.left_top() + Vec2::new(4., 1.5), rect.right_top() + Vec2::new(-4., 1.5)],
             Stroke::new(1., Color32::from_white_alpha(65)),
@@ -1094,7 +1147,7 @@ impl MatrixApp {
         })
     }
     pub(super) fn sidebar_ui(&mut self, ui: &mut egui::Ui) {
-        ui.visuals_mut().panel_fill = PANEL_BG;
+        ui.visuals_mut().panel_fill = self.options.paint(Region::Left).bg(PANEL_BG);
         // Reserve a narrow gutter: a floating bar covers the far-right menu
         // page buttons, Grid Snap and layer controls on narrow docks.
         ui.spacing_mut().scroll = egui::style::ScrollStyle {
@@ -1123,7 +1176,8 @@ impl MatrixApp {
         // command palette follows the fixed settings. Keep a moved Main Menu
         // together when there is no matching anchor in the left column.
         let index = |id| sections.iter().position(|&item| item == id);
-        let split = index(SectionId::MainMenu).zip(index(SectionId::InfoSettings))
+        let split = self.dock.menu_layout == MenuLayout::Compact
+            && index(SectionId::MainMenu).zip(index(SectionId::InfoSettings))
             .is_some_and(|(menu, info)| {
                 menu < info && index(SectionId::Layers).is_none_or(|layers| info < layers)
             });
@@ -1201,6 +1255,7 @@ impl MatrixApp {
         }
     }
     fn main_menu_strip(&mut self, ui: &mut egui::Ui) {
+        let tabs = self.options.paint(Region::Tabs);
         let top_id = egui::Id::new("main-top-menu");
         let mut top = ui
             .ctx()
@@ -1212,7 +1267,11 @@ impl MatrixApp {
             .floor();
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = top_gap;
-            for index in TOP_ORDER {
+            let order = match self.dock.menu_layout {
+                MenuLayout::Compact => TOP_ORDER,
+                MenuLayout::Classic => [0, 1, 2, 3, 4, TOP_MENUS.len()],
+            };
+            for index in order {
                 let label = TOP_MENUS.get(index).copied().unwrap_or("Reset");
                 let selected = top == Some(index);
                 // Give longer labels room without changing the width of the strip.
@@ -1242,10 +1301,10 @@ impl MatrixApp {
                         "Nhấp phải để sắp xếp biểu tượng"
                     } else { "Right-click to edit menu" })
                 } else { response.on_hover_text(shown.clone()) };
-                let painter = ui.painter();
-                painter.rect_filled(rect, 4, Color32::from_rgb(19, 27, 36));
+                let painter = ui.painter().with_clip_rect(rect);
+                painter.rect_filled(rect, 4, tabs.bg(Color32::from_rgb(19, 27, 36)));
                 if selected {
-                    painter.rect_filled(rect, 4, PANEL_ALT);
+                    painter.rect_filled(rect, 4, tabs.tone(PANEL_ALT, 0.22));
                 }
                 painter.rect_stroke(
                     rect.shrink(0.5),
@@ -1257,8 +1316,8 @@ impl MatrixApp {
                     rect.center(),
                     Align2::CENTER_CENTER,
                     caption,
-                    FontId::proportional(if top_width < 45. { 9.5 } else { 10.5 }),
-                    PANEL_INK,
+                    tabs.font(ui, FontId::proportional(if top_width < 45. { 9.5 } else { 10.5 })),
+                    tabs.ink(PANEL_INK),
                 );
                 ui.ctx().memory_mut(|memory| {
                     memory
@@ -1282,32 +1341,71 @@ impl MatrixApp {
     }
 
     fn main_menu_palette(&mut self, ui: &mut egui::Ui) {
+        let main = self.options.paint(Region::Main);
+        let quick = self.options.paint(Region::Shortcuts);
+        let main_band = main.band(theme::COMMANDS);
+        let quick_band = quick.band(theme::SHORTCUTS);
         let top_id = egui::Id::new("main-top-menu");
         let mut top = ui
             .ctx()
             .memory(|memory| memory.data.get_temp::<Option<usize>>(top_id).flatten());
         self.main_category_rects.clear();
-        // Reserve the whole panel before drawing either column. The categories
-        // and quick actions stay put when switching to a short or empty page.
-        const COLS: usize = 5;
-        const PAGE_SIZE: usize = COLS * 4;
+        // Both arrangements address the same 20 commands per page.
+        const PAGE_SIZE: usize = 20;
+        let classic = self.dock.menu_layout == MenuLayout::Classic;
         let width = ui.available_width();
-        let nav_width = (width * 0.22).round().clamp(62., 82.);
-        let tools_width = (width - nav_width - 6.).max(5.);
         let scale = self.palette_icon_scale();
-        let edge = (((tools_width - 8.) / 5.).min(38.) * scale).floor().max(1.);
-        let quick_edge = (((width - 15.) / 6.).min(32.) * scale).floor().max(1.);
-        let quick_height = quick_edge * 2. + 2.;
-        let grid_height = (19. + 4. * edge + 3.).max(167.);
-        let height = grid_height + 4. + quick_height;
+        let (nav_cols, cols, quick_cols) = if classic {
+            (if width >= 278. { 6 } else { 4 }, 10, 12)
+        } else {
+            (1, 5, 6)
+        };
+        let nav_width = if classic {
+            (width + 1.) / nav_cols as f32 - 1.
+        } else {
+            (width * 0.27).round().clamp(74., 94.)
+        };
+        let tools_width = (width - if classic { 24. } else { nav_width + 6. }).max(5.);
+        let edge = if classic {
+            (((tools_width - 9.) / 10.).min(34.) * scale).floor().max(1.)
+        } else {
+            (((tools_width - 8.) / 5.).min(38.) * scale).floor().max(1.)
+        };
+        let quick_edge = if classic {
+            (((width - 11.) / 12.).min(32.) * scale).floor().max(1.)
+        } else {
+            (((width - 15.) / 6.).min(32.) * scale).floor().max(1.)
+        };
+        let quick_height = if classic { quick_edge } else { quick_edge * 2. + 2. };
+        // Category targets have their own minimum pitch, independent of icon scaling.
+        let nav_height = if ui.ctx().content_rect().height() < 800. { 20. } else { 22. };
+        let nav_gap = 2.;
+        let nav_rows = CATEGORIES.len().div_ceil(nav_cols);
+        let nav_total = nav_rows as f32 * (nav_height + nav_gap) - nav_gap;
+        let title_height = nav_height + nav_gap;
+        let grid_height = if classic {
+            (2. * edge + 2.).max(48.)
+        } else {
+            (title_height + 4. * edge + 3.).max(nav_total)
+        };
+        let nav_space = if classic { nav_total + 3. } else { 0. };
+        let height = nav_space + grid_height + 4. + quick_height;
         let (panel, _) = ui.allocate_exact_size(Vec2::new(width, height), Sense::hover());
-        let nav_height = (grid_height - 11.) / 12.;
-        let mut y = panel.top();
+        let quick_top = panel.bottom() - quick_height;
+        let (commands, shortcuts) = panel.split_top_bottom_at_y(quick_top - 2.);
+        ui.painter().rect_filled(commands, 3, main_band.background);
+        ui.painter().rect_filled(shortcuts, 3, quick_band.background);
+        let command_style = main_band.style(ui);
+        let shortcut_style = quick_band.style(ui);
         let mut active_color = JEWELRY;
-        for (categories, accent) in CATEGORY_GROUPS {
-            for i in categories {
+        for (group, (categories, accent)) in CATEGORY_GROUPS.into_iter().enumerate() {
+            for (slot, i) in categories.into_iter().enumerate() {
+                let pos = if classic { i } else { group * 4 + slot };
                 let rect = Rect::from_min_size(
-                    egui::pos2(panel.left(), y),
+                    panel.left_top() + Vec2::new(
+                        (pos % nav_cols) as f32 * (nav_width + 1.),
+                        (pos / nav_cols) as f32 * (nav_height + nav_gap),
+                    ),
                     Vec2::new(nav_width, nav_height),
                 );
                 self.main_category_rects.insert(i, rect);
@@ -1327,21 +1425,24 @@ impl MatrixApp {
                 painter.rect_filled(rect, 3, if selected {
                     accent
                 } else if response.hovered() {
-                    SELECTED_CARD
+                    main.tone(SELECTED_CARD, 0.15)
                 } else {
-                    Color32::from_rgb(19, 27, 36)
+                    main.tone(Color32::from_rgb(19, 27, 36), 0.045)
                 });
-                if !selected {
+                if !selected && !classic {
                     painter.vline(rect.left() + 1., (rect.top() + 3.)..=(rect.bottom() - 3.), Stroke::new(2., accent));
                 }
+                let mut font = main.font(ui, super::typography::semibold(ui.ctx(), if classic { 10. } else { 12. }));
+                let text_width = painter.layout_no_wrap(label.clone(), font.clone(), PANEL_INK).size().x;
+                let padding = if classic { 3. } else { 10. };
+                font.size *= ((nav_width - padding) / text_width.max(1.)).clamp(0.8, 1.);
                 painter.text(
-                    rect.left_center() + Vec2::new(5., 0.),
-                    Align2::LEFT_CENTER,
+                    if classic { rect.center() } else { rect.left_center() + Vec2::new(7., 0.) },
+                    if classic { Align2::CENTER_CENTER } else { Align2::LEFT_CENTER },
                     label,
-                    super::typography::semibold(ui.ctx(), if nav_width < 74. { 10. } else { 11. }),
-                    if selected { Color32::from_rgb(15, 24, 31) } else { category_text(accent) },
+                    font,
+                    if selected { Color32::from_rgb(15, 24, 31) } else { main.ink(category_text(accent)) },
                 );
-                y += nav_height + 1.;
             }
         }
         let category = CATEGORIES[self.main_category];
@@ -1373,41 +1474,50 @@ impl MatrixApp {
         let page_id = egui::Id::new(("main-menu-page", palette_name));
         let mut page = ui.ctx().memory(|m| m.data.get_temp::<usize>(page_id))
             .unwrap_or(0).min(pages - 1);
-        let left = panel.right() - tools_width;
+        let left = if classic { panel.left() } else { panel.right() - tools_width };
+        let grid_top = panel.top() + if classic { nav_space } else { title_height };
         let page_width = (tools_width * 0.6 / pages as f32).min(23.);
-        let title = Rect::from_min_max(
-            egui::pos2(left, panel.top()),
-            egui::pos2(panel.right() - page_width * pages as f32 - 3., panel.top() + 18.),
-        );
-        ui.painter().with_clip_rect(title).text(
-            title.left_center(), Align2::LEFT_CENTER, self.controller.tr().menu(palette_name),
-            super::typography::semibold(ui.ctx(), 12.), category_text(active_color),
-        );
-        for index in 0..pages {
-            let x = panel.right() - (pages - index) as f32 * page_width;
-            let rect = Rect::from_min_size(
-                egui::pos2(x, panel.top()), Vec2::new((page_width - 2.).max(1.), 18.),
+        if !classic {
+            let title = Rect::from_min_max(
+                egui::pos2(left, panel.top()),
+                egui::pos2(panel.right() - page_width * pages as f32 - 3., panel.top() + nav_height),
             );
+            ui.painter().with_clip_rect(title).text(
+                title.left_center(), Align2::LEFT_CENTER, self.controller.tr().menu(palette_name),
+                main.font(ui, super::typography::semibold(ui.ctx(), 12.)), main.ink(category_text(active_color)),
+            );
+        }
+        for index in 0..pages {
+            let rect = if classic {
+                let step = ((grid_height + 1.) / pages as f32).min(23.);
+                Rect::from_min_size(
+                    egui::pos2(panel.right() - 21., grid_top + index as f32 * step),
+                    Vec2::new(21., (step - 1.).max(1.)),
+                )
+            } else {
+                let x = panel.right() - (pages - index) as f32 * page_width;
+                Rect::from_min_size(egui::pos2(x, panel.top()), Vec2::new((page_width - 2.).max(1.), nav_height))
+            };
             let button = ui.interact(rect, page_id.with(index), Sense::click());
             #[cfg(any(test, feature = "test-fixtures"))]
             ui.ctx().data_mut(|d| d.insert_temp(page_id.with(index), rect));
             if button.clicked() {
                 page = index;
             }
-            menu_key(ui, &button, &(index + 1).to_string(), page == index, active_color);
+            menu_key(ui, &button, &(index + 1).to_string(), page == index, active_color, main_band.header, main);
         }
         ui.ctx().memory_mut(|m| m.data.insert_temp(page_id, page));
         let saved_edge = self.column_icon_edge;
         self.column_icon_edge = edge;
         let start = page * PAGE_SIZE;
-        let grid_top = panel.top() + 19.;
-        let quick_top = panel.bottom() - quick_height;
-        let row_step = (grid_height - 19. - edge) / 3.;
+        let row_step = if classic { grid_height - edge } else { (grid_height - title_height) / 4. };
+        let row_inset = if classic { 0. } else { ((row_step - edge) * 0.5).round() };
         for index in start..(start + PAGE_SIZE).min(count) {
             let slot = index - start;
-            let x = left + (slot % COLS) as f32 * (tools_width - edge) / 4.;
-            let y = grid_top + (slot / COLS) as f32 * row_step;
+            let x = left + (slot % cols) as f32 * (tools_width - edge) / (cols - 1) as f32;
+            let y = grid_top + row_inset + (slot / cols) as f32 * row_step;
             let mut cell = menu_cell(ui, ("command", palette_name, index), x, y, edge);
+            cell.set_style(command_style.clone());
             if let Some(name) = palette.get(index) {
                 self.feature_icon(&mut cell, "", name);
             } else {
@@ -1421,15 +1531,16 @@ impl MatrixApp {
                 "No pinned commands"
             };
             ui.painter().text(egui::pos2(left, grid_top + 4.), Align2::LEFT_TOP,
-                hint, FontId::proportional(11.), PANEL_MUTED);
+                hint, main.font(ui, FontId::proportional(11.)), main.ink(PANEL_MUTED));
         }
-        ui.painter().hline(panel.x_range(), quick_top - 2., Stroke::new(1., PANEL_EDGE));
+        main_band.outline(ui, commands);
         self.column_icon_edge = quick_edge;
-        let step = (width - quick_edge) / 5.;
+        let step = (width - quick_edge) / (quick_cols - 1) as f32;
         for (index, name) in toolbar_palette("Top 11").iter().enumerate() {
-            let x = panel.left() + (index % 6) as f32 * step;
-            let y = quick_top + (index / 6) as f32 * (quick_edge + 2.);
+            let x = panel.left() + (index % quick_cols) as f32 * step;
+            let y = quick_top + (index / quick_cols) as f32 * (quick_edge + 2.);
             let mut cell = menu_cell(ui, ("quick", name), x, y, quick_edge);
+            cell.set_style(shortcut_style.clone());
             let response = self.top11_icon(&mut cell, name);
             ui.ctx().memory_mut(|memory| {
                 memory.data.insert_temp(egui::Id::new(("top11-sidebar", name)), response.rect);
@@ -1448,7 +1559,8 @@ impl MatrixApp {
         if f6.clicked() {
             self.open_context_actions(ui.ctx());
         }
-        menu_key(ui, &f6, "F6", self.f6_open, JEWELRY);
+        menu_key(ui, &f6, "F6", self.f6_open, JEWELRY, quick_band.header, quick);
+        quick_band.outline(ui, shortcuts);
         ui.ctx()
             .memory_mut(|memory| memory.data.insert_temp(top_id, top));
     }
@@ -1456,6 +1568,12 @@ impl MatrixApp {
     /// Body of one Matrix menu section. Builders open in the reserved area below
     /// Projects; the slot itself never owns a builder model.
     pub(super) fn sidebar_section_ui(&mut self, ui: &mut egui::Ui, id: SectionId) {
+        let paint = self.options.section_paint(id);
+        let original = ui.style().clone();
+        let start = ui.available_rect_before_wrap().left_top();
+        let backdrop = (paint.bg(Color32::TRANSPARENT) != Color32::TRANSPARENT)
+            .then(|| ui.painter().add(egui::Shape::Noop));
+        paint.apply(ui);
         match id {
             SectionId::IconHistory => {
                 // Reserve the same height for an empty or full history. Nine
@@ -1522,6 +1640,11 @@ impl MatrixApp {
                 self.builder_slot_rect = Some(ui.available_rect_before_wrap());
             }
         }
+        if let Some(index) = backdrop {
+            let end = egui::pos2(ui.max_rect().right(), ui.min_rect().bottom().max(start.y));
+            ui.painter().set(index, egui::Shape::rect_filled(Rect::from_min_max(start, end), 3, paint.bg(PANEL_BG)));
+        }
+        ui.set_style(original);
     }
     /// PROJECTS: the Project Manager area of the left column.
     /// BUILDERS: the builder panel in the space below the Project Manager. The tab row
@@ -2202,7 +2325,7 @@ impl MatrixApp {
     /// menus the user docked there. Each menu keeps the same title bar behavior
     /// (roll up, reorder, re-dock, float).
     pub(super) fn right_dock_ui(&mut self, ui: &mut egui::Ui) {
-        ui.visuals_mut().panel_fill = PANEL_BG;
+        ui.visuals_mut().panel_fill = self.options.paint(Region::Right).bg(PANEL_BG);
         ui.set_min_width(ui.available_width());
         self.right_dock_icon_rects.clear();
         let sections: Vec<_> = self.dock.right_sections().into_iter()
@@ -2228,12 +2351,13 @@ impl MatrixApp {
             let mut float = false;
             let mut drag_started = false;
             ui.horizontal(|ui| {
+                self.options.section_paint(*id).apply(ui);
                 let arrow = if state.collapsed { "+" } else { "−" };
                 let response = ui
                     .add(
                         egui::Button::selectable(
                             !state.collapsed,
-                            RichText::new(format!("{arrow} {}", id.bar_title())).color(PANEL_TITLE),
+                            RichText::new(format!("{arrow} {}", id.bar_title())).color(self.options.section_paint(*id).ink(PANEL_TITLE)),
                         )
                         .sense(Sense::click_and_drag()),
                     )
@@ -2306,10 +2430,12 @@ impl MatrixApp {
     /// Always-visible status/error line. It shows the current state, keeps an
     /// unacknowledged failure on screen and never consumes Escape.
     pub(super) fn status_bar_ui(&mut self, ui: &mut egui::Ui) {
+        let status = self.options.paint(Region::Status);
+        status.apply(ui);
         let (kind, message) = self.presented_status();
         let color = match kind {
-            StatusKind::Ready => Color32::from_rgb(206, 228, 206),
-            StatusKind::Info => Color32::WHITE,
+            StatusKind::Ready => status.ink(Color32::from_rgb(206, 228, 206)),
+            StatusKind::Info => status.ink(Color32::WHITE),
             StatusKind::Warning => Color32::from_rgb(255, 226, 150),
             StatusKind::Error => Color32::from_rgb(255, 168, 158),
         };
@@ -2384,7 +2510,7 @@ impl MatrixApp {
                     .add(
                         egui::Label::new(
                             RichText::new(&summary)
-                                .color(Color32::from_gray(205))
+                                .color(status.ink(Color32::from_gray(205)))
                                 .size(10.),
                         )
                         .truncate(),
@@ -2683,19 +2809,35 @@ fn menu_cell(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, x: f
         .layout(egui::Layout::top_down(egui::Align::Min)))
 }
 
-fn menu_key(ui: &egui::Ui, button: &egui::Response, text: &str, active: bool, accent: Color32) {
+fn paint_icon_tile(ui: &egui::Ui, response: &egui::Response, enabled: bool) {
+    let base = &ui.visuals().widgets.noninteractive;
+    let fill = if !enabled {
+        ui.visuals().panel_fill
+    } else if response.hovered() {
+        theme::HOVER
+    } else {
+        base.bg_fill
+    };
+    let edge = if response.has_focus() { theme::ACCENT } else { base.bg_stroke.color };
+    ui.painter().rect_filled(response.rect, 4, fill);
+    ui.painter().rect_stroke(
+        response.rect.shrink(0.5), 4, Stroke::new(1., edge), egui::StrokeKind::Inside,
+    );
+}
+
+fn menu_key(ui: &egui::Ui, button: &egui::Response, text: &str, active: bool, accent: Color32, idle: Color32, paint: appearance::Paint) {
     let painter = ui.painter().with_clip_rect(button.rect);
     let bg = if active {
         accent
     } else if button.hovered() {
-        SELECTED_CARD
+        paint.tone(SELECTED_CARD, 0.16)
     } else {
-        PANEL_ALT
+        idle
     };
     painter.rect_filled(button.rect, 4, bg);
     painter.text(button.rect.center(), Align2::CENTER_CENTER, text,
-        super::typography::semibold(ui.ctx(), 11.),
-        if active { Color32::from_rgb(15, 24, 31) } else { category_text(accent) },
+        paint.font(ui, super::typography::semibold(ui.ctx(), 11.)),
+        if active { Color32::from_rgb(15, 24, 31) } else { paint.ink(category_text(accent)) },
     );
 }
 
@@ -4011,6 +4153,34 @@ mod chrome_tests {
         assert_eq!(app.controller.document(), &before);
         app.controller.redo().unwrap();
         assert_eq!(app.controller.document(), &after);
+    }
+
+    #[test]
+    fn main_menu_category_targets_are_separated_and_clickable_at_the_edges() {
+        for height in [720., 1000.] {
+            let mut app = MatrixApp::new(Document::new("category targets")).unwrap();
+            let context = egui::Context::default();
+            let size = Vec2::new(1280., height);
+            for _ in 0..3 {
+                window_frame(&mut app, &context, size, vec![]);
+            }
+            let mut targets: Vec<_> = (0..CATEGORIES.len())
+                .map(|i| (i, app.main_category_rect(i).unwrap()))
+                .collect();
+            targets.sort_by(|a, b| a.1.top().total_cmp(&b.1.top()));
+            assert!(targets.windows(2).all(|w| w[1].1.top() - w[0].1.bottom() >= 2.));
+            for (i, rect) in targets {
+                assert!(rect.width() >= 74. && rect.height() >= if height < 800. { 20. } else { 22. });
+                let at = if i % 2 == 0 {
+                    rect.left_top() + Vec2::splat(2.)
+                } else {
+                    rect.right_bottom() - Vec2::splat(2.)
+                };
+                window_frame(&mut app, &context, size, pointer(at, true));
+                window_frame(&mut app, &context, size, pointer(at, false));
+                assert_eq!(app.main_category, i, "{}", CATEGORIES[i]);
+            }
+        }
     }
 
     #[test]

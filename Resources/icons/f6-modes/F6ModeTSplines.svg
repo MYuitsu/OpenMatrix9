@@ -1,5 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <title>F6 T-Splines mode</title>
-  <path d="M2 8h14m-7 0v17" fill="none" stroke="#e1e4de" stroke-width="3.3"/>
-  <path d="M28 10c-4-3-10-3-10 2 0 5 10 3 10 9 0 5-7 6-11 2" fill="none" stroke="#9ff862" stroke-width="3.3" stroke-linecap="round"/>
+<title>F6 T-Splines mode</title>
+<g stroke-linejoin="round" stroke-linecap="round"><g stroke-linecap="round" stroke-linejoin="round"><path d="M2 7H16V11H11V26H7V11H2Z" fill="#E1E4DE" /><path d="M7 11H11V23L7 26Z" fill="#98A99A" /><path d="M28 9C24 6 18 7 18 12S28 15 28 21C28 26 21 27 17 23" stroke="#9FF862" stroke-width="4" fill="none" /></g></g>
 </svg>

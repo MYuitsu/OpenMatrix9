@@ -27,4 +27,5 @@ class SurfaceExportTests(unittest.TestCase):
             self.assertIn(key,report['authored_symbols'])
             self.assertNotIn(key,report['shifted_icons'])
             self.assertTrue(ini[key]['image'].endswith('.svg'))
-            self.assertIn('#5FCB62',(output/ini[key]['image']).read_text())
+            for color in ('#0C7F0E', '#32BE3A', '#7FDA83'):
+                self.assertIn(color, (output / ini[key]['image']).read_text())

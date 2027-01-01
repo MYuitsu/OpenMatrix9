@@ -698,14 +698,23 @@ impl MatrixApp {
         let detail_width = width - tree_width - 32.;
         let id = egui::Id::new("undo-settings");
         let top = ((available.y - height - 90.) * 0.5).max(0.);
+        // Do not darken the actual viewport while comparing background swatches.
+        let backdrop = if page.unwrap_or_else(options::view).shows_background() {
+            Color32::TRANSPARENT
+        } else {
+            Color32::from_black_alpha(68)
+        };
         super::theme::modal(ctx, id)
             .area(egui::Modal::default_area(id).anchor(egui::Align2::CENTER_TOP, egui::vec2(0., top)))
-            .backdrop_color(Color32::from_black_alpha(68))
+            .backdrop_color(backdrop)
             .show(ctx, |ui| {
                 options::style_dialog(ui);
                 ui.set_width(width);
                 ui.horizontal(|ui| {
                     ui.label(egui::RichText::new("Lamynus Options").font(super::typography::semibold(ctx, 19.)));
+                    if ui.button("Colors & fonts").on_hover_text("Customize regions and save appearance profiles").clicked() {
+                        page = Some(options::appearance_page());
+                    }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         open = !ui.button("×").on_hover_text("Close Options").clicked();
                     });

@@ -3,6 +3,7 @@ import argparse
 from menu_layout import menu_commands
 import configparser
 import hashlib
+from icon_facets import artwork, palette, orb
 import html
 import json
 from pathlib import Path
@@ -17,7 +18,7 @@ BEAD = '#FF67D0'
 ORANGE = '#F3782B'
 ORANGE_LIGHT = '#FF9C5C'
 GOLD = '#FFD705'
-STYLE = 'minimal-settings-v1-reviewed'
+STYLE = 'faceted-settings-v1'
 SHARED = {'ClayooCreationClayooBezel'}
 
 
@@ -49,8 +50,10 @@ def prong(x=16,y=15,height=18,width=6):
 
 
 def bead(x,y,r=4):
-    return (f'<circle cx="{x}" cy="{y}" r="{r}" fill="{PINK}" fill-opacity=".35" stroke="{BEAD}" stroke-width="2.2"/>'
-            +path(f'M{x-r*.4} {y-r*.25} Q{x-r*.2} {y-r*.6} {x+r*.25} {y-r*.55}',LIGHT,width=1.5))
+    return orb(x,y,r,r,BEAD)
+
+
+
 
 
 SETTINGS_ICONS = {
@@ -85,7 +88,7 @@ SETTINGS_ICONS = {
      face('M3 7 H29 V23 L23 29 H3 Z')+path('M3 23 H23 L29 17 M23 23 V29',LIGHT,width=1.6)
      +gem(9,13,5)+gem(22,13,5)+clock()),
  'BuilderBeadOnCrv': ('Bead on Curve / Milgrain','Set beads along a curve to create milgrain','LAMYNUS-SETTING-012',
-     path('M3 27 Q13 13 29 5',WHITE,width=1.8)+bead(6,24,3.5)+bead(13,17,3.5)+bead(21,11,3.5)+bead(28,6,2.5)),
+     path('M3 27 Q13 13 29 5',WHITE,width=1.8)+bead(6,24,3.5)+bead(13,17,3.5)+bead(21,11,3.5)+bead(27,6,2.8)),
  'BuilderChannelBorderCurve': ('Channel Border Curve','Create an offset border curve around a group of gem curves','LAMYNUS-SETTING-013',
      path('M7 5 Q16 1 25 5 L27 25 Q16 31 5 25 Z',PINK,width=2.6)
      +ellipse(16,10,5,3,WHITE,width=1.5)+ellipse(16,21,5,3,WHITE,width=1.5)
@@ -110,6 +113,7 @@ NOTES = {
 def svg(key):
     if key in SHARED: return subd_svg(key)
     label, meaning, spec, geometry = SETTINGS_ICONS[key]
+    geometry = artwork('settings', key, geometry)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">\n'
             f'<title>{html.escape(label)}</title>\n<desc>{html.escape(meaning)}. '
             f'Lamynus {STYLE}; authored vector geometry.</desc>\n{geometry}\n</svg>\n')
@@ -127,7 +131,7 @@ def write_asset(output_root, key, tooltip=None):
                 'source': 'Lamynus-authored-svg', 'mapping': 'authored-command-symbol', 'status': 'resolved'}
     record = {'symbol': key, 'label': label, 'meaning': meaning, 'style': STYLE,
               'mapping': metadata['mapping'], 'sha256': hashlib.sha256(raw).hexdigest(),
-              'palette': [c for c in (PINK, DARK, LIGHT, BEAD, ORANGE, ORANGE_LIGHT, GOLD, WHITE) if c in raw.decode()],
+              'palette': palette(raw.decode()),
               'spec_id': spec,
               'semantic_source': 'local spec matched by command meaning' if spec else 'reference-cue-only',
               'reference_image': f'icons/rgb-plus5/ButtonIcons/{key}_1.png',
@@ -149,11 +153,12 @@ def contact_sheet(keys):
     height = 64 + ((len(keys)+columns-1)//columns)*cell_h
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{columns*cell_w}" height="{height}">',
              '<rect width="100%" height="100%" fill="#333333"/>',
-             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Settings / minimal SVG</text>',
+             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Settings / faceted SVG</text>',
              '<text x="16" y="48" font-family="Arial,sans-serif" font-size="12" fill="#cccccc">12 icons · pink settings · orange scallop cutter · gold History · shared SubD bezel · 64px and 24px samples</text>']
     for i,key in enumerate(keys):
         x,y = (i%columns)*cell_w,64+(i//columns)*cell_h
         label,_,_,geometry = SETTINGS_ICONS[key]
+        geometry = artwork('settings', key, geometry)
         parts += [f'<g transform="translate({x} {y})">',
                   '<rect x="4" y="4" width="152" height="124" rx="4" fill="#696969"/>',
                   f'<text x="12" y="20" font-family="Arial,sans-serif" font-size="11" fill="#dddddd">{i+1:02}</text>',

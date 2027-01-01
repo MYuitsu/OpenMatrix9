@@ -1,1 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M4 23 14 7l14 8-10 12z" fill="#ccc" stroke="#eee" stroke-width="1.5"/><path d="M8 8h15M8 12h10" stroke="#d34642" stroke-width="2"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<g stroke-linejoin="round" stroke-linecap="round"><g><clipPath id="ToolbarVisibilityClippingPlane-p1" clipPathUnits="objectBoundingBox"><path d="M0 0H1L0 1Z" /></clipPath><path d="M4 23 14 7l14 8-10 12z" fill="#868690" /><path d="M4 23 14 7l14 8-10 12z" fill="#ccc" clip-path="url(#ToolbarVisibilityClippingPlane-p1)" /><path d="M4 23 14 7l14 8-10 12z" fill="none" stroke="#eee" stroke-width="1.1" /></g><path d="M8 8h15M8 12h10" stroke="#d34642" stroke-width="2" /></g>
+</svg>

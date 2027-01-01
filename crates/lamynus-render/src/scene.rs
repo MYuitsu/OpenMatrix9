@@ -996,6 +996,27 @@ impl SceneBatch {
         clear: bool,
         lighting: Option<&wgpu::TextureView>,
     ) -> Result<wgpu::Buffer, RenderError> {
+        self.encode_view_pass_with_background(encoder, colour_view, resolve_view, depth_view, camera,
+            width, height, style, clear, lighting, None)
+    }
+
+    /// An optional clear colour does not change depth testing, the overlay
+    /// pipeline, or the load operation for a pass that preserves prior draws.
+    #[allow(clippy::too_many_arguments)]
+    pub fn encode_view_pass_with_background(
+        &mut self,
+        encoder: &mut wgpu::CommandEncoder,
+        colour_view: &wgpu::TextureView,
+        resolve_view: Option<&wgpu::TextureView>,
+        depth_view: &wgpu::TextureView,
+        camera: Camera,
+        width: u32,
+        height: u32,
+        style: ScenePass,
+        clear: bool,
+        lighting: Option<&wgpu::TextureView>,
+        background: Option<wgpu::Color>,
+    ) -> Result<wgpu::Buffer, RenderError> {
         self.flush_uploads();
         let view_projection = camera.view_projection(width as f32 / height as f32);
         let frustum = Frustum::from_view_projection(view_projection);
@@ -1161,12 +1182,12 @@ impl SceneBatch {
                     resolve_target: resolve_view,
                     ops: wgpu::Operations {
                         load: if clear {
-                            wgpu::LoadOp::Clear(wgpu::Color {
+                            wgpu::LoadOp::Clear(background.unwrap_or(wgpu::Color {
                                 r: 0.05,
                                 g: 0.05,
                                 b: 0.08,
                                 a: 1.0,
-                            })
+                            }))
                         } else {
                             wgpu::LoadOp::Load
                         },

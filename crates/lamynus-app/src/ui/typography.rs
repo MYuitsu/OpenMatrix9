@@ -25,6 +25,10 @@ pub(super) fn configure_fonts(ctx: &egui::Context) {
                 FontFamily::Name(SEMIBOLD.into()),
             ),
             ("consola.ttf", "lamynus-consolas", FontFamily::Monospace),
+            ("arial.ttf", "Arial", FontFamily::Name("Arial".into())),
+            ("tahoma.ttf", "Tahoma", FontFamily::Name("Tahoma".into())),
+            ("georgia.ttf", "Georgia", FontFamily::Name("Georgia".into())),
+            ("verdana.ttf", "Verdana", FontFamily::Name("Verdana".into())),
         ] {
             if let Ok(bytes) = std::fs::read(directory.join(file)) {
                 let mut data = FontData::from_owned(bytes);
@@ -35,11 +39,8 @@ pub(super) fn configure_fonts(ctx: &egui::Context) {
                         ..Default::default()
                     });
                 fonts.font_data.insert(name.into(), Arc::new(data));
-                fonts
-                    .families
-                    .get_mut(&family)
-                    .unwrap()
-                    .insert(0, name.into());
+                let fallback = fonts.families[&FontFamily::Proportional].clone();
+                fonts.families.entry(family).or_insert(fallback).insert(0, name.into());
             }
         }
     }

@@ -208,6 +208,22 @@
     }
   ],
   "runtime_implementation": {
+    "wada_palettes_20270101": {
+      "updated_at": "2027-01-01T09:04:45+07:00",
+      "status": "windows_scope_verified",
+      "traceability": [
+        "LAMYNUS-L3-01-06-006",
+        "docs/validation/2027-01-01-wada-palettes.md"
+      ],
+      "scope": "Workspace background coordinated with the selected appearance preset.",
+      "evidence": "Ten focused tests passed. Compared three muted Wada adaptations in the Windows UI on the 602-object copy. Verified fresh Indigo, Jade and Amber via Options, and 16 stored regions. Logs cargo-20270101-090202-946507-13064.log and cargo-20270101-090317-983703-18596.log."
+    },
+    "viewport_background_20270101": {
+      "status": "SCOPED_WINDOWS_VALIDATED",
+      "scope": "Options View and Appearance Colors preview and persist 12 muted viewport backgrounds, custom RGB or original mode defaults. Contrast-aware grid lines preserve axis colors.",
+      "evidence": "docs/validation/2027-01-01-viewport-background.md",
+      "manual_gate_promoted": false
+    },
     "mesh_mouse_20261230": {
       "date": "2026-12-30",
       "status": "EGUI_PARTIAL_MANUAL_PENDING",

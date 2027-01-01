@@ -646,6 +646,135 @@ fn workspace_header_drags_keep_snap_project_layer_and_pending_line() {
     }
 }
 
+fn choose_menu_layout(app: &mut MatrixApp, ctx: &egui::Context, label: &str) {
+    let bar = app.section_rect("main-menu").unwrap();
+    click(app, ctx, Pos2::new(bar.right() + 9., bar.center().y));
+    let popup = frame(app, ctx, vec![]);
+    let at = popup.shapes.iter().find_map(|shape| match &shape.shape {
+        egui::Shape::Text(text) if text.galley.job.text == label =>
+            Some(text.visual_bounding_rect().center()),
+        _ => None,
+    }).expect("menu layout radio in Main Menu position menu");
+    click(app, ctx, at);
+    for _ in 0..3 { frame(app, ctx, vec![]); }
+}
+
+#[test]
+fn classic_menu_switch_saves_only_the_choice_and_preserves_pending_line() {
+    use lamynus_app::dock_layout::MenuLayout;
+    let path = owned_layout_path("classic");
+    let (mut app, ctx) = startup(Some(path.clone()));
+    app.controller.set_grid_snap(true);
+    app.controller.submit("Line").unwrap();
+    app.controller.submit("2,3,0").unwrap();
+    let before = app.controller.document().clone();
+    app.dock_menu_section(SectionId::Projects, DockSide::Right);
+    app.dock.menu_icons.insert("Custom".into(), vec!["CurveLineSingleLine".into()]);
+    choose_menu_layout(&mut app, &ctx, "Classic");
+    assert_eq!(app.dock.menu_layout, MenuLayout::Classic);
+    assert_eq!(app.dock.menu_icons["Custom"], ["CurveLineSingleLine"]);
+    assert_eq!(app.dock.section(SectionId::Projects).dock, DockSide::Right);
+    assert!(app.controller.grid_snap());
+    assert_eq!(app.controller.point_constraint_base().unwrap().xyz(), [2., 3., 0.]);
+    assert_eq!(app.controller.document(), &before);
+    app.controller.submit("7,8,0").unwrap();
+    assert_eq!(app.controller.document().entities.len(), 1);
+    app.controller.undo().unwrap();
+    assert!(app.controller.document().entities.is_empty());
+
+    let (mut opened, ctx) = startup(Some(path.clone()));
+    assert_eq!(opened.dock.menu_layout, MenuLayout::Classic);
+    assert_eq!(opened.dock.section(SectionId::Projects).dock, DockSide::Left);
+    assert!(opened.dock.menu_icons.is_empty());
+    assert!(opened.section_rect("icon-history").unwrap().top() < opened.section_rect("main-menu").unwrap().top());
+    choose_menu_layout(&mut opened, &ctx, "Lamynus");
+    assert_eq!(opened.dock.menu_layout, MenuLayout::Compact);
+    assert!(opened.main_category_rect(0).unwrap().top() > opened.section_rect("info-settings").unwrap().bottom());
+    assert_eq!(startup(Some(path.clone())).0.dock.menu_layout, MenuLayout::Compact);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn classic_menu_uses_the_same_line_command_and_stays_with_its_profile() {
+    use lamynus_app::{dock_layout::MenuLayout, layout_profiles::ProfileAction};
+    let path = owned_layout_path("classic-profile");
+    let (mut app, ctx) = startup(Some(path.clone()));
+    app.edit_layout_profile(ProfileAction::Duplicate("Studio")).unwrap();
+    choose_menu_layout(&mut app, &ctx, "Classic");
+    app.edit_layout_profile(ProfileAction::Startup("Studio")).unwrap();
+    let (mut reopened, ctx) = startup(Some(path.clone()));
+    assert_eq!(reopened.dock.menu_layout, MenuLayout::Classic);
+    let line = lamynus_app::menu_catalog::CURVE.iter()
+        .position(|icon| *icon == "CurveLineSingleLine").unwrap();
+    let at = reopened.rail_icon_rects[2 + line].center();
+    click(&mut reopened, &ctx, at);
+    assert_eq!(reopened.controller.running_feature(), Some(lamynus_app::session::LINE));
+    reopened.controller.submit("2,3,0").unwrap();
+    reopened.edit_layout_profile(ProfileAction::Switch("Lamynus")).unwrap();
+    assert_eq!(reopened.dock.menu_layout, MenuLayout::Compact);
+    assert_eq!(reopened.controller.point_constraint_base().unwrap().xyz(), [2., 3., 0.]);
+    reopened.controller.submit("4,6,0").unwrap();
+    assert_eq!(reopened.controller.document().entities.len(), 1);
+    reopened.controller.undo().unwrap();
+    assert!(reopened.controller.document().entities.is_empty());
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn classic_menu_positions_and_color_bands_follow_the_selected_layout() {
+    use lamynus_app::dock_layout::MenuLayout;
+    for width in [240., 300., 460.] {
+        let (mut app, ctx) = startup(None);
+        app.dock.set_size(PanelId::LeftRail, width);
+        for layout in [MenuLayout::Classic, MenuLayout::Compact] {
+            app.dock.set_menu_layout(layout);
+            for _ in 0..3 { frame(&mut app, &ctx, vec![]); }
+            let output = frame(&mut app, &ctx, vec![]);
+            let rail = app.sidebar_rect.unwrap();
+            let commands = &app.rail_icon_rects[2..22];
+            let quick = |name: &'static str| ctx.data(|d| {
+                d.get_temp::<Rect>(egui::Id::new(("top11-sidebar", name))).unwrap()
+            });
+            let first = quick("Duplicate");
+            let band = |at: Pos2| output.shapes.iter().find_map(|shape| match &shape.shape {
+                egui::Shape::Rect(r) if r.rect.width() > rail.width() * 0.85
+                    && r.rect.width() <= rail.width() && r.rect.height() < 220.
+                    && r.rect.contains(at) && r.fill != egui::Color32::TRANSPARENT => Some(r.fill),
+                _ => None,
+            }).expect("painted full-width section behind the icons");
+            let below = |key| app.section_rect(key).unwrap().left_bottom() + Vec2::new(8., 10.);
+            let colors = [band(below("snaps")), band(below("info-settings")),
+                band(commands[0].center()), band(first.center())];
+            for (i, color) in colors.iter().enumerate() {
+                assert!(!colors[..i].contains(color), "independent bands at {width}: {colors:?}");
+            }
+            if layout == MenuLayout::Classic {
+                let top = [0, 1, 2, 3, 4, 5].map(|id| app.top_menu_rect(id).unwrap());
+                assert!(top.windows(2).all(|p| p[0].right() <= p[1].left()));
+                let categories = std::array::from_fn::<_, 12, _>(|i| app.main_category_rect(i).unwrap());
+                assert!(categories.windows(2).all(|p| p[0].right() <= p[1].left() || p[0].bottom() < p[1].top()));
+                assert!(categories[11].bottom() < commands[0].top());
+                assert!(commands[9].bottom() < commands[10].top());
+                for row in commands.chunks_exact(10) {
+                    assert!(row.windows(2).all(|p| p[0].right() <= p[1].left() && p[0].top() == p[1].top()));
+                }
+                assert!(commands[19].bottom() < first.top());
+                assert_eq!(first.center().y, quick("RingRail").center().y);
+                assert!(first.bottom() < app.section_rect("display").unwrap().top());
+                let page = egui::Id::new(("main-menu-page", "Curve"));
+                let second = ctx.data(|d| d.get_temp::<Rect>(page.with(1usize))).unwrap();
+                assert!(commands[9].right() < second.left());
+                click(&mut app, &ctx, second.center());
+                assert_eq!(ctx.data(|d| d.get_temp::<usize>(page)), Some(1));
+                for (id, category) in categories.iter().enumerate() {
+                    click(&mut app, &ctx, category.center());
+                    assert_eq!(app.main_menu_category(), id);
+                }
+            }
+        }
+    }
+}
+
 #[test]
 fn compact_main_menu_follows_its_own_visibility_and_dock() {
     let (mut app, ctx) = startup(None);

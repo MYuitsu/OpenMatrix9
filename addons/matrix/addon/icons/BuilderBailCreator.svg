@@ -1,5 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>Bail Creator</title>
 <desc>Pendant bail loop over a pendant top. Lamynus Builder add-on icon; authored vector geometry.</desc>
-<path d="M10 20 V11 C10 3 22 3 22 11 V20" fill="none" stroke="#D92D32" stroke-width="3.2" stroke-linecap="round"/><path d="M13 19 V12 C13 7.5 19 7.5 19 12 V19" fill="none" stroke="#FF6065" stroke-width="1.4" stroke-linecap="round"/><path d="M6 21 H26 L22 29 H10 Z" fill="#FFFFFF" fill-opacity="0.15" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M10 21V10C10 2 22 2 22 10V21" stroke="#930000" stroke-width="7" fill="none"/>
+<path d="M9 20V10C9 2 21 2 21 10V21" stroke="#D92D32" stroke-width="4" fill="none"/>
+<path d="M8 17V10Q8 6 13 5" stroke="#FF777B" stroke-width="2" fill="none"/>
+<path d="M4 20H28L22 29H10Z" fill="#9EABB8"/>
+<path d="M4 20H28L16 29Z" fill="#FFFFFF"/>
+</g>
 </svg>

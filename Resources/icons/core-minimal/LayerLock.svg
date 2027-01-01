@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>Layer Lock</title>
 <desc>Lock the layer; authored Lamynus vector.</desc>
-<path d="M7 14 H25 V29 H7 Z" fill="#f5b400" fill-opacity="0.16" stroke="#f5b400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 14 V8 A5 5 0 0 1 21 8 V14" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke-linejoin="round" stroke-linecap="round"><g><clipPath id="LayerLock-p1" clipPathUnits="objectBoundingBox"><path d="M0 0H1L0 1Z" /></clipPath><path d="M7 14 H25 V29 H7 Z" stroke-linecap="round" stroke-linejoin="round" fill="#9F7711" /><path d="M7 14 H25 V29 H7 Z" stroke-linecap="round" stroke-linejoin="round" fill="#f5b400" clip-path="url(#LayerLock-p1)" /><path d="M7 14 H25 V29 H7 Z" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#F8CE57" stroke-width="1.4" /></g><path d="M16 20V24" fill="none" stroke="#315EA8" stroke-width="3.09" stroke-linecap="round" stroke-linejoin="round" /><path d="M11 14 V8 A5 5 0 0 1 21 8 V14" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></g>
 </svg>

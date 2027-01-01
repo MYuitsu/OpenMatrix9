@@ -275,6 +275,7 @@ pub struct GpuViewport {
     show_z: bool,
     z_pass: Option<z_buffer::Pass>,
     grid_visibility: crate::display::GridVisibility,
+    background: Option<[u8; 3]>,
     transparent_background: bool,
     last_mode: Option<DisplayMode>,
     last_camera: Option<lamynus_scene::camera::Camera>,
@@ -420,6 +421,7 @@ pub struct RefinementKey {
     hidden_sources: HiddenSources,
     mode: DisplayMode,
     grid: crate::display::GridVisibility,
+    background: Option<[u8; 3]>,
     size: (u32, u32),
     generation: u64,
 }
@@ -430,12 +432,14 @@ impl RefinementKey {
             && self.selection == other.selection && self.cplane == other.cplane
             && self.preview == other.preview && self.hidden_sources == other.hidden_sources
             && self.size == other.size && self.mode == other.mode && self.grid == other.grid
+            && self.background == other.background
     }
     pub(crate) fn same_input_basis(self, other: Self) -> bool {
         self.document == other.document && self.scene == other.scene && self.scene_publication == other.scene_publication && self.camera == other.camera
             && self.selection == other.selection && self.cplane == other.cplane
             && self.preview == other.preview && self.hidden_sources == other.hidden_sources
             && self.size == other.size && self.mode == other.mode && self.grid == other.grid
+            && self.background == other.background
     }
 }
 
@@ -817,7 +821,7 @@ impl Default for ViewportRenderRequest {
         }
     }
 }
-type OverlayKey = (lamynus_core::identity::DocumentId, u64, u64, u64, u32, u64, HiddenSources, uuid::Uuid, Option<uuid::Uuid>, crate::display::GridVisibility);
+type OverlayKey = (lamynus_core::identity::DocumentId, u64, u64, u64, u32, u64, HiddenSources, uuid::Uuid, Option<uuid::Uuid>, crate::display::GridVisibility, Option<[u8; 3]>);
 
 #[cfg(test)]
 mod presentation_snapshot_tests {
@@ -1259,7 +1263,8 @@ mod presentation_snapshot_tests {
 fn overlay_matches(actual: OverlayKey, wanted: OverlayKey, moving: bool) -> bool {
     actual == wanted || (moving
         && actual.0 == wanted.0 && actual.1 == wanted.1 && actual.2 == wanted.2
-        && actual.3 == wanted.3 && actual.4 == wanted.4 && actual.6 == wanted.6 && actual.7 == wanted.7 && actual.8 == wanted.8 && actual.9 == wanted.9)
+        && actual.3 == wanted.3 && actual.4 == wanted.4 && actual.6 == wanted.6 && actual.7 == wanted.7 && actual.8 == wanted.8 && actual.9 == wanted.9
+        && actual.10 == wanted.10)
 }
 #[cfg(test)]
 mod overlay_cache_tests {
@@ -1267,8 +1272,19 @@ mod overlay_cache_tests {
     use lamynus_core::identity::{DocumentId, ObjectId};
 
     #[test]
+    fn viewport_background_contrasts_grid_on_dark_and_light_colors() {
+        assert_eq!(super::grid_tint([35,37,41], false), [56,58,62,255]);
+        assert_eq!(super::grid_tint([35,37,41], true), [80,82,86,255]);
+        assert_eq!(super::grid_tint([225,225,225], true), [180,180,180,255]);
+        assert_eq!(super::grid_tint([255,0,0], false), [255,21,21,255]);
+    }
+
+    #[test]
     fn moving_overlay_can_reuse_point_scale_but_never_stale_hidden_sources() {
-        let key = (DocumentId::new(), 1, 2, 3, 4, 5, None, uuid::Uuid::new_v4(), None, crate::display::GridVisibility::default());
+        let key = (DocumentId::new(), 1, 2, 3, 4, 5, None, uuid::Uuid::new_v4(), None, crate::display::GridVisibility::default(), None);
+        let mut recolored = key;
+        recolored.10 = Some([35, 37, 41]);
+        assert!(!overlay_matches(key, recolored, true));
         let mut zoomed = key;
         zoomed.5 += 1;
         assert!(overlay_matches(key, zoomed, true));
@@ -1548,6 +1564,7 @@ impl GpuViewport {
             show_z: false,
             z_pass: None,
             grid_visibility: Default::default(),
+            background: None,
             transparent_background: false,
             last_mode: None,
             last_camera: None,
@@ -2290,6 +2307,13 @@ impl GpuViewport {
             self.last_revision = None;
         }
     }
+    pub(crate) fn set_background(&mut self, background: Option<[u8; 3]>) {
+        if self.background != background {
+            self.background = background;
+            self.last_revision = None;
+            self.refinement = None;
+        }
+    }
     pub(crate) fn set_grid_visibility(&mut self, grid: crate::display::GridVisibility) {
         if self.grid_visibility != grid {
             self.grid_visibility = grid;
@@ -2320,6 +2344,7 @@ impl GpuViewport {
                 && key.selection == selection && key.preview == preview
                 && key.cplane == cplane && key.hidden_sources == hidden_sources && key.size == self.size
                 && key.mode == mode && key.grid == self.grid_visibility
+                && key.background == self.background
         })
     }
     pub fn refinement_ms(&self) -> Option<f64> {
@@ -2596,6 +2621,7 @@ impl GpuViewport {
             scene.publication,
             temporary,
             self.grid_visibility,
+            self.background,
         );
         // Orbit/pan preserve point size; moving zoom reuses its last point markers until settling.
         let overlay_valid = self.overlays.as_ref().is_some_and(|o| overlay_matches(o.key, key, self.moving));
@@ -2617,6 +2643,7 @@ impl GpuViewport {
                         && o.key.7 == key.7
                         && o.key.8 == key.8
                         && o.key.9 == key.9
+                        && o.key.10 == key.10
                         && o.fixed.pending_upload_bytes() == 0
                         && o.moving.pending_upload_bytes() == 0
                         && o.ghost.pending_upload_bytes() == 0
@@ -2649,6 +2676,7 @@ impl GpuViewport {
                             samples,
                             share_world,
                             key.9,
+                            key.10,
                         );
                         let selected_guides = if share_world {
                             lamynus_render::overlay::OverlayBatch::on_top(state.device.clone(), state.queue.clone(), samples)
@@ -2918,6 +2946,7 @@ impl GpuViewport {
                 hidden_sources,
                 mode: self.display_mode,
                 grid: self.grid_visibility,
+                background: self.background,
                 size: (width, height),
                 generation: self.request.generation,
             });
@@ -3170,13 +3199,19 @@ impl GpuViewport {
                 let mut main_camera = None;
                 let mut ghost_camera = None;
                 let clear_faces = guides && !self.transparent_background;
+                // The viewport target is Rgba8Unorm, like the encoded grid colours.
+                let background = self.background.map(|rgb| {
+                    let [r, g, b] = rgb.map(|channel| f64::from(channel) / 255.);
+                    wgpu::Color { r, g, b, a: 1. }
+                });
                 if !clear_faces {
                     let _pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                         label: Some("wireframe clear"),
                         color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                             view: &render_colour, depth_slice: None, resolve_target: target,
                             ops: wgpu::Operations {
-                                load: wgpu::LoadOp::Clear(if self.transparent_background {wgpu::Color::TRANSPARENT} else {wgpu::Color::BLACK}),
+                                load: wgpu::LoadOp::Clear(if self.transparent_background {wgpu::Color::TRANSPARENT}
+                                    else {background.unwrap_or(wgpu::Color::BLACK)}),
                                 store: wgpu::StoreOp::Store,
                             },
                         })],
@@ -3200,7 +3235,7 @@ impl GpuViewport {
                         DisplayMode::Rendered => ScenePass::Rendered,
                         _ => ScenePass::Opaque,
                     };
-                    main_camera = match gpu.batch.encode_view_pass(
+                    main_camera = match gpu.batch.encode_view_pass_with_background(
                         encoder,
                         &render_colour,
                         face_resolve,
@@ -3209,6 +3244,7 @@ impl GpuViewport {
                         width,
                         height,
                         style, clear_faces, self.lighting.as_ref().and_then(|l| l.texture.as_ref()),
+                        background,
                     ) {
                         Ok(buffer) => Some(buffer),
                         Err(_) => return false,
@@ -3925,7 +3961,14 @@ fn build_shared_world_lines(
     world
 }
 
-/// One object's triangles in world space, or `None` when it has no mesh or no transform.
+fn grid_tint([r, g, b]: [u8; 3], major: bool) -> [u8; 4] {
+    // Keep grid lines quiet on dark tones and invert the contrast on bright custom colours.
+    let bright = 299 * u32::from(r) + 587 * u32::from(g) + 114 * u32::from(b) >= 128_000;
+    let step = if major { 45 } else { 21 };
+    let [r, g, b] = [r, g, b].map(|c| if bright { c.saturating_sub(step) } else { c.saturating_add(step) });
+    [r, g, b, 255]
+}
+
 fn build_lines(
     state: &RenderState,
     scene: Option<&PresentationScene>,
@@ -3935,6 +3978,7 @@ fn build_lines(
     samples: u32,
     share_world: bool,
     visibility: crate::display::GridVisibility,
+    background: Option<[u8; 3]>,
 ) -> (
     lamynus_render::overlay::OverlayBatch,
     lamynus_render::overlay::OverlayBatch,
@@ -3953,7 +3997,11 @@ fn build_lines(
     if let Ok(grid) = lamynus_scene::grid::Grid::new(cplane) {
         for line in grid.lines {
             if if line.axis { visibility.axes } else { visibility.lines } {
-                fixed.grid_line(line.start, line.end, line.color.map(|x| x as f32 / 255.));
+                let color = match background {
+                    Some(rgb) if !line.axis => grid_tint(rgb, line.major),
+                    _ => line.color,
+                };
+                fixed.grid_line(line.start, line.end, color.map(|x| x as f32 / 255.));
             }
         }
     }

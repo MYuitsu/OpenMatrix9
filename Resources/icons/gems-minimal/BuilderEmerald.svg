@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>Emerald Builder</title>
-<desc>Create a clipped-corner emerald cut with precise dimensions. Lamynus minimal-gems-v1-reviewed; authored vector geometry.</desc>
-<path d="M10 3 H22 L27 8 V24 L22 29 H10 L5 24 V8 Z" fill="#3E88C8" fill-opacity="0.35" stroke="#7CB8F5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8 H20 L22 10 V22 L20 24 H12 L10 22 V10 Z M5 8 L10 10 M27 8 L22 10 M5 24 L10 22 M27 24 L22 22" fill="none" stroke="#CDE7FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<desc>Create a clipped-corner emerald cut with precise dimensions. Lamynus faceted-gems-v1; authored vector geometry.</desc>
+<g stroke-linejoin="round" stroke-linecap="round"><g stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H22L27 8V24L22 29H10L5 24V8Z" fill="#0081C0" /><path d="M5 8L10 3H22L27 8L21 12H10L5 24Z" fill="#C9EEFF" /><path d="M5 24L10 17H22L27 24L22 29H10Z" fill="#56B2E4" /><path d="M10 3L13 9H19L22 3Z" fill="#75C2FE" /><path d="M5 8L11 11V21L5 24Z" fill="#00BDEF" /><path d="M12 8H20L22 10V22L20 24H12L10 22V10Z" fill="#0081C0" /><path d="M12 8H20L22 10L10 22V10Z" fill="#56B2E4" /><path d="M12 8H20L22 10V22L20 24H12L10 22V10Z" stroke="#C9EEFF" stroke-width="1.35" fill="none" /><path d="M10 3H22L27 8V24L22 29H10L5 24V8Z" stroke="#CDE7FF" stroke-width="1.3" fill="none" /></g></g>
 </svg>

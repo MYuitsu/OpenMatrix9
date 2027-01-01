@@ -365,8 +365,13 @@ impl MatrixApp {
         };
         let mut destination = None;
         let mut close = false;
+        let paint = match tool {
+            ToolPanel::CommandHistory => self.options.paint(super::Region::History),
+            ToolPanel::F6 => self.options.paint(super::Region::Shortcuts),
+            _ => self.options.paint(super::Region::Tools),
+        };
         let header = egui::Frame::new()
-            .fill(theme::HEADER)
+            .fill(paint.tone(theme::HEADER, 0.09))
             .stroke(if readable {
                 Stroke::new(1., theme::EDGE)
             } else {
@@ -374,6 +379,7 @@ impl MatrixApp {
             })
             .inner_margin(2)
             .show(ui, |ui| {
+                paint.apply(ui);
                 ui.horizontal(|ui| {
                     let collapse = ui.small_button(if state.collapsed { "+" } else { "−" });
                     if collapse.clicked() {
@@ -381,7 +387,7 @@ impl MatrixApp {
                     }
                     let reserve = if tool == ToolPanel::F6 { 104. } else if readable { 62. } else { 52. };
                     let width = (ui.available_width() - reserve).max(24.);
-                    let mut label = egui::RichText::new(&title).color(theme::TITLE).strong();
+                    let mut label = egui::RichText::new(&title).color(paint.ink(theme::TITLE)).strong();
                     let height = if readable {
                         label = label.size(theme::TOOL_TITLE_SIZE);
                         26.
@@ -487,13 +493,14 @@ impl MatrixApp {
             }
         }
         if !self.dock.section(id).collapsed {
-            egui::Frame::new()
-                .fill(theme::BODY)
+            let body = egui::Frame::new()
+                .fill(paint.bg(theme::BODY))
                 .inner_margin(if readable { 7 } else { 3 })
                 .show(ui, |ui| {
                     if readable {
                         theme::readable_tool_style(ui);
                     }
+                    paint.apply(ui);
                     ui.scope_builder(
                         egui::UiBuilder::new().id(egui::Id::new(("lamynus-tool-body", tool.key()))),
                         |ui| {
@@ -520,6 +527,9 @@ impl MatrixApp {
                         },
                     );
                 });
+            if tool == ToolPanel::F6 {
+                paint.band(theme::SHORTCUTS).outline(ui, body.response.rect);
+            }
             if side != DockSide::Floating {
                 let (_, grip) =
                     ui.allocate_exact_size(Vec2::new(ui.available_width(), 5.), Sense::drag());

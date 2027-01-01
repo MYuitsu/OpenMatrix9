@@ -178,6 +178,46 @@
     }
   ],
   "runtime_implementation": {
+    "sidebar_targets_20270101": {
+      "updated_at": "2027-01-01T10:02:30+07:00",
+      "status": "windows_scope_verified",
+      "traceability": [
+        "LAMYNUS-L3-03-07-001",
+        "docs/validation/2027-01-01-sidebar-colors-and-click-targets.md"
+      ],
+      "scope": "Five distinct panel colors per theme, including the floating F6 panel.",
+      "evidence": "14 focused Rust tests passed, including 24 edge clicks across two sizes and five distinct regions per Wada palette. Windows Indigo desktop, 602 objects, Cutters edge and floating F6. Logs cargo-20270101-095957-172208-12456.log and cargo-20270101-100059-100092-35072.log."
+    },
+    "wada_palettes_20270101": {
+      "updated_at": "2027-01-01T09:04:45+07:00",
+      "status": "windows_scope_verified",
+      "traceability": [
+        "LAMYNUS-L3-03-07-001",
+        "docs/validation/2027-01-01-wada-palettes.md"
+      ],
+      "scope": "Three preset palettes for shared UI, menus and sidebar with existing font overrides retained.",
+      "evidence": "Ten focused tests passed. Compared three muted Wada adaptations in the Windows UI on the 602-object copy. Verified fresh Indigo, Jade and Amber via Options, and 16 stored regions. Logs cargo-20270101-090202-946507-13064.log and cargo-20270101-090317-983703-18596.log."
+    },
+    "appearance_profiles_20270101": {
+      "updated_at": "2027-01-01T08:34:00+07:00",
+      "status": "windows_scope_verified",
+      "traceability": [
+        "LAMYNUS-L3-03-07-001",
+        "docs/validation/2027-01-01-appearance-profiles.md"
+      ],
+      "scope": "Regional menu and sidebar appearance overrides independent of dock layout.",
+      "evidence": "Nine focused tests passed with 16 MiB test stack. Verified menu color and font selection, profile save, 16 regional values and restart on an isolated desktop with 602 objects. Logs cargo-20270101-083117-500161-13808.log and cargo-20270101-083215-654274-36188.log."
+    },
+    "lamynus_menu_layouts_20261231": {
+      "updated_at": "2026-12-31T19:20:59+07:00",
+      "status": "windows_scope_verified",
+      "traceability": [
+        "LAMYNUS-L3-03-07-001",
+        "docs/validation/2026-12-31-lamynus-menu-layouts.md",
+        "crates/lamynus-app/tests/shell_docking.rs"
+      ],
+      "evidence": "Two menu layouts and four color regions verified at three widths. The active Line survives a switch, completion and Undo. User profiles persist."
+    },
     "lamynus_feature_identifiers_20261231": {
       "updated_at": "2026-12-31T18:06:22+07:00",
       "status": "windows_scope_verified",

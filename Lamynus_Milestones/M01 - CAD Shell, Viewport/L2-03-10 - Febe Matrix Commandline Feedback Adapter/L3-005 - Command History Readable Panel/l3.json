@@ -201,6 +201,26 @@
     }
   ],
   "runtime_implementation": {
+    "wada_palettes_20270101": {
+      "updated_at": "2027-01-01T09:04:45+07:00",
+      "status": "windows_scope_verified",
+      "traceability": [
+        "LAMYNUS-L3-03-10-005",
+        "docs/validation/2027-01-01-wada-palettes.md"
+      ],
+      "scope": "Coordinated Command prompt and history colors, selected with the workspace palette.",
+      "evidence": "Ten focused tests passed. Compared three muted Wada adaptations in the Windows UI on the 602-object copy. Verified fresh Indigo, Jade and Amber via Options, and 16 stored regions. Logs cargo-20270101-090202-946507-13064.log and cargo-20270101-090317-983703-18596.log."
+    },
+    "appearance_profiles_20270101": {
+      "updated_at": "2027-01-01T08:34:00+07:00",
+      "status": "windows_scope_verified",
+      "traceability": [
+        "LAMYNUS-L3-03-10-005",
+        "docs/validation/2027-01-01-appearance-profiles.md"
+      ],
+      "scope": "Independent Command input and history colors and fonts in named profiles.",
+      "evidence": "Nine focused tests passed with 16 MiB test stack. Verified menu color and font selection, profile save, 16 regional values and restart on an isolated desktop with 602 objects. Logs cargo-20270101-083117-500161-13808.log and cargo-20270101-083215-654274-36188.log."
+    },
     "date": "2026-10-22",
     "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
     "target": "standalone Rust Lamynus",

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>O-Snap</title>
 <desc>Toggle persistent object snaps; authored Lamynus vector.</desc>
-<path d="M7 8 V17 A9 9 0 0 0 25 17 V8" fill="none" stroke="#80A9E8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 6 V9 M25 6 V9" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="14" r="3.2199999999999998" fill="#D5E7FF"/>
+<g stroke-linejoin="round" stroke-linecap="round"><g stroke-linecap="round" stroke-linejoin="round"><path d="M3 5H11V17A5 5 0 0 0 21 17V5H29V17A13 13 0 0 1 3 17Z" fill="#315EA8" /><path d="M3 5H11V17Q11 23 17 22L23 27Q3 34 3 17Z" fill="#80A9E8" /><path d="M21 5H26V18L21 22Z" fill="#80A9E8" /><path d="M3 4H11V10H3ZM21 4H29V10H21Z" fill="#FFFFFF" /><circle cx="16" cy="14" r="2.65" fill="#D5E7FF" /></g></g>
 </svg>

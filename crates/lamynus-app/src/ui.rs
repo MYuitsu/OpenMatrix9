@@ -109,6 +109,8 @@ mod file_audit;
 mod file_success_audit;
 mod files;
 mod undo_settings;
+mod appearance;
+use appearance::Region;
 mod options;
 mod layer_dialogs;
 mod startup_audit;
@@ -724,6 +726,7 @@ pub struct MatrixApp {
     #[cfg(test)]
     toolbar_tab: usize,
     pub(crate) style_ready: bool,
+    installed_scheme: Option<theme::Scheme>,
     /// Live rectangles of the Matrix menu title bars, keyed by section key.
     pub section_rects: BTreeMap<&'static str, Rect>,
     /// The menu currently being dragged, with the last finite pointer position
@@ -1514,6 +1517,7 @@ impl MatrixApp {
             #[cfg(test)]
             toolbar_tab: 0,
             style_ready: false,
+            installed_scheme: None,
             section_rects: BTreeMap::new(),
             tool_host: Default::default(),
             section_drag: None,
@@ -5794,7 +5798,7 @@ impl MatrixApp {
             .exact_size(21.)
             .frame(
                 egui::Frame::new()
-                    .fill(theme::HEADER)
+                    .fill(self.options.paint(Region::Menu).bg(theme::HEADER))
                     .inner_margin(3),
             )
             .show(ui, |ui| {
@@ -5812,7 +5816,7 @@ impl MatrixApp {
             .min_size(dock_layout::LEFT_RAIL_MIN)
             .max_size(dock_layout::LEFT_RAIL_MAX)
             .resizable(true)
-            .frame(egui::Frame::new().fill(chrome::PANEL_BG).inner_margin(2))
+            .frame(egui::Frame::new().fill(self.options.paint(Region::Left).bg(chrome::PANEL_BG)).inner_margin(2))
             .show(ui, |ui| {
                 self.sidebar_rect = Some(ui.max_rect());
                 // Icons follow the OUTER width (inner content plus frame chrome).
@@ -5839,7 +5843,7 @@ impl MatrixApp {
             .min_size(dock_layout::COMMAND_MIN)
             .max_size(dock_layout::COMMAND_MAX)
             .resizable(true)
-            .frame(egui::Frame::new().fill(command::COMMAND_BG).inner_margin(3))
+            .frame(egui::Frame::new().fill(self.options.paint(Region::History).bg(command::COMMAND_BG)).inner_margin(3))
             .show(ui, |ui| {
                 ui.set_min_height(ui.available_height());
                 self.command_ui(ui);
@@ -5858,7 +5862,7 @@ impl MatrixApp {
                 .min_size(dock_layout::RIGHT_DOCK_MIN)
                 .max_size(dock_layout::RIGHT_DOCK_MAX)
                 .resizable(true)
-                .frame(egui::Frame::new().fill(chrome::PANEL_BG).inner_margin(3))
+                .frame(egui::Frame::new().fill(self.options.paint(Region::Right).bg(chrome::PANEL_BG)).inner_margin(3))
                 .show(ui, |ui| {
                     self.right_dock_rect = Some(ui.max_rect());
                     self.column_icon_edge = (dock_layout::rail_icon_edge(
@@ -5886,7 +5890,7 @@ impl MatrixApp {
             .exact_size(dock_layout::STATUS_BAR_HEIGHT)
             .frame(
                 egui::Frame::new()
-                    .fill(Color32::from_rgb(8, 11, 15))
+                    .fill(self.options.paint(Region::Status).bg(theme::STATUS))
                     .inner_margin(2),
             )
             .show(ui, |ui| {
@@ -6532,7 +6536,8 @@ impl MatrixApp {
             return;
         };
         let painter = ui.painter().with_clip_rect(rect);
-        painter.rect_filled(rect, 0, Color32::BLACK);
+        let background = self.options.preview_background();
+        painter.rect_filled(rect, 0, background.map_or(Color32::BLACK, |[r,g,b]| Color32::from_rgb(r,g,b)));
 
         if self.sculpt.is_some() {
             let port=self.gpu_viewports.get(&id);
@@ -6590,6 +6595,7 @@ impl MatrixApp {
             port.hold_publication_on_press(primary_gesture && self.sculpt.is_none() && self.gumball_session.is_none()
                 && self.primary_press_scene.as_ref().is_some_and(|(press_id, _, _, _)| *press_id == id));
             port.set_display_mode(view.mode);
+            port.set_background(background);
             let show_z = self.controller.z_buffer_views.contains(&id);
             port.show_z_buffer(show_z);
             port.set_grid_visibility(if view.grid_hidden || show_z {

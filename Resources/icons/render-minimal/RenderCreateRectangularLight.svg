@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>Create Rectangular Light</title>
-<desc>Create a rectangular area light emitting in one direction. Lamynus minimal-render-v1-reviewed; authored vector geometry.</desc>
-<path d="M8 8 H24 V24 H8 Z" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 3 V5 M16 3 V5 M23 3 V5 M9 27 V29 M16 27 V29 M23 27 V29 M3 9 H5 M3 16 H5 M3 23 H5 M27 9 H29 M27 16 H29 M27 23 H29" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<desc>Create a rectangular area light emitting in one direction. Lamynus faceted-render-v1; authored vector geometry.</desc>
+<g stroke-linejoin="round" stroke-linecap="round"><g><clipPath id="RenderCreateRectangularLight-p1" clipPathUnits="objectBoundingBox"><path d="M0 0H1L0 1Z" /></clipPath><path d="M8 8 H24 V24 H8 Z" stroke-linecap="round" stroke-linejoin="round" fill="#677B90" /><path d="M8 8 H24 V24 H8 Z" stroke-linecap="round" stroke-linejoin="round" fill="#8297AA" clip-path="url(#RenderCreateRectangularLight-p1)" /><path d="M8 8 H24 V24 H8 Z" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#FFFFFF" stroke-width="1.6" /></g><path d="M9 3 V5 M16 3 V5 M23 3 V5 M9 27 V29 M16 27 V29 M23 27 V29 M3 9 H5 M3 16 H5 M3 23 H5 M27 9 H29 M27 16 H29 M27 23 H29" fill="none" stroke="#FFFFFF" stroke-width="1.78" stroke-linecap="round" stroke-linejoin="round" /></g>
 </svg>

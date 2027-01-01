@@ -24,6 +24,7 @@ pub(super) struct Preferences {
     pub(super) zoom_scale: f64,
     pub(super) single_click_maximize: bool,
     pub(super) ring_rail_on_top: bool,
+    pub(super) viewport_background: Option<[u8; 3]>,
     wireframe_grid: crate::display::GridVisibility,
     shaded_grid: crate::display::GridVisibility,
     ghosted_grid: crate::display::GridVisibility,
@@ -42,6 +43,7 @@ impl Default for Preferences {
             zoom_scale: 0.9,
             single_click_maximize: false,
             ring_rail_on_top: true,
+            viewport_background: None,
             wireframe_grid: Default::default(),
             shaded_grid: Default::default(),
             ghosted_grid: Default::default(),
@@ -81,8 +83,19 @@ impl Preferences {
     }
 }
 
+const MAX_OPTIONS_BYTES: usize = 65536;
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct StoredOptions {
+    #[serde(flatten)]
+    preferences: Preferences,
+    #[serde(default)]
+    appearance: appearance::Appearance,
+}
+
 #[derive(Default)]
 pub(super) struct Options {
+    appearance: appearance::Appearance,
     pub(super) preferences: Preferences,
     pub(super) draft: Option<Draft>,
     pub(super) page: Option<Selection>,
@@ -91,6 +104,8 @@ pub(super) struct Options {
 
 #[derive(Clone)]
 pub(super) struct Draft {
+    appearance: appearance::Appearance,
+    editor: appearance::Editor,
     pub(super) preferences: Preferences,
     grid_snap: bool,
     snap_step: f64,
@@ -105,32 +120,56 @@ pub(super) struct Draft {
 }
 
 impl Options {
+    pub(super) fn preview_appearance(&self) -> &appearance::Appearance {
+        self.draft.as_ref().map_or(&self.appearance, |d| &d.appearance)
+    }
+
+    pub(super) fn paint(&self, region: Region) -> appearance::Paint {
+        self.preview_appearance().get(region)
+    }
+
+    pub(super) fn section_paint(&self, id: SectionId) -> appearance::Paint {
+        self.paint(Region::section(id))
+    }
+
+    pub(super) fn preview_background(&self) -> Option<[u8; 3]> {
+        self.draft.as_ref().map_or(&self.preferences, |draft| &draft.preferences).viewport_background
+    }
+
     pub(super) fn load(&mut self, path: &std::path::Path) -> Result<()> {
         self.path = Some(path.to_owned());
         use std::io::Read;
         let file = match std::fs::File::open(path) {
             Ok(file) => file,
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                // Only a fresh installation starts in Indigo. Old files retain their colors.
+                self.appearance.apply_scheme(theme::Scheme::Indigo, &mut self.preferences.viewport_background);
+                return Ok(());
+            }
             Err(error) => return Err(Error::Io(error.to_string())),
         };
         let mut bytes = Vec::new();
-        file.take(4097)
+        file.take((MAX_OPTIONS_BYTES + 1) as u64)
             .read_to_end(&mut bytes)
             .map_err(|e| Error::Io(e.to_string()))?;
-        if bytes.len() > 4096 {
+        if bytes.len() > MAX_OPTIONS_BYTES {
             return Err(Error::Budget("Options preferences file"));
         }
-        let preferences: Preferences =
+        let StoredOptions { preferences, appearance } =
             serde_json::from_slice(&bytes).map_err(|_| Error::Invalid("Options preferences"))?;
+        if !appearance.valid() {
+            return Err(Error::Invalid("Appearance profiles"));
+        }
         if !preferences.valid() {
             return Err(Error::Invalid("Zoom scale"));
         }
         self.preferences = preferences;
+        self.appearance = appearance;
         Ok(())
     }
 
-    fn save(&self, preferences: Preferences) -> Result<()> {
-        if preferences == self.preferences {
+    fn save(&self, draft: &Draft) -> Result<()> {
+        if draft.preferences == self.preferences && draft.appearance == self.appearance {
             return Ok(());
         }
         let Some(path) = &self.path else {
@@ -139,8 +178,13 @@ impl Options {
         let parent = path
             .parent()
             .ok_or(Error::Invalid("Options preferences path"))?;
-        let bytes =
-            serde_json::to_vec(&preferences).map_err(|_| Error::Invalid("Options preferences"))?;
+        let bytes = serde_json::to_vec(&StoredOptions {
+            preferences: draft.preferences,
+            appearance: draft.appearance.clone(),
+        }).map_err(|_| Error::Invalid("Options preferences"))?;
+        if bytes.len() > MAX_OPTIONS_BYTES {
+            return Err(Error::Budget("Options preferences file"));
+        }
         std::fs::create_dir_all(parent).map_err(|e| Error::Io(e.to_string()))?;
         let staging = parent.join(format!(".options-{}.tmp", uuid::Uuid::new_v4()));
         std::fs::write(&staging, bytes).map_err(|e| Error::Io(e.to_string()))?;
@@ -155,6 +199,8 @@ impl Options {
 impl MatrixApp {
     pub(super) fn options_draft(&self) -> Draft {
         Draft {
+            appearance: self.options.appearance.clone(),
+            editor: Default::default(),
             preferences: self.options.preferences,
             grid_snap: self.controller.grid_snap(),
             snap_step: self.controller.grid_snap_step_mm(),
@@ -178,7 +224,8 @@ impl MatrixApp {
         }
         draft.gumball_settings.validate()?;
         draft.dimension_style.validate()?;
-        self.options.save(draft.preferences)?;
+        self.options.save(&draft)?;
+        self.options.appearance = draft.appearance;
         self.options.preferences = draft.preferences;
         self.controller.set_grid_snap(draft.grid_snap);
         self.controller.set_grid_snap_step_mm(draft.snap_step);
@@ -244,6 +291,11 @@ impl MatrixApp {
         }
         ui.heading(page.label);
         match page.label {
+            "Appearance" => appearance::page(ui, &mut draft.appearance, &mut draft.editor, &mut draft.preferences.viewport_background),
+            "Colors" => {
+                background_picker(ui, &mut draft.preferences.viewport_background);
+                fields(ui, &page.fields[1..]);
+            }
             "View" => view_page(ui, &mut draft.preferences),
             "Grid" => {
                 let response = ui.checkbox(&mut draft.grid_snap, "Grid snap");
@@ -406,7 +458,129 @@ fn fields(ui: &mut egui::Ui, fields: &[&str]) {
         });
 }
 
+pub(super) const BACKGROUNDS: [(&str, [u8; 3]); 12] = [
+    ("Graphite", [35, 37, 41]), ("Slate", [48, 57, 68]), ("Pewter", [76, 80, 85]),
+    ("Midnight", [20, 28, 44]), ("Denim", [37, 53, 74]), ("Blue grey", [61, 78, 96]),
+    ("Pine", [21, 40, 36]), ("Teal", [29, 56, 61]), ("Sage", [60, 76, 69]),
+    ("Cocoa", [48, 39, 36]), ("Taupe", [76, 68, 62]), ("Plum", [55, 44, 62]),
+];
+
+#[cfg(test)]
+#[test]
+fn appearance_options_preview_cancel_preserve_legacy_and_reload() {
+    let mut app = MatrixApp::new(Document::with_template_tolerance("Appearance")).unwrap();
+    let dir = std::env::temp_dir().join(format!("appearance-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("options.json");
+    let legacy = r#"{"zoom_scale":0.85,"viewport_background":[48,57,68],"ring_rail_on_top":false}"#;
+    std::fs::write(&path, legacy).unwrap();
+    app.options.load(&path).unwrap();
+    assert_eq!(appearance_page().page.label, "Appearance");
+    assert_eq!(app.options.preview_appearance().scheme, None);
+    let mut draft = app.options_draft();
+    draft.appearance = serde_json::from_str(r#"{
+        "regions":{"Input":{"background":[30,45,50],"text":[220,230,240],"face":"Mono"}},
+        "profiles":{"Đêm":{"regions":{"Menu":{"face":"Sans"}},"viewport":[48,57,68]}}
+    }"#).unwrap();
+    app.options.draft = Some(draft.clone());
+    assert_eq!(app.options.paint(Region::Input).bg(Color32::BLACK), Color32::from_rgb(30,45,50));
+    assert_eq!(app.options.paint(Region::History), Default::default());
+    app.options.draft = None;
+    assert_eq!(app.options.paint(Region::Input), Default::default());
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), legacy);
+    let expected = draft.appearance.clone();
+    app.apply_options_draft(draft).unwrap();
+    let mut restored = Options::default();
+    restored.load(&path).unwrap();
+    assert_eq!(restored.appearance, expected);
+    assert!(!restored.preferences.ring_rail_on_top);
+    assert_eq!(restored.preferences.zoom_scale, 0.85);
+    assert_eq!(restored.preview_background(), Some([48,57,68]));
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[cfg(test)]
+#[test]
+fn viewport_background_previews_cancel_and_disk_round_trip() {
+    let mut app = MatrixApp::new(Document::with_template_tolerance("Background")).unwrap();
+    let dir = std::env::temp_dir().join(format!("viewport-colors-{}", uuid::Uuid::new_v4()));
+    let path = dir.join("options.json");
+    app.options.load(&path).unwrap();
+    assert_eq!(app.options.preview_appearance().scheme, Some(theme::Scheme::Indigo));
+    assert_eq!(app.options.preview_background(), Some([48, 57, 70]));
+    app.options.preferences = serde_json::from_str(r#"{"zoom_scale":0.85}"#).unwrap();
+    assert_eq!(app.options.preview_background(), None);
+    for rgb in BACKGROUNDS.iter().map(|p| p.1).chain([[149, 129, 104]]) {
+        let mut draft = app.options_draft();
+        draft.preferences.viewport_background = Some(rgb);
+        app.options.draft = Some(draft);
+        assert_eq!(app.options.preview_background(), Some(rgb));
+        app.options.draft = None;
+        assert_eq!(app.options.preview_background(), None);
+        assert!(!path.exists());
+    }
+    let mut draft = app.options_draft();
+    draft.preferences.viewport_background = Some([65, 72, 89]);
+    app.apply_options_draft(draft).unwrap();
+    let mut restored = Options::default();
+    restored.load(&path).unwrap();
+    assert_eq!(restored.preview_background(), Some([65,72,89]));
+    assert_eq!(restored.preferences.zoom_scale, 0.85);
+    let mut draft = app.options_draft();
+    draft.preferences.viewport_background = None;
+    app.apply_options_draft(draft).unwrap();
+    restored.load(&path).unwrap();
+    assert_eq!(restored.preview_background(), None);
+    std::fs::remove_file(path).unwrap();
+    std::fs::remove_dir(dir).unwrap();
+}
+
+fn background_picker(ui: &mut egui::Ui, background: &mut Option<[u8; 3]>) {
+    let name = match background {
+        None => "Original",
+        Some(rgb) => BACKGROUNDS.iter().find(|(_, c)| c == rgb).map_or("Custom", |p| p.0),
+    };
+    ui.horizontal(|ui| {
+        ui.strong("Viewport background");
+        ui.label(name);
+    });
+    // Keep swatches on the same rows even at the smallest Options width.
+    let width = ((ui.available_width() - 5. * ui.spacing().item_spacing.x) / 6.).clamp(26., 66.);
+    for row in BACKGROUNDS.chunks(6) {
+        ui.horizontal(|ui| {
+            for &(label, [r, g, b]) in row {
+                let rgb = [r, g, b];
+                let active = *background == Some(rgb);
+                let outline = if active { Stroke::new(2., Color32::from_rgb(255, 201, 98)) }
+                    else { Stroke::new(1., Color32::from_white_alpha(60)) };
+                let swatch = egui::Button::new("")
+                    .fill(Color32::from_rgb(r, g, b)).stroke(outline);
+                let response = ui.add_sized([width, 27.], swatch)
+                    .on_hover_text(format!("{label}   #{r:02X}{g:02X}{b:02X}"));
+                response.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::RadioButton, true, active, label));
+                if active {
+                    let center = response.rect.center();
+                    ui.painter().line(vec![center + egui::vec2(-5., 0.), center + egui::vec2(-1., 4.),
+                        center + egui::vec2(6., -4.)], Stroke::new(2., Color32::WHITE));
+                }
+                if response.clicked() { *background = Some(rgb); }
+            }
+        });
+    }
+    ui.horizontal_wrapped(|ui| {
+        if ui.selectable_label(background.is_none(), "Original").on_hover_text("Restore the default for each display mode").clicked() {
+            *background = None;
+        }
+        ui.label("Custom");
+        let mut rgb = background.unwrap_or(BACKGROUNDS[0].1);
+        if ui.color_edit_button_srgb(&mut rgb).changed() { *background = Some(rgb); }
+        if let Some([r, g, b]) = *background { ui.monospace(format!("#{r:02X}{g:02X}{b:02X}")); }
+    });
+    ui.separator();
+}
+
 fn view_page(ui: &mut egui::Ui, draft: &mut Preferences) {
+    background_picker(ui, &mut draft.viewport_background);
     ui.strong("Zoom");
     ui.horizontal(|ui| {
         ui.label("Scale factor");
@@ -744,6 +918,9 @@ impl Selection {
     pub(super) fn is_general(self) -> bool {
         self.page.label == GENERAL.label && self.mode.is_none()
     }
+    pub(super) fn shows_background(self) -> bool {
+        self.mode.is_none() && matches!(self.page.label, "View" | "Colors" | "Appearance")
+    }
 }
 
 fn tree_node(
@@ -908,6 +1085,14 @@ pub(super) fn tree(ui: &mut egui::Ui, selected: &mut Option<Selection>) {
     let root = ui.id();
     tree_node(ui, selected, root, 0, DOCUMENT, None);
     tree_node(ui, selected, root, 0, APPLICATION, None);
+}
+
+pub(super) fn appearance_page() -> Selection {
+    Selection {
+        page: *APPLICATION.children.iter().find(|p| p.label == "Appearance").unwrap(),
+        mode: None,
+        id: egui::Id::NULL,
+    }
 }
 
 pub(super) fn view() -> Selection {

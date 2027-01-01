@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>Delete Project</title>
 <desc>Delete a project slot; authored Lamynus vector.</desc>
-<path d="M7 7 L25 25 M25 7 L7 25" fill="none" stroke="#e66352" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke-linejoin="round" stroke-linecap="round"><g stroke-linecap="round" stroke-linejoin="round"><path d="M4 8L8 4 16 12 24 4 28 8 20 16 28 24 24 28 16 20 8 28 4 24 12 16Z" fill="#e66352" /><path d="M4 8L8 4 16 12 24 4 28 8 16 16Z" fill="#FF9485" /></g></g>
 </svg>

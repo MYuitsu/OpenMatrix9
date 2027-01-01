@@ -11,7 +11,7 @@ from test_export_menu_assets import rui
 
 class GemsExportTests(unittest.TestCase):
     def test_authored_gems_and_special_accents_precede_legacy_png(self):
-        cases = {'BuilderGemLoader': '#7CB8F5', 'BuilderGemOnCrv': '#FFE81A',
+        cases = {'BuilderGemLoader': '#00BDEF', 'BuilderGemOnCrv': '#FFE81A',
                  'BuilderCustomGem': '#4987FF', 'BuilderGemMap': '#74E2CB',
                  'OthersSaveStyle': '#FFE105'}
         for key, color in cases.items():

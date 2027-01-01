@@ -1,4 +1,4 @@
-"""Authored minimal Curve symbols. Geometry is constructed, not bitmap-traced.
+"""Authored faceted Curve symbols. Geometry is constructed, not bitmap-traced.
 
 Run `python tools/curve_icons.py` to install the 58 SVGs and update their menu
 bindings. Only Curve bindings are changed; no reference images are removed.
@@ -8,6 +8,7 @@ import argparse
 from menu_layout import menu_commands
 import configparser
 import hashlib
+from icon_facets import artwork, palette, finished, plane, edge
 import html
 import json
 from pathlib import Path
@@ -17,7 +18,7 @@ YELLOW = '#FFFF05'
 WHITE = '#FFFFFF'
 GOLD = '#FFD705'
 CYAN = '#59CBE8'
-STYLE = 'minimal-curve-v4-cyan'
+STYLE = 'faceted-curve-v1'
 
 
 def path(d, color=YELLOW, dashed=False, width=2.6):
@@ -39,7 +40,9 @@ def ring(x, y, radius, color=YELLOW):
 
 
 def arrow(d, head, color=WHITE):
-    return path(d, color, width=1.8) + path(head, color, width=1.8)
+    # A solid triangular tip stays visible even on top of a highlighted face.
+    return path(d, color, width=2.05) + finished(
+        f'<path d="{head}" fill="{color}" stroke="{color}" stroke-width="1.4"/>')
 
 
 def surface(mesh=False, grid=False):
@@ -55,11 +58,19 @@ def face(d, fill_opacity=0.16):
 
 
 def box():
-    return path('M6 11 L20 5 L27 12 L13 18 Z M6 11 V24 L13 29 L27 23 V12 M13 18 V29', CYAN, width=1.6)
+    return finished(
+        plane('M6 11L20 5 27 12V23L13 29 6 24Z', '#156B8A')
+        + plane('M6 11L13 18V29L6 24Z', '#2CA1C1')
+        + plane('M6 11L20 5 27 12 13 18Z', CYAN)
+        + edge('M6 11L13 18 27 12M13 18V29', '#83E3F7', 1.5))
 
 
 def pencil():
-    return path('M19 12 L25 6 L28 9 L22 15 L18 16 Z M24 7 L27 10', WHITE, width=1.25)
+    return finished(
+        plane('M17 18L19 11 26 4 30 8 23 15Z', WHITE)
+        + plane('M17 18L23 15 30 8 28 6Z', '#A8BDCF')
+        + plane('M17 18L18 14 21 17Z', YELLOW)
+        + edge('M24 6L28 10', '#53657A', 1.5))
 
 
 def cross(x, y, color=WHITE):
@@ -68,17 +79,27 @@ def cross(x, y, color=WHITE):
 
 # Each entry carries its own semantic design; shared primitives ensure consistent
 # stroke weights, margins and colors, rather than a generic icon for every tool.
+def handles():
+    return finished(
+        '<path d="M4 27 26 23M6 9 28 5" fill="none" stroke="#FFFFFF" stroke-width="1.85" />'
+        '<path d="M4 27C26 23 6 9 28 5" fill="none" stroke="#FFFF00" stroke-width="3.25" />'
+        '<rect x="23.45" y="20.45" width="5.1" height="5.1" rx="0.8" fill="#FFFFFF"/>'
+        '<rect x="3.45" y="6.45" width="5.1" height="5.1" rx="0.8" fill="#FFFFFF"/>'
+        '<circle cx="4" cy="27" r="2.25" fill="#FFFFFF"/>'
+        '<circle cx="28" cy="5" r="2.25" fill="#FFFFFF"/>')
+
+
 CURVE_ICONS = {
     'CurvePolylinePolyline': ('Polyline', 'Connected straight segments with three vertices',
-        path('M5 25 L13 7 L27 20') + points((5, 25), (13, 7), (27, 20))),
+        path('M4 26 L12 6 L28 21') + points((4, 26), (12, 6), (28, 21), radius=2.35)),
     'CurveLineSingleLine': ('Line', 'A straight segment defined by two endpoints',
-        path('M7 25 L25 7') + points((7, 25), (25, 7))),
+        path('M5 27 L27 5', width=2.8) + points((5, 27), (27, 5), radius=2.5)),
     'CurveFreeFormInterpolatePoints': ('Interpolate points', 'Smooth curve passing through picked points',
-        path('M5 24 C5 15 13 22 16 16 S26 15 27 7') + points((5, 24), (16, 16), (27, 7))),
+        path('M4 26 C4 11 12 10 16 16 S28 21 28 6') + points((4, 26), (16, 16), (28, 6), radius=2.45)),
     'CurveRectangleCornertoCorner': ('Rectangle', 'Rectangle defined by opposite corners',
-        path('M6 7 H26 V25 H6 Z') + points((6, 25), (26, 7))),
+        path('M4 6 H28 V26 H4 Z') + points((4, 26), (28, 6), radius=2.4)),
     'CurveCircleCenterRadius': ('Circle', 'Circle with center and radius',
-        ring(16, 16, 10) + path('M16 16 L23 9', WHITE, width=1) + points((16, 16), (23, 9), radius=1.7)),
+        ring(16, 16, 12) + path('M16 16 L24.5 7.5', WHITE, width=1.7) + points((16, 16), (24.5, 7.5), radius=2)),
     'CurveEllipseFromCenter': ('Ellipse', 'Ellipse with center and two principal axes',
         '<ellipse cx="16" cy="16" rx="12" ry="8" fill="none" stroke="#FFFF05" stroke-width="2.6"/>'
         + path('M16 8 V16 H28', WHITE, width=1) + points((16, 16), (16, 8), (28, 16), radius=1.5)),
@@ -91,13 +112,13 @@ CURVE_ICONS = {
         path('M4 25 C8 5 24 30 28 13') + points((4, 25), (10, 17), (21, 22), (28, 13), radius=1.6)
         + arrow('M8 10 C12 2 23 2 26 8', 'M22 8 H26 V4')),
     'CurveCurveEditToolsRefitToTolerance': ('Refit to tolerance', 'Refitted curve inside a pair of tolerance bounds',
-        path('M4 24 C12 24 18 8 28 8')
+        path('M4 24 C12 24 18 8 28 8') + points((4,24), (28,8))
         + path('M4 20 C12 20 18 4 28 4 M4 28 C12 28 18 12 28 12', WHITE, dashed=True, width=1)),
     'CurveBlendCurvesBlendCurves': ('Blend curves', 'Smooth transition joining two curve ends',
-        path('M4 25 Q9 25 10 20 M22 12 Q23 7 28 7', WHITE)
-        + path('M10 20 C12 11 20 21 22 12') + points((10, 20), (22, 12), radius=1.6)),
+        path('M3 27 Q9 27 10 20 M22 12 Q23 5 29 5', WHITE)
+        + path('M10 20 C12 8 20 24 22 12') + points((10, 20), (22, 12), radius=1.6)),
     'CurveBlendCurvesBlendCrv': ('Blend with handles', 'Smooth transition with editable tangent handles',
-        path('M4 25 Q9 25 10 20 M22 12 Q23 7 28 7', WHITE)
+        path('M3 27 Q9 27 10 20 M22 12 Q23 5 29 5', WHITE)
         + path('M10 20 C10 8 22 24 22 12') + path('M10 20 V8 M22 12 V24', WHITE, width=1)
         + points((10, 8), (22, 24), radius=1.6)),
     'CurveCurveFrom2Views': ('Curve from 2 views', 'Two perpendicular projections combine into a spatial curve',
@@ -108,7 +129,7 @@ CURVE_ICONS = {
         path('M3 13 V4 H12 M20 4 H29 V13', WHITE, width=1.4)
         + path('M5 11 Q8 4 11 9 M22 6 Q29 8 23 11', WHITE, width=1.8)
         + path('M5 27 C10 14 17 24 19 14')
-        + ring(23, 23, 6, GOLD) + path('M23 19 V23 L26 25', WHITE, width=1.5)),
+        + finished('<circle cx="23" cy="23" r="6.6" fill="#B58900" stroke="#FFD705" stroke-width="1.7"/>') + path('M23 19 V23 L26 25', WHITE, width=1.5)),
     'CurveCurveFromObjectsPullback': ('Pull curve to surface', 'Curve pulled to the nearest point on a curved surface',
         surface() + path('M7 4 Q15 1 25 5', WHITE) + path('M7 24 Q17 18 27 22')
         + arrow('M22 7 L14 20', 'M13 15 L14 20 L19 18')),
@@ -158,18 +179,18 @@ CURVE_ICONS = {
         path('M16 16 C12 13 11 19 16 20 C24 22 25 9 16 8 C3 6 2 27 17 28 C28 29 31 17 27 8')
         + points((16, 16), radius=1.5)),
     'CurveHelix': ('Helix', 'Three-dimensional turns around a vertical axis',
-        path('M16 3 V29', WHITE, dashed=True, width=1)
-        + path('M7 7 C7 2 25 2 25 7 S7 12 7 16 S25 20 25 25 S7 30 7 25')
-        + path('M25 7 C25 11 7 11 7 16 M7 16 C7 20 25 20 25 25', WHITE, dashed=True, width=1)),
+    path('M16 3V29', WHITE, dashed=True, width=1.4)
+        + finished(edge('M6 8C6 2 26 2 26 7M6 17C6 11 26 11 26 16M6 26C6 20 26 20 26 25', '#E9B300', 3.5)
+                   + edge('M26 7C26 12 6 12 6 17M26 16C26 21 6 21 6 26', '#FFFF00', 3.4))),
     'CurvePointObjectSinglePoint': ('Point', 'A single point located by a small crosshair',
-        path('M16 5 V10 M16 22 V27 M5 16 H10 M22 16 H27', WHITE, width=1)
-        + points((16, 16), radius=3)),
+        path('M16 3 V9 M16 23 V29 M3 16 H9 M23 16 H29', WHITE, width=1)
+        + finished('<circle cx="16" cy="16" r="4.25" fill="#FFFF00"/>')),
     'CurvePointObjectMarkCurveStart': ('Mark curve start', 'First endpoint marked on a curve',
-        path('M5 25 C8 5 22 26 27 7') + points((5, 25), radius=2.8)
-        + path('M5 25 V12 L11 15 L5 18', WHITE, width=1.25)),
+        path('M5 26 C14 8 18 24 27 6') + points((5, 26), radius=2.8)
+        + finished(edge('M5 26V5', WHITE, 1.9) + plane('M5 5L16 9 5 14Z', WHITE))),
     'CurvePointObjectMarkCurveEnd': ('Mark curve end', 'Last endpoint marked on a curve',
-        path('M5 25 C8 5 22 26 27 7') + points((27, 7), radius=2.8)
-        + path('M27 7 V20 L21 17 L27 14', WHITE, width=1.25)),
+        path('M5 26 C14 8 18 24 27 6') + points((27, 6), radius=2.8)
+        + finished(edge('M27 6V27', WHITE, 1.9) + plane('M27 27L16 23 27 18Z', WHITE))),
     'CurveCurveEditToolsAdjustClosedCurveSeam': ('Adjust closed seam', 'Move the seam point along a closed curve',
         ring(16, 17, 10) + points((26, 17), radius=2.5)
         + arrow('M25 10 Q21 4 13 4', 'M17 2 L13 4 L17 6')),
@@ -177,17 +198,19 @@ CURVE_ICONS = {
         path('M4 25 Q7 9 16 16', WHITE) + path('M16 16 Q24 23 28 7')
         + points((4, 25), (16, 16), (25, 17), (28, 7), radius=1.7)),
     'OthersCurveDivideCurve': ('Divide curve', 'Equal divisions marked along a curve',
-        path('M4 18 H28') + path('M6 13 V23 M16 13 V23 M26 13 V23', WHITE, width=1.8)
-        + points((6, 18), (16, 18), (26, 18), radius=1.7)),
+        path('M4 23Q16 5 28 23') + path('M3 19L7 25M16 9V19M25 25L29 19', WHITE, width=1.7)
+        + points((5, 21.56), (16, 14), (27, 21.56), radius=2.15)),
     'CurveCurveEditToolsCurveBoolean': ('Curve boolean', 'Overlapping regions used to trim, split and join curves',
         ring(12, 16, 8, WHITE) + ring(21, 16, 8, WHITE)
-        + path('M16.5 9.4 A8 8 0 0 1 16.5 22.6 A8 8 0 0 1 16.5 9.4')),
+        + finished(plane('M16.5 8Q25 16 16.5 24Q8 16 16.5 8Z', '#FFFF00'))),
     'CurveTweenCurves': ('Tween curves', 'Intermediate curve between two source curves',
         path('M4 10 Q14 3 28 10 M4 27 Q14 20 28 27', WHITE, width=1.5)
         + path('M4 18 Q14 11 28 18') + arrow('M16 7 V12', 'M14 10 L16 12 L18 10')
         + arrow('M16 24 V19', 'M14 21 L16 19 L18 21')),
     'CurveCurveFromObjectsDuplicateEdge': ('Duplicate edge', 'A single edge copied from a solid',
-        path('M5 17 L19 11 L27 17 L13 23 Z M5 17 V25 L13 29 L27 23 V17 M13 23 V29', CYAN, width=1.4)
+        finished(plane('M5 17L19 11 27 17V23L13 29 5 25Z', '#156B8A')
+                 + plane('M5 17L19 11 27 17 13 23Z', CYAN)
+                 + edge('M5 17L13 23 27 17M13 23V29', '#83E3F7'))
         + path('M5 17 L19 11') + path('M5 6 L19 2')
         + arrow('M12 12 V6', 'M9.5 8.5 L12 6 L14.5 8.5')),
     'CurveCurveFromObjectsDuplicateBorder': ('Duplicate border', 'Closed boundary copied from a surface',
@@ -195,10 +218,7 @@ CURVE_ICONS = {
         + path('M3 19 Q10 15 18 18 L19 29 Q11 25 4 29 Z')
         + path('M12 5 Q19 1 27 4 L28 15 Q20 11 13 15 Z')
         + arrow('M23 25 V17', 'M20 20 L23 17 L26 20')),
-    'CurveFreeFormControlPoints': ('Control-point curve', 'Smooth curve controlled by an off-curve control polygon',
-        path('M5 25 C5 5 27 27 27 7') + path('M5 25 V5 L27 27 V7', WHITE, dashed=True, width=1)
-        + '<g fill="#FFFFFF"><rect x="3" y="3" width="4" height="4"/><rect x="25" y="25" width="4" height="4"/></g>'
-        + points((5, 25), (27, 7), radius=1.5)),
+    'CurveFreeFormControlPoints': ('Control-point curve', 'Smooth curve controlled by an off-curve control polygon', handles()),
     'CurveFreeFormContinueCurve': ('Continue control curve', 'Extend a control-point curve with a new control handle',
         path('M4 25 Q9 8 17 17', WHITE) + path('M17 17 Q27 28 27 7')
         + path('M17 17 L27 28 V7', WHITE, dashed=True, width=1)
@@ -230,9 +250,9 @@ CURVE_ICONS = {
     'CurveCurveFromObjectsSection': ('Section curve', 'Profile where a cutting plane intersects a solid',
         box() + path('M7 17 L14 22 L26 17 L19 12 Z')),
     'CurveCurveEditToolsMatch': ('Match curve ends', 'Align endpoints and tangent directions of two curves',
-        path('M4 25 Q8 16 16 16 M16 16 Q24 16 28 7')
+        path('M3 27Q8 16 16 16Q24 16 29 5')
         + path('M10 16 H22', WHITE, dashed=True, width=1) + points((16, 16), radius=2.5)
-        + arrow('M10 9 L15 13', 'M11 13 H15 V9')),
+        + arrow('M5 4 L13 12', 'M7 12 H13 V6')),
     'CurveCurveFromObjectsSilhouette': ('Silhouette', 'Outer contour of a solid from a viewing direction',
         box() + path('M6 11 L20 5 L27 12 V23 L13 29 L6 24 Z')),
     'CurveCurveFromObjectsExtractWireframe': ('Extract wireframe', 'All visible edge curves extracted from a solid',
@@ -259,7 +279,14 @@ CURVE_ICONS = {
 
 
 def svg(key):
-    label, meaning, geometry = CURVE_ICONS[key]
+    if key == 'CurveMeanCurve':
+        label = 'Mean curve'
+        meaning = 'The curve halfway between two curves'
+        geometry = (path('M4 8 Q14 2 28 9 M4 26 Q16 30 28 23', WHITE, width=1.5)
+                    + path('M4 17 Q15 16 28 16') + points((16, 5.6), (16, 16), (16, 27.5), radius=1.6))
+    else:
+        label, meaning, geometry = CURVE_ICONS[key]
+    geometry = artwork('curve', key, geometry)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">\n'
             f'  <title>{html.escape(label)}</title>\n'
             f'  <desc>{html.escape(meaning)}. Lamynus {STYLE}; authored vector geometry.</desc>\n'
@@ -278,8 +305,7 @@ def write_asset(output_root, key, tooltip=None):
     record = {'symbol': key, 'label': CURVE_ICONS[key][0],
               'meaning': CURVE_ICONS[key][1], 'style': STYLE,
               'mapping': metadata['mapping'], 'sha256': hashlib.sha256(content).hexdigest(),
-              'palette': [YELLOW, WHITE] + ([GOLD] if GOLD in svg(key) else [])
-                         + ([CYAN] if CYAN in svg(key) else [])}
+              'palette': palette(content.decode())}
     return metadata, {k:v for k,v in record.items() if k not in ('reference_image','reference_type','reference_images','palette_reference','reference_palette')}
 
 
@@ -296,11 +322,12 @@ def contact_sheet(keys):
     height = 64 + ((len(keys) + columns - 1) // columns) * cell_h
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{columns*cell_w}" height="{height}" viewBox="0 0 {columns*cell_w} {height}">',
              f'<rect width="100%" height="100%" fill="#333333"/>',
-             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Curve / minimal SVG</text>',
+             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Curve / faceted SVG</text>',
              '<text x="16" y="48" font-family="Arial,sans-serif" font-size="12" fill="#cccccc">58 icons · yellow curves · cyan surfaces #59CBE8 · white points/arrows · 64px and 24px samples</text>']
     for index, key in enumerate(keys):
         x, y = (index % columns) * cell_w, 64 + (index // columns) * cell_h
         geometry = CURVE_ICONS[key][2]
+        geometry = artwork('curve', key, geometry)
         parts.extend([f'<g transform="translate({x} {y})">',
                       '<rect x="4" y="4" width="136" height="112" rx="4" fill="#696969"/>',
                       f'<text x="12" y="20" font-family="Arial,sans-serif" font-size="11" fill="#dddddd">{index+1:02}</text>',
@@ -324,7 +351,7 @@ def describe_style(report, count):
     report['curve_icon_style'] = {
         'name': STYLE, 'count': count, 'source': 'Lamynus-authored-svg',
         'generator': 'tools/curve_icons.py', 'geometry': 'authored geometric primitives; no tracing or embedded bitmaps',
-        'palette_reference': 'selected yellow curves/white markers/history gold; user-selected cyan #59CBE8 surface/object support',
+        'palette_reference': 'yellow #FFFF00 results, white grips and directions, cyan #59CBE8 context, history gold',
         'priority': 'authored Curve symbols precede shifted/original art; other groups retain existing policy'}
     policy_prefix = 'authored Curve SVG first; '
     if not report.get('asset_policy', '').startswith(policy_prefix):

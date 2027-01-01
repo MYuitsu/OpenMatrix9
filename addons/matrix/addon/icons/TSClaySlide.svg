@@ -1,5 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>Slide</title>
 <desc>Edge slid along its neighbours. Lamynus TSClay add-on icon; authored vector geometry.</desc>
-<path d="M4 6 H28 V26 H4 Z" fill="#D92D32" fill-opacity="0.18" stroke="#D92D32" stroke-width="2"/><path d="M13 6 V26" stroke="#FFFFFF" stroke-width="2"/><path d="M17 16 H25 M22 13 L25 16 L22 19" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 5H28V27H4Z" fill="#930000"/>
+<path d="M4 5H28L4 27Z" fill="#D92D32"/>
+<path d="M4 5H28V27H4Z" stroke="#FF777B" stroke-width="1.5" fill="none"/>
+<path d="M12 5V27M16 16H24" stroke="#FFFFFF" stroke-width="2.4" fill="none"/>
+<path d="M21 11L27 16 21 21Z" fill="#FFFFFF"/>
+</g>
 </svg>

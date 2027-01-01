@@ -1,4 +1,4 @@
-"""Offline, read-only reference extraction. Macro scripts are metadata, never executed."""
+"""Rebuild authored menu SVGs or inspect offline references. Never execute macros."""
 import argparse
 import base64
 import bz2
@@ -20,6 +20,17 @@ import subd_icons
 import surface_icons
 import tools_icons
 import transform_icons
+from icon_facets import palette, toolbar_svg
+import core_icons
+import f6_icons
+import settings_icons
+import solid_icons
+import toolbar_display_icons
+import toolbar_emboss_icons
+import toolbar_sculpt_icons
+import toolbar_standard_icons
+import toolbar_subd_icons
+import toolbar_visibility_icons
 from modern_icons import symbol_for_key, svg
 from core_icons import write_asset as write_core_asset
 from settings_icons import SETTINGS_ICONS, describe_style as describe_settings_style, write_asset as write_settings_asset
@@ -265,13 +276,32 @@ def export_assets(ref_root,output_root,named_root=None,named_bindings=None,butto
     result['button_archive_records']=len(original);result['slider_archive_records']=len(sliders)
     dest=configparser.ConfigParser(interpolation=None); dest.optionxform=str
     auxiliary=[name for name in dict.fromkeys(list(BUTTON_ALIASES)+SIDEBAR_BUTTONS+DISPLAY_BUTTONS+list(named)) if name not in names]
+    # Standalone extras may share artwork or sit outside the legacy menu.
+    extras = {'CurveMeanCurve', 'ReleaseFromCage', 'ClayooCreationClayooLibrary', 'ClayooEditRebuild'}
+    auxiliary.extend(k for k in previous if k in extras and k not in names and k not in auxiliary)
     for name in names+auxiliary:
         resolution_key='resolved' if name in names else 'auxiliary_resolved'
+        if name in extras and previous.get(name, 'source', fallback='') == 'Lamynus-authored-svg':
+            relative = previous[name]['image']
+            target = (output_root / relative).resolve()
+            if not target.is_relative_to((output_root / 'icons').resolve()) or target.suffix != '.svg':
+                raise ValueError(f'Invalid authored binding: {name}')
+            raw = authored_svg(relative).encode('utf-8')
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(raw)
+            dest[name] = dict(previous[name])
+            result['authored_symbols'][name] = dict(symbol=name, mapping=dest[name]['mapping'],
+                                                     sha256=hashlib.sha256(raw).hexdigest())
+            result[resolution_key].append(name)
+            continue
         if name in SETTINGS_ICONS:
             dest[name], result['authored_symbols'][name] = write_settings_asset(output_root, name)
             result[resolution_key].append(name)
             continue
-        if name == 'SnapObjectMaster':
+        if name == 'SnapObjectMaster' or (
+            name in core_icons.CORE_ICONS and previous.get(name, 'image', fallback='') ==
+            f'icons/core-minimal/{name}.svg'
+        ):
             dest[name], result['authored_symbols'][name] = write_core_asset(output_root, name)
             result[resolution_key].append(name)
             continue
@@ -347,12 +377,10 @@ def export_assets(ref_root,output_root,named_root=None,named_bindings=None,butto
     for mode in ('General', 'Surface', 'TSplines', 'User', 'Report', 'Materials'):
         key = 'F6Mode' + mode
         relative = f'icons/f6-modes/{key}.svg'
-        source = Path(__file__).resolve().parents[1] / 'Resources' / relative
-        svg_bytes = source.read_bytes()
+        svg_bytes = f6_icons.svg(key).encode('utf-8')
         target = output_root / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        if source.resolve() != target.resolve():
-            target.write_bytes(svg_bytes)
+        target.write_bytes(svg_bytes)
         label = 'T-Splines' if mode == 'TSplines' else mode
         dest[key] = {'image': relative, 'tooltip': label + ' mode', 'source': 'Lamynus-authored-svg',
                      'mapping': 'authored-panel-symbol', 'status': 'resolved'}
@@ -389,9 +417,88 @@ def export_assets(ref_root,output_root,named_root=None,named_bindings=None,butto
     (output_root/'menu/source-manifest.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     return result
 
+# Regenerate from the public catalogs without reconstructing layout or importing
+# an archive. Directory names are part of the Rust include_bytes! contract.
+CATALOGS = {
+    'builder': builder_icons, 'core': core_icons, 'curve': curve_icons,
+    'cutters': cutters_icons, 'emboss': emboss_icons, 'gems': gems_icons,
+    'render': render_icons, 'settings': settings_icons, 'solid': solid_icons,
+    'subd': subd_icons, 'surface': surface_icons, 'tools': tools_icons,
+    'transform': transform_icons,
+}
+TOOLBARS = {
+    'ToolbarDisplay': toolbar_display_icons, 'ToolbarEmboss': toolbar_emboss_icons,
+    'ToolbarSculpt': toolbar_sculpt_icons, 'ToolbarStandard': toolbar_standard_icons,
+    'ToolbarSubD': toolbar_subd_icons, 'ToolbarVisibility': toolbar_visibility_icons,
+}
+
+
+def authored_svg(relative):
+    path = Path(relative)
+    key = path.stem
+    directory = path.parent.name
+    if directory == 'f6-modes':
+        return f6_icons.svg(key)
+    if directory.startswith('toolbar-'):
+        for prefix, module in TOOLBARS.items():
+            if key.startswith(prefix) and module.OUT.name == directory:
+                mark = module.MARKS[key[len(prefix):]]
+                if module is toolbar_sculpt_icons:
+                    mark = module.COMMON + mark
+                return toolbar_svg(key, mark)
+        raise ValueError(f'No authored toolbar symbol for {relative}')
+    if key == 'ClayooEditRebuild':
+        # This slot shares Surface Rebuild artwork, not its dispatch binding.
+        return surface_icons.svg('OthersSurfaceRebuild')
+    return CATALOGS[directory.removesuffix('-minimal')].svg(key)
+
+
+def refresh_authored(resources):
+    """Refresh artwork and provenance only. Retain aliases, tooltips and IDs."""
+    resources = resources.resolve()
+    bindings = configparser.ConfigParser(interpolation=None)
+    bindings.read(resources / 'menu/icons.ini', encoding='utf-8')
+    manifest = resources / 'menu/source-manifest.json'
+    report = json.loads(manifest.read_text(encoding='utf-8'))
+    if set(bindings.sections()) != set(report['authored_symbols']):
+        raise ValueError('Icon bindings and manifest disagree')
+    outputs = {}
+    for key in bindings.sections():
+        relative = bindings[key]['image']
+        target = (resources / relative).resolve()
+        if not target.is_relative_to(resources / 'icons') or target.suffix != '.svg':
+            raise ValueError(f'Invalid icon path for {key}')
+        if target not in outputs:
+            source = authored_svg(relative)
+            ET.fromstring(source)
+            outputs[target] = source.encode('utf-8')
+        data = outputs[target]
+        group = target.parent.name.removesuffix('-minimal')
+        record = report['authored_symbols'][key]
+        record.update(style=f'faceted-{group}-v1', palette=palette(data.decode('utf-8')),
+                      sha256=hashlib.sha256(data).hexdigest())
+    for group, module in CATALOGS.items():
+        style = report[group + '_icon_style']
+        style['name'] = module.STYLE
+        style['geometry'] = 'authored contours and flat planes, with solid grips and action markers'
+    report['asset_policy'] = 'Authored SVG only. Regenerate with --refresh-authored without any external sources.'
+    report['mapping_note'] = ('Faceted icons retain command IDs, menu positions and shared slots. '
+                              'Each symbol records its emitted colors and SHA-256.')
+    for target, data in outputs.items():
+        if not target.exists() or target.read_bytes() != data:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+    manifest.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n',
+                        encoding='utf-8', newline='\n')
+    return {'bindings': len(bindings.sections()), 'artwork': len(outputs)}
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--ref-root',type=Path,required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument('--ref-root', type=Path)
+    source.add_argument('--refresh-authored', action='store_true',
+                        help='Rebuild every bound SVG from public catalogs in the existing Resources tree')
     parser.add_argument('--output-root',type=Path,required=True)
     parser.add_argument('--named-root',type=Path)
     parser.add_argument('--named-bindings',type=Path)
@@ -400,5 +507,8 @@ if __name__=='__main__':
     parser.add_argument('--allow-original',action='store_true',help='Explicitly permit legacy artwork; modern named crops still take precedence')
     parser.add_argument('--shifted-root',type=Path,help='User-selected reference folder with verified RGB+5 PNG manifest; highest priority')
     args=parser.parse_args()
+    if args.refresh_authored:
+        print(json.dumps(refresh_authored(args.output_root)))
+        raise SystemExit(0)
     result=export_assets(args.ref_root,args.output_root,args.named_root,args.named_bindings,args.button_icons,args.slider_icons,args.allow_original,args.shifted_root)
     print(json.dumps({'resolved':len(result['resolved']),'category_fallback':len(result['missing']),'named':len(result['named_crops']),'shifted':len(result['shifted_icons']),'original':len(result['original_buttons']),'auxiliary':len(result['auxiliary_resolved'])}))

@@ -3,6 +3,7 @@ import argparse
 from menu_layout import menu_commands
 import configparser
 import hashlib
+from icon_facets import artwork, palette, finished
 import html
 import json
 from pathlib import Path
@@ -15,7 +16,7 @@ DARK='#990505'
 ROPE='#C82623'
 TEXT='#FF7168'
 BLUSH='#F2BEA9'
-STYLE='minimal-builder-v1-reviewed'
+STYLE = 'faceted-builder-v1'
 REVO_MANUAL='https://s3.us-east-2.amazonaws.com/gvwebsite/files/support/revo/revo540cx_manual.pdf'
 
 def face(d,color=RED,opacity=.22,width=2.4):
@@ -33,15 +34,27 @@ def band():
 def cutter(x=16):
     return face(f'M{x-5} 3 H{x+5} V11 H{x-5} Z',RED,.3)+path(f'M{x-2} 3 V11 M{x+2} 3 V11',WHITE,width=1.6)+face(f'M{x-2} 11 H{x+2} V19 L{x} 23 L{x-2} 19 Z',WHITE,.15,1.8)
 
+def signet():
+    return finished(
+        '<path d="M3 12 6 5Q6.5 4 8 4L21 3Q22.4 3 23.5 4L28 8C31 16 26 26 18 29C10 32 3 25 3 12ZM8 17C8.6 25 13 28 17.5 26C21 24 22 19 20.4 15.4C16 13.5 12 14 8 17Z" fill="#930000" fill-rule="evenodd"/>'
+        '<path d="M3 12 8 11 20.5 10 28 8C30 13.5 28.7 19 25 23.5L20.4 15.4C15 13.7 11 15 8 17L5 21Q3 17 3 12Z" fill="#AF050C" />'
+        '<path d="M3 12 7 4 22.5 3 27.8 8 22 12.5 6 13.5Z" fill="#FC5B5E" />'
+        '<path d="M5.5 10.5 8.5 5.7 21.5 4.8 25.4 8 21 10.5 7.4 11.5Z" fill="#AF050C" />'
+        '<path d="M8.5 5.7 14.5 5.3 10 11.3 7.4 11.5 5.5 10.5Z" fill="#FC5B5E" />'
+        '<path d="M22 12.5 27.8 8C30.3 14 26.2 24 19 27Q25.3 21 22 12.5Z" fill="#FC5B5E" />'
+        '<path d="M4 15Q6 16 8 17C8.6 25 13 28 17.5 26Q20 25 22 22Q22 27 17 29C10 31 5 25 4 15Z" fill="#FC5B5E" />'
+        '<path d="M3.6 11.3 7 4 22.5 3 27.8 8 22 12.5 6 13.5 3.6 11.3" fill="none" stroke="#FF9B9F" stroke-width="1.25" />'
+        '<path d="M26 11Q27 14.2 25 18.3" fill="none" stroke="#FF9B9F" stroke-width="1.4" />'
+        '<path d="M7 13.5 21.6 12.5" fill="none" stroke="#FFCCCF" stroke-width="1.6" />'
+        '<path d="M7.3 21.5Q9 26.5 13 27.5" fill="none" stroke="#FFCCCF" stroke-width="1.55" />')
+
+
 BUILDER_ICONS={
  'BuilderEternity':('Eternity band','Create a channel-set eternity ring','LAMYNUS-BUILDER-001',
     ellipse(16,16,11,13)+ellipse(16,16,7,9,LIGHT,width=1.8)
     +gem(16,4)+gem(8,8)+gem(5,16)+gem(8,24)+gem(16,28)
     +path('M22 7 Q28 16 22 25',WHITE,width=1.6)),
- 'BuilderSignet':('Signet ring','Create a signet ring with an editable top and shank','LAMYNUS-BUILDER-002',
-    face('M5 10 L9 4 H23 L27 10 L23 14 H9 Z',LIGHT,.28)
-    +face('M5 10 C2 32 30 32 27 10 L23 14 C24 27 8 27 9 14 Z')
-    +path('M9 4 H23 M9 14 H23',WHITE,width=1.7)),
+ 'BuilderSignet':('Signet ring','Create a signet ring with an editable top and shank','LAMYNUS-BUILDER-002', signet()),
  'ClayooCreationSignetRing':('Clayoo signet','Create a Clayoo signet ring','LAMYNUS-SUBD-018',
     face('M5 12 Q4 5 10 4 H23 Q29 5 28 12 L24 16 H9 Z',BLUSH,.45)
     +face('M5 12 C2 33 31 33 28 12 L24 16 C24 27 9 27 9 16 Z',WHITE,.05)
@@ -119,6 +132,7 @@ NOTES={
 
 def svg(key):
     label, meaning, spec, geometry = BUILDER_ICONS[key]
+    geometry = artwork('builder', key, geometry)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">\n'
             f'<title>{html.escape(label)}</title>\n<desc>{html.escape(meaning)}. '
             f'Lamynus {STYLE}; authored vector geometry.</desc>\n{geometry}\n</svg>\n')
@@ -135,7 +149,7 @@ def write_asset(output_root, key, tooltip=None):
                 'source': 'Lamynus-authored-svg', 'mapping': 'authored-command-symbol', 'status': 'resolved'}
     record = {'symbol': key, 'label': label, 'meaning': meaning, 'style': STYLE,
               'mapping': metadata['mapping'], 'sha256': hashlib.sha256(raw).hexdigest(),
-              'palette': [c for c in (RED, LIGHT, DARK, ROPE, TEXT, BLUSH, WHITE) if c in raw.decode()],
+              'palette': palette(raw.decode()),
               'spec_id': spec,
               'semantic_source': 'local spec matched by command meaning' if spec else 'reference symbol; general milling context from Gemvision Revo manual',
               'semantic_status': 'local-spec-reviewed' if spec else 'reference-cue-only',
@@ -159,11 +173,12 @@ def contact_sheet(keys):
     height = 64 + ((len(keys)+columns-1)//columns)*cell_h
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{columns*cell_w}" height="{height}">',
              '<rect width="100%" height="100%" fill="#333333"/>',
-             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Builder / minimal SVG</text>',
+             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Builder / faceted SVG</text>',
              '<text x="16" y="48" font-family="Arial,sans-serif" font-size="12" fill="#cccccc">16 icons · red jewelry / patterns · white gems / tools · blush Clayoo bands · 64px and 24px samples</text>']
     for i,key in enumerate(keys):
         x,y = (i%columns)*cell_w,64+(i//columns)*cell_h
         label,_,_,geometry = BUILDER_ICONS[key]
+        geometry = artwork('builder', key, geometry)
         parts += [f'<g transform="translate({x} {y})">',
                   '<rect x="4" y="4" width="152" height="124" rx="4" fill="#696969"/>',
                   f'<text x="12" y="20" font-family="Arial,sans-serif" font-size="11" fill="#dddddd">{i+1:02}</text>',
@@ -184,7 +199,7 @@ def describe_style(report, count):
     report['builder_icon_style'] = {'name': STYLE, 'count': count,
         'source': 'Lamynus-authored-svg', 'generator': 'tools/builder_icons.py',
         'geometry': 'authored geometric primitives; no tracing or embedded bitmaps',
-        'palette_reference': 'selected RGB+5: red #D92D32; light #FF6065; dark #990505; rope #C82623; text #FF7168; blush #F2BEA9; white #FFFFFF',
+        'palette_reference': 'red and blush metals, signet #930000, #FC5B5E and #FFCCCF, white actions',
         'priority': 'authored Builder symbols precede legacy image sources'}
     prefix='authored Builder SVG first; '
     if not report.get('asset_policy','').startswith(prefix):

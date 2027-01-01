@@ -2,6 +2,7 @@
 """Generate independent SubD toolbar icons from command meanings."""
 from pathlib import Path
 import hashlib
+from icon_facets import palette, toolbar_svg
 import json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,8 +27,9 @@ def main():
     for name, mark in MARKS.items():
         key = 'ToolbarSubD' + name
         path = OUT / (key + '.svg')
-        path.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' + mark + '</svg>\n', encoding='utf-8', newline='\n')
-        manifest['authored_symbols'][key] = {'symbol': key, 'label': name, 'style': 'toolbar-subd-v1', 'semantic_source': 'locally installed Clayoo toolbar command labels', 'palette': ['#c43b40', '#eeeeee', '#555555'], 'mapping': 'authored-command-symbol', 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+        svg = toolbar_svg(key, mark)
+        path.write_text(svg, encoding='utf-8', newline='\n')
+        manifest['authored_symbols'][key] = {'symbol': key, 'label': name, 'style': 'faceted-toolbar-subd-v1', 'semantic_source': 'locally installed Clayoo toolbar command labels', 'palette': palette(svg), 'mapping': 'authored-command-symbol', 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
     mp.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 if __name__ == '__main__':

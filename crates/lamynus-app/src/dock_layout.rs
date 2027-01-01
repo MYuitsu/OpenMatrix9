@@ -364,10 +364,20 @@ fn default_section_height() -> f32 {
     SECTION_DEFAULT_HEIGHT
 }
 
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MenuLayout {
+    #[default]
+    Compact,
+    Classic,
+}
+
 /// Persisted layout document. Unknown fields are ignored so a newer writer does
 /// not brick an older reader; the `schema_version` gate decides compatibility.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct DockLayout {
+    #[serde(default)]
+    pub menu_layout: MenuLayout,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub menu_icons: BTreeMap<String, Vec<String>>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -400,6 +410,7 @@ impl DockLayout {
     /// command-first order and the reserved Builder area below Projects.
     pub fn matrix_default() -> Self {
         Self {
+            menu_layout: MenuLayout::Compact,
             schema_version: SCHEMA_VERSION,
             f6_pinned: false,
             menu_icons: BTreeMap::new(),
@@ -416,6 +427,24 @@ impl DockLayout {
                 .map(|id| (id.key().to_owned(), id.default_state()))
                 .collect(),
         }
+    }
+
+    pub fn set_menu_layout(&mut self, layout: MenuLayout) {
+        if self.menu_layout == layout {
+            return;
+        }
+        // Only swap the factory pair. A menu dragged to another slot or
+        // column, or floated over the viewport, stays where the user put it.
+        let main = self.section(SectionId::MainMenu);
+        let history = self.section(SectionId::IconHistory);
+        let first = u32::from(self.menu_layout == MenuLayout::Classic);
+        if main.dock == DockSide::Left && history.dock == DockSide::Left
+            && main.order == first && history.order == 1 - first
+        {
+            self.section_mut(SectionId::MainMenu).order = history.order;
+            self.section_mut(SectionId::IconHistory).order = main.order;
+        }
+        self.menu_layout = layout;
     }
 
     pub fn state(&self, id: PanelId) -> PanelState {

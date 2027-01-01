@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
 <title>Gem Loader</title>
-<desc>Load gems with selected shape, size and cut. Lamynus minimal-gems-v1-reviewed; authored vector geometry.</desc>
-<path d="M3 11 L9 4 H23 L29 11 L16 28 Z" fill="#7CB8F5" fill-opacity="0.3" stroke="#7CB8F5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 11 H29 M9 4 L11 11 L16 28 L21 11 L23 4 M11 11 L16 4 L21 11" fill="none" stroke="#CDE7FF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<desc>Load gems with selected shape, size and cut. Lamynus faceted-gems-v1; authored vector geometry.</desc>
+<g stroke-linejoin="round" stroke-linecap="round"><g stroke-linecap="round" stroke-linejoin="round"><path d="M2 12 8.6 4.5H23.4L30 12 16 28Z" fill="#0081C0" /><path d="M2 12 8.6 4.5H23.4L30 12Z" fill="#75C2FE" /><path d="M2 12 8.6 4.5 10.4 12Z" fill="#FFFFFF" /><path d="M8.6 4.5H16L10.4 12Z" fill="#00BDEF" /><path d="M10.4 12 16 4.5 21.6 12Z" fill="#C9EEFF" /><path d="M16 4.5H23.4L21.6 12Z" fill="#56B2E4" /><path d="M23.4 4.5 30 12H21.6Z" fill="#C9EEFF" /><path d="M2 12H10.4L16 28Z" fill="#56B2E4" /><path d="M10.4 12H21.6L16 28Z" fill="#00BDEF" /><path d="M10.4 12H16V28Z" fill="#75C2FE" /><path d="M21.6 12H30L20 17Z" fill="#56B2E4" /><path d="M2 12H30" fill="none" stroke="#FFFFFF" stroke-width="1.25" /><path d="M2 12 8.6 4.5H23.4L30 12 16 28Z" fill="none" stroke="#C9EEFF" stroke-width="1.05" /></g></g>
 </svg>

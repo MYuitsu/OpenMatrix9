@@ -27,4 +27,5 @@ class TransformExportTests(unittest.TestCase):
             self.assertIn(key,report['authored_symbols'])
             self.assertNotIn(key,report['shifted_icons'])
             self.assertTrue(ini[key]['image'].endswith('.svg'))
-            self.assertIn('#FF5B05',(output/ini[key]['image']).read_text())
+            for color in ('#BC3100', '#FF4E00', '#FF9575'):
+                self.assertIn(color, (output / ini[key]['image']).read_text())
