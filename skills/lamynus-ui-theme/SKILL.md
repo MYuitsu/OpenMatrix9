@@ -11,7 +11,7 @@ Dùng skill này khi kết quả cần bàn giao là cách trình bày bảng ho
 
 ## Điểm vào
 
-- Nền vùng vẽ mặc định dùng xanh lá đậm Pine (#152824). Giữ màu người dùng đã lưu và cho phép đổi trong Options.
+- Mặc định Lamynus dùng mẫu A. Cả bốn viewport có nền gần đen (#020202), dock và lịch sử Command dùng xanh lá đậm (#01391C), dòng nhập dùng xanh lá (#005126). Giữ màu người dùng đã lưu và cho phép đổi trong Options. Chọn Options → View → Near black để khôi phục riêng nền viewport.
 - Tìm palette và style tại `crates/lamynus-app/src/ui/theme.rs`. Dùng các màu có vai trò rõ ràng cho nền, chữ, focus, chọn, cảnh báo và hành động chính. Tránh đặt một palette riêng trong từng lệnh.
 - Bảng công cụ có phiên làm việc dùng `ToolPanel` và `ui/tool_host.rs`. Cùng một nội dung phải đọc được ở dock trái, dock phải và dạng nổi. Dùng ID ổn định qua hai dock, thả nổi và đổi profile để giữ trạng thái widget.
 - Menu ngắn, tooltip và ComboBox bám điều khiển xuất phát. Dùng style phù hợp từ theme hoặc UI cha. Hộp xác nhận giữ modal và vòng đời focus. Hộp thoại hệ điều hành dùng style của hệ điều hành.

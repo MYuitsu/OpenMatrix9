@@ -1,4 +1,18 @@
 {
+  "preview_18_source_20270101": {
+    "updated_at": "2027-01-01T15:46:25+07:00",
+    "stage": "release",
+    "status": "validated",
+    "tag": "preview-v0.3.6-202610211407-cross-platform.18",
+    "base": "deb6e83d38b94bc63cfecf6eaac3a65757df1c0a",
+    "feature_ids": ["LAMYNUS-L3-01-06-006", "LAMYNUS-L3-03-07-001", "LAMYNUS-L3-03-07-002", "LAMYNUS-L3-03-07-004", "LAMYNUS-L3-03-10-005"],
+    "outputs": ["docs/validation/2027-01-01-two-column-menu.md", "docs/validation/2027-01-01-viewport-background.md", "skills/lamynus-ui-theme/SKILL.md"],
+    "skill": "The user approved sample A for the default viewport, docks and Command. Both copies of lamynus-ui-theme passed validation and have identical SHA-256 digests. This supersedes the earlier Pine rule.",
+    "evidence": "The application matches Windows build 6b168a890. All 15 focused, 47 chrome and 21 docking tests passed in cargo-20270101-154425-688273-45224.log and cargo-20270101-154435-287438-34792.log. All 44 Python tests covering faceted icons, menu assets, publication audit and packaging passed.",
+    "uncertainties": ["Desktop pixel measurements cover Windows. Other platforms need separate interactive color checks."],
+    "next_document": ".github/workflows/release.yml",
+    "next_action": "Verify the published tag, release and four downloads against SHA256SUMS.txt."
+  },
   "near_black_green_20270101": {
     "updated_at": "2027-01-01T12:09:01+07:00",
     "stage": "validation",
