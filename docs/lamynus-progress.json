@@ -1,4 +1,15 @@
 {
+  "near_black_green_20270101": {
+    "updated_at": "2027-01-01T11:59:59+07:00",
+    "stage": "validation",
+    "status": "windows_scope_verified",
+    "feature_ids": ["LAMYNUS-L3-01-06-006", "LAMYNUS-L3-03-10-005"],
+    "outputs": ["docs/validation/2027-01-01-viewport-background.md", "docs/validation/2027-01-01-wada-palettes.md"],
+    "evidence": "Sample A replaces Pine as the default. Seven isolated Windows GPU runs measured #020202 for all four views at 240, 300 and 460 px dock widths and preserved saved Taupe, Pine and Original. At 300 px the entire viewport area matched sample A byte for byte. Dock and Command history measured #01391C and the input #005126. All 15 focused unit, 47 chrome and 21 docking tests passed. See cargo-20270101-115552-742591-38960.log and cargo-20270101-115715-275696-50216.log.",
+    "uncertainties": ["The Windows desktop results cover the chosen Lamynus sample. Preview 17 predates this default and the two-column layout."],
+    "next_document": "docs/validation/2027-01-01-viewport-background.md",
+    "next_action": "Check the Windows package on the installation drive against sample A and a saved color. Repeat the fresh and saved profile checks on other platforms before claiming parity."
+  },
   "pine_default_20270101": {
     "updated_at": "2027-01-01T11:36:00+07:00",
     "stage": "validation",

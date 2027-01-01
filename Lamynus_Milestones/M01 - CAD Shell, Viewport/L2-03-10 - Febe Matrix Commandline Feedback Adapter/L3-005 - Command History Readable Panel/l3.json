@@ -201,6 +201,16 @@
     }
   ],
   "runtime_implementation": {
+    "near_black_green_20270101": {
+      "updated_at": "2027-01-01T11:57:40+07:00",
+      "status": "windows_scope_verified",
+      "traceability": [
+        "LAMYNUS-L3-03-10-005",
+        "docs/validation/2027-01-01-viewport-background.md"
+      ],
+      "scope": "Restore the green Command history and input on first start. Leave custom colors and the five sidebar group colors independent.",
+      "evidence": "Windows GPU capture at 1600 × 1000 measured #01391C for the history and the left dock and #005126 for the input."
+    },
     "wada_palettes_20270101": {
       "updated_at": "2027-01-01T09:04:45+07:00",
       "status": "windows_scope_verified",

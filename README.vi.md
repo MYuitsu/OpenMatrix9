@@ -56,13 +56,15 @@ Tệp thực thi nằm trong `target/release/`, nhật ký trong `build/logs/`.
 
 **Ring Rail** · Vào **Options → View → Ring Rail**. **Always on top** mặc định vẽ đường rail màu cam lên trước khối. **Normal depth** để khối gần hơn che đường rail. Các lớp ẩn vẫn được giữ ẩn. Có thể [chuyển Light và High detail](docs/validation/2026-12-31-archive-detail-rail.md) sau khi mở lại tệp chứa BRep.
 
+**Màu mặc định** · Mặc định, bốn góc nhìn dùng nền gần đen (#020202). Hai thanh bên và lịch sử Command dùng xanh lá đậm (#01391C), dòng nhập dùng xanh lá (#005126). Chọn **Near black** trong **Options → View** để khôi phục nền gần đen. Lamynus giữ các màu riêng đã lưu.
+
 **Màu nền vùng vẽ** · Mở **Options → View → Viewport background**. Chọn một trong 12 tông dịu hoặc nhấn ô màu cạnh **Custom**. Xem thử trên bốn góc nhìn, chọn **OK** để lưu hoặc **Cancel** để bỏ thay đổi. **Original** khôi phục nền mặc định theo chế độ hiển thị.
 
 **Màu và phông theo vùng** · Vào **Options → Colors & fonts** rồi chọn một trong 16 vùng. Đổi nền, màu chữ và phông cho từng vùng có chữ. Hai cột dock chỉ chọn nền. Nhập tên, chọn **Save profile** rồi **OK** để lưu cả nền vùng vẽ. Dùng **Profile** để đổi bộ màu mà vẫn giữ bố cục. **Reset region** chỉ khôi phục vùng đang chọn. **Cancel** bỏ mọi thay đổi chưa xác nhận.
 
-**Bảng màu Sanzo Wada** · Trong **Colors & fonts**, chọn [Indigo 139](https://www.haishokusokan.com/palettes/139), [Jade 202](https://www.haishokusokan.com/palettes/202) hoặc [Amber 192](https://www.haishokusokan.com/palettes/192). Lamynus đã điều chỉnh độ sáng và độ bão hòa cho nền tối. Mỗi lựa chọn phối lại nền vùng vẽ, menu, Command và màu chữ, giữ nguyên phông. Khi chưa có tệp cài đặt, các bảng dùng Indigo và bốn góc nhìn dùng nền xanh lá đậm Pine (#152824). Màu nền đã lưu của người dùng được giữ nguyên.
+**Bảng màu Sanzo Wada** · Trong **Colors & fonts**, chọn [Indigo 139](https://www.haishokusokan.com/palettes/139), [Jade 202](https://www.haishokusokan.com/palettes/202) hoặc [Amber 192](https://www.haishokusokan.com/palettes/192). Lamynus đã điều chỉnh độ sáng và độ bão hòa cho nền tối. Mỗi lựa chọn phối lại nền vùng vẽ, menu, Command và màu chữ, giữ nguyên phông.
 
-**Phân biệt các khung** · Display có nền xanh lam, Snaps xanh lục, Info & Settings tím, Main Menu xám đậm, phím tắt và F6 nâu hổ phách. Nếu đang dùng profile cũ, hãy chọn lại theme để áp dụng màu mới. Các mục từ Builder đến Render cao 20–22 px, cách nhau 2 px. Cuộn thanh bên để xem các bảng phía dưới.
+**Phân biệt các khung** · Display có nền xanh lam, Snaps xanh lục, Info & Settings tím, Main Menu xám đậm, phím tắt và F6 nâu hổ phách. Nếu đang dùng profile cũ, hãy chọn lại theme để áp dụng màu mới. Các nút từ Builder đến Render cao 26 px, cách nhau 3 px. Cuộn thanh bên để xem các bảng phía dưới.
 
 <a id="progress"></a>
 

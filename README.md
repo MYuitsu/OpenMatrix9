@@ -56,13 +56,15 @@ The executable goes in `target/release/`, with build logs in `build/logs/`.
 
 **Ring Rail** · In **Options → View → Ring Rail**, the default **Always on top** draws visible rails in orange over solids. Choose **Normal depth** to let nearer geometry cover them. Hidden layers stay hidden. You can [switch between Light and High detail](docs/validation/2026-12-31-archive-detail-rail.md) after reopening a BRep project.
 
+**Default colors** · New profiles start with near-black viewports (#020202), dark green docks and Command history (#01391C), and a green input line (#005126). Choose **Near black** in **Options → View** to restore that viewport color. Lamynus preserves saved colors.
+
 **Viewport background** · Under **Options → View**, choose one of 12 muted colors or click the swatch beside **Custom**. Preview all four views, then choose **OK** to save or **Cancel** to discard. **Original** restores each display mode’s default background.
 
 **Region colors and fonts** · Open **Options → Colors & fonts** and select one of 16 regions. Choose a background, text color and font for each text region. The two dock backgrounds have color controls only. Enter a name, choose **Save profile**, then **OK** to include the viewport background in the saved profile. Switch via **Profile** without moving panels. **Reset region** restores just the selected region. **Cancel** discards pending changes.
 
-**Sanzo Wada themes** · In **Colors & fonts**, choose [Indigo 139](https://www.haishokusokan.com/palettes/139), [Jade 202](https://www.haishokusokan.com/palettes/202) or [Amber 192](https://www.haishokusokan.com/palettes/192). These dark adaptations coordinate the viewport, menus, Command and text while keeping your fonts. New profiles start with Indigo controls and a dark green Pine viewport (#152824). Saved viewport colors are preserved.
+**Sanzo Wada themes** · In **Colors & fonts**, choose [Indigo 139](https://www.haishokusokan.com/palettes/139), [Jade 202](https://www.haishokusokan.com/palettes/202) or [Amber 192](https://www.haishokusokan.com/palettes/192). These dark adaptations coordinate the viewport, menus, Command and text while keeping your fonts.
 
-**Panel colors** · Look for blue Display, green Snaps, plum Info & Settings, dark slate Main Menu and amber shortcuts and F6. Reselect a theme to apply these colors to an older profile. Category targets from Builder to Render are 20–22 logical pixels tall with 2 pixels between rows. Scroll the sidebar to reach lower panels.
+**Panel colors** · Look for blue Display, green Snaps, plum Info & Settings, dark slate Main Menu and amber shortcuts and F6. Reselect a theme to apply these colors to an older profile. The category buttons from Builder to Render are 26 logical pixels tall with 3 pixels between buttons. Scroll the sidebar to reach lower panels.
 
 <a id="progress"></a>
 

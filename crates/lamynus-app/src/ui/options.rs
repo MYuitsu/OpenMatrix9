@@ -3,7 +3,7 @@ use super::*;
 use crate::viewport_menu::{DisplayPreset, ENTRIES, MenuAction};
 
 const SNAP_STEPS: [f64; 4] = [0.1, 0.25, 0.5, 1.0];
-const PINE: [u8; 3] = [21, 40, 36];
+const VIEWPORT_GRAY: [u8; 3] = [2, 2, 2];
 
 pub(super) fn style_dialog(ui: &mut egui::Ui) {
     use egui::{FontId, TextStyle};
@@ -44,7 +44,7 @@ impl Default for Preferences {
             zoom_scale: 0.9,
             single_click_maximize: false,
             ring_rail_on_top: true,
-            viewport_background: Some(PINE),
+            viewport_background: Some(VIEWPORT_GRAY),
             wireframe_grid: Default::default(),
             shaded_grid: Default::default(),
             ghosted_grid: Default::default(),
@@ -143,10 +143,10 @@ impl Options {
         let file = match std::fs::File::open(path) {
             Ok(file) => file,
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                // Start with Indigo controls and a Pine canvas. Explicit theme choices
-                // still apply their own viewport color, and saved options load below.
-                self.appearance.apply_scheme(theme::Scheme::Indigo, &mut self.preferences.viewport_background);
-                self.preferences.viewport_background = Some(PINE);
+                // Keep the five sidebar landmarks independent of the original
+                // green dock and Command colors. A theme is an explicit choice.
+                self.appearance = appearance::Appearance::new_workspace();
+                self.preferences.viewport_background = Some(VIEWPORT_GRAY);
                 return Ok(());
             }
             Err(error) => return Err(Error::Io(error.to_string())),
@@ -464,7 +464,7 @@ fn fields(ui: &mut egui::Ui, fields: &[&str]) {
 pub(super) const BACKGROUNDS: [(&str, [u8; 3]); 12] = [
     ("Graphite", [35, 37, 41]), ("Slate", [48, 57, 68]), ("Pewter", [76, 80, 85]),
     ("Midnight", [20, 28, 44]), ("Denim", [37, 53, 74]), ("Blue grey", [61, 78, 96]),
-    ("Pine", PINE), ("Teal", [29, 56, 61]), ("Sage", [60, 76, 69]),
+    ("Pine", [21, 40, 36]), ("Teal", [29, 56, 61]), ("Sage", [60, 76, 69]),
     ("Cocoa", [48, 39, 36]), ("Taupe", [76, 68, 62]), ("Plum", [55, 44, 62]),
 ];
 
@@ -509,20 +509,25 @@ fn viewport_background_previews_cancel_and_disk_round_trip() {
     let dir = std::env::temp_dir().join(format!("viewport-colors-{}", uuid::Uuid::new_v4()));
     let path = dir.join("options.json");
     app.options.load(&path).unwrap();
-    assert_eq!(app.options.preview_appearance().scheme, Some(theme::Scheme::Indigo));
-    assert_eq!(app.options.preview_background(), Some([21, 40, 36]));
+    assert_eq!(app.options.preview_appearance().scheme, None);
+    assert_eq!(app.options.preview_background(), Some([2, 2, 2]));
+    for region in [Region::Left, Region::Right, Region::History, Region::Input] {
+        assert_eq!(app.options.paint(region), Default::default());
+    }
+    assert_eq!(theme::DOCK, Color32::from_rgb(1, 57, 28));
+    assert_eq!(command::COMMAND_BG, theme::DOCK);
     let mut draft = app.options_draft();
     draft.appearance.apply_scheme(theme::Scheme::Indigo, &mut draft.preferences.viewport_background);
     assert_eq!(draft.preferences.viewport_background, Some([48, 57, 70]));
     app.options.preferences = serde_json::from_str(r#"{"zoom_scale":0.85}"#).unwrap();
-    assert_eq!(app.options.preview_background(), Some(PINE));
+    assert_eq!(app.options.preview_background(), Some(VIEWPORT_GRAY));
     for rgb in BACKGROUNDS.iter().map(|p| p.1).chain([[149, 129, 104]]) {
         let mut draft = app.options_draft();
         draft.preferences.viewport_background = Some(rgb);
         app.options.draft = Some(draft);
         assert_eq!(app.options.preview_background(), Some(rgb));
         app.options.draft = None;
-        assert_eq!(app.options.preview_background(), Some(PINE));
+        assert_eq!(app.options.preview_background(), Some(VIEWPORT_GRAY));
         assert!(!path.exists());
     }
     let mut draft = app.options_draft();
@@ -544,6 +549,7 @@ fn viewport_background_previews_cancel_and_disk_round_trip() {
 fn background_picker(ui: &mut egui::Ui, background: &mut Option<[u8; 3]>) {
     let name = match background {
         None => "Original",
+        Some(rgb) if *rgb == VIEWPORT_GRAY => "Near black",
         Some(rgb) => BACKGROUNDS.iter().find(|(_, c)| c == rgb).map_or("Custom", |p| p.0),
     };
     ui.horizontal(|ui| {
@@ -574,6 +580,8 @@ fn background_picker(ui: &mut egui::Ui, background: &mut Option<[u8; 3]>) {
         });
     }
     ui.horizontal_wrapped(|ui| {
+        ui.selectable_value(background, Some(VIEWPORT_GRAY), "Near black")
+            .on_hover_text("Restore the default viewport background (#020202)");
         if ui.selectable_label(background.is_none(), "Original").on_hover_text("Restore the default for each display mode").clicked() {
             *background = None;
         }

@@ -244,6 +244,23 @@ pub(super) struct Editor {
 
 const MAX_PROFILES: usize = 24;
 impl Appearance {
+    pub(super) fn new_workspace() -> Self {
+        let mut appearance = Self::default();
+        let palette = theme::Scheme::Indigo.palette();
+        for (region, (background, text)) in [
+            (Region::Display, palette.display),
+            (Region::Snaps, palette.snaps),
+            (Region::Info, palette.info),
+            (Region::Main, palette.main),
+            (Region::Shortcuts, palette.shortcuts),
+        ] {
+            let paint = appearance.regions.entry(region).or_default();
+            paint.background = Some([background.r(), background.g(), background.b()]);
+            paint.text = Some([text.r(), text.g(), text.b()]);
+        }
+        appearance
+    }
+
     pub(super) fn apply_scheme(&mut self, scheme: theme::Scheme, viewport: &mut Option<Rgb>) {
         let palette = scheme.palette();
         let rgb = |c: Color32| [c.r(), c.g(), c.b()];

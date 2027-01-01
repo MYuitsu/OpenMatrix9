@@ -208,6 +208,16 @@
     }
   ],
   "runtime_implementation": {
+    "near_black_green_20270101": {
+      "updated_at": "2027-01-01T11:57:40+07:00",
+      "status": "windows_scope_verified",
+      "traceability": [
+        "LAMYNUS-L3-01-06-006",
+        "docs/validation/2027-01-01-viewport-background.md"
+      ],
+      "scope": "Sample A (#020202) replaces Pine as the default for all four viewports. Keep explicit Original, saved RGB values and theme selection. Offer Near black in Options to restore this color.",
+      "evidence": "Seven GPU checks across three sidebar widths. All four views matched #020202 in new and unspecified profiles. Pine, Taupe and Original kept their settings."
+    },
     "pine_background_20270101": {
       "status": "windows_scope_verified",
       "scope": "Default to Pine for new and unspecified viewport colors. Respect saved RGB and explicit Original selections.",
