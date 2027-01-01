@@ -1,9 +1,12 @@
 {
   "preview_17_source_20270101": {
-    "updated_at": "2027-01-01T10:51:00+07:00",
+    "updated_at": "2027-01-01T10:57:00+07:00",
     "stage": "release",
     "status": "source_checks_passed",
     "tag": "preview-v0.3.6-202610211407-cross-platform.17",
+    "tag_commit": "0588f2202a0ce9bca3a7caa96eef71ef2a8546f5",
+    "tag_workflow": "https://github.com/MYuitsu/Lamynus/actions/runs/53084724049",
+    "integration_checks": "On the tagged application code, three outdated layout assertions were corrected in tests only. All 47 chrome and 21 docking tests passed in cargo-20270101-105529-640639-49060.log. The sidebar record covers both small-screen scrolling cases.",
     "base": "639e8582a9284fbea110758fcea26fbd625cee7b",
     "outputs": [
       "docs/validation/2026-12-31-lamynus-menu-layouts.md",

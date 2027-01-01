@@ -1689,7 +1689,11 @@ fn lamynus_left_menu_keeps_vertical_groups_and_dispatch_ids_at_all_widths() {
         assert!((shortcuts[0].left() - nav[0].left()).abs() <= 0.5);
         assert!((shortcuts[1].right() - commands[4].right()).abs() <= 0.5);
         assert!(shortcuts[3].bottom() < layers.top());
-        assert!(shortcuts[3].bottom() - nav[0].top() <= 260.);
+        // At 900 logical pixels tall the twelve rows have 22 px targets and 2 px gaps.
+        assert!(nav.iter().all(|rect| (rect.height() - 22.).abs() <= 0.5));
+        assert!((nav[11].bottom() - nav[0].top() - (12. * 22. + 11. * 2.)).abs() <= 0.5);
+        assert!((shortcuts[0].top() - nav[11].bottom() - 4.).abs() <= 0.5);
+        assert!((shortcuts[3].top() - shortcuts[0].bottom() - 2.).abs() <= 0.5);
         let f6 = egui::pos2(shortcuts[1].center().x, shortcuts[3].center().y);
         let page = egui::Id::new(("main-menu-page", "Curve"));
         let second = context.data(|d| d.get_temp::<Rect>(page.with(1usize))).unwrap();
@@ -1735,6 +1739,22 @@ fn lamynus_left_menu_keeps_vertical_groups_and_dispatch_ids_at_all_widths() {
     }
 }
 
+fn scroll_sidebar(app: &mut MatrixApp, ctx: &egui::Context, size: Vec2, delta_y: f32) {
+    let at = app.sidebar_content_rect.unwrap().center();
+    frame_at(app, ctx, size, vec![
+        Event::PointerMoved(at),
+        Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Point,
+            delta: Vec2::new(0., delta_y),
+            phase: egui::TouchPhase::Move,
+            modifiers: Modifiers::NONE,
+        },
+    ]);
+    for _ in 0..10 {
+        frame_at(app, ctx, size, vec![]);
+    }
+}
+
 #[test]
 fn compact_sidebar_reach_at_common_window_sizes() {
     use lamynus_app::ui::LayerControl;
@@ -1775,23 +1795,13 @@ fn compact_sidebar_reach_at_common_window_sizes() {
         println!("REACH {w}x{h} @{ppp} rail={rail} panel={:.0}x{:.0} group={:.0}x{:.1} command={:.0} quick={:.0} visible={}/{}/{}/{} layers={}/{}",
             view.width(), view.height(), groups[0].width(), groups[0].height(), grid[0].width(),
             shortcuts[0].width(), n(&groups), n(grid), n(shortcuts), visible(f6), n(&layers), layers.len());
-        assert!(groups.iter().all(|r| r.height() >= 13. && r.width() >= 60.));
+        let min_height = if size.y < 800. { 20. } else { 22. };
+        assert!(groups.iter().all(|r| r.height() >= min_height && r.width() >= 74.));
         if size.y >= 600. {
             assert_eq!((n(&groups), n(grid), n(shortcuts), visible(f6)), (12, 20, 11, true));
         }
         if !visible(f6) {
-            frame_at(&mut app, &ctx, size, vec![
-                Event::PointerMoved(view.center()),
-                Event::MouseWheel {
-                    unit: egui::MouseWheelUnit::Point,
-                    delta: Vec2::new(0., -200.),
-                    phase: egui::TouchPhase::Move,
-                    modifiers: Modifiers::NONE,
-                },
-            ]);
-            for _ in 0..10 {
-                frame_at(&mut app, &ctx, size, vec![]);
-            }
+            scroll_sidebar(&mut app, &ctx, size, -200.);
             let last = app.rail_icon_rects[32];
             assert!(visible(last), "bottom shortcuts unreachable at {size:?}");
             assert!(visible(Rect::from_center_size(
@@ -1863,7 +1873,16 @@ fn compact_sidebar_with_full_history_and_collapsed_sections() {
                 history as u8, info as u8, display as u8, visible(f6));
             if history && info {
                 assert_eq!(full, 20);
-                assert!(visible(f6), "shortcuts need scrolling at {size:?}");
+                if !visible(f6) {
+                    assert!(size.y < 600., "shortcuts need scrolling at {size:?}");
+                    scroll_sidebar(&mut app, &ctx, size, -200.);
+                    let last = app.rail_icon_rects[grid + 30];
+                    let right = app.rail_icon_rects[grid + 25];
+                    let scrolled_f6 = Rect::from_center_size(
+                        Pos2::new(right.center().x, last.center().y), last.size());
+                    assert!(visible(last) && visible(scrolled_f6), "F6 unreachable at {size:?}");
+                    scroll_sidebar(&mut app, &ctx, size, 200.);
+                }
             }
         }
     }

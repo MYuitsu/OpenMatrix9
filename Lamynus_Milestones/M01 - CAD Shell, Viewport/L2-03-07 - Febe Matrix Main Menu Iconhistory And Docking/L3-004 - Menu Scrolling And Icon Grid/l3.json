@@ -186,6 +186,7 @@
         "docs/validation/2027-01-01-sidebar-colors-and-click-targets.md"
       ],
       "scope": "Preserved 20 commands per page and shortcut rows beneath the expanded category rail.",
+      "integration_checks": "Preview 17 passed 47 chrome and 21 docking checks after updating test expectations. The expanded targets and F6 are reachable through sidebar scrolling on small displays. See docs/validation/2027-01-01-sidebar-colors-and-click-targets.md.",
       "evidence": "14 focused Rust tests passed, including 24 edge clicks across two sizes and five distinct regions per Wada palette. Windows Indigo desktop, 602 objects, Cutters edge and floating F6. Logs cargo-20270101-095957-172208-12456.log and cargo-20270101-100059-100092-35072.log."
     },
     "faceted_icons_20270101": {

@@ -736,9 +736,11 @@ fn classic_menu_positions_and_color_bands_follow_the_selected_layout() {
                 d.get_temp::<Rect>(egui::Id::new(("top11-sidebar", name))).unwrap()
             });
             let first = quick("Duplicate");
-            let band = |at: Pos2| output.shapes.iter().find_map(|shape| match &shape.shape {
+            // Use the topmost full-width fill. The category column can exceed the old
+            // panel height when the layout reserves space for all twelve targets.
+            let band = |at: Pos2| output.shapes.iter().rev().find_map(|shape| match &shape.shape {
                 egui::Shape::Rect(r) if r.rect.width() > rail.width() * 0.85
-                    && r.rect.width() <= rail.width() && r.rect.height() < 220.
+                    && r.rect.width() <= rail.width() && r.rect.height() < rail.height()
                     && r.rect.contains(at) && r.fill != egui::Color32::TRANSPARENT => Some(r.fill),
                 _ => None,
             }).expect("painted full-width section behind the icons");
